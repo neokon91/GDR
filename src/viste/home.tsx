@@ -8,6 +8,7 @@ import { voci } from "../cuore/sessione";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { Dadi } from "./dadi";
 import { Cronologia } from "./cronologia";
+import { Gruppo } from "./gruppo";
 import { InArrivo } from "./in-arrivo";
 import { Oggi } from "./oggi";
 import { Minaccia } from "./orologio";
@@ -192,6 +193,7 @@ function Home({ p }: { p: Nucleo }) {
             )}
           </Sezione>
           <InArrivo p={p} />
+          <Gruppo p={p} />
           {daScrivere.length > 0 && (
             <Sezione titolo="Nominati, ma non ancora scritti">
               <div class="gdr-riga">

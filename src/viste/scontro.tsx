@@ -11,7 +11,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
   useMondo(p);
   if (errore) return <BloccoRotto errore={errore} />;
   const cc = combattenti(dati),
-    gruppo = p.scontri.gruppo();
+    gruppo = p.indice.gruppo();
   const cambia = (fn: Cambia) => void p.note.cambiaBlocco(path, "scontro", fn);
   return (
     <div class="gdr gdr-scontro">

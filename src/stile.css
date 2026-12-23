@@ -167,8 +167,9 @@
   min-width: 0;
   min-height: var(--input-height);
   height: auto;
+  box-sizing: border-box;
   margin: 0;
-  padding: 4px var(--size-4-2);
+  padding: max(4px, calc((var(--input-height) - 1.4em) / 2 - 1px)) var(--size-4-2);
   border: 1px solid transparent;
   font: inherit;
   font-size: var(--font-ui-medium);
@@ -563,6 +564,18 @@ button.gdr-dado {
   .gdr-con-immagine img {
     max-width: 12rem;
   }
+}
+/* Sul telefono bottoni e campi non hanno bordo: su un pannello dello stesso grigio non si vedrebbero. */
+.is-mobile :is(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro, .gdr-tabella) {
+  --interactive-normal: var(--background-primary);
+  --interactive-hover: var(--background-primary);
+  --background-modifier-form-field: var(--background-primary);
+  --dropdown-background: var(--background-primary);
+  --dropdown-background-hover: var(--background-primary);
+}
+/* La barra di Obsidian copre il fondo dello schermo. */
+.is-mobile .gdr-home {
+  padding-bottom: 6rem;
 }
 .is-mobile .gdr button:not(.gdr-x) {
   min-height: 40px;

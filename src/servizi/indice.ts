@@ -142,6 +142,23 @@ export class Indice {
       })
       .sort((a, b) => b.orologio.passi / b.orologio.totali - a.orologio.passi / a.orologio.totali);
   }
+  /** I personaggi dei giocatori. */
+  gruppo(): Nota[] {
+    return this.diTipo("personaggio").filter((n) => n.fm.giocante === true);
+  }
+  /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
+  versoIlGruppo(): { come: string; note: Nota[] }[] {
+    const scelta = this.modello()
+      .tipi.find((t) => t.id === "personaggio")
+      ?.campi.find((c) => c.chiave === "verso_di_voi");
+    return (scelta?.opzioni ?? [])
+      .filter((o) => o.valore !== "neutrale")
+      .map((o) => ({
+        come: o.nome,
+        note: this.tutte().filter((n) => n.fm.verso_di_voi === o.valore && n.fm.stato !== "morto"),
+      }))
+      .filter((x) => x.note.length > 0);
+  }
   /** Le note che stanno nel tempo: il loro tipo ha una proprietà che dice quando. */
   nelTempo(): (Nota & { data: string; scade: boolean })[] {
     const quando = new Map(this.modello().tipi.map((t) => [t.id, t.data]));

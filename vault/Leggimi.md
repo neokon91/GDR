@@ -15,6 +15,7 @@ Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasc
 ## Il mondo si muove
 
 - **Che giorno è:** scrivilo nella Home. Da lì la «Cronologia» mette in fila eventi, missioni e sessioni.
+- **Il gruppo:** nella Home scrivi i nomi dei personaggi dei giocatori. Se in un personaggio o in una fazione scegli «Verso il gruppo», lì vedi anche chi è ostile e chi è alleato.
 - **Orologi:** un evento, una fazione o una missione possono averne uno. Scrivi che cosa si vede a ogni passo, e ogni quanti giorni avanza da solo.
 - **Fai passare il tempo:** scegli quanti giorni. Prima vedi che cosa succederebbe, poi decidi. Quando un orologio si compie, «E adesso?» crea l'evento che ne nasce.
 - **Missioni:** chi l'affida, entro quando, che cosa succede se nessuno la fa. Nascono nascoste ai giocatori. In Atlas compaiono nella campagna che ha lo stesso nome del tuo mondo.

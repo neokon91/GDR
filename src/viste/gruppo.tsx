@@ -1,0 +1,37 @@
+import { piano } from "../cuore/catalogo";
+import { testo } from "../cuore/valori";
+import type Nucleo from "../main";
+import { Aggiungi, LinkNota, Sezione } from "./comuni";
+
+/** I personaggi dei giocatori, e chi nel mondo ha un'opinione su di loro: prima di giocare servono insieme. */
+export function Gruppo({ p }: { p: Nucleo }) {
+  const gruppo = p.indice.gruppo();
+  const entra = async (nome: string) => {
+    const gia = p.indice.diTipo("personaggio").find((n) => piano(n.nome) === piano(nome));
+    const file = gia ? gia.file : await p.note.crea("personaggio", nome);
+    if (file)
+      await p.note.cambiaFm(file, (fm) => {
+        fm.giocante = true;
+      });
+  };
+  return (
+    <Sezione titolo="Il gruppo">
+      {gruppo.length > 0 && (
+        <div class="gdr-elenco">
+          {gruppo.map((n) => (
+            <LinkNota key={n.file.path} p={p} nota={n} />
+          ))}
+        </div>
+      )}
+      <Aggiungi p={p} id="gruppo" etichetta="Chi gioca? Il nome del personaggio" fatto={(t) => void entra(t)} />
+      {p.indice.versoIlGruppo().map(({ come, note }) => (
+        <div key={come} class="gdr-riga">
+          <span class="gdr-piano">{come}</span>
+          {note.map((n) => (
+            <LinkNota key={n.file.path} p={p} nota={n} />
+          ))}
+        </div>
+      ))}
+    </Sezione>
+  );
+}

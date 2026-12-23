@@ -193,6 +193,8 @@
   ],
   "header": {
     "hidden": [
+      "level",
+      "type",
       "description"
     ]
   },

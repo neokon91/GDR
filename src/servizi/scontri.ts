@@ -10,11 +10,6 @@ import type { Nota } from "./indice";
 export class Scontri {
   constructor(private p: Nucleo) {}
 
-  /** I personaggi dei giocatori. */
-  gruppo(): Nota[] {
-    return this.p.indice.diTipo("personaggio").filter((n) => n.fm.giocante === true);
-  }
-
   async nuovo(sessione: Nota | null) {
     const base = sessione ? `${sessione.nome}, scontro` : "Scontro";
     const usati = new Set(this.p.indice.diTipo("scontro").map((n) => n.nome));
