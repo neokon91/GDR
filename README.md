@@ -9,7 +9,7 @@ Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un fil
 
 ## Usarlo
 
-1. Costruisci il vault (sotto), oppure scaricalo dall'ultima esecuzione riuscita in *Actions → ci*.
+1. Costruisci il vault (sotto), oppure scaricalo dall'ultima esecuzione riuscita in *Actions → vault*.
 2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su `vault/`, e accetta i plugin.
 3. Per D&D 5.5e: *Impostazioni → GDR Nucleo → Contenuti*, aggiungi `SRD 5.2.1 italiano.json`.
 

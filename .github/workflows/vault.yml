@@ -1,4 +1,4 @@
-name: ci
+name: vault
 
 # Tutto quello che serve è in questo repo: nessun segreto, nessun altro repository.
 on:
