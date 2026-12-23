@@ -4,7 +4,7 @@ import { tira } from "../cuore/dadi";
 import { leggiGioco, modelloAtlas, scriviGioco } from "../cuore/gioco";
 import { rendi, rendiCompleto } from "../cuore/modelli";
 import { pieno, testo } from "../cuore/valori";
-import type { Campo } from "../cuore/modello";
+import { riguarda, type Campo } from "../cuore/modello";
 import type Nucleo from "../main";
 import { CampoNota } from "./campo";
 import { Icona, Md } from "./comuni";
@@ -17,9 +17,11 @@ export function Gioco({ p, path }: { p: Nucleo; path: string }) {
   const [apri, setApri] = useState(p.schermo.aperte.has(path));
   const nota = p.indice.nota(path)!,
     m = p.config.modulo,
-    campi = m?.campi[nota.tipo];
+    // Un valore già scritto resta, anche se il genere dell'oggetto è cambiato.
+    scritti = m ? leggiGioco(nota.fm, m, nota.tipo) : {},
+    campi = m?.campi[nota.tipo]?.filter((c) => riguarda(c, nota.fm.genere) || pieno(scritti[c.chiave]));
   if (!m || !campi?.length) return null;
-  const dati = leggiGioco(nota.fm, m, nota.tipo),
+  const dati = scritti,
     scritta = Object.values(dati).some(pieno),
     scheda = m.schede[nota.tipo];
   const scrivi = (chiave: string, v: unknown) =>

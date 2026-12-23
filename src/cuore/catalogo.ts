@@ -8,6 +8,8 @@ export type Voce = {
   genere: string;
   tipo: string;
   riga: string;
+  /** Campi del mondo che la nota avrà già scritti. */
+  campi: Dati;
   gioco: Dati;
   testo: string;
   raccolta: Raccolta;
@@ -56,6 +58,7 @@ export function leggiRaccolta(json: string, file: string): Raccolta {
       genere: testo(v.genere) || "Altro",
       tipo: testo(v.tipo),
       riga: testo(v.riga),
+      campi: oggetto(v.campi),
       gioco: oggetto(v.gioco),
       testo: testo(v.testo),
       raccolta: r,

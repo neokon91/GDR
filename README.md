@@ -42,10 +42,10 @@ src/
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
 dati/
-  tipi.yaml       i 10 tipi di nota, i campi, le relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  tipi.yaml       il modello dati: vocabolario dei campi, 11 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
-  pacchetti/      tipi facoltativi: popoli, culture, divinità, epoche
+  pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
 strumenti/        build, test, e in `srd/` come l'SRD diventa un catalogo
 test/             un file per modulo del cuore; `vecchie/` sono note del vault precedente, da importare
@@ -58,7 +58,7 @@ fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs
 
 ## Regole
 
-1. **Il nucleo non nomina un gioco** (c'è un test). I valori di gioco stanno sotto `gioco.<id>`.
+1. **Il nucleo non nomina un gioco** (c'è un test). I valori di gioco stanno sotto `gioco.<id>`, o fra le proprietà se la nota è uno statblock.
 2. **La nota è la verità.** Relazioni e campi nel frontmatter; sessione, scontro e tabella nel loro blocco `gdr-…`. Cosa è aperto a schermo non si scrive nella nota.
 3. **Una relazione si scrive una volta.** L'inversa si ricava.
 4. **Mai codice grezzo, mai una nota muta.** Con uno YAML rotto il blocco lo dice e non scrive; se un componente si rompe gli altri restano; un modello sbagliato si spiega nelle impostazioni, non mentre si gioca.
@@ -82,6 +82,18 @@ contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tut
 - **I tiri** passano dai dadi 3D di Atlas, anche senza una mappa aperta; senza Atlas, o quando un tiro riesce o fallisce
   (le salvezze di Cairn), li fa il plugin.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
+
+## Il modello dati
+
+Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test le fanno rispettare.
+
+- **Un campo è un valore, una relazione è un'altra nota.** Se il valore potrebbe avere una nota sua, è una relazione.
+- **Un campo si definisce una volta sola**, nel vocabolario `campi`, e vuol dire la stessa cosa ovunque. Un tipo lo cita e può
+  ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
+- **Un genere ha i campi suoi** (`per`): un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
+- **`base`** sono i pochi campi che si vedono subito. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
+- **Una relazione ha i suoi vincoli:** `unico` (una persona sta in un posto solo), `esclude` (alleato o nemico, non tutti e
+  due), `catena` (il molo è nel porto, che è nella città; mai in tondo).
 
 ## Il tempo
 
@@ -111,7 +123,7 @@ tutto il resto è nella nota di cui parla.
 
 Un file JSON con `formato: "gdr-contenuti"`, `versione: 1`, `id`, `nome`, `gioco` e `voci`. Ogni voce ha
 `id`, `nome`, `genere`, `riga` e `testo` (Markdown). Con `tipo` si può portare nel mondo; con `gioco` porta
-i suoi valori, e un `personaggio` entra negli scontri coi suoi numeri.
+i suoi valori, e una `creatura` o un `personaggio` entrano negli scontri coi suoi numeri.
 
 ## Licenze
 

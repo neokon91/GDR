@@ -32,11 +32,10 @@ export function equipaggiamento(o) {
             .join(", "),
     ),
   ].join(", ");
+  // Quello che la nota avrà come valore di gioco non si ripete nel testo.
+  const ca = o.categoria === "armature" ? classeArmatura(o) : o.classe_armatura;
+  const veicolo = o.velocita || o.equipaggio || o.capacita_trasporto;
   const dati = righe([
-    ["Danno", o.danno && `${/^\d/.test(o.danno.dado) ? "" : "1"}${o.danno.dado} ${parole(o.danno.tipo_danno)}`],
-    ["CA", o.categoria === "armature" ? classeArmatura(o) : o.classe_armatura],
-    ["Proprietà", proprieta],
-    ["Padronanza", o.padronanza && parole(o.padronanza)],
     ["Gittata", o.gittata && `${numero(o.gittata.normale)}/${numero(o.gittata.lunga)} m`],
     ["Forza richiesta", o.requisito_forza],
     ["Furtività", o.svantaggio_furtivita && "svantaggio"],
@@ -49,14 +48,23 @@ export function equipaggiamento(o) {
     ["Passeggeri", o.passeggeri],
     ["Carico", o.carico === "-" ? undefined : o.carico],
     ["Capacità di trasporto", o.capacita_trasporto?.valore && `${numero(o.capacita_trasporto.valore)} kg`],
-    ["Peso", o.peso?.valore && `${numero(o.peso.valore)} kg`],
-    ["Costo", costo(o.costo)],
   ]);
   return {
     id: o.id,
     nome: o.nome,
     genere: "Equipaggiamento",
     tipo: "oggetto",
+    campi: { genere: o.danno ? "arma" : veicolo ? "veicolo" : ca ? "protezione" : "strumento" },
+    gioco: Object.fromEntries(
+      Object.entries({
+        danno: o.danno && `${/^\d/.test(o.danno.dado) ? "" : "1"}${o.danno.dado} ${parole(o.danno.tipo_danno)}`,
+        ca,
+        proprieta,
+        padronanza: o.padronanza && parole(o.padronanza),
+        costo: costo(o.costo),
+        peso: o.peso?.valore && `${numero(o.peso.valore)} kg`,
+      }).filter(([, v]) => v),
+    ),
     riga: [genere, costo(o.costo)].filter(Boolean).join(", "),
     testo: [dati, prosa(o.descrizione)].filter(Boolean).join("\n\n"),
   };

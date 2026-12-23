@@ -90,6 +90,14 @@ function Pastiglia({ p, path, l }: { p: Nucleo; path: string; l: Legame }) {
           {l.link} (da scrivere)
         </button>
       )}
+      {l.altra &&
+        l.relazione.catena &&
+        !l.inversa &&
+        p.indice.catena(l.altra, l.relazione).map((x) => (
+          <span key={x.file.path} class="gdr-piano">
+            › <LinkNota p={p} nota={x} da={path} />
+          </span>
+        ))}
       <button
         class="gdr-x clickable-icon"
         aria-label={`Scollega ${l.altra?.nome ?? l.link}`}

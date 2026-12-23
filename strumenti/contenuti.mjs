@@ -40,9 +40,10 @@ const voci = [
   ...tutti("background").map(background),
   ...tutti("talenti").map(talento),
 ]
-  .filter((v) => v.testo || v.genere === "Mostri")
+  .filter((v) => v.testo || Object.keys(v.gioco ?? {}).length)
   .map((v) => ({
     ...v,
+    ...(v.campi && { campi: v.campi }),
     ...(v.gioco && { gioco: dentro(v.gioco) }),
     nome: accenti(v.nome),
     riga: accenti(v.riga),

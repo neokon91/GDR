@@ -1,4 +1,5 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
+import { Notice, type TFile } from "obsidian";
 import { destinazione, relazioniFra, type Relazione } from "../cuore/modello";
 import { lista } from "../cuore/valori";
 import { eVoce, Scegli, ScegliNota } from "../finestre/scegli";
@@ -49,11 +50,29 @@ export class Legami {
   }
 
   async lega(n: Nota, altra: Nota, v: Verso) {
-    const [da, a] = v.inversa ? [altra.file, n.file] : [n.file, altra.file];
+    const { relazione: r } = v;
+    const [da, a] = v.inversa ? [altra, n] : [n, altra];
+    if (this.p.indice.legami(da).some((l) => l.relazione.id === r.id && !l.inversa && l.altra?.file === a.file)) return;
+    if (r.catena && this.p.indice.catena(a, r).some((x) => x.file === da.file)) {
+      new Notice(`«${a.nome}» è già dentro «${da.nome}»: così girerebbe in tondo.`);
+      return;
+    }
+    for (const x of r.esclude) {
+      await this.togli(da.file, x, a.file);
+      await this.togli(a.file, x, da.file);
+    }
+    await this.p.note.cambiaFm(da.file, (fm) => {
+      const ora = r.unico.includes(da.tipo) ? [] : lista(fm[r.id]);
+      fm[r.id] = [...ora, this.p.note.link(a.file, da.file.path)];
+    });
+  }
+  private async togli(da: TFile, relazione: string, a: TFile) {
+    const e = (x: unknown) => this.p.note.risolvi(x, da.path)?.path === a.path;
+    if (!lista(this.p.indice.nota(da.path)?.fm[relazione]).some(e)) return;
     await this.p.note.cambiaFm(da, (fm) => {
-      const ora = lista(fm[v.relazione.id]);
-      if (ora.some((x) => this.p.note.risolvi(x, da.path)?.path === a.path)) return;
-      fm[v.relazione.id] = [...ora, this.p.note.link(a, da.path)];
+      const resto = lista(fm[relazione]).filter((x) => !e(x));
+      if (resto.length) fm[relazione] = resto;
+      else delete fm[relazione];
     });
   }
   /** Toglie il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
@@ -63,5 +82,10 @@ export class Legami {
       if (resto.length) fm[l.relazione.id] = resto;
       else delete fm[l.relazione.id];
     });
+    // Una relazione uguale nei due versi può essere scritta in tutte e due le note.
+    if (l.altra && l.relazione.etichetta === l.relazione.inversa) {
+      const qui = l.inversa ? this.p.indice.legami(l.altra).find((x) => x.relazione === l.relazione && !x.inversa) : l;
+      if (qui?.altra) await this.togli(qui.altra.file, l.relazione.id, qui.da);
+    }
   }
 }

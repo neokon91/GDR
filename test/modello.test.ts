@@ -9,6 +9,7 @@ import {
   nomeFile,
   notaNuova,
   relazioniFra,
+  riguarda,
   senzaLink,
   eMappa,
 } from "../src/cuore/modello";
@@ -19,17 +20,17 @@ test("il modello del nucleo è integro e l'utente lo estende", () => {
   const guai: string[] = [];
   const m = leggiModello(BASE, null, guai);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 10);
+  assert.equal(m.tipi.length, 11);
   const u = leggiModello(
     BASE,
     "tipi:\n  nave: { nome: Nave, cartella: ../Navi, campi: { ciurma: { tipo: numero } } }\n  luogo: { campi: { odore: { etichetta: Odore } } }\nrelazioni:\n  salpa_da: { da: [nave], a: [luogo, boh] }\n",
     guai,
   );
-  assert.equal(u.tipi.length, 11);
+  assert.equal(u.tipi.length, 12);
   assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
   assert.ok(u.tipi.find((t) => t.id === "luogo")!.campi.some((c) => c.chiave === "tensione"));
   assert.equal(guai.length, 1);
-  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 10);
+  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 11);
 });
 
 test("il nucleo non nomina un gioco", () => {
@@ -41,7 +42,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
   const pl = relazioniFra(m, "personaggio", "luogo").map((r) =>
     r.inversa ? r.relazione.inversa : r.relazione.etichetta,
   );
-  assert.deepEqual(pl, ["Si trova in", "Controlla", "Legato a"]);
+  assert.deepEqual(pl, ["Si trova in", "Viene da", "Controlla", "Cerca", "Ha creato", "Legato a"]);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "nemico_di").length, 1);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "fa_parte_di").length, 2);
 });
@@ -59,7 +60,7 @@ test("i pacchetti si sommano al nucleo", () => {
   const guai: string[] = [],
     m = leggiModello(BASE, null, guai, [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 14);
+  assert.equal(m.tipi.length, 20);
   const r = m.relazioni.find((x) => x.id === "si_trova_in")!;
   assert.ok(r.da.includes("personaggio") && r.da.includes("cultura") && r.svelabile);
 });
@@ -96,4 +97,46 @@ test("fra due note del mondo c'è sempre un legame possibile", () => {
   const m = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const mondo = m.tipi.map((t) => t.id).filter((t) => !["sessione", "scontro", "tabella", "indizio"].includes(t));
   for (const da of mondo) for (const a of mondo) assert.ok(relazioniFra(m, da, a).length, `${da} e ${a}`);
+});
+
+test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", () => {
+  const guai: string[] = [];
+  const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
+  const m = leggiModello(BASE, null, guai, [profondo]);
+  assert.deepEqual(guai, []);
+  const vocabolario = { ...parse(BASE).campi, ...parse(profondo).campi };
+  const usati = new Set(m.tipi.flatMap((t) => t.campi.map((c) => c.chiave)));
+  // Nel vocabolario non resta niente che nessuno usa, e un pacchetto non ridefinisce un campo del nucleo.
+  for (const k of Object.keys(vocabolario)) assert.ok(usati.has(k), k);
+  for (const k of Object.keys(parse(profondo).campi)) assert.ok(!(k in parse(BASE).campi), k);
+  const relazioni = new Set(m.relazioni.map((r) => r.id));
+  for (const t of m.tipi) {
+    for (const c of t.campi) {
+      assert.ok(c.chiave === "genere" || c.chiave in vocabolario, `${t.id}.${c.chiave}`);
+      assert.ok(!relazioni.has(c.chiave), `${c.chiave} è anche una relazione`);
+      if (c.tipo === "testo" || c.tipo === "lista") assert.ok(c.aiuto, `${t.id}.${c.chiave}: manca un esempio`);
+    }
+    if (["tabella", "sessione"].includes(t.id)) continue;
+    // Appena scelto il genere si vede qualcosa che gli altri non hanno, ma mai un modulo da compilare.
+    for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""]) {
+      const subito = t.campi.filter((c) => c.base && riguarda(c, g)).length;
+      assert.ok(subito >= 2 && subito <= 9, `${t.id} ${g}: ${subito}`);
+    }
+    for (const g of t.generi) assert.ok(g.descrizione, `${t.id} ${g.nome}`);
+  }
+  for (const r of m.relazioni) for (const x of r.esclude) assert.ok(relazioni.has(x), x);
+});
+
+test("un campo del vocabolario non cambia forma, e un genere sbagliato si dice", () => {
+  const guai: string[] = [];
+  const m = leggiModello(
+    BASE,
+    "campi: { odore: { etichetta: Odore } }\ntipi:\n  luogo:\n    generi: { nave: porta altrove }\n    campi:\n      odore: { per: [nave] }\n      livelli: { tipo: testo }\n      clima: { per: [boh] }\n",
+    guai,
+  );
+  const luogo = m.tipi.find((t) => t.id === "luogo")!;
+  const odore = luogo.campi.find((c) => c.chiave === "odore")!;
+  assert.deepEqual([odore.etichetta, riguarda(odore, "nave"), riguarda(odore, "regione")], ["Odore", true, false]);
+  assert.ok(!luogo.campi.some((c) => c.chiave === "livelli"));
+  assert.equal(guai.length, 2);
 });

@@ -7,6 +7,9 @@ import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
+/** Chi può stare in uno scontro coi suoi numeri. */
+const CHI = new Set(["creatura", "personaggio"]);
+
 export class Scontri {
   constructor(private p: Nucleo) {}
 
@@ -29,8 +32,8 @@ export class Scontri {
     const { nome, quanti } = leggiQuanti(scritto);
     if (!nome) return;
     const uguale = (x: { nome: string }) => piano(x.nome) === piano(nome);
-    const nota = this.p.indice.diTipo("personaggio").find(uguale);
-    const voce = this.p.contenuti.voci().find((v) => v.tipo === "personaggio" && uguale(v));
+    const nota = [...CHI].flatMap((t) => this.p.indice.diTipo(t)).find(uguale);
+    const voce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uguale(v));
     if (nota) await this.schieraNota(path, nota, quanti);
     else await this.entra(path, voce ? { nome: voce.nome, quanti, voce: voce.id } : { nome, quanti });
   }
@@ -40,7 +43,7 @@ export class Scontri {
       if (typeof v === "string") return this.schieraScritto(path, v);
       return eVoce(v) ? this.entra(path, { nome: v.nome, quanti: "1", voce: v.id }) : this.schieraNota(path, v, "1");
     };
-    new ScegliNota(this.p, new Set(["personaggio", "fazione"]), path, (v) => void schiera(v), true).open();
+    new ScegliNota(this.p, new Set([...CHI, "fazione"]), path, (v) => void schiera(v), true).open();
   }
 
   private entra(path: string, chi: Dati) {

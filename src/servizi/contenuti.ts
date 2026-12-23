@@ -88,16 +88,16 @@ export class Contenuti {
     await this.p.config.carica();
   }
 
-  /** Il testo di una voce; se è una creatura lo compone la scheda del gioco, dai suoi valori. */
+  /** Il testo di una voce, coi suoi valori composti dalla scheda del gioco. */
   testo(v: Voce): string {
     const scheda = this.p.config.modulo?.schede[v.tipo];
     const valori = scheda && Object.keys(v.gioco).length ? rendi(scheda, v.gioco) : "";
-    return v.testo || valori;
+    return [valori, v.testo].filter(Boolean).join("\n\n");
   }
   /** Una voce diventa una nota del mondo, coi suoi numeri: da lì in poi è tua. */
   async crea(v: Voce): Promise<TFile | null> {
     const { nome, licenza } = v.raccolta;
-    const props: Dati = { fonte: licenza ? `${nome} (${licenza})` : nome };
+    const props: Dati = { ...v.campi, fonte: licenza ? `${nome} (${licenza})` : nome };
     const { modulo } = this.p.config;
     if (modulo && Object.keys(v.gioco).length) scriviGioco(props, modulo, v.tipo, v.gioco, v.nome);
     return this.p.note.crea(v.tipo, v.nome, props, v.testo);

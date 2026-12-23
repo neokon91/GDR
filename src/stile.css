@@ -129,13 +129,17 @@
 }
 .gdr-campi > div {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
   align-items: center;
   gap: var(--size-4-2);
 }
 .gdr-campi dt {
   color: var(--text-muted);
   font-weight: normal;
+}
+.gdr-campi dt .gdr-segreto {
+  margin-left: var(--size-4-1);
+  color: var(--text-faint);
 }
 .gdr-campi dd {
   margin: 0;

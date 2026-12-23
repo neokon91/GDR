@@ -28,12 +28,14 @@ const RARITA = {
   "molto-rara": "molto raro",
   leggendaria: "leggendario",
 };
+const GENERI = { arma: "arma", armatura: "protezione", pozione: "sostanza", pergamena: "documento" };
 export const magico = (o) => ({
   id: o.id,
   nome: o.nome,
   genere: "Oggetti magici",
   tipo: "oggetto",
   riga: `${parole(o.categoria)}, ${RARITA[o.rarita] ?? parole(o.rarita ?? "")}${o.richiede_sintonia ? ", richiede sintonia" : ""}`,
+  campi: { genere: GENERI[o.categoria] ?? "strumento" },
   gioco: {
     ...(RARITA[o.rarita] ? { rarita: RARITA[o.rarita] } : {}),
     ...(o.richiede_sintonia ? { sintonia: true } : {}),

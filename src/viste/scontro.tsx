@@ -2,6 +2,7 @@ import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
 import type { Dati } from "../cuore/valori";
+import { Campi } from "./campi";
 import { Aggiungi, BloccoRotto, Icona, Md, useMondo } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
@@ -11,7 +12,9 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
   useMondo(p);
   if (errore) return <BloccoRotto errore={errore} />;
   const cc = combattenti(dati),
-    gruppo = p.indice.gruppo();
+    gruppo = p.indice.gruppo(),
+    nota = p.indice.nota(path),
+    tipo = nota && p.config.tipo(nota.tipo);
   const cambia = (fn: Cambia) => void p.note.cambiaBlocco(path, "scontro", fn);
   return (
     <div class="gdr gdr-scontro">
@@ -53,6 +56,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </div>
+      {nota && tipo && <Campi p={p} nota={nota} tipo={tipo} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { Campo } from "../cuore/modello";
+import { leggibile, type Campo } from "../cuore/modello";
 import { numero, testo } from "../cuore/valori";
 
 const ATTESA = 700;
@@ -41,6 +41,7 @@ export function CampoNota({ campo, valore, scrivi }: Props) {
 }
 
 function CampoScritto({ campo, valore, scrivi }: Props) {
+  const scritto = leggibile(campo, valore);
   const [bozza, setBozza] = useState<string | null>(null);
   const attesa = useRef(0);
   const daSalvare = useRef<string | null>(null);
@@ -49,8 +50,16 @@ function CampoScritto({ campo, valore, scrivi }: Props) {
     window.clearTimeout(attesa.current);
     const t = daSalvare.current;
     daSalvare.current = null;
-    if (t === null || t === testo(valore)) return;
-    scrivi(campo.tipo === "numero" ? (numero(t) ?? null) : t);
+    if (t === null || t === scritto) return;
+    if (campo.tipo === "numero") scrivi(numero(t) ?? null);
+    else if (campo.tipo === "lista")
+      scrivi(
+        t
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
+      );
+    else scrivi(t);
   };
   // Chi smonta il blocco (cambiare nota, chiudere la scheda) non deve far perdere l'ultima parola.
   const salvaOra = useRef(salva);
@@ -59,9 +68,9 @@ function CampoScritto({ campo, valore, scrivi }: Props) {
   // La nota è cambiata altrove: si mostra quello che c'è scritto, ma non sotto le dita di chi scrive.
   useEffect(() => {
     if (!attivo.current) setBozza(null);
-  }, [valore]);
+  }, [scritto]);
 
-  const mostrato = bozza ?? testo(valore);
+  const mostrato = bozza ?? scritto;
   const comune = {
     "aria-label": campo.etichetta,
     value: mostrato,
@@ -82,7 +91,7 @@ function CampoScritto({ campo, valore, scrivi }: Props) {
     <div class="gdr-cresce" data-testo={mostrato}>
       <textarea
         rows={1}
-        placeholder="scrivi…"
+        placeholder={campo.aiuto || "scrivi…"}
         {...comune}
         onKeyDown={(e) => {
           if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;

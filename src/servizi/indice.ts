@@ -103,6 +103,21 @@ export class Indice {
     return [...miei, ...(entranti.get(n.file.path) ?? []).filter((l) => !visti.has(chiave(l)))];
   }
 
+  /** Le note che si raggiungono seguendo questa relazione, dalla più vicina: il molo, poi il porto, poi la città. */
+  catena(n: Nota, r: Relazione): Nota[] {
+    const { note } = this.leggi(),
+      out: Nota[] = [];
+    let strato = [n];
+    while (strato.length) {
+      strato = strato
+        .flatMap((x) => this.uscenti(x, note))
+        .flatMap((l) => (l.relazione.id === r.id && l.altra ? [l.altra] : []))
+        .filter((x, i, tutte) => !out.includes(x) && tutte.indexOf(x) === i);
+      out.push(...strato);
+    }
+    return out;
+  }
+
   /** Le note citate nel testo che non hanno ancora una relazione con questa. */
   citate(n: Nota): Nota[] {
     const legate = new Set(this.legami(n).map((l) => l.altra?.file.path)),

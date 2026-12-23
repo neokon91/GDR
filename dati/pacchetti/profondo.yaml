@@ -1,6 +1,24 @@
-# Pacchetto facoltativo: si accende dalle impostazioni.
+# Pacchetto facoltativo: si accende dalle impostazioni. I campi sono quelli del nucleo; qui solo quelli che mancano.
 nome: Worldbuilding profondo
-descrizione: Popoli, culture, divinità ed epoche.
+descrizione: Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia.
+campi:
+  nomi: { etichetta: Come sono i nomi, aiuto: "brevi, con la madre al posto del cognome" }
+  cibo: { etichetta: Che cosa si mangia, aiuto: "pane di alghe, mai carne rossa" }
+  morti: { etichetta: Che cosa fanno dei morti, aiuto: "li affidano alla marea" }
+  feste: { etichetta: Feste, tipo: lista, aiuto: "Notte dei fuochi, Prima rete" }
+  dote: { etichetta: Una dote, aiuto: "vedono nel buio, ma non i colori" }
+  vita: { etichetta: Quanto vivono, aiuto: "sessant'anni, gli ultimi venti in mare" }
+  ambito: { etichetta: Su che cosa ha potere, aiuto: "maree, promesse, naufraghi" }
+  silenzio: { etichetta: Su cosa tace, segreto: true, aiuto: "la domanda a cui non risponde mai" }
+  inizio: { etichetta: Inizia con, aiuto: "980, la fondazione" }
+  fine: { etichetta: Finisce con, aiuto: "1021, il grande crollo" }
+  suono: { etichetta: Come suona, aiuto: "consonanti dure, niente erre" }
+  scrittura: { etichetta: Come si scrive, aiuto: "nodi su una corda" }
+  parole: { etichetta: Parole da usare al tavolo, tipo: lista, aiuto: "seth = mare, oru = casa" }
+  condizioni: { etichetta: Perché si avveri, segreto: true, aiuto: "tre campane, e nessuno a suonarle" }
+  pena: { etichetta: Che cosa rischia chi la viola, aiuto: "la mano, o l'esilio" }
+  interesse: { etichetta: A chi conviene, segreto: true, aiuto: "a chi l'ha scritta, di solito" }
+  limiti: { etichetta: Che cosa non può fare, aiuto: "mai riportare chi è annegato" }
 tipi:
   cultura:
     nome: Cultura
@@ -8,29 +26,61 @@ tipi:
     cartella: Culture
     domanda: Che cosa per loro è normale, e per gli altri no?
     campi:
-      valori: { etichetta: Valori, tipo: testo }
-      usanza: { etichetta: Un'usanza, tipo: testo }
-      tabu: { etichetta: Tabù, tipo: testo }
-      lingua: { etichetta: Lingua, tipo: testo }
+      in_breve: { base: true }
+      valori: { base: true }
+      usanza: { base: true }
+      tabu: { base: true }
+      nomi: {}
+      cibo: {}
+      feste: {}
+      morti: {}
+      economia: {}
+      simbolo: {}
+      dicerie: { etichetta: Che cosa ne dicono gli altri }
+      gancio: {}
+      verita: {}
   popolo:
     nome: Popolo
     icona: users
     cartella: Popoli
     domanda: Che cosa si racconta di loro che non è vero?
     campi:
-      aspetto: { etichetta: Aspetto, tipo: testo }
-      dote: { etichetta: Una dote, tipo: testo }
-      verita: { etichetta: La verità, tipo: testo, segreto: true }
+      in_breve: { base: true }
+      aspetto: { base: true }
+      dote: { base: true }
+      dicerie: { base: true }
+      vita: {}
+      nomi: {}
+      ambiente: {}
+      diffusione: {}
+      origine: { aiuto: "da dove dicono di venire" }
+      gancio: {}
+      verita: {}
   divinita:
     nome: Divinità
     icona: sun
     cartella: Divinità
     domanda: Che cosa chiede, e che cosa dà in cambio?
+    generi:
+      maggiore: la conoscono tutti
+      minore: di un posto, di un mestiere, di una famiglia
+      spirito: abita qualcosa, e non se ne allontana
+      antenato: era come noi
+      primordiale: c'era prima
     campi:
-      ambito: { etichetta: Ambito, tipo: testo }
-      simbolo: { etichetta: Simbolo, tipo: testo }
-      chiede: { etichetta: Chiede, tipo: testo }
-      silenzio: { etichetta: Su cosa tace, tipo: testo, segreto: true }
+      in_breve: { base: true }
+      ambito: { base: true }
+      chiede: { base: true }
+      offre: { base: true }
+      aspetto: { aiuto: "come appare, quando appare" }
+      simbolo: {}
+      segni: {}
+      riti: {}
+      tabu: {}
+      portata: {}
+      silenzio: {}
+      gancio: {}
+      verita: {}
   epoca:
     nome: Epoca
     icona: hourglass
@@ -38,11 +88,110 @@ tipi:
     data: inizio
     domanda: Che cosa ne resta ancora in piedi?
     campi:
-      inizio: { etichetta: Inizia con, tipo: testo }
-      fine: { etichetta: Finisce con, tipo: testo }
-      resta: { etichetta: Ne resta, tipo: testo }
+      in_breve: { base: true }
+      inizio: { base: true }
+      fine: { base: true }
+      resta: { base: true }
+      valori: { etichetta: Che cosa contava }
+      dicerie: { etichetta: Come la si ricorda }
+      verita: {}
+  lingua:
+    nome: Lingua
+    icona: message-circle
+    cartella: Lingue
+    domanda: Quale parola non si può tradurre?
+    generi:
+      parlata: si usa tutti i giorni
+      dotta: si scrive più di quanto si parli
+      sacra: si usa solo nei riti
+      gergo: serve a non farsi capire
+    campi:
+      in_breve: { base: true }
+      suono: { base: true }
+      parole: { base: true }
+      scrittura: {}
+      diffusione: {}
+      nomi: {}
+      verita: {}
+  leggenda:
+    nome: Leggenda
+    icona: book-open-text
+    cartella: Leggende
+    domanda: Chi ci guadagna, se la gente ci crede?
+    generi:
+      mito: spiega perché le cose sono così
+      leggenda: racconta di qualcuno, e ingrandisce
+      profezia: dice che cosa accadrà
+    campi:
+      in_breve: { base: true }
+      contenuto: { base: true, etichetta: Come la si racconta, aiuto: "con le parole di chi la dice" }
+      verita: { base: true }
+      stato: { per: [profezia], base: true, opzioni: [attesa, si sta compiendo, avverata, sventata], segreto: true }
+      condizioni: { per: [profezia], base: true }
+      segni: { per: [profezia] }
+      diffusione: {}
+      dicerie: { etichetta: Le altre versioni }
+      gancio: {}
+  legge:
+    nome: Legge
+    icona: scale
+    cartella: Leggi
+    data: quando
+    domanda: Chi la viola ogni giorno, e perché nessuno lo ferma?
+    generi:
+      legge: vale per tutti, da sempre
+      divieto: una cosa che non si può più fare
+      privilegio: una cosa che può fare solo qualcuno
+      trattato: due poteri si sono messi d'accordo
+    campi:
+      contenuto: { base: true, etichetta: Che cosa stabilisce, aiuto: "nessuna luce sui moli dopo il tramonto" }
+      pena: { per: [legge, divieto], base: true }
+      chiede: { per: [privilegio, trattato] }
+      offre: { per: [privilegio, trattato] }
+      interesse: { base: true }
+      stato: { opzioni: [in vigore, ignorata, contestata, abolita] }
+      quando: { etichetta: In vigore da }
+      gancio: {}
+      verita: {}
+  risorsa:
+    nome: Risorsa
+    icona: pickaxe
+    cartella: Risorse
+    domanda: Chi resta senza, se finisce?
+    generi:
+      materia: si estrae o si raccoglie
+      prodotto: qualcuno la lavora
+      lusso: serve a mostrare che la si ha
+      magica: fa cose che le altre non fanno
+    campi:
+      in_breve: { base: true }
+      uso: { base: true }
+      origine: { base: true, etichetta: Da dove si ricava }
+      diffusione: { base: true }
+      aspetto: {}
+      valore: {}
+      prezzo: { per: [magica] }
+      gancio: {}
+      verita: {}
+  magia:
+    nome: Magia
+    icona: sparkles
+    cartella: Magie
+    domanda: Che cosa toglie a chi la usa?
+    campi:
+      in_breve: { base: true }
+      origine: { base: true, etichetta: Da dove viene, aiuto: "dal sale, e da chi ci è morto" }
+      prezzo: { base: true, segreto: false }
+      limiti: { base: true }
+      accesso: { etichetta: Chi può usarla, aiuto: "chi è nato con la bassa marea" }
+      segni: { etichetta: Come la si riconosce }
+      riti: {}
+      stato: { opzioni: [diffusa, rara, proibita, dimenticata] }
+      dicerie: {}
+      gancio: {}
+      verita: {}
 relazioni:
-  si_trova_in: { da: [cultura, popolo] }
+  si_trova_in: { da: [cultura, popolo, divinita, risorsa] }
   appartiene_a:
     {
       etichetta: Appartiene a,
@@ -51,9 +200,46 @@ relazioni:
       a: [cultura, popolo],
       svelabile: true,
     }
-  venera: { etichetta: Venera, inversa: Venerata da, da: [personaggio, fazione, cultura, popolo], a: [divinita] }
-  accade_in: { etichetta: Accade in, inversa: Vi accade, da: [evento], a: [epoca], svelabile: true }
-  segue: { etichetta: Viene dopo, inversa: Viene prima di, da: [epoca], a: [epoca], svelabile: true }
-  coinvolge: { a: [cultura, popolo, divinita] }
-  legato_a: { da: [cultura, popolo, divinita, epoca], a: [cultura, popolo, divinita, epoca] }
-  in_gioco: { a: [cultura, popolo, divinita, epoca] }
+  venera: { etichetta: Venera, inversa: Venerata da, da: [personaggio, fazione, cultura, popolo, luogo], a: [divinita] }
+  parla:
+    {
+      etichetta: Parla,
+      inversa: Parlata da,
+      da: [personaggio, creatura, cultura, popolo],
+      a: [lingua],
+      svelabile: true,
+    }
+  usa: { etichetta: Usa, inversa: Usata da, da: [personaggio, creatura, fazione, cultura, oggetto], a: [magia] }
+  accade_in: { etichetta: Accade in, inversa: Vi accade, da: [evento], a: [epoca], svelabile: true, unico: [evento] }
+  segue:
+    {
+      etichetta: Viene dopo,
+      inversa: Viene prima di,
+      da: [epoca],
+      a: [epoca],
+      svelabile: true,
+      unico: [epoca],
+      catena: true,
+    }
+  racconta_di:
+    {
+      etichetta: Racconta di,
+      inversa: Se ne racconta in,
+      da: [leggenda],
+      a: [luogo, personaggio, creatura, fazione, evento, oggetto, popolo, divinita, epoca, magia],
+      svelabile: true,
+    }
+  emana: { etichetta: Ha emanato, inversa: Emanata da, da: [personaggio, fazione], a: [legge], svelabile: true }
+  vale_in: { etichetta: Vale in, inversa: Leggi, da: [legge], a: [luogo, fazione], svelabile: true }
+  produce: { etichetta: Produce, inversa: Prodotta da, da: [luogo, fazione], a: [risorsa], svelabile: true }
+  dipende_da: { etichetta: Dipende da, inversa: Serve a, da: [luogo, fazione], a: [risorsa] }
+  fatto_di: { etichetta: Fatto di, inversa: Se ne fanno, da: [oggetto], a: [risorsa], svelabile: true }
+  controlla: { a: [risorsa] }
+  coinvolge: { a: [cultura, popolo, divinita, leggenda, legge, risorsa, magia] }
+  legato_a:
+    {
+      da: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia],
+      a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia],
+    }
+  in_gioco: { a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia] }
+  porta_a: { a: [popolo, divinita, leggenda, legge, risorsa, magia] }

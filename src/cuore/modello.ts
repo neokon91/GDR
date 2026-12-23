@@ -6,19 +6,28 @@ import { lista, oggetto, testo, type Dati } from "./valori";
 export type Campo = {
   chiave: string;
   etichetta: string;
-  tipo: "testo" | "numero" | "si_no" | "scelta" | "coppie" | "voci";
+  tipo: "testo" | "numero" | "si_no" | "scelta" | "lista" | "coppie" | "voci";
   /** Le scelte: che cosa si scrive nella nota, e come si legge. */
   opzioni: { valore: string; nome: string }[];
   segreto: boolean;
   /** Sta sotto questa chiave, insieme ad altri. */
   gruppo: string;
+  /** Un esempio, mostrato finché è vuoto. */
+  aiuto: string;
+  /** Si vede subito, anche vuoto. */
+  base: boolean;
+  /** Solo per questi generi; nessuno vuol dire tutti. */
+  per: string[];
 };
+export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
   id: string;
   nome: string;
   icona: string;
   cartella: string;
   domanda: string;
+  /** Che cosa può essere una nota di questo tipo. */
+  generi: Genere[];
   campi: Campo[];
   /** La proprietà che dice quando: mette la nota nella cronologia. */
   data: string;
@@ -34,6 +43,12 @@ export type Relazione = {
   da: string[];
   a: string[];
   svelabile: boolean;
+  /** Una nota di questi tipi ne ha una sola. */
+  unico: string[];
+  /** Relazioni che non possono stare fra le stesse due note insieme a questa. */
+  esclude: string[];
+  /** Si percorre da una nota all'altra, e non può girare in tondo. */
+  catena: boolean;
 };
 export type Prova = { nome: string; formula: string; riesce: string };
 export type Modulo = {
@@ -49,7 +64,8 @@ export type Modulo = {
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
-const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "coppie", "voci"]);
+const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "coppie", "voci"]);
+const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per"]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
 const RISERVATE = new Set([
   "tipo",
@@ -78,17 +94,42 @@ const RISERVATE = new Set([
   "campaign",
 ]);
 
-function campi(v: unknown, dove: string, guai: string[]): Campo[] {
+/** Un campo da solo, fuori da ogni tipo. */
+export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Campo => ({
+  chiave,
+  etichetta,
+  aiuto,
+  tipo: "testo",
+  opzioni: [],
+  segreto: false,
+  gruppo: "",
+  base: false,
+  per: [],
+});
+
+/** I campi di un tipo. Quelli del vocabolario si citano per nome: il tipo può ritoccarli, ma non cambiarne la forma. */
+function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {}): Campo[] {
   const out: Campo[] = [];
   for (const [chiave, x] of Object.entries(oggetto(v))) {
-    const c = oggetto(x),
+    const comune = oggetto(vocabolario[chiave]),
+      suo = oggetto(x),
+      c = { ...comune, ...suo },
       tipo = testo(c.tipo) || "testo";
+    if (chiave in vocabolario && tipo !== (testo(comune.tipo) || "testo")) {
+      guai.push(
+        `${dove}.${chiave}: nel vocabolario è «${testo(comune.tipo) || "testo"}»; per un'altra forma usa un altro nome`,
+      );
+      continue;
+    }
+    // Quasi sempre è una virgola in un'etichetta senza virgolette.
+    for (const k of Object.keys(c))
+      if (!DI_UN_CAMPO.has(k)) guai.push(`${dove}.${chiave}: «${k}» non vuol dire niente qui; manca una virgoletta?`);
     if (!ID.test(chiave) || RISERVATE.has(chiave)) {
       guai.push(`${dove}: il campo «${chiave}» ha un nome non valido o riservato`);
       continue;
     }
     if (!TIPI_CAMPO.has(tipo)) {
-      guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, coppie, voci)`);
+      guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, lista, coppie, voci)`);
       continue;
     }
     const opzioni = Array.isArray(c.opzioni)
@@ -108,6 +149,9 @@ function campi(v: unknown, dove: string, guai: string[]): Campo[] {
       opzioni,
       segreto: c.segreto === true,
       gruppo: testo(c.in),
+      aiuto: testo(c.aiuto),
+      base: c.base === true,
+      per: lista(c.per).map(testo).filter(Boolean),
     });
   }
   return out;
@@ -119,7 +163,7 @@ function fondi(a: Dati, b: Dati): Dati {
   for (const [k, v] of Object.entries(b)) {
     const x = out[k];
     out[k] =
-      (k === "da" || k === "a") && Array.isArray(x)
+      ["da", "a", "unico", "esclude"].includes(k) && Array.isArray(x)
         ? [...new Set([...x, ...lista(v)])]
         : v && x && typeof v === "object" && typeof x === "object" && !Array.isArray(v) && !Array.isArray(x)
           ? fondi(x as Dati, v as Dati)
@@ -127,6 +171,15 @@ function fondi(a: Dati, b: Dati): Dati {
   }
   return out;
 }
+
+const campoGenere = (generi: Genere[]): Campo => ({
+  ...campoLibero("genere", "Che cos'è"),
+  tipo: "scelta",
+  base: true,
+  opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
+});
+/** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
+export const riguarda = (c: Campo, genere: unknown): boolean => !c.per.length || c.per.includes(testo(genere));
 
 /** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
 export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
@@ -142,6 +195,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     pacchetti.reduce((m, p) => fondi(m, oggetto(parse(p))), oggetto(parse(base))),
     extra,
   );
+  const vocabolario = oggetto(grezzo.campi);
   const tipi: Tipo[] = [];
   for (const [id, x] of Object.entries(oggetto(grezzo.tipi))) {
     const t = oggetto(x);
@@ -152,13 +206,20 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     const nome = testo(t.nome) || id;
     // La cartella resta dentro il vault, senza caratteri che un sistema rifiuta.
     const cartella = (testo(t.cartella) || nome).split("/").map(nomeFile).filter(Boolean).join("/");
+    const generi = Object.entries(oggetto(t.generi)).map(([g, d]) => ({ nome: g, descrizione: testo(d) }));
+    const suoi = campi(t.campi, id, guai, vocabolario);
+    for (const c of suoi)
+      for (const g of c.per)
+        if (!generi.some((x) => x.nome === g)) guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
+    if (generi.length) suoi.unshift(campoGenere(generi));
     tipi.push({
       id,
       nome,
       icona: testo(t.icona) || "file",
       cartella,
       domanda: testo(t.domanda),
-      campi: campi(t.campi, id, guai),
+      generi,
+      campi: suoi,
       data: testo(t.data),
       orologio: t.orologio === true,
       nasce: oggetto(t.nasce),
@@ -184,6 +245,9 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       da: capi(r.da),
       a: capi(r.a),
       svelabile: r.svelabile === true,
+      unico: lista(r.unico).map(testo),
+      esclude: lista(r.esclude).map(testo),
+      catena: r.catena === true,
     });
   }
   return { tipi, relazioni };
@@ -282,7 +346,9 @@ export const allaNascita = (tipo: Tipo, mondo: string): Dati =>
   Object.fromEntries(Object.entries(tipo.nasce).map(([k, v]) => [k, typeof v === "string" ? rendi(v, { mondo }) : v]));
 /** Un valore come si legge: di una scelta, il suo nome. */
 export const leggibile = (c: Campo, v: unknown): string =>
-  c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v);
+  c.tipo === "lista"
+    ? lista(v).map(testo).filter(Boolean).join(", ")
+    : (c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v));
 
 const FENCE = "```";
 const CON_BLOCCO = ["sessione", "scontro", "tabella"];

@@ -1,5 +1,5 @@
 import { compiuto, inCorso, MASSIMO, prossimo, type Orologio } from "../cuore/tempo";
-import type { Campo } from "../cuore/modello";
+import { campoLibero } from "../cuore/modello";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -76,7 +76,7 @@ export function Minaccia({ p, nota, o }: Props) {
   );
 }
 
-const PRESAGIO: Campo = { chiave: "presagi", etichetta: "", tipo: "testo", opzioni: [], segreto: true, gruppo: "" };
+const PRESAGIO = campoLibero("presagi", "", "che cosa si vede quando ci arriva");
 /** L'orologio nella sua nota: qui si scrive che cosa si vede a ogni passo. */
 export function SchedaOrologio({ p, nota, o }: Props) {
   return (

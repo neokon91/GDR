@@ -89,7 +89,7 @@ export class Atlas {
       for (const c of cc) {
         const voce = c.voce ? this.p.contenuti.voce(c.voce) : null;
         const f = voce ? await this.notaDi(voce) : this.p.note.risolvi(c.nota, path);
-        const nota = f && (this.p.indice.nota(f.path) ?? { file: f, nome: f.basename, tipo: "personaggio", fm: {} });
+        const nota = f && (this.p.indice.nota(f.path) ?? { file: f, nome: f.basename, tipo: "creatura", fm: {} });
         chi.push(nota ? { nome: nota.nome, nota } : { nome: c.nome });
       }
       await this.porta(api, collezione, chi);

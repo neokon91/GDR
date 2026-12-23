@@ -4,9 +4,9 @@ nome: D&D 5.5e
 dado: 1d20
 # Le note di questi tipi sono anche statblock di Atlas VTT, disegnati col modello `dati/atlas/` che ha questo id.
 # I valori stanno allora fra le proprietà della nota, una volta sola: li leggono sia questo plugin sia Atlas.
-statblock: { personaggio: creatura-55-it-gdr55e }
+statblock: { personaggio: creatura-55-it-gdr55e, creatura: creatura-55-it-gdr55e }
 campi:
-  personaggio:
+  personaggio: &numeri
     livello: { etichetta: Livello, tipo: numero }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
@@ -39,12 +39,19 @@ campi:
     azioni_bonus: { etichetta: Azioni bonus, tipo: voci }
     reazioni: { etichetta: Reazioni, tipo: voci }
     azioni_leggendarie: { etichetta: Azioni leggendarie, tipo: voci }
+  creatura: *numeri
   oggetto:
     rarita: { etichetta: Rarità, tipo: scelta, opzioni: [comune, non comune, raro, molto raro, leggendario] }
     sintonia: { etichetta: Richiede sintonia, tipo: si_no }
-    danno: { etichetta: Danno, tipo: testo }
+    danno: { etichetta: Danno, tipo: testo, per: [arma, sostanza], aiuto: "1d8 perforante" }
+    ca: { etichetta: CA, tipo: testo, per: [protezione], aiuto: "14 + Des (max 2)" }
+    proprieta: { etichetta: Proprietà, tipo: testo, per: [arma, protezione], aiuto: "accurata, leggera" }
+    padronanza: { etichetta: Padronanza, tipo: testo, per: [arma], aiuto: "rallentare" }
+    cariche: { etichetta: Cariche, tipo: testo, aiuto: "7, ne torna 1d6+1 all'alba" }
+    costo: { etichetta: Costo, tipo: testo, aiuto: "50 mo" }
+    peso: { etichetta: Peso, tipo: testo, aiuto: "1,5 kg" }
 tiri:
-  personaggio:
+  personaggio: &tiri
     - {
         nome: Iniziativa,
         formula: "1d20{{#if iniziativa includeZero=true}}{{segno iniziativa}}{{else}}{{mod destrezza}}{{/if}}",
@@ -55,11 +62,12 @@ tiri:
     - { nome: Intelligenza, formula: "1d20{{mod intelligenza}}" }
     - { nome: Saggezza, formula: "1d20{{mod saggezza}}" }
     - { nome: Carisma, formula: "1d20{{mod carisma}}" }
+  creatura: *tiri
   oggetto:
     - { nome: Danno, formula: "{{danno}}" }
 # Gli aiutanti saltano da soli quello che manca: vedi `src/cuore/modelli.ts`.
 schede:
-  personaggio: |
+  personaggio: &scheda |
     {{fila "Livello" livello "CA" ca "Iniziativa" (segno iniziativa) "PF" (nota (su pf pf_max) dadi_vita) "Velocità" velocita}}
 
     {{#if forza}}
@@ -79,3 +87,8 @@ schede:
     {{voci "Reazioni" reazioni}}
 
     {{voci "Azioni leggendarie" azioni_leggendarie}}
+  creatura: *scheda
+  oggetto: |
+    {{righe "Danno" danno "CA" ca "Proprietà" proprieta "Padronanza" padronanza "Rarità" rarita "Cariche" cariche "Costo" costo "Peso" peso}}{{#if sintonia}}
+
+    **Richiede sintonia**{{/if}}

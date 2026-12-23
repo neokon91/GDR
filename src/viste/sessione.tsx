@@ -1,7 +1,7 @@
 import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";
-import { senzaLink } from "../cuore/modello";
+import { campoLibero, senzaLink } from "../cuore/modello";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
 import { lista, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -10,6 +10,7 @@ import type { Fase } from "../servizi/sessioni";
 import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
 import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
+import { Campi } from "./campi";
 import { Minaccia } from "./orologio";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -83,20 +84,12 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       if (t) d.set("apertura", t);
       else d.delete("apertura");
     });
-  const data = {
-    chiave: "quando",
-    etichetta: "Quando, nel mondo",
-    tipo: "testo",
-    opzioni: [],
-    segreto: false,
-    gruppo: "",
-  } as const;
   return (
     <>
       <div class="gdr-riga gdr-quando-sessione">
         <span class="gdr-piano">Nel mondo è il</span>
         <CampoNota
-          campo={{ ...data, opzioni: [] }}
+          campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
           valore={nota.fm.quando}
           scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
         />
@@ -202,6 +195,7 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
 }
 
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
+  const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
@@ -230,6 +224,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
         )}
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
+      {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       <Sezione titolo="Che cosa si è mosso nel frattempo?">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Fai passare il tempo
