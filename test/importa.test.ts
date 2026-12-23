@@ -29,7 +29,7 @@ test("importa il mondo del vault precedente senza perdere niente", () => {
     ["luogo", "insediamento", "umido, salmastro", "[[aster.svg]]"],
   );
   assert.deepEqual(corsari.controlla, ["[[Aster]]"]);
-  assert.deepEqual(corsari.si_trova_in, ["[[Aster]]"]);
+  assert.deepEqual(corsari.ha_sede_in, ["[[Aster]]"]);
   assert.deepEqual(corsari.nemico_di, ["[[La Veglia dei Sepolti]]"]);
   assert.deepEqual(korbin.fa_parte_di, ["[[Corsari dell'Ombra]]"]);
   assert.equal(korbin.gioco.dnd55.destrezza, 17);

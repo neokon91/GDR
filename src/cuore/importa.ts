@@ -2,7 +2,7 @@
 // Niente si perde: ciò che non ha un posto resta in `vecchio_gdr`, e i legami senza un equivalente
 // diventano citazioni nel testo, così la nota nuova propone come collegarli.
 import { stringify } from "yaml";
-import { CAMPI, CATEGORIE, DND, GENERI, LEGAMI, PROFONDI, SUPERFLUI } from "./importa-regole";
+import { CAMPI, CATEGORIE, DND, GENERI, LEGAMI, PROFONDI, SUPERFLUI, VALORI } from "./importa-regole";
 import { allaNascita, destinazione, leggibile, nomeFile, type Modello } from "./modello";
 import { lista, numero, pieno, testo, type Dati } from "./valori";
 
@@ -111,19 +111,18 @@ function campiELegami(b: Bozza, bozze: Bozza[], modello: Modello) {
       for (const x of valori) legame(b, chiave, nomeLink(x), bozze, modello);
       continue;
     }
-    const campo = posto(chiave, v, b, modello);
-    if (campo) b.props[campo] = v;
+    const nome = CAMPI[b.tipo]?.[chiave] ?? CAMPI["*"]![chiave] ?? chiave;
+    const tradotto = VALORI[nome]?.[testo(v)] ?? v;
+    if (accetta(nome, tradotto, b, modello)) b.props[nome] = tradotto;
     else if (pieno(v) && !(Array.isArray(v) && !v.length)) b.resto[chiave] = v;
   }
 }
-/** Il campo dove va un vecchio valore: tradotto, o con lo stesso nome. Nessuno se è già occupato o non accetta quel valore. */
-function posto(chiave: string, v: unknown, b: Bozza, modello: Modello): string {
-  const nome = CAMPI[b.tipo]?.[chiave] ?? CAMPI["*"]![chiave] ?? chiave;
+/** Se il campo esiste per questo tipo, è libero e può tenere quel valore. */
+function accetta(nome: string, v: unknown, b: Bozza, modello: Modello): boolean {
   const c = modello.tipi.find((t) => t.id === b.tipo)?.campi.find((x) => x.chiave === nome);
-  if (!c || !leggibile(c, v) || pieno(b.props[nome])) return "";
-  if (c.tipo === "scelta" && !c.opzioni.some((o) => o.valore === testo(v))) return "";
-  if (c.tipo === "numero" && numero(v) === undefined) return "";
-  return nome;
+  if (!c || !leggibile(c, v) || pieno(b.props[nome])) return false;
+  if (c.tipo === "scelta" && !c.opzioni.some((o) => o.valore === testo(v))) return false;
+  return c.tipo !== "numero" || numero(v) !== undefined;
 }
 /** Scrive il legame dal lato giusto; se fra questi due tipi non esiste, il nome resta da rivedere. */
 function legame(b: Bozza, chiave: string, nome: string, bozze: Bozza[], modello: Modello) {

@@ -1,6 +1,8 @@
+import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
+import { testo } from "../cuore/valori";
 import { Campi } from "./campi";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
@@ -12,7 +14,10 @@ import { Svela } from "./svela";
 
 /** La scheda di una nota: solo i campi che servono, gli altri dietro «Aggiungi»; sotto, la parte del gioco. */
 export function Scheda({ p, path }: { p: Nucleo; path: string }) {
-  useMondo(p);
+  const giro = useMondo(p);
+  // Finché non si sa, non si propone.
+  const [elencate, setElencate] = useState(true);
+  useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
   const nota = p.indice.nota(path),
     tipo = nota && p.config.tipo(nota.tipo);
   if (!nota || !tipo)
@@ -25,7 +30,12 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   const dove = destinazione(nota.fm.immagine) || destinazione(nota.fm.image),
     img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null;
   const orologio = tipo.orologio ? leggiOrologio(nota.fm) : null;
+  // In un dungeon le stanze sono il punto: il bottone sta in vista. Altrove è una possibilità fra le altre.
+  const senzaStanze =
+    tipo.stanze.includes(testo(nota.fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
+  const inVista = nota.fm.genere === tipo.stanze[0];
   const altro = [
+    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", icona: "door-open", fai: senzaStanze }] : []),
     ...(tipo.orologio && !orologio
       ? [{ titolo: "Orologio", icona: "clock", fai: () => void p.tempo.passi(nota, 6) }]
       : []),
@@ -46,6 +56,11 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
           <Campi p={p} nota={nota} tipo={tipo} altro={altro} />
         </div>
       </div>
+      {senzaStanze && inVista && (
+        <button class="gdr-inizio" onClick={senzaStanze}>
+          <Icona nome="door-open" /> Elenca le stanze
+        </button>
+      )}
       {orologio && (
         <Riparo>
           <SchedaOrologio p={p} nota={nota} o={orologio} />

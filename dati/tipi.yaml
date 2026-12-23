@@ -19,6 +19,7 @@
 #   data      il campo che dice quando, per la cronologia
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
+#   stanze    i generi che possono elencare le loro stanze nella nota
 # Le `opzioni` possono essere `valore: come si legge`.
 
 campi:
@@ -74,6 +75,31 @@ campi:
   rimedio: { etichetta: Come si ferma, segreto: true, aiuto: "la cura, l'antidoto, il rito contrario" }
   durata: { etichetta: Quanto dura, aiuto: "tre giorni a piedi" }
   diffusione: { etichetta: Quanto è diffuso, tipo: scelta, opzioni: [ovunque, comune, raro, quasi scomparso] }
+  # Dei luoghi
+  di_notte: { etichetta: Di notte, aiuto: "le porte si sbarrano, il molo si riempie" }
+  carattere: { etichetta: Carattere, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
+  confini: { etichetta: Confini, aiuto: "il fiume a est; a sud nessuno è d'accordo" }
+  coesione: { etichetta: Che cosa la tiene unita, aiuto: "una lingua, un debito, un nemico" }
+  stagioni: { etichetta: Con le stagioni, aiuto: "d'inverno il passo sparisce" }
+  tappe: { etichetta: Tappe, tipo: lista, aiuto: "il ponte, la locanda, il cippo" }
+  pedaggio: { etichetta: Pedaggio, aiuto: "due monete a cavallo, o una storia" }
+  chiusura: { etichetta: Se si chiude, segreto: true, aiuto: "in una settimana la città è senza grano" }
+  comanda: { etichetta: Chi comanda davvero, segreto: true, aiuto: "la vedova che tiene i registri" }
+  abitanti: { etichetta: Chi ci abita, aiuto: "conciatori, e chi non può permettersi altro" }
+  ricchezza: { etichetta: Ricchezza, tipo: scelta, opzioni: [misera, modesta, agiata, ricca] }
+  manca: { etichetta: Che cosa manca, aiuto: "legna, medici, giovani" }
+  stranieri: { etichetta: Come tratta gli stranieri, aiuto: "sorrisi, e il prezzo doppio" }
+  evitare: { etichetta: Chi non incontrare, segreto: true, aiuto: "i tre fratelli del vicolo cieco" }
+  orari: { etichetta: Orari, aiuto: "dal tramonto all'ultima campana" }
+  personale: { etichetta: Chi ci lavora, aiuto: "un oste sordo e due nipoti" }
+  retro: { etichetta: Che cosa non mostrano, segreto: true, aiuto: "la botola dietro le botti" }
+  caduta: { etichetta: Perché è caduta, aiuto: "un assedio, una pestilenza, un voto rotto" }
+  occupanti: { etichetta: Chi lo abita adesso, segreto: true, aiuto: "contrabbandieri, e ciò che hanno svegliato" }
+  reazione: { etichetta: Come reagisce agli intrusi, segreto: true, aiuto: "prima il silenzio, poi le porte" }
+  fuga: { etichetta: Via d'uscita nascosta, segreto: true, aiuto: "il pozzo comunica col mare" }
+  tempo: { etichetta: Come scorre il tempo, aiuto: "un giorno qui, un anno fuori" }
+  uscita: { etichetta: Come si torna indietro, aiuto: "dalla stessa porta, ma a ritroso" }
+  effetto: { etichetta: Che cosa fa a chi resta, segreto: true, aiuto: "si dimenticano i nomi" }
   # Solo di qualcuno
   atmosfera: { etichetta: Che cosa si percepisce, aiuto: "odore di alghe, campane lontane" }
   tensione: { etichetta: Tensione, segreto: true, aiuto: "che cosa sta per rompersi, proprio adesso" }
@@ -144,6 +170,7 @@ tipi:
     nome: Luogo
     icona: map-pin
     cartella: Luoghi
+    orologio: true
     domanda: Che cosa c'è di teso qui, proprio adesso?
     generi:
       regione: una terra con dentro altri luoghi
@@ -151,40 +178,74 @@ tipi:
       quartiere: una parte di città con un carattere suo
       edificio: una costruzione sola, viva o in uso
       dungeon: un posto da esplorare, e che si difende
+      stanza: una parte di un altro luogo che merita una nota sua
       rovina: ciò che resta di qualcos'altro
       natura: un bosco, un fiume, una montagna
       via: una strada, una rotta, un passo
       piano: un altro mondo, con altre regole
+    # Dove le stanze si possono elencare nella nota.
+    stanze: [dungeon, edificio, rovina]
     campi:
       in_breve: { base: true }
       atmosfera: { base: true }
       tensione: { base: true }
+      # Terre e strade
+      confini: { per: [regione] }
+      coesione: { per: [regione], base: true }
+      terreno: { per: [regione, natura, via], base: true }
+      clima: { per: [regione, insediamento, natura, piano] }
+      stagioni: { per: [regione, natura] }
+      offre: { per: [natura], base: true, aiuto: "legname, riparo, un veleno raro" }
+      tabu: { per: [natura], etichetta: Che cosa non bisogna fare, aiuto: "accendere fuochi dopo il tramonto" }
+      tappe: { per: [via], base: true }
+      traffico: { per: [via], base: true }
+      pedaggio: { per: [via] }
+      durata: { per: [via] }
+      chiusura: { per: [via] }
+      # Dove si vive
+      dimensione: { per: [insediamento], base: true }
+      governo: { per: [regione, insediamento], base: true }
+      comanda: { per: [insediamento] }
+      abitanti: { per: [quartiere], base: true }
+      servizi: { per: [insediamento, quartiere, edificio], base: true }
+      popolazione: { per: [regione, insediamento, quartiere] }
+      ricchezza: { per: [insediamento, quartiere] }
+      economia: { per: [regione, insediamento, quartiere] }
+      manca: { per: [insediamento] }
+      stranieri: { per: [regione, insediamento, quartiere] }
+      usanza: { per: [regione, insediamento, quartiere] }
+      evitare: { per: [quartiere] }
+      # Che cosa si costruisce
+      uso: { per: [edificio], base: true, aiuto: "locanda, e di notte bisca" }
+      orari: { per: [edificio] }
+      personale: { per: [edificio] }
+      retro: { per: [edificio] }
+      accesso: { per: [edificio, dungeon, stanza, rovina, piano], base: true }
+      difese: { per: [insediamento, edificio, dungeon] }
+      origine: { per: [edificio, dungeon, rovina, via], aiuto: "chi l'ha costruito, e per che cosa" }
+      # Che cosa si esplora
+      era: { per: [rovina], base: true }
+      caduta: { per: [rovina], base: true }
+      resta: { per: [rovina] }
+      occupanti: { per: [dungeon, rovina], base: true }
+      reazione: { per: [dungeon], base: true }
+      fuga: { per: [dungeon] }
+      livelli: { per: [dungeon] }
+      regole: { per: [natura, piano], base: true }
+      tempo: { per: [piano] }
+      uscita: { per: [piano], base: true }
+      effetto: { per: [piano] }
+      minaccia: { per: [regione, dungeon, stanza, rovina, natura, via, piano], base: true }
+      bottino: { per: [dungeon, stanza, rovina, natura] }
       stato:
         {
           opzioni: [fiorente, stabile, in declino, sotto assedio, abbandonato],
           per: [regione, insediamento, quartiere, edificio, via],
         }
-      dimensione: { per: [insediamento], base: true }
-      terreno: { per: [regione, natura, via], base: true }
-      clima: { per: [regione, insediamento, natura, piano] }
-      popolazione: { per: [regione, insediamento, quartiere] }
-      economia: { per: [regione, insediamento, quartiere] }
-      governo: { per: [regione, insediamento], base: true }
-      difese: { per: [insediamento, edificio, dungeon] }
-      servizi: { per: [insediamento, quartiere, edificio], base: true }
-      usanza: { per: [regione, insediamento, quartiere] }
-      uso: { per: [edificio], base: true, aiuto: "locanda, e di notte bisca" }
-      accesso: { per: [edificio, dungeon, rovina, piano], base: true }
-      origine: { per: [edificio, dungeon, rovina, via], aiuto: "chi l'ha costruito, e per che cosa" }
-      livelli: { per: [dungeon] }
-      era: { per: [rovina], base: true }
-      resta: { per: [rovina] }
-      traffico: { per: [via], base: true }
-      durata: { per: [via] }
-      regole: { per: [natura, piano], base: true }
-      minaccia: { per: [dungeon, rovina, natura, via, piano], base: true }
-      bottino: { per: [dungeon, rovina, natura] }
+      di_notte: {}
+      carattere: {}
       pericolo: {}
+      conseguenza: { etichetta: Se nessuno fa niente, aiuto: "che cosa succede qui, e a chi tocca" }
       dicerie: {}
       gancio: {}
       verita: {}
@@ -444,6 +505,10 @@ relazioni:
       svelabile: true,
     }
   vicino_a: { etichetta: Vicino a, inversa: Vicino a, da: [luogo], a: [luogo], svelabile: true }
+  collega: { etichetta: Collega, inversa: Raggiunto da, da: [luogo], a: [luogo], svelabile: true }
+  capoluogo_di: { etichetta: Capoluogo di, inversa: Capoluogo, da: [luogo], a: [luogo], svelabile: true }
+  # Non svelabile: di una sede spesso non si sa.
+  ha_sede_in: { etichetta: Ha sede in, inversa: Sede di, da: [fazione], a: [luogo], unico: [fazione] }
   viene_da:
     { etichetta: Viene da, inversa: Terra di, da: [personaggio, creatura, oggetto], a: [luogo], svelabile: true }
   # Persone e fazioni
@@ -469,6 +534,7 @@ relazioni:
     }
   # Chi ha che cosa
   controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
+  rivendica: { etichetta: Rivendica, inversa: Rivendicato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
   cerca: { etichetta: Cerca, inversa: Cercato da, da: [personaggio, fazione], a: [oggetto, personaggio, luogo] }
   ha_creato:
@@ -486,7 +552,7 @@ relazioni:
     {
       etichetta: Porta a,
       inversa: Nasce da,
-      da: [evento, missione, fazione, personaggio],
+      da: [evento, missione, fazione, personaggio, luogo],
       a: [evento, missione],
       svelabile: true,
     }

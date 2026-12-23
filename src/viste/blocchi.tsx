@@ -6,6 +6,7 @@ import { Legami } from "./legami";
 import { Scheda } from "./scheda";
 import { Scontro } from "./scontro";
 import { Sessione } from "./sessione";
+import { Stanze } from "./stanze";
 import { Tabella } from "./tabella";
 
 type Vista = (p: Nucleo, path: string, corpo: string) => ComponentChild;
@@ -30,4 +31,5 @@ export const BLOCCHI: Record<string, Vista> = {
   tabella: (p, path, corpo) => <Tabella p={p} path={path} corpo={corpo} />,
   sessione: conDati(Sessione),
   scontro: conDati(Scontro),
+  stanze: conDati(Stanze),
 };

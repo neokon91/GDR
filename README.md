@@ -92,6 +92,8 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`): un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
 - **`base`** sono i pochi campi che si vedono subito. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
+- **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
+  che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
 - **Una relazione ha i suoi vincoli:** `unico` (una persona sta in un posto solo), `esclude` (alleato o nemico, non tutti e
   due), `catena` (il molo è nel porto, che è nella città; mai in tondo).
 

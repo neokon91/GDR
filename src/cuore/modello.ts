@@ -33,6 +33,8 @@ export type Tipo = {
   data: string;
   /** Se può avere un orologio che avanza. */
   orologio: boolean;
+  /** I generi che possono elencare le loro stanze. */
+  stanze: string[];
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
   nasce: Dati;
 };
@@ -222,6 +224,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       campi: suoi,
       data: testo(t.data),
       orologio: t.orologio === true,
+      stanze: lista(t.stanze).map(testo),
       nasce: oggetto(t.nasce),
     });
   }

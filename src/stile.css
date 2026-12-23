@@ -2,7 +2,7 @@
 .cm-preview-code-block:has(.gdr-scheda, .gdr-legami) .edit-block-button {
   display: none;
 }
-.cm-preview-code-block :is(.gdr-scontro, .gdr-tabella) > .gdr-testa {
+.cm-preview-code-block :is(.gdr-scontro, .gdr-stanze, .gdr-tabella) > .gdr-testa {
   padding-right: var(--size-4-8);
 }
 .cm-preview-code-block .gdr-schede {
@@ -105,6 +105,7 @@
 .gdr-legami,
 .gdr-sessione,
 .gdr-scontro,
+.gdr-stanze,
 .gdr-tabella {
   display: grid;
   gap: var(--gdr-spazio);
@@ -272,6 +273,23 @@
   margin: 0;
 }
 .gdr-fatta > div {
+  color: var(--text-muted);
+}
+.gdr-stanza {
+  display: grid;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-s);
+}
+.gdr-stanza.gdr-vista {
+  opacity: 0.75;
+}
+.gdr-stanza .gdr-dentro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--size-4-1) var(--size-4-2);
+  align-items: center;
   color: var(--text-muted);
 }
 .gdr-nota {
@@ -570,7 +588,7 @@ button.gdr-dado {
   }
 }
 /* Sul telefono bottoni e campi non hanno bordo: su un pannello dello stesso grigio non si vedrebbero. */
-.is-mobile :is(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro, .gdr-tabella) {
+.is-mobile :is(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro, .gdr-stanze, .gdr-tabella) {
   --interactive-normal: var(--background-primary);
   --interactive-hover: var(--background-primary);
   --background-modifier-form-field: var(--background-primary);

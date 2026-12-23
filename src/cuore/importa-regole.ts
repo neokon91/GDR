@@ -98,6 +98,8 @@ export const CAMPI: Record<string, Record<string, string>> = {
   "*": { fondazione: "origine", prossima_mossa: "mossa", costo: "valore" },
   luogo: {
     clima: "atmosfera",
+    famiglia: "carattere",
+    autorita: "comanda",
     governo_locale: "governo",
     funzione_struttura: "uso",
     cosa_resta: "resta",
@@ -126,6 +128,10 @@ export const CAMPI: Record<string, Record<string, string>> = {
   legge: { ambito: "contenuto" },
   risorsa: { fonte: "origine", usi: "uso" },
 };
+/** Valori che hanno cambiato nome, per campo nuovo. */
+export const VALORI: Record<string, Record<string, string>> = {
+  carattere: { santuario: "sacro", confine: "di confine" },
+};
 /** Vecchia relazione -> nuova. `-` davanti: la scrive l'altra nota. */
 export const LEGAMI: Record<string, Record<string, string>> = {
   "*": {
@@ -146,10 +152,11 @@ export const LEGAMI: Record<string, Record<string, string>> = {
   luogo: {
     regione: "si_trova_in",
     controllata_da: "-controlla",
+    conteso_da: "-rivendica",
     figure: "-si_trova_in",
     confina_con: "vicino_a",
-    rotta_con: "vicino_a",
-    estremi: "vicino_a",
+    rotta_con: "collega",
+    estremi: "collega",
     produce: "produce",
     dipende_da: "dipende_da",
   },
@@ -170,7 +177,8 @@ export const LEGAMI: Record<string, Record<string, string>> = {
     comandante: "-guida",
     regno: "fa_parte_di",
     fazione: "fa_parte_di",
-    capitale: "controlla",
+    capitale: "ha_sede_in",
+    sede: "ha_sede_in",
     territori: "controlla",
     risorse: "controlla",
     controlla_risorse: "controlla",

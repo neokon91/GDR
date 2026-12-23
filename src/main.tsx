@@ -15,6 +15,7 @@ import { Note } from "./servizi/note";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
+import { Stanze } from "./servizi/stanze";
 import { Tempo } from "./servizi/tempo";
 import { Tabelle } from "./servizi/tabelle";
 import { BLOCCHI } from "./viste/blocchi";
@@ -44,6 +45,7 @@ export default class Nucleo extends Plugin {
   tempo = new Tempo(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
+  stanze = new Stanze(this);
   atlas = new Atlas(this);
   importazione = new Importazione(this);
 

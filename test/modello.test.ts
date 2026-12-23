@@ -42,7 +42,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
   const pl = relazioniFra(m, "personaggio", "luogo").map((r) =>
     r.inversa ? r.relazione.inversa : r.relazione.etichetta,
   );
-  assert.deepEqual(pl, ["Si trova in", "Viene da", "Controlla", "Cerca", "Ha creato", "Legato a"]);
+  assert.deepEqual(pl, ["Si trova in", "Viene da", "Controlla", "Rivendica", "Cerca", "Ha creato", "Legato a"]);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "nemico_di").length, 1);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "fa_parte_di").length, 2);
 });
@@ -122,6 +122,11 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
       const subito = t.campi.filter((c) => c.base && riguarda(c, g)).length;
       assert.ok(subito >= 2 && subito <= 9, `${t.id} ${g}: ${subito}`);
     }
+    for (const g of t.stanze)
+      assert.ok(
+        t.generi.some((x) => x.nome === g),
+        g,
+      );
     for (const g of t.generi) assert.ok(g.descrizione, `${t.id} ${g.nome}`);
   }
   for (const r of m.relazioni) for (const x of r.esclude) assert.ok(relazioni.has(x), x);
