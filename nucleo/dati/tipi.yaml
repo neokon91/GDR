@@ -1,0 +1,70 @@
+# I tipi di nota e le relazioni del nucleo. Nessun regolamento qui dentro.
+# Per aggiungere o cambiare qualcosa nel tuo vault crea `_gdr/tipi.yaml` con la stessa forma:
+# si fonde con questo (una chiave uguale vince, una nuova si aggiunge).
+tipi:
+  luogo:
+    nome: Luogo
+    icona: map-pin
+    cartella: Luoghi
+    domanda: Che cosa c'è di teso qui, proprio adesso?
+    campi:
+      genere: { etichetta: Genere, tipo: scelta, opzioni: [insediamento, edificio, dungeon, rovina, natura, regione] }
+      atmosfera: { etichetta: Atmosfera, tipo: testo }
+      tensione: { etichetta: Tensione, tipo: testo }
+  personaggio:
+    nome: Personaggio
+    icona: user
+    cartella: Personaggi
+    domanda: Che cosa vuole, e cosa farebbe per averlo?
+    campi:
+      ruolo: { etichetta: Ruolo, tipo: testo }
+      vuole: { etichetta: Vuole, tipo: testo }
+      modi: { etichetta: Modi e voce, tipo: testo }
+      giocante: { etichetta: Personaggio giocante, tipo: si_no }
+      stato: { etichetta: Stato, tipo: scelta, opzioni: [vivo, morto, scomparso] }
+  fazione:
+    nome: Fazione
+    icona: flag
+    cartella: Fazioni
+    domanda: Che cosa otterrà se nessuno la ferma?
+    campi:
+      genere: { etichetta: Genere, tipo: scelta, opzioni: [regno, gilda, culto, esercito, famiglia, banda] }
+      obiettivo: { etichetta: Obiettivo, tipo: testo }
+      mezzi: { etichetta: Mezzi, tipo: testo }
+  evento:
+    nome: Evento
+    icona: flame
+    cartella: Eventi
+    domanda: Che cosa succede se i personaggi non fanno niente?
+    campi:
+      quando: { etichetta: Quando, tipo: testo }
+      mossa: { etichetta: Prossima mossa, tipo: testo }
+      conseguenza: { etichetta: Se si compie, tipo: testo }
+      passi: { etichetta: Passi fatti, tipo: numero }
+      passi_totali: { etichetta: Passi totali, tipo: numero }
+  oggetto:
+    nome: Oggetto
+    icona: gem
+    cartella: Oggetti
+    domanda: Chi lo sta cercando, e perché?
+    campi:
+      aspetto: { etichetta: Aspetto, tipo: testo }
+      potere: { etichetta: Potere, tipo: testo }
+      prezzo: { etichetta: A che prezzo, tipo: testo }
+  sessione:
+    nome: Sessione
+    icona: dices
+    cartella: Sessioni
+    campi: {}
+
+# `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così
+# le due note non possono contraddirsi.
+relazioni:
+  si_trova_in: { etichetta: Si trova in, inversa: Contiene, da: [luogo, personaggio, fazione, evento, oggetto], a: [luogo] }
+  fa_parte_di: { etichetta: Fa parte di, inversa: Membri, da: [personaggio, fazione], a: [fazione] }
+  alleato_di: { etichetta: Alleato di, inversa: Alleato di, da: [personaggio, fazione], a: [personaggio, fazione] }
+  nemico_di: { etichetta: Nemico di, inversa: Nemico di, da: [personaggio, fazione], a: [personaggio, fazione] }
+  controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
+  possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
+  coinvolge: { etichetta: Coinvolge, inversa: Coinvolto in, da: [evento], a: [luogo, personaggio, fazione, oggetto] }
+  in_gioco: { etichetta: In gioco, inversa: Appare in, da: [sessione], a: [luogo, personaggio, fazione, evento, oggetto] }

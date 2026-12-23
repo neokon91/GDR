@@ -1,0 +1,27 @@
+# Modulo di gioco: solo campi, tiri e scheda. Nessun testo del manuale.
+id: cairn
+nome: Cairn
+dado: 1d20
+campi:
+  personaggio:
+    for: { etichetta: FOR, tipo: numero }
+    des: { etichetta: DES, tipo: numero }
+    vol: { etichetta: VOL, tipo: numero }
+    pf: { etichetta: PF, tipo: numero }
+    pf_max: { etichetta: PF massimi, tipo: numero }
+    armatura: { etichetta: Armatura, tipo: numero }
+    danno: { etichetta: Danno, tipo: testo }
+  oggetto:
+    danno: { etichetta: Danno, tipo: testo }
+    ingombrante: { etichetta: Ingombrante, tipo: si_no }
+# `riesce`: come si legge il tiro. Un tiro coi suoi valori mancanti non compare.
+tiri:
+  personaggio:
+    - { nome: Salvezza FOR, formula: 1d20, riesce: "<= {{for}}" }
+    - { nome: Salvezza DES, formula: 1d20, riesce: "<= {{des}}" }
+    - { nome: Salvezza VOL, formula: 1d20, riesce: "<= {{vol}}" }
+    - { nome: Danno, formula: "{{danno}}" }
+  oggetto:
+    - { nome: Danno, formula: "{{danno}}" }
+schede:
+  personaggio: "**FOR** {{for}} · **DES** {{des}} · **VOL** {{vol}} · **PF** {{pf}}/{{pf_max}}{{#if armatura}} · **Armatura** {{armatura}}{{/if}}"

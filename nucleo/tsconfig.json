@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2021", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noUncheckedIndexedAccess": true, "jsx": "react-jsx", "jsxImportSource": "preact", "lib": ["ES2022", "DOM", "DOM.Iterable"], "skipLibCheck": true, "types": ["node"], "noEmit": true }, "include": ["src", "test"] }
