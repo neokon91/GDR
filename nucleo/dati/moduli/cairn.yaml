@@ -25,3 +25,5 @@ tiri:
     - { nome: Danno, formula: "{{danno}}" }
 schede:
   personaggio: "**FOR** {{for}} · **DES** {{des}} · **VOL** {{vol}} · **PF** {{pf}}/{{pf_max}}{{#if armatura}} · **Armatura** {{armatura}}{{/if}}"
+# In uno scontro: quali campi sono i punti, e chi comincia. Senza `iniziativa` agisce prima il gruppo.
+scontro: { punti: pf, punti_max: pf_max, nome_punti: PF }

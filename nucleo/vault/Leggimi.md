@@ -10,11 +10,18 @@ Apri la **Home** dal globo nella barra a sinistra. Da lì si fa tutto: cercare, 
 
 Per un tiro nel testo scrivi `` `dado: 2d6+3` ``: in lettura diventa un bottone.
 
+## Al tavolo e dopo
+
+- **Scontri:** dalla sessione, «Comincia uno scontro». Turni, punti e condizioni per qualunque gioco.
+- **Sito dei giocatori:** spunta «Nel sito dei giocatori» in una nota e scrivi che cosa ne sanno. Esce **solo** la sezione «Per i giocatori», mai il resto. Il bottone è nella Home; il file si manda così com'è.
+- **Mappe:** «Aggiungi → Mappa». Un'immagine funziona da sola; con i plugin TTRPG Tools - Maps, Excalidraw o Atlas VTT diventa interattiva.
+
 ## Se vuoi cambiare qualcosa
 
 - **Tipi di nota, campi e relazioni:** crea `_gdr/tipi.yaml`. Basta scriverci le differenze.
-- **Un altro gioco:** copia un file in `_gdr/moduli/` e cambialo.
+- **Un altro gioco:** nelle impostazioni premi *Copia*, poi cambia il file in `_gdr/moduli/`.
 - Poi: *Impostazioni → GDR Nucleo → Rileggi*.
+- **Popoli, culture, divinità, epoche:** si accendono nelle impostazioni.
 
 I tuoi testi sono normali file Markdown: restano leggibili anche senza questo plugin.
 

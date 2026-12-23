@@ -2,17 +2,17 @@
 import { parse } from "yaml";
 import { lista, oggetto, testo, type Dati } from "./motore";
 
-export type Campo = { chiave: string; etichetta: string; tipo: "testo" | "numero" | "si_no" | "scelta"; opzioni: string[] };
+export type Campo = { chiave: string; etichetta: string; tipo: "testo" | "numero" | "si_no" | "scelta"; opzioni: string[]; segreto: boolean };
 export type Tipo = { id: string; nome: string; icona: string; cartella: string; domanda: string; campi: Campo[] };
-export type Relazione = { id: string; etichetta: string; inversa: string; da: string[]; a: string[] };
+export type Relazione = { id: string; etichetta: string; inversa: string; da: string[]; a: string[]; svelabile: boolean };
 export type Prova = { nome: string; formula: string; riesce: string };
-export type Modulo = { id: string; nome: string; dado: string; campi: Record<string, Campo[]>; tiri: Record<string, Prova[]>; schede: Record<string, string> };
+export type Modulo = { id: string; nome: string; dado: string; campi: Record<string, Campo[]>; tiri: Record<string, Prova[]>; schede: Record<string, string>; scontro: { punti: string; massimo: string; nome: string; iniziativa: string } };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
 const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta"]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
-const RISERVATE = new Set(["tipo", "gioco", "immagine", "tags", "aliases", "cssclasses", "numero"]);
+const RISERVATE = new Set(["tipo", "gioco", "immagine", "tags", "aliases", "cssclasses", "numero", "svelata", "mappa", "vecchio_gdr"]);
 
 function campi(v: unknown, dove: string, guai: string[]): Campo[] {
   const out: Campo[] = [];
@@ -22,26 +22,26 @@ function campi(v: unknown, dove: string, guai: string[]): Campo[] {
     if (!TIPI_CAMPO.has(tipo)) { guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta)`); continue; }
     const opzioni = lista(c.opzioni).map(testo).filter(Boolean);
     if (tipo === "scelta" && !opzioni.length) { guai.push(`${dove}.${chiave}: una scelta vuole le sue opzioni`); continue; }
-    out.push({ chiave, etichetta: testo(c.etichetta) || chiave, tipo: tipo as Campo["tipo"], opzioni });
+    out.push({ chiave, etichetta: testo(c.etichetta) || chiave, tipo: tipo as Campo["tipo"], opzioni, segreto: c.segreto === true });
   }
   return out;
 }
 
-/** Fonde due oggetti YAML: le mappe per chiave, il resto lo decide il secondo. */
+/** Fonde due oggetti YAML: le mappe per chiave, i capi di una relazione si sommano, il resto lo decide il secondo. */
 function fondi(a: Dati, b: Dati): Dati {
   const out: Dati = { ...a };
   for (const [k, v] of Object.entries(b)) {
     const x = out[k];
-    out[k] = v && x && typeof v === "object" && typeof x === "object" && !Array.isArray(v) && !Array.isArray(x) ? fondi(x as Dati, v as Dati) : v;
+    out[k] = (k === "da" || k === "a") && Array.isArray(x) ? [...new Set([...x, ...lista(v)])] : v && x && typeof v === "object" && typeof x === "object" && !Array.isArray(v) && !Array.isArray(x) ? fondi(x as Dati, v as Dati) : v;
   }
   return out;
 }
 
-/** Il modello del nucleo, col file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
-export function leggiModello(base: string, utente: string | null, guai: string[]): Modello {
+/** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
+export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
   let extra: Dati = {};
   if (utente) { try { extra = oggetto(parse(utente)); } catch (e) { guai.push(`_gdr/tipi.yaml: ${(e as Error).message.split("\n")[0]}`); } }
-  const grezzo = fondi(oggetto(parse(base)), extra);
+  const grezzo = fondi(pacchetti.reduce((m, p) => fondi(m, oggetto(parse(p))), oggetto(parse(base))), extra);
   const tipi: Tipo[] = [];
   for (const [id, x] of Object.entries(oggetto(grezzo.tipi))) {
     const t = oggetto(x);
@@ -57,7 +57,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     const r = oggetto(x), capi = (v: unknown) => lista(v).map(testo).filter((t) => noti.has(t) || (guai.push(`Relazione «${id}»: il tipo «${t}» non esiste`), false));
     if (!ID.test(id) || RISERVATE.has(id)) { guai.push(`Relazione «${id}»: nome non valido o riservato`); continue; }
     const etichetta = testo(r.etichetta) || id;
-    relazioni.push({ id, etichetta, inversa: testo(r.inversa) || etichetta, da: capi(r.da), a: capi(r.a) });
+    relazioni.push({ id, etichetta, inversa: testo(r.inversa) || etichetta, da: capi(r.da), a: capi(r.a), svelabile: r.svelabile === true });
   }
   return { tipi, relazioni };
 }
@@ -68,12 +68,14 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
   try { g = oggetto(parse(yaml)); } catch (e) { guai.push(`${file}: ${(e as Error).message.split("\n")[0]}`); return null; }
   const id = testo(g.id);
   if (!ID.test(id)) { guai.push(`${file}: manca un id valido`); return null; }
+  const s = oggetto(g.scontro);
   const perTipo = <T>(v: unknown, f: (x: unknown, tipo: string) => T): Record<string, T> => Object.fromEntries(Object.entries(oggetto(v)).map(([t, x]) => [t, f(x, t)]));
   return {
     id, nome: testo(g.nome) || id, dado: testo(g.dado) || "1d20",
     campi: perTipo(g.campi, (x, t) => campi(x, `${file} ${t}`, guai)),
     tiri: perTipo(g.tiri, (x) => lista(x).map(oggetto).map((p) => ({ nome: testo(p.nome), formula: testo(p.formula), riesce: testo(p.riesce) })).filter((p) => p.nome && p.formula)),
     schede: perTipo(g.schede, testo),
+    scontro: { punti: testo(s.punti), massimo: testo(s.punti_max), nome: testo(s.nome_punti) || "Punti", iniziativa: testo(s.iniziativa) },
   };
 }
 
@@ -113,6 +115,6 @@ export function notaNuova(tipo: Tipo, props: Dati = {}, corpo = ""): string {
     else if (typeof v === "number" || typeof v === "boolean") fm.push(`${k}: ${v}`);
     else if (testo(v)) fm.push(`${k}: ${virgolette(testo(v))}`);
   }
-  if (tipo.id === "sessione") return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-sessione\n${corpo}\`\`\`\n\n`;
+  if (tipo.id === "sessione" || tipo.id === "scontro") return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-${tipo.id}\n${corpo}\`\`\`\n\n`;
   return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n\n\`\`\`gdr-legami\n\`\`\`\n`;
 }

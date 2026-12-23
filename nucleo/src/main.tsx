@@ -2,29 +2,40 @@
 import { MarkdownRenderChild, MarkdownView, normalizePath, Notice, Plugin, TFile, type MarkdownPostProcessorContext } from "obsidian";
 import { render, type ComponentChild } from "preact";
 import type { Document } from "yaml";
+import CAIRN from "../dati/moduli/cairn.yaml";
+import DND55 from "../dati/moduli/dnd55.yaml";
+import PROFONDO from "../dati/pacchetti/profondo.yaml";
 import TIPI from "../dati/tipi.yaml";
 import { racconta, riesce, tira, type Tiro } from "./dadi";
-import { FinestraCrea, Scegli, ScegliNota } from "./finestre";
+import { Conferma, FinestraCrea, Scegli, ScegliNota } from "./finestre";
 import { Impostazioni } from "./impostazioni";
 import { Indice, type Legame, type Nota } from "./indice";
 import { destinazione, leggiModello, leggiModulo, nomeFile, notaNuova, relazioniFra, type Modello, type Modulo, type Relazione, type Tipo } from "./modello";
-import { leggiCorpo, lista, numero, scriviBlocco, type Dati } from "./motore";
-import { stringify } from "yaml";
+import { aggiungi, leggiBlocco, leggiCorpo, lista, numero, oggetto, rendiCompleto, scriviBlocco, testo, type Dati } from "./motore";
+import { parse, stringify } from "yaml";
+import { importa, type Vecchia } from "./importa";
+import { combattenti, nomi, nuovoId } from "./scontro";
+import { nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "./sito";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 import { Legami } from "./viste/legami";
 import { Scheda } from "./viste/scheda";
-import { Sessione } from "./viste/sessione";
+import { eMappa } from "./viste/mappa";
+import { riassumi, Sessione } from "./viste/sessione";
+import { Scontro } from "./viste/scontro";
 
-type DatiPlugin = { mondo: string; gioco: string; homeAllAvvio: boolean };
+type DatiPlugin = { mondo: string; gioco: string; homeAllAvvio: boolean; pacchetti: string[] };
 type TiroFatto = Tiro & { id: number; nome: string; esito: boolean | null };
 type VoceNuova = { testo: string };
+const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
+const MODULI = [CAIRN, DND55];
 const IMMAGINI = new Set(["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"]);
 
 export default class Nucleo extends Plugin {
-  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true };
+  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [] };
   modello: Modello = { tipi: [], relazioni: [] };
   moduli: Modulo[] = [];
   guai: string[] = [];
+  pacchetti = Object.entries(PACCHETTI).map(([id, y]) => { const d = oggetto(parse(y)); return { id, nome: testo(d.nome), descrizione: testo(d.descrizione) }; });
   indice = new Indice(this.app, () => this.modello);
   /** Gli ultimi tiri, solo in memoria. */
   tiri: TiroFatto[] = [];
@@ -44,10 +55,13 @@ export default class Nucleo extends Plugin {
     this.addCommand({ id: "home", name: "Apri la Home", callback: () => void this.apriHome() });
     this.addCommand({ id: "crea", name: "Crea una nota", callback: () => this.finestraCrea() });
     this.addCommand({ id: "sessione", name: "Nuova sessione", callback: () => void this.nuovaSessione() });
+    this.addCommand({ id: "scontro", name: "Nuovo scontro", callback: () => void this.nuovoScontro(null) });
+    this.addCommand({ id: "sito", name: "Aggiorna il sito dei giocatori", callback: () => void this.generaSito() });
+    this.addCommand({ id: "importa", name: "Importa dal vault GDR precedente", callback: () => void this.importaVecchie() });
     this.addCommand({ id: "collega", name: "Collega questa nota", checkCallback: (prova) => { const f = this.app.workspace.getActiveFile(), n = f && this.indice.nota(f.path); if (n && !prova) this.collega(n); return !!n; } });
 
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
-    for (const nome of ["scheda", "legami", "sessione"] as const) this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) => this.blocco(nome, corpo, el, ctx));
+    for (const nome of ["scheda", "legami", "sessione", "scontro"] as const) this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) => this.blocco(nome, corpo, el, ctx));
     // `dado: 2d6+3` nel testo diventa un bottone.
     this.registerMarkdownPostProcessor((el) => {
       for (const c of Array.from(el.querySelectorAll("code"))) {
@@ -73,22 +87,38 @@ export default class Nucleo extends Plugin {
   async caricaModello() {
     const guai: string[] = [], { adapter } = this.app.vault;
     const utente = (await adapter.exists("_gdr/tipi.yaml")) ? await adapter.read("_gdr/tipi.yaml") : null;
-    this.modello = leggiModello(TIPI, utente, guai);
-    const moduli = new Map<string, Modulo>();
+    this.modello = leggiModello(TIPI, utente, guai, this.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []));
+    // I moduli di serie stanno nel plugin, così si aggiornano con lui; uno in `_gdr/moduli` con lo stesso id lo sostituisce.
+    const moduli = new Map<string, Modulo>(), dellUtente = new Set<string>();
+    for (const y of MODULI) { const m = leggiModulo(y, "di serie", guai); if (m) moduli.set(m.id, m); }
     if (await adapter.exists("_gdr/moduli")) for (const f of (await adapter.list("_gdr/moduli")).files.sort()) {
       if (!/\.ya?ml$/.test(f)) continue;
       const m = leggiModulo(await adapter.read(f), f.split("/").pop()!, guai);
-      if (m && moduli.has(m.id)) guai.push(`${f}: l'id «${m.id}» c'è già`); else if (m) moduli.set(m.id, m);
+      if (m && dellUtente.has(m.id)) guai.push(`${f}: l'id «${m.id}» c'è già`); else if (m) { moduli.set(m.id, m); dellUtente.add(m.id); }
     }
     this.moduli = [...moduli.values()].sort((a, b) => a.nome.localeCompare(b.nome));
     this.guai = guai;
     if (guai.length) new Notice(`GDR: ${guai.length} cose da correggere nella cartella _gdr. Le trovi nelle impostazioni del plugin.`);
     this.cambiato();
   }
+  /** Una copia da modificare del gioco attuale (o del primo): non sovrascrive mai. */
+  async copiaModulo() {
+    const id = this.dati.gioco || "cairn", y = MODULI.find((x) => testo(oggetto(parse(x)).id) === id), path = `_gdr/moduli/${id}.yaml`;
+    if (!y) { new Notice("Questo modulo è già un file tuo, nella cartella _gdr/moduli."); return; }
+    await this.cartella("_gdr/moduli");
+    if (await this.app.vault.adapter.exists(path)) { new Notice(`C'è già: ${path}`); return; }
+    await this.app.vault.adapter.write(path, y);
+    new Notice(`Copiato in ${path}. Modificalo con un editor di testo (per un gioco nuovo cambia l'id), poi premi Rileggi.`, 8000);
+  }
   get modulo(): Modulo | null { return this.moduli.find((m) => m.id === this.dati.gioco) ?? null; }
   tipo(id: string): Tipo | undefined { return this.modello.tipi.find((t) => t.id === id); }
-  metaBind(): boolean { return !!(this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.["obsidian-meta-bind-plugin"]; }
-  async salva() { await this.saveData(this.dati); this.cambiato(); }
+  acceso(id: string): boolean { return !!(this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.[id]; }
+  metaBind(): boolean { return this.acceso("obsidian-meta-bind-plugin"); }
+  async salva() {
+    await this.saveData(this.dati);
+    for (const l of this.app.workspace.getLeavesOfType(VISTA_HOME)) { (l as unknown as { updateHeader?: () => void }).updateHeader?.(); (l.view as unknown as { titleEl?: HTMLElement }).titleEl?.setText(this.dati.mondo); }
+    this.cambiato();
+  }
 
   ascolta(f: () => void): () => void { this.ascoltatori.add(f); return () => { this.ascoltatori.delete(f); }; }
   cambiato() {
@@ -98,7 +128,7 @@ export default class Nucleo extends Plugin {
   }
 
   // --- Blocchi ----------------------------------------------------------------------------------
-  private blocco(nome: "scheda" | "legami" | "sessione", corpo: string, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
+  private blocco(nome: "scheda" | "legami" | "sessione" | "scontro", corpo: string, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
     const path = ctx.sourcePath;
     let cosa: ComponentChild;
     if (nome === "scheda") cosa = <Scheda p={this} path={path} />;
@@ -106,7 +136,7 @@ export default class Nucleo extends Plugin {
     else {
       let dati: Dati = {}, errore = "";
       try { dati = leggiCorpo(corpo); } catch (e) { errore = (e as Error).message; }
-      cosa = <Sessione p={this} path={path} dati={dati} errore={errore} />;
+      cosa = nome === "scontro" ? <Scontro p={this} path={path} dati={dati} errore={errore} /> : <Sessione p={this} path={path} dati={dati} errore={errore} />;
     }
     const figlio = new MarkdownRenderChild(el);
     figlio.register(() => render(null, el));
@@ -155,7 +185,6 @@ export default class Nucleo extends Plugin {
     const guaio = await this.crea("evento", r.guaio, { mossa: "", passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] });
     this.dati.mondo = r.mondo.trim(); this.dati.gioco = r.gioco;
     await this.salva();
-    for (const l of this.app.workspace.getLeavesOfType(VISTA_HOME)) { (l as unknown as { updateHeader?: () => void }).updateHeader?.(); (l.view as unknown as { titleEl?: HTMLElement }).titleEl?.setText(this.dati.mondo); }
     if (guaio ?? luogo ?? chi) new Notice("Fatto. Le prime note sono già collegate fra loro.");
   }
 
@@ -202,6 +231,139 @@ export default class Nucleo extends Plugin {
   ricordaFase(path: string, fase: string) { this.app.saveLocalStorage(`gdr-fase:${path}`, fase === "prepara" ? null : fase); }
   senzaLink(t: string): string { return t.replace(/!?\[\[([^\]]+)\]\]/g, (_, l: string) => { const [d = "", alias] = l.split("|"); return alias ?? d.split("/").pop()!.replace("#", " "); }); }
 
+  // --- Scontri ------------------------------------------------------------------------------------------
+  gruppo(): Nota[] { return this.indice.diTipo("personaggio").filter((n) => n.fm.giocante === true); }
+  private datiGioco(n: Nota): Dati { return this.modulo ? oggetto(oggetto(n.fm.gioco)[this.modulo.id]) : {}; }
+  private inCampo(n: Nota, id: string, nome: string, da: string): Dati {
+    const s = this.modulo?.scontro, g = this.datiGioco(n), massimo = s ? numero(g[s.massimo]) : undefined, punti = s ? numero(g[s.punti]) ?? massimo : undefined;
+    return { id, nome, nota: `[[${this.app.metadataCache.fileToLinktext(n.file, da)}]]`, gruppo: n.fm.giocante === true, ...(punti === undefined ? {} : { punti }), ...(massimo === undefined ? {} : { massimo }) };
+  }
+  async schieraNote(path: string, note: Nota[]) {
+    await this.cambiaBlocco(path, "scontro", (d) => {
+      for (const n of note) { const cc = combattenti(oggetto(d.toJS())); aggiungi(d, "combattenti", this.inCampo(n, nuovoId(cc.map((c) => c.id)), nomi(n.nome, cc.map((c) => c.nome))[0]!, path)); }
+    });
+    const qui = this.indice.nota(path), rel = this.modello.relazioni.find((r) => r.id === "partecipa");
+    if (qui && rel) for (const n of note) if (rel.a.includes(n.tipo)) await this.lega(qui, n, { relazione: rel, inversa: false });
+  }
+  schieraGruppo(path: string) { return this.schieraNote(path, this.gruppo()); }
+  schiera(path: string) {
+    new ScegliNota(this, new Set(["personaggio", "fazione"]), path, (v) => {
+      if (typeof v !== "string") return void this.schieraNote(path, [v]);
+      void this.cambiaBlocco(path, "scontro", (d) => { const cc = combattenti(oggetto(d.toJS())); aggiungi(d, "combattenti", { id: nuovoId(cc.map((c) => c.id)), nome: nomi(v, cc.map((c) => c.nome))[0] ?? v, gruppo: false }); });
+    }).open();
+  }
+  async nuovoScontro(sessione: Nota | null) {
+    const base = sessione ? `${sessione.nome}, scontro` : "Scontro", usati = new Set(this.indice.diTipo("scontro").map((n) => n.nome));
+    let n = 1; while (usati.has(`${base} ${n}`)) n++;
+    const f = await this.crea("scontro", `${base} ${n}`); if (!f) return;
+    if (sessione) await this.cambiaFm(sessione.file, (fm) => { fm.in_gioco = [...lista(fm.in_gioco), `[[${f.basename}]]`]; });
+    await this.apri(f);
+  }
+  /** Tira per chi non ha ancora un'iniziativa; chi non ha i suoi valori tira il dado liscio. */
+  async tiraIniziativa(path: string) {
+    const formula = this.modulo?.scontro.iniziativa; if (!formula) return;
+    await this.cambiaBlocco(path, "scontro", (d) => {
+      for (const c of combattenti(oggetto(d.toJS()))) {
+        if (c.iniziativa !== undefined) continue;
+        const f = c.nota ? this.app.metadataCache.getFirstLinkpathDest(destinazione(c.nota), path) : null, n = f && this.indice.nota(f.path);
+        const t = tira((n && rendiCompleto(formula, this.datiGioco(n))) || (this.modulo?.dado ?? "1d20"));
+        if (t) d.setIn(["combattenti", c.i, "iniziativa"], t.totale);
+      }
+    });
+  }
+  /** Chiude lo scontro e riporta i punti sulle note del gruppo; gli altri restano com'erano. */
+  async fineScontro(path: string) {
+    const f = this.file(path), m = this.modulo; if (!f) return;
+    let cc: ReturnType<typeof combattenti> = [];
+    try { cc = combattenti(leggiBlocco(await this.app.vault.read(f), "scontro") ?? {}); } catch { return; }
+    let riportati = 0;
+    if (m?.scontro.punti) for (const c of cc) {
+      const nota = c.gruppo && c.nota && c.punti !== undefined ? this.app.metadataCache.getFirstLinkpathDest(destinazione(c.nota), path) : null;
+      if (nota) { await this.cambiaFm(nota, (fm) => { const gioco = oggetto(fm.gioco); fm.gioco = { ...gioco, [m.id]: { ...oggetto(gioco[m.id]), [m.scontro.punti]: c.punti } }; }); riportati++; }
+    }
+    await this.cambiaBlocco(path, "scontro", (d) => { d.delete("round"); d.delete("turno"); for (const c of cc) d.deleteIn(["combattenti", c.i, "iniziativa"]); });
+    new Notice(riportati ? `Scontro finito. ${m!.scontro.nome} riportati su ${riportati} ${riportati === 1 ? "personaggio" : "personaggi"}.` : "Scontro finito.");
+  }
+
+  // --- Sito dei giocatori -----------------------------------------------------------------------------------
+  haSezioneGiocatori(f: TFile): boolean { return (this.app.metadataCache.getFileCache(f)?.headings ?? []).some((h) => h.heading.trim().toLowerCase() === TITOLO_SEZIONE.toLowerCase()); }
+  /** Aggiunge la sezione prima dei legami e ci porta il cursore. */
+  async scriviPerIGiocatori(f: TFile) {
+    const titolo = `## ${TITOLO_SEZIONE}`;
+    await this.app.vault.process(f, (t) => { const i = t.lastIndexOf("```gdr-legami"); return i < 0 ? `${t.trimEnd()}\n\n${titolo}\n\n\n` : `${t.slice(0, i).trimEnd()}\n\n${titolo}\n\n\n\n${t.slice(i)}`; });
+    const e = this.app.workspace.getActiveViewOfType(MarkdownView);
+    if (e?.file?.path === f.path) window.setTimeout(() => { const n = e.editor.getValue().split("\n").indexOf(titolo); if (n >= 0) { e.editor.setCursor({ line: n + 2, ch: 0 }); e.editor.scrollIntoView({ from: { line: n, ch: 0 }, to: { line: n + 2, ch: 0 } }, true); e.editor.focus(); } }, 150);
+  }
+  /** L'immagine dentro la pagina, ridotta: il sito resta un file solo. */
+  private async figura(f: TFile | null): Promise<string> {
+    if (!f || !IMMAGINI.has(f.extension.toLowerCase())) return "";
+    try {
+      const img = new Image(); img.src = this.app.vault.getResourcePath(f); await img.decode();
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth || 900, img.naturalHeight || 900)), c = createEl("canvas");
+      c.width = Math.max(1, Math.round((img.naturalWidth || 900) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || 900) * k));
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/webp", 0.8);
+    } catch { return ""; }
+  }
+  async generaSito(apri = true): Promise<string | null> {
+    const note = this.indice.tutte().filter((n) => n.fm.svelata === true).sort((a, b) => a.nome.localeCompare(b.nome)), svelate = new Set(note.map((n) => n.file.path));
+    if (!note.length) { new Notice("Nessuna nota è ancora svelata: spunta «Nel sito dei giocatori» in una nota."); return null; }
+    const pagine: Pagina[] = [];
+    for (const t of this.modello.tipi) for (const n of note.filter((x) => x.tipo === t.id)) {
+      const grezzo = await this.app.vault.cachedRead(n.file);
+      let corpo = perIGiocatori(grezzo);
+      if (n.tipo === "sessione") try { corpo = [riassumi(n.nome, leggiBlocco(grezzo, "sessione") ?? {}).split("\n").slice(1).join("\n"), corpo].join("\n\n"); } catch { /* blocco rotto: resta la sezione */ }
+      const fatti = t.campi.flatMap((c): [string, string][] => { const v = n.fm[c.chiave]; return c.segreto || (typeof v === "boolean" ? !v : !testo(v)) ? [] : [[c.etichetta, v === true ? "sì" : testo(v)]]; });
+      const legami = new Map<string, string[]>();
+      for (const l of this.indice.legami(n)) if (l.relazione.svelabile && l.altra && svelate.has(l.altra.file.path)) legami.set(l.etichetta, [...(legami.get(l.etichetta) ?? []), l.altra.file.path]);
+      const img = destinazione(n.fm.immagine);
+      pagine.push({ id: n.file.path, nome: n.nome, tipo: t.nome, gruppo: t.cartella.split("/").pop()!, testo: corpo, fatti, legami: [...legami], immagine: img ? await this.figura(this.app.metadataCache.getFirstLinkpathDest(img, n.file.path)) : "" });
+    }
+    const path = nomeSito(this.dati.mondo);
+    await this.app.vault.adapter.write(path, sito(this.dati.mondo, pagine, (l, da) => { const f = this.app.metadataCache.getFirstLinkpathDest(l, da); return f && svelate.has(f.path) ? f.path : null; }));
+    new Notice(`Sito aggiornato: ${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}. È il file «${path}» nella cartella del vault: mandalo ai giocatori.`, 8000);
+    if (apri) (this.app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    return path;
+  }
+
+  // --- Importazione ----------------------------------------------------------------------------------------------
+  async importaVecchie() {
+    const file = this.app.vault.getMarkdownFiles().filter((f) => testo(this.app.metadataCache.getFileCache(f)?.frontmatter?.categoria) && !this.indice.nota(f.path));
+    if (!file.length) { new Notice("Non trovo note del vault precedente. Copia la sua cartella Mondi in questo vault e riprova."); return; }
+    const vecchie: Vecchia[] = await Promise.all(file.map(async (f) => ({ path: f.path, nome: f.basename, fm: this.app.metadataCache.getFileCache(f)!.frontmatter as Dati, corpo: (await this.app.vault.read(f)).replace(/^---\n[\s\S]*?\n---\n/, "") })));
+    const prova = importa(vecchie, this.modello), saltate = [...new Set(prova.saltate.map((s) => s.perche))];
+    new Conferma(this, "Importa il mondo precedente", [
+      `${prova.note.length} note da convertire${prova.saltate.length ? `, ${prova.saltate.length} lasciate come sono (${saltate.join("; ")})` : ""}.`,
+      "Una copia di ogni originale resta in _gdr/prima-dell-importazione. Niente viene svelato ai giocatori.",
+      ...(prova.profondo && !this.dati.pacchetti.includes("profondo") ? ["Ci sono popoli, culture o divinità: accendo il pacchetto Worldbuilding profondo."] : []),
+    ], "Importa", () => void this.eseguiImportazione(vecchie, prova.profondo)).open();
+  }
+  private async eseguiImportazione(vecchie: Vecchia[], profondo: boolean) {
+    if (profondo && !this.dati.pacchetti.includes("profondo")) { this.dati.pacchetti.push("profondo"); await this.salva(); await this.caricaModello(); }
+    const e = importa(vecchie, this.modello), { vault } = this.app; let fatte = 0; const guai: string[] = [];
+    for (const n of e.note) try {
+      await this.cartella(n.a.split("/").slice(0, -1).join("/"));
+      const occupato = n.a !== n.da && vault.getAbstractFileByPath(n.a), a = occupato ? n.a.replace(/\.md$/, " (importata).md") : n.a;
+      const f = n.da ? this.file(n.da) : null;
+      if (!f) { if (!occupato) await vault.create(a, n.testo); fatte++; continue; }
+      const copia = `_gdr/prima-dell-importazione/${n.da}.txt`;
+      await this.cartella(copia.split("/").slice(0, -1).join("/"));
+      if (!(await vault.adapter.exists(copia))) await vault.adapter.write(copia, await vault.read(f));
+      await vault.modify(f, n.testo);
+      if (a !== n.da) await vault.rename(f, a);
+      fatte++;
+    } catch (x) { guai.push(`${n.a}: ${(x as Error).message}`); }
+    if (e.mondo && !this.dati.mondo) { this.dati.mondo = e.mondo; await this.salva(); }
+    if (guai.length) console.error("GDR: note non importate", guai);
+    new Notice(`Importate ${fatte} note.${guai.length ? ` ${guai.length} non ce l'hanno fatta: sono rimaste com'erano.` : ""}`, 8000);
+    await this.apriHome();
+  }
+
+  scegliMappa(file: TFile) {
+    const mappe = this.app.vault.getFiles().filter((f) => eMappa(f) && !f.path.startsWith("_gdr/"));
+    if (!mappe.length) { new Notice("Non ci sono mappe: trascina un'immagine nel vault, o crea una scena con Atlas o un disegno con Excalidraw."); return; }
+    new Scegli(this, mappe, (f) => f.path, (f) => void this.cambiaFm(file, (fm) => { fm.mappa = `[[${f.path}]]`; }), "Quale mappa?").open();
+  }
   finestraCrea(nome = "") { new FinestraCrea(this, nome).open(); }
   scegliImmagine(file: TFile) {
     const img = this.app.vault.getFiles().filter((f) => IMMAGINI.has(f.extension.toLowerCase()));

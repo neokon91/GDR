@@ -32,13 +32,14 @@ function Home({ p }: { p: Nucleo }) {
     return () => { vivo = false; };
   }, [ultima?.file.path, n]);
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
+  const svelate = p.indice.tutte().filter((x) => x.fm.svelata === true).length;
   const q = cerca.trim().toLowerCase(), trovate = q ? p.indice.tutte().filter((x) => x.nome.toLowerCase().includes(q)).slice(0, 12) : [];
   const minacce = p.indice.minacce().filter((m) => m.passi < m.totali), daScrivere = p.indice.daScrivere().slice(0, 8), recenti = p.indice.recenti(8);
   return (
     <div class="gdr gdr-home">
       <header><h1>{p.dati.mondo}</h1>
         <div class="gdr-riga"><button class="mod-cta" onClick={() => void (ultima ? p.apri(ultima.file) : p.nuovaSessione())}><Icona nome="dices" /> {ultima ? ultima.nome : "Prepara la prima sessione"}</button>
-          <button onClick={() => p.finestraCrea()}><Icona nome="plus" /> Crea</button></div></header>
+          <button onClick={() => p.finestraCrea()}><Icona nome="plus" /> Crea</button>{svelate > 0 && <button onClick={() => void p.generaSito()}><Icona nome="share-2" /> Sito dei giocatori <small>{svelate}</small></button>}</div></header>
       <input type="search" aria-label="Cerca nel mondo" placeholder="Cerca un nome, o scrivine uno nuovo" value={cerca} onInput={(e) => setCerca(e.currentTarget.value)}
         onKeyDown={(e) => { if (e.key !== "Enter" || !q) return; const prima = trovate[0]; if (prima) void p.apri(prima.file); else p.finestraCrea(cerca); setCerca(""); }} />
       {q ? <div class="gdr-elenco">{trovate.map((x) => <LinkNota key={x.file.path} p={p} nota={x} />)}{nomeFile(cerca) && <button class="gdr-lieve" onClick={() => { p.finestraCrea(cerca); setCerca(""); }}><Icona nome="plus" /> Crea «{cerca.trim()}»</button>}</div> : <div class="gdr-colonne">

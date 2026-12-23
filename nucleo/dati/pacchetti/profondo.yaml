@@ -1,0 +1,50 @@
+# Pacchetto facoltativo: si accende dalle impostazioni.
+nome: Worldbuilding profondo
+descrizione: Popoli, culture, divinità ed epoche.
+tipi:
+  cultura:
+    nome: Cultura
+    icona: languages
+    cartella: Culture
+    domanda: Che cosa per loro è normale, e per gli altri no?
+    campi:
+      valori: { etichetta: Valori, tipo: testo }
+      usanza: { etichetta: Un'usanza, tipo: testo }
+      tabu: { etichetta: Tabù, tipo: testo }
+      lingua: { etichetta: Lingua, tipo: testo }
+  popolo:
+    nome: Popolo
+    icona: users
+    cartella: Popoli
+    domanda: Che cosa si racconta di loro che non è vero?
+    campi:
+      aspetto: { etichetta: Aspetto, tipo: testo }
+      dote: { etichetta: Una dote, tipo: testo }
+      verita: { etichetta: La verità, tipo: testo, segreto: true }
+  divinita:
+    nome: Divinità
+    icona: sun
+    cartella: Divinità
+    domanda: Che cosa chiede, e che cosa dà in cambio?
+    campi:
+      ambito: { etichetta: Ambito, tipo: testo }
+      simbolo: { etichetta: Simbolo, tipo: testo }
+      chiede: { etichetta: Chiede, tipo: testo }
+      silenzio: { etichetta: Su cosa tace, tipo: testo, segreto: true }
+  epoca:
+    nome: Epoca
+    icona: hourglass
+    cartella: Epoche
+    domanda: Che cosa ne resta ancora in piedi?
+    campi:
+      inizio: { etichetta: Inizia con, tipo: testo }
+      fine: { etichetta: Finisce con, tipo: testo }
+      resta: { etichetta: Ne resta, tipo: testo }
+relazioni:
+  si_trova_in: { da: [cultura, popolo] }
+  appartiene_a: { etichetta: Appartiene a, inversa: Ne fanno parte, da: [personaggio, fazione, popolo, luogo], a: [cultura, popolo], svelabile: true }
+  venera: { etichetta: Venera, inversa: Venerata da, da: [personaggio, fazione, cultura, popolo], a: [divinita] }
+  accade_in: { etichetta: Accade in, inversa: Vi accade, da: [evento], a: [epoca], svelabile: true }
+  segue: { etichetta: Viene dopo, inversa: Viene prima di, da: [epoca], a: [epoca], svelabile: true }
+  coinvolge: { a: [cultura, popolo, divinita] }
+  in_gioco: { a: [cultura, popolo, divinita, epoca] }

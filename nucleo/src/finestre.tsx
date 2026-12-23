@@ -43,6 +43,18 @@ export class ScegliNota extends SuggestModal<Nota | string> {
   onChooseSuggestion(v: Nota | string) { this.fatto(v); }
 }
 
+/** Una domanda con una sola conferma. */
+export class Conferma extends Modal {
+  constructor(p: Nucleo, private titolo: string, private righe: string[], private si: string, private fatto: () => void) { super(p.app); }
+  onOpen() {
+    this.setTitle(this.titolo);
+    for (const r of this.righe) this.contentEl.createEl("p", { text: r });
+    const riga = this.contentEl.createDiv({ cls: "modal-button-container" });
+    riga.createEl("button", { text: this.si, cls: "mod-cta" }).onclick = () => { this.close(); this.fatto(); };
+    riga.createEl("button", { text: "Annulla" }).onclick = () => this.close();
+  }
+}
+
 export class Scegli<T> extends FuzzySuggestModal<T> {
   constructor(p: Nucleo, private voci: T[], private dice: (v: T) => string, private fatto: (v: T) => void, titolo: string) { super(p.app); this.setPlaceholder(titolo); }
   getItems() { return this.voci; }

@@ -2,6 +2,7 @@ import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { aggiungi, lista, oggetto, rendi, testo, type Dati } from "../motore";
+import { Svela } from "./scheda";
 import { Aggiungi, Icona, LinkNota, Md, Minaccia, Sezione, useMondo } from "./comuni";
 
 const FASI = [["prepara", "Prepara"], ["gioca", "Gioca"], ["chiudi", "Chiudi"]] as const;
@@ -20,6 +21,9 @@ Avete scoperto che:
 - {{testo}}
 {{/each}}
 {{/if}}`;
+
+/** Il riassunto per i giocatori: solo ciò che il DM ha spuntato. */
+export const riassumi = (titolo: string, dati: Dati) => rendi(RIASSUNTO, { titolo, fatte: voci(dati.scene, "fatta").filter((s) => s.si), svelati: voci(dati.segreti, "svelato").filter((s) => s.si) }).trim();
 
 function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova }: { p: Nucleo; path: string; titolo: string; chiave: string; spunta: string; tutte: Voce[]; nuova?: string }) {
   return (
@@ -45,7 +49,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
   if (!nota) return <p class="gdr-piano">Preparo la sessione…</p>;
   const scene = voci(dati.scene, "fatta"), segreti = voci(dati.segreti, "svelato"), note = lista(dati.note).map(testo);
   const inGioco = p.indice.legami(nota).filter((l) => l.relazione.id === "in_gioco" && !l.inversa), minacce = p.indice.minacce();
-  const riassunto = () => rendi(RIASSUNTO, { titolo: nota.nome, fatte: scene.filter((s) => s.si), svelati: segreti.filter((s) => s.si) }).trim();
+  const riassunto = () => riassumi(nota.nome, dati);
   const restano = [...scene, ...segreti].filter((v) => !v.si);
   return (
     <div class="gdr gdr-sessione">
@@ -63,12 +67,13 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
         <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />
         <Elenco p={p} path={path} titolo="Svelato ai giocatori" chiave="segreti" spunta="svelato" tutte={segreti} />
         {minacce.length > 0 && <Sezione titolo="Minacce">{minacce.map((m) => <Minaccia key={m.file.path} p={p} m={m} />)}</Sezione>}
+        <div class="gdr-riga"><button onClick={() => void p.nuovoScontro(nota)}><Icona nome="swords" /> Comincia uno scontro</button></div>
         <Sezione titolo="Note rapide">{note.map((n, i) => <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />)}
           <Aggiungi p={p} id={path + "note"} etichetta="Che cosa è successo?" fatto={(t) => void p.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t))} /></Sezione>
       </>}
       {fase === "chiudi" && <>
         <Sezione titolo="Da mandare ai giocatori">{scene.some((s) => s.si) || segreti.some((s) => s.si) ? <><Md p={p} testo={riassunto()} path={path} classe="gdr-riassunto" /><button onClick={() => void navigator.clipboard.writeText(p.senzaLink(riassunto())).then(() => new Notice("Riassunto copiato."), () => new Notice("Non riesco a copiare: seleziona il testo a mano."))}><Icona nome="copy" /> Copia</button></>
-          : <p class="gdr-piano">Spunta scene e segreti mentre giochi: qui trovi il riassunto, senza quello che non hanno scoperto.</p>}</Sezione>
+          : <p class="gdr-piano">Spunta scene e segreti mentre giochi: qui trovi il riassunto, senza quello che non hanno scoperto.</p>}<Svela p={p} path={path} senzaTesto /></Sezione>
         {minacce.length > 0 && <Sezione titolo="Che cosa si è mosso nel frattempo?">{minacce.map((m) => <Minaccia key={m.file.path} p={p} m={m} />)}</Sezione>}
         <Sezione titolo="Resta aperto">{restano.length ? <ul>{restano.map((v, i) => <li key={i}><Md p={p} testo={v.testo} path={path} /></li>)}</ul> : <p class="gdr-piano">Tutto chiuso.</p>}
           <button class="mod-cta" onClick={() => void p.nuovaSessione({ scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) })}>Prepara la prossima sessione</button></Sezione>

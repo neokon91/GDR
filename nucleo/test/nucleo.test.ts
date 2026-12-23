@@ -3,6 +3,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { racconta, riesce, tira } from "../src/dadi";
 import { destinazione, leggiModello, leggiModulo, nomeFile, notaNuova, relazioniFra } from "../src/modello";
+import { parse } from "yaml";
+import { importa, type Vecchia } from "../src/importa";
+import { combattenti, nomi, nuoviPunti, ordine, passa } from "../src/scontro";
+import { html, perIGiocatori, sito, type Pagina } from "../src/sito";
 import { aggiungi, leggiBlocco, rendi, rendiCompleto, scriviBlocco } from "../src/motore";
 
 const NOTA = "---\ntipo: sessione\n---\nprima\n\n```gdr-sessione\n# mio commento\nscene:\n  - testo: Il molo # qui\n    fatta: false\n```\n\ndopo ``` strano\n";
@@ -47,12 +51,12 @@ test("una scheda con valori mancanti non inventa e non lascia pezzi a metà", ()
 test("il modello del nucleo è integro e l'utente lo estende", () => {
   const guai: string[] = [];
   const m = leggiModello(BASE, null, guai);
-  assert.deepEqual(guai, []); assert.equal(m.tipi.length, 6);
+  assert.deepEqual(guai, []); assert.equal(m.tipi.length, 7);
   const u = leggiModello(BASE, "tipi:\n  nave: { nome: Nave, cartella: ../Navi, campi: { ciurma: { tipo: numero } } }\n  luogo: { campi: { odore: { etichetta: Odore } } }\nrelazioni:\n  salpa_da: { da: [nave], a: [luogo, boh] }\n", guai);
-  assert.equal(u.tipi.length, 7); assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
+  assert.equal(u.tipi.length, 8); assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
   assert.ok(u.tipi.find((t) => t.id === "luogo")!.campi.some((c) => c.chiave === "tensione"));
   assert.equal(guai.length, 1);
-  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 6);
+  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 7);
 });
 test("il nucleo non nomina un gioco", () => {
   assert.ok(!/d&d|5\.5e|cairn|classe armatura|punti ferita|\bgs\b/i.test(BASE.replace(/#.*/g, "")));
@@ -83,4 +87,51 @@ test("nomi e note nuove", () => {
   const t = leggiModello(BASE, null, []).tipi[0]!;
   const n = notaNuova(t, { atmosfera: 'dice "ciao": sì', si_trova_in: ["[[Costa]]"] }, "Testo.");
   assert.ok(n.startsWith('---\ntipo: luogo\natmosfera: "dice \\"ciao\\": sì"\nsi_trova_in:\n  - "[[Costa]]"\n---\n'));
+});
+
+test("scontro: ordine, turni che saltano chi è fuori, punti", () => {
+  const cc = combattenti({ combattenti: [{ id: "a", nome: "Orco", iniziativa: 12 }, { id: "b", nome: "Kara", gruppo: true, iniziativa: 12 }, { id: "c", nome: "Topo", iniziativa: 18, fuori: true }, { id: "d", nome: "Tardi" }] });
+  assert.deepEqual(ordine(cc).map((c) => c.id), ["c", "b", "a", "d"]);
+  assert.deepEqual(passa(cc, "", 0), { turno: "b", round: 1 });
+  assert.deepEqual(passa(cc, "d", 1), { turno: "b", round: 2 });
+  assert.deepEqual(passa(cc, "b", 2, -1), { turno: "d", round: 1 });
+  assert.deepEqual(passa(cc, "b", 1, -1), { turno: "b", round: 1 });
+  assert.equal(passa(cc.map((c) => ({ ...c, fuori: true })), "a", 1), null);
+  assert.equal(nuoviPunti(10, 12, "-15"), 0); assert.equal(nuoviPunti(10, 12, "+5"), 12); assert.equal(nuoviPunti(15, 12, "+5"), 15); assert.equal(nuoviPunti(undefined, 12, "-3"), 9); assert.equal(nuoviPunti(3, 12, "7"), 7); assert.equal(nuoviPunti(3, 12, "x"), null);
+  assert.deepEqual(nomi("Goblin x3", ["Goblin 1"]), ["Goblin 2", "Goblin 3", "Goblin 4"]); assert.deepEqual(nomi("Kara", []), ["Kara"]); assert.deepEqual(nomi("Kara", ["Kara"]), ["Kara 1"]); assert.deepEqual(nomi(" x3", []), []);
+});
+test("sito: esce solo quello che è svelato", () => {
+  const nota = "---\ntipo: luogo\nsvelata: true\n---\n\n```gdr-scheda\n```\nSEGRETO1\n\n## Per i giocatori\nUn porto. %%SEGRETO2%%\n\n### Moli\n[[Korbin|Un tale]] e [[Aster]] <script>x</script>\n```gdr-legami\nSEGRETO3\n```\nSEGRETO4\n## Altro\nSEGRETO5\n";
+  const t = perIGiocatori(nota);
+  assert.ok(!/SEGRETO/.test(t) && /Moli/.test(t));
+  assert.ok(!/SEGRETO/.test(perIGiocatori("## Per i giocatori\nciao %%SEGRETO\nancora")));
+  assert.equal(perIGiocatori("SEGRETO"), "");
+  const h = html(t, (l) => (l === "Aster" ? "Luoghi/Aster.md" : null));
+  assert.ok(h.includes("Un tale e <a href=") && !h.includes("Korbin") && !h.includes("<script>"));
+  assert.equal(html("- a\n- b\n\n1. c", () => null).replace(/\n/g, ""), "<ul><li>a</li><li>b</li></ul><ol><li>c</li></ol>");
+  assert.equal(html("*a* e 2 * 3 * 4 snake_case_x", () => null), "<p><em>a</em> e 2 * 3 * 4 snake_case_x</p>");
+  const p: Pagina = { id: "Luoghi/Città Alta.md", nome: 'A "b" <i>', tipo: "Luogo", gruppo: "Luoghi", testo: "x", fatti: [["Genere", "<b>"]], legami: [], immagine: "" };
+  const s = sito("M</title>", [p], () => null);
+  assert.ok(!s.includes("<i>") && !s.includes("M</title></title>"));
+  const id = /article id="([^"]+)"/.exec(s)![1]!; assert.ok(s.includes(`href="#${id}"`) && /^[\w-]+$/.test(id));
+});
+test("importa il mondo del vault precedente senza perdere niente", () => {
+  const vecchie: Vecchia[] = readdirSync("test/vecchie").map((f) => { const t = readFileSync(`test/vecchie/${f}`, "utf8"), m = /^---\n([\s\S]*?)\n---\n/.exec(t)!; return { path: `Mondi/${f}`, nome: f.slice(0, -3), fm: parse(m[1]!), corpo: t.slice(m[0].length) }; });
+  const e = importa(vecchie, leggiModello(BASE, null, []));
+  assert.equal(e.mondo, "Astaria"); assert.equal(e.note.length, 6 + 2);
+  const di = (n: string) => e.note.find((x) => x.a.endsWith(`/${n}.md`))!, fm = (n: string) => parse(di(n).testo.split("---")[1]!);
+  const aster = fm("Aster"), corsari = fm("Corsari dell'Ombra"), korbin = fm("Korbin Salmastro");
+  assert.deepEqual([aster.tipo, aster.genere, aster.atmosfera, aster.mappa], ["luogo", "insediamento", "umido, salmastro", "[[aster.svg]]"]);
+  assert.deepEqual(corsari.controlla, ["[[Aster]]"]); assert.deepEqual(corsari.si_trova_in, ["[[Aster]]"]); assert.deepEqual(corsari.nemico_di, ["[[La Veglia dei Sepolti]]"]);
+  assert.deepEqual(korbin.fa_parte_di, ["[[Corsari dell'Ombra]]"]); assert.equal(korbin.gioco.dnd55.destrezza, 17); assert.equal(korbin.giocante, true);
+  assert.equal(corsari.vecchio_gdr.territorio, "Le coste e i moli di Aster, lungo la Costa dell'Ombra");
+  assert.deepEqual([fm("La mossa di Corsari dell'Ombra").passi, fm("La mossa di Corsari dell'Ombra").passi_totali], [2, 4]);
+  const t = di("Aster").testo; assert.ok(t.includes("Nebbia salmastra") && !t.includes("INPUT[") && !t.includes("💡") && !t.includes("## Storia") && !t.includes("rivela"));
+  assert.match(perIGiocatori(t), /porto più grande/); assert.equal(aster.svelata, undefined);
+  const sc = leggiBlocco(di("Guardiani della Terza Porta").testo, "scontro")!; assert.deepEqual(combattenti(sc).map((c) => c.nome), ["Cultista 1", "Cultista 2", "Cultista 3", "Cultista 4", "Ombra"]);
+});
+test("i pacchetti si sommano al nucleo", () => {
+  const guai: string[] = [], m = leggiModello(BASE, null, guai, [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
+  assert.deepEqual(guai, []); assert.equal(m.tipi.length, 11);
+  const r = m.relazioni.find((x) => x.id === "si_trova_in")!; assert.ok(r.da.includes("personaggio") && r.da.includes("cultura") && r.svelabile);
 });

@@ -1,4 +1,4 @@
-// Costruisce il vault vuoto in `../dist/nucleo-vault/`: plugin, moduli, Meta Bind a versione fissata.
+// Costruisce il vault vuoto in `../dist/nucleo-vault/`: plugin e Meta Bind a versione fissata.
 // Una cartella già aperta con Obsidian non perde niente: si riscrivono solo i file del progetto.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
@@ -21,7 +21,6 @@ cpSync("manifest.json", join(PLUGIN, "manifest.json"));
 cpSync("src/stile.css", join(PLUGIN, "styles.css"));
 // Impostazioni e appunti di chi usa il vault: si creano la prima volta e poi non si toccano più.
 cpSync("vault", VAULT, { recursive: true, force: false });
-cpSync("dati/moduli", join(VAULT, "_gdr", "moduli"), { recursive: true, force: false });
 
 const impronte = existsSync(IMPRONTE) ? JSON.parse(readFileSync(IMPRONTE, "utf8")) : {}, nuove = {};
 for (const f of ["manifest.json", "main.js", "styles.css"]) {
