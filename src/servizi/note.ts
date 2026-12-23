@@ -2,7 +2,7 @@
 import { MarkdownView, normalizePath, Notice, TFile } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
-import { conTipo, destinazione, eImmagine, eMappa, nomeFile, notaNuova } from "../cuore/modello";
+import { allaNascita, conTipo, destinazione, eImmagine, eMappa, nomeFile, notaNuova } from "../cuore/modello";
 import type { Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
@@ -64,7 +64,7 @@ export class Note {
       return gia;
     }
     await this.cartella(t.cartella);
-    return this.app.vault.create(path, notaNuova(t, props, corpo));
+    return this.app.vault.create(path, notaNuova(t, { ...allaNascita(t, this.p.dati.mondo), ...props }, corpo));
   }
   /** Una nota appena nata da un `[[link]]` è vuota e non ha un tipo: si chiede subito che cos'è. */
   accogli(f: TFile) {
@@ -85,7 +85,7 @@ export class Note {
       new Notice(`«${pulito}» esiste già fra ${t.cartella}: scegli un altro nome.`);
       return;
     }
-    await this.app.vault.process(f, (x) => conTipo(x, t));
+    await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));
     await this.cartella(t.cartella);
     // Obsidian aggiorna i link di chi la citava.
     if (path !== f.path) await this.app.fileManager.renameFile(f, path);

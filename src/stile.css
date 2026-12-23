@@ -305,6 +305,73 @@
 .gdr-orologio .pieno {
   fill: var(--gdr-accento);
 }
+.gdr-orologio.gdr-fermo {
+  opacity: 0.45;
+}
+.gdr-parte {
+  display: grid;
+  gap: var(--gdr-spazio);
+  padding-top: var(--gdr-spazio);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr ol.gdr-presagi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-presagi li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  margin: 0;
+}
+.gdr-presagi li > span {
+  flex: none;
+  width: 1.5rem;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gdr-parte input[type="number"],
+.gdr-tempo input[type="number"] {
+  width: 5rem;
+}
+.gdr-tempo,
+.gdr-tempo .gdr-sezione {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-tempo ul {
+  margin: 0;
+}
+.gdr-quando-sessione .gdr-cresce {
+  flex: 0 1 16rem;
+}
+.gdr :is(ol, ul).gdr-cronologia {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-cronologia li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-3);
+  align-items: baseline;
+  margin: 0;
+}
+.gdr-quando {
+  flex: 0 0 11rem;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-cronologia .gdr-adesso {
+  padding-block: var(--size-4-1);
+  border-block: 1px solid var(--gdr-accento);
+}
 button.gdr-dado {
   height: auto;
   padding: 0 var(--size-4-2);

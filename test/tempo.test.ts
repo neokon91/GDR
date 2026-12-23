@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { distanza, festa, leggiCalendario, leggiData, nomeGiorno, scriviData } from "../src/cuore/calendario";
+import { cronologia, leggiOrologio, passaTempo, prossimo, racconta } from "../src/cuore/tempo";
+
+const SERIE = readFileSync("dati/calendario.yaml", "utf8");
+const c = leggiCalendario(SERIE, null, []);
+const g = (t: string) => leggiData(c, t)!.giorno;
+
+test("una data si legge, si riscrive uguale, e i giorni tornano", () => {
+  for (const t of ["1 gennaio 0", "28 febbraio 1021", "31 dicembre 999", "12 marzo -40"])
+    assert.equal(scriviData(c, g(t)), t);
+  assert.equal(g("1 gennaio 1022") - g("31 dicembre 1021"), 1);
+  assert.equal(g("1 gennaio 0") - g("31 dicembre -1"), 1);
+  assert.equal(g("Lunedì 12 MARZO 1021"), g("12 marzo 1021"));
+  assert.deepEqual([leggiData(c, "marzo 1021")!.precisione, leggiData(c, 1021)!.precisione], ["mese", "anno"]);
+  for (const t of ["", "domani", "30 febbraio 1021", "12 brumaio 1021", "12 marzo", "0 marzo 3"])
+    assert.equal(leggiData(c, t), null, t);
+  assert.notEqual(nomeGiorno(c, 5), nomeGiorno(c, 6));
+  assert.equal(nomeGiorno(c, -1), nomeGiorno(c, 6));
+});
+
+test("un calendario inventato, con mesi di due parole e feste", () => {
+  const guai: string[] = [];
+  const mio = `mesi: [{nome: Alta Marea, giorni: 40}, {nome: Marea, giorni: 5}]\nfeste: { 3 marea: Notte dei morti, 9 marea: boh }\n`;
+  const m = leggiCalendario(SERIE, mio, guai);
+  assert.equal(m.anno, 45);
+  assert.equal(guai.length, 1);
+  assert.equal(leggiData(m, "3 alta marea 2")!.giorno, 92);
+  assert.equal(leggiData(m, "3 marea 2")!.giorno, 132);
+  assert.equal(festa(m, 132), "Notte dei morti");
+  assert.equal(nomeGiorno(m, 3), "");
+  const rotto = leggiCalendario(SERIE, "mesi: [", guai);
+  assert.equal(rotto.anno, 365);
+  assert.equal(leggiCalendario(SERIE, "mesi: [{nome: A, giorni: 0}]", guai).anno, 365);
+});
+
+test("quanto manca", () => {
+  const oggi = g("10 marzo 1021");
+  const d = (t: string) => distanza(c, leggiData(c, t)!, oggi);
+  assert.deepEqual(
+    ["10 marzo 1021", "11 marzo 1021", "3 marzo 1021", "marzo 1021", "1021", "10 giugno 1021", "1000"].map(d),
+    ["oggi", "fra 1 giorno", "7 giorni fa", "questo mese", "quest'anno", "fra 3 mesi", "21 anni fa"],
+  );
+});
+
+test("un orologio si legge da quello che c'è", () => {
+  assert.equal(leggiOrologio({}), null);
+  assert.equal(leggiOrologio({ passi: 3 }), null);
+  const o = leggiOrologio({ passi: 9, passi_totali: 4, presagi: ["a"], ogni: "x" })!;
+  assert.deepEqual([o.passi, o.totali, o.presagi, o.ogni], [4, 4, ["a", "", "", ""], 0]);
+  const v = leggiOrologio({ passi: 1, passi_totali: 3, presagi: ["a"] })!;
+  assert.equal(prossimo(v, { mossa: "arrivano" }), "arrivano");
+});
+
+test("i giorni passano: orologi, scadenze e feste, senza contare due volte", () => {
+  const n = (nome: string, fm: object, data = "") => ({ nome, fm: { ...fm } as Record<string, unknown>, data });
+  const note = [
+    n("Marea", { passi: 1, passi_totali: 4, ogni: 7, presagi: ["", "Sale.", "Entra nelle case."] }),
+    n("Culto", { passi: 0, passi_totali: 2, ogni: 5, conseguenza: "Il tempio cade." }),
+    n("Mano", { passi: 0, passi_totali: 6 }),
+    n("Fermo", { passi: 0, passi_totali: 6, ogni: 1, fermato: true }),
+    n("Eclissi", {}, "20 marzo 1021"),
+    { ...n("Riscatto", { conseguenza: "Lo uccidono" }, "18 marzo 1021"), scade: true },
+    n("Vecchia", {}, "10 marzo 1021"),
+    n("Vaga", {}, "marzo 1021"),
+  ];
+  const da = g("10 marzo 1021");
+  const p = passaTempo(c, note, da, da + 10);
+  assert.deepEqual(
+    p.mosse.map((m) => [m.nota.nome, m.da, m.a, m.compiuta, m.mosso_il]),
+    [
+      ["Marea", 1, 2, false, "17 marzo 1021"],
+      ["Culto", 0, 2, true, "20 marzo 1021"],
+    ],
+  );
+  assert.deepEqual(
+    p.arrivi.map((x) => x.nota.nome),
+    ["Riscatto", "Eclissi"],
+  );
+  assert.deepEqual(racconta(c, p), [
+    "18 marzo 1021: [[Riscatto]] scade: Lo uccidono.",
+    "20 marzo 1021: [[Eclissi]].",
+    "[[Marea]], da 1 a 2: Sale.",
+    "[[Culto]], da 0 a 2: Il tempio cade.",
+  ]);
+  // Dieci giorni in due volte muovono quanto dieci giorni insieme: il resto non si perde.
+  const a = passaTempo(c, note.slice(0, 1), da, da + 5);
+  assert.equal(a.mosse.length, 0);
+  assert.deepEqual(
+    a.avviati.map((x) => x.nome),
+    ["Marea"],
+  );
+  note[0]!.fm.mosso_il = "10 marzo 1021";
+  assert.equal(passaTempo(c, note.slice(0, 1), da + 5, da + 10).mosse[0]!.a, 2);
+  assert.deepEqual(passaTempo(c, note, da, da - 30), {
+    avviati: [],
+    mosse: [],
+    arrivi: [],
+    feste: [],
+  });
+});
+
+test("la cronologia mette in fila, e non nasconde chi non ha una data", () => {
+  const n = (nome: string, data: string) => ({ nome, fm: {}, data });
+  const r = cronologia(c, [n("b", "1021"), n("a", "12 marzo 980"), n("c", "tanto tempo fa")]);
+  assert.deepEqual([r.datate.map((x) => x.nota.nome), r.senza.map((x) => x.nome)], [["a", "b"], ["c"]]);
+});

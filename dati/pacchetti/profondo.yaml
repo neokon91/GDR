@@ -35,6 +35,7 @@ tipi:
     nome: Epoca
     icona: hourglass
     cartella: Epoche
+    data: inizio
     domanda: Che cosa ne resta ancora in piedi?
     campi:
       inizio: { etichetta: Inizia con, tipo: testo }

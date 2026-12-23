@@ -1,18 +1,32 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
 import { parse, stringify } from "yaml";
-import { controlla } from "./modelli";
+import { controlla, rendi } from "./modelli";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
   chiave: string;
   etichetta: string;
   tipo: "testo" | "numero" | "si_no" | "scelta" | "coppie" | "voci";
-  opzioni: string[];
+  /** Le scelte: che cosa si scrive nella nota, e come si legge. */
+  opzioni: { valore: string; nome: string }[];
   segreto: boolean;
   /** Sta sotto questa chiave, insieme ad altri. */
   gruppo: string;
 };
-export type Tipo = { id: string; nome: string; icona: string; cartella: string; domanda: string; campi: Campo[] };
+export type Tipo = {
+  id: string;
+  nome: string;
+  icona: string;
+  cartella: string;
+  domanda: string;
+  campi: Campo[];
+  /** La proprietà che dice quando: mette la nota nella cronologia. */
+  data: string;
+  /** Se può avere un orologio che avanza. */
+  orologio: boolean;
+  /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
+  nasce: Dati;
+};
 export type Relazione = {
   id: string;
   etichetta: string;
@@ -54,6 +68,15 @@ const RISERVATE = new Set([
   "atlas-template",
   "name",
   "image",
+  "passi",
+  "passi_totali",
+  "presagi",
+  "ogni",
+  "mosso_il",
+  "fermato",
+  "atlas-type",
+  "atlas-id",
+  "campaign",
 ]);
 
 function campi(v: unknown, dove: string, guai: string[]): Campo[] {
@@ -69,7 +92,12 @@ function campi(v: unknown, dove: string, guai: string[]): Campo[] {
       guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, coppie, voci)`);
       continue;
     }
-    const opzioni = lista(c.opzioni).map(testo).filter(Boolean);
+    const opzioni = Array.isArray(c.opzioni)
+      ? c.opzioni
+          .map(testo)
+          .filter(Boolean)
+          .map((x) => ({ valore: x, nome: x }))
+      : Object.entries(oggetto(c.opzioni)).map(([valore, nome]) => ({ valore, nome: testo(nome) || valore }));
     if (tipo === "scelta" && !opzioni.length) {
       guai.push(`${dove}.${chiave}: una scelta vuole le sue opzioni`);
       continue;
@@ -132,6 +160,9 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       cartella,
       domanda: testo(t.domanda),
       campi: campi(t.campi, id, guai),
+      data: testo(t.data),
+      orologio: t.orologio === true,
+      nasce: oggetto(t.nasce),
     });
   }
   const noti = new Set(tipi.map((t) => t.id));
@@ -255,17 +286,27 @@ export const eImmagine = (path: string) => /\.(png|jpe?g|webp|gif|svg|avif)$/i.t
 export const eMappa = (path: string) =>
   /\.(png|jpe?g|webp|svg|avif|atlasmap|canvas|excalidraw|excalidraw\.md)$/i.test(path);
 
+/** Le proprietà con cui nasce una nota di questo tipo. */
+export const allaNascita = (tipo: Tipo, mondo: string): Dati =>
+  Object.fromEntries(Object.entries(tipo.nasce).map(([k, v]) => [k, typeof v === "string" ? rendi(v, { mondo }) : v]));
+/** Un valore come si legge: di una scelta, il suo nome. */
+export const leggibile = (c: Campo, v: unknown): string =>
+  c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v);
+
 const FENCE = "```";
 const CON_BLOCCO = ["sessione", "scontro", "tabella"];
 /**
  * Dà un tipo a una nota che non l'ha: aggiunge la proprietà, la scheda e i legami. Quello che c'era
  * scritto resta com'era, proprietà comprese.
  */
-export function conTipo(nota: string, tipo: Tipo): string {
+export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
   const m = /^---\n([\s\S]*?)\n?---\n?/.exec(nota);
   const proprieta = (m?.[1] ?? "").split("\n").filter((r) => r && !/^tipo:/.test(r));
   const corpo = nota.slice(m?.[0].length ?? 0).trim();
-  const testa = ["---", `tipo: ${tipo.id}`, ...proprieta, "---", "", ""].join("\n");
+  const gia = new Set(proprieta.map((r) => /^([^\s:]+):/.exec(r)?.[1]));
+  const nuove = Object.entries(allaNascita(tipo, mondo)).filter(([k]) => !gia.has(k));
+  const nate = nuove.length ? stringify(Object.fromEntries(nuove)).trimEnd().split("\n") : [];
+  const testa = ["---", `tipo: ${tipo.id}`, ...nate, ...proprieta, "---", "", ""].join("\n");
   const blocco = (nome: string) => (corpo.includes(`${FENCE}gdr-${nome}`) ? "" : `${FENCE}gdr-${nome}\n${FENCE}\n`);
   if (CON_BLOCCO.includes(tipo.id)) return `${testa}${blocco(tipo.id)}\n${corpo}\n`;
   return `${testa}${blocco("scheda")}\n${corpo}\n\n${blocco("legami")}`;

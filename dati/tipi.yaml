@@ -2,6 +2,8 @@
 # Per aggiungere o cambiare qualcosa nel tuo vault crea `_gdr/tipi.yaml` con la stessa forma:
 # si fonde con questo: una chiave uguale vince, una nuova si aggiunge; `da` e `a` si sommano.
 # `segreto: true`: il campo non finisce mai nel sito dei giocatori.
+# `data`: il campo che dice quando, per la cronologia. `orologio: true`: può avere un orologio che avanza.
+# `nasce`: proprietà con cui nasce la nota. Le `opzioni` possono essere `valore: come si legge`.
 tipi:
   luogo:
     nome: Luogo
@@ -23,26 +25,64 @@ tipi:
       modi: { etichetta: Modi e voce, tipo: testo, segreto: true }
       giocante: { etichetta: Personaggio giocante, tipo: si_no }
       stato: { etichetta: Stato, tipo: scelta, opzioni: [vivo, morto, scomparso], segreto: true }
+      verso_di_voi:
+        {
+          etichetta: Verso il gruppo,
+          tipo: scelta,
+          opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
+          segreto: true,
+        }
   fazione:
     nome: Fazione
     icona: flag
     cartella: Fazioni
+    orologio: true
     domanda: Che cosa otterrà se nessuno la ferma?
     campi:
       genere: { etichetta: Genere, tipo: scelta, opzioni: [regno, gilda, culto, esercito, famiglia, banda] }
       obiettivo: { etichetta: Obiettivo, tipo: testo, segreto: true }
       mezzi: { etichetta: Mezzi, tipo: testo, segreto: true }
+      conseguenza: { etichetta: Se ci riesce, tipo: testo, segreto: true }
+      verso_di_voi:
+        {
+          etichetta: Verso il gruppo,
+          tipo: scelta,
+          opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
+          segreto: true,
+        }
   evento:
     nome: Evento
     icona: flame
     cartella: Eventi
+    data: quando
+    orologio: true
     domanda: Che cosa succede se i personaggi non fanno niente?
     campi:
       quando: { etichetta: Quando, tipo: testo }
       mossa: { etichetta: Prossima mossa, tipo: testo, segreto: true }
       conseguenza: { etichetta: Se si compie, tipo: testo, segreto: true }
-      passi: { etichetta: Passi fatti, tipo: numero, segreto: true }
-      passi_totali: { etichetta: Passi totali, tipo: numero, segreto: true }
+  # Una missione è anche una missione di Atlas VTT, della campagna che si chiama come il mondo: `status`, `kind` e
+  # `rewards` sono le sue parole. Nasce nascosta: i giocatori non la vedono finché non lo dici tu.
+  missione:
+    nome: Missione
+    icona: scroll-text
+    cartella: Missioni
+    domanda: Perché proprio loro, e che cosa costa non farla?
+    data: entro
+    orologio: true
+    nasce: { atlas-type: quest, campaign: "{{mondo}}", status: hidden, kind: side }
+    campi:
+      status:
+        {
+          etichetta: Stato,
+          tipo: scelta,
+          opzioni: { hidden: nascosta, open: disponibile, active: attiva, done: completata, failed: fallita },
+        }
+      kind: { etichetta: Importanza, tipo: scelta, opzioni: { main: principale, side: secondaria } }
+      entro: { etichetta: Entro quando, tipo: testo }
+      rewards: { etichetta: Ricompensa, tipo: testo }
+      complicazione: { etichetta: Che cosa non sanno, tipo: testo, segreto: true }
+      conseguenza: { etichetta: Se falliscono, tipo: testo, segreto: true }
   oggetto:
     nome: Oggetto
     icona: gem
@@ -56,6 +96,7 @@ tipi:
     nome: Sessione
     icona: dices
     cartella: Sessioni
+    data: quando
     campi: {}
   scontro:
     nome: Scontro
@@ -84,7 +125,7 @@ relazioni:
     {
       etichetta: Si trova in,
       inversa: Contiene,
-      da: [luogo, personaggio, fazione, evento, oggetto, scontro, indizio],
+      da: [luogo, personaggio, fazione, evento, missione, oggetto, scontro, indizio],
       a: [luogo],
       svelabile: true,
     }
@@ -94,23 +135,31 @@ relazioni:
   nemico_di: { etichetta: Nemico di, inversa: Nemico di, da: [personaggio, fazione], a: [personaggio, fazione] }
   controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
-  coinvolge: { etichetta: Coinvolge, inversa: Coinvolto in, da: [evento], a: [luogo, personaggio, fazione, oggetto] }
-  causa: { etichetta: Porta a, inversa: Nasce da, da: [evento], a: [evento], svelabile: true }
+  coinvolge:
+    { etichetta: Coinvolge, inversa: Coinvolto in, da: [evento, missione], a: [luogo, personaggio, fazione, oggetto] }
+  affidata_da: { etichetta: Affidata da, inversa: Affida, da: [missione], a: [personaggio, fazione], svelabile: true }
+  causa:
+    { etichetta: Porta a, inversa: Nasce da, da: [evento, missione, fazione], a: [evento, missione], svelabile: true }
   in_gioco:
     {
       etichetta: In gioco,
       inversa: Appare in,
       da: [sessione],
-      a: [luogo, personaggio, fazione, evento, oggetto, scontro, indizio, tabella],
+      a: [luogo, personaggio, fazione, evento, missione, oggetto, scontro, indizio, tabella],
     }
   porta_a:
-    { etichetta: Porta a, inversa: Indizi, da: [indizio], a: [luogo, personaggio, fazione, evento, oggetto, indizio] }
+    {
+      etichetta: Porta a,
+      inversa: Indizi,
+      da: [indizio],
+      a: [luogo, personaggio, fazione, evento, missione, oggetto, indizio],
+    }
   # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
   legato_a:
     {
       etichetta: Legato a,
       inversa: Legato a,
-      da: [luogo, personaggio, fazione, evento, oggetto],
-      a: [luogo, personaggio, fazione, evento, oggetto],
+      da: [luogo, personaggio, fazione, evento, missione, oggetto],
+      a: [luogo, personaggio, fazione, evento, missione, oggetto],
     }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, fazione] }

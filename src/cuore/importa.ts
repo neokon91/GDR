@@ -3,7 +3,7 @@
 // diventano citazioni nel testo, così la nota nuova propone come collegarli.
 import { stringify } from "yaml";
 import { CAMPI, CATEGORIE, DND, GENERI, LEGAMI, PROFONDI, SUPERFLUI } from "./importa-regole";
-import { destinazione, nomeFile, type Modello } from "./modello";
+import { allaNascita, destinazione, nomeFile, type Modello } from "./modello";
 import { lista, numero, pieno, testo, type Dati } from "./valori";
 
 export type Vecchia = { path: string; nome: string; fm: Dati; corpo: string };
@@ -48,6 +48,10 @@ const eLink = (x: unknown) => /^\[\[.+\]\]$/.test(testo(x));
 export function importa(vecchie: Vecchia[], modello: Modello): Esito {
   const { bozze, saltate, mondo } = smista(vecchie);
   const cartella = (tipo: string) => modello.tipi.find((t) => t.id === tipo)?.cartella ?? tipo;
+  const nascita = (id: string) => {
+    const t = modello.tipi.find((x) => x.id === id);
+    return t ? allaNascita(t, mondo) : {};
+  };
   const extra: Convertita[] = [];
   for (const b of bozze) {
     identita(b);
@@ -63,7 +67,7 @@ export function importa(vecchie: Vecchia[], modello: Modello): Esito {
   const note = bozze.map((b) => ({
     da: b.vecchia.path,
     a: `${cartella(b.tipo)}/${b.vecchia.nome}.md`,
-    testo: nota({ tipo: b.tipo }, b.props, b.testo.join("\n\n"), b.blocco),
+    testo: nota({ tipo: b.tipo, ...nascita(b.tipo) }, b.props, b.testo.join("\n\n"), b.blocco),
   }));
   return { note: [...note, ...extra], saltate, mondo, profondo: bozze.some((b) => PROFONDI.has(b.tipo)) };
 }
@@ -157,7 +161,7 @@ function minaccia({ vecchia: { fm, nome }, tipo, props, resto }: Bozza): { nome:
   const totali = numero(fm.clock_dim);
   if (!totali) return null;
   const passi = { passi: numero(fm.clock) ?? 0, passi_totali: totali };
-  if (tipo === "evento") {
+  if (tipo === "evento" || tipo === "missione") {
     Object.assign(props, passi);
     return null;
   }

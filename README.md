@@ -1,6 +1,6 @@
 # GDR
 
-Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, sessioni, scontri.
+Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
 Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un file a parte.
 
 | Statblock in Atlas                                               | Sessione                                              | Scontro                                         |
@@ -37,12 +37,13 @@ npm run check      # tipi, test, contenuti e vault, in dist/
 ```
 src/
   main.tsx        accende il plugin e mette insieme i pezzi
-  cuore/          la logica, senza Obsidian: dadi, modello, blocchi, scontro, sito… È quello che provano i test
+  cuore/          la logica, senza Obsidian: dadi, modello, calendario, tempo, blocchi, scontro, sito… È quello che provano i test
   servizi/        chi parla con Obsidian, uno per compito. Le note si cambiano da `note.ts`
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
 dati/
-  tipi.yaml       i 9 tipi di nota, i campi, le relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  tipi.yaml       i 10 tipi di nota, i campi, le relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
   pacchetti/      tipi facoltativi: popoli, culture, divinità, epoche
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
@@ -74,7 +75,23 @@ contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tut
 - **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
   della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.
 - **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
+- **Una missione è una missione di Atlas.** Stesse proprietà, stessa nota; appartiene alla campagna di Atlas che si chiama
+  come il mondo, e nasce nascosta ai giocatori.
+- **Il combattimento automatico non si rifà qui.** Iniziativa, turni, punti e condizioni sulla mappa sono di Atlas; il blocco
+  scontro di GDR serve a chi gioca senza mappa.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
+
+## Il tempo
+
+Le regole stanno in `cuore/calendario.ts` e `cuore/tempo.ts`. Che giorno è nel mondo sta nelle impostazioni del plugin;
+tutto il resto è nella nota di cui parla.
+
+- **Un orologio** è una nota con `passi_totali`: può averlo ogni tipo con `orologio: true`. `presagi` dice che cosa si vede a
+  ogni passo, `ogni` quanti giorni passano fra uno e l'altro, `mosso_il` da quando contarli.
+- **«Fai passare il tempo»** mostra prima che cosa succederebbe; solo dopo sposta la data e gli orologi, e lo scrive nella
+  sessione se glielo chiedi.
+- **La cronologia** si ricava dai campi che ogni tipo chiama `data`. Una data che non si riconosce non è un errore: finisce
+  fra quelle senza data.
 
 ## Scrivere la scheda di un gioco
 

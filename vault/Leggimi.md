@@ -12,6 +12,13 @@ Nel testo, `` `dado: 2d6+3` `` diventa un bottone per tirare e `` `voce: palla d
 
 Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasce già pronta.
 
+## Il mondo si muove
+
+- **Che giorno è:** scrivilo nella Home. Da lì la «Cronologia» mette in fila eventi, missioni e sessioni.
+- **Orologi:** un evento, una fazione o una missione possono averne uno. Scrivi che cosa si vede a ogni passo, e ogni quanti giorni avanza da solo.
+- **Fai passare il tempo:** scegli quanti giorni. Prima vedi che cosa succederebbe, poi decidi. Quando un orologio si compie, «E adesso?» crea l'evento che ne nasce.
+- **Missioni:** chi l'affida, entro quando, che cosa succede se nessuno la fa. Nascono nascoste ai giocatori. In Atlas compaiono nella campagna che ha lo stesso nome del tuo mondo.
+
 ## Al tavolo e dopo
 
 - **Scontri:** dalla sessione, «Comincia uno scontro». Turni, punti e condizioni per qualunque gioco.
@@ -25,6 +32,7 @@ Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasc
 ## Se vuoi cambiare qualcosa
 
 - **Tipi di nota, campi e relazioni:** crea `_gdr/tipi.yaml`. Basta scriverci le differenze.
+- **Un altro calendario:** nelle impostazioni premi *Copia* accanto a Calendario, poi cambia mesi, settimana e feste in `_gdr/calendario.yaml`.
 - **Un altro gioco:** nelle impostazioni premi *Copia*, poi cambia il file in `_gdr/moduli/`.
 - Poi: *Impostazioni → GDR Nucleo → Rileggi*.
 - **Popoli, culture, divinità, epoche:** si accendono nelle impostazioni.

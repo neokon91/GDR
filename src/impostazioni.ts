@@ -37,6 +37,12 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Modifica o aggiungi un gioco")
       .setDesc("Copia il modulo del gioco scelto in _gdr/moduli, dove puoi cambiarlo.")
       .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
+    new Setting(el)
+      .setName("Calendario")
+      .setDesc(
+        "Mesi, giorni della settimana e feste del tuo mondo. Lo copia in _gdr/calendario.yaml, dove puoi cambiarlo.",
+      )
+      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaCalendario()));
     for (const k of p.config.pacchetti)
       new Setting(el)
         .setName(k.nome)

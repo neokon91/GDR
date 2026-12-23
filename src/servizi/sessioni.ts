@@ -16,7 +16,7 @@ export class Sessioni {
     if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: v.testo, fatta: false }));
     if (resto.segreti.length) d.segreti = resto.segreti.map((v) => ({ testo: v.testo, svelato: false }));
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
-    const f = await this.p.note.crea("sessione", `Sessione ${n}`, { numero: n }, corpo);
+    const f = await this.p.note.crea("sessione", `Sessione ${n}`, { numero: n, quando: this.p.dati.oggi }, corpo);
     if (f) await this.p.note.apri(f);
   }
 

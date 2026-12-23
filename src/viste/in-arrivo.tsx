@@ -1,0 +1,69 @@
+import { leggiData } from "../cuore/calendario";
+import { leggibile } from "../cuore/modello";
+import { testo } from "../cuore/valori";
+import type Nucleo from "../main";
+import { LinkNota, Sezione } from "./comuni";
+
+const VICINO = 60;
+const APERTE = ["active", "open"];
+
+const scadenza = (quanto: string) => quanto && `${quanto.endsWith(" fa") ? "scaduta" : "scade"} ${quanto}`;
+
+/** Le missioni in ballo e quello che sta per succedere, nello stesso posto: è ciò che un DM guarda prima di giocare. */
+export function InArrivo({ p }: { p: Nucleo }) {
+  const missioni = p.indice
+    .diTipo("missione")
+    .filter((n) => APERTE.includes(testo(n.fm.status)))
+    .sort(
+      (a, b) =>
+        testo(a.fm.status).localeCompare(testo(b.fm.status)) || testo(a.fm.kind).localeCompare(testo(b.fm.kind)),
+    );
+  const oggi = p.tempo.oggi();
+  const eventi = p.indice
+    .nelTempo()
+    .filter((n) => n.tipo !== "missione" && n.tipo !== "sessione")
+    .flatMap((n) => {
+      const d = leggiData(p.config.calendario, n.data);
+      const presto = d && oggi !== null && d.giorno >= oggi && d.giorno <= oggi + VICINO;
+      return presto ? [{ n, giorno: d.giorno }] : [];
+    })
+    .sort((a, b) => a.giorno - b.giorno)
+    .slice(0, 8);
+  const stato = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
+  return (
+    <>
+      {missioni.length > 0 && (
+        <Sezione titolo="Missioni">
+          <ul class="gdr-cronologia">
+            {missioni.map((n) => (
+              <li key={n.file.path}>
+                <LinkNota p={p} nota={n} />
+                <small>
+                  {[
+                    stato && leggibile(stato, n.fm.status),
+                    testo(n.fm.kind) === "main" && "principale",
+                    scadenza(p.tempo.quanto(testo(n.fm.entro))),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </Sezione>
+      )}
+      {eventi.length > 0 && (
+        <Sezione titolo="In arrivo">
+          <ul class="gdr-cronologia">
+            {eventi.map(({ n }) => (
+              <li key={n.file.path}>
+                <LinkNota p={p} nota={n} />
+                <small>{p.tempo.quanto(n.data)}</small>
+              </li>
+            ))}
+          </ul>
+        </Sezione>
+      )}
+    </>
+  );
+}

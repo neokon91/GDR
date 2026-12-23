@@ -1,11 +1,13 @@
 import { Menu } from "obsidian";
 import type Nucleo from "../main";
 import { destinazione, type Campo } from "../cuore/modello";
-import { pieno } from "../cuore/valori";
+import { leggiOrologio } from "../cuore/tempo";
+import { pieno, testo } from "../cuore/valori";
 import { CampoNota } from "./campo";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
 import { Mappa } from "./mappa";
+import { SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
@@ -35,6 +37,7 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   // Un link vuoto per Obsidian è la nota stessa: senza immagine non si cerca niente.
   const dove = destinazione(nota.fm.immagine) || destinazione(nota.fm.image),
     img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null;
+  const orologio = tipo.orologio ? leggiOrologio(nota.fm) : null;
   const altri = (e: MouseEvent) => {
     const m = new Menu();
     for (const c of assenti)
@@ -45,6 +48,13 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
               fm[c.chiave] = VUOTO[c.tipo];
             }),
         ),
+      );
+    if (tipo.orologio && !orologio)
+      m.addItem((i) =>
+        i
+          .setTitle("Orologio")
+          .setIcon("clock")
+          .onClick(() => void p.tempo.passi(nota, 6)),
       );
     if (!img)
       m.addItem((i) =>
@@ -87,6 +97,9 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
                       })
                     }
                   />
+                  {c.chiave === tipo.data && p.tempo.quanto(testo(nota.fm[c.chiave])) && (
+                    <small>{p.tempo.quanto(testo(nota.fm[c.chiave]))}</small>
+                  )}
                   {!pieno(nota.fm[c.chiave]) && (
                     <button
                       class="gdr-x clickable-icon"
@@ -104,13 +117,18 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
               </div>
             ))}
           </dl>
-          {(assenti.length > 0 || !img || !nota.fm.mappa) && (
+          {(assenti.length > 0 || (tipo.orologio && !orologio) || !img || !nota.fm.mappa) && (
             <button class="gdr-lieve" onClick={altri}>
               <Icona nome="plus" /> Aggiungi
             </button>
           )}
         </div>
       </div>
+      {orologio && (
+        <Riparo>
+          <SchedaOrologio p={p} nota={nota} o={orologio} />
+        </Riparo>
+      )}
       <Riparo>
         <Mappa p={p} path={path} />
       </Riparo>

@@ -19,7 +19,8 @@ export function CampoNota({ campo, valore, scrivi }: Props) {
   if (campo.tipo === "scelta") {
     const ora = testo(valore);
     // Un valore scritto a mano fuori dall'elenco resta visibile: non si perde aprendo la nota.
-    const opzioni = ora && !campo.opzioni.includes(ora) ? [ora, ...campo.opzioni] : campo.opzioni;
+    const nota = !ora || campo.opzioni.some((o) => o.valore === ora);
+    const opzioni = nota ? campo.opzioni : [{ valore: ora, nome: ora }, ...campo.opzioni];
     return (
       <select
         class="dropdown"
@@ -29,8 +30,8 @@ export function CampoNota({ campo, valore, scrivi }: Props) {
       >
         <option value="">scegli…</option>
         {opzioni.map((o) => (
-          <option key={o} value={o}>
-            {o}
+          <option key={o.valore} value={o.valore}>
+            {o.nome}
           </option>
         ))}
       </select>

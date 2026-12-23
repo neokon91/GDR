@@ -1,10 +1,9 @@
 // SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
 import { MarkdownView, Notice, type TFile } from "obsidian";
 import { leggiBlocco } from "../cuore/blocchi";
-import { eImmagine, type Tipo } from "../cuore/modello";
+import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
 import { nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
-import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -86,7 +85,7 @@ export class Sito {
   private fatti(n: Nota, t: Tipo): [string, string][] {
     return t.campi.flatMap((c): [string, string][] => {
       const v = n.fm[c.chiave];
-      const valore = v === true ? "sì" : v === false ? "" : testo(v);
+      const valore = v === true ? "sì" : v === false ? "" : leggibile(c, v);
       return c.segreto || !valore ? [] : [[c.etichetta, valore]];
     });
   }

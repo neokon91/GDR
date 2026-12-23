@@ -12,7 +12,7 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
   const token = !!p.config.modulo?.statblock[nota.tipo];
   if (!token && !scena && !img) return null;
   return (
-    <div class="gdr-riga gdr-tavolo" role="group" aria-label="Atlas VTT">
+    <div class="gdr-riga gdr-tavolo">
       {token && (
         <button class="gdr-piccolo" onClick={() => void p.atlas.token([nota])}>
           <Icona nome="circle-user" /> Token in Atlas

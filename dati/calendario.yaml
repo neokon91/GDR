@@ -1,0 +1,18 @@
+# Il calendario del mondo. Per averne uno tuo: impostazioni, «Copia il calendario», poi modifica `_gdr/calendario.yaml`.
+# Una data si scrive «12 marzo 1021», «marzo 1021» o «1021».
+settimana: [lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica]
+mesi:
+  - { nome: gennaio, giorni: 31 }
+  - { nome: febbraio, giorni: 28 }
+  - { nome: marzo, giorni: 31 }
+  - { nome: aprile, giorni: 30 }
+  - { nome: maggio, giorni: 31 }
+  - { nome: giugno, giorni: 30 }
+  - { nome: luglio, giorni: 31 }
+  - { nome: agosto, giorni: 31 }
+  - { nome: settembre, giorni: 30 }
+  - { nome: ottobre, giorni: 31 }
+  - { nome: novembre, giorni: 30 }
+  - { nome: dicembre, giorni: 31 }
+# Giorni da ricordare, ogni anno: `21 giugno: Notte dei fuochi`
+feste: {}

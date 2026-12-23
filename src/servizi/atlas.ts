@@ -158,7 +158,7 @@ export class Atlas {
   /** Coi dadi 3D di Atlas, ma solo se c'è una sua mappa in vista: altrove un tiro resta una riga. */
   tira(formula: string, nome: string): boolean {
     const mappe = this.p.app.workspace.getLeavesOfType("atlas-vtt");
-    if (!mappe.some((l) => l.view.containerEl.isShown())) return false;
+    if (!mappe.some((l) => l.view.containerEl.offsetParent !== null)) return false;
     try {
       return this.api?.dice.roll(formula, nome ? { label: nome } : {}) ?? false;
     } catch {

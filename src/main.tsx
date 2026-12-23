@@ -15,16 +15,23 @@ import { Note } from "./servizi/note";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
+import { Tempo } from "./servizi/tempo";
 import { Tabelle } from "./servizi/tabelle";
 import { BLOCCHI } from "./viste/blocchi";
 import { Riparo } from "./viste/riparo";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 
-type DatiPlugin = { mondo: string; gioco: string; homeAllAvvio: boolean; pacchetti: string[] };
+type DatiPlugin = {
+  mondo: string;
+  gioco: string;
+  homeAllAvvio: boolean;
+  pacchetti: string[];
+  /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
+};
 type PrimoMondo = { mondo: string; gioco: string; luogo: string; chi: string; guaio: string };
 
 export default class Nucleo extends Plugin {
-  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [] };
+  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [], oggi: "" };
 
   config = new Configurazione(this);
   contenuti = new Contenuti(this);
@@ -34,6 +41,7 @@ export default class Nucleo extends Plugin {
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
+  tempo = new Tempo(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
   atlas = new Atlas(this);
@@ -96,6 +104,7 @@ export default class Nucleo extends Plugin {
     comando("crea", "Crea una nota", () => this.finestraCrea());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
+    comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
     comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
@@ -175,13 +184,14 @@ export default class Nucleo extends Plugin {
   }
   /** Dal primo avvio: tre note già collegate fra loro. Quello che è vuoto non si crea. */
   async comincia(r: PrimoMondo) {
+    // Prima il nome del mondo: ci sono note che nascono portandolo con sé.
+    this.dati.mondo = r.mondo.trim();
+    this.dati.gioco = r.gioco;
     const link = (f: TFile | null) => (f ? [`[[${f.basename}]]`] : []);
     const luogo = await this.note.crea("luogo", r.luogo);
     const chi = await this.note.crea("personaggio", r.chi, { si_trova_in: link(luogo) });
-    const minaccia = { mossa: "", passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
+    const minaccia = { passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
     const guaio = await this.note.crea("evento", r.guaio, minaccia);
-    this.dati.mondo = r.mondo.trim();
-    this.dati.gioco = r.gioco;
     await this.salva();
     if (guaio ?? luogo ?? chi) new Notice("Fatto. Le prime note sono già collegate fra loro.");
   }

@@ -9,7 +9,8 @@ import type { Legame, Nota } from "../servizi/indice";
 import type { Fase } from "../servizi/sessioni";
 import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
 import { Elenco, Indizio } from "./elenco";
-import { Minaccia } from "./minaccia";
+import { CampoNota } from "./campo";
+import { Minaccia } from "./orologio";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
 
@@ -60,7 +61,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
   };
   return (
     <div class="gdr gdr-sessione">
-      <div class="gdr-schede" role="tablist" aria-label="Fase della sessione" onKeyDown={frecce}>
+      <div class="gdr-schede" role="tablist" onKeyDown={frecce}>
         {FASI.map(([k, t]) => (
           <button key={k} role="tab" tabIndex={fase === k ? 0 : -1} aria-selected={fase === k} onClick={() => apri(k)}>
             {t}
@@ -82,8 +83,24 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       if (t) d.set("apertura", t);
       else d.delete("apertura");
     });
+  const data = {
+    chiave: "quando",
+    etichetta: "Quando, nel mondo",
+    tipo: "testo",
+    opzioni: [],
+    segreto: false,
+    gruppo: "",
+  } as const;
   return (
     <>
+      <div class="gdr-riga gdr-quando-sessione">
+        <span class="gdr-piano">Nel mondo è il</span>
+        <CampoNota
+          campo={{ ...data, opzioni: [] }}
+          valore={nota.fm.quando}
+          scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
+        />
+      </div>
       <Sezione titolo="Come si apre">
         <textarea
           rows={3}
@@ -135,7 +152,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
 }
 
 function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) {
-  const minacce = p.indice.minacce();
+  const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
   const annota = (t: string) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
@@ -160,9 +177,9 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
         {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
       </Elenco>
       {minacce.length > 0 && (
-        <Sezione titolo="Minacce">
-          {minacce.map((m) => (
-            <Minaccia key={m.file.path} p={p} m={m} />
+        <Sezione titolo="Orologi">
+          {minacce.map(({ nota: n, orologio }) => (
+            <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />
           ))}
         </Sezione>
       )}
@@ -185,7 +202,7 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
 }
 
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
-  const minacce = p.indice.minacce();
+  const minacce = p.tempo.daSeguire(true);
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
   const riassunto = riassumi(nota.nome, dati, trovati);
@@ -213,13 +230,14 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
         )}
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
-      {minacce.length > 0 && (
-        <Sezione titolo="Che cosa si è mosso nel frattempo?">
-          {minacce.map((m) => (
-            <Minaccia key={m.file.path} p={p} m={m} />
-          ))}
-        </Sezione>
-      )}
+      <Sezione titolo="Che cosa si è mosso nel frattempo?">
+        <button onClick={() => p.tempo.chiedi()}>
+          <Icona nome="hourglass" /> Fai passare il tempo
+        </button>
+        {minacce.map(({ nota: n, orologio }) => (
+          <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />
+        ))}
+      </Sezione>
       <Sezione titolo="Resta aperto">
         {restano.length ? (
           <ul>

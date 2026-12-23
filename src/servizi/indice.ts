@@ -3,6 +3,7 @@
 import type { App, TFile } from "obsidian";
 import { destinazione, type Modello, type Relazione } from "../cuore/modello";
 import { piano } from "../cuore/catalogo";
+import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
 export type Nota = { file: TFile; nome: string; tipo: string; fm: Dati };
@@ -127,15 +128,27 @@ export class Indice {
       .sort((a, b) => b.volte - a.volte || a.nome.localeCompare(b.nome));
   }
 
-  /** Le minacce in corso: gli eventi con dei passi non ancora compiuti. */
-  minacce(): (Nota & { passi: number; totali: number })[] {
+  /** Le note con un orologio, prima quelle più vicine alla fine. */
+  orologi(): { nota: Nota; orologio: Orologio }[] {
+    const possono = new Set(
+      this.modello()
+        .tipi.filter((t) => t.orologio)
+        .map((t) => t.id),
+    );
     return this.tutte()
-      .flatMap((n) => {
-        const totali = Math.min(12, Math.floor(numero(n.fm.passi_totali) ?? 0)),
-          passi = Math.min(totali, Math.max(0, Math.floor(numero(n.fm.passi) ?? 0)));
-        return n.tipo === "evento" && totali > 0 ? [{ ...n, passi, totali }] : [];
+      .flatMap((nota) => {
+        const orologio = possono.has(nota.tipo) ? leggiOrologio(nota.fm) : null;
+        return orologio ? [{ nota, orologio }] : [];
       })
-      .sort((a, b) => b.passi / b.totali - a.passi / a.totali);
+      .sort((a, b) => b.orologio.passi / b.orologio.totali - a.orologio.passi / a.orologio.totali);
+  }
+  /** Le note che stanno nel tempo: il loro tipo ha una proprietà che dice quando. */
+  nelTempo(): (Nota & { data: string; scade: boolean })[] {
+    const quando = new Map(this.modello().tipi.map((t) => [t.id, t.data]));
+    return this.tutte().flatMap((n) => {
+      const campo = quando.get(n.tipo);
+      return campo ? [{ ...n, data: testo(n.fm[campo]), scade: n.tipo === "missione" }] : [];
+    });
   }
 
   ultimaSessione(): Nota | null {

@@ -7,7 +7,10 @@ import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { Dadi } from "./dadi";
-import { Minaccia } from "./minaccia";
+import { Cronologia } from "./cronologia";
+import { InArrivo } from "./in-arrivo";
+import { Oggi } from "./oggi";
+import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
 import { PrimoAvvio } from "./primo-avvio";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -47,6 +50,7 @@ function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
     [genere, setGenere] = useState(""),
+    [tempo, setTempo] = useState(false),
     [aperto, setAperto] = useState<string[]>([]);
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
@@ -77,7 +81,7 @@ function Home({ p }: { p: Nucleo }) {
   const conteggi = p.config.modello.tipi
     .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
     .filter((x) => x.quante);
-  const minacce = p.indice.minacce().filter((m) => m.passi < m.totali),
+  const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),
     recenti = p.indice.recenti(8);
   return (
@@ -103,6 +107,7 @@ function Home({ p }: { p: Nucleo }) {
           )}
         </div>
       </header>
+      <Oggi p={p} />
       <input
         type="search"
         aria-label="Cerca nel mondo"
@@ -118,13 +123,16 @@ function Home({ p }: { p: Nucleo }) {
         }}
       />
       {conteggi.length > 1 && (
-        <div class="gdr-riga" role="group" aria-label="Sfoglia per tipo">
+        <div class="gdr-riga">
+          <button class="gdr-piccolo" aria-pressed={tempo} onClick={() => (setTempo(!tempo), setGenere(""))}>
+            <Icona nome="calendar-range" /> Cronologia
+          </button>
           {conteggi.map(({ tipo, quante }) => (
             <button
               key={tipo.id}
               class="gdr-piccolo"
               aria-pressed={genere === tipo.id}
-              onClick={() => setGenere(genere === tipo.id ? "" : tipo.id)}
+              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setTempo(false))}
             >
               <Icona nome={tipo.icona} /> {tipo.cartella.split("/").pop()} <small>{quante}</small>
             </button>
@@ -151,6 +159,8 @@ function Home({ p }: { p: Nucleo }) {
             </button>
           )}
         </div>
+      ) : tempo ? (
+        <Cronologia p={p} />
       ) : (
         <div class="gdr-colonne">
           <Sezione titolo="Ultime note">
@@ -165,8 +175,8 @@ function Home({ p }: { p: Nucleo }) {
             )}
           </Sezione>
           <Sezione titolo="In sospeso">
-            {minacce.map((m) => (
-              <Minaccia key={m.file.path} p={p} m={m} />
+            {minacce.map(({ nota, orologio }) => (
+              <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
             ))}
             {aperto.length > 0 && (
               <ul>
@@ -177,10 +187,11 @@ function Home({ p }: { p: Nucleo }) {
             )}
             {!minacce.length && !aperto.length && (
               <p class="gdr-piano">
-                Qui compaiono le minacce che avanzano e i fili lasciati aperti dall'ultima sessione.
+                Qui compaiono gli orologi che avanzano e i fili lasciati aperti dall'ultima sessione.
               </p>
             )}
           </Sezione>
+          <InArrivo p={p} />
           {daScrivere.length > 0 && (
             <Sezione titolo="Nominati, ma non ancora scritti">
               <div class="gdr-riga">

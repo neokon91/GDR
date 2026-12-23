@@ -1,0 +1,160 @@
+// TEMPO: che giorno è nel mondo, gli orologi, e che cosa si muove quando i giorni passano.
+import { Notice } from "obsidian";
+import { distanza, leggiData, scriviData } from "../cuore/calendario";
+import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
+import { aggiungi } from "../cuore/blocchi";
+import { lista, testo, type Dati } from "../cuore/valori";
+import { Domanda } from "../finestre/domanda";
+import { FinestraTempo } from "../finestre/tempo";
+import type Nucleo from "../main";
+import type { Nota } from "./indice";
+
+export type NotaDatata = Nota & { data: string; scade: boolean };
+
+export class Tempo {
+  constructor(private p: Nucleo) {}
+  private get c() {
+    return this.p.config.calendario;
+  }
+
+  /** Oggi, contato in giorni; null finché nessuno l'ha detto. */
+  oggi(): number | null {
+    const d = leggiData(this.c, this.p.dati.oggi);
+    return d?.precisione === "giorno" ? d.giorno : null;
+  }
+  /** Dice che giorno è. False se la data non è di questo calendario. */
+  async decidi(scritta: string): Promise<boolean> {
+    const d = leggiData(this.c, scritta);
+    if (d?.precisione !== "giorno") return false;
+    this.p.dati.oggi = scriviData(this.c, d.giorno);
+    await this.p.salva();
+    return true;
+  }
+  /** «fra 3 giorni»; vuoto se la data non si riconosce, o se non si sa che giorno è. */
+  quanto(scritta: string): string {
+    const d = leggiData(this.c, scritta);
+    const oggi = this.oggi();
+    return d && oggi !== null ? distanza(this.c, d, oggi) : "";
+  }
+
+  chiedi() {
+    new FinestraTempo(this.p).open();
+  }
+  /** Che cosa succederebbe: non scrive niente. */
+  prova(giorni: number): Passaggio<NotaDatata> | null {
+    const oggi = this.oggi();
+    if (oggi === null) return null;
+    // Una missione chiusa non scade, una sessione non accade: contano solo le cose ancora in ballo.
+    const chiusa = (n: Nota) => n.tipo === "sessione" || ["done", "failed"].includes(testo(n.fm.status));
+    const datate = new Map(this.p.indice.nelTempo().map((n) => [n.file.path, n]));
+    for (const { nota } of this.p.indice.orologi())
+      if (!datate.has(nota.file.path)) datate.set(nota.file.path, { ...nota, data: "", scade: false });
+    return passaTempo(
+      this.c,
+      [...datate.values()].filter((n) => !chiusa(n)),
+      oggi,
+      oggi + giorni,
+    );
+  }
+  /** Passano i giorni: si spostano la data e gli orologi. Torna il racconto. */
+  async passa(giorni: number): Promise<string[]> {
+    const oggi = this.oggi();
+    const p = this.prova(giorni);
+    if (oggi === null || !p) return [];
+    for (const m of p.mosse)
+      await this.p.note.cambiaFm(m.nota.file, (fm) => {
+        fm.passi = m.a;
+        fm.mosso_il = m.mosso_il;
+      });
+    for (const n of p.avviati)
+      await this.p.note.cambiaFm(n.file, (fm) => {
+        fm.mosso_il = scriviData(this.c, oggi);
+      });
+    this.p.dati.oggi = scriviData(this.c, oggi + giorni);
+    await this.p.salva();
+    return racconta(this.c, p);
+  }
+  /** Il racconto nelle note dell'ultima sessione, così non si perde. */
+  async annota(righe: string[], giorni: number) {
+    const s = this.p.indice.ultimaSessione();
+    if (!s || !righe.length) return;
+    const testa = `**Passano ${giorni} ${giorni === 1 ? "giorno" : "giorni"}: è il ${this.p.dati.oggi}.**`;
+    await this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => aggiungi(d, "note", [testa, ...righe].join("\n\n")));
+    new Notice(`Scritto nelle note di «${s.nome}».`);
+  }
+
+  // --- Orologi ---
+  /** Quelli da tenere d'occhio. A fine sessione anche i compiuti da cui non è ancora nato niente. */
+  daSeguire(ancheCompiuti = false) {
+    const conSeguito = (n: Nota) => this.p.indice.legami(n).some((l) => l.relazione.id === "causa" && !l.inversa);
+    return this.p.indice
+      .orologi()
+      .filter(({ nota, orologio: o }) => inCorso(o) || (ancheCompiuti && compiuto(o) && !conSeguito(nota)));
+  }
+  /** Avanti o indietro di un passo, a mano. */
+  async muovi(n: Nota, verso: 1 | -1) {
+    await this.cambia(n, (fm) => {
+      const o = leggiOrologio(fm);
+      if (!o) return;
+      fm.passi = Math.min(o.totali, Math.max(0, o.passi + verso));
+      if (o.ogni && this.p.dati.oggi) fm.mosso_il = this.p.dati.oggi;
+    });
+  }
+  /** Quanti passi: 0 toglie l'orologio, ma i presagi scritti restano nella nota. */
+  async passi(n: Nota, totali: number) {
+    await this.cambia(n, (fm) => {
+      const giusti = Math.min(MASSIMO, Math.max(0, Math.floor(totali)));
+      if (!giusti) {
+        for (const k of ["passi", "passi_totali", "ogni", "mosso_il", "fermato"]) delete fm[k];
+        return;
+      }
+      fm.passi_totali = giusti;
+      fm.passi = Math.min(giusti, leggiOrologio(fm)?.passi ?? 0);
+    });
+  }
+  async presagio(n: Nota, i: number, scritto: string) {
+    await this.cambia(n, (fm) => {
+      const tutti = lista(fm.presagi).map(testo);
+      while (tutti.length <= i) tutti.push("");
+      tutti[i] = scritto;
+      while (tutti.length && !tutti.at(-1)) tutti.pop();
+      if (tutti.length) fm.presagi = tutti;
+      else delete fm.presagi;
+    });
+  }
+  /** Ogni quanti giorni avanza da solo; 0 per muoverlo solo a mano. */
+  async ogni(n: Nota, giorni: number) {
+    await this.cambia(n, (fm) => {
+      if (giorni > 0) {
+        fm.ogni = Math.floor(giorni);
+        if (this.p.dati.oggi) fm.mosso_il = this.p.dati.oggi;
+      } else {
+        delete fm.ogni;
+        delete fm.mosso_il;
+      }
+    });
+  }
+  /** I personaggi l'hanno fermato, o riparte. */
+  async ferma(n: Nota, si: boolean) {
+    await this.cambia(n, (fm) => {
+      if (si) fm.fermato = true;
+      else delete fm.fermato;
+    });
+  }
+  chiediConseguenza(n: Nota) {
+    const fai = (nome: string) => void this.conseguenza(n, nome);
+    new Domanda(this.p.app, `«${n.nome}» si è compiuto. E adesso?`, "Che cosa ne nasce", "Crea l'evento", fai).open();
+  }
+  /** Da quello che è successo ne nasce un altro, già collegato. */
+  async conseguenza(n: Nota, nome: string) {
+    const f = await this.p.note.crea("evento", nome, { quando: this.p.dati.oggi });
+    if (!f) return;
+    const relazione = this.p.config.modello.relazioni.find((r) => r.id === "causa");
+    if (relazione?.da.includes(n.tipo))
+      await this.p.legami.lega(n, { file: f, nome: f.basename, tipo: "evento", fm: {} }, { relazione, inversa: false });
+    await this.p.note.apri(f);
+  }
+  private cambia(n: Nota, fn: (fm: Dati) => void) {
+    return this.p.note.cambiaFm(n.file, fn);
+  }
+}

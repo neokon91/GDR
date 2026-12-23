@@ -1,0 +1,105 @@
+import { Modal } from "obsidian";
+import { render } from "preact";
+import { useState } from "preact/hooks";
+import { scriviData } from "../cuore/calendario";
+import { compiuto, leggiOrologio, racconta } from "../cuore/tempo";
+import type Nucleo from "../main";
+import { Icona, Md } from "../viste/comuni";
+import { Oggi } from "../viste/oggi";
+
+/** «Fai passare il tempo»: prima si vede che cosa succederebbe, poi si decide. */
+export class FinestraTempo extends Modal {
+  constructor(private p: Nucleo) {
+    super(p.app);
+  }
+  onOpen() {
+    this.setTitle("Il tempo passa");
+    render(<Passa p={this.p} chiudi={() => this.close()} />, this.contentEl);
+  }
+  onClose() {
+    render(null, this.contentEl);
+  }
+}
+
+function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
+  const { settimana, mesi } = p.config.calendario;
+  const [giorni, setGiorni] = useState(1);
+  const [, ridisegna] = useState(0);
+  const oggi = p.tempo.oggi();
+  if (oggi === null)
+    return (
+      <div class="gdr gdr-tempo">
+        <p>Per far passare i giorni bisogna sapere da dove si parte.</p>
+        <Oggi p={p} fatto={() => ridisegna((n) => n + 1)} />
+      </div>
+    );
+  const passaggio = p.tempo.prova(giorni)!;
+  const righe = racconta(p.config.calendario, passaggio);
+  const compiute = passaggio.mosse.filter((m) => m.compiuta).length;
+  const fermi = p.indice
+    .orologi()
+    .filter(({ nota, orologio }) => !orologio.ogni && !orologio.fermato && !compiuto(leggiOrologio(nota.fm)!));
+  const vai = async (annota: boolean) => {
+    chiudi();
+    const fatte = await p.tempo.passa(giorni);
+    if (annota) await p.tempo.annota(fatte, giorni);
+  };
+  const mese = mesi[0]?.giorni ?? 30;
+  const scelte: [string, number][] = [
+    ["Un giorno", 1],
+    ["Una settimana", settimana.length || 7],
+    ["Un mese", mese],
+  ];
+  return (
+    <div class="gdr gdr-tempo">
+      <div class="gdr-riga">
+        {scelte.map(([nome, n]) => (
+          <button key={nome} aria-pressed={giorni === n} onClick={() => setGiorni(n)}>
+            {nome}
+          </button>
+        ))}
+        <label>
+          <input
+            type="number"
+            min={1}
+            max={99999}
+            value={giorni}
+            aria-label="Quanti giorni"
+            onInput={(e) => setGiorni(Math.min(99999, Math.max(1, Math.floor(Number(e.currentTarget.value)) || 1)))}
+          />{" "}
+          giorni
+        </label>
+      </div>
+      <p>
+        Dal {scriviData(p.config.calendario, oggi)} al <b>{scriviData(p.config.calendario, oggi + giorni)}</b>
+      </p>
+      <section class="gdr-sezione" aria-live="polite">
+        <h2 class="gdr-titolo">{compiute ? "Succede questo, e qualcosa si compie" : "Succede questo"}</h2>
+        {righe.length ? (
+          <ul>
+            {righe.map((r) => (
+              <li key={r}>
+                <Md p={p} testo={r} path="" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="gdr-piano">
+            Niente che sia già scritto. Un orologio avanza da solo se gli dici ogni quanti giorni.
+          </p>
+        )}
+        {fermi.length > 0 && (
+          <p class="gdr-piano">Restano da muovere a mano: {fermi.map(({ nota }) => nota.nome).join(", ")}.</p>
+        )}
+      </section>
+      <div class="gdr-riga">
+        <button class="mod-cta" onClick={() => void vai(false)}>
+          <Icona nome="hourglass" /> Fai passare il tempo
+        </button>
+        {righe.length > 0 && p.indice.ultimaSessione() && (
+          <button onClick={() => void vai(true)}>E scrivilo nella sessione</button>
+        )}
+      </div>
+    </div>
+  );
+}

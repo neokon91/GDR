@@ -17,7 +17,7 @@ export const CATEGORIE: Record<string, Regola> = {
   calamita: { tipo: "evento" },
   mito: { tipo: "evento" },
   profezia: { tipo: "evento" },
-  missione: { tipo: "evento" },
+  missione: { tipo: "missione" },
   editto: { tipo: "evento" },
   oggetto: { tipo: "oggetto" },
   risorsa: { tipo: "oggetto" },
@@ -49,6 +49,7 @@ export const CAMPI: Record<string, Record<string, string>> = {
   personaggio: { ruolo: "ruolo", voce: "modi", obiettivo: "vuole", movente: "vuole" },
   fazione: { obiettivo: "obiettivo", racket: "mezzi" },
   evento: { quando: "quando", prossima_mossa: "mossa", conseguenza: "conseguenza" },
+  missione: { ricompensa: "rewards", scadenza: "entro", conseguenza: "conseguenza" },
   oggetto: { aspetto: "aspetto" },
   indizio: { gancio: "dove" },
   divinita: { simbolo: "simbolo" },
@@ -148,3 +149,4 @@ export const SUPERFLUI = new Set([
   "pubblico",
   "pressione",
 ]);
+LEGAMI.missione = { ...LEGAMI.evento, committente: "affidata_da" };

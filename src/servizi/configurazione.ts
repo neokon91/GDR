@@ -1,10 +1,12 @@
 // CONFIGURAZIONE: i tipi di nota, i giochi e i pacchetti; quelli di serie, e sopra quelli dell'utente in `_gdr/`.
 import { Notice } from "obsidian";
 import { parse } from "yaml";
+import CALENDARIO from "../../dati/calendario.yaml";
 import CAIRN from "../../dati/moduli/cairn.yaml";
 import DND55 from "../../dati/moduli/dnd55.yaml";
 import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import TIPI from "../../dati/tipi.yaml";
+import { leggiCalendario, type Calendario } from "../cuore/calendario";
 import { leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
 import { oggetto, testo } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -14,6 +16,7 @@ const MODULI = [CAIRN, DND55];
 
 export class Configurazione {
   modello: Modello = { tipi: [], relazioni: [] };
+  calendario: Calendario = leggiCalendario(CALENDARIO, null, []);
   moduli: Modulo[] = [];
   /** Che cosa non va nei file dell'utente: si mostra nelle impostazioni. */
   guai: string[] = [];
@@ -34,9 +37,11 @@ export class Configurazione {
   async carica() {
     const guai: string[] = [];
     const { adapter } = this.p.app.vault;
-    const utente = (await adapter.exists("_gdr/tipi.yaml")) ? await adapter.read("_gdr/tipi.yaml") : null;
+    const leggi = async (path: string) => ((await adapter.exists(path)) ? adapter.read(path) : null);
+    const utente = await leggi("_gdr/tipi.yaml");
     const accesi = this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
     this.modello = leggiModello(TIPI, utente, guai, accesi);
+    this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
     this.moduli = await this.leggiModuli(guai);
     await this.p.contenuti.carica(guai);
     this.guai = guai;
@@ -80,15 +85,19 @@ export class Configurazione {
       new Notice("Questo modulo è già un file tuo, nella cartella _gdr/moduli.");
       return;
     }
-    await this.p.note.cartella("_gdr/moduli");
-    if (await this.p.app.vault.adapter.exists(path)) {
+    await this.copia(path, yaml, "Per un gioco nuovo cambia l'id.");
+  }
+  async copiaCalendario() {
+    await this.copia("_gdr/calendario.yaml", CALENDARIO, "Cambia mesi, giorni e feste.");
+  }
+  private async copia(path: string, testo: string, consiglio: string) {
+    const { adapter } = this.p.app.vault;
+    if (await adapter.exists(path)) {
       new Notice(`C'è già: ${path}`);
       return;
     }
-    await this.p.app.vault.adapter.write(path, yaml);
-    new Notice(
-      `Copiato in ${path}. Modificalo con un editor di testo (per un gioco nuovo cambia l'id), poi premi Rileggi.`,
-      8000,
-    );
+    await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
+    await adapter.write(path, testo);
+    new Notice(`Copiato in ${path}. Modificalo con un editor di testo, poi premi Rileggi. ${consiglio}`, 8000);
   }
 }
