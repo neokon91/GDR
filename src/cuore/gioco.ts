@@ -2,14 +2,25 @@
 // Di solito sotto `gioco.<id>`. Se il tipo è anche uno statblock di Atlas, fra le proprietà della nota:
 // Atlas legge solo quelle, e una seconda copia finirebbe per dire il contrario della prima.
 import { destinazione, type Modulo } from "./modello";
-import { oggetto, pieno, type Dati } from "./valori";
+import { oggetto, pieno, testo, type Dati } from "./valori";
 
 const suoi = (fm: Dati, m: Modulo) => oggetto(oggetto(fm.gioco)[m.id]);
+
+/** I modelli di statblock dei moduli di serie finiscono così. */
+const DI_SERIE = /-it-gdr[a-z0-9]{3}$/;
+
+/** Il modello di statblock di questa nota per questo gioco. Vuoto se non ne ha, o se la nota è già lo statblock di un
+ * altro gioco: PF è una parola di molti, e i valori di uno finirebbero sopra quelli dell'altro. */
+export function modelloAtlas(fm: Dati, m: Modulo, tipo: string): string {
+  const nostro = m.statblock[tipo] ?? "";
+  const suo = testo(fm["atlas-template"]);
+  return suo !== nostro && DI_SERIE.test(suo) ? "" : nostro;
+}
 
 /** I valori di una nota per questo gioco, per chiave. Quelli che mancano non ci sono. */
 export function leggiGioco(fm: Dati, m: Modulo, tipo: string): Dati {
   const vecchi = suoi(fm, m);
-  if (!m.statblock[tipo]) return vecchi;
+  if (!modelloAtlas(fm, m, tipo)) return vecchi;
   const out: Dati = {};
   for (const { chiave, gruppo } of m.campi[tipo] ?? []) {
     const v = gruppo ? oggetto(fm[gruppo])[chiave] : fm[chiave];
@@ -21,7 +32,7 @@ export function leggiGioco(fm: Dati, m: Modulo, tipo: string): Dati {
 
 /** Scrive dei valori nella nota chiamata `nome` (cambia `fm`). Quelli scritti in un posto precedente si spostano. */
 export function scriviGioco(fm: Dati, m: Modulo, tipo: string, valori: Dati, nome: string): void {
-  const modello = m.statblock[tipo];
+  const modello = modelloAtlas(fm, m, tipo);
   if (!modello) {
     fm.gioco = { ...oggetto(fm.gioco), [m.id]: { ...suoi(fm, m), ...valori } };
     return;

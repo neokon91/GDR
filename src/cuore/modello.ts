@@ -45,7 +45,6 @@ export type Modulo = {
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
-  scontro: { punti: string; massimo: string; nome: string; iniziativa: string };
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
@@ -204,7 +203,6 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
     guai.push(`${file}: manca un id valido`);
     return null;
   }
-  const s = oggetto(g.scontro);
   const perTipo = <T>(v: unknown, f: (x: unknown, tipo: string) => T): Record<string, T> =>
     Object.fromEntries(Object.entries(oggetto(v)).map(([t, x]) => [t, f(x, t)]));
   const campiPerTipo = perTipo(g.campi, (x, t) => campi(x, `${file} ${t}`, guai));
@@ -217,7 +215,6 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
     guai.push(...male.map((m) => `${file}, ${dove}: ${m}`));
     return !male.length;
   };
-  const iniziativa = testo(s.iniziativa);
   return {
     id,
     nome: testo(g.nome) || id,
@@ -234,12 +231,6 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
     ),
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
     statblock: perTipo(g.statblock, testo),
-    scontro: {
-      punti: testo(s.punti),
-      massimo: testo(s.punti_max),
-      nome: testo(s.nome_punti) || "Punti",
-      iniziativa: buono(iniziativa, "personaggio", "iniziativa") ? iniziativa : "",
-    },
   };
 }
 

@@ -179,16 +179,15 @@ function tabella(b: Bozza) {
   delete b.resto.voci;
 }
 
-/** Creature e alleati di un incontro; chi compare più volte prende un numero. */
+/** Creature e alleati di un incontro: chi compare più volte è una riga sola, con quanti sono. */
 function schieramento(fm: Dati): string {
-  const lato = (v: unknown, gruppo: boolean) => lista(v).map((x) => ({ nome: nomeLink(x), gruppo }));
-  const tutti = [...lato(fm.creature, false), ...lato(fm.alleati, true)].filter((c) => c.nome);
-  if (!tutti.length) return "";
-  const combattenti = tutti.map(({ nome, gruppo }, i) => {
-    const uguali = tutti.filter((c) => c.nome === nome).length;
-    const quale = tutti.slice(0, i + 1).filter((c) => c.nome === nome).length;
-    return { id: `c${i + 1}`, nome: uguali > 1 ? `${nome} ${quale}` : nome, nota: `[[${nome}]]`, gruppo };
-  });
+  const quanti = new Map<string, number>();
+  for (const x of [...lista(fm.creature), ...lista(fm.alleati)]) {
+    const nome = nomeLink(x);
+    if (nome) quanti.set(nome, (quanti.get(nome) ?? 0) + 1);
+  }
+  if (!quanti.size) return "";
+  const combattenti = [...quanti].map(([nome, n]) => ({ nome, quanti: String(n), nota: `[[${nome}]]` }));
   return stringify({ combattenti }, { lineWidth: 0 });
 }
 

@@ -27,7 +27,9 @@ test("i moduli sono integri e i loro tiri tirano", () => {
 });
 
 test("l'iniziativa di D&D usa il bonus se c'è, altrimenti la Destrezza", () => {
-  const f = leggiModulo(readFileSync("dati/moduli/dnd55.yaml", "utf8"), "dnd", [])!.scontro.iniziativa;
+  const f = leggiModulo(readFileSync("dati/moduli/dnd55.yaml", "utf8"), "dnd", [])!.tiri.personaggio!.find(
+    (t) => t.nome === "Iniziativa",
+  )!.formula;
   assert.equal(rendiCompleto(f, { iniziativa: 12, destrezza: 10 }), "1d20+12");
   assert.equal(rendiCompleto(f, { iniziativa: 0, destrezza: 14 }), "1d20+0");
   assert.equal(rendiCompleto(f, { destrezza: 14 }), "1d20+2");

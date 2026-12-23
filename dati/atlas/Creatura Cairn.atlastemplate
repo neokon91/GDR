@@ -1,0 +1,44 @@
+{
+  "format": "atlas-statblock-template",
+  "version": 1,
+  "id": "creatura-cairn-it-gdrcai",
+  "description": "Creatura di Cairn in italiano, dal plugin GDR.",
+  "fields": [
+    { "key": "name", "label": "Nome", "type": "text" },
+    { "key": "image", "label": "Ritratto", "type": "image" },
+    { "key": "pf_max", "label": "PF", "type": "number", "meaning": "hit-points" },
+    { "key": "armatura", "label": "Armatura", "type": "number", "meaning": "armor" },
+    { "key": "for", "label": "FOR", "type": "number" },
+    { "key": "des", "label": "DES", "type": "number" },
+    { "key": "vol", "label": "VOL", "type": "number" },
+    { "key": "danno", "label": "Danno", "type": "dice" }
+  ],
+  "header": { "hidden": ["level", "type", "description"] },
+  "layout": {
+    "maxColumns": 1,
+    "columnWidth": 22,
+    "blocks": [
+      {
+        "id": "cairntes",
+        "type": "row",
+        "align": "start",
+        "blocks": [
+          { "id": "cairnarm", "type": "stat", "field": "armatura", "look": "run-in" },
+          { "id": "cairndan", "type": "stat", "field": "danno", "look": "run-in" }
+        ]
+      },
+      { "id": "cairndiv", "type": "divider" },
+      {
+        "id": "cairncar",
+        "type": "row",
+        "align": "start",
+        "blocks": [
+          { "id": "cairnfor", "type": "stat", "field": "for", "look": "run-in" },
+          { "id": "cairndes", "type": "stat", "field": "des", "look": "run-in" },
+          { "id": "cairnvol", "type": "stat", "field": "vol", "look": "run-in" }
+        ]
+      }
+    ]
+  },
+  "sample": { "name": "Nome della creatura", "for": 10, "des": 10, "vol": 10, "pf_max": 4 }
+}

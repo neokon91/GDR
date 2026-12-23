@@ -3,10 +3,10 @@
 // ogni pezzo si controlla prima di usarlo, e senza Atlas (sul telefono non c'è) tutto il resto funziona.
 import { Notice, TFile } from "obsidian";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
+import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import type { Voce } from "../cuore/catalogo";
 import { scriviGioco } from "../cuore/gioco";
-import { combattenti } from "../cuore/scontro";
-import type { Dati } from "../cuore/valori";
+import type { Combattente } from "../cuore/scontro";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -36,7 +36,7 @@ type Api = {
   playerView: { showImage(png: ArrayBuffer, nome: string): Promise<boolean> };
   dice: { roll(formula: string, opzioni?: { label?: string; abilityName?: string }): boolean };
 };
-const MODELLI = { "Creatura 5.5e.atlastemplate": CREATURA };
+const MODELLI = { "Creatura 5.5e.atlastemplate": CREATURA, "Creatura Cairn.atlastemplate": CAIRN };
 const CARTELLA = "atlas-vtt/statblock-templates";
 const LATO = 512;
 
@@ -72,52 +72,59 @@ export class Atlas {
     });
   }
 
-  /** Il token di una nota: se c'è lo mostra, altrimenti lo crea dal suo ritratto (o dalle iniziali). */
+  /** I token di queste note: chi ne ha già uno lo tiene, agli altri si fa dal ritratto (o dalle iniziali). */
   async token(note: Nota[]) {
+    await this.con((api, collezione) =>
+      this.porta(
+        api,
+        collezione,
+        note.map((nota) => ({ nome: nota.nome, nota })),
+      ),
+    );
+  }
+  /** Tutti quelli di uno scontro. Chi viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota. */
+  async scontro(path: string, cc: Combattente[]) {
     await this.con(async (api, collezione) => {
-      const ids: string[] = [];
-      let nuovi = 0;
-      for (const n of note) {
-        const gia = (await api.libraryTokens.list(collezione)).find((t) => t.statblockPath === n.file.path);
-        if (gia) {
-          ids.push(gia.id);
-          continue;
-        }
-        await this.statblock(n);
-        const ritratto = this.p.note.risolvi(n.fm.immagine || n.fm.image, n.file.path);
-        const image = await figura(ritratto ? this.p.app.vault.getResourcePath(ritratto) : null, n.nome);
-        const { id } = await api.libraryTokens.create({
-          collectionId: collezione,
-          name: n.nome,
-          image,
-          statblockPath: n.file.path,
-        });
-        ids.push(id);
-        nuovi++;
+      const chi: { nome: string; nota?: Nota }[] = [];
+      for (const c of cc) {
+        const voce = c.voce ? this.p.contenuti.voce(c.voce) : null;
+        const f = voce ? await this.notaDi(voce) : this.p.note.risolvi(c.nota, path);
+        const nota = f && (this.p.indice.nota(f.path) ?? { file: f, nome: f.basename, tipo: "personaggio", fm: {} });
+        chi.push(nota ? { nome: nota.nome, nota } : { nome: c.nome });
       }
-      if (nuovi)
-        new Notice(
-          `${nuovi} ${nuovi === 1 ? "token creato" : "token creati"} in Atlas: ${nuovi === 1 ? "trascinalo" : "trascinali"} sulla mappa.`,
-        );
-      api.assetManager.open("tokens", { ids });
+      await this.porta(api, collezione, chi);
+      new Notice(`Da mettere sulla mappa: ${cc.map((c) => `${c.quanti} × ${c.nome}`).join(", ")}.`, 12000);
     });
+  }
+  private async porta(api: Api, collectionId: string, chi: { nome: string; nota?: Nota }[]) {
+    const gia = [...(await api.libraryTokens.list(collectionId))];
+    const ids = new Set<string>();
+    for (const { nome: name, nota } of chi) {
+      const statblockPath = nota?.file.path;
+      const suo = gia.find((t) => (nota ? t.statblockPath === statblockPath : !t.statblockPath && t.name === name));
+      if (suo) {
+        ids.add(suo.id);
+        continue;
+      }
+      if (nota) await this.statblock(nota);
+      const ritratto = nota && this.p.note.risolvi(nota.fm.immagine || nota.fm.image, nota.file.path);
+      const image = await figura(ritratto ? this.p.app.vault.getResourcePath(ritratto) : null, name);
+      const { id } = await api.libraryTokens.create({
+        collectionId,
+        name,
+        image,
+        ...(statblockPath && { statblockPath }),
+      });
+      gia.push({ id, name, ...(statblockPath && { statblockPath }) });
+      ids.add(id);
+    }
+    api.assetManager.open("tokens", { ids: [...ids] });
   }
   /** Una nota importata o ancora senza numeri diventa uno statblock: senza, il token non saprebbe chi è. */
   private async statblock(n: Nota) {
     const { modulo } = this.p.config;
     if (n.fm.statblock || !modulo?.statblock[n.tipo]) return;
     await this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, modulo, n.tipo, {}, n.nome));
-  }
-  /** Tutti quelli di uno scontro. Chi viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota. */
-  async tokenScontro(path: string, dati: Dati) {
-    const note = new Map<string, Nota>();
-    for (const c of combattenti(dati)) {
-      const voce = c.voce ? this.p.contenuti.voce(c.voce) : null;
-      const f = voce ? await this.notaDi(voce) : this.p.note.risolvi(c.nota, path);
-      if (f) note.set(f.path, this.p.indice.nota(f.path) ?? { file: f, nome: f.basename, tipo: "personaggio", fm: {} });
-    }
-    if (note.size) await this.token([...note.values()]);
-    else new Notice("Nessuno di loro ha una nota: per portarli in Atlas scegli «Dal mondo» o un nome del catalogo.");
   }
   private notaDi(v: Voce) {
     const gia = this.p.indice.diTipo(v.tipo).find((n) => n.nome === v.nome);
@@ -155,10 +162,8 @@ export class Atlas {
     });
   }
 
-  /** Coi dadi 3D di Atlas, ma solo se c'è una sua mappa in vista: altrove un tiro resta una riga. */
+  /** Coi dadi 3D di Atlas, sulla mappa aperta o sopra la nota. */
   tira(formula: string, nome: string): boolean {
-    const mappe = this.p.app.workspace.getLeavesOfType("atlas-vtt");
-    if (!mappe.some((l) => l.view.containerEl.offsetParent !== null)) return false;
     try {
       return this.api?.dice.roll(formula, nome ? { label: nome } : {}) ?? false;
     } catch {

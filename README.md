@@ -3,9 +3,9 @@
 Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
 Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un file a parte.
 
-| Statblock in Atlas                                               | Sessione                                              | Scontro                                         |
-| ---------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![I turni di uno scontro](immagini/scontro.png) |
+| Statblock in Atlas                                               | Sessione                                              | Scontro                                        |
+| ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------- |
+| ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![Uno scontro preparato](immagini/scontro.png) |
 
 ## Usarlo
 
@@ -77,8 +77,10 @@ contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tut
 - **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
 - **Una missione è una missione di Atlas.** Stesse proprietà, stessa nota; appartiene alla campagna di Atlas che si chiama
   come il mondo, e nasce nascosta ai giocatori.
-- **Il combattimento automatico non si rifà qui.** Iniziativa, turni, punti e condizioni sulla mappa sono di Atlas; il blocco
-  scontro di GDR serve a chi gioca senza mappa.
+- **Uno scontro si prepara qui e si gioca in Atlas.** Il blocco `gdr-scontro` dice solo chi c'è e quanti: «Porta in Atlas»
+  ne fa i token. Iniziativa, turni, punti e condizioni sono di Atlas, e qui non si rifanno.
+- **I tiri** passano dai dadi 3D di Atlas, anche senza una mappa aperta; senza Atlas, o quando un tiro riesce o fallisce
+  (le salvezze di Cairn), li fa il plugin.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
 
 ## Il tempo
@@ -109,7 +111,7 @@ tutto il resto è nella nota di cui parla.
 
 Un file JSON con `formato: "gdr-contenuti"`, `versione: 1`, `id`, `nome`, `gioco` e `voci`. Ogni voce ha
 `id`, `nome`, `genere`, `riga` e `testo` (Markdown). Con `tipo` si può portare nel mondo; con `gioco` porta
-i suoi valori, e un `personaggio` entra negli scontri coi suoi punti.
+i suoi valori, e un `personaggio` entra negli scontri coi suoi numeri.
 
 ## Licenze
 

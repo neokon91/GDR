@@ -21,13 +21,13 @@ Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasc
 
 ## Al tavolo e dopo
 
-- **Scontri:** dalla sessione, «Comincia uno scontro». Turni, punti e condizioni per qualunque gioco.
-- **Consulta:** mostri, incantesimi, regole, equipaggiamento. Si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*. «Porta nel mondo» ne fa una nota tua. In uno scontro basta scrivere `goblin capo x3`.
+- **Scontri:** dalla sessione, «Prepara uno scontro». Scrivi chi c'è e quanti: `goblin capo x3`, o `lupo x2d4` per deciderlo coi dadi. «Porta in Atlas» ne fa i token coi loro numeri; iniziativa, turni, punti e condizioni si seguono lì, sulla mappa.
+- **Consulta:** mostri, incantesimi, regole, equipaggiamento. Si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*. «Porta nel mondo» ne fa una nota tua.
 - **Tabelle:** una riga per risultato. `3x` davanti pesa di più, `{1d4}` si tira, `[[Altra tabella]]` tira anche lì.
 - **Indizi:** ognuno dice dove porta. Spuntali mentre giochi: finiscono nel riassunto per i giocatori.
 - **Sito dei giocatori:** spunta «Nel sito dei giocatori» in una nota e scrivi che cosa ne sanno. Esce **solo** la sezione «Per i giocatori», mai il resto. Il bottone è nella Home; il file si manda così com'è.
 - **Mappe:** «Aggiungi → Mappa». Un'immagine funziona da sola; «Gioca questa mappa in Atlas» la trasforma in una scena.
-- **Atlas VTT** (solo su computer) è il tuo tavolo: mappe, nebbia, suoni e schermo dei giocatori. «Token in Atlas» porta un personaggio o tutto uno scontro sulla mappa, coi suoi numeri. I dadi 3D si usano da soli quando c'è una mappa aperta.
+- **Atlas VTT** (solo su computer) è il tuo tavolo: mappe, nebbia, suoni e schermo dei giocatori. «Token in Atlas» fa il token di un personaggio. I dadi 3D rotolano anche sopra le note.
 
 ## Se vuoi cambiare qualcosa
 

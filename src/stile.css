@@ -531,7 +531,7 @@ button.gdr-dado {
 }
 .gdr-combattente {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: var(--gdr-spazio);
   align-items: center;
   padding: var(--size-4-2);
@@ -539,57 +539,19 @@ button.gdr-dado {
   background: var(--background-primary);
   border: 1px solid var(--gdr-bordo);
 }
-.gdr-combattente.gdr-attivo {
-  border-color: var(--gdr-accento);
-  box-shadow: 0 0 0 1px var(--gdr-accento);
-}
-.gdr-combattente.gdr-fuori {
-  opacity: 0.55;
-}
-.gdr-combattente input {
-  min-width: 0;
-}
-.gdr-iniz {
-  width: 100%;
-  text-align: center;
+.gdr-quanti {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2-1);
+  font-variant-numeric: tabular-nums;
 }
 .gdr-chi {
   display: grid;
   gap: var(--size-2-1);
   font-weight: var(--font-semibold);
 }
-.gdr-riga input.gdr-stato {
-  width: 7rem;
-  flex: none;
-  height: 1.6rem;
-  font-size: var(--font-ui-smaller);
-  border-color: transparent;
-  background: none;
-}
-.gdr-punti {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-2);
-  font-variant-numeric: tabular-nums;
-}
-.gdr-punti input {
-  width: 3.6rem;
-}
-.gdr-azioni {
-  display: flex;
-}
-
 @container (max-width: 26rem) {
-  .gdr-combattente {
-    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-  }
-  .gdr-combattente .gdr-punti {
-    grid-column: 2;
-  }
-  .gdr-combattente .gdr-azioni {
-    grid-row: 1;
-    grid-column: 3;
-  }
   .gdr-con-immagine,
   .gdr-fitti > div,
   .gdr-campi > div {

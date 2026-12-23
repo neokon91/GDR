@@ -79,11 +79,3 @@ schede:
     {{voci "Reazioni" reazioni}}
 
     {{voci "Azioni leggendarie" azioni_leggendarie}}
-# In uno scontro: quali campi sono i punti, e chi comincia. Senza `iniziativa` agisce prima il gruppo.
-scontro:
-  {
-    punti: pf,
-    punti_max: pf_max,
-    nome_punti: PF,
-    iniziativa: "1d20{{#if iniziativa includeZero=true}}{{segno iniziativa}}{{else}}{{mod destrezza}}{{/if}}",
-  }

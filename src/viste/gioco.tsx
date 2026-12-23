@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { conDadi } from "../cuore/catalogo";
 import { tira } from "../cuore/dadi";
-import { leggiGioco, scriviGioco } from "../cuore/gioco";
+import { leggiGioco, modelloAtlas, scriviGioco } from "../cuore/gioco";
 import { rendi, rendiCompleto } from "../cuore/modelli";
 import { pieno, testo } from "../cuore/valori";
 import type { Campo } from "../cuore/modello";
@@ -35,14 +35,16 @@ export function Gioco({ p, path }: { p: Nucleo; path: string }) {
         <Icona nome="plus" /> Dati di {m.nome}
       </button>
     );
+  // Sul computer lo statblock lo disegna Atlas, in cima alla nota: ripeterlo qui sarebbe solo rumore.
+  const daAtlas = !!modelloAtlas(nota.fm, m, nota.tipo) && !!p.atlas.api;
   const tiri = (m.tiri[nota.tipo] ?? []).flatMap((t) => {
     const f = rendiCompleto(t.formula, dati);
     const r = t.riesce ? rendiCompleto(t.riesce, dati) : "";
     // Un valore che non è un dado («tagliente») non diventa un bottone che non funziona.
+    // Nello statblock di Atlas i dadi si tirano già; qui restano solo i tiri che riescono o falliscono.
+    if (daAtlas && !r) return [];
     return f && r !== null && tira(f) ? [{ nome: t.nome, f, r }] : [];
   });
-  // Sul computer lo statblock lo disegna Atlas, in cima alla nota: ripeterlo qui sarebbe solo rumore.
-  const daAtlas = !!m.statblock[nota.tipo] && !!p.atlas.api;
   return (
     <div class="gdr-gioco">
       <div class="gdr-testa">
@@ -74,7 +76,7 @@ export function Gioco({ p, path }: { p: Nucleo; path: string }) {
             .join(" · ")}
         </p>
       )}
-      {!apri && !daAtlas && tiri.length > 0 && (
+      {!apri && tiri.length > 0 && (
         <div class="gdr-riga">
           {tiri.map((t) => (
             <button key={t.nome} onClick={() => p.dadi.tira(t.f, `${nota.nome}: ${t.nome}`, t.r)}>

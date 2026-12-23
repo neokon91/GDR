@@ -32,10 +32,6 @@ test("un gioco senza statblock tiene i valori sotto la sua chiave", () => {
 });
 
 test("il modello di Atlas e il modulo parlano degli stessi campi", () => {
-  const t = JSON.parse(readFileSync("dati/atlas/Creatura 5.5e.atlastemplate", "utf8"));
-  assert.equal(t.id, dnd.statblock.personaggio);
-  const nostri = new Set(dnd.campi.personaggio!.map((c) => c.gruppo || c.chiave));
-  for (const { key } of t.fields) if (!["name", "image"].includes(key)) assert.ok(nostri.has(key), key);
   // Fra le proprietà della nota ci sono anche i campi del mondo: nessuno può avere lo stesso nome.
   const modello = leggiModello(
     readFileSync("dati/tipi.yaml", "utf8"),
@@ -47,5 +43,24 @@ test("il modello di Atlas e il modulo parlano degli stessi campi", () => {
     ...modello.tipi.find((x) => x.id === "personaggio")!.campi.map((c) => c.chiave),
     ...modello.relazioni.map((r) => r.id),
   ];
-  for (const k of mondo) assert.ok(!nostri.has(k), k);
+  const coppie = { dnd55: "Creatura 5.5e", cairn: "Creatura Cairn" };
+  for (const [id, nome] of Object.entries(coppie)) {
+    const m = leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
+    const t = JSON.parse(readFileSync(`dati/atlas/${nome}.atlastemplate`, "utf8"));
+    assert.equal(t.id, m.statblock.personaggio);
+    // Atlas scarta in silenzio un modello il cui id non finisce con sei lettere o cifre.
+    assert.match(t.id, /^[a-z0-9]+(-[a-z0-9]+)*-[a-z0-9]{6}$/);
+    const nostri = new Set(m.campi.personaggio!.map((c) => c.gruppo || c.chiave));
+    for (const { key } of t.fields) if (!["name", "image"].includes(key)) assert.ok(nostri.has(key), key);
+    for (const k of mondo) assert.ok(!nostri.has(k), k);
+  }
+});
+
+test("cambiare gioco non tocca lo statblock di quello di prima", () => {
+  const cairn = leggiModulo(readFileSync("dati/moduli/cairn.yaml", "utf8"), "cairn", [])!;
+  const fm: Dati = {};
+  scriviGioco(fm, dnd, "personaggio", { pf: 144 }, "Strahd");
+  assert.deepEqual(leggiGioco(fm, cairn, "personaggio"), {});
+  scriviGioco(fm, cairn, "personaggio", { pf: 4 }, "Strahd");
+  assert.deepEqual([leggiGioco(fm, dnd, "personaggio").pf, leggiGioco(fm, cairn, "personaggio").pf], [144, 4]);
 });

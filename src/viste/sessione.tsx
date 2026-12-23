@@ -185,7 +185,7 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
       )}
       <div class="gdr-riga">
         <button onClick={() => void p.scontri.nuovo(nota)}>
-          <Icona nome="swords" /> Comincia uno scontro
+          <Icona nome="swords" /> Prepara uno scontro
         </button>
       </div>
       <TabelleRapide p={p} prendi={annota} />

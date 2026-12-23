@@ -51,7 +51,7 @@ test("importa il mondo del vault precedente senza perdere niente", () => {
   assert.equal(aster.svelata, undefined);
   const sc = leggiBlocco(di("Guardiani della Terza Porta").testo, "scontro")!;
   assert.deepEqual(
-    combattenti(sc).map((c) => c.nome),
-    ["Cultista 1", "Cultista 2", "Cultista 3", "Cultista 4", "Ombra"],
+    combattenti(sc).map((c) => `${c.quanti} ${c.nome}`),
+    ["4 Cultista", "1 Ombra"],
   );
 });
