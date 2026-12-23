@@ -91,9 +91,11 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 - **Un campo si definisce una volta sola**, nel vocabolario `campi`, e vuol dire la stessa cosa ovunque. Un tipo lo cita e può
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`): un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
-- **`base`** sono i pochi campi che si vedono subito. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
+- **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
+- **Il motivo di un legame è il testo del suo link:** `[[Voss|gli ha ucciso il fratello]]`. Obsidian lo segue quando la nota
+  cambia nome; un oggetto al posto del link romperebbe le proprietà.
 - **Una relazione ha i suoi vincoli:** `unico` (una persona sta in un posto solo), `esclude` (alleato o nemico, non tutti e
   due), `catena` (il molo è nel porto, che è nella città; mai in tondo).
 

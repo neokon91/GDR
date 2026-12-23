@@ -216,6 +216,12 @@
   padding: 1px var(--size-4-2);
   max-width: 100%;
 }
+.gdr-motivo {
+  margin-inline: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
 .gdr-citate {
   display: grid;
   gap: var(--size-4-2);

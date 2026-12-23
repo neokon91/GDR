@@ -97,7 +97,7 @@ function identita({ vecchia: { fm }, tipo, props, resto }: Bozza) {
   const genere = CATEGORIE[testo(fm.categoria)]!.genere ?? GENERI[tipo]?.[vecchioTipo];
   if (genere) props.genere = genere;
   else if (vecchioTipo) resto.tipo = fm.tipo;
-  if (tipo === "personaggio" && vecchioTipo === "pg") props.giocante = true;
+  if (tipo === "personaggio" && vecchioTipo === "pg") props.genere = "giocante";
   const immagine = testo(fm.ritratto) || testo(fm.immagine) || testo(fm.banner);
   if (immagine) props.immagine = immagine;
   if (testo(fm.mappa)) props.mappa = testo(fm.mappa);

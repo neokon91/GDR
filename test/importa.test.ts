@@ -33,7 +33,7 @@ test("importa il mondo del vault precedente senza perdere niente", () => {
   assert.deepEqual(corsari.nemico_di, ["[[La Veglia dei Sepolti]]"]);
   assert.deepEqual(korbin.fa_parte_di, ["[[Corsari dell'Ombra]]"]);
   assert.equal(korbin.gioco.dnd55.destrezza, 17);
-  assert.equal(korbin.giocante, true);
+  assert.equal(korbin.genere, "giocante");
   assert.equal(corsari.vecchio_gdr.territorio, "Le coste e i moli di Aster, lungo la Costa dell'Ombra");
   assert.deepEqual(
     [fm("La mossa di Corsari dell'Ombra").passi, fm("La mossa di Corsari dell'Ombra").passi_totali],

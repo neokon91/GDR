@@ -14,8 +14,8 @@ export type Campo = {
   gruppo: string;
   /** Un esempio, mostrato finché è vuoto. */
   aiuto: string;
-  /** Si vede subito, anche vuoto. */
-  base: boolean;
+  /** Si vede subito, anche vuoto: sempre, o solo in questi generi. */
+  base: boolean | string[];
   /** Solo per questi generi; nessuno vuol dire tutti. */
   per: string[];
 };
@@ -152,7 +152,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       segreto: c.segreto === true,
       gruppo: testo(c.in),
       aiuto: testo(c.aiuto),
-      base: c.base === true,
+      base: Array.isArray(c.base) ? c.base.map(testo) : c.base === true,
       per: lista(c.per).map(testo).filter(Boolean),
     });
   }
@@ -174,14 +174,18 @@ function fondi(a: Dati, b: Dati): Dati {
   return out;
 }
 
-const campoGenere = (generi: Genere[]): Campo => ({
-  ...campoLibero("genere", "Che cos'è"),
+const campoGenere = (generi: Genere[], domanda: string): Campo => ({
+  ...campoLibero("genere", domanda || "Che cos'è"),
   tipo: "scelta",
   base: true,
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
 });
 /** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
 export const riguarda = (c: Campo, genere: unknown): boolean => !c.per.length || c.per.includes(testo(genere));
+
+/** Se un campo si vede anche vuoto. Finché il genere non c'è, solo quelli di base per tutti: il resto dipende da lui. */
+export const diBase = (c: Campo, genere: unknown): boolean =>
+  riguarda(c, genere) && (Array.isArray(c.base) ? c.base.includes(testo(genere)) : c.base);
 
 /** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
 export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
@@ -211,9 +215,9 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     const generi = Object.entries(oggetto(t.generi)).map(([g, d]) => ({ nome: g, descrizione: testo(d) }));
     const suoi = campi(t.campi, id, guai, vocabolario);
     for (const c of suoi)
-      for (const g of c.per)
+      for (const g of [...c.per, ...(Array.isArray(c.base) ? c.base : [])])
         if (!generi.some((x) => x.nome === g)) guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
-    if (generi.length) suoi.unshift(campoGenere(generi));
+    if (generi.length) suoi.unshift(campoGenere(generi, testo(t.genere)));
     tipi.push({
       id,
       nome,
@@ -330,6 +334,19 @@ export function destinazione(link: unknown): string {
   const t = testo(link),
     m = /^\[\[([^\]|#]+)/.exec(t);
   return (m?.[1] ?? t).trim();
+}
+
+/** Il motivo di un legame, scritto come testo del suo link: `[[Voss|gli ha ucciso il fratello]]`. */
+export const motivo = (link: unknown): string => /^\[\[[^\]|]+\|([^\]]*)\]\]$/.exec(testo(link))?.[1]?.trim() ?? "";
+/** Lo stesso link con un altro motivo; vuoto, lo toglie. */
+export function conMotivo(link: string, perche: string): string {
+  const dove = /^\[\[([^\]|]+)/.exec(link)?.[1] ?? link;
+  // Una parentesi quadra o una barra romperebbero il link.
+  const pulito = perche
+    .replace(/[[\]|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `[[${dove}${pulito && `|${pulito}`}]]`;
 }
 
 /** Il testo coi `[[link]]` ridotti al loro nome: per copiarlo fuori da Obsidian. */

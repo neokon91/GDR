@@ -1,7 +1,8 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
 import { Notice, type TFile } from "obsidian";
-import { destinazione, relazioniFra, type Relazione } from "../cuore/modello";
-import { lista } from "../cuore/valori";
+import { conMotivo, destinazione, relazioniFra, type Relazione } from "../cuore/modello";
+import { lista, testo } from "../cuore/valori";
+import { Domanda } from "../finestre/domanda";
 import { eVoce, Scegli, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "./indice";
@@ -36,7 +37,7 @@ export class Legami {
       ).open();
     }).open();
   }
-  private scegliRelazione(n: Nota, altra: Nota) {
+  scegliRelazione(n: Nota, altra: Nota) {
     const versi = relazioniFra(this.p.config.modello, n.tipo, altra.tipo);
     const sola = versi[0];
     if (versi.length === 1 && sola) return void this.lega(n, altra, sola);
@@ -74,6 +75,23 @@ export class Legami {
       if (resto.length) fm[relazione] = resto;
       else delete fm[relazione];
     });
+  }
+  /** Chiede perché c'è questo legame. Il motivo sta nel link, dalla parte che lo ha scritto. */
+  chiediMotivo(l: Legame) {
+    const scrivi = (t: string) =>
+      void this.p.note.cambiaFm(l.da, (fm) => {
+        fm[l.relazione.id] = lista(fm[l.relazione.id]).map((x) =>
+          destinazione(x) === l.link ? conMotivo(testo(x), t) : x,
+        );
+      });
+    new Domanda(
+      this.p.app,
+      `${l.da.basename} · ${l.relazione.etichetta.toLowerCase()} · ${l.link.split("/").pop()}`,
+      "Perché? Per esempio: gli ha ucciso il fratello",
+      "Salva",
+      scrivi,
+      l.motivo,
+    ).open();
   }
   /** Toglie il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
   async scollega(l: Legame) {

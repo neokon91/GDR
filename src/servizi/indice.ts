@@ -1,7 +1,7 @@
 // INDICE: il mondo letto dalla cache di Obsidian. Niente plugin di query: note per tipo, legami nei
 // due versi, citazioni senza relazione, nomi scritti fra [[ ]] che non hanno ancora una nota.
 import type { App, TFile } from "obsidian";
-import { destinazione, type Modello, type Relazione } from "../cuore/modello";
+import { destinazione, motivo, type Modello, type Relazione } from "../cuore/modello";
 import { piano } from "../cuore/catalogo";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
@@ -13,6 +13,8 @@ export type Legame = {
   etichetta: string;
   altra: Nota | null;
   link: string;
+  /** Perché c'è, se qualcuno lo ha scritto. */
+  motivo: string;
   da: TFile;
 };
 
@@ -60,6 +62,7 @@ export class Indice {
           etichetta: relazione.etichetta,
           altra: (f && note.get(f.path)) || null,
           link,
+          motivo: motivo(v),
           da: n.file,
         });
       }
@@ -159,7 +162,9 @@ export class Indice {
   }
   /** I personaggi dei giocatori. */
   gruppo(): Nota[] {
-    return this.diTipo("personaggio").filter((n) => n.fm.giocante === true);
+    return this.diTipo("personaggio").filter(
+      (n) => n.fm.genere === "giocante" || (!n.fm.genere && n.fm.giocante === true),
+    );
   }
   /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
   versoIlGruppo(): { come: string; note: Nota[] }[] {

@@ -45,7 +45,12 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
           {citate.map(({ nota: c, versi }) => (
             <div key={c.file.path} class="gdr-riga">
               <LinkNota p={p} nota={c} da={path} />
-              {versi.map((r) => (
+              {versi.length > MOLTI && (
+                <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
+                  Scegli il rapporto…
+                </button>
+              )}
+              {(versi.length > MOLTI ? [] : versi).map((r) => (
                 <button
                   key={r.relazione.id + r.inversa}
                   class="gdr-piccolo"
@@ -62,6 +67,8 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
   );
 }
 
+/** Oltre, una fila di bottoni non si legge più: si sceglie da un elenco con la ricerca. */
+const MOLTI = 8;
 const PRIMI = 24;
 /** I legami con la stessa etichetta. Una capitale può averne centinaia: si mostrano i primi. */
 function Gruppo({ p, path, legami }: { p: Nucleo; path: string; legami: Legame[] }) {
@@ -98,6 +105,14 @@ function Pastiglia({ p, path, l }: { p: Nucleo; path: string; l: Legame }) {
             › <LinkNota p={p} nota={x} da={path} />
           </span>
         ))}
+      {l.motivo && <span class="gdr-motivo">{l.motivo}</span>}
+      <button
+        class="gdr-x clickable-icon"
+        aria-label={`${l.altra?.nome ?? l.link}: ${l.motivo ? "cambia il motivo" : "scrivi perché"}`}
+        onClick={() => p.legami.chiediMotivo(l)}
+      >
+        <Icona nome="pencil" />
+      </button>
       <button
         class="gdr-x clickable-icon"
         aria-label={`Scollega ${l.altra?.nome ?? l.link}`}

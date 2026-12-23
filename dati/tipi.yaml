@@ -11,11 +11,12 @@
 # In un campo:
 #   tipo      testo (se manca), numero, si_no, scelta, lista
 #   aiuto     un esempio, mostrato finché il campo è vuoto
-#   base      si vede subito, anche vuoto: è ciò che fa di quella nota quella cosa
+#   base      si vede subito, anche vuoto: è ciò che fa di quella nota quella cosa. Può essere un elenco di generi
 #   per       solo per questi generi
 #   segreto   non finisce mai nel sito dei giocatori
 # In un tipo:
 #   generi    che cosa può essere, e quando sceglierlo. Ogni genere ha i campi che lo nominano in `per`
+#   genere    come si chiede il genere, se «Che cos'è» non va
 #   data      il campo che dice quando, per la cronologia
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
@@ -125,8 +126,17 @@ campi:
   sa: { etichetta: Che cosa sa, segreto: true, aiuto: "un'informazione che al gruppo serve" }
   abitudini: { etichetta: Dove e quando lo si trova, aiuto: "al molo, prima dell'alba" }
   addosso: { etichetta: Ha sempre con sé, aiuto: "una chiave che non apre niente" }
-  giocante: { etichetta: Personaggio giocante, tipo: si_no }
   giocatore: { etichetta: Chi lo gioca, aiuto: "il nome di chi sta al tavolo" }
+  sospeso: { etichetta: Che cosa ha lasciato in sospeso, segreto: true, aiuto: "una sorella che lo crede morto" }
+  interessi: { etichetta: Che cosa diverte chi lo gioca, segreto: true, aiuto: "intrighi, e parlare coi mostri" }
+  passato: { etichetta: Da dove viene, aiuto: "tre anni su una nave senza bandiera" }
+  promessa: { etichetta: Una promessa fatta, segreto: true, aiuto: "a chi, e che cosa succede se la rompe" }
+  contraddizione: { etichetta: Contraddizione, segreto: true, aiuto: "predica la calma, e gioca d'azzardo" }
+  limite: { etichetta: Che cosa non farebbe mai, segreto: true, aiuto: "far male a un bambino, nemmeno per vincere" }
+  cambiato: { etichetta: "Com'è cambiato", segreto: true, aiuto: "da quando il gruppo l'ha salvato, si fida" }
+  piano: { etichetta: Il suo piano, segreto: true, aiuto: "tre passi, il primo già fatto" }
+  ragione: { etichetta: Perché crede di avere ragione, segreto: true, aiuto: "senza di lui sarebbe stato peggio" }
+  sconfitta: { etichetta: Se perde, segreto: true, aiuto: "scappa, si vendica, o passa dalla vostra parte" }
   ambiente: { etichetta: Dove vive, aiuto: "grotte allagate, mai lontano dal sale" }
   comportamento: { etichetta: Che cosa fa, aiuto: "segue da lontano, attacca solo di notte" }
   branco: { etichetta: Quanti insieme, aiuto: "2d4, o una coppia col nido" }
@@ -255,31 +265,50 @@ tipi:
     cartella: Personaggi
     orologio: true
     domanda: Che cosa vuole, e cosa farebbe per averlo?
+    genere: Che parte ha
+    generi:
+      giocante: lo gioca uno di voi
+      principale: torna spesso, e cambia
+      antagonista: vuole qualcosa che al gruppo costa
+      comparsa: una scena, forse due
     campi:
-      in_breve: { base: true }
+      in_breve: { base: [giocante, principale, antagonista] }
       ruolo: { base: true }
       aspetto: { base: true, etichetta: Come lo si riconosce, aiuto: "una mano sempre guantata" }
-      vuole: { base: true }
-      teme: {}
-      modi: {}
-      frase: {}
+      # Di chi gioca
+      giocatore: { per: [giocante], base: true }
+      sospeso: { per: [giocante], base: true }
+      interessi: { per: [giocante], base: true }
+      passato: { per: [giocante, principale] }
+      promessa: { per: [giocante] }
+      # Di chi conduce
+      vuole: { base: [principale, antagonista] }
+      teme: { base: [principale] }
+      contraddizione: { per: [principale], base: true }
+      sa: { base: [principale] }
+      limite: { per: [principale, antagonista] }
+      cambiato: { per: [giocante, principale] }
+      piano: { per: [antagonista], base: true }
+      ragione: { per: [antagonista], base: true }
+      mossa: { base: [antagonista] }
+      debolezza: { base: [antagonista] }
+      mezzi: { per: [antagonista] }
+      sconfitta: { per: [antagonista] }
+      conseguenza: {}
+      # Per dargli voce
+      modi: { base: [comparsa] }
+      frase: { base: [comparsa] }
       titolo: {}
       eta: {}
       pronomi: {}
-      stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
-      verso_di_voi: {}
       abitudini: {}
       addosso: {}
+      stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
+      verso_di_voi: {}
       offre: { segreto: true, aiuto: "che cosa può fare per il gruppo" }
-      sa: {}
       tattica: {}
-      debolezza: {}
-      mossa: {}
-      conseguenza: {}
       gancio: {}
       verita: {}
-      giocante: {}
-      giocatore: {}
   creatura:
     nome: Creatura
     icona: paw-print
@@ -492,6 +521,7 @@ tipi:
 # le due note non possono contraddirsi. `svelabile`: può comparire nel sito dei giocatori (fra due note svelate).
 # `catena`: si percorre (il molo è nel porto, che è nella città) e non può girare in tondo.
 # `unico`: una nota di questi tipi ne ha una sola, e collegarne un'altra sostituisce la prima.
+# Il motivo di un legame è il testo del link: `[[Voss|gli ha ucciso il fratello]]`.
 # `esclude`: fra le stesse due note non possono stare insieme.
 relazioni:
   si_trova_in:
@@ -515,7 +545,14 @@ relazioni:
   guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio], a: [fazione] }
   fa_parte_di: { etichetta: Fa parte di, inversa: Membri, da: [personaggio, fazione], a: [fazione], catena: true }
   serve: { etichetta: Serve, inversa: Servito da, da: [personaggio, creatura, fazione], a: [personaggio, fazione] }
-  parente_di: { etichetta: Parente di, inversa: Parente di, da: [personaggio], a: [personaggio] }
+  genitore_di:
+    { etichetta: Genitore di, inversa: Figlio di, da: [personaggio], a: [personaggio], esclude: [parente_di] }
+  parente_di:
+    { etichetta: Parente di, inversa: Parente di, da: [personaggio], a: [personaggio], esclude: [genitore_di] }
+  ama: { etichetta: Ama, inversa: Amato da, da: [personaggio], a: [personaggio] }
+  maestro_di: { etichetta: Maestro di, inversa: Allievo di, da: [personaggio], a: [personaggio] }
+  deve_a: { etichetta: In debito con, inversa: In credito con, da: [personaggio, fazione], a: [personaggio, fazione] }
+  ha_tradito: { etichetta: Ha tradito, inversa: Tradito da, da: [personaggio, fazione], a: [personaggio, fazione] }
   alleato_di:
     {
       etichetta: Alleato di,

@@ -108,7 +108,15 @@ export const CAMPI: Record<string, Record<string, string>> = {
     pericoli: "minaccia",
     merci: "traffico",
   },
-  personaggio: { occupazione: "ruolo", voce: "modi", obiettivo: "vuole", movente: "vuole" },
+  personaggio: {
+    occupazione: "ruolo",
+    voce: "modi",
+    obiettivo: "vuole",
+    movente: "vuole",
+    desiderio: "vuole",
+    paura: "teme",
+    oggetto: "addosso",
+  },
   creatura: { ruolo_ecologico: "comportamento" },
   fazione: {
     racket: "economia",

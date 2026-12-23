@@ -5,9 +5,12 @@ import { parse } from "yaml";
 import {
   conTipo,
   destinazione,
+  conMotivo,
+  diBase,
   leggiModello,
   nomeFile,
   notaNuova,
+  motivo,
   relazioniFra,
   riguarda,
   senzaLink,
@@ -119,7 +122,7 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
     if (["tabella", "sessione"].includes(t.id)) continue;
     // Appena scelto il genere si vede qualcosa che gli altri non hanno, ma mai un modulo da compilare.
     for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""]) {
-      const subito = t.campi.filter((c) => c.base && riguarda(c, g)).length;
+      const subito = t.campi.filter((c) => diBase(c, g)).length;
       assert.ok(subito >= 2 && subito <= 9, `${t.id} ${g}: ${subito}`);
     }
     for (const g of t.stanze)
@@ -144,4 +147,24 @@ test("un campo del vocabolario non cambia forma, e un genere sbagliato si dice",
   assert.deepEqual([odore.etichetta, riguarda(odore, "nave"), riguarda(odore, "regione")], ["Odore", true, false]);
   assert.ok(!luogo.campi.some((c) => c.chiave === "livelli"));
   assert.equal(guai.length, 2);
+});
+
+test("il motivo di un legame è il testo del suo link", () => {
+  assert.equal(motivo("[[Voss|gli ha ucciso il fratello]]"), "gli ha ucciso il fratello");
+  assert.equal(motivo("[[Voss]]"), "");
+  assert.equal(motivo("Voss"), "");
+  assert.equal(
+    conMotivo("[[Personaggi/Voss|vecchio]]", " un debito | [grosso] "),
+    "[[Personaggi/Voss|un debito grosso]]",
+  );
+  assert.equal(conMotivo("[[Voss|vecchio]]", ""), "[[Voss]]");
+  assert.equal(conMotivo("Voss", "soci"), "[[Voss|soci]]");
+});
+
+test("una comparsa sta in quattro righe, più la domanda su che parte ha", () => {
+  const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "personaggio")!;
+  const subito = (g: string) => t.campi.filter((c) => diBase(c, g)).map((c) => c.chiave);
+  assert.deepEqual(subito("comparsa"), ["genere", "ruolo", "aspetto", "modi", "frase"]);
+  assert.deepEqual(subito(""), ["genere", "ruolo", "aspetto"]);
+  assert.equal(t.campi[0]!.etichetta, "Che parte ha");
 });

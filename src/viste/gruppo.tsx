@@ -11,7 +11,8 @@ export function Gruppo({ p }: { p: Nucleo }) {
     const file = gia ? gia.file : await p.note.crea("personaggio", nome);
     if (file)
       await p.note.cambiaFm(file, (fm) => {
-        fm.giocante = true;
+        fm.genere = "giocante";
+        delete fm.giocante;
       });
   };
   return (

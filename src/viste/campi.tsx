@@ -1,7 +1,7 @@
 import { Menu } from "obsidian";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
-import { leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
@@ -36,14 +36,15 @@ export function Campi({
   children?: ComponentChildren;
 }) {
   const { fm, file } = nota;
+  const base = (c: Campo) => diBase(c, fm.genere);
   const suoi = tipo.campi.filter((c) => riguarda(c, fm.genere));
-  const visti = tipo.campi.filter((c) => Object.hasOwn(fm, c.chiave) || (c.base && suoi.includes(c)));
-  const ordinati = [...visti.filter((c) => c.base), ...visti.filter((c) => !c.base)];
+  const visti = tipo.campi.filter((c) => Object.hasOwn(fm, c.chiave) || base(c));
+  const ordinati = [...visti.filter(base), ...visti.filter((c) => !base(c))];
   const assenti = suoi.filter((c) => !visti.includes(c));
   const scrivi = (c: Campo, v: unknown) =>
     void p.note.cambiaFm(file, (x) => {
       // Un campo di base vuoto si vede comunque: nella nota non serve.
-      if (c.base && !leggibile(c, v)) delete x[c.chiave];
+      if (base(c) && !leggibile(c, v)) delete x[c.chiave];
       else x[c.chiave] = v;
     });
   const aggiungi = (e: MouseEvent) => {
@@ -90,7 +91,7 @@ export function Campi({
                 <small>{p.tempo.quanto(testo(fm[c.chiave]))}</small>
               )}
               {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
-              {!c.base && !leggibile(c, fm[c.chiave]) && (
+              {!base(c) && !leggibile(c, fm[c.chiave]) && (
                 <button
                   class="gdr-x clickable-icon"
                   aria-label={`Togli ${c.etichetta}`}
