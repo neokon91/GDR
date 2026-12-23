@@ -1,22 +1,28 @@
 {
-  "name": "vault-gdr",
-  "version": "0.1.1",
+  "name": "gdr",
+  "version": "0.1.0",
   "private": true,
-  "license": "MIT",
-  "description": "Sorgenti minimi YAML/Jinja/JS per vault Obsidian GDR.",
+  "type": "module",
+  "description": "Vault Obsidian vuoto per worldbuilding e sessioni, senza un gioco dentro: un plugin e Meta Bind.",
   "scripts": {
-    "build": "python3 Dev/Tools/render.py",
-    "build:plugin": "cd plugin && npm install --no-audit --no-fund && npm run build",
-    "check": "python3 Dev/Tools/render.py --check && find Dev/Source/JS \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n1 node --check",
-    "test": "python3 -m pytest -q",
-    "sync-srd": "python3 Dev/Tools/sync_srd.py",
-    "sync-srd:check": "python3 Dev/Tools/sync_srd.py --check",
-    "seed-example": "node Dev/Tools/seed_example.js",
-    "dist": "npm run build:plugin && python3 Dev/Tools/release.py",
-    "publish:itch": "python3 Dev/Tools/release.py && python3 Dev/Tools/publish_itch.py",
-    "clean": "python3 Dev/Tools/render.py --clean"
+    "tipi": "tsc --noEmit",
+    "test": "node strumenti/prova.mjs",
+    "build": "node strumenti/costruisci.mjs",
+    "contenuti": "node strumenti/contenuti.mjs",
+    "check": "npm run tipi && npm test && npm run contenuti && npm run build"
   },
-  "config": {
-    "itch": "neokon91/gdr-italian-vault"
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "handlebars": "^4.7.8",
+    "obsidian": "^1.8.7",
+    "preact": "^10.26.0",
+    "typescript": "^5.7.0",
+    "yaml": "^2.7.0"
+  },
+  "license": "MIT",
+  "repository": "github:neokon91/GDR",
+  "engines": {
+    "node": ">=22"
   }
 }

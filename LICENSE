@@ -21,21 +21,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---------------------------------------------------------------------------
-Third-party content (not covered by the MIT license above)
+Contenuti di terzi (non coperti dalla licenza MIT qui sopra)
 ---------------------------------------------------------------------------
 
-This repository vendors the System Reference Document 5.2.1 ("SRD 5.2.1") by
-Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed
-under the Creative Commons Attribution 4.0 International License ("CC-BY-4.0"):
-https://creativecommons.org/licenses/by/4.0/legalcode
+La licenza MIT vale per il codice, i modelli e gli strumenti del progetto.
 
-The SRD content lives under `Dev/Source/SRD/` and is governed by CC-BY-4.0 — see
-`Dev/Source/SRD/LICENSE_SRD` for the required attribution statement. The MIT
-license above applies to the project's own code, templates, and tooling, NOT to
-the SRD content.
+1. `contenuti/srd/` e `contenuti/tabelle.yaml`, e il file che se ne ricava, sono
+   materiale del System Reference Document 5.2.1 con licenza CC-BY-4.0
+   (testo dell'attribuzione richiesta anche in `contenuti/srd/LICENSE_SRD`):
 
-This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1")
-by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The
-SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International
-License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
-This work is "compatible with fifth edition" (5E).
+   This work includes material from the System Reference Document 5.2.1 ("SRD
+   5.2.1") by Wizards of the Coast LLC, available at
+   https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
+   Commons Attribution 4.0 International License, available at
+   https://creativecommons.org/licenses/by/4.0/legalcode.
+
+   Il testo e' in italiano, ristrutturato e in parte riassunto.
+   This work is "compatible with fifth edition" (5E).
+
+2. Il vault costruito include il plugin Meta Bind di Moritz Jung, non modificato,
+   licenza GPL-3.0: https://github.com/mProjectsCode/obsidian-meta-bind-plugin
+   Non e' in questo repository: la build lo scarica e ne verifica l'impronta.

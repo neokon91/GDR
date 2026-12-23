@@ -1,8 +1,0 @@
-id: templates
-version: 0.1.0
-purpose: >-
-  Elenco base dei template di creazione. Oggi vuoto: i template delle entità sono
-  dichiarati per-entità in entities/*.yaml (chiave 'templates') e raccolti da
-  render.load_templates(); le AZIONI sul-nota sono comandi nativi del plugin `gdr`
-  (non più file Templater), quindi qui non c'è più una lista 'actions'.
-templates: []

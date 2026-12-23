@@ -1,21 +1,4 @@
+node_modules/
+dist/
 .DS_Store
 Thumbs.db
-*.tmp
-*.bak
-*.orig
-*~
-__pycache__/
-*.py[cod]
-.pytest_cache/
-
-# Il vault Obsidian generato vive interamente in dist/ (output, non sorgente).
-dist/
-Dev/Build/
-/archivio
-/regole
-# Bestiario del motore: artefatto GENERATO da archivio (Dev/Tools/gen_bestiario.py,
-# rigenerato dalla build del plugin). Sorgente = archivio + generatore, non questo file.
-plugin/data/
-
-# Il nucleo: dipendenze (il vault costruito sta in dist/).
-nucleo/node_modules/
