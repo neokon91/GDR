@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { leggiGioco, scriviGioco } from "../src/cuore/gioco";
+import { leggiGioco, scriviGioco, segueIlMondo } from "../src/cuore/gioco";
 import { leggiModello, leggiModulo } from "../src/cuore/modello";
 import type { Dati } from "../src/cuore/valori";
 
@@ -63,4 +63,23 @@ test("cambiare gioco non tocca lo statblock di quello di prima", () => {
   assert.deepEqual(leggiGioco(fm, cairn, "personaggio"), {});
   scriviGioco(fm, cairn, "personaggio", { pf: 4 }, "Strahd");
   assert.deepEqual([leggiGioco(fm, dnd, "personaggio").pf, leggiGioco(fm, cairn, "personaggio").pf], [144, 4]);
+});
+
+test("il tipo nello statblock segue quello della nota, finché nessuno lo cambia a mano", () => {
+  const fm: Dati = { genere: "drago" };
+  scriviGioco(fm, dnd, "creatura", { pf: 9 }, "Verme");
+  assert.equal(fm.creatura, "drago");
+  const cambia = (g: string) => {
+    const prima = fm.genere;
+    fm.genere = g;
+    segueIlMondo(fm, dnd, "creatura", "genere", prima);
+  };
+  cambia("melma");
+  assert.equal(fm.creatura, "melma");
+  fm.creatura = "melma (acida)";
+  cambia("bestia");
+  assert.equal(fm.creatura, "melma (acida)");
+  const chi: Dati = { genere: "antagonista" };
+  scriviGioco(chi, dnd, "personaggio", { pf: 9 }, "Voss");
+  assert.equal(chi.creatura, undefined);
 });

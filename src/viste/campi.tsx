@@ -1,7 +1,8 @@
 import { Menu } from "obsidian";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
-import { diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { segueIlMondo } from "../cuore/gioco";
+import { cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
@@ -36,16 +37,20 @@ export function Campi({
   children?: ComponentChildren;
 }) {
   const { fm, file } = nota;
-  const base = (c: Campo) => diBase(c, fm.genere);
-  const suoi = tipo.campi.filter((c) => riguarda(c, fm.genere));
+  const che = cheCose(tipo.campi, fm);
+  const base = (c: Campo) => diBase(c, che);
+  const suoi = tipo.campi.filter((c) => riguarda(c, che));
   const visti = tipo.campi.filter((c) => Object.hasOwn(fm, c.chiave) || base(c));
   const ordinati = [...visti.filter(base), ...visti.filter((c) => !base(c))];
   const assenti = suoi.filter((c) => !visti.includes(c));
   const scrivi = (c: Campo, v: unknown) =>
     void p.note.cambiaFm(file, (x) => {
+      const prima = x[c.chiave];
       // Un campo di base vuoto si vede comunque: nella nota non serve.
       if (base(c) && !leggibile(c, v)) delete x[c.chiave];
       else x[c.chiave] = v;
+      const m = p.config.modulo;
+      if (m) segueIlMondo(x, m, tipo.id, c.chiave, prima);
     });
   const aggiungi = (e: MouseEvent) => {
     const m = new Menu();

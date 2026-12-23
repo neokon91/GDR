@@ -87,6 +87,8 @@ export function mostro(m) {
     nome: m.nome,
     genere: "Mostri",
     tipo: "creatura",
+    // Uno sciame, nelle regole, è fatto di bestie.
+    campi: { genere: parole(m.tipo) === "sciame" ? "bestia" : parole(m.tipo) },
     riga: [parole(m.tipo), taglie.join(" o "), bc !== undefined && `GS ${gs}`].filter(Boolean).join(", "),
     // Il testo non c'è: lo compone la scheda del gioco da questi valori, che sono anche quelli della nota.
     gioco: Object.fromEntries(Object.entries(gioco).filter(([, v]) => !vuoto(v))),

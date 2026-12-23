@@ -5,6 +5,7 @@ import { parse } from "yaml";
 import {
   conTipo,
   destinazione,
+  cheCose,
   conMotivo,
   diBase,
   leggiModello,
@@ -122,7 +123,7 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
     if (["tabella", "sessione"].includes(t.id)) continue;
     // Appena scelto il genere si vede qualcosa che gli altri non hanno, ma mai un modulo da compilare.
     for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""]) {
-      const subito = t.campi.filter((c) => diBase(c, g)).length;
+      const subito = t.campi.filter((c) => diBase(c, [g])).length;
       assert.ok(subito >= 2 && subito <= 9, `${t.id} ${g}: ${subito}`);
     }
     for (const g of t.stanze)
@@ -144,7 +145,7 @@ test("un campo del vocabolario non cambia forma, e un genere sbagliato si dice",
   );
   const luogo = m.tipi.find((t) => t.id === "luogo")!;
   const odore = luogo.campi.find((c) => c.chiave === "odore")!;
-  assert.deepEqual([odore.etichetta, riguarda(odore, "nave"), riguarda(odore, "regione")], ["Odore", true, false]);
+  assert.deepEqual([odore.etichetta, riguarda(odore, ["nave"]), riguarda(odore, ["regione"])], ["Odore", true, false]);
   assert.ok(!luogo.campi.some((c) => c.chiave === "livelli"));
   assert.equal(guai.length, 2);
 });
@@ -163,8 +164,17 @@ test("il motivo di un legame è il testo del suo link", () => {
 
 test("una comparsa sta in quattro righe, più la domanda su che parte ha", () => {
   const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "personaggio")!;
-  const subito = (g: string) => t.campi.filter((c) => diBase(c, g)).map((c) => c.chiave);
+  const subito = (g: string) => t.campi.filter((c) => diBase(c, [g])).map((c) => c.chiave);
   assert.deepEqual(subito("comparsa"), ["genere", "ruolo", "aspetto", "modi", "frase"]);
   assert.deepEqual(subito(""), ["genere", "ruolo", "aspetto"]);
   assert.equal(t.campi[0]!.etichetta, "Che parte ha");
+});
+
+test("una creatura unica ha una volontà sua, di qualunque tipo sia", () => {
+  const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "creatura")!;
+  const subito = (fm: object) => t.campi.filter((c) => diBase(c, cheCose(t.campi, { ...fm }))).map((c) => c.chiave);
+  assert.equal(t.generi.length, 14);
+  assert.ok(!subito({ genere: "drago" }).includes("piano"));
+  assert.ok(["tana", "piano", "vuole", "orgoglio"].every((k) => subito({ genere: "drago", unica: true }).includes(k)));
+  assert.ok(!subito({ genere: "bestia", unica: false }).includes("tana"));
 });

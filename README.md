@@ -90,7 +90,7 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 - **Un campo è un valore, una relazione è un'altra nota.** Se il valore potrebbe avere una nota sua, è una relazione.
 - **Un campo si definisce una volta sola**, nel vocabolario `campi`, e vuol dire la stessa cosa ovunque. Un tipo lo cita e può
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
-- **Un genere ha i campi suoi** (`per`): un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
+- **Un genere ha i campi suoi** (`per`), e anche un sì può averne: una creatura `unica` ha un piano e una tana. Per esempio: un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
 - **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.

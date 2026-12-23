@@ -61,6 +61,26 @@ export const GENERI: Record<string, Record<string, string>> = {
     banda: "banda",
     "fazione politica": "movimento",
   },
+  creatura: {
+    ...Object.fromEntries(
+      [
+        "aberrazione",
+        "bestia",
+        "celestiale",
+        "costrutto",
+        "drago",
+        "elementale",
+        "gigante",
+        "immondo",
+        "melma",
+        "umanoide",
+        "vegetale",
+      ].map((x) => [x, x]),
+    ),
+    fata: "folletto",
+    mostruosita: "mostruosità",
+    "non-morto": "non morto",
+  },
   evento: { "evento storico": "fatto", "evento di campagna": "fatto", conflitto: "conflitto", conseguenza: "fatto" },
   missione: {
     incarico: "incarico",
@@ -117,7 +137,7 @@ export const CAMPI: Record<string, Record<string, string>> = {
     paura: "teme",
     oggetto: "addosso",
   },
-  creatura: { ruolo_ecologico: "comportamento" },
+  creatura: { ruolo_ecologico: "comportamento", tattiche: "tattica", ecologia: "ambiente" },
   fazione: {
     racket: "economia",
     disciplina: "mestiere",

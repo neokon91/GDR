@@ -50,7 +50,17 @@ export function scriviGioco(fm: Dati, m: Modulo, tipo: string, valori: Dati, nom
     if (pieno(tutti[chiave])) (dove as Dati)[chiave] = tutti[chiave];
     else delete (dove as Dati)[chiave];
   }
+  for (const c of m.campi[tipo] ?? []) if (c.da) segueIlMondo(fm, m, tipo, c.da.split(".")[1] ?? "", undefined);
   const { [m.id]: _spostati, ...altri } = oggetto(fm.gioco);
   if (Object.keys(altri).length) fm.gioco = altri;
   else delete fm.gioco;
+}
+
+/** Un valore dello statblock che ripete un campo del mondo (`da: creatura.genere`) lo segue quando cambia. Se nel
+ * frattempo qualcuno lo ha scritto a modo suo, resta com'è. */
+export function segueIlMondo(fm: Dati, m: Modulo, tipo: string, campo: string, prima: unknown): void {
+  if (!modelloAtlas(fm, m, tipo) || fm.statblock !== true) return;
+  for (const c of m.campi[tipo] ?? [])
+    if (c.da === `${tipo}.${campo}` && pieno(fm[campo]) && (!pieno(fm[c.chiave]) || fm[c.chiave] === prima))
+      fm[c.chiave] = fm[campo];
 }

@@ -175,7 +175,9 @@ export class Indice {
       .filter((o) => o.valore !== "neutrale")
       .map((o) => ({
         come: o.nome,
-        note: this.tutte().filter((n) => n.fm.verso_di_voi === o.valore && n.fm.stato !== "morto"),
+        note: this.tutte().filter(
+          (n) => n.fm.verso_di_voi === o.valore && !["morto", "morta"].includes(testo(n.fm.stato)),
+        ),
       }))
       .filter((x) => x.note.length > 0);
   }

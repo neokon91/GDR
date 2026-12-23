@@ -2,6 +2,7 @@
 // Fonte: contenuti/srd (CC-BY-4.0).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const { accenti, tutti } = await import("./srd/fonte.mjs");
@@ -43,7 +44,7 @@ const voci = [
   .filter((v) => v.testo || Object.keys(v.gioco ?? {}).length)
   .map((v) => ({
     ...v,
-    ...(v.campi && { campi: v.campi }),
+    ...(v.campi && { campi: dentro(v.campi) }),
     ...(v.gioco && { gioco: dentro(v.gioco) }),
     nome: accenti(v.nome),
     riga: accenti(v.riga),
@@ -52,6 +53,11 @@ const voci = [
 for (const v of voci)
   if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(controllo(v)))
     throw new Error(`${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(controllo(v))[0]}`);
+// Un genere che il modello non conosce arriverebbe nella nota come una scelta vuota.
+const { tipi } = parse(readFileSync("dati/tipi.yaml", "utf8"));
+for (const v of voci)
+  if (v.campi?.genere && !(v.campi.genere in tipi[v.tipo].generi))
+    throw new Error(`${v.id}: il genere «${v.campi.genere}» non esiste per ${v.tipo}`);
 if (new Set(voci.map((v) => v.id)).size !== voci.length) throw new Error("id ripetuti");
 
 mkdirSync("dist/contenuti", { recursive: true });

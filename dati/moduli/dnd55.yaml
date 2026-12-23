@@ -10,7 +10,8 @@ campi:
     livello: { etichetta: Livello, tipo: numero }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
-    creatura: { etichetta: Specie o tipo, tipo: testo }
+    # Atlas lo legge nello statblock; per una creatura segue il suo tipo.
+    creatura: { etichetta: Specie o tipo, tipo: testo, da: creatura.genere }
     ca: { etichetta: CA, tipo: numero }
     pf: { etichetta: PF, tipo: numero }
     pf_max: { etichetta: PF massimi, tipo: numero }

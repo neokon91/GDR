@@ -19,7 +19,7 @@ export function Gioco({ p, path }: { p: Nucleo; path: string }) {
     m = p.config.modulo,
     // Un valore già scritto resta, anche se il genere dell'oggetto è cambiato.
     scritti = m ? leggiGioco(nota.fm, m, nota.tipo) : {},
-    campi = m?.campi[nota.tipo]?.filter((c) => riguarda(c, nota.fm.genere) || pieno(scritti[c.chiave]));
+    campi = m?.campi[nota.tipo]?.filter((c) => riguarda(c, [testo(nota.fm.genere)]) || pieno(scritti[c.chiave]));
   if (!m || !campi?.length) return null;
   const dati = scritti,
     scritta = Object.values(dati).some(pieno),

@@ -11,8 +11,8 @@
 # In un campo:
 #   tipo      testo (se manca), numero, si_no, scelta, lista
 #   aiuto     un esempio, mostrato finché il campo è vuoto
-#   base      si vede subito, anche vuoto: è ciò che fa di quella nota quella cosa. Può essere un elenco di generi
-#   per       solo per questi generi
+#   base      si vede subito, anche vuoto: è ciò che fa di quella nota quella cosa. Può essere un elenco, come `per`
+#   per       solo per questi generi. Vale anche il nome di un campo si_no: allora serve che sia spuntato
 #   segreto   non finisce mai nel sito dei giocatori
 # In un tipo:
 #   generi    che cosa può essere, e quando sceglierlo. Ogni genere ha i campi che lo nominano in `per`
@@ -139,6 +139,22 @@ campi:
   sconfitta: { etichetta: Se perde, segreto: true, aiuto: "scappa, si vendica, o passa dalla vostra parte" }
   ambiente: { etichetta: Dove vive, aiuto: "grotte allagate, mai lontano dal sale" }
   comportamento: { etichetta: Che cosa fa, aiuto: "segue da lontano, attacca solo di notte" }
+  unica: { etichetta: "Ce n'è una sola", tipo: si_no }
+  tana: { etichetta: Tana, segreto: true, aiuto: "sotto il ghiacciaio, un ingresso solo" }
+  dieta: { etichetta: Che cosa mangia, aiuto: "pecore, e chi le accompagna" }
+  ritmo: { etichetta: Quando è attiva, aiuto: "all'alba, e con la nebbia" }
+  calmarla: { etichetta: Come si calma, segreto: true, aiuto: "un fischio basso, e niente fuoco" }
+  addestrarla: { etichetta: Se si addestra, aiuto: "solo da cucciola, e solo da uno" }
+  intoccata: { etichetta: "Perché nessuno l'ha uccisa", segreto: true, aiuto: "il villaggio la nutre" }
+  orgoglio: { etichetta: Di che cosa va fiero, segreto: true, aiuto: "il suo nome, detto per intero" }
+  trattiene: { etichetta: Che cosa lo trattiene, segreto: true, aiuto: "un giuramento mai sciolto" }
+  pace: { etichetta: Come trova pace, segreto: true, aiuto: "qualcuno deve riaccendere la lanterna" }
+  ordine: { etichetta: Che ordine segue, segreto: true, aiuto: "nessuno esce, da duecento anni" }
+  materia: { etichetta: Di che cosa è fatta, aiuto: "acqua di mare e cocci di anfora" }
+  presenza: { etichetta: Perché è qui, segreto: true, aiuto: "qualcuno l'ha chiamata, e poi è scappato" }
+  vincolo: { etichetta: Che cosa non può infrangere, segreto: true, aiuto: "la parola data entro un cerchio" }
+  richiamo: { etichetta: Come si chiama o si scaccia, segreto: true, aiuto: "tre nomi, e sale sulla soglia" }
+  contatto: { etichetta: Che cosa succede a toccarla, segreto: true, aiuto: "la mano dorme, poi il braccio" }
   branco: { etichetta: Quanti insieme, aiuto: "2d4, o una coppia col nido" }
   motto: { etichetta: Motto, aiuto: "Finché c'è luce" }
   membri: { etichetta: Quanti sono, aiuto: "una dozzina, tre dei quali contano" }
@@ -313,20 +329,70 @@ tipi:
     nome: Creatura
     icona: paw-print
     cartella: Creature
+    orologio: true
     domanda: Che cosa sta facendo, prima di accorgersi del gruppo?
+    genere: Tipo di creatura
+    generi:
+      aberrazione: aliena, sbagliata, viene da troppo lontano
+      bestia: un animale, senza magia
+      celestiale: viene dall'alto, e serve il bene
+      costrutto: qualcuno l'ha fatta e animata
+      drago: antico, magico, orgoglioso
+      elementale: fuoco, acqua, aria o terra che si muove
+      folletto: capriccioso, legato a patti e regole
+      gigante: enorme, con una cultura sua
+      immondo: viene dal basso, e vuole trascinarci
+      melma: senza forma, divora e si divide
+      mostruosità: innaturale, ma di questo mondo
+      non morto: è morto, e non è bastato
+      umanoide: ha una lingua, un popolo, delle usanze
+      vegetale: pianta o fungo che si muove, o che pensa
     campi:
+      unica: { base: true }
       in_breve: { base: true }
       aspetto: { base: true, aiuto: "prima l'odore, poi le zanne" }
       comportamento: { base: true }
       ambiente: { base: true }
-      vuole: { aiuto: "cibo, territorio, i suoi piccoli" }
+      # Quando ce n'è una sola, ha una volontà sua
+      tana: { per: [unica, drago, gigante], base: [unica] }
+      vuole: { base: [unica], aiuto: "cibo, territorio, i suoi piccoli" }
+      piano: { per: [unica], base: true }
+      mossa: { per: [unica] }
+      stato: { per: [unica], opzioni: [viva, ferita, prigioniera, scomparsa, morta], segreto: true }
+      verso_di_voi: { per: [unica] }
+      # Secondo che cos'è
+      dieta: { per: [bestia, drago, gigante, melma, mostruosità, vegetale], base: [bestia, melma] }
+      ritmo: { per: [bestia, mostruosità, vegetale] }
+      calmarla: { per: [bestia, gigante, mostruosità], base: [bestia] }
+      addestrarla: { per: [bestia, drago, mostruosità] }
+      intoccata: { per: [aberrazione, drago, mostruosità], base: [mostruosità] }
+      orgoglio: { per: [drago, gigante], base: true }
+      eta: { per: [drago], aiuto: "trecento inverni" }
+      era: { per: [non morto], base: true, etichetta: Chi era in vita, aiuto: "il primo guardiano del faro" }
+      trattiene: { per: [non morto], base: true }
+      pace: { per: [non morto] }
+      ordine: { per: [costrutto], base: true }
+      materia: { per: [costrutto, elementale, melma], base: [elementale] }
+      rimedio: { per: [costrutto, elementale, melma], base: [costrutto] }
+      presenza: { per: [aberrazione, celestiale, elementale, immondo], base: true }
+      effetto: { per: [aberrazione], base: true, etichetta: Che cosa fa a chi le sta vicino }
+      offre: { per: [celestiale, folletto, immondo], base: [immondo] }
+      chiede: { per: [celestiale, folletto, immondo], base: [folletto, immondo] }
+      vincolo: { per: [celestiale, folletto, immondo], base: [folletto] }
+      richiamo: { per: [celestiale, elementale, folletto, immondo] }
+      contatto: { per: [melma, vegetale], base: [vegetale] }
+      usanza: { per: [gigante, umanoide], base: [umanoide] }
+      struttura: { per: [gigante, umanoide], etichetta: Come si organizzano, aiuto: "bande di dieci, comanda chi urla" }
+      # Di tutte
       branco: {}
       segni: { aiuto: "orme palmate, silenzio degli uccelli" }
       diffusione: {}
+      origine: { aiuto: "da dove viene, e chi l'ha portata" }
       pericolo: {}
       tattica: {}
       debolezza: {}
       bottino: {}
+      conseguenza: { etichetta: Se nessuno la ferma }
       dicerie: {}
       gancio: {}
       verita: {}
@@ -541,8 +607,10 @@ relazioni:
   ha_sede_in: { etichetta: Ha sede in, inversa: Sede di, da: [fazione], a: [luogo], unico: [fazione] }
   viene_da:
     { etichetta: Viene da, inversa: Terra di, da: [personaggio, creatura, oggetto], a: [luogo], svelabile: true }
+  specie_di: { etichetta: Specie di, inversa: Varianti, da: [creatura], a: [creatura], unico: [creatura], catena: true }
+  caccia: { etichetta: Caccia, inversa: Cacciato da, da: [creatura, personaggio, fazione], a: [creatura, personaggio] }
   # Persone e fazioni
-  guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio], a: [fazione] }
+  guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio, creatura], a: [fazione] }
   fa_parte_di: { etichetta: Fa parte di, inversa: Membri, da: [personaggio, fazione], a: [fazione], catena: true }
   serve: { etichetta: Serve, inversa: Servito da, da: [personaggio, creatura, fazione], a: [personaggio, fazione] }
   genitore_di:
@@ -557,16 +625,16 @@ relazioni:
     {
       etichetta: Alleato di,
       inversa: Alleato di,
-      da: [personaggio, fazione],
-      a: [personaggio, fazione],
+      da: [personaggio, creatura, fazione],
+      a: [personaggio, creatura, fazione],
       esclude: [nemico_di],
     }
   nemico_di:
     {
       etichetta: Nemico di,
       inversa: Nemico di,
-      da: [personaggio, fazione],
-      a: [personaggio, fazione],
+      da: [personaggio, creatura, fazione],
+      a: [personaggio, creatura, fazione],
       esclude: [alleato_di],
     }
   # Chi ha che cosa
@@ -589,7 +657,7 @@ relazioni:
     {
       etichetta: Porta a,
       inversa: Nasce da,
-      da: [evento, missione, fazione, personaggio, luogo],
+      da: [evento, missione, fazione, personaggio, creatura, luogo],
       a: [evento, missione],
       svelabile: true,
     }

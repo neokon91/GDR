@@ -16,8 +16,10 @@ export type Campo = {
   aiuto: string;
   /** Si vede subito, anche vuoto: sempre, o solo in questi generi. */
   base: boolean | string[];
-  /** Solo per questi generi; nessuno vuol dire tutti. */
+  /** Solo per questi generi, o se questi sì sono spuntati; nessuno vuol dire sempre. */
   per: string[];
+  /** Nei moduli: segue un campo del mondo, scritto `tipo.campo`. */
+  da: string;
 };
 export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
@@ -67,7 +69,7 @@ export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
 const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "coppie", "voci"]);
-const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per"]);
+const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per", "da"]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
 const RISERVATE = new Set([
   "tipo",
@@ -107,6 +109,7 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   gruppo: "",
   base: false,
   per: [],
+  da: "",
 });
 
 /** I campi di un tipo. Quelli del vocabolario si citano per nome: il tipo può ritoccarli, ma non cambiarne la forma. */
@@ -154,6 +157,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       aiuto: testo(c.aiuto),
       base: Array.isArray(c.base) ? c.base.map(testo) : c.base === true,
       per: lista(c.per).map(testo).filter(Boolean),
+      da: testo(c.da),
     });
   }
   return out;
@@ -181,11 +185,16 @@ const campoGenere = (generi: Genere[], domanda: string): Campo => ({
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
 });
 /** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
-export const riguarda = (c: Campo, genere: unknown): boolean => !c.per.length || c.per.includes(testo(genere));
+export const riguarda = (c: Campo, che: string[]): boolean => !c.per.length || c.per.some((x) => che.includes(x));
+/** Che cos'è una nota: il suo genere, e i sì che ha spuntato (`unica`). Da questo dipende quali campi ha. */
+export const cheCose = (campi: Campo[], fm: Dati): string[] =>
+  [testo(fm.genere), ...campi.flatMap((c) => (c.tipo === "si_no" && fm[c.chiave] === true ? [c.chiave] : []))].filter(
+    Boolean,
+  );
 
 /** Se un campo si vede anche vuoto. Finché il genere non c'è, solo quelli di base per tutti: il resto dipende da lui. */
-export const diBase = (c: Campo, genere: unknown): boolean =>
-  riguarda(c, genere) && (Array.isArray(c.base) ? c.base.includes(testo(genere)) : c.base);
+export const diBase = (c: Campo, che: string[]): boolean =>
+  riguarda(c, che) && (Array.isArray(c.base) ? c.base.some((x) => che.includes(x)) : c.base);
 
 /** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
 export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
@@ -216,7 +225,8 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     const suoi = campi(t.campi, id, guai, vocabolario);
     for (const c of suoi)
       for (const g of [...c.per, ...(Array.isArray(c.base) ? c.base : [])])
-        if (!generi.some((x) => x.nome === g)) guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
+        if (!generi.some((x) => x.nome === g) && !suoi.some((x) => x.chiave === g && x.tipo === "si_no"))
+          guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
     if (generi.length) suoi.unshift(campoGenere(generi, testo(t.genere)));
     tipi.push({
       id,
