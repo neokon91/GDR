@@ -1,7 +1,7 @@
 // Le statistiche di un mostro. Un dato che manca o che varia resta fuori: mai un numero inventato.
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { elenco, metri, parole, prosa, segno } from "./fonte.mjs";
+import { elenco, metri, parole, prosa } from "./fonte.mjs";
 
 const CAR = [
   ["forza", "FOR"],
@@ -14,6 +14,13 @@ const CAR = [
 const FACCE = { minuscola: 4, piccola: 6, media: 8, grande: 10, enorme: 12, mastodontica: 20 };
 const { abilita: ABILITA, pe_per_gs: PE } = parse(readFileSync("contenuti/tabelle.yaml", "utf8"));
 const bonus = (gs) => (/^\d+$/.test(gs) ? 2 + Math.floor(Math.max(0, gs - 1) / 4) : /^1\/\d$/.test(gs) ? 2 : undefined);
+
+const lingua = (l) =>
+  typeof l === "string"
+    ? parole(l)
+    : Object.entries(l)
+        .map(([k, v]) => `${k} ${metri(v)}`)
+        .join(", ");
 
 export function mostro(m) {
   const val = Object.fromEntries(CAR.map(([c]) => [c, m.caratteristiche[c].valore])),
@@ -34,85 +41,55 @@ export function mostro(m) {
   const vel = Object.entries(m.velocita)
     .map(([k, v]) => (k === "camminata" ? metri(v) : `${parole(k)} ${metri(v)}`))
     .join(", ");
-  const righe = [
-    [
-      ["CA", ca],
-      ["Iniziativa", iniziativa === undefined ? undefined : segno(iniziativa)],
-      ["PF", pf && `${pf} (${dv}d${facce}${extra ? ` ${extra > 0 ? "+" : "-"} ${Math.abs(extra)}` : ""})`],
-      ["Velocità", vel],
-    ]
-      .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `**${k}** ${v}`)
-      .join(" · "),
-    `| ${CAR.map(([, s]) => s).join(" | ")} |\n|${CAR.map(() => ":-:").join("|")}|\n| ${CAR.map(([c]) => `${val[c]} (${segno(mod[c])})`).join(" | ")} |`,
-  ];
-  const dati = [
-    [
-      "Tiri salvezza",
-      bc !== undefined &&
-        CAR.filter(([c]) => m.caratteristiche[c].competenza)
-          .map(([c, s]) => `${s} ${segno(mod[c] + bc)}`)
-          .join(", "),
-    ],
-    [
-      "Abilità",
-      bc !== undefined &&
-        (m.abilita ?? [])
-          .flatMap((x) => Object.entries(x))
-          .map(([a, g]) => {
-            const d = ABILITA[a.replace(/-/g, "_")];
-            return `${d.label} ${segno(mod[d.caratteristica] + bc * (g === "maestria" ? 2 : 1))}`;
-          })
-          .join(", "),
-    ],
-    ["Vulnerabilità", m.vulnerabilita && elenco(m.vulnerabilita)],
-    ["Resistenze", m.resistenze && elenco(m.resistenze)],
-    [
-      "Immunità",
-      [m.immunita_danni && elenco(m.immunita_danni), m.immunita_condizioni && elenco(m.immunita_condizioni)]
-        .filter(Boolean)
-        .join("; "),
-    ],
-    [
-      "Sensi",
-      [
-        ...Object.entries(m.sensi ?? {}).map(([k, v]) => `${parole(k)} ${metri(v)}`),
-        m.percezione_passiva !== undefined && `percezione passiva ${m.percezione_passiva}`,
-      ]
-        .filter(Boolean)
-        .join(", "),
-    ],
-    [
-      "Lingue",
-      (m.lingue ?? [])
-        .map((l) =>
-          typeof l === "string"
-            ? parole(l)
-            : Object.entries(l)
-                .map(([k, v]) => `${k} ${metri(v)}`)
-                .join(", "),
-        )
-        .join(", "),
-    ],
-    ["GS", bc !== undefined && `${gs} (PE ${String(PE[gs]).replace(/\B(?=(\d{3})+$)/g, ".")}; BC ${segno(bc)})`],
-  ].filter(([, v]) => v);
-  righe.push(dati.map(([k, v]) => `**${k}** ${v}`).join("\n"));
-  for (const [k, titolo] of [
-    ["tratti", "Tratti"],
-    ["azioni", "Azioni"],
-    ["azioni_bonus", "Azioni bonus"],
-    ["reazioni", "Reazioni"],
-    ["azioni_leggendarie", "Azioni leggendarie"],
-  ])
-    if (m[k]?.length) righe.push(`### ${titolo}`, ...m[k].map((a) => `**${a.nome}.** ${prosa(a.descrizione)}`));
-  const gioco = { livello: bc === undefined ? undefined : `GS ${gs}`, ca, pf, pf_max: pf, bc, iniziativa, ...val };
+  const competenti = CAR.filter(([c]) => m.caratteristiche[c].competenza);
+  const abilita = (m.abilita ?? []).flatMap((x) => Object.entries(x));
+  const voci = (v) => v?.map((a) => ({ nome: a.nome, testo: prosa(a.descrizione) }));
+  const gioco = {
+    gs: bc === undefined ? undefined : gs,
+    taglia: taglie.join(" o "),
+    creatura: parole(m.tipo),
+    ca,
+    pf,
+    pf_max: pf,
+    dadi_vita: pf && `${dv}d${facce}${extra ? ` ${extra > 0 ? "+" : "-"} ${Math.abs(extra)}` : ""}`,
+    iniziativa,
+    bc,
+    velocita: vel,
+    ...val,
+    vulnerabilita: m.vulnerabilita && elenco(m.vulnerabilita),
+    resistenze: m.resistenze && elenco(m.resistenze),
+    immunita: [m.immunita_danni, m.immunita_condizioni].filter(Boolean).map(elenco).join("; "),
+    sensi: [
+      ...Object.entries(m.sensi ?? {}).map(([k, v]) => `${parole(k)} ${metri(v)}`),
+      ...(m.percezione_passiva === undefined ? [] : [`percezione passiva ${m.percezione_passiva}`]),
+    ].join(", "),
+    lingue: (m.lingue ?? []).map(lingua).join(", "),
+    pe: bc === undefined ? undefined : String(PE[gs]).replace(/\B(?=(\d{3})+$)/g, "."),
+    // Senza un grado di sfida non c'è un bonus di competenza da sommare: meglio niente che un totale sbagliato.
+    tiri_salvezza: bc && Object.fromEntries(competenti.map(([c]) => [c, mod[c] + bc])),
+    abilita:
+      bc &&
+      Object.fromEntries(
+        abilita.map(([a, grado]) => {
+          const { label, caratteristica } = ABILITA[a.replace(/-/g, "_")];
+          return [label, mod[caratteristica] + bc * (grado === "maestria" ? 2 : 1)];
+        }),
+      ),
+    tratti: voci(m.tratti),
+    azioni: voci(m.azioni),
+    azioni_bonus: voci(m.azioni_bonus),
+    reazioni: voci(m.reazioni),
+    azioni_leggendarie: voci(m.azioni_leggendarie),
+  };
+  const vuoto = (v) => v === undefined || v === "" || (typeof v === "object" && !Object.keys(v).length);
   return {
     id: m.id,
     nome: m.nome,
     genere: "Mostri",
     tipo: "personaggio",
     riga: [parole(m.tipo), taglie.join(" o "), bc !== undefined && `GS ${gs}`].filter(Boolean).join(", "),
-    gioco: Object.fromEntries(Object.entries(gioco).filter(([, v]) => v !== undefined)),
-    testo: righe.join("\n\n"),
+    // Il testo non c'è: lo compone la scheda del gioco da questi valori, che sono anche quelli della nota.
+    gioco: Object.fromEntries(Object.entries(gioco).filter(([, v]) => !vuoto(v))),
+    testo: "",
   };
 }

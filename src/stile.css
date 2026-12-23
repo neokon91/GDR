@@ -9,6 +9,11 @@
   padding-right: var(--size-4-8);
 }
 
+/* Ogni componente si adatta allo spazio che ha lui, non alla finestra: una nota può stare in un riquadro stretto. */
+.gdr {
+  container-type: inline-size;
+}
+
 /* Un solo sistema di variabili, agganciato al tema di chi usa il vault. */
 .gdr,
 .gdr-dado {
@@ -21,8 +26,11 @@
 .gdr p {
   margin: 0;
 }
-.gdr h4 {
+.gdr h2.gdr-titolo {
   margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: var(--line-height-tight);
   font-size: var(--font-ui-medium);
   font-weight: var(--font-semibold);
   color: var(--text-normal);
@@ -63,6 +71,9 @@
 }
 .gdr button.gdr-lieve:hover {
   color: var(--text-normal);
+}
+.gdr button.gdr-inizio {
+  justify-self: start;
 }
 .gdr button.gdr-piccolo {
   font-size: var(--font-ui-smaller);
@@ -133,30 +144,48 @@
   gap: var(--size-4-1);
   min-height: var(--input-height);
 }
-.gdr-ingresso {
+.gdr-campi dd :is(input[type="number"], textarea) {
+  width: 100%;
+  margin: 0;
+}
+.gdr-campi input[type="checkbox"] {
+  margin: 0;
+}
+/* Il campo cresce col testo: una copia invisibile dà l'altezza, senza misurare da script. */
+.gdr-cresce {
+  display: grid;
   flex: 1;
   min-width: 0;
 }
-.gdr-ingresso p,
-.gdr-ingresso .mb-input {
-  margin: 0;
+.gdr-cresce::after {
+  content: attr(data-testo) " ";
+  visibility: hidden;
 }
-.gdr-ingresso,
-.gdr-ingresso :is(input, select, textarea, code, div, span) {
-  font-family: var(--font-text);
+.gdr-cresce::after,
+.gdr-cresce > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: var(--input-height);
+  height: auto;
+  margin: 0;
+  padding: 4px var(--size-4-2);
+  border: 1px solid transparent;
+  font: inherit;
   font-size: var(--font-ui-medium);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
 }
-.gdr-ingresso :is(.mb-input, .mb-input-wrapper, .mb-input-element-wrapper) {
-  display: block;
-  width: auto;
-  margin: 0;
-  padding: 0;
+.gdr-cresce > textarea {
+  border-color: var(--background-modifier-border);
 }
-.gdr-ingresso input:is([type="text"], [type="number"]) {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
+.gdr-cresce > textarea:hover {
+  border-color: var(--background-modifier-border-hover);
+}
+.gdr-cresce > textarea:focus {
+  border-color: var(--background-modifier-border-focus);
 }
 .gdr-fitti > div {
   grid-template-columns: 8rem minmax(0, 1fr);
@@ -177,8 +206,9 @@
   gap: var(--size-2-1);
   background: var(--background-primary);
   border: 1px solid var(--gdr-bordo);
-  border-radius: 99px;
+  border-radius: var(--radius-l);
   padding: 1px var(--size-4-2);
+  max-width: 100%;
 }
 .gdr-citate {
   display: grid;
@@ -206,6 +236,10 @@
 .gdr-schede button[aria-selected="true"] {
   color: var(--text-normal);
   border-bottom-color: var(--gdr-accento);
+}
+.gdr-pannello {
+  display: grid;
+  gap: var(--gdr-spazio);
 }
 .gdr-sezione {
   display: grid;
@@ -313,6 +347,9 @@ button.gdr-dado {
   gap: var(--size-4-2);
   justify-items: start;
 }
+.gdr-elenco.gdr-largo {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
 .gdr-tiri {
   list-style: none;
   margin: 0;
@@ -387,7 +424,7 @@ button.gdr-dado {
 .gdr-consulta input[type="search"] {
   width: 100%;
 }
-.gdr-consulta button[aria-pressed="true"] {
+.gdr button[aria-pressed="true"] {
   background: var(--gdr-accento);
   color: var(--text-on-accent);
 }
@@ -475,7 +512,7 @@ button.gdr-dado {
   display: flex;
 }
 
-@media (max-width: 480px) {
+@container (max-width: 26rem) {
   .gdr-combattente {
     grid-template-columns: 3.2rem minmax(0, 1fr) auto;
   }
@@ -487,11 +524,15 @@ button.gdr-dado {
     grid-column: 3;
   }
   .gdr-con-immagine,
+  .gdr-fitti > div,
   .gdr-campi > div {
     grid-template-columns: minmax(0, 1fr);
   }
   .gdr-campi > div {
     gap: 0;
+  }
+  .gdr-con-immagine img {
+    max-width: 12rem;
   }
 }
 .is-mobile .gdr button:not(.gdr-x) {

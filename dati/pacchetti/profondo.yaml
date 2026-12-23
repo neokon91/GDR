@@ -54,4 +54,5 @@ relazioni:
   accade_in: { etichetta: Accade in, inversa: Vi accade, da: [evento], a: [epoca], svelabile: true }
   segue: { etichetta: Viene dopo, inversa: Viene prima di, da: [epoca], a: [epoca], svelabile: true }
   coinvolge: { a: [cultura, popolo, divinita] }
+  legato_a: { da: [cultura, popolo, divinita, epoca], a: [cultura, popolo, divinita, epoca] }
   in_gioco: { a: [cultura, popolo, divinita, epoca] }

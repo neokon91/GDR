@@ -1,0 +1,344 @@
+{
+  "format": "atlas-statblock-template",
+  "version": 1,
+  "id": "creatura-55-it-gdr55e",
+  "description": "Creatura 5.5e in italiano, dal plugin GDR.",
+  "fields": [
+    {
+      "key": "name",
+      "label": "Nome",
+      "type": "text"
+    },
+    {
+      "key": "image",
+      "label": "Ritratto",
+      "type": "image"
+    },
+    {
+      "key": "livello",
+      "label": "Livello",
+      "type": "number"
+    },
+    {
+      "key": "taglia",
+      "label": "Taglia",
+      "type": "choice",
+      "options": [
+        "minuscola",
+        "piccola",
+        "media",
+        "grande",
+        "enorme",
+        "mastodontica"
+      ],
+      "open": true,
+      "meaning": "size"
+    },
+    {
+      "key": "creatura",
+      "label": "Tipo",
+      "type": "text",
+      "meaning": "creature-type"
+    },
+    {
+      "key": "ca",
+      "label": "CA",
+      "type": "number",
+      "meaning": "armor"
+    },
+    {
+      "key": "iniziativa",
+      "label": "Iniziativa",
+      "type": "number",
+      "meaning": "initiative"
+    },
+    {
+      "key": "pf_max",
+      "label": "PF",
+      "type": "number",
+      "meaning": "hit-points"
+    },
+    {
+      "key": "dadi_vita",
+      "label": "Dadi vita",
+      "type": "dice"
+    },
+    {
+      "key": "velocita",
+      "label": "Velocità",
+      "type": "text",
+      "meaning": "speed"
+    },
+    {
+      "key": "bc",
+      "label": "Bonus di competenza",
+      "type": "number"
+    },
+    {
+      "key": "caratteristiche",
+      "label": "Caratteristiche",
+      "type": "scores",
+      "addRows": false,
+      "addColumns": false,
+      "slots": [
+        "FOR",
+        "DES",
+        "COS",
+        "INT",
+        "SAG",
+        "CAR"
+      ],
+      "slotKeys": [
+        "forza",
+        "destrezza",
+        "costituzione",
+        "intelligenza",
+        "saggezza",
+        "carisma"
+      ]
+    },
+    {
+      "key": "tiri_salvezza",
+      "label": "Tiri salvezza",
+      "type": "pairs"
+    },
+    {
+      "key": "abilita",
+      "label": "Abilità",
+      "type": "pairs"
+    },
+    {
+      "key": "vulnerabilita",
+      "label": "Vulnerabilità",
+      "type": "text"
+    },
+    {
+      "key": "resistenze",
+      "label": "Resistenze",
+      "type": "text"
+    },
+    {
+      "key": "immunita",
+      "label": "Immunità",
+      "type": "text"
+    },
+    {
+      "key": "sensi",
+      "label": "Sensi",
+      "type": "text",
+      "meaning": "senses"
+    },
+    {
+      "key": "lingue",
+      "label": "Lingue",
+      "type": "text"
+    },
+    {
+      "key": "gs",
+      "label": "GS",
+      "type": "rating",
+      "meaning": "rating"
+    },
+    {
+      "key": "pe",
+      "label": "PE",
+      "type": "text"
+    },
+    {
+      "key": "tratti",
+      "label": "Tratti",
+      "type": "entries",
+      "meaning": "traits",
+      "entry": {
+        "nameKey": "nome",
+        "textKey": "testo"
+      }
+    },
+    {
+      "key": "azioni",
+      "label": "Azioni",
+      "type": "entries",
+      "entry": {
+        "nameKey": "nome",
+        "textKey": "testo"
+      }
+    },
+    {
+      "key": "azioni_bonus",
+      "label": "Azioni bonus",
+      "type": "entries",
+      "entry": {
+        "nameKey": "nome",
+        "textKey": "testo"
+      }
+    },
+    {
+      "key": "reazioni",
+      "label": "Reazioni",
+      "type": "entries",
+      "entry": {
+        "nameKey": "nome",
+        "textKey": "testo"
+      }
+    },
+    {
+      "key": "azioni_leggendarie",
+      "label": "Azioni leggendarie",
+      "type": "entries",
+      "entry": {
+        "nameKey": "nome",
+        "textKey": "testo"
+      }
+    }
+  ],
+  "header": {
+    "hidden": [
+      "description"
+    ]
+  },
+  "layout": {
+    "maxColumns": 2,
+    "columnWidth": 22,
+    "blocks": [
+      {
+        "id": "gdrriga0",
+        "type": "line",
+        "fields": [
+          "creatura",
+          "taglia"
+        ],
+        "pattern": "{creatura}[, {taglia}]"
+      },
+      {
+        "id": "gdrdivi0",
+        "type": "divider"
+      },
+      {
+        "id": "gdrtest0",
+        "type": "row",
+        "align": "start",
+        "blocks": [
+          {
+            "id": "gdrca000",
+            "type": "stat",
+            "field": "ca",
+            "look": "run-in"
+          },
+          {
+            "id": "gdrinit0",
+            "type": "stat",
+            "field": "iniziativa",
+            "look": "run-in",
+            "pattern": "{iniziativa|signed} ({=iniziativa + 10})"
+          }
+        ]
+      },
+      {
+        "id": "gdrvel00",
+        "type": "stat",
+        "field": "velocita",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrcar00",
+        "type": "scores",
+        "field": "caratteristiche",
+        "orientation": "table",
+        "perLine": 3,
+        "columns": [
+          {
+            "label": "Mod",
+            "formula": "floor((value - 10) / 2)",
+            "display": "signed"
+          },
+          {
+            "label": "TS",
+            "field": "tiri_salvezza",
+            "formula": "floor((value - 10) / 2)",
+            "display": "signed"
+          }
+        ]
+      },
+      {
+        "id": "gdrabil0",
+        "type": "pairs",
+        "field": "abilita",
+        "label": "Abilità",
+        "display": "signed"
+      },
+      {
+        "id": "gdrvuln0",
+        "type": "stat",
+        "field": "vulnerabilita",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrresi0",
+        "type": "stat",
+        "field": "resistenze",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrimmu0",
+        "type": "stat",
+        "field": "immunita",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrsens0",
+        "type": "stat",
+        "field": "sensi",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrling0",
+        "type": "stat",
+        "field": "lingue",
+        "look": "run-in"
+      },
+      {
+        "id": "gdrgs000",
+        "type": "stat",
+        "field": "gs",
+        "look": "run-in",
+        "label": "GS",
+        "pattern": "{gs}[ (PE {pe})]"
+      },
+      {
+        "id": "gdrtrat0",
+        "type": "entries",
+        "field": "tratti",
+        "heading": "Tratti"
+      },
+      {
+        "id": "gdrazio0",
+        "type": "entries",
+        "field": "azioni",
+        "heading": "Azioni"
+      },
+      {
+        "id": "gdrbonu0",
+        "type": "entries",
+        "field": "azioni_bonus",
+        "heading": "Azioni bonus"
+      },
+      {
+        "id": "gdrreaz0",
+        "type": "entries",
+        "field": "reazioni",
+        "heading": "Reazioni"
+      },
+      {
+        "id": "gdrlegg0",
+        "type": "entries",
+        "field": "azioni_leggendarie",
+        "heading": "Azioni leggendarie"
+      }
+    ]
+  },
+  "sample": {
+    "name": "Nome della creatura",
+    "ca": 13,
+    "pf_max": 22
+  }
+}

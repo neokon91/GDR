@@ -1,5 +1,7 @@
+import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { relazioniFra } from "../cuore/modello";
+import type { Legame } from "../servizi/indice";
 import { nomeVerso } from "../servizi/legami";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
@@ -9,12 +11,15 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
   const nota = p.indice.nota(path);
   if (!nota) return null;
   const legami = p.indice.legami(nota),
-    citate = p.indice.citate(nota),
+    citate = p.indice.citate(nota).flatMap((c) => {
+      const versi = relazioniFra(p.config.modello, nota.tipo, c.tipo);
+      return versi.length ? [{ nota: c, versi }] : [];
+    }),
     gruppi = [...new Set(legami.map((l) => l.etichetta))];
   return (
     <div class="gdr gdr-legami">
       <div class="gdr-testa">
-        <h4>Legami</h4>
+        <h2 class="gdr-titolo">Legami</h2>
         <button onClick={() => p.legami.collega(nota)}>
           <Icona nome="link" /> Collega
         </button>
@@ -29,26 +34,7 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
           <div key={g}>
             <dt>{g}</dt>
             <dd class="gdr-riga">
-              {legami
-                .filter((l) => l.etichetta === g)
-                .map((l) => (
-                  <span key={(l.altra?.file.path ?? l.link) + l.relazione.id} class="gdr-pastiglia">
-                    {l.altra ? (
-                      <LinkNota p={p} nota={l.altra} da={path} />
-                    ) : (
-                      <button class="gdr-lieve" onClick={() => p.finestraCrea(l.link)}>
-                        {l.link} (da scrivere)
-                      </button>
-                    )}
-                    <button
-                      class="gdr-x clickable-icon"
-                      aria-label={`Scollega ${l.altra?.nome ?? l.link}`}
-                      onClick={() => void p.legami.scollega(l)}
-                    >
-                      <Icona nome="x" />
-                    </button>
-                  </span>
-                ))}
+              <Gruppo p={p} path={path} legami={legami.filter((l) => l.etichetta === g)} />
             </dd>
           </div>
         ))}
@@ -56,10 +42,10 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
       {citate.length > 0 && (
         <div class="gdr-citate">
           <p class="gdr-piano">Citati nel testo. Che rapporto c'è?</p>
-          {citate.map((c) => (
+          {citate.map(({ nota: c, versi }) => (
             <div key={c.file.path} class="gdr-riga">
               <LinkNota p={p} nota={c} da={path} />
-              {relazioniFra(p.config.modello, nota.tipo, c.tipo).map((r) => (
+              {versi.map((r) => (
                 <button
                   key={r.relazione.id + r.inversa}
                   class="gdr-piccolo"
@@ -73,5 +59,44 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+const PRIMI = 24;
+/** I legami con la stessa etichetta. Una capitale può averne centinaia: si mostrano i primi. */
+function Gruppo({ p, path, legami }: { p: Nucleo; path: string; legami: Legame[] }) {
+  const [tutti, setTutti] = useState(false);
+  const visti = tutti ? legami : legami.slice(0, PRIMI);
+  return (
+    <>
+      {visti.map((l) => (
+        <Pastiglia key={(l.altra?.file.path ?? l.link) + l.relazione.id} p={p} path={path} l={l} />
+      ))}
+      {legami.length > visti.length && (
+        <button class="gdr-piccolo" onClick={() => setTutti(true)}>
+          altri {legami.length - visti.length}
+        </button>
+      )}
+    </>
+  );
+}
+function Pastiglia({ p, path, l }: { p: Nucleo; path: string; l: Legame }) {
+  return (
+    <span class="gdr-pastiglia">
+      {l.altra ? (
+        <LinkNota p={p} nota={l.altra} da={path} />
+      ) : (
+        <button class="gdr-lieve" onClick={() => p.finestraCrea(l.link)}>
+          {l.link} (da scrivere)
+        </button>
+      )}
+      <button
+        class="gdr-x clickable-icon"
+        aria-label={`Scollega ${l.altra?.nome ?? l.link}`}
+        onClick={() => void p.legami.scollega(l)}
+      >
+        <Icona nome="x" />
+      </button>
+    </span>
   );
 }

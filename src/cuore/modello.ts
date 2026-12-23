@@ -1,13 +1,16 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
 import { parse, stringify } from "yaml";
+import { controlla } from "./modelli";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
   chiave: string;
   etichetta: string;
-  tipo: "testo" | "numero" | "si_no" | "scelta";
+  tipo: "testo" | "numero" | "si_no" | "scelta" | "coppie" | "voci";
   opzioni: string[];
   segreto: boolean;
+  /** Sta sotto questa chiave, insieme ad altri. */
+  gruppo: string;
 };
 export type Tipo = { id: string; nome: string; icona: string; cartella: string; domanda: string; campi: Campo[] };
 export type Relazione = {
@@ -26,12 +29,14 @@ export type Modulo = {
   campi: Record<string, Campo[]>;
   tiri: Record<string, Prova[]>;
   schede: Record<string, string>;
+  /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
+  statblock: Record<string, string>;
   scontro: { punti: string; massimo: string; nome: string; iniziativa: string };
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
-const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta"]);
+const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "coppie", "voci"]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
 const RISERVATE = new Set([
   "tipo",
@@ -45,6 +50,10 @@ const RISERVATE = new Set([
   "mappa",
   "vecchio_gdr",
   "fonte",
+  "statblock",
+  "atlas-template",
+  "name",
+  "image",
 ]);
 
 function campi(v: unknown, dove: string, guai: string[]): Campo[] {
@@ -57,7 +66,7 @@ function campi(v: unknown, dove: string, guai: string[]): Campo[] {
       continue;
     }
     if (!TIPI_CAMPO.has(tipo)) {
-      guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta)`);
+      guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, coppie, voci)`);
       continue;
     }
     const opzioni = lista(c.opzioni).map(testo).filter(Boolean);
@@ -71,6 +80,7 @@ function campi(v: unknown, dove: string, guai: string[]): Campo[] {
       tipo: tipo as Campo["tipo"],
       opzioni,
       segreto: c.segreto === true,
+      gruppo: testo(c.in),
     });
   }
   return out;
@@ -166,23 +176,38 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
   const s = oggetto(g.scontro);
   const perTipo = <T>(v: unknown, f: (x: unknown, tipo: string) => T): Record<string, T> =>
     Object.fromEntries(Object.entries(oggetto(v)).map(([t, x]) => [t, f(x, t)]));
+  const campiPerTipo = perTipo(g.campi, (x, t) => campi(x, `${file} ${t}`, guai));
+  /** Un modello che non va si toglie e si spiega: il resto del modulo continua a funzionare. */
+  const buono = (modello: string, tipo: string, dove: string) => {
+    const male = controlla(
+      modello,
+      (campiPerTipo[tipo] ?? []).map((c) => c.chiave),
+    );
+    guai.push(...male.map((m) => `${file}, ${dove}: ${m}`));
+    return !male.length;
+  };
+  const iniziativa = testo(s.iniziativa);
   return {
     id,
     nome: testo(g.nome) || id,
     dado: testo(g.dado) || "1d20",
-    campi: perTipo(g.campi, (x, t) => campi(x, `${file} ${t}`, guai)),
-    tiri: perTipo(g.tiri, (x) =>
+    campi: campiPerTipo,
+    tiri: perTipo(g.tiri, (x, t) =>
       lista(x)
         .map(oggetto)
         .map((p) => ({ nome: testo(p.nome), formula: testo(p.formula), riesce: testo(p.riesce) }))
-        .filter((p) => p.nome && p.formula),
+        .filter(
+          (p) =>
+            p.nome && p.formula && buono(p.formula, t, `tiro «${p.nome}»`) && buono(p.riesce, t, `tiro «${p.nome}»`),
+        ),
     ),
-    schede: perTipo(g.schede, testo),
+    schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
+    statblock: perTipo(g.statblock, testo),
     scontro: {
       punti: testo(s.punti),
       massimo: testo(s.punti_max),
       nome: testo(s.nome_punti) || "Punti",
-      iniziativa: testo(s.iniziativa),
+      iniziativa: buono(iniziativa, "personaggio", "iniziativa") ? iniziativa : "",
     },
   };
 }
@@ -230,6 +255,22 @@ export const eImmagine = (path: string) => /\.(png|jpe?g|webp|gif|svg|avif)$/i.t
 export const eMappa = (path: string) =>
   /\.(png|jpe?g|webp|svg|avif|atlasmap|canvas|excalidraw|excalidraw\.md)$/i.test(path);
 
+const FENCE = "```";
+const CON_BLOCCO = ["sessione", "scontro", "tabella"];
+/**
+ * Dà un tipo a una nota che non l'ha: aggiunge la proprietà, la scheda e i legami. Quello che c'era
+ * scritto resta com'era, proprietà comprese.
+ */
+export function conTipo(nota: string, tipo: Tipo): string {
+  const m = /^---\n([\s\S]*?)\n?---\n?/.exec(nota);
+  const proprieta = (m?.[1] ?? "").split("\n").filter((r) => r && !/^tipo:/.test(r));
+  const corpo = nota.slice(m?.[0].length ?? 0).trim();
+  const testa = ["---", `tipo: ${tipo.id}`, ...proprieta, "---", "", ""].join("\n");
+  const blocco = (nome: string) => (corpo.includes(`${FENCE}gdr-${nome}`) ? "" : `${FENCE}gdr-${nome}\n${FENCE}\n`);
+  if (CON_BLOCCO.includes(tipo.id)) return `${testa}${blocco(tipo.id)}\n${corpo}\n`;
+  return `${testa}${blocco("scheda")}\n${corpo}\n\n${blocco("legami")}`;
+}
+
 const virgolette = (s: string) => JSON.stringify(s);
 
 /**
@@ -239,14 +280,13 @@ const virgolette = (s: string) => JSON.stringify(s);
 export function notaNuova(tipo: Tipo, props: Dati = {}, corpo = ""): string {
   const fm = [`tipo: ${tipo.id}`];
   for (const [k, v] of Object.entries(props)) {
-    if (Array.isArray(v)) {
+    if (Array.isArray(v) && !v.some((x) => x && typeof x === "object")) {
       if (v.length) fm.push(`${k}:`, ...v.map((x) => `  - ${virgolette(String(x))}`));
     } else if (v && typeof v === "object") {
       if (Object.keys(v).length) fm.push(stringify({ [k]: v }, { lineWidth: 0 }).trimEnd());
     } else if (typeof v === "number" || typeof v === "boolean") fm.push(`${k}: ${v}`);
     else if (testo(v)) fm.push(`${k}: ${virgolette(testo(v))}`);
   }
-  if (["sessione", "scontro", "tabella"].includes(tipo.id))
-    return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-${tipo.id}\n${corpo}\`\`\`\n\n`;
+  if (CON_BLOCCO.includes(tipo.id)) return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-${tipo.id}\n${corpo}\`\`\`\n\n`;
   return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n\n\`\`\`gdr-legami\n\`\`\`\n`;
 }

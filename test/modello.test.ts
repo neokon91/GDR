@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { destinazione, leggiModello, nomeFile, notaNuova, relazioniFra, senzaLink, eMappa } from "../src/cuore/modello";
+import { parse } from "yaml";
+import {
+  conTipo,
+  destinazione,
+  leggiModello,
+  nomeFile,
+  notaNuova,
+  relazioniFra,
+  senzaLink,
+  eMappa,
+} from "../src/cuore/modello";
 
 const BASE = readFileSync("dati/tipi.yaml", "utf8");
 
@@ -31,7 +41,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
   const pl = relazioniFra(m, "personaggio", "luogo").map((r) =>
     r.inversa ? r.relazione.inversa : r.relazione.etichetta,
   );
-  assert.deepEqual(pl, ["Si trova in", "Controlla"]);
+  assert.deepEqual(pl, ["Si trova in", "Controlla", "Legato a"]);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "nemico_di").length, 1);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "fa_parte_di").length, 2);
 });
@@ -63,4 +73,27 @@ test("fuori da Obsidian i link diventano parole, e si riconosce una mappa", () =
     false,
     false,
   ]);
+});
+
+test("una nota nuova scrive bene anche elenchi di voci", () => {
+  const t = leggiModello(BASE, null, []).tipi[0]!;
+  const voci = [{ nome: "Morso", testo: 'Dice: "ahi"' }];
+  const n = notaNuova(t, { azioni: voci, a: ["x"], vuota: [] });
+  assert.deepEqual(parse(n.split("---")[1]!), { tipo: "luogo", azioni: voci, a: ["x"] });
+});
+
+test("una nota qualsiasi prende un tipo senza perdere niente", () => {
+  const [luogo] = leggiModello(BASE, null, []).tipi;
+  const x = conTipo("---\naliases: [Il Faro]\ntipo: boh\n---\nTesto mio.\n", luogo!);
+  assert.ok(
+    x.startsWith("---\ntipo: luogo\naliases: [Il Faro]\n---\n\n```gdr-scheda\n```\n\nTesto mio.\n\n```gdr-legami"),
+  );
+  assert.equal(conTipo("", luogo!), "---\ntipo: luogo\n---\n\n```gdr-scheda\n```\n\n\n\n```gdr-legami\n```\n");
+  assert.equal(conTipo(x, luogo!).match(/gdr-scheda/g)!.length, 1);
+});
+
+test("fra due note del mondo c'è sempre un legame possibile", () => {
+  const m = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
+  const mondo = m.tipi.map((t) => t.id).filter((t) => !["sessione", "scontro", "tabella", "indizio"].includes(t));
+  for (const da of mondo) for (const a of mondo) assert.ok(relazioniFra(m, da, a).length, `${da} e ${a}`);
 });

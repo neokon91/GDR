@@ -50,18 +50,28 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
     p.sessioni.ricordaFase(path, k);
     setFase(k);
   };
+  // Come in ogni gruppo di schede: ci si entra con Tab, ci si muove con le frecce.
+  const frecce = (e: KeyboardEvent & { currentTarget: HTMLElement }) => {
+    const passo = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!passo) return;
+    const i = (FASI.findIndex(([k]) => k === fase) + passo + FASI.length) % FASI.length;
+    apri(FASI[i]![0]);
+    (e.currentTarget.children[i] as HTMLElement).focus();
+  };
   return (
     <div class="gdr gdr-sessione">
-      <div class="gdr-schede" role="tablist">
+      <div class="gdr-schede" role="tablist" aria-label="Fase della sessione" onKeyDown={frecce}>
         {FASI.map(([k, t]) => (
-          <button key={k} role="tab" aria-selected={fase === k} onClick={() => apri(k)}>
+          <button key={k} role="tab" tabIndex={fase === k ? 0 : -1} aria-selected={fase === k} onClick={() => apri(k)}>
             {t}
           </button>
         ))}
       </div>
-      {fase === "prepara" && <Prepara {...props} />}
-      {fase === "gioca" && <Gioca {...props} />}
-      {fase === "chiudi" && <Chiudi {...props} />}
+      <div class="gdr-pannello" role="tabpanel" aria-label={FASI.find(([k]) => k === fase)![1]}>
+        {fase === "prepara" && <Prepara {...props} />}
+        {fase === "gioca" && <Gioca {...props} />}
+        {fase === "chiudi" && <Chiudi {...props} />}
+      </div>
     </div>
   );
 }

@@ -39,6 +39,8 @@ La licenza MIT vale per il codice, i modelli e gli strumenti del progetto.
    Il testo e' in italiano, ristrutturato e in parte riassunto.
    This work is "compatible with fifth edition" (5E).
 
-2. Il vault costruito include il plugin Meta Bind di Moritz Jung, non modificato,
-   licenza GPL-3.0: https://github.com/mProjectsCode/obsidian-meta-bind-plugin
-   Non e' in questo repository: la build lo scarica e ne verifica l'impronta.
+2. Il vault costruito include il plugin Atlas VTT di Fabian Urbanek, non modificato,
+   licenza AGPL-3.0-only. Il codice sorgente della versione inclusa e' qui:
+   https://github.com/atlas-vtt/atlas-vtt
+   Non e' in questo repository: la build lo scarica e ne verifica l'impronta. Questo
+   progetto usa la sua API pubblica e non contiene suo codice.

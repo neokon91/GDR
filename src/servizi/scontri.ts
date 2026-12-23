@@ -4,6 +4,7 @@ import type { Document } from "yaml";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { piano, type Voce } from "../cuore/catalogo";
 import { tira } from "../cuore/dadi";
+import { leggiGioco, scriviGioco } from "../cuore/gioco";
 import { rendiCompleto } from "../cuore/modelli";
 import { combattenti, nomi, nuovoId, type Combattente } from "../cuore/scontro";
 import { lista, numero, oggetto, type Dati } from "../cuore/valori";
@@ -22,7 +23,7 @@ export class Scontri {
   }
   private datiGioco(n: Nota): Dati {
     const { modulo } = this.p.config;
-    return modulo ? oggetto(oggetto(n.fm.gioco)[modulo.id]) : {};
+    return modulo ? leggiGioco(n.fm, modulo, n.tipo) : {};
   }
   /** I punti dai valori di gioco; quello che manca resta fuori. */
   private punti(g: Dati): { punti?: number; massimo?: number } {
@@ -147,10 +148,8 @@ export class Scontri {
     for (const c of cc) {
       const nota = c.gruppo && c.punti !== undefined ? this.p.note.risolvi(c.nota, path) : null;
       if (!nota) continue;
-      await this.p.note.cambiaFm(nota, (fm) => {
-        const gioco = oggetto(fm.gioco);
-        fm.gioco = { ...gioco, [m.id]: { ...oggetto(gioco[m.id]), [m.scontro.punti]: c.punti } };
-      });
+      const tipo = this.p.indice.nota(nota.path)?.tipo ?? "personaggio";
+      await this.p.note.cambiaFm(nota, (fm) => scriviGioco(fm, m, tipo, { [m.scontro.punti]: c.punti }, nota.basename));
       fatti++;
     }
     return fatti;

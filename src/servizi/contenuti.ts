@@ -1,6 +1,9 @@
 // CONTENUTI: le raccolte in `_gdr/contenuti`, da consultare e da portare nel mondo.
-import { Notice } from "obsidian";
-import { leggiRaccolta, type Raccolta, type Voce } from "../cuore/catalogo";
+import { Notice, type TFile } from "obsidian";
+import { leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
+import { scriviGioco } from "../cuore/gioco";
+import { rendi } from "../cuore/modelli";
+import type { Dati } from "../cuore/valori";
 import { Consulta } from "../finestre/consulta";
 import type Nucleo from "../main";
 
@@ -37,6 +40,23 @@ export class Contenuti {
     new Consulta(this.p, v).open();
   }
 
+  /** `voce: palla di fuoco` nel testo diventa un bottone che apre il catalogo su quella voce. */
+  bottoni(el: HTMLElement) {
+    for (const c of Array.from(el.querySelectorAll("code"))) {
+      const nome = /^voce:\s*(.+)$/i.exec(c.textContent ?? "")?.[1]?.trim();
+      if (!nome || c.closest("pre")) continue;
+      const v = this.voci().find((x) => piano(x.nome) === piano(nome));
+      // Senza quel contenuto resta il nome: mai un codice in mezzo alla frase.
+      if (!v) {
+        c.replaceWith(nome);
+        continue;
+      }
+      const b = createEl("button", { cls: "gdr-dado", text: nome, attr: { "aria-label": `Consulta ${v.nome}` } });
+      b.onclick = () => this.consulta(v);
+      c.replaceWith(b);
+    }
+  }
+
   /** Chiede un file all'utente e lo aggiunge; una raccolta con lo stesso id viene sostituita. */
   aggiungi(fatto: () => void) {
     const i = createEl("input", { type: "file", attr: { accept: ".json,application/json" } });
@@ -68,12 +88,22 @@ export class Contenuti {
     await this.p.config.carica();
   }
 
+  /** Il testo di una voce; se è una creatura lo compone la scheda del gioco, dai suoi valori. */
+  testo(v: Voce): string {
+    const scheda = this.p.config.modulo?.schede[v.tipo];
+    const valori = scheda && Object.keys(v.gioco).length ? rendi(scheda, v.gioco) : "";
+    return v.testo || valori;
+  }
   /** Una voce diventa una nota del mondo, coi suoi numeri: da lì in poi è tua. */
+  async crea(v: Voce): Promise<TFile | null> {
+    const { nome, licenza } = v.raccolta;
+    const props: Dati = { fonte: licenza ? `${nome} (${licenza})` : nome };
+    const { modulo } = this.p.config;
+    if (modulo && Object.keys(v.gioco).length) scriviGioco(props, modulo, v.tipo, v.gioco, v.nome);
+    return this.p.note.crea(v.tipo, v.nome, props, v.testo);
+  }
   async portaNelMondo(v: Voce) {
-    const { nome, licenza, gioco } = v.raccolta;
-    const fonte = licenza ? `${nome} (${licenza})` : nome;
-    const valori = gioco && Object.keys(v.gioco).length ? { [gioco]: v.gioco } : {};
-    const f = await this.p.note.crea(v.tipo, v.nome, { fonte, gioco: valori }, v.testo);
+    const f = await this.crea(v);
     if (f) await this.p.note.apri(f);
   }
 }

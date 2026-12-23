@@ -8,7 +8,9 @@ Apri la **Home** dal globo nella barra a sinistra. Da lì si fa tutto: cercare, 
 - **I campi sono a richiesta.** Una nota nasce quasi vuota. «Aggiungi» mostra il resto.
 - **Il gioco è un modulo.** Si sceglie nelle impostazioni del plugin GDR Nucleo. Cambiarlo non tocca il mondo.
 
-Per un tiro nel testo scrivi `` `dado: 2d6+3` ``: in lettura diventa un bottone.
+Nel testo, `` `dado: 2d6+3` `` diventa un bottone per tirare e `` `voce: palla di fuoco` `` apre il catalogo.
+
+Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasce già pronta.
 
 ## Al tavolo e dopo
 
@@ -17,7 +19,8 @@ Per un tiro nel testo scrivi `` `dado: 2d6+3` ``: in lettura diventa un bottone.
 - **Tabelle:** una riga per risultato. `3x` davanti pesa di più, `{1d4}` si tira, `[[Altra tabella]]` tira anche lì.
 - **Indizi:** ognuno dice dove porta. Spuntali mentre giochi: finiscono nel riassunto per i giocatori.
 - **Sito dei giocatori:** spunta «Nel sito dei giocatori» in una nota e scrivi che cosa ne sanno. Esce **solo** la sezione «Per i giocatori», mai il resto. Il bottone è nella Home; il file si manda così com'è.
-- **Mappe:** «Aggiungi → Mappa». Un'immagine funziona da sola; con i plugin TTRPG Tools - Maps, Excalidraw o Atlas VTT diventa interattiva.
+- **Mappe:** «Aggiungi → Mappa». Un'immagine funziona da sola; «Gioca questa mappa in Atlas» la trasforma in una scena.
+- **Atlas VTT** (solo su computer) è il tuo tavolo: mappe, nebbia, suoni e schermo dei giocatori. «Token in Atlas» porta un personaggio o tutto uno scontro sulla mappa, coi suoi numeri. I dadi 3D si usano da soli quando c'è una mappa aperta.
 
 ## Se vuoi cambiare qualcosa
 
@@ -28,4 +31,4 @@ Per un tiro nel testo scrivi `` `dado: 2d6+3` ``: in lettura diventa un bottone.
 
 I tuoi testi sono normali file Markdown: restano leggibili anche senza questo plugin.
 
-> Questo vault include **Meta Bind** di Moritz Jung, non modificato, licenza GPL-3.0: github.com/mProjectsCode/obsidian-meta-bind-plugin
+> Questo vault include **Atlas VTT** di Fabian Urbanek, non modificato, licenza AGPL-3.0: github.com/atlas-vtt/atlas-vtt

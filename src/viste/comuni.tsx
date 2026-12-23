@@ -22,17 +22,24 @@ export function useMondo(p: Nucleo): number {
   return n;
 }
 
-/** Markdown reso da Obsidian: link, incorporati e i campi di Meta Bind funzionano come in una nota. */
+/** Markdown reso da Obsidian: link e incorporati funzionano come in una nota. */
 export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; path: string; classe?: string }) {
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = r.current;
     if (!el) return;
+    // Si prepara a parte e si scambia quando è pronto: niente lampi, e una resa in ritardo non si somma.
+    let vivo = true;
     const c = new Component();
+    const nuovo = createDiv();
     c.load();
-    el.empty();
-    void MarkdownRenderer.render(p.app, t, el, path, c);
-    return () => c.unload();
+    void MarkdownRenderer.render(p.app, t, nuovo, path, c).then(() => {
+      if (vivo) el.replaceChildren(...Array.from(nuovo.childNodes));
+    });
+    return () => {
+      vivo = false;
+      c.unload();
+    };
   }, [t, path]);
   return <div ref={r} class={classe} />;
 }
@@ -112,7 +119,7 @@ export function Aggiungi({
 
 export const Sezione = ({ titolo, children }: { titolo: string; children: ComponentChildren }) => (
   <section class="gdr-sezione">
-    <h4>{titolo}</h4>
+    <h2 class="gdr-titolo">{titolo}</h2>
     {children}
   </section>
 );

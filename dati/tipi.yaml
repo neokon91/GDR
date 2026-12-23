@@ -95,6 +95,7 @@ relazioni:
   controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
   coinvolge: { etichetta: Coinvolge, inversa: Coinvolto in, da: [evento], a: [luogo, personaggio, fazione, oggetto] }
+  causa: { etichetta: Porta a, inversa: Nasce da, da: [evento], a: [evento], svelabile: true }
   in_gioco:
     {
       etichetta: In gioco,
@@ -104,4 +105,12 @@ relazioni:
     }
   porta_a:
     { etichetta: Porta a, inversa: Indizi, da: [indizio], a: [luogo, personaggio, fazione, evento, oggetto, indizio] }
+  # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
+  legato_a:
+    {
+      etichetta: Legato a,
+      inversa: Legato a,
+      da: [luogo, personaggio, fazione, evento, oggetto],
+      a: [luogo, personaggio, fazione, evento, oggetto],
+    }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, fazione] }

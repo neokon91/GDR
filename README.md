@@ -3,9 +3,9 @@
 Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, sessioni, scontri.
 Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un file a parte.
 
-| Consulta                                                  | Sessione                                              | Scontro                                         |
-| --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| ![Il catalogo aperto su un mostro](immagini/consulta.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![I turni di uno scontro](immagini/scontro.png) |
+| Consulta                                                         | Sessione                                              | Scontro                                         |
+| ---------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
+| ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![I turni di uno scontro](immagini/scontro.png) |
 
 ## Usarlo
 
@@ -30,7 +30,7 @@ npm run check      # tipi, test, contenuti e vault, in dist/
 | `npm run tipi`      | Controlla i tipi                                                        |
 | `npm test`          | Prova `src/cuore`, senza Obsidian                                       |
 | `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`              |
-| `npm run build`     | Plugin e Meta Bind → `dist/vault/`. Le note già presenti non si toccano |
+| `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano |
 
 ## Com'è fatto
 
@@ -53,17 +53,40 @@ vault/            i file con cui nasce il vault
 
 Dove mettere le mani: una regola nuova va in `cuore/` col suo test; un'azione dell'utente in un servizio; un
 gioco nuovo è un file in `dati/moduli/`, da aggiungere in `servizi/configurazione.ts`. `strumenti/impronte.json`
-fissa i file di Meta Bind: per aggiornarlo cambia la versione in `costruisci.mjs` e cancella quel file.
+fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs` e cancella quel file.
 
 ## Regole
 
 1. **Il nucleo non nomina un gioco** (c'è un test). I valori di gioco stanno sotto `gioco.<id>`.
 2. **La nota è la verità.** Relazioni e campi nel frontmatter; sessione, scontro e tabella nel loro blocco `gdr-…`. Cosa è aperto a schermo non si scrive nella nota.
 3. **Una relazione si scrive una volta.** L'inversa si ricava.
-4. **Mai codice grezzo.** Senza Meta Bind i campi si leggono; con uno YAML rotto il blocco lo dice e non scrive.
+4. **Mai codice grezzo, mai una nota muta.** Con uno YAML rotto il blocco lo dice e non scrive; se un componente si rompe gli altri restano; un modello sbagliato si spiega nelle impostazioni, non mentre si gioca.
 5. **Una funzione resta visibile solo se serve a preparare, giocare o ricordare una sessione.**
 6. **Un segreto non esce per sbaglio.** Nel sito entra solo una nota con `svelata: true`, e di lei solo la sezione «Per i giocatori», i campi senza `segreto` e i legami `svelabile` fra note svelate.
 7. **I plugin consigliati possono mancare.** Maps, Excalidraw e Atlas VTT arricchiscono una mappa; senza, la nota lo dice.
+
+## Con Atlas VTT
+
+GDR tiene il mondo, la preparazione e i contenuti italiani; [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt) fa il
+tavolo: mappe, token, nebbia, luci, suoni, dadi 3D, finestra dei giocatori. `servizi/atlas.ts` è l'unico punto di
+contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
+
+- **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
+  della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.
+- **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
+- L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
+
+## Scrivere la scheda di un gioco
+
+`schede` è un modello Handlebars che produce Markdown. Gli aiutanti saltano da soli quello che manca:
+
+| Aiutante                       | Esempio                                | Risultato                              |
+| ------------------------------ | -------------------------------------- | -------------------------------------- |
+| `fila`, `righe`                | `{{fila "CA" ca "PF" (su pf pf_max)}}` | **CA** 16 · **PF** 4/9                 |
+| `su`, `nota`                   | `{{nota pf dadi}}`                     | 21 (6d6)                               |
+| `mod`, `segno`                 | `{{mod forza}}`                        | +3                                     |
+| `piu`, `meno`, `per`, `uguale` | `{{piu a b}}`                          | somma, differenza, prodotto, confronto |
+| `coppie`, `voci`               | `{{voci "Azioni" azioni}}`             | un titolo e le sue voci                |
 
 ## Contenuti per un altro gioco
 
@@ -73,4 +96,4 @@ i suoi valori, e un `personaggio` entra negli scontri coi suoi punti.
 
 ## Licenze
 
-Codice MIT. SRD 5.2.1 CC-BY-4.0. Meta Bind GPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).
+Codice MIT. SRD 5.2.1 CC-BY-4.0. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).

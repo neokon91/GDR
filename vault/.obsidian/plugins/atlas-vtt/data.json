@@ -1,0 +1,4 @@
+{
+  "showChangelogOnUpdate": false,
+  "onboarding": { "enabled": true, "completed": { "welcome": true }, "tokenImported": false }
+}

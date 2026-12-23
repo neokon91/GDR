@@ -2,7 +2,7 @@
 import { MarkdownView, normalizePath, Notice, TFile } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
-import { destinazione, eImmagine, eMappa, nomeFile, notaNuova } from "../cuore/modello";
+import { conTipo, destinazione, eImmagine, eMappa, nomeFile, notaNuova } from "../cuore/modello";
 import type { Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
@@ -66,11 +66,40 @@ export class Note {
     await this.cartella(t.cartella);
     return this.app.vault.create(path, notaNuova(t, props, corpo));
   }
+  /** Una nota appena nata da un `[[link]]` è vuota e non ha un tipo: si chiede subito che cos'è. */
+  accogli(f: TFile) {
+    const appenaNata = f.stat.size === 0 && Date.now() - f.stat.ctime < 5000;
+    // Le note del giorno restano note del giorno.
+    if (!appenaNata || f.extension !== "md" || f.path.startsWith("_gdr/") || /^\d{4}-\d\d-\d\d/.test(f.basename))
+      return;
+    const nome = /^(Senza nome|Untitled)( \d+)?$/.test(f.basename) ? "" : f.basename;
+    this.p.finestraCrea(nome, f);
+  }
+  /** Una nota qualsiasi entra nel mondo: prende la scheda e va nella cartella del suo tipo. */
+  async daiTipo(f: TFile, tipo: string, nome: string) {
+    const t = this.p.config.tipo(tipo);
+    const pulito = nomeFile(nome);
+    if (!t || !pulito) return;
+    const path = normalizePath(`${t.cartella}/${pulito}.md`);
+    if (path !== f.path && this.app.vault.getAbstractFileByPath(path)) {
+      new Notice(`«${pulito}» esiste già fra ${t.cartella}: scegli un altro nome.`);
+      return;
+    }
+    await this.app.vault.process(f, (x) => conTipo(x, t));
+    await this.cartella(t.cartella);
+    // Obsidian aggiorna i link di chi la citava.
+    if (path !== f.path) await this.app.fileManager.renameFile(f, path);
+    this.cursoreNelTesto();
+  }
   /** Crea e apre col cursore nello spazio per scrivere, fra la scheda e i legami. */
   async creaEApri(tipo: string, nome: string) {
     const f = await this.crea(tipo, nome);
     if (!f) return;
     await this.apri(f);
+    this.cursoreNelTesto();
+  }
+  /** Fra la scheda e i legami, dove si scrive. */
+  private cursoreNelTesto() {
     const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
     const righe = editor?.getValue().split("\n") ?? [];
     const i = righe.indexOf("```gdr-scheda");
@@ -89,6 +118,7 @@ export class Note {
     const metti = (f: TFile) =>
       void this.cambiaFm(file, (fm) => {
         fm.immagine = this.link(f, file.path);
+        if (fm.statblock) fm.image = f.path;
       });
     new Scegli(this.app, immagini, (f) => f.path, metti, "Quale immagine?").open();
   }

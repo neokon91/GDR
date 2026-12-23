@@ -2,20 +2,43 @@
 id: dnd55
 nome: D&D 5.5e
 dado: 1d20
+# Le note di questi tipi sono anche statblock di Atlas VTT, disegnati col modello `dati/atlas/` che ha questo id.
+# I valori stanno allora fra le proprietà della nota, una volta sola: li leggono sia questo plugin sia Atlas.
+statblock: { personaggio: creatura-55-it-gdr55e }
 campi:
   personaggio:
-    livello: { etichetta: Livello o GS, tipo: testo }
+    livello: { etichetta: Livello, tipo: numero }
+    gs: { etichetta: GS, tipo: testo }
+    taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
+    creatura: { etichetta: Specie o tipo, tipo: testo }
     ca: { etichetta: CA, tipo: numero }
     pf: { etichetta: PF, tipo: numero }
     pf_max: { etichetta: PF massimi, tipo: numero }
+    dadi_vita: { etichetta: Dadi vita, tipo: testo }
     iniziativa: { etichetta: Bonus di iniziativa, tipo: numero }
     bc: { etichetta: Bonus di competenza, tipo: numero }
-    forza: { etichetta: Forza, tipo: numero }
-    destrezza: { etichetta: Destrezza, tipo: numero }
-    costituzione: { etichetta: Costituzione, tipo: numero }
-    intelligenza: { etichetta: Intelligenza, tipo: numero }
-    saggezza: { etichetta: Saggezza, tipo: numero }
-    carisma: { etichetta: Carisma, tipo: numero }
+    velocita: { etichetta: Velocità, tipo: testo }
+    # `in`: questi valori stanno insieme, sotto una chiave sola.
+    forza: { etichetta: Forza, tipo: numero, in: caratteristiche }
+    destrezza: { etichetta: Destrezza, tipo: numero, in: caratteristiche }
+    costituzione: { etichetta: Costituzione, tipo: numero, in: caratteristiche }
+    intelligenza: { etichetta: Intelligenza, tipo: numero, in: caratteristiche }
+    saggezza: { etichetta: Saggezza, tipo: numero, in: caratteristiche }
+    carisma: { etichetta: Carisma, tipo: numero, in: caratteristiche }
+    vulnerabilita: { etichetta: Vulnerabilità, tipo: testo }
+    resistenze: { etichetta: Resistenze, tipo: testo }
+    immunita: { etichetta: Immunità, tipo: testo }
+    sensi: { etichetta: Sensi, tipo: testo }
+    lingue: { etichetta: Lingue, tipo: testo }
+    pe: { etichetta: PE, tipo: testo }
+    # `coppie`: nome e numero. `voci`: nome e testo. Si modificano nello statblock di Atlas o fra le proprietà.
+    tiri_salvezza: { etichetta: Tiri salvezza, tipo: coppie }
+    abilita: { etichetta: Abilità, tipo: coppie }
+    tratti: { etichetta: Tratti, tipo: voci }
+    azioni: { etichetta: Azioni, tipo: voci }
+    azioni_bonus: { etichetta: Azioni bonus, tipo: voci }
+    reazioni: { etichetta: Reazioni, tipo: voci }
+    azioni_leggendarie: { etichetta: Azioni leggendarie, tipo: voci }
   oggetto:
     rarita: { etichetta: Rarità, tipo: scelta, opzioni: [comune, non comune, raro, molto raro, leggendario] }
     sintonia: { etichetta: Richiede sintonia, tipo: si_no }
@@ -34,8 +57,28 @@ tiri:
     - { nome: Carisma, formula: "1d20{{mod carisma}}" }
   oggetto:
     - { nome: Danno, formula: "{{danno}}" }
+# Gli aiutanti saltano da soli quello che manca: vedi `src/cuore/modelli.ts`.
 schede:
-  personaggio: "{{#if livello}}**Livello/GS** {{livello}} · {{/if}}**CA** {{ca}} · **PF** {{pf}}/{{pf_max}}{{#if bc}} · **BC** {{segno bc}}{{/if}}"
+  personaggio: |
+    {{fila "Livello" livello "CA" ca "Iniziativa" (segno iniziativa) "PF" (nota (su pf pf_max) dadi_vita) "Velocità" velocita}}
+
+    {{#if forza}}
+    | FOR | DES | COS | INT | SAG | CAR |
+    |:-:|:-:|:-:|:-:|:-:|:-:|
+    | {{forza}} ({{mod forza}}) | {{destrezza}} ({{mod destrezza}}) | {{costituzione}} ({{mod costituzione}}) | {{intelligenza}} ({{mod intelligenza}}) | {{saggezza}} ({{mod saggezza}}) | {{carisma}} ({{mod carisma}}) |
+    {{/if}}
+
+    {{righe "Tiri salvezza" (coppie tiri_salvezza) "Abilità" (coppie abilita) "Vulnerabilità" vulnerabilita "Resistenze" resistenze "Immunità" immunita "Sensi" sensi "Lingue" lingue "GS" gs "PE" pe "Bonus di competenza" (segno bc)}}
+
+    {{voci "Tratti" tratti}}
+
+    {{voci "Azioni" azioni}}
+
+    {{voci "Azioni bonus" azioni_bonus}}
+
+    {{voci "Reazioni" reazioni}}
+
+    {{voci "Azioni leggendarie" azioni_leggendarie}}
 # In uno scontro: quali campi sono i punti, e chi comincia. Senza `iniziativa` agisce prima il gruppo.
 scontro:
   {

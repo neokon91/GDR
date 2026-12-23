@@ -44,9 +44,8 @@ export class ScegliNota extends SuggestModal<Nota | Voce | string> {
   getSuggestions(q: string): (Nota | Voce | string)[] {
     const c = q.trim().toLowerCase();
     const note = this.p.indice
-      .tutte()
-      .filter((n) => this.tipi.has(n.tipo) && n.file.path !== this.esclusa && n.nome.toLowerCase().includes(c))
-      .sort((a, b) => a.nome.localeCompare(b.nome))
+      .cerca(q, this.tipi)
+      .filter((n) => n.file.path !== this.esclusa)
       .slice(0, 50);
     const voci =
       this.catalogo && c

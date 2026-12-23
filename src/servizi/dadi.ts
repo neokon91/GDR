@@ -12,6 +12,8 @@ export class Dadi {
   constructor(private p: Nucleo) {}
 
   tira(formula: string, nome = "", condizione = "") {
+    // Un tiro che riesce o fallisce lo giudica il modulo: Atlas non dice il risultato a noi.
+    if (!condizione && this.p.atlas.tira(formula, nome)) return;
     const t = tira(formula);
     if (!t) {
       new Notice(`Non capisco «${formula}». Prova con 2d6+3.`);

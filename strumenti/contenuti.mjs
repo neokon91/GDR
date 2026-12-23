@@ -11,6 +11,17 @@ const { equipaggiamento } = await import("./srd/equipaggiamento.mjs");
 const { lingue, regola } = await import("./srd/regole.mjs");
 const { background, classe, sottoclasse, specie, talento } = await import("./srd/personaggi.mjs");
 
+/** Gli accenti anche nei testi dentro i valori di gioco (azioni, tratti). */
+const dentro = (x) =>
+  typeof x === "string"
+    ? accenti(x)
+    : Array.isArray(x)
+      ? x.map(dentro)
+      : x && typeof x === "object"
+        ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, dentro(y)]))
+        : x;
+const controllo = (v) => v.riga + v.testo + JSON.stringify(v.gioco ?? {}).replaceAll('":"', " ");
+
 const voci = [
   ...tutti("mostro").map(mostro),
   ...tutti("spells").map(incantesimo),
@@ -29,18 +40,17 @@ const voci = [
   ...tutti("background").map(background),
   ...tutti("talenti").map(talento),
 ]
-  .filter((v) => v.testo)
+  .filter((v) => v.testo || v.genere === "Mostri")
   .map((v) => ({
     ...v,
+    ...(v.gioco && { gioco: dentro(v.gioco) }),
     nome: accenti(v.nome),
     riga: accenti(v.riga),
     testo: accenti(v.testo).replace(/\n{3,}/g, "\n\n"),
   }));
 for (const v of voci)
-  if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(v.riga + v.testo))
-    throw new Error(
-      `${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(v.riga + v.testo)[0]}`,
-    );
+  if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(controllo(v)))
+    throw new Error(`${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(controllo(v))[0]}`);
 if (new Set(voci.map((v) => v.id)).size !== voci.length) throw new Error("id ripetuti");
 
 mkdirSync("dist/contenuti", { recursive: true });

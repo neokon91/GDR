@@ -1,19 +1,16 @@
-// Costruisce il vault vuoto in `dist/vault/`: plugin e Meta Bind a versione fissata.
+// Costruisce il vault vuoto in `dist/vault/`: il plugin, e Atlas VTT a versione fissata.
 // Una cartella già aperta con Obsidian non perde niente: si riscrivono solo i file del progetto.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
   PLUGIN = join(VAULT, ".obsidian", "plugins", "gdr-nucleo");
-const META_BIND = {
-  id: "obsidian-meta-bind-plugin",
-  repo: "mProjectsCode/obsidian-meta-bind-plugin",
-  versione: "1.5.1",
-};
+/** Plugin di altri, inclusi così come li pubblicano gli autori. `licenza` è il file nel loro repository. */
+const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.24.0", licenza: "LICENSE" }];
 const IMPRONTE = "strumenti/impronte.json";
 
 mkdirSync(PLUGIN, { recursive: true });
@@ -29,7 +26,7 @@ await build({
   logLevel: "warning",
   jsx: "automatic",
   jsxImportSource: "preact",
-  loader: { ".yaml": "text" },
+  loader: { ".yaml": "text", ".atlastemplate": "text" },
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 cpSync("manifest.json", join(PLUGIN, "manifest.json"));
@@ -43,28 +40,33 @@ writeFileSync(
 );
 // Impostazioni e appunti di chi usa il vault: si creano la prima volta e poi non si toccano più.
 cpSync("vault", VAULT, { recursive: true, force: false });
+// I modelli italiani di statblock. Trovando la sua cartella, Atlas non apre la propria pagina iniziale sopra la nostra.
+cpSync("dati/atlas", join(VAULT, "atlas-vtt", "statblock-templates"), { recursive: true });
 
-const impronte = existsSync(IMPRONTE) ? JSON.parse(readFileSync(IMPRONTE, "utf8")) : {},
-  nuove = {};
-for (const f of ["manifest.json", "main.js", "styles.css", "LICENSE.txt"]) {
-  const chiave = `${META_BIND.id}@${META_BIND.versione}/${f}`,
-    dove = join(VAULT, ".obsidian", "plugins", META_BIND.id, f);
-  const impronta = (b) => createHash("sha256").update(b).digest("hex");
-  let dati = existsSync(dove) ? readFileSync(dove) : null;
-  if (!dati || impronta(dati) !== impronte[chiave]) {
-    const url =
-        f === "LICENSE.txt"
-          ? `https://raw.githubusercontent.com/${META_BIND.repo}/${META_BIND.versione}/${f}`
-          : `https://github.com/${META_BIND.repo}/releases/download/${META_BIND.versione}/${f}`,
-      r = await fetch(url);
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    dati = Buffer.from(await r.arrayBuffer());
+const impronta = (b) => createHash("sha256").update(b).digest("hex");
+const impronte = existsSync(IMPRONTE) ? JSON.parse(readFileSync(IMPRONTE, "utf8")) : {};
+const nuove = {};
+for (const { id, repo, versione, licenza } of INCLUSI) {
+  const cartella = join(VAULT, ".obsidian", "plugins", id);
+  mkdirSync(cartella, { recursive: true });
+  for (const f of ["manifest.json", "main.js", "styles.css", licenza]) {
+    const chiave = `${id}@${versione}/${f}`;
+    const dove = join(cartella, f === licenza ? "LICENSE.txt" : f);
+    let dati = existsSync(dove) ? readFileSync(dove) : null;
+    if (!dati || impronta(dati) !== impronte[chiave]) {
+      const url =
+        f === licenza
+          ? `https://raw.githubusercontent.com/${repo}/${versione}/${f}`
+          : `https://github.com/${repo}/releases/download/${versione}/${f}`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      dati = Buffer.from(await r.arrayBuffer());
+    }
+    nuove[chiave] = impronta(dati);
+    if (impronte[chiave] && nuove[chiave] !== impronte[chiave])
+      throw new Error(`${chiave}: il file scaricato non è quello fissato in ${IMPRONTE}`);
+    writeFileSync(dove, dati);
   }
-  if (impronte[chiave] && impronta(dati) !== impronte[chiave])
-    throw new Error(`${chiave}: il file scaricato non è quello fissato in ${IMPRONTE}`);
-  nuove[chiave] = impronta(dati);
-  mkdirSync(dirname(dove), { recursive: true });
-  writeFileSync(dove, dati);
 }
 writeFileSync(IMPRONTE, JSON.stringify(nuove, null, 2) + "\n");
 console.log(`Vault pronto: dist/vault (plugin ${Math.round(readFileSync(join(PLUGIN, "main.js")).length / 1024)} KB)`);

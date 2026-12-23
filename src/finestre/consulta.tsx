@@ -51,7 +51,7 @@ function Catalogo({ p, prima, chiudi }: { p: Nucleo; prima: Voce | null; chiudi:
             </button>
           </div>
         </div>
-        <Md p={p} testo={conDadi(v.testo, p.config.modulo?.dado)} path="" classe="gdr-voce-testo" />
+        <Md p={p} testo={conDadi(p.contenuti.testo(v), p.config.modulo?.dado)} path="" classe="gdr-voce-testo" />
         <p class="gdr-piano">
           {v.raccolta.nome}
           {v.raccolta.licenza && `, ${v.raccolta.licenza}`}

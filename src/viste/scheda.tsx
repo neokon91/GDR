@@ -6,9 +6,18 @@ import { CampoNota } from "./campo";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
 import { Mappa } from "./mappa";
+import { Riparo } from "./riparo";
+import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
-const VUOTO: Record<Campo["tipo"], unknown> = { testo: "", numero: null, si_no: false, scelta: null };
+const VUOTO: Record<Campo["tipo"], unknown> = {
+  testo: "",
+  numero: null,
+  si_no: false,
+  scelta: null,
+  coppie: {},
+  voci: [],
+};
 
 /** La scheda di una nota: solo i campi che servono, gli altri dietro «Aggiungi»; sotto, la parte del gioco. */
 export function Scheda({ p, path }: { p: Nucleo; path: string }) {
@@ -24,7 +33,7 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   const presenti = tipo.campi.filter((c) => Object.hasOwn(nota.fm, c.chiave)),
     assenti = tipo.campi.filter((c) => !Object.hasOwn(nota.fm, c.chiave));
   // Un link vuoto per Obsidian è la nota stessa: senza immagine non si cerca niente.
-  const dove = destinazione(nota.fm.immagine),
+  const dove = destinazione(nota.fm.immagine) || destinazione(nota.fm.image),
     img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null;
   const altri = (e: MouseEvent) => {
     const m = new Menu();
@@ -69,7 +78,15 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
               <div key={c.chiave}>
                 <dt>{c.etichetta}</dt>
                 <dd>
-                  <CampoNota p={p} campo={c} chiave={c.chiave} valore={nota.fm[c.chiave]} path={path} />
+                  <CampoNota
+                    campo={c}
+                    valore={nota.fm[c.chiave]}
+                    scrivi={(v) =>
+                      void p.note.cambiaFm(nota.file, (fm) => {
+                        fm[c.chiave] = v;
+                      })
+                    }
+                  />
                   {!pieno(nota.fm[c.chiave]) && (
                     <button
                       class="gdr-x clickable-icon"
@@ -94,12 +111,14 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
           )}
         </div>
       </div>
-      <Mappa p={p} path={path} />
-      <Gioco p={p} path={path} />
+      <Riparo>
+        <Mappa p={p} path={path} />
+      </Riparo>
+      <Tavolo p={p} nota={nota} img={img} />
+      <Riparo>
+        <Gioco p={p} path={path} />
+      </Riparo>
       <Svela p={p} path={path} />
-      {!p.metaBind() && presenti.length > 0 && (
-        <p class="gdr-piano">Per modificare i campi da qui attiva il plugin Meta Bind.</p>
-      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
   return (
     <div class="gdr gdr-scontro">
       <div class="gdr-testa">
-        <h4>{round ? `Round ${round}` : "Pronti a cominciare"}</h4>
+        <h2 class="gdr-titolo">{round ? `Round ${round}` : "Pronti a cominciare"}</h2>
         <div class="gdr-riga">
           {iniziativa && !round && cc.length > 0 && (
             <button onClick={() => void p.scontri.tiraIniziativa(path)}>
@@ -73,6 +73,11 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
         {!cc.some((c) => c.gruppo) && p.scontri.gruppo().length > 0 && (
           <button onClick={() => void p.scontri.schieraGruppo(path)}>
             <Icona nome="users" /> Il gruppo
+          </button>
+        )}
+        {p.atlas.api && cc.length > 0 && (
+          <button onClick={() => void p.atlas.tokenScontro(path, dati)}>
+            <Icona nome="circle-user" /> Token in Atlas
           </button>
         )}
         {round > 0 && (

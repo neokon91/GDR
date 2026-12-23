@@ -1,0 +1,21 @@
+import { Component, type ComponentChildren } from "preact";
+
+/** Se un pezzo si rompe lo dice al suo posto, e tutto il resto della nota continua a funzionare. */
+export class Riparo extends Component<{ children: ComponentChildren }, { errore: string }> {
+  state = { errore: "" };
+  componentDidCatch(e: unknown) {
+    console.error("GDR", e);
+    this.setState({ errore: e instanceof Error ? (e.message.split("\n")[0] ?? "") : String(e) });
+  }
+  render() {
+    if (!this.state.errore) return this.props.children;
+    return (
+      <p class="gdr-errore">
+        Questa parte non si riesce a mostrare: {this.state.errore}. La nota è intatta.{" "}
+        <button class="gdr-piccolo" onClick={() => this.setState({ errore: "" })}>
+          Riprova
+        </button>
+      </p>
+    );
+  }
+}

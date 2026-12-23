@@ -1,9 +1,10 @@
 // GDR NUCLEO: mondo, relazioni e sessioni. Nessun regolamento: il gioco è un modulo YAML.
 // Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
-import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, type TFile } from "obsidian";
+import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, TFile } from "obsidian";
 import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
+import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
 import { Contenuti } from "./servizi/contenuti";
 import { Dadi } from "./servizi/dadi";
@@ -16,6 +17,7 @@ import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Tabelle } from "./servizi/tabelle";
 import { BLOCCHI } from "./viste/blocchi";
+import { Riparo } from "./viste/riparo";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 
 type DatiPlugin = { mondo: string; gioco: string; homeAllAvvio: boolean; pacchetti: string[] };
@@ -34,6 +36,7 @@ export default class Nucleo extends Plugin {
   tabelle = new Tabelle(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
+  atlas = new Atlas(this);
   importazione = new Importazione(this);
 
   /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
@@ -54,13 +57,31 @@ export default class Nucleo extends Plugin {
       this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) =>
         this.monta(vista(this, ctx.sourcePath, corpo), el, ctx),
       );
-    this.registerMarkdownPostProcessor((el) => this.dadi.bottoni(el));
+    this.registerMarkdownPostProcessor((el) => {
+      this.dadi.bottoni(el);
+      this.contenuti.bottoni(el);
+    });
     this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
-    this.registerEvent(this.app.vault.on("rename", () => this.cambiato()));
+    this.registerEvent(
+      this.app.vault.on("rename", (f, prima) => {
+        if (f instanceof TFile) void this.atlas.rinominata(f, prima);
+        this.cambiato();
+      }),
+    );
+    // Atlas può arrivare dopo di noi, o andarsene: chi mostra i suoi bottoni si ridisegna.
+    for (const e of ["atlas-vtt:api-ready", "atlas-vtt:api-unload"])
+      this.registerEvent(
+        this.app.workspace.on(e as "quit", () => {
+          void this.atlas.preparaModelli();
+          this.avvisa();
+        }),
+      );
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
+      this.registerEvent(this.app.workspace.on("file-open", (f) => f && this.note.accogli(f)));
       await this.config.carica();
+      await this.atlas.preparaModelli();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
     });
   }
@@ -79,6 +100,16 @@ export default class Nucleo extends Plugin {
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
     this.addCommand({
+      id: "tipo",
+      name: "Dai un tipo a questa nota",
+      checkCallback: (prova) => {
+        const f = this.app.workspace.getActiveFile();
+        const si = f?.extension === "md" && !this.indice.nota(f.path);
+        if (si && !prova) this.finestraCrea(f.basename, f);
+        return si;
+      },
+    });
+    this.addCommand({
       id: "collega",
       name: "Collega questa nota",
       checkCallback: (prova) => {
@@ -94,7 +125,7 @@ export default class Nucleo extends Plugin {
     const figlio = new MarkdownRenderChild(el);
     figlio.register(() => render(null, el));
     ctx.addChild(figlio);
-    render(cosa, el);
+    render(<Riparo>{cosa}</Riparo>, el);
   }
 
   // --- Avvisare chi disegna ---
@@ -126,13 +157,11 @@ export default class Nucleo extends Plugin {
   acceso(id: string): boolean {
     return !!(this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.[id];
   }
-  metaBind(): boolean {
-    return this.acceso("obsidian-meta-bind-plugin");
-  }
 
   // --- Home ---
-  finestraCrea(nome = "") {
-    new FinestraCrea(this, nome).open();
+  /** Un nome e un tipo. Con `file`, il tipo lo prende una nota che c'è già. */
+  finestraCrea(nome = "", file: TFile | null = null) {
+    new FinestraCrea(this, nome, file).open();
   }
   async apriHome() {
     const { workspace } = this.app;

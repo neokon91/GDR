@@ -1,0 +1,33 @@
+import type { TFile } from "obsidian";
+import { eImmagine } from "../cuore/modello";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { Icona } from "./comuni";
+
+/** Dalla nota al tavolo di Atlas: solo quello che questa nota può fare, e niente se Atlas non c'è. */
+export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | null }) {
+  if (!p.atlas.api) return null;
+  const mappa = p.note.risolvi(nota.fm.mappa, nota.file.path);
+  const scena = mappa && eImmagine(mappa.path) ? mappa : null;
+  const token = !!p.config.modulo?.statblock[nota.tipo];
+  if (!token && !scena && !img) return null;
+  return (
+    <div class="gdr-riga gdr-tavolo" role="group" aria-label="Atlas VTT">
+      {token && (
+        <button class="gdr-piccolo" onClick={() => void p.atlas.token([nota])}>
+          <Icona nome="circle-user" /> Token in Atlas
+        </button>
+      )}
+      {scena && (
+        <button class="gdr-piccolo" onClick={() => void p.atlas.scena(nota, scena)}>
+          <Icona nome="map" /> Gioca questa mappa in Atlas
+        </button>
+      )}
+      {img && (
+        <button class="gdr-piccolo" onClick={() => void p.atlas.mostra(img)}>
+          <Icona nome="monitor" /> Mostra ai giocatori
+        </button>
+      )}
+    </div>
+  );
+}

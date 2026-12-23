@@ -33,3 +33,14 @@ test("l'iniziativa di D&D usa il bonus se c'è, altrimenti la Destrezza", () => 
   assert.equal(rendiCompleto(f, { destrezza: 14 }), "1d20+2");
   assert.equal(rendiCompleto(f, {}), null);
 });
+
+test("un modulo con un modello rotto perde solo quello, e dice perché", () => {
+  const guai: string[] = [];
+  const m = leggiModulo(
+    `id: x\ncampi: { personaggio: { vigore: { tipo: numero } } }\nschede: { personaggio: "{{#if vigore}}{{vigore}" }\ntiri: { personaggio: [{ nome: Male, formula: "1d20{{mod vigor}}" }, { nome: Bene, formula: "1d20{{mod vigore}}" }] }`,
+    "x.yaml",
+    guai,
+  )!;
+  assert.deepEqual([m.schede.personaggio, m.tiri.personaggio!.map((t) => t.nome)], ["", ["Bene"]]);
+  assert.equal(guai.length, 2);
+});

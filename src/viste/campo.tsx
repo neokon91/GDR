@@ -1,35 +1,94 @@
-import { testo } from "../cuore/valori";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Campo } from "../cuore/modello";
-import type Nucleo from "../main";
-import { Md } from "./comuni";
+import { numero, testo } from "../cuore/valori";
 
-const fra = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
-/** Il campo come lo scrive Meta Bind. */
-function ingresso(c: Campo, chiave: string): string {
-  const arg =
-    c.tipo === "numero"
-      ? "number(placeholder('—'))"
-      : c.tipo === "si_no"
-        ? "toggle"
-        : c.tipo === "scelta"
-          ? `inlineSelect(option(null, ${fra("scegli…")}), ${c.opzioni.map((o) => `option(${fra(o)})`).join(", ")})`
-          : "text(placeholder('scrivi…'))";
-  return `\`INPUT[${arg}:${chiave}]\``;
+const ATTESA = 700;
+type Props = { campo: Campo; valore: unknown; scrivi: (v: unknown) => void };
+
+/** Un campo di una nota. Salva da sé: dopo una pausa, con Invio, o quando si passa oltre. */
+export function CampoNota({ campo, valore, scrivi }: Props) {
+  if (campo.tipo === "si_no")
+    return (
+      <input
+        type="checkbox"
+        aria-label={campo.etichetta}
+        checked={valore === true}
+        onChange={(e) => scrivi(e.currentTarget.checked)}
+      />
+    );
+  if (campo.tipo === "scelta") {
+    const ora = testo(valore);
+    // Un valore scritto a mano fuori dall'elenco resta visibile: non si perde aprendo la nota.
+    const opzioni = ora && !campo.opzioni.includes(ora) ? [ora, ...campo.opzioni] : campo.opzioni;
+    return (
+      <select
+        class="dropdown"
+        aria-label={campo.etichetta}
+        value={ora}
+        onChange={(e) => scrivi(e.currentTarget.value || null)}
+      >
+        <option value="">scegli…</option>
+        {opzioni.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  return <CampoScritto campo={campo} valore={valore} scrivi={scrivi} />;
 }
-/** Un campo: modificabile con Meta Bind; senza, il suo valore (mai codice grezzo). */
-export function CampoNota({
-  p,
-  campo,
-  chiave,
-  valore,
-  path,
-}: {
-  p: Nucleo;
-  campo: Campo;
-  chiave: string;
-  valore: unknown;
-  path: string;
-}) {
-  if (p.metaBind()) return <Md p={p} testo={ingresso(campo, chiave)} path={path} classe="gdr-ingresso" />;
-  return <span>{typeof valore === "boolean" ? (valore ? "sì" : "no") : testo(valore) || "—"}</span>;
+
+function CampoScritto({ campo, valore, scrivi }: Props) {
+  const [bozza, setBozza] = useState<string | null>(null);
+  const attesa = useRef(0);
+  const daSalvare = useRef<string | null>(null);
+  const attivo = useRef(false);
+  const salva = () => {
+    window.clearTimeout(attesa.current);
+    const t = daSalvare.current;
+    daSalvare.current = null;
+    if (t === null || t === testo(valore)) return;
+    scrivi(campo.tipo === "numero" ? (numero(t) ?? null) : t);
+  };
+  // Chi smonta il blocco (cambiare nota, chiudere la scheda) non deve far perdere l'ultima parola.
+  const salvaOra = useRef(salva);
+  salvaOra.current = salva;
+  useEffect(() => () => salvaOra.current(), []);
+  // La nota è cambiata altrove: si mostra quello che c'è scritto, ma non sotto le dita di chi scrive.
+  useEffect(() => {
+    if (!attivo.current) setBozza(null);
+  }, [valore]);
+
+  const mostrato = bozza ?? testo(valore);
+  const comune = {
+    "aria-label": campo.etichetta,
+    value: mostrato,
+    onFocus: () => void (attivo.current = true),
+    onBlur: () => {
+      attivo.current = false;
+      salva();
+    },
+    onInput: (e: { currentTarget: { value: string } }) => {
+      daSalvare.current = e.currentTarget.value;
+      setBozza(e.currentTarget.value);
+      window.clearTimeout(attesa.current);
+      attesa.current = window.setTimeout(() => salvaOra.current(), ATTESA);
+    },
+  };
+  if (campo.tipo === "numero") return <input type="number" step="any" placeholder="—" {...comune} />;
+  return (
+    <div class="gdr-cresce" data-testo={mostrato}>
+      <textarea
+        rows={1}
+        placeholder="scrivi…"
+        {...comune}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+          e.preventDefault();
+          e.currentTarget.blur();
+        }}
+      />
+    </div>
+  );
 }

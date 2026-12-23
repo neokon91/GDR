@@ -2,6 +2,7 @@
 // due versi, citazioni senza relazione, nomi scritti fra [[ ]] che non hanno ancora una nota.
 import type { App, TFile } from "obsidian";
 import { destinazione, type Modello, type Relazione } from "../cuore/modello";
+import { piano } from "../cuore/catalogo";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
 export type Nota = { file: TFile; nome: string; tipo: string; fm: Dati };
@@ -69,6 +70,19 @@ export class Indice {
   }
   nota(path: string): Nota | null {
     return this.leggi().note.get(path) ?? null;
+  }
+  /** Le note che hanno queste parole nel nome o in un soprannome (`aliases`), prima quelle che cominciano così. */
+  cerca(q: string, tipi?: Set<string>): Nota[] {
+    const c = piano(q);
+    const parole = c.split(/\s+/).filter(Boolean);
+    const out: [number, Nota][] = [];
+    for (const n of this.tutte()) {
+      if (tipi && !tipi.has(n.tipo)) continue;
+      const nomi = [n.nome, ...lista(n.fm.aliases).map(testo)].map(piano);
+      const i = nomi.findIndex((x) => parole.every((p) => x.includes(p)));
+      if (i >= 0) out.push([nomi.some((x) => x === c) ? 0 : nomi.some((x) => x.startsWith(c)) ? 1 : 2, n]);
+    }
+    return out.sort((a, b) => a[0] - b[0] || a[1].nome.localeCompare(b[1].nome)).map(([, n]) => n);
   }
   diTipo(tipo: string): Nota[] {
     return this.tutte().filter((n) => n.tipo === tipo);

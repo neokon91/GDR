@@ -8,6 +8,7 @@ import { voci } from "../cuore/sessione";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { Dadi } from "./dadi";
 import { Minaccia } from "./minaccia";
+import { Riparo } from "./riparo";
 import { PrimoAvvio } from "./primo-avvio";
 import { TabelleRapide } from "./tabelle-rapide";
 
@@ -30,7 +31,12 @@ export class VistaHome extends ItemView {
   }
   async onOpen() {
     this.contentEl.empty();
-    render(<Home p={this.p} />, this.contentEl);
+    render(
+      <Riparo>
+        <Home p={this.p} />
+      </Riparo>,
+      this.contentEl,
+    );
   }
   async onClose() {
     render(null, this.contentEl);
@@ -40,6 +46,7 @@ export class VistaHome extends ItemView {
 function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
+    [genere, setGenere] = useState(""),
     [aperto, setAperto] = useState<string[]>([]);
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
@@ -64,13 +71,12 @@ function Home({ p }: { p: Nucleo }) {
   }, [ultima?.file.path, n]);
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
   const svelate = p.sito.svelate().length;
-  const q = cerca.trim().toLowerCase(),
-    trovate = q
-      ? p.indice
-          .tutte()
-          .filter((x) => x.nome.toLowerCase().includes(q))
-          .slice(0, 12)
-      : [];
+  const q = cerca.trim();
+  const trovate = q || genere ? p.indice.cerca(q, genere ? new Set([genere]) : undefined) : [];
+  const visti = trovate.slice(0, 60);
+  const conteggi = p.config.modello.tipi
+    .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
+    .filter((x) => x.quante);
   const minacce = p.indice.minacce().filter((m) => m.passi < m.totali),
     daScrivere = p.indice.daScrivere().slice(0, 8),
     recenti = p.indice.recenti(8);
@@ -111,11 +117,28 @@ function Home({ p }: { p: Nucleo }) {
           setCerca("");
         }}
       />
-      {q ? (
-        <div class="gdr-elenco">
-          {trovate.map((x) => (
+      {conteggi.length > 1 && (
+        <div class="gdr-riga" role="group" aria-label="Sfoglia per tipo">
+          {conteggi.map(({ tipo, quante }) => (
+            <button
+              key={tipo.id}
+              class="gdr-piccolo"
+              aria-pressed={genere === tipo.id}
+              onClick={() => setGenere(genere === tipo.id ? "" : tipo.id)}
+            >
+              <Icona nome={tipo.icona} /> {tipo.cartella.split("/").pop()} <small>{quante}</small>
+            </button>
+          ))}
+        </div>
+      )}
+      {q || genere ? (
+        <div class="gdr-elenco gdr-largo">
+          {visti.map((x) => (
             <LinkNota key={x.file.path} p={p} nota={x} />
           ))}
+          {trovate.length > visti.length && (
+            <p class="gdr-piano">E altre {trovate.length - visti.length}: scrivi qualche lettera.</p>
+          )}
           {nomeFile(cerca) && (
             <button
               class="gdr-lieve"

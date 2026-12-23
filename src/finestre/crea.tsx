@@ -1,4 +1,4 @@
-import { Modal } from "obsidian";
+import { Modal, type TFile } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { nomeFile } from "../cuore/modello";
@@ -10,18 +10,19 @@ export class FinestraCrea extends Modal {
   constructor(
     private p: Nucleo,
     private nome = "",
+    private file: TFile | null = null,
   ) {
     super(p.app);
   }
   onOpen() {
-    this.setTitle("Crea una nota");
-    render(<Crea p={this.p} nome={this.nome} chiudi={() => this.close()} />, this.contentEl);
+    this.setTitle(this.file ? "Che cos'è questa nota?" : "Crea una nota");
+    render(<Crea p={this.p} nome={this.nome} file={this.file} chiudi={() => this.close()} />, this.contentEl);
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
-function Crea({ p, nome, chiudi }: { p: Nucleo; nome: string; chiudi: () => void }) {
+function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile | null; chiudi: () => void }) {
   const [n, setN] = useState(nome),
     valido = nomeFile(n) !== "";
   return (
@@ -34,6 +35,7 @@ function Crea({ p, nome, chiudi }: { p: Nucleo; nome: string; chiudi: () => void
         autoFocus
         onInput={(e) => setN(e.currentTarget.value)}
       />
+      {file && <p class="gdr-piano">Quello che hai già scritto resta. Per lasciarla una nota qualsiasi, chiudi.</p>}
       <div class="gdr-griglia">
         {p.config.modello.tipi
           .filter((t) => t.id !== "sessione")
@@ -44,7 +46,7 @@ function Crea({ p, nome, chiudi }: { p: Nucleo; nome: string; chiudi: () => void
               disabled={!valido}
               onClick={() => {
                 chiudi();
-                void p.note.creaEApri(t.id, n);
+                void (file ? p.note.daiTipo(file, t.id, n) : p.note.creaEApri(t.id, n));
               }}
             >
               <Icona nome={t.icona} /> {t.nome}
