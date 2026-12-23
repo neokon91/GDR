@@ -1,0 +1,64 @@
+// Il catalogo SRD 5.2.1 in italiano: un file di contenuti A PARTE, che chi vuole aggiunge al vault.
+// Fonte: contenuti/srd (CC-BY-4.0).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
+const { accenti, tutti } = await import("./srd/fonte.mjs");
+const { mostro } = await import("./srd/mostri.mjs");
+const { incantesimo, magico } = await import("./srd/magia.mjs");
+const { equipaggiamento } = await import("./srd/equipaggiamento.mjs");
+const { lingue, regola } = await import("./srd/regole.mjs");
+const { background, classe, sottoclasse, specie, talento } = await import("./srd/personaggi.mjs");
+
+const voci = [
+  ...tutti("mostro").map(mostro),
+  ...tutti("spells").map(incantesimo),
+  ...tutti("magic_items").map(magico),
+  ...tutti("equipaggiamento").map(equipaggiamento),
+  ...tutti("glossario/condizioni")
+    .filter((c) => !c.concessa_da)
+    .map(regola("Condizioni")),
+  ...[...tutti("glossario").filter((g) => !g.id.startsWith("dnd.condizione.")), ...tutti("regole")].map(
+    regola("Regole"),
+  ),
+  ...tutti("lingue").map(lingue),
+  ...tutti("classi").map(classe),
+  ...tutti("subclasses").map(sottoclasse),
+  ...tutti("specie").map(specie),
+  ...tutti("background").map(background),
+  ...tutti("talenti").map(talento),
+]
+  .filter((v) => v.testo)
+  .map((v) => ({
+    ...v,
+    nome: accenti(v.nome),
+    riga: accenti(v.riga),
+    testo: accenti(v.testo).replace(/\n{3,}/g, "\n\n"),
+  }));
+for (const v of voci)
+  if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(v.riga + v.testo))
+    throw new Error(
+      `${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(v.riga + v.testo)[0]}`,
+    );
+if (new Set(voci.map((v) => v.id)).size !== voci.length) throw new Error("id ripetuti");
+
+mkdirSync("dist/contenuti", { recursive: true });
+const file = "dist/contenuti/SRD 5.2.1 italiano.json";
+writeFileSync(
+  file,
+  JSON.stringify({
+    formato: "gdr-contenuti",
+    versione: 1,
+    id: "srd-521-it",
+    nome: "SRD 5.2.1 in italiano",
+    gioco: "dnd55",
+    licenza: "CC-BY-4.0",
+    attribuzione:
+      "Quest'opera include materiale tratto dal System Reference Document 5.2.1 (\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo https://www.dndbeyond.com/srd. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all'indirizzo https://creativecommons.org/licenses/by/4.0/legalcode. Traduzione italiana: massimobarbieri/DND-SRD-IT.",
+    voci,
+  }),
+);
+const conta = {};
+for (const v of voci) conta[v.genere] = (conta[v.genere] ?? 0) + 1;
+console.log("Contenuti:", conta, `${Math.round(readFileSync(file).length / 1024)} KB`);

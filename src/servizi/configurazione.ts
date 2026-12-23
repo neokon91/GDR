@@ -1,0 +1,94 @@
+// CONFIGURAZIONE: i tipi di nota, i giochi e i pacchetti; quelli di serie, e sopra quelli dell'utente in `_gdr/`.
+import { Notice } from "obsidian";
+import { parse } from "yaml";
+import CAIRN from "../../dati/moduli/cairn.yaml";
+import DND55 from "../../dati/moduli/dnd55.yaml";
+import PROFONDO from "../../dati/pacchetti/profondo.yaml";
+import TIPI from "../../dati/tipi.yaml";
+import { leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
+import { oggetto, testo } from "../cuore/valori";
+import type Nucleo from "../main";
+
+const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
+const MODULI = [CAIRN, DND55];
+
+export class Configurazione {
+  modello: Modello = { tipi: [], relazioni: [] };
+  moduli: Modulo[] = [];
+  /** Che cosa non va nei file dell'utente: si mostra nelle impostazioni. */
+  guai: string[] = [];
+  readonly pacchetti = Object.entries(PACCHETTI).map(([id, y]) => {
+    const d = oggetto(parse(y));
+    return { id, nome: testo(d.nome), descrizione: testo(d.descrizione) };
+  });
+  constructor(private p: Nucleo) {}
+
+  /** Il gioco scelto; null se il vault non ne ha uno. */
+  get modulo(): Modulo | null {
+    return this.moduli.find((m) => m.id === this.p.dati.gioco) ?? null;
+  }
+  tipo(id: string): Tipo | undefined {
+    return this.modello.tipi.find((t) => t.id === id);
+  }
+
+  async carica() {
+    const guai: string[] = [];
+    const { adapter } = this.p.app.vault;
+    const utente = (await adapter.exists("_gdr/tipi.yaml")) ? await adapter.read("_gdr/tipi.yaml") : null;
+    const accesi = this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
+    this.modello = leggiModello(TIPI, utente, guai, accesi);
+    this.moduli = await this.leggiModuli(guai);
+    await this.p.contenuti.carica(guai);
+    this.guai = guai;
+    if (guai.length)
+      new Notice(`GDR: ${guai.length} cose da correggere nella cartella _gdr. Le trovi nelle impostazioni del plugin.`);
+    this.p.cambiato();
+  }
+  /** I file con questa estensione in una cartella di `_gdr`, in ordine; nessuno se la cartella non c'è. */
+  async elenca(cartella: string, estensione: RegExp): Promise<string[]> {
+    const { adapter } = this.p.app.vault;
+    if (!(await adapter.exists(cartella))) return [];
+    return (await adapter.list(cartella)).files.filter((f) => estensione.test(f)).sort();
+  }
+  /** I moduli di serie stanno nel plugin, così si aggiornano con lui; uno dell'utente con lo stesso id lo sostituisce. */
+  private async leggiModuli(guai: string[]): Promise<Modulo[]> {
+    const moduli = new Map<string, Modulo>();
+    const dellUtente = new Set<string>();
+    for (const y of MODULI) {
+      const m = leggiModulo(y, "di serie", guai);
+      if (m) moduli.set(m.id, m);
+    }
+    for (const f of await this.elenca("_gdr/moduli", /\.ya?ml$/)) {
+      const m = leggiModulo(await this.p.app.vault.adapter.read(f), f.split("/").pop()!, guai);
+      if (!m) continue;
+      if (dellUtente.has(m.id)) {
+        guai.push(`${f}: l'id «${m.id}» c'è già`);
+        continue;
+      }
+      moduli.set(m.id, m);
+      dellUtente.add(m.id);
+    }
+    return [...moduli.values()].sort((a, b) => a.nome.localeCompare(b.nome));
+  }
+
+  /** Una copia da modificare del gioco attuale (o del primo): non sovrascrive mai. */
+  async copiaModulo() {
+    const id = this.p.dati.gioco || "cairn";
+    const yaml = MODULI.find((x) => testo(oggetto(parse(x)).id) === id);
+    const path = `_gdr/moduli/${id}.yaml`;
+    if (!yaml) {
+      new Notice("Questo modulo è già un file tuo, nella cartella _gdr/moduli.");
+      return;
+    }
+    await this.p.note.cartella("_gdr/moduli");
+    if (await this.p.app.vault.adapter.exists(path)) {
+      new Notice(`C'è già: ${path}`);
+      return;
+    }
+    await this.p.app.vault.adapter.write(path, yaml);
+    new Notice(
+      `Copiato in ${path}. Modificalo con un editor di testo (per un gioco nuovo cambia l'id), poi premi Rileggi.`,
+      8000,
+    );
+  }
+}

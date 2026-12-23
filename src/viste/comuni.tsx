@@ -1,0 +1,125 @@
+import { Component, MarkdownRenderer, setIcon } from "obsidian";
+import type { ComponentChildren } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { Nota } from "../servizi/indice";
+import type Nucleo from "../main";
+
+export function Icona({ nome }: { nome: string }) {
+  const r = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (r.current) {
+      r.current.empty();
+      setIcon(r.current, nome);
+    }
+  }, [nome]);
+  return <span class="gdr-icona" ref={r} aria-hidden="true" />;
+}
+
+/** Ridisegna quando il mondo cambia. */
+export function useMondo(p: Nucleo): number {
+  const [n, setN] = useState(0);
+  useEffect(() => p.ascolta(() => setN((x) => x + 1)), [p]);
+  return n;
+}
+
+/** Markdown reso da Obsidian: link, incorporati e i campi di Meta Bind funzionano come in una nota. */
+export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; path: string; classe?: string }) {
+  const r = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = r.current;
+    if (!el) return;
+    const c = new Component();
+    c.load();
+    el.empty();
+    void MarkdownRenderer.render(p.app, t, el, path, c);
+    return () => c.unload();
+  }, [t, path]);
+  return <div ref={r} class={classe} />;
+}
+
+export function LinkNota({ p, nota, da }: { p: Nucleo; nota: Nota; da?: string }) {
+  const t = p.config.tipo(nota.tipo);
+  return (
+    <a
+      class="gdr-link internal-link"
+      href={nota.file.path}
+      data-href={nota.file.path}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        void p.note.apri(nota.file, e.ctrlKey || e.metaKey);
+      }}
+      onMouseOver={(e) =>
+        p.app.workspace.trigger("hover-link", {
+          event: e,
+          source: "preview",
+          hoverParent: p,
+          targetEl: e.currentTarget,
+          linktext: nota.file.path,
+          sourcePath: da ?? "",
+        })
+      }
+    >
+      <Icona nome={t?.icona ?? "file"} /> {nota.nome}
+    </a>
+  );
+}
+
+/** Un campo di testo con Invio: aggiunge e resta pronto per la voce dopo. */
+export function Aggiungi({
+  p,
+  id,
+  etichetta,
+  fatto,
+}: {
+  p: Nucleo;
+  id: string;
+  etichetta: string;
+  fatto: (t: string) => void;
+}) {
+  const [t, setT] = useState(""),
+    r = useRef<HTMLInputElement>(null);
+  // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova il cursore qui.
+  useEffect(() => {
+    if (p.schermo.fuoco === id) {
+      p.schermo.fuoco = "";
+      r.current?.focus();
+    }
+  }, []);
+  return (
+    <form
+      class="gdr-riga"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!t.trim()) return;
+        p.schermo.fuoco = id;
+        setT("");
+        fatto(t.trim());
+      }}
+    >
+      <input
+        ref={r}
+        type="text"
+        aria-label={etichetta}
+        placeholder={etichetta}
+        value={t}
+        onInput={(e) => setT(e.currentTarget.value)}
+      />
+      <button type="submit">Aggiungi</button>
+    </form>
+  );
+}
+
+export const Sezione = ({ titolo, children }: { titolo: string; children: ComponentChildren }) => (
+  <section class="gdr-sezione">
+    <h4>{titolo}</h4>
+    {children}
+  </section>
+);
+
+/** Un blocco col YAML rotto lo dice e non scrive. */
+export const BloccoRotto = ({ errore }: { errore: string }) => (
+  <div class="gdr">
+    <p class="gdr-errore">Questo blocco ha un errore di scrittura, quindi non lo tocco: {errore}</p>
+  </div>
+);

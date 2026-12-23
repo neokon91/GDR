@@ -1,0 +1,87 @@
+import type { ComponentChildren } from "preact";
+import { aggiungi } from "../cuore/blocchi";
+import type { VoceSessione } from "../cuore/sessione";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { Aggiungi, Icona, LinkNota, Md, Sezione } from "./comuni";
+
+type PropsElenco = {
+  p: Nucleo;
+  path: string;
+  titolo: string;
+  /** Dove stanno le voci nel blocco, e come si chiama la loro spunta. */
+  chiave: string;
+  spunta: string;
+  tutte: VoceSessione[];
+  /** Se c'è, le voci si possono aggiungere e togliere. */
+  nuova?: string;
+  children?: ComponentChildren;
+};
+/** Le voci da spuntare di una sessione. */
+export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children }: PropsElenco) {
+  const cambia = (fn: Parameters<Nucleo["note"]["cambiaBlocco"]>[2]) => void p.note.cambiaBlocco(path, "sessione", fn);
+  const segna = (v: VoceSessione, si: boolean) =>
+    cambia((d) => {
+      if (v.semplice) d.setIn([chiave, v.i], d.createNode({ testo: v.testo, [spunta]: si }));
+      else d.setIn([chiave, v.i, spunta], si);
+    });
+  return (
+    <Sezione titolo={titolo}>
+      {tutte.map((v) => (
+        <div key={v.i} class={`gdr-voce ${v.si ? "gdr-fatta" : ""}`}>
+          <input
+            type="checkbox"
+            checked={v.si}
+            aria-label={v.testo}
+            onChange={(e) => segna(v, e.currentTarget.checked)}
+          />
+          <Md p={p} testo={v.testo} path={path} />
+          {nuova && (
+            <button
+              class="gdr-x clickable-icon"
+              aria-label={`Togli: ${v.testo}`}
+              onClick={() =>
+                cambia((d) => {
+                  d.deleteIn([chiave, v.i]);
+                })
+              }
+            >
+              <Icona nome="x" />
+            </button>
+          )}
+        </div>
+      ))}
+      {children || (!tutte.length && !nuova && <p class="gdr-piano">Niente qui.</p>)}
+      {nuova && (
+        <Aggiungi
+          p={p}
+          id={path + chiave}
+          etichetta={nuova}
+          fatto={(t) => cambia((d) => aggiungi(d, chiave, { testo: t, [spunta]: false }))}
+        />
+      )}
+    </Sezione>
+  );
+}
+
+/** Un indizio è una nota: la spunta sta nelle sue proprietà, così vale anche nelle altre sessioni. */
+export function Indizio({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
+  const svelato = nota.fm.svelato === true;
+  const segna = (si: boolean) =>
+    void p.note.cambiaFm(nota.file, (fm) => {
+      fm.svelato = si;
+    });
+  return (
+    <div class={`gdr-voce ${svelato ? "gdr-fatta" : ""}`}>
+      <input
+        type="checkbox"
+        checked={svelato}
+        aria-label={nota.nome}
+        onChange={(e) => segna(e.currentTarget.checked)}
+      />
+      <div>
+        <LinkNota p={p} nota={nota} da={path} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,31 @@
+import type Nucleo from "../main";
+
+/** La nota è dei giocatori solo se lo dici tu; anche allora esce solo la parte scritta per loro. */
+export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaTesto?: boolean }) {
+  const nota = p.indice.nota(path);
+  if (!nota) return null;
+  const svelata = nota.fm.svelata === true;
+  return (
+    <div class="gdr-riga gdr-svela">
+      <label>
+        <input
+          type="checkbox"
+          checked={svelata}
+          onChange={(e) => {
+            const si = e.currentTarget.checked;
+            void p.note.cambiaFm(nota.file, (fm) => {
+              if (si) fm.svelata = true;
+              else delete fm.svelata;
+            });
+          }}
+        />{" "}
+        Nel sito dei giocatori
+      </label>
+      {svelata && !senzaTesto && !p.sito.haSezione(nota.file) && (
+        <button class="gdr-piccolo" onClick={() => void p.sito.scriviSezione(nota.file)}>
+          Scrivi che cosa ne sanno
+        </button>
+      )}
+    </div>
+  );
+}

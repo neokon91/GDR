@@ -1,0 +1,107 @@
+# I tipi di nota e le relazioni del nucleo. Nessun regolamento qui dentro.
+# Per aggiungere o cambiare qualcosa nel tuo vault crea `_gdr/tipi.yaml` con la stessa forma:
+# si fonde con questo: una chiave uguale vince, una nuova si aggiunge; `da` e `a` si sommano.
+# `segreto: true`: il campo non finisce mai nel sito dei giocatori.
+tipi:
+  luogo:
+    nome: Luogo
+    icona: map-pin
+    cartella: Luoghi
+    domanda: Che cosa c'è di teso qui, proprio adesso?
+    campi:
+      genere: { etichetta: Genere, tipo: scelta, opzioni: [insediamento, edificio, dungeon, rovina, natura, regione] }
+      atmosfera: { etichetta: Atmosfera, tipo: testo }
+      tensione: { etichetta: Tensione, tipo: testo, segreto: true }
+  personaggio:
+    nome: Personaggio
+    icona: user
+    cartella: Personaggi
+    domanda: Che cosa vuole, e cosa farebbe per averlo?
+    campi:
+      ruolo: { etichetta: Ruolo, tipo: testo }
+      vuole: { etichetta: Vuole, tipo: testo, segreto: true }
+      modi: { etichetta: Modi e voce, tipo: testo, segreto: true }
+      giocante: { etichetta: Personaggio giocante, tipo: si_no }
+      stato: { etichetta: Stato, tipo: scelta, opzioni: [vivo, morto, scomparso], segreto: true }
+  fazione:
+    nome: Fazione
+    icona: flag
+    cartella: Fazioni
+    domanda: Che cosa otterrà se nessuno la ferma?
+    campi:
+      genere: { etichetta: Genere, tipo: scelta, opzioni: [regno, gilda, culto, esercito, famiglia, banda] }
+      obiettivo: { etichetta: Obiettivo, tipo: testo, segreto: true }
+      mezzi: { etichetta: Mezzi, tipo: testo, segreto: true }
+  evento:
+    nome: Evento
+    icona: flame
+    cartella: Eventi
+    domanda: Che cosa succede se i personaggi non fanno niente?
+    campi:
+      quando: { etichetta: Quando, tipo: testo }
+      mossa: { etichetta: Prossima mossa, tipo: testo, segreto: true }
+      conseguenza: { etichetta: Se si compie, tipo: testo, segreto: true }
+      passi: { etichetta: Passi fatti, tipo: numero, segreto: true }
+      passi_totali: { etichetta: Passi totali, tipo: numero, segreto: true }
+  oggetto:
+    nome: Oggetto
+    icona: gem
+    cartella: Oggetti
+    domanda: Chi lo sta cercando, e perché?
+    campi:
+      aspetto: { etichetta: Aspetto, tipo: testo }
+      potere: { etichetta: Potere, tipo: testo, segreto: true }
+      prezzo: { etichetta: A che prezzo, tipo: testo, segreto: true }
+  sessione:
+    nome: Sessione
+    icona: dices
+    cartella: Sessioni
+    campi: {}
+  scontro:
+    nome: Scontro
+    icona: swords
+    cartella: Scontri
+    campi: {}
+  indizio:
+    nome: Indizio
+    icona: search
+    cartella: Indizi
+    domanda: Come ci arrivano, e se lo mancano?
+    campi:
+      dove: { etichetta: Come si trova, tipo: testo, segreto: true }
+      verita: { etichetta: Che cosa significa, tipo: testo, segreto: true }
+      svelato: { etichetta: Trovato, tipo: si_no, segreto: true }
+  tabella:
+    nome: Tabella
+    icona: list
+    cartella: Tabelle
+    campi: {}
+
+# `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così
+# le due note non possono contraddirsi. `svelabile`: può comparire nel sito dei giocatori (fra due note svelate).
+relazioni:
+  si_trova_in:
+    {
+      etichetta: Si trova in,
+      inversa: Contiene,
+      da: [luogo, personaggio, fazione, evento, oggetto, scontro, indizio],
+      a: [luogo],
+      svelabile: true,
+    }
+  vicino_a: { etichetta: Vicino a, inversa: Vicino a, da: [luogo], a: [luogo], svelabile: true }
+  fa_parte_di: { etichetta: Fa parte di, inversa: Membri, da: [personaggio, fazione], a: [fazione] }
+  alleato_di: { etichetta: Alleato di, inversa: Alleato di, da: [personaggio, fazione], a: [personaggio, fazione] }
+  nemico_di: { etichetta: Nemico di, inversa: Nemico di, da: [personaggio, fazione], a: [personaggio, fazione] }
+  controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
+  possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
+  coinvolge: { etichetta: Coinvolge, inversa: Coinvolto in, da: [evento], a: [luogo, personaggio, fazione, oggetto] }
+  in_gioco:
+    {
+      etichetta: In gioco,
+      inversa: Appare in,
+      da: [sessione],
+      a: [luogo, personaggio, fazione, evento, oggetto, scontro, indizio, tabella],
+    }
+  porta_a:
+    { etichetta: Porta a, inversa: Indizi, da: [indizio], a: [luogo, personaggio, fazione, evento, oggetto, indizio] }
+  partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, fazione] }

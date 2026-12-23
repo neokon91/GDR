@@ -1,0 +1,123 @@
+// SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
+import { MarkdownView, Notice, type TFile } from "obsidian";
+import { leggiBlocco } from "../cuore/blocchi";
+import { eImmagine, type Tipo } from "../cuore/modello";
+import { riassumi } from "../cuore/sessione";
+import { nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import { testo } from "../cuore/valori";
+import type Nucleo from "../main";
+import type { Nota } from "./indice";
+
+const LATO_MASSIMO = 900;
+
+export class Sito {
+  constructor(private p: Nucleo) {}
+
+  svelate(): Nota[] {
+    return this.p.indice.tutte().filter((n) => n.fm.svelata === true);
+  }
+  haSezione(f: TFile): boolean {
+    const titoli = this.p.app.metadataCache.getFileCache(f)?.headings ?? [];
+    return titoli.some((h) => h.heading.trim().toLowerCase() === TITOLO_SEZIONE.toLowerCase());
+  }
+  /** Aggiunge la sezione prima dei legami e ci porta il cursore. */
+  async scriviSezione(f: TFile) {
+    const titolo = `## ${TITOLO_SEZIONE}`;
+    await this.p.note.cambiaTesto(f.path, (t) => {
+      const i = t.lastIndexOf("```gdr-legami");
+      if (i < 0) return `${t.trimEnd()}\n\n${titolo}\n\n\n`;
+      return `${t.slice(0, i).trimEnd()}\n\n${titolo}\n\n\n\n${t.slice(i)}`;
+    });
+    const vista = this.p.app.workspace.getActiveViewOfType(MarkdownView);
+    if (vista?.file?.path !== f.path) return;
+    window.setTimeout(() => {
+      const { editor } = vista;
+      const n = editor.getValue().split("\n").indexOf(titolo);
+      if (n < 0) return;
+      const qui = { line: n + 2, ch: 0 };
+      editor.setCursor(qui);
+      editor.scrollIntoView({ from: { line: n, ch: 0 }, to: qui }, true);
+      editor.focus();
+    }, 150);
+  }
+
+  async genera(apri = true): Promise<string | null> {
+    const { app, dati, config } = this.p;
+    const note = this.svelate().sort((a, b) => a.nome.localeCompare(b.nome));
+    if (!note.length) {
+      new Notice("Nessuna nota è ancora svelata: spunta «Nel sito dei giocatori» in una nota.");
+      return null;
+    }
+    const svelate = new Set(note.map((n) => n.file.path));
+    const pagine: Pagina[] = [];
+    for (const t of config.modello.tipi)
+      for (const n of note.filter((x) => x.tipo === t.id)) pagine.push(await this.pagina(n, t, svelate));
+
+    const trova = (link: string, da: string) => {
+      const f = this.p.note.risolvi(link, da);
+      return f && svelate.has(f.path) ? f.path : null;
+    };
+    const path = nomeSito(dati.mondo);
+    await app.vault.adapter.write(path, sito(dati.mondo, pagine, trova));
+    const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
+    new Notice(`Sito aggiornato: ${quante}. È il file «${path}» nella cartella del vault: mandalo ai giocatori.`, 8000);
+    if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    return path;
+  }
+  private async pagina(n: Nota, t: Tipo, svelate: Set<string>): Promise<Pagina> {
+    const grezzo = await this.p.app.vault.cachedRead(n.file);
+    const legami = new Map<string, string[]>();
+    for (const l of this.p.indice.legami(n)) {
+      if (!l.relazione.svelabile || !l.altra || !svelate.has(l.altra.file.path)) continue;
+      legami.set(l.etichetta, [...(legami.get(l.etichetta) ?? []), l.altra.file.path]);
+    }
+    return {
+      id: n.file.path,
+      nome: n.nome,
+      tipo: t.nome,
+      gruppo: t.cartella.split("/").pop()!,
+      testo: n.tipo === "sessione" ? `${this.riassunto(n, grezzo)}\n\n${perIGiocatori(grezzo)}` : perIGiocatori(grezzo),
+      fatti: this.fatti(n, t),
+      legami: [...legami],
+      immagine: await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
+    };
+  }
+  /** I campi pubblici che hanno un valore. */
+  private fatti(n: Nota, t: Tipo): [string, string][] {
+    return t.campi.flatMap((c): [string, string][] => {
+      const v = n.fm[c.chiave];
+      const valore = v === true ? "sì" : v === false ? "" : testo(v);
+      return c.segreto || !valore ? [] : [[c.etichetta, valore]];
+    });
+  }
+  /** Quello che è successo e che hanno scoperto, senza il titolo; niente se il blocco è rotto. */
+  private riassunto(n: Nota, grezzo: string): string {
+    try {
+      return riassumi(n.nome, leggiBlocco(grezzo, "sessione") ?? {})
+        .split("\n")
+        .slice(1)
+        .join("\n");
+    } catch {
+      return "";
+    }
+  }
+  /** L'immagine dentro la pagina, ridotta: il sito resta un file solo. */
+  private async figura(f: TFile | null): Promise<string> {
+    if (!f || !eImmagine(f.path)) return "";
+    try {
+      const img = new Image();
+      img.src = this.p.app.vault.getResourcePath(f);
+      await img.decode();
+      const larga = img.naturalWidth || LATO_MASSIMO;
+      const alta = img.naturalHeight || LATO_MASSIMO;
+      const k = Math.min(1, LATO_MASSIMO / Math.max(larga, alta));
+      const c = createEl("canvas");
+      c.width = Math.max(1, Math.round(larga * k));
+      c.height = Math.max(1, Math.round(alta * k));
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/webp", 0.8);
+    } catch {
+      return "";
+    }
+  }
+}

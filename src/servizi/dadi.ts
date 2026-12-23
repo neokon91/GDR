@@ -1,0 +1,35 @@
+// DADI al tavolo: tira, racconta e tiene gli ultimi tiri (solo in memoria).
+import { Notice } from "obsidian";
+import { racconta, riesce, tira, type Tiro } from "../cuore/dadi";
+import type Nucleo from "../main";
+
+type TiroFatto = Tiro & { id: number; nome: string; esito: boolean | null };
+export const diceEsito = (esito: boolean | null) => (esito === null ? "" : esito ? " · riesce" : " · fallisce");
+
+export class Dadi {
+  ultimi: TiroFatto[] = [];
+  private conta = 0;
+  constructor(private p: Nucleo) {}
+
+  tira(formula: string, nome = "", condizione = "") {
+    const t = tira(formula);
+    if (!t) {
+      new Notice(`Non capisco «${formula}». Prova con 2d6+3.`);
+      return;
+    }
+    const esito = riesce(t.totale, condizione);
+    this.ultimi = [{ ...t, id: ++this.conta, nome, esito }, ...this.ultimi].slice(0, 8);
+    new Notice(`${nome || formula}: ${t.totale}${diceEsito(esito)}\n${racconta(t)}`, 6000);
+    this.p.avvisa();
+  }
+  /** `dado: 2d6+3` nel testo diventa un bottone. */
+  bottoni(el: HTMLElement) {
+    for (const c of Array.from(el.querySelectorAll("code"))) {
+      const f = /^dado:\s*(.+)$/i.exec(c.textContent ?? "")?.[1]?.trim();
+      if (!f || c.closest("pre") || !tira(f)) continue;
+      const b = createEl("button", { cls: "gdr-dado", text: f, attr: { "aria-label": `Tira ${f}` } });
+      b.onclick = () => this.tira(f);
+      c.replaceWith(b);
+    }
+  }
+}

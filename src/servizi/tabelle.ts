@@ -1,0 +1,32 @@
+// TABELLE: tirare su una nota-tabella, seguendo i rimandi alle altre.
+import { Notice } from "obsidian";
+import { aggiungiRiga, corpoBlocco } from "../cuore/blocchi";
+import { tiraTabella, type EsitoTabella } from "../cuore/tabelle";
+import type Nucleo from "../main";
+
+export class Tabelle {
+  /** L'ultimo esito di ogni tabella, solo in memoria. */
+  esiti = new Map<string, EsitoTabella>();
+  constructor(private p: Nucleo) {}
+
+  async tira(path: string) {
+    const corpi = new Map<string, string>();
+    const questa = this.p.note.file(path);
+    const file = new Set([...this.p.indice.diTipo("tabella").map((n) => n.file), ...(questa ? [questa] : [])]);
+    for (const f of file) {
+      const corpo = corpoBlocco(await this.p.app.vault.cachedRead(f), "tabella");
+      if (corpo !== null) corpi.set(f.path, corpo);
+    }
+    const altra = (link: string) => corpi.get(this.p.note.risolvi(link, path)?.path ?? "") ?? null;
+    const esito = tiraTabella(corpi.get(path) ?? "", altra);
+    if (!esito) {
+      new Notice("Questa tabella è ancora vuota.");
+      return;
+    }
+    this.esiti.set(path, esito);
+    this.p.avvisa();
+  }
+  aggiungiRiga(path: string, riga: string) {
+    return this.p.note.cambiaTesto(path, (t) => aggiungiRiga(t, "tabella", riga));
+  }
+}

@@ -1,0 +1,159 @@
+// GDR NUCLEO: mondo, relazioni e sessioni. Nessun regolamento: il gioco è un modulo YAML.
+// Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
+import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, type TFile } from "obsidian";
+import { render, type ComponentChild } from "preact";
+import { FinestraCrea } from "./finestre/crea";
+import { Impostazioni } from "./impostazioni";
+import { Configurazione } from "./servizi/configurazione";
+import { Contenuti } from "./servizi/contenuti";
+import { Dadi } from "./servizi/dadi";
+import { Importazione } from "./servizi/importazione";
+import { Indice } from "./servizi/indice";
+import { Legami } from "./servizi/legami";
+import { Note } from "./servizi/note";
+import { Scontri } from "./servizi/scontri";
+import { Sessioni } from "./servizi/sessioni";
+import { Sito } from "./servizi/sito";
+import { Tabelle } from "./servizi/tabelle";
+import { BLOCCHI } from "./viste/blocchi";
+import { VISTA_HOME, VistaHome } from "./viste/home";
+
+type DatiPlugin = { mondo: string; gioco: string; homeAllAvvio: boolean; pacchetti: string[] };
+type PrimoMondo = { mondo: string; gioco: string; luogo: string; chi: string; guaio: string };
+
+export default class Nucleo extends Plugin {
+  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [] };
+
+  config = new Configurazione(this);
+  contenuti = new Contenuti(this);
+  indice = new Indice(this.app, () => this.config.modello);
+  note = new Note(this);
+  legami = new Legami(this);
+  sessioni = new Sessioni(this);
+  scontri = new Scontri(this);
+  tabelle = new Tabelle(this);
+  dadi = new Dadi(this);
+  sito = new Sito(this);
+  importazione = new Importazione(this);
+
+  /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
+  schermo = { aperte: new Set<string>(), fuoco: "" };
+  /** Lo chiede l'anteprima dei link di Obsidian. */
+  hoverPopover = null;
+  private ascoltatori = new Set<() => void>();
+  private attesa = 0;
+
+  async onload() {
+    this.dati = { ...this.dati, ...((await this.loadData()) as Partial<DatiPlugin> | null) };
+    this.addSettingTab(new Impostazioni(this));
+    this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
+    this.addRibbonIcon("globe", "Il tuo mondo", () => void this.apriHome());
+    this.comandi();
+    // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
+    for (const [nome, vista] of Object.entries(BLOCCHI))
+      this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) =>
+        this.monta(vista(this, ctx.sourcePath, corpo), el, ctx),
+      );
+    this.registerMarkdownPostProcessor((el) => this.dadi.bottoni(el));
+    this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
+    this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
+    this.registerEvent(this.app.vault.on("rename", () => this.cambiato()));
+    this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
+    this.app.workspace.onLayoutReady(async () => {
+      await this.config.carica();
+      if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
+    });
+  }
+  onunload() {
+    window.clearTimeout(this.attesa);
+  }
+
+  private comandi() {
+    const comando = (id: string, name: string, callback: () => unknown) =>
+      this.addCommand({ id, name, callback: () => void callback() });
+    comando("home", "Apri la Home", () => this.apriHome());
+    comando("crea", "Crea una nota", () => this.finestraCrea());
+    comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
+    comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
+    comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
+    comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
+    comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
+    this.addCommand({
+      id: "collega",
+      name: "Collega questa nota",
+      checkCallback: (prova) => {
+        const f = this.app.workspace.getActiveFile();
+        const n = f && this.indice.nota(f.path);
+        if (n && !prova) this.legami.collega(n);
+        return !!n;
+      },
+    });
+  }
+  /** Disegna un componente in un blocco e lo smonta quando il blocco sparisce. */
+  private monta(cosa: ComponentChild, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
+    const figlio = new MarkdownRenderChild(el);
+    figlio.register(() => render(null, el));
+    ctx.addChild(figlio);
+    render(cosa, el);
+  }
+
+  // --- Avvisare chi disegna ---
+  ascolta(f: () => void): () => void {
+    this.ascoltatori.add(f);
+    return () => void this.ascoltatori.delete(f);
+  }
+  /** Ridisegna subito. */
+  avvisa() {
+    for (const f of [...this.ascoltatori]) f();
+  }
+  /** Il mondo è cambiato: si rilegge, e si ridisegna una volta sola per una raffica di modifiche. */
+  cambiato() {
+    this.indice.scaduto();
+    window.clearTimeout(this.attesa);
+    this.attesa = window.setTimeout(() => this.avvisa(), 60);
+  }
+
+  // --- Impostazioni e altri plugin ---
+  async salva() {
+    await this.saveData(this.dati);
+    // Il titolo della Home è il nome del mondo.
+    for (const l of this.app.workspace.getLeavesOfType(VISTA_HOME)) {
+      (l as unknown as { updateHeader?: () => void }).updateHeader?.();
+      (l.view as unknown as { titleEl?: HTMLElement }).titleEl?.setText(this.dati.mondo);
+    }
+    this.cambiato();
+  }
+  acceso(id: string): boolean {
+    return !!(this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.[id];
+  }
+  metaBind(): boolean {
+    return this.acceso("obsidian-meta-bind-plugin");
+  }
+
+  // --- Home ---
+  finestraCrea(nome = "") {
+    new FinestraCrea(this, nome).open();
+  }
+  async apriHome() {
+    const { workspace } = this.app;
+    const gia = workspace.getLeavesOfType(VISTA_HOME)[0];
+    if (gia) {
+      await workspace.revealLeaf(gia);
+      workspace.setActiveLeaf(gia, { focus: true });
+      return;
+    }
+    await workspace.getLeaf(workspace.getActiveFile() ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
+  }
+  /** Dal primo avvio: tre note già collegate fra loro. Quello che è vuoto non si crea. */
+  async comincia(r: PrimoMondo) {
+    const link = (f: TFile | null) => (f ? [`[[${f.basename}]]`] : []);
+    const luogo = await this.note.crea("luogo", r.luogo);
+    const chi = await this.note.crea("personaggio", r.chi, { si_trova_in: link(luogo) });
+    const minaccia = { mossa: "", passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
+    const guaio = await this.note.crea("evento", r.guaio, minaccia);
+    this.dati.mondo = r.mondo.trim();
+    this.dati.gioco = r.gioco;
+    await this.salva();
+    if (guaio ?? luogo ?? chi) new Notice("Fatto. Le prime note sono già collegate fra loro.");
+  }
+}

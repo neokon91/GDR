@@ -1,0 +1,28 @@
+name: vault
+
+# Tutto quello che serve è in questo repo: nessun segreto, nessun altro repository.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # Il vault pronto, scaricabile dalla pagina dell'esecuzione.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vault-e-contenuti
+          path: dist/
+          include-hidden-files: true

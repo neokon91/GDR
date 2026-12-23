@@ -1,0 +1,84 @@
+import { PluginSettingTab, Setting } from "obsidian";
+import type Nucleo from "./main";
+
+export class Impostazioni extends PluginSettingTab {
+  constructor(private p: Nucleo) {
+    super(p.app, p);
+  }
+  display() {
+    const { containerEl: el, p } = this;
+    el.empty();
+    new Setting(el).setName("Nome del mondo").addText((t) =>
+      t.setValue(p.dati.mondo).onChange((v) => {
+        if (v.trim()) {
+          p.dati.mondo = v.trim();
+          void p.salva();
+        }
+      }),
+    );
+    new Setting(el)
+      .setName("Gioco")
+      .setDesc("Cambiare gioco non tocca il mondo: i dati di ogni gioco restano nelle note, sotto la sua chiave.")
+      .addDropdown((d) => {
+        d.addOption("", "Nessuno");
+        for (const m of p.config.moduli) d.addOption(m.id, m.nome);
+        d.setValue(p.dati.gioco).onChange((v) => {
+          p.dati.gioco = v;
+          void p.salva();
+        });
+      });
+    new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
+      t.setValue(p.dati.homeAllAvvio).onChange((v) => {
+        p.dati.homeAllAvvio = v;
+        void p.salva();
+      }),
+    );
+    new Setting(el)
+      .setName("Modifica o aggiungi un gioco")
+      .setDesc("Copia il modulo del gioco scelto in _gdr/moduli, dove puoi cambiarlo.")
+      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
+    for (const k of p.config.pacchetti)
+      new Setting(el)
+        .setName(k.nome)
+        .setDesc(k.descrizione + " Spegnerlo non cancella le note.")
+        .addToggle((t) =>
+          t.setValue(p.dati.pacchetti.includes(k.id)).onChange(async (v) => {
+            p.dati.pacchetti = v ? [...p.dati.pacchetti, k.id] : p.dati.pacchetti.filter((x) => x !== k.id);
+            await p.salva();
+            await p.config.carica();
+          }),
+        );
+    new Setting(el)
+      .setName("Contenuti")
+      .setDesc("Mostri, incantesimi e oggetti pronti da consultare. Restano fuori dal mondo finché non li usi.")
+      .addButton((b) => b.setButtonText("Aggiungi un file…").onClick(() => p.contenuti.aggiungi(() => this.display())));
+    for (const r of p.contenuti.raccolte)
+      new Setting(el)
+        .setName(r.nome)
+        .setDesc(`${r.voci.length} voci. ${r.attribuzione || r.licenza}`)
+        .addButton((b) =>
+          b.setButtonText("Togli").onClick(async () => {
+            await p.contenuti.togli(r);
+            this.display();
+          }),
+        );
+    new Setting(el)
+      .setName("Importa dal vault GDR precedente")
+      .setDesc("Copia prima la sua cartella Mondi dentro questo vault.")
+      .addButton((b) => b.setButtonText("Importa…").onClick(() => void p.importazione.chiedi()));
+    new Setting(el)
+      .setName("Rileggi tipi e moduli")
+      .setDesc("Dopo aver cambiato a mano un file nella cartella _gdr.")
+      .addButton((b) =>
+        b.setButtonText("Rileggi").onClick(async () => {
+          await p.config.carica();
+          this.display();
+        }),
+      );
+    if (p.config.guai.length) {
+      new Setting(el).setName("Da correggere").setHeading();
+      const ul = el.createEl("ul");
+      for (const g of p.config.guai) ul.createEl("li", { text: g });
+    }
+  }
+}
