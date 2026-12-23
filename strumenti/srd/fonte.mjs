@@ -46,7 +46,6 @@ export const prosa = (t) =>
     .replace(/([a-zà-ù])-\n?\s?pol/g, "$1pol")
     .trim();
 export const metri = (n) => (typeof n === "number" ? `${String(n).replace(".", ",")} m` : parole(n));
-export const segno = (n) => (n >= 0 ? `+${n}` : `${n}`);
 export const elenco = (v) =>
   (Array.isArray(v) ? v : [v])
     .map((x) =>

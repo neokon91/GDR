@@ -5,7 +5,6 @@ import { Notice, TFile } from "obsidian";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import type { Voce } from "../cuore/catalogo";
 import { scriviGioco } from "../cuore/gioco";
-import { eImmagine } from "../cuore/modello";
 import { combattenti } from "../cuore/scontro";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -216,6 +215,3 @@ async function figura(src: string | null, nome: string, massimo = LATO): Promise
   if (!blob) throw new Error("non riesco a preparare l'immagine");
   return blob.arrayBuffer();
 }
-
-/** Se un file si può mandare allo schermo dei giocatori. */
-export const siMostra = (f: TFile | null): f is TFile => !!f && eImmagine(f.path);

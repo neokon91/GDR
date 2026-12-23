@@ -3,7 +3,7 @@
 Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, sessioni, scontri.
 Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un file a parte.
 
-| Consulta                                                         | Sessione                                              | Scontro                                         |
+| Statblock in Atlas                                               | Sessione                                              | Scontro                                         |
 | ---------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
 | ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![I turni di uno scontro](immagini/scontro.png) |
 
