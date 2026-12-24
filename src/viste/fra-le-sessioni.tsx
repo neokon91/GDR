@@ -16,7 +16,7 @@ type Trovato = ReturnType<Nucleo["sessioni"]["siFannoVivi"]>[number];
 /** Preparando: un d6 per ogni rapporto dei giocanti dice chi entra in scena; e chi deve qualcosa a chi. */
 export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scena: (t: string) => void }) {
   const { p, path, scene, scena } = props;
-  const [vivi, setVivi] = useState<Trovato[] | null>(null);
+  const [vivi, setVivi] = useState((p.schermo.vivi.get(path) as Trovato[] | undefined) ?? null);
   const rapporti = p.sessioni.rapporti();
   const debiti = p.indice.gruppo().flatMap((pg) =>
     p.indice
@@ -40,7 +40,15 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
         </ul>
       )}
       <div class="gdr-riga">
-        <button class="gdr-piccolo" onClick={() => setVivi(p.sessioni.siFannoVivi())}>
+        <button
+          class="gdr-piccolo"
+          onClick={() => {
+            // Aggiungere una scena riscrive il blocco, e Obsidian lo ridisegna da capo: il tiro si tiene fuori.
+            const nuovi = p.sessioni.siFannoVivi();
+            p.schermo.vivi.set(path, nuovi);
+            setVivi(nuovi);
+          }}
+        >
           <Icona nome="dices" /> Chi si fa vivo?
         </button>
         <small>
@@ -79,6 +87,20 @@ export function FraLeSessioni(props: {
   const fazioni = p.indice
     .diTipo("fazione")
     .filter((n) => n.fm.stato !== "sciolta" && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta));
+  // In vista solo le fazioni che toccano la sessione o il gruppo; le altre si muovono lo stesso.
+  const vicine = new Set(
+    [...usate].flatMap((n) => [n, ...p.indice.legami(n).flatMap((l) => l.altra ?? [])]).map((n) => n.file.path),
+  );
+  const [coinvolte, altre] = [true, false].map((si) => fazioni.filter((n) => vicine.has(n.file.path) === si)) as [
+    Nota[],
+    Nota[],
+  ];
+  const una = (n: Nota) => (
+    <div key={n.file.path} class="gdr-fila">
+      <LinkNota p={p} nota={n} da={path} />
+      <Righe p={p} nota={n} campo={campoDi(p, n, "progetti")!} aggiungi={false} solo={(r) => !r.fatta} />
+    </div>
+  );
   const rifugi = p.indice.diTipo("luogo").filter((n) => n.fm.genere === "rifugio");
   /** Ogni fazione si muove su un obiettivo solo, il primo non finito: un mondo che corre troppo non si segue. */
   const turno = async () => {
@@ -127,12 +149,15 @@ export function FraLeSessioni(props: {
           <button class="gdr-piccolo" onClick={() => void turno()}>
             <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
           </button>
-          {fazioni.map((n) => (
-            <div key={n.file.path} class="gdr-fila">
-              <LinkNota p={p} nota={n} da={path} />
-              <Righe p={p} nota={n} campo={campoDi(p, n, "progetti")!} aggiungi={false} solo={(r) => !r.fatta} />
-            </div>
-          ))}
+          {coinvolte.map(una)}
+          {altre.length > 0 && (
+            <details>
+              <summary>
+                {altre.length === 1 ? "Un'altra fazione" : `Altre ${altre.length} fazioni`}, lontane dal gruppo
+              </summary>
+              {altre.map(una)}
+            </details>
+          )}
         </Sezione>
       )}
       {rifugi.map((n) => (

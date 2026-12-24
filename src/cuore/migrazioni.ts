@@ -1,6 +1,6 @@
 // MIGRAZIONI: quando il modello dati cambia, le note già scritte si adeguano da sole. Ogni passo porta le proprietà di
 // una nota da una versione alla successiva; quello che non conosce lo lascia dov'è.
-import type { Dati } from "./valori";
+import { lista, testo, type Dati } from "./valori";
 
 type Passo = (fm: Dati) => void;
 /** `PASSI[0]` porta dalla versione 1 alla 2, e così via: non si toglie e non si riordina mai niente. */
@@ -10,6 +10,13 @@ const PASSI: Passo[] = [
     if (fm.tipo !== "personaggio" || !("giocante" in fm)) return;
     if (fm.giocante === true) fm.genere ??= "giocante";
     delete fm.giocante;
+  },
+  // 3: una fazione non ha più una «prossima mossa»: è il primo dei suoi obiettivi in corso.
+  (fm) => {
+    const mossa = fm.tipo === "fazione" ? testo(fm.mossa) : "";
+    if (!mossa) return;
+    fm.progetti = [mossa, ...lista(fm.progetti)];
+    delete fm.mossa;
   },
 ];
 /** La versione del modello di questo plugin. */

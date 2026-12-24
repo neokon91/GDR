@@ -8,6 +8,7 @@ import {
   conclude,
   consuma,
   gradino,
+  inCorsoOra,
   leggiRiga,
   leggiRighe,
   perTappa,
@@ -19,6 +20,7 @@ import {
   soglia,
   sposta,
 } from "../src/cuore/meccaniche";
+import { migra } from "../src/cuore/migrazioni";
 import { aParte, leggiModello, leggibile } from "../src/cuore/modello";
 
 const BASE = readFileSync("dati/tipi.yaml", "utf8"),
@@ -105,11 +107,26 @@ test("a una rivelazione servono tre indizi; se la soluzione si decide giocando, 
     tipo: "missione",
     fm: { genere: "indagine", ...fm },
     orologio: null,
+    indizi: (t) => (t.match(/\[\[Indizio/g) ?? []).length,
     legami: [{ id: "affidata_da", inversa: false, tipo: "personaggio" }],
   });
   const titoli = (fm: object) => lacune([nota(fm)]).map((x) => x.titolo);
   assert.deepEqual(titoli({}), ["Indagini con meno di tre indizi"]);
   assert.deepEqual(titoli({ aperto: true }), []);
-  assert.deepEqual(titoli({ rivelazioni: ["È vivo [[A]] [[B]]"] }), ["Rivelazioni con meno di tre indizi"]);
-  assert.deepEqual(titoli({ rivelazioni: ["È vivo [[A]] [[B]] [[C]]", "[x] Sapeva tutto"] }), []);
+  assert.deepEqual(titoli({ aperto: true, rivelazioni: ["È vivo"] }), []);
+  assert.deepEqual(titoli({ rivelazioni: ["È vivo [[Indizio A]] [[Indizio B]] [[Ilda]]"] }), [
+    "Rivelazioni con meno di tre indizi",
+  ]);
+  assert.deepEqual(
+    titoli({ rivelazioni: ["È vivo [[Indizio A]] [[Indizio B]] [[Indizio C]]", "[x] Sapeva tutto"] }),
+    [],
+  );
+});
+
+test("la mossa di una fazione diventa il suo primo obiettivo, e non va persa", () => {
+  const prima = { tipo: "fazione", mossa: "Comprano il porto", progetti: ["[1/4] Un matrimonio"] };
+  assert.deepEqual(migra(prima, 2), { tipo: "fazione", progetti: ["Comprano il porto", "[1/4] Un matrimonio"] });
+  assert.equal(migra({ tipo: "personaggio", mossa: "fugge" }, 2), null);
+  assert.equal(inCorsoOra({ progetti: ["[4/4] Fatto", "[1/4] Un matrimonio"] }), "Un matrimonio");
+  assert.equal(inCorsoOra({ progetti: ["Comprano il porto"] }), "Comprano il porto");
 });

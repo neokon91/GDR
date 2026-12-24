@@ -1,7 +1,7 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
-import { leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
+import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -44,15 +44,15 @@ export class Sessioni {
           peso: 35 + (65 * o.passi) / o.totali,
         });
     }
-    for (const nota of indice.tutte()) {
-      const mossa = testo(nota.fm.mossa);
-      if (mossa && !nota.fm.passi_totali && ["ostile", "diffidente"].includes(testo(nota.fm.verso_di_voi)))
-        out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
-    }
     /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
     const contro = (n: Nota) =>
       ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
       indice.legami(n).some((l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante");
+    for (const nota of indice.tutte()) {
+      const mossa = testo(nota.fm.mossa) || inCorsoOra(nota.fm);
+      if (mossa && !nota.fm.passi_totali && contro(nota))
+        out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
+    }
     // Chi ha un conto aperto col gruppo passa alla ritorsione seguente, dalla più lieve alla più grave.
     for (const nota of indice.tutte()) {
       const colpo = contro(nota) && prossimaRitorsione(nota.fm);

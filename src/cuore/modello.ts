@@ -312,7 +312,17 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   };
 }
 
-export const PANNELLI = ["incontro", "influenza", "posizione", "avanzamento", "teoria", "scorta", "effetti", "rifugio"];
+export const PANNELLI = [
+  "incontro",
+  "influenza",
+  "posizione",
+  "obiettivi",
+  "avanzamento",
+  "teoria",
+  "scorta",
+  "effetti",
+  "rifugio",
+];
 const PEZZI = ["assi", "gioco", "mappa", ...PANNELLI];
 function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
   const sezioni = Object.keys(oggetto(t.sezioni));

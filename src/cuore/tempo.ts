@@ -1,5 +1,6 @@
 // TEMPO: orologi che avanzano e che cosa succede quando i giorni passano. Decide, non scrive.
 import { festa, leggiData, scriviData, type Calendario, type Data } from "./calendario";
+import { inCorsoOra } from "./meccaniche";
 import { lista, numero, testo, type Dati } from "./valori";
 
 /** Un orologio sta nelle proprietà di una nota: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
@@ -29,8 +30,8 @@ export function leggiOrologio(fm: Dati): Orologio | null {
 export const inCorso = (o: Orologio) => !o.fermato && o.passi < o.totali;
 export const compiuto = (o: Orologio) => !o.fermato && o.passi >= o.totali;
 
-/** Che cosa succederà col prossimo passo: il presagio, o la mossa scritta nella nota. */
-export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] || testo(fm.mossa);
+/** Che cosa succederà col prossimo passo: il presagio, la mossa scritta nella nota, o quello a cui lavora. */
+export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] || testo(fm.mossa) || inCorsoOra(fm);
 
 /** `scade`: la sua data non è quando accade, ma entro quando va fatta. */
 type Voce = { nome: string; fm: Dati; data: string; scade?: boolean };

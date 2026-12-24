@@ -107,5 +107,7 @@ export function gradino(opzioni: string[], ora: string, verso: 1 | -1): string {
 /** Fra i legami di un giocante, chi si fa vivo questa sessione. */
 export const siFaVivo = (d6: number): "" | "aiuto" | "prezzo" => (d6 === 6 ? "aiuto" : d6 === 5 ? "prezzo" : "");
 
+/** A che cosa sta lavorando: il primo obiettivo non finito. */
+export const inCorsoOra = (fm: Dati): string => leggiRighe(fm.progetti, 1).find((r) => !r.fatta)?.testo ?? "";
 /** La prima ritorsione non ancora scattata. */
 export const prossimaRitorsione = (fm: Dati): string => leggiRighe(fm.ritorsioni).find((r) => !r.fatta)?.testo ?? "";

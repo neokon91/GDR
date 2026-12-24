@@ -5,6 +5,7 @@ import { destinazione, finito, motivo, nomeDa, type Modello, type Relazione } fr
 import { piano } from "../cuore/catalogo";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import { citati } from "../cuore/meccaniche";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
 export type Nota = { file: TFile; nome: string; tipo: string; fm: Dati };
@@ -181,6 +182,15 @@ export class Indice {
       })
       .sort((a, b) => b.orologio.passi / b.orologio.totali - a.orologio.passi / a.orologio.totali);
   }
+  /** Gli indizi che una frase cita, contati una volta ciascuno. */
+  indiziIn(frase: string, da: string): Nota[] {
+    const trovati = citati(frase).flatMap((l) => {
+      const f = this.app.metadataCache.getFirstLinkpathDest(destinazione(l), da),
+        n = f && this.nota(f.path);
+      return n?.tipo === "indizio" ? [n] : [];
+    });
+    return [...new Set(trovati)];
+  }
   /** Che cosa manca al mondo per poterci giocare. */
   daCompletare() {
     const orologi = new Map(this.orologi().map((x) => [x.nota.file.path, x.orologio]));
@@ -188,6 +198,7 @@ export class Indice {
       this.tutte().map((n) => ({
         ...n,
         orologio: orologi.get(n.file.path) ?? null,
+        indizi: (frase: string) => this.indiziIn(frase, n.file.path).length,
         legami: this.legami(n).map((l) => ({
           id: l.relazione.id,
           inversa: l.inversa,

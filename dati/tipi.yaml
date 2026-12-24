@@ -323,11 +323,9 @@ campi:
   # testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. Un campo con `pannello` lo mostra quel pannello, e non sta
   # nelle sezioni. I pannelli si mettono in `linguette`, o in `pannelli` per averli in Panoramica.
   istinto: { etichetta: Istinto, segreto: true, aiuto: "Reazione automatica. Es. se sente un corno, scappa" }
-  dovere: { etichetta: Dovere, segreto: true, aiuto: "Che cosa è tenuto a fare, anche contro ciò che vuole" }
   convince: { etichetta: Lo convince, segreto: true, aiuto: "Argomenti, doni, persone" }
   irrita: { etichetta: Lo irrita, segreto: true, aiuto: "Che cosa chiude la conversazione" }
   ricercato: { etichetta: Ricercato, aiuto: "Reato, taglia e chi la offre" }
-  statura: { etichetta: Statura, tipo: scelta, opzioni: [minore, maggiore, suprema], segreto: true }
   affetti:
     { etichetta: Affetti, tipo: righe, segno: passi, segreto: true, aiuto: "Una persona cara: cala se la trascura" }
   progetti: { etichetta: Obiettivi in corso, tipo: righe, segno: passi, segreto: true, aiuto: "Es. comprare il porto" }
@@ -735,7 +733,7 @@ tipi:
     scheda:
       colore: blue
       immagine: ritratto
-      riga: [ruolo, titolo, eta, pronomi, giocatore, stato, statura, verso_di_voi]
+      riga: [ruolo, titolo, eta, pronomi, giocatore, stato, verso_di_voi]
       legami: [si_trova_in, guida, fa_parte_di, serve]
       citazione: frase
       forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
@@ -746,8 +744,7 @@ tipi:
       Gioco: [Combattimento, incontro, gioco]
     sezioni:
       Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
-      Personalità:
-        [vuole, dovere, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+      Personalità: [vuole, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
       Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
       Potere e appartenenza:
         [
@@ -779,7 +776,7 @@ tipi:
           caccia,
           -caccia,
         ]
-      Piani: [statura, piano, mossa, conseguenza, ritorsioni, domande, cerca]
+      Piani: [piano, mossa, conseguenza, ritorsioni, domande, cerca]
       Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
       Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
       Nella campagna:
@@ -833,13 +830,11 @@ tipi:
       conseguenza: {}
       # Per dargli voce
       istinto: {}
-      dovere: {}
       convince: { per: [principale, antagonista, comparsa] }
       irrita: { per: [principale, antagonista, comparsa] }
       confidenza: { per: [principale, antagonista, comparsa] }
       favori: { per: [principale, antagonista, comparsa] }
       saldezza: { per: [principale, antagonista, comparsa] }
-      statura: { per: [antagonista] }
       ritorsioni: { per: [antagonista] }
       domande: { per: [giocante, antagonista] }
       ricercato: {}
@@ -991,9 +986,10 @@ tipi:
       riga: [stato, portata, membri, popolazione, verso_di_voi]
       legami: [-guida, ha_sede_in, fa_parte_di]
       citazione: motto
-      forte: [obiettivo, mossa, conseguenza]
+      forte: [obiettivo, conseguenza]
       verso: true
       vista: [-fa_parte_di]
+    pannelli: [obiettivi]
     linguette:
       Struttura: [Identità, Scopi, Organizzazione, assi]
       Potere: [Dottrina, Risorse, Territorio, posizione]
@@ -1001,7 +997,7 @@ tipi:
       Trama: [Storia, Nella campagna]
     sezioni:
       Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
-      Scopi: [obiettivo, progetti, metodi, mossa, conseguenza, colpo, domande, cerca]
+      Scopi: [obiettivo, progetti, metodi, conseguenza, colpo, domande, cerca]
       Organizzazione:
         [
           -guida,
@@ -1080,7 +1076,6 @@ tipi:
       mezzi: {}
       debolezza: {}
       verso_di_voi: {}
-      mossa: {}
       conseguenza: {}
       dicerie: {}
       gancio: {}

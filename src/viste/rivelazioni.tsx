@@ -1,21 +1,10 @@
-import { citati, INDIZI } from "../cuore/meccaniche";
+import { INDIZI } from "../cuore/meccaniche";
 import type { Campo } from "../cuore/modello";
 import { ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 import { Righe } from "./righe";
-
-/** Gli indizi che una rivelazione cita, contati una volta ciascuno. */
-export const indiziDi = (p: Nucleo, testo: string, da: string): Nota[] => [
-  ...new Set(
-    citati(testo).flatMap((l) => {
-      const f = p.note.risolvi(l, da),
-        n = f && p.indice.nota(f.path);
-      return n?.tipo === "indizio" ? [n] : [];
-    }),
-  ),
-];
 
 /** Le righe di un campo; una rivelazione dice anche quanti indizi ci portano, e ne aggiunge. */
 export function RigheDi({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: Campo }) {
@@ -37,7 +26,7 @@ export function RigheDi({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: Camp
       nota={nota}
       campo={campo}
       coda={(r, cambia) => {
-        const n = indiziDi(p, r.testo, nota.file.path).length;
+        const n = p.indice.indiziIn(r.testo, nota.file.path).length;
         return (
           <>
             {!r.fatta && n < INDIZI && (

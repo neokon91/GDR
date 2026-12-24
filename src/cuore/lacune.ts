@@ -1,5 +1,5 @@
 // LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
-import { citati, INDIZI, leggiRighe } from "./meccaniche";
+import { INDIZI, leggiRighe } from "./meccaniche";
 import { inCorso, prossimo, type Orologio } from "./tempo";
 import { pieno, testo, type Dati } from "./valori";
 
@@ -9,6 +9,8 @@ export type Guardata = {
   fm: Dati;
   orologio: Orologio | null;
   legami: { id: string; inversa: boolean; tipo: string }[];
+  /** Quanti indizi cita una frase: un link a una persona non è un indizio. */
+  indizi: (testo: string) => number;
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
 const CHIUSE = ["done", "failed"];
@@ -29,7 +31,10 @@ export const REGOLE: Regola[] = [
   ["Missioni senza committente", (n) => aperta(n) && !ha(n, "affidata_da")],
   [
     "Rivelazioni con meno di tre indizi",
-    (n) => aperta(n) && leggiRighe(n.fm.rivelazioni).some((r) => !r.fatta && citati(r.testo).length < INDIZI),
+    (n) =>
+      aperta(n) &&
+      n.fm.aperto !== true &&
+      leggiRighe(n.fm.rivelazioni).some((r) => !r.fatta && n.indizi(r.testo) < INDIZI),
   ],
   [
     "Indagini con meno di tre indizi",

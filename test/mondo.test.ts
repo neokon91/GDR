@@ -28,6 +28,7 @@ test("si dice che cosa manca, una volta per nota", () => {
     tipo,
     fm,
     orologio: null,
+    indizi: () => 0,
     legami,
   });
   const vuoto = nota("personaggio", { genere: "antagonista" }),

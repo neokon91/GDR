@@ -219,6 +219,11 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   const linguetta = (t) => qui(".gdr-schede button", { hasText: t }).click();
   await dentro(async (n) => {
+    await n.note.crea("personaggio", "Bruna", {
+      genere: "giocante",
+      nemico_di: ["[[Casa Tarsi]]"],
+      deve_a: ["[[Voss]]"],
+    });
     await n.note.crea("fazione", "Casa Tarsi", { influenza: 3, progetti: ["[1/2] Comprare il porto"] });
     await n.note.crea("missione", "Chi ha spento il faro", { genere: "indagine", status: "active", difficolta: 3 });
   });
@@ -241,6 +246,17 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   await attendi(900);
   assert.match(await leggi("Missioni/Chi ha spento il faro.md"), /avanzamento: 8/);
   await nota("Sessione 1");
+  // Aggiungere una scena non cancella gli altri che si sono fatti vivi.
+  await dentro(
+    (n) => (n.sessioni.siFannoVivi = () => n.sessioni.rapporti().map((r) => ({ ...r, scena: r.altra.nome }))),
+  );
+  await linguetta("Prepara");
+  await qui("button", { hasText: "Chi si fa vivo" }).click();
+  const vivi = qui(".gdr-sezione", { hasText: "Rapporti del gruppo" }).locator(".gdr-proposta");
+  assert.equal(await vivi.count(), 2);
+  await vivi.first().locator("button").click();
+  await attendi(1200);
+  assert.equal(await vivi.count(), 2);
   await linguetta("Chiudi");
   await qui("button", { hasText: "Tira per tutte" }).click();
   await attendi(1200);

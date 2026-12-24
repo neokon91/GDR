@@ -219,6 +219,18 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
   );
 }
 
+/** In Panoramica si vede a che cosa sta lavorando, senza cercarlo fra gli scopi. */
+function Obiettivi(props: Props) {
+  const { p, nota } = props,
+    { progetti } = suoi(props, "progetti");
+  if (!progetti) return null;
+  return (
+    <Pannello titolo={progetti.etichetta} segreto vuoto={!leggiRighe(nota.fm.progetti).length}>
+      <Righe p={p} nota={nota} campo={progetti} />
+    </Pannello>
+  );
+}
+
 /** Dieci caselle; quanto vale una tappa lo dice la difficoltà. */
 export function Avanzamento(props: Props) {
   const { p, nota } = props,
@@ -428,6 +440,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   incontro: Incontro,
   influenza: Influenza,
   posizione: PosizioneFazione,
+  obiettivi: Obiettivi,
   avanzamento: Avanzamento,
   teoria: Teoria,
   scorta: Scorta,
