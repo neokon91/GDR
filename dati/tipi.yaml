@@ -361,6 +361,8 @@ campi:
       pannello: influenza,
       aiuto: "Punteggio e favore. Es. 3: apre l'archivio",
     }
+  storico:
+    { etichetta: Storico, tipo: righe, segreto: true, pannello: posizione, aiuto: "Es. 12 marzo 1021: perde il porto" }
   tenuta: { etichetta: Tenuta, tipo: scelta, opzioni: [salda, debole], segreto: true, pannello: posizione }
   avanzamento: { etichetta: Avanzamento, tipo: numero, segreto: true, pannello: avanzamento }
   complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
@@ -1061,6 +1063,7 @@ tipi:
       ritorsioni: {}
       domande: {}
       tenuta: {}
+      storico: {}
       portata: {}
       membri: {}
       stato: { opzioni: [in ascesa, stabile, in crisi, in guerra, in clandestinità, sciolta] }
@@ -1452,7 +1455,14 @@ relazioni:
   viene_da:
     { etichetta: Viene da, inversa: Terra di, da: [personaggio, creatura, oggetto], a: [luogo], svelabile: true }
   specie_di: { etichetta: Specie di, inversa: Varianti, da: [creatura], a: [creatura], unico: [creatura], catena: true }
-  caccia: { etichetta: Caccia, inversa: Cacciato da, da: [creatura, personaggio, fazione], a: [creatura, personaggio] }
+  caccia:
+    {
+      tono: ostile,
+      etichetta: Caccia,
+      inversa: Cacciato da,
+      da: [creatura, personaggio, fazione],
+      a: [creatura, personaggio],
+    }
   # Persone e fazioni
   guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio, creatura], a: [fazione] }
   fa_parte_di:
@@ -1469,12 +1479,14 @@ relazioni:
     { etichetta: Genitore di, inversa: Figlio di, da: [personaggio], a: [personaggio], esclude: [parente_di] }
   parente_di:
     { etichetta: Parente di, inversa: Parente di, da: [personaggio], a: [personaggio], esclude: [genitore_di] }
-  ama: { etichetta: Ama, inversa: Amato da, da: [personaggio], a: [personaggio] }
+  ama: { tono: amico, etichetta: Ama, inversa: Amato da, da: [personaggio], a: [personaggio] }
   maestro_di: { etichetta: Maestro di, inversa: Allievo di, da: [personaggio], a: [personaggio] }
   deve_a: { etichetta: In debito con, inversa: In credito con, da: [personaggio, fazione], a: [personaggio, fazione] }
-  ha_tradito: { etichetta: Ha tradito, inversa: Tradito da, da: [personaggio, fazione], a: [personaggio, fazione] }
+  ha_tradito:
+    { tono: ostile, etichetta: Ha tradito, inversa: Tradito da, da: [personaggio, fazione], a: [personaggio, fazione] }
   alleato_di:
     {
+      tono: amico,
       etichetta: Alleato di,
       inversa: Alleato di,
       da: [personaggio, creatura, fazione],
@@ -1483,6 +1495,7 @@ relazioni:
     }
   nemico_di:
     {
+      tono: ostile,
       etichetta: Nemico di,
       inversa: Nemico di,
       da: [personaggio, creatura, fazione],

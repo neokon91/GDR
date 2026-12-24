@@ -2,6 +2,7 @@
 import { Notice } from "obsidian";
 import { distanza, leggiData, scriviData } from "../cuore/calendario";
 import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
+import { ricorda } from "../cuore/meccaniche";
 import { aggiungi } from "../cuore/blocchi";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
@@ -53,6 +54,10 @@ export class Tempo {
     return !d || oggi === null || d.giorno <= oggi;
   }
 
+  /** Come si data una cosa che succede adesso: il giorno nel mondo, o la sessione se non si sa. */
+  adesso(): string {
+    return this.p.dati.oggi || this.p.indice.ultimaSessione()?.nome || "";
+  }
   chiedi() {
     new FinestraTempo(this.p).open();
   }
@@ -93,6 +98,7 @@ export class Tempo {
     for (const o of p.obiettivi)
       await this.p.note.aggiorna(o.nota.file, (fm) => {
         fm.progetti = o.righe;
+        for (const m of o.mossi) if (m.a >= m.totali) ricorda(fm, o.turno_il, `obiettivo raggiunto, ${m.testo}`);
         fm.turno_il = o.turno_il;
       });
     this.p.dati.oggi = scriviData(this.c, oggi + giorni);

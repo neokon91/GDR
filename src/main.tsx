@@ -14,6 +14,7 @@ import { Indice } from "./servizi/indice";
 import { Legami } from "./servizi/legami";
 import { Manutenzione, TABELLE } from "./servizi/manutenzione";
 import { Note } from "./servizi/note";
+import { Riepiloghi } from "./servizi/riepilogo";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
@@ -68,6 +69,7 @@ export default class Nucleo extends Plugin {
   tempo = new Tempo(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
+  riepiloghi = new Riepiloghi(this);
   stanze = new Stanze(this);
   atlas = new Atlas(this);
   importazione = new Importazione(this);
@@ -162,6 +164,7 @@ export default class Nucleo extends Plugin {
     comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
     comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
+    comando("riepilogo", "Prepara il riepilogo da stampare dell'ultima sessione", () => this.riepiloghi.genera());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
     this.addCommand({

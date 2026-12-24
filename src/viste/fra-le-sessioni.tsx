@@ -1,7 +1,7 @@
 // Quello che si muove fra una sessione e l'altra: chi si fa vivo, le fazioni, le missioni, la casa del gruppo.
 import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
-import { avanza, leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { avanza, leggiRighe, ricorda, scriviRiga } from "../cuore/meccaniche";
 import { senzaLink, type Campo } from "../cuore/modello";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -119,6 +119,7 @@ export function FraLeSessioni(props: {
         r.passi = Math.min(r.totali, r.passi + quanto);
         fm.progetti = tutte.map(scriviRiga);
         const fine = r.passi >= r.totali;
+        if (fine) ricorda(fm, p.tempo.adesso(), `obiettivo raggiunto, ${r.testo}`);
         righe.push(`[[${n.nome}]]: ${r.testo}, ${fine ? "obiettivo raggiunto" : `${r.passi} di ${r.totali}`}.`);
       });
     }

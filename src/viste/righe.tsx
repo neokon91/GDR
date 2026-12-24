@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { leggiRighe, scriviRiga, type Riga } from "../cuore/meccaniche";
+import { compiuti, leggiRighe, ricorda, scriviRiga, type Riga } from "../cuore/meccaniche";
 import { campoLibero, type Campo } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -29,7 +29,10 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo }: Pr
   // Si rilegge dalla nota nel momento in cui si scrive: due clic vicini non si cancellano.
   const cambia = (fn: (r: Riga[]) => Riga[]) =>
     void p.note.cambiaFm(nota.file, (fm) => {
-      const dopo = fn(leggiRighe(fm[campo.chiave], conPassi ? TOTALI : 0)).filter((r) => r.testo);
+      const prima = leggiRighe(fm[campo.chiave], conPassi ? TOTALI : 0),
+        dopo = fn(prima).filter((r) => r.testo);
+      if (campo.chiave === "progetti")
+        for (const t of compiuti(prima, dopo)) ricorda(fm, p.tempo.adesso(), `obiettivo raggiunto, ${t}`);
       if (dopo.length) fm[campo.chiave] = dopo.map(scriviRiga);
       else delete fm[campo.chiave];
     });

@@ -48,7 +48,7 @@ export function perIGiocatori(nota: string): string {
     .trim();
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ancora = (id: string) =>
   `p-${Array.from(id)
     .map((c) => (/[a-z0-9]/i.test(c) ? c.toLowerCase() : c.codePointAt(0)!.toString(36)))
@@ -83,11 +83,22 @@ export function html(md: string, trova: (link: string) => string | null): string
   const out: string[] = [];
   let par: string[] = [],
     elenco = "",
-    cita: string[] = [];
+    cita: string[] = [],
+    tabella: string[][] = [];
   const chiudi = () => {
     if (par.length) out.push(`<p>${par.map((r) => inLinea(r, trova)).join("<br>")}</p>`);
     if (elenco) out.push(`</${elenco}>`);
     if (cita.length) out.push(`<blockquote>${html(cita.join("\n"), trova)}</blockquote>`);
+    if (tabella.length)
+      out.push(
+        `<table>${tabella
+          .map((r, i) => {
+            const tag = i ? "td" : "th";
+            return `<tr>${r.map((c) => `<${tag}>${inLinea(c.trim(), trova)}</${tag}>`).join("")}</tr>`;
+          })
+          .join("")}</table>`,
+      );
+    tabella = [];
     par = [];
     elenco = "";
     cita = [];
@@ -102,6 +113,14 @@ export function html(md: string, trova: (link: string) => string | null): string
       continue;
     }
     if (cita.length) chiudi();
+    const celle = /^\s*\|(.*)\|\s*$/.exec(r)?.[1]?.split("|");
+    if (celle) {
+      if (!tabella.length) chiudi();
+      // La riga coi trattini separa le intestazioni: non è una riga.
+      if (!celle.every((c) => /^\s*:?-+:?\s*$/.test(c))) tabella.push(celle);
+      continue;
+    }
+    if (tabella.length) chiudi();
     if (!r.trim()) chiudi();
     else if (t) {
       chiudi();
@@ -132,7 +151,7 @@ ${html(p.testo, t)}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) 
   };
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(mondo)}</title>
-<style>:root{color-scheme:light dark;--f:light-dark(#fbf8f2,#1c1a17);--i:light-dark(#26211a,#ece6da);--m:light-dark(#6a6052,#a89f90);--a:light-dark(#7a2f1d,#f0a184);--b:light-dark(#ddd4c4,#3d3831)}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 Georgia,"Iowan Old Style",serif}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota header{display:none}</style></head>
+<style>:root{color-scheme:light dark;--f:light-dark(#fbf8f2,#1c1a17);--i:light-dark(#26211a,#ece6da);--m:light-dark(#6a6052,#a89f90);--a:light-dark(#7a2f1d,#f0a184);--b:light-dark(#ddd4c4,#3d3831)}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 Georgia,"Iowan Old Style",serif}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota header{display:none}</style></head>
 <body><main id="indice"><header><h1>${esc(mondo)}</h1>${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
 <nav>${gruppi
     .map(

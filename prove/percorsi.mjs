@@ -339,6 +339,50 @@ prova("il tempo muove le fazioni e fa scadere il rifugio", async () => {
   assert.match(await qui(".gdr-meccanica").first().innerText(), /Mantenimento scaduto 5 giorni fa/);
 });
 
+prova("la mappa delle relazioni si usa anche da tastiera, e lo storico ricorda le fazioni", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro((n) => n.apriHome());
+  await attendi(800);
+  await pagina.locator(".gdr-home button", { hasText: "Relazioni" }).click();
+  const nodo = pagina.locator('.gdr-nodo[aria-label="Casa Tarsi"]');
+  await nodo.focus();
+  await pagina.keyboard.press("Enter");
+  await attendi(400);
+  assert.equal(await nodo.getAttribute("aria-pressed"), "true");
+  assert.match(await pagina.locator(".gdr-rete").innerText(), /Bruna · nemico di · Casa Tarsi/);
+  assert.ok(await pagina.locator(".gdr-rete line.gdr-ostile").count());
+  await pagina.locator(".gdr-home button", { hasText: "Relazioni" }).click();
+  await dentro((n) =>
+    n.note.cambiaFm(n.note.file("Fazioni/Casa Tarsi.md"), (fm) => void (fm.progetti = ["[1/2] Comprare il porto"])),
+  );
+  await attendi(900);
+  await nota("Casa Tarsi");
+  await qui(".gdr-schede button", { hasText: "Panoramica" }).click();
+  await qui('[aria-label="Aggiungi un passo: Comprare il porto"]').first().click();
+  await attendi(900);
+  assert.match(
+    await leggi("Fazioni/Casa Tarsi.md"),
+    /storico:[\s\S]*guadagna terreno[\s\S]*obiettivo raggiunto, Comprare il porto/,
+  );
+});
+
+prova("il riepilogo del master raccoglie la sessione", async () => {
+  const { dentro, leggi, attendi } = o;
+  await dentro(async (n) => {
+    await n.note.cambiaBlocco("Sessioni/Sessione 1.md", "sessione", (d) =>
+      d.set("segreti", [{ testo: "Il faro l'ha spento Voss", svelato: false }]),
+    );
+    await new Promise((ok) => setTimeout(ok, 800));
+  });
+  const path = await dentro((n) => n.riepiloghi.genera(n.indice.nota("Sessioni/Sessione 1.md"), false));
+  await attendi(300);
+  const pagina = await leggi(path);
+  assert.match(pagina, /Riservato al master/);
+  assert.match(pagina, /spento Voss/);
+  assert.match(pagina, /Chi ha spento il faro/);
+  assert.ok(!/\[\[|\{\{|undefined/.test(pagina.split("<main>")[1]));
+});
+
 prova("il sito dei giocatori non contiene segreti", async () => {
   const { dentro, leggi, attendi } = o;
   await dentro((n) =>

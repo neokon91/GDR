@@ -16,6 +16,7 @@ import { Oggi } from "./oggi";
 import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
 import { PrimoAvvio } from "./primo-avvio";
+import { Rete } from "./rete";
 import { TabelleRapide } from "./tabelle-rapide";
 
 export const VISTA_HOME = "gdr-home";
@@ -73,9 +74,9 @@ function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
     [genere, setGenere] = useState(""),
-    [tempo, setTempo] = useState(false),
-    [manca, setManca] = useState(false),
+    [vista, setVista] = useState<"" | "tempo" | "manca" | "rete">(""),
     [aperto, setAperto] = useState<string[]>([]);
+  const mostra = (v: typeof vista) => (setVista(vista === v ? "" : v), setGenere(""));
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
   useEffect(() => {
@@ -159,19 +160,14 @@ function Home({ p }: { p: Nucleo }) {
       />
       {conteggi.length > 1 && (
         <div class="gdr-riga gdr-filtri">
-          <button
-            class="gdr-piccolo"
-            aria-pressed={tempo}
-            onClick={() => (setTempo(!tempo), setManca(false), setGenere(""))}
-          >
+          <button class="gdr-piccolo" aria-pressed={vista === "tempo"} onClick={() => mostra("tempo")}>
             <Icona nome="calendar-range" /> Cronologia
           </button>
+          <button class="gdr-piccolo" aria-pressed={vista === "rete"} onClick={() => mostra("rete")}>
+            <Icona nome="waypoints" /> Relazioni
+          </button>
           {quanteLacune > 0 && (
-            <button
-              class="gdr-piccolo"
-              aria-pressed={manca}
-              onClick={() => (setManca(!manca), setTempo(false), setGenere(""))}
-            >
+            <button class="gdr-piccolo" aria-pressed={vista === "manca"} onClick={() => mostra("manca")}>
               <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
             </button>
           )}
@@ -186,7 +182,7 @@ function Home({ p }: { p: Nucleo }) {
               key={tipo.id}
               class="gdr-piccolo"
               aria-pressed={genere === tipo.id}
-              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setTempo(false), setManca(false))}
+              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setVista(""))}
             >
               <Icona nome={tipo.icona} /> {tipo.cartella.split("/").pop()} <small>{quante}</small>
             </button>
@@ -213,9 +209,11 @@ function Home({ p }: { p: Nucleo }) {
             </button>
           )}
         </div>
-      ) : tempo ? (
+      ) : vista === "tempo" ? (
         <Cronologia p={p} />
-      ) : manca && lacune.length ? (
+      ) : vista === "rete" ? (
+        <Rete p={p} />
+      ) : vista === "manca" && lacune.length ? (
         <DaCompletare p={p} lacune={lacune} />
       ) : (
         <div class="gdr-colonne">

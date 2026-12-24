@@ -1379,3 +1379,69 @@ button.gdr-dado {
 .gdr-breve p {
   margin: var(--size-4-1) 0;
 }
+
+/* La mappa delle relazioni. Le linee si distinguono anche senza colore: intera, tratteggiata, sottile. */
+.gdr-rete > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--size-4-2) 0;
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+}
+.gdr-rete line {
+  stroke: var(--text-faint);
+  stroke-width: 1.2;
+}
+.gdr-rete line.gdr-amico {
+  stroke: var(--color-green);
+  stroke-width: 2.5;
+}
+.gdr-rete line.gdr-ostile {
+  stroke: var(--color-red);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+}
+.gdr-nodo {
+  cursor: pointer;
+}
+.gdr-nodo circle {
+  fill: var(--color-blue);
+}
+.gdr-nodo rect {
+  fill: var(--color-purple);
+}
+.gdr-nodo text {
+  fill: var(--text-normal);
+  paint-order: stroke;
+  stroke: var(--background-primary);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.gdr-nodo:hover text,
+.gdr-centro text {
+  font-weight: var(--font-semibold);
+}
+.gdr-nodo:focus-visible {
+  outline: 2px solid var(--gdr-accento);
+  outline-offset: 4px;
+}
+.gdr-legenda {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-legenda i {
+  width: 1.6rem;
+  margin-inline-start: var(--size-4-2);
+  border-top: 1.5px solid var(--text-faint);
+}
+.gdr-legenda .gdr-amico {
+  border-top: 3px solid var(--color-green);
+}
+.gdr-legenda .gdr-ostile {
+  border-top: 3px dashed var(--color-red);
+}

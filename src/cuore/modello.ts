@@ -90,6 +90,8 @@ export type Relazione = {
   esclude: string[];
   /** Si percorre da una nota all'altra, e non può girare in tondo. */
   catena: boolean;
+  /** Se unisce o divide: dà il colore alla mappa delle relazioni. */
+  tono: "ostile" | "amico" | "";
   /** Come si chiama quando la scrive una nota di questo tipo: un evento «si svolge a», non «si trova in». */
   per: Record<string, { etichetta: string; inversa: string }>;
 };
@@ -414,6 +416,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       unico: lista(r.unico).map(testo),
       esclude: lista(r.esclude).map(testo),
       catena: r.catena === true,
+      tono: r.tono === "ostile" || r.tono === "amico" ? r.tono : "",
       per: Object.fromEntries(
         Object.entries(oggetto(r.per)).map(([t, x]) => {
           const suo = oggetto(x);

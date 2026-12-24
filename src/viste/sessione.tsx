@@ -100,6 +100,13 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
             <Icona nome="dices" /> Sessione
           </span>
           <BottoneAnnulla p={p} path={path} />
+          <button
+            class="gdr-lieve gdr-piccolo"
+            title="Una pagina da stampare, con i segreti"
+            onClick={() => void p.riepiloghi.genera(nota)}
+          >
+            <Icona nome="printer" /> Riepilogo
+          </button>
           {p.atlas.api && (
             <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
               <Icona nome="map" /> Apri sulla mappa

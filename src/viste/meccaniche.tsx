@@ -13,6 +13,7 @@ import {
   pesoAtteggiamento,
   PIENO,
   reazione,
+  ricorda,
   soglia,
   sposta,
   teoria,
@@ -167,11 +168,20 @@ const posizione = (fm: Dati): Posizione | null => {
 };
 function PosizioneFazione({ p, nota, tipo }: Props) {
   const io = posizione(nota.fm),
-    asse = tipo.campi.find((c) => c.chiave === "influenza");
+    asse = tipo.campi.find((c) => c.chiave === "influenza"),
+    storico = tipo.campi.find((c) => c.chiave === "storico"),
+    passato = leggiRighe(nota.fm.storico);
   if (!asse) return null;
   const muovi = (verso: 1 | -1) =>
     cambia(p, nota, (fm) => {
-      const dopo = sposta(posizione(fm) ?? { influenza: 3, tenuta: "salda" }, verso);
+      const prima: Posizione = posizione(fm) ?? { influenza: 3, tenuta: "salda" },
+        dopo = sposta(prima, verso);
+      if (JSON.stringify(prima) !== JSON.stringify(dopo))
+        ricorda(
+          fm,
+          p.tempo.adesso(),
+          `${verso > 0 ? "guadagna" : "perde"} terreno, ${asse.opzioni[dopo.influenza - 1]?.nome}, posizione ${dopo.tenuta}`,
+        );
       fm.influenza = dopo.influenza;
       fm.tenuta = dopo.tenuta;
     });
@@ -187,7 +197,7 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
     return d ? `più ${d > 0 ? "potente" : "debole"} di ${Math.abs(d)}` : "alla pari";
   };
   return (
-    <Pannello titolo="Posizione" segreto vuoto={!io}>
+    <Pannello titolo="Posizione" segreto vuoto={!io && !passato.length}>
       {io ? (
         <p>
           <b>{asse.opzioni[io.influenza - 1]?.nome}</b>, posizione {io.tenuta}
@@ -214,6 +224,12 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
             </li>
           ))}
         </ul>
+      )}
+      {storico && passato.length > 0 && (
+        <details>
+          <summary>Storico ({passato.length})</summary>
+          <Righe p={p} nota={nota} campo={storico} />
+        </details>
       )}
     </Pannello>
   );

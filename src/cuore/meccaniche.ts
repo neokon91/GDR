@@ -61,6 +61,19 @@ export function sposta({ influenza, tenuta }: Posizione, verso: 1 | -1): Posizio
   if (tenuta === "salda") return { influenza, tenuta: "debole" };
   return { influenza: Math.max(1, influenza - 1), tenuta };
 }
+const RICORDATE = 100;
+/** Aggiunge una riga allo storico di una nota, con la data del mondo se si sa. La stessa cosa due volte di fila si scrive una volta. */
+export function ricorda(fm: Dati, quando: string, cosa: string): void {
+  const riga = quando ? `${quando}: ${cosa}` : cosa,
+    storico = lista(fm.storico).map(testo).filter(Boolean);
+  if (storico.at(-1) !== riga) fm.storico = [...storico, riga].slice(-RICORDATE);
+}
+/** Se una riga è finita: per quelle a passi lo dicono i passi, anche appena cambiati. */
+const finita = (r: Riga): boolean => (r.totali ? r.passi >= r.totali : r.fatta);
+/** Gli obiettivi che fra due versioni di un elenco si sono compiuti. */
+export const compiuti = (prima: Riga[], dopo: Riga[]): string[] =>
+  dopo.filter((r) => finita(r) && prima.some((x) => x.testo === r.testo && !finita(x))).map((r) => r.testo);
+
 /** Fra una sessione e l'altra: quanto avanza un obiettivo con un d6. Una posizione salda aiuta. */
 export const avanza = (dado: number, salda: boolean): number => {
   const n = dado + (salda ? 1 : 0);

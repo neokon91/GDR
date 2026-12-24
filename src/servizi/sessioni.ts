@@ -44,10 +44,7 @@ export class Sessioni {
           peso: 35 + (65 * o.passi) / o.totali,
         });
     }
-    /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
-    const contro = (n: Nota) =>
-      ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
-      indice.legami(n).some((l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante");
+    const contro = (n: Nota) => this.contro(n);
     for (const nota of indice.tutte()) {
       const mossa = testo(nota.fm.mossa) || inCorsoOra(nota.fm);
       if (mossa && !nota.fm.passi_totali && contro(nota))
@@ -103,6 +100,15 @@ export class Sessioni {
     return scegliProposte(out, { note: new Set(inGioco), scene });
   }
 
+  /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
+  contro(n: Nota): boolean {
+    return (
+      ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
+      this.p.indice
+        .legami(n)
+        .some((l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante")
+    );
+  }
   /** Chi ha un rapporto forte con un giocante: alleati, nemici, chi li comanda, chi è in debito. */
   rapporti(): { pg: Nota; altra: Nota; come: string; ostile: boolean }[] {
     const CONTANO = ["alleato_di", "nemico_di", "serve", "deve_a", "fa_parte_di", "ha_tradito", "caccia"];
