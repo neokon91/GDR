@@ -150,7 +150,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   const qui = (pezzo: string) =>
     parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
   const legami = p.indice.legami(nota);
-  const suiLegami = !!dove && aperta === LEGAMI;
+  const suiLegami = !!dove && !tipo.uno && aperta === LEGAMI;
   const barra = conLinguette && (
     <Linguette
       voci={[
@@ -169,7 +169,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           );
           return { chiave: l.titolo, nome: l.titolo, quante: campi.length + note.length };
         }),
-        ...(dove ? [{ chiave: LEGAMI, nome: LEGAMI, quante: legami.length }] : []),
+        ...(dove && !tipo.uno ? [{ chiave: LEGAMI, nome: LEGAMI, quante: legami.length }] : []),
       ]}
       aperta={suiLegami ? LEGAMI : (parte?.titolo ?? "")}
       apri={(k) => {

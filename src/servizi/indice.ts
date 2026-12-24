@@ -105,7 +105,8 @@ export class Indice {
       frase: testo(n.fm[prima]) !== "",
       risposte: domande.filter((d) => d.campo !== prima && (testo(n.fm[d.campo]) || lista(n.fm[d.campo]).length))
         .length,
-      legami: this.legami(n).length,
+      // Il mondo non ha legami suoi: gli appartiene tutto.
+      legami: tipo?.uno ? this.tutte().length : this.legami(n).length,
     });
   }
   /** La riga che presenta una nota negli elenchi. */
@@ -127,8 +128,8 @@ export class Indice {
     );
     return this.tutte()
       .filter((n) => voci.has(n.tipo) && this.stadio(n) === "abbozzo")
-      .map((n) => ({ n, peso: this.legami(n).length }))
-      .sort((a, b) => b.peso - a.peso || b.n.file.stat.mtime - a.n.file.stat.mtime)
+      .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
+      .sort((a, b) => (b.peso === a.peso ? 0 : b.peso - a.peso) || b.n.file.stat.mtime - a.n.file.stat.mtime)
       .map((x) => x.n);
   }
   /** Le note che hanno tutte queste parole nel testo o nella scheda. */

@@ -188,7 +188,7 @@ test("una creatura unica ha una volontà sua, di qualunque tipo sia", () => {
   assert.ok(!subito({ genere: "bestia", unica: false }).includes("tana"));
 });
 
-test("il mondo è uno solo: niente legami, perché tutto ci sta già dentro", () => {
+test("il mondo è uno solo: niente relazioni, perché tutto ci sta già dentro", () => {
   const m = leggiModello(BASE, null, []);
   const mondo = m.tipi.find((t) => t.id === "mondo")!;
   assert.deepEqual(
@@ -196,8 +196,8 @@ test("il mondo è uno solo: niente legami, perché tutto ci sta già dentro", ()
     ["mondo"],
   );
   assert.ok(!m.relazioni.some((r) => [...r.da, ...r.a].includes("mondo")));
-  assert.ok(!notaNuova(mondo, { in_breve: "Un arcipelago" }).includes("gdr-legami"));
-  assert.ok(!conTipo("Testo.", mondo).includes("gdr-legami"));
+  assert.ok(notaNuova(mondo, { in_breve: "Un arcipelago" }).includes("gdr-legami"), "il testo sta fra i due blocchi");
+  assert.ok(conTipo("Testo.", mondo).includes("gdr-legami"));
 });
 
 test("ogni entità ha la forma sua, e un tipo che non la dice si legge lo stesso", () => {

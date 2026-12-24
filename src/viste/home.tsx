@@ -109,6 +109,7 @@ function Home({ p }: { p: Nucleo }) {
   const visti = trovate.slice(0, 60);
   const premessa = testo(p.indice.mondo()?.fm.in_breve);
   const conMappa = p.indice.mondo();
+  const figura = p.note.figura(conMappa);
   const quante = p.indice.tutte().filter((x) => x.tipo !== "mondo").length;
   // Un mondo appena nato è tutto da completare: dirlo non aiuta.
   const lacune = p.indice.tutte().length < POCHE ? [] : p.indice.daCompletare(),
@@ -145,6 +146,7 @@ function Home({ p }: { p: Nucleo }) {
           )}
         </div>
       </header>
+      {!q && figura && <img class="gdr-figura-mondo" src={figura} alt={p.dati.mondo} />}
       {!q && conMappa?.fm.mappa !== undefined && (
         <Riparo>
           <Mappa p={p} path={conMappa.file.path} />

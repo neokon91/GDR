@@ -483,6 +483,8 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     );
     t.scheda.vista = t.scheda.vista.filter(suaRelazione);
     for (const a of t.voce?.aggiungi ?? []) {
+      // Nel mondo c'è già tutto: quello che nasce da lì non ha bisogno di un legame.
+      if (t.uno && !a.relazione) continue;
       // Un tipo di un pacchetto spento si salta quando si mostra: qui si controlla solo che la relazione esista per i due.
       const r = relazioni.find((x) => x.id === a.relazione),
         [da, verso] = a.inversa ? [a.tipo, t.id] : [t.id, a.tipo];
@@ -668,7 +670,7 @@ export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
   const testa = ["---", `tipo: ${tipo.id}`, ...nate, ...proprieta, "---", "", ""].join("\n");
   const blocco = (nome: string) => (corpo.includes(`${FENCE}gdr-${nome}`) ? "" : `${FENCE}gdr-${nome}\n${FENCE}\n`);
   if (CON_BLOCCO.includes(tipo.id)) return `${testa}${blocco(tipo.id)}\n${corpo}\n`;
-  return `${testa}${blocco("scheda")}\n${corpo}\n\n${tipo.uno ? "" : blocco("legami")}`;
+  return `${testa}${blocco("scheda")}\n${corpo}\n\n${tipo.uno && !tipo.voce ? "" : blocco("legami")}`;
 }
 
 const virgolette = (s: string) => JSON.stringify(s);
@@ -688,5 +690,5 @@ export function notaNuova(tipo: Tipo, props: Dati = {}, corpo = ""): string {
     else if (testo(v)) fm.push(`${k}: ${virgolette(testo(v))}`);
   }
   if (CON_BLOCCO.includes(tipo.id)) return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-${tipo.id}\n${corpo}\`\`\`\n\n`;
-  return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n${tipo.uno ? "" : "\n```gdr-legami\n```\n"}`;
+  return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n${tipo.uno && !tipo.voce ? "" : "\n```gdr-legami\n```\n"}`;
 }

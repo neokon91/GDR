@@ -107,6 +107,13 @@ export class Manutenzione {
       dati.pacchetti = [...dati.pacchetti, "profondo"];
       await this.p.config.carica();
     }
+    const mondo = this.p.indice.mondo();
+    if (da < 5 && mondo)
+      await note.cambiaTesto(mondo.file.path, (t) =>
+        !t.includes("```gdr-scheda") || t.includes("```gdr-legami")
+          ? t
+          : `${t.trimEnd()}\n\n\n\n\`\`\`gdr-legami\n\`\`\`\n`,
+      );
     if (dati.modello !== MODELLO) {
       dati.modello = MODELLO;
       await this.p.salva();

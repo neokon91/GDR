@@ -1456,6 +1456,11 @@ button.gdr-dado {
   line-height: var(--line-height-tight);
 }
 /* Sotto non c'è altro: i dati chiudono il riquadro. */
+.gdr-pagina > .gdr-testata:last-child {
+  margin-bottom: calc(-1 * var(--size-4-4));
+  border-bottom: 0;
+  border-radius: var(--gdr-raggio);
+}
 .gdr-pagina > .gdr-dati:last-child {
   margin-bottom: calc(-1 * var(--size-4-4));
   border-bottom: 0;
@@ -1640,4 +1645,10 @@ button.gdr-dado {
   margin: 0 0 var(--size-4-1);
   color: var(--text-muted);
   font-size: var(--font-ui-small);
+}
+.gdr-figura-mondo {
+  width: 100%;
+  max-height: 16rem;
+  object-fit: cover;
+  border-radius: var(--gdr-raggio);
 }

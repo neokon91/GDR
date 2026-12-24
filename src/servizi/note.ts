@@ -213,15 +213,27 @@ export class Note {
     await this.apri(f);
     this.cursoreNelTesto();
   }
+  /** L'indirizzo dell'immagine di una nota, se ne ha una. */
+  figura(n: Nota | null): string {
+    const dove = destinazione(n?.fm.immagine) || destinazione(n?.fm.image),
+      f = n && dove ? this.app.metadataCache.getFirstLinkpathDest(dove, n.file.path) : null;
+    return f ? this.app.vault.getResourcePath(f) : "";
+  }
   /** Fra la scheda e i legami, dove si scrive. */
   cursoreNelTesto() {
     const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
     const righe = editor?.getValue().split("\n") ?? [];
     const i = righe.indexOf("```gdr-scheda");
-    if (editor && i >= 0) {
-      editor.setCursor({ line: Math.min(i + 3, righe.length - 1), ch: 0 });
-      editor.focus();
-    }
+    if (!editor || i < 0) return;
+    // Sotto la scheda: una riga vuota, quella dove si scrive, e un'altra prima dei legami. Attaccato al blocco, il testo lo romperebbe.
+    const dopo = righe.slice(i + 2),
+      primo = dopo.findIndex((r) => r.trim()),
+      vuote = primo < 0 ? dopo.length : primo;
+    const servono = primo >= 0 && !dopo[primo]!.startsWith("```gdr-") ? 1 : 3;
+    if (vuote < servono)
+      editor.replaceRange("\n".repeat(servono - vuote), { line: i + 1, ch: righe[i + 1]?.length ?? 0 });
+    editor.setCursor({ line: Math.min(i + 3, editor.lineCount() - 1), ch: 0 });
+    editor.focus();
   }
 
   scegliImmagine(file: TFile) {

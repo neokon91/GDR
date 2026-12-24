@@ -20,6 +20,8 @@ const PASSI: Passo[] = [
   },
   // 4: le note restano uguali; culture, popoli e leggi si accendono per tutti (lo fa `aggiornaModello`).
   () => {},
+  // 5: la nota del mondo diventa una voce, col blocco in fondo (lo mette `aggiornaModello`).
+  () => {},
 ];
 /** La versione del modello di questo plugin. */
 export const MODELLO = PASSI.length + 1;

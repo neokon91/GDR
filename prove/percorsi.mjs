@@ -327,6 +327,32 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
   assert.match(await leggi("Leggi/Legge del sale.md"), /contenuto: "?Chi versa acqua paga/);
 });
 
+prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce il resto", async () => {
+  const { dentro, pagina, qui, leggi, attendi } = o;
+  await dentro((n) => n.apriMondo());
+  await attendi(1500);
+  await qui(".gdr-domande button", { hasText: "gli altri mondi non hanno" }).click();
+  await pagina.keyboard.type("Le isole si spostano");
+  await pagina.keyboard.press("Tab");
+  await attendi(900);
+  assert.match(await leggi("Mondo/Astaria.md"), /diverso: "?Le isole si spostano/);
+  await pagina.keyboard.press("Escape");
+  // Chi ha tolto le righe vuote non deve ritrovarsi il testo attaccato al blocco.
+  await dentro((n) =>
+    n.note.cambiaTesto("Mondo/Astaria.md", (t) => t.replace(/\n{2,}```gdr-legami/, "\n```gdr-legami")),
+  );
+  await attendi(900);
+  await qui(".gdr-domande button", { hasText: "Racconta con parole tue" }).click();
+  await pagina.keyboard.type("Nessuna mappa dura un anno.");
+  await attendi(2600);
+  assert.match(await leggi("Mondo/Astaria.md"), /\nNessuna mappa dura un anno\.\n+```gdr-legami/);
+  await qui(".gdr-aggiungi-qui button", { hasText: "Una fazione" }).click();
+  await pagina.keyboard.type("Lega dei Timonieri");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Fazioni/Lega dei Timonieri.md"), /tipo: fazione/);
+});
+
 prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+Z", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   await dentro((n) => n.note.crea("personaggio", "Ilda", { genere: "principale", altruismo: 2 }));

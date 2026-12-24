@@ -34,7 +34,7 @@
 #             quelli che ci stanno. Un pezzo che nessuna nomina resta in Panoramica. Senza `linguette` la scheda è una sola
 #   famiglia  con quali altri tipi sta, in «Crea» e nella Home; l'ordine è quello in cui compaiono qui
 #   voce      la pagina col testo al centro: sopra l'essenziale, sotto il resto. `domande` sono i campi chiesti a una voce
-#             appena nata, con la domanda che fa scrivere; `aggiungi` le note che ne possono nascere, già collegate
+#             appena nata, con la domanda che fa scrivere; `aggiungi` le note che ne possono nascere, già collegate (dal mondo, senza relazione)
 #   pannelli  le meccaniche che si vedono in Panoramica; nelle linguette si nominano fra i pezzi
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
@@ -116,6 +116,7 @@ campi:
   tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
   temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
   gruppo: { etichetta: Ruolo del gruppo, aiuto: "Es. mercenari al servizio della corona" }
+  diverso: { etichetta: Particolarità, aiuto: "Es. il mare si ritira un miglio ogni anno" }
   tutti_sanno: { etichetta: Conoscenze comuni, aiuto: "Fatti noti a qualunque abitante" }
   cambia: { etichetta: Crisi in corso, aiuto: "Evento o conflitto che muove la campagna" }
   non_esiste: { etichetta: Elementi assenti, tipo: lista, aiuto: "Es. elfi, polvere da sparo, resurrezione" }
@@ -543,13 +544,30 @@ tipi:
     scheda:
       riga: [filone, tono, scala, magico, tecnica]
       forte: [tutti_sanno, cambia, verita]
+    voce:
+      domande:
+        in_breve: "In una frase, che mondo è?"
+        diverso: "Che cosa ha che gli altri mondi non hanno?"
+        tutti_sanno: "Che cosa sa chiunque ci viva?"
+        non_esiste: "Che cosa qui non esiste?"
+        origine: "Come è cominciato tutto, secondo chi ci abita?"
+        cambia: "Che cosa sta per cambiare?"
+        tono: "Che storie ci si raccontano bene?"
+        verita: "Che cosa non sa ancora nessuno?"
+      aggiungi:
+        "Un luogo": { tipo: luogo }
+        "Un popolo": { tipo: popolo }
+        "Una cultura": { tipo: cultura }
+        "Una fazione": { tipo: fazione }
+        "Una divinità": { tipo: divinita }
+        "Un'epoca": { tipo: epoca }
     linguette:
       Ambientazione: [Ambientazione, Magia e tecnica, mappa]
       Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
       Trama: [Campagna]
     sezioni:
       Tono e temi: [filone, tono, temi, ispirazioni]
-      Ambientazione: [scala, tutti_sanno, non_esiste, cosmo, origine]
+      Ambientazione: [diverso, scala, tutti_sanno, non_esiste, cosmo, origine]
       Magia e tecnica: [magico, tecnica]
       Campagna: [gruppo, gancio, cambia, verita]
       Sicurezza al tavolo: [fuori, velati]
@@ -564,6 +582,7 @@ tipi:
       tono: { base: true }
       temi: { base: true }
       gruppo: { base: true }
+      diverso: { base: true }
       tutti_sanno: { base: true }
       cambia: { base: true }
       non_esiste: { base: true }
