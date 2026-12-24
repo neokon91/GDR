@@ -231,7 +231,7 @@ test("ogni campo e ogni relazione di un tipo stanno in una sezione sola", () => 
     ]);
     // «In breve» presenta la nota, il genere la definisce: stanno in testa, fuori dalle sezioni.
     const suoi = t.campi
-      .filter((c) => !c.asse)
+      .filter((c) => !c.asse && !c.pannello)
       .map((c) => c.chiave)
       .filter((k) => !["genere", "in_breve"].includes(k));
     assert.deepEqual([...nominati].sort(), [...new Set([...suoi, ...relazioni])].sort(), t.id);

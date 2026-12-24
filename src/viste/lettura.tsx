@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import {
+  aParte,
   chiaveLegame,
   cheCose,
   diBase,
@@ -19,6 +20,7 @@ import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
 import { Altro, scegliCampo } from "./campi";
 import { Assi } from "./assi";
+import { RigheDi } from "./rivelazioni";
 import { CampoNota } from "./campo";
 import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
 
@@ -80,8 +82,8 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
     [frase] = prendi(["in_breve"]),
     riga = prendi(scheda.riga),
     [citazione] = prendi([scheda.citazione]),
-    resto = tipo.campi.filter((c) => !c.asse && !presi.has(c.chiave) && visto(c)),
-    liberi = tipo.campi.filter((c) => !c.asse && !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
+    resto = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && visto(c)),
+    liberi = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
     mancano = liberi.filter((c) => diBase(c, che));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const legami = p.indice.legami(nota);
@@ -116,6 +118,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         x === c ||
         (x.chiave !== "genere" &&
           x.tipo !== "si_no" &&
+          x.tipo !== "righe" &&
           riguarda(x, che) &&
           (visto(x) || diBase(x, che) || (!!parte && x.chiave !== "in_breve"))),
     );
@@ -123,7 +126,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
     setScrive(altro[altro.indexOf(c) + verso]?.chiave ?? "");
   };
   const pezzo = (c: Campo, classe = "") =>
-    scrive === c.chiave ? (
+    c.tipo === "righe" ? (
+      <RigheDi key={c.chiave} p={p} nota={nota} campo={c} />
+    ) : scrive === c.chiave ? (
       <Scrive
         key={c.chiave}
         p={p}

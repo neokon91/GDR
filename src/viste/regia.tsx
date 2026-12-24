@@ -6,12 +6,23 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { TiriIncontro } from "./meccaniche";
 import { Riparo } from "./riparo";
 import { Gioca, leggiSessione, useBlocco } from "./sessione";
 import { useAtlas } from "./tavolo";
 
 /** Quello che serve di chi hai davanti: come si comporta, che cosa vuole, dove è debole. */
-const PRESENTA = ["in_breve", "modi", "vuole", "comportamento", "tattica", "debolezza"];
+const PRESENTA = [
+  "in_breve",
+  "modi",
+  "istinto",
+  "vuole",
+  "comportamento",
+  "convince",
+  "irrita",
+  "tattica",
+  "debolezza",
+];
 
 /** I suoi assi più estremi, in una riga: «mente per abitudine, temerario». */
 function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
@@ -48,6 +59,11 @@ function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => voi
                     <LinkNota p={p} nota={n} da={path} />
                   </summary>
                   <Carattere p={p} nota={n} />
+                  {["personaggio", "creatura"].includes(n.tipo) && n.fm.genere !== "giocante" && (
+                    <div class="gdr-riga">
+                      <TiriIncontro p={p} nota={n} />
+                    </div>
+                  )}
                   <dl class="gdr-letti">
                     {p.config
                       .tipo(n.tipo)

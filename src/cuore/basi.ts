@@ -1,6 +1,6 @@
 // BASI: le tabelle di Obsidian per sfogliare il mondo, una vista per tipo. Le colonne vengono dalla scheda del tipo.
 import { stringify } from "yaml";
-import type { Modello, Tipo } from "./modello";
+import { aParte, type Modello, type Tipo } from "./modello";
 
 /** Oltre, su uno schermo normale una tabella si scorre di lato. */
 const COLONNE = 6;
@@ -16,7 +16,7 @@ export function basi(m: Modello): string {
     ...new Set([
       ...t.scheda.riga,
       ...t.scheda.legami.filter((x) => !x.startsWith("-")),
-      ...(t.scheda.riga.length ? [] : t.campi.filter((c) => !c.asse).map((c) => c.chiave)),
+      ...(t.scheda.riga.length ? [] : t.campi.filter((c) => !aParte(c)).map((c) => c.chiave)),
     ]),
   ];
   const nomi: Record<string, { displayName: string }> = {

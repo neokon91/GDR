@@ -1256,3 +1256,100 @@ button.gdr-dado {
 .gdr-dedicata .gdr-affiancate {
   margin-top: var(--size-4-2);
 }
+
+/* Le meccaniche: elenchi che si spuntano o avanzano, e i pannelli con i tiri. */
+.gdr .gdr-righe ul,
+.gdr .gdr-confronto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gdr .gdr-righe li {
+  display: flex;
+  align-items: start;
+  gap: var(--size-4-2);
+  margin-inline: 0;
+  margin-block: 0;
+  padding: var(--size-2-1) 0;
+}
+.gdr .gdr-confronto li {
+  margin-inline: 0;
+}
+/* La matita ha il suo posto: qui il testo arriva fino in fondo. */
+.gdr-righe .gdr-valore {
+  padding-inline-end: var(--size-4-8);
+}
+.gdr-righe li > input[type="checkbox"] {
+  flex: none;
+  margin-top: 0.3em;
+}
+.gdr-righe .gdr-fatta .gdr-riga-testo {
+  color: var(--text-muted);
+}
+.gdr-riga-testo {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gdr-passo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--size-2-1);
+  font-variant-numeric: tabular-nums;
+}
+.gdr-meccanica {
+  margin-top: var(--size-4-3);
+}
+.gdr .gdr-meccanica > h3 {
+  margin: 0 0 var(--size-4-1);
+  padding: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-meccanica p {
+  margin: var(--size-4-1) 0;
+}
+.gdr-corto input {
+  width: 4.5em;
+}
+.gdr-caselle {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 2rem));
+  gap: var(--size-2-2);
+  margin-bottom: var(--size-4-2);
+}
+.gdr-caselle span {
+  aspect-ratio: 1;
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-s);
+  background: linear-gradient(to top, var(--gdr-tinta, var(--gdr-accento)) var(--q), transparent var(--q));
+}
+.gdr-gradini {
+  margin: 0;
+}
+.gdr-gradini > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+}
+.gdr-gradini dd {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  margin: 0;
+}
+.gdr-confronto {
+  margin: var(--size-4-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-fila {
+  margin-bottom: var(--size-4-3);
+}
+/* Dentro la sessione il titolo c'è già. */
+.gdr .gdr-sezione .gdr-fila .gdr-meccanica {
+  margin-top: var(--size-4-1);
+}
+.gdr .gdr-sezione .gdr-meccanica > h3 {
+  display: none;
+}

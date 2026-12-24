@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
 import { ScegliAzione, type Azione } from "../finestre/scegli";
 import {
+  aParte,
   cheCose,
   diBase,
   leggibile,
@@ -15,6 +16,7 @@ import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
+import { RigheDi } from "./rivelazioni";
 import { Icona, Quando, Segreto } from "./comuni";
 
 const VUOTO: Record<Campo["tipo"], unknown> = {
@@ -23,6 +25,7 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
   si_no: false,
   scelta: null,
   lista: [],
+  righe: [],
   coppie: {},
   voci: [],
 };
@@ -84,12 +87,12 @@ export function Campi({
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
   const visti = tipo.campi.filter((c) => {
-    if (c.asse) return false;
+    if (aParte(c)) return false;
     const suo = Object.hasOwn(fm, c.chiave);
     if (parte) return dentro.has(c.chiave) && (suo || riguarda(c, che));
     return base(c) || (suo && (parte === undefined || !nominati.includes(c.chiave)));
   });
-  const assenti = tipo.campi.filter((c) => parte === undefined && !c.asse && riguarda(c, che) && !visti.includes(c));
+  const assenti = tipo.campi.filter((c) => parte === undefined && !aParte(c) && riguarda(c, che) && !visti.includes(c));
   const testa = visti.filter((c) => IN_TESTA.includes(c.chiave));
   const sezioni = perSezione(
     tipo,
@@ -106,7 +109,11 @@ export function Campi({
         {c.segreto && <Segreto />}
       </dt>
       <dd>
-        <CampoNota p={p} campo={c} valore={fm[c.chiave]} scrivi={(v) => scrivi(c, v)} />
+        {c.tipo === "righe" ? (
+          <RigheDi p={p} nota={nota} campo={c} />
+        ) : (
+          <CampoNota p={p} campo={c} valore={fm[c.chiave]} scrivi={(v) => scrivi(c, v)} />
+        )}
         {c.chiave === tipo.data && <Quando p={p} data={testo(fm[c.chiave])} />}
         {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
         {!parte && !base(c) && !leggibile(c, fm[c.chiave]) && (

@@ -33,6 +33,7 @@ export function Dadi({ p }: { p: Nucleo }) {
             <span>
               {t.nome || t.formula}
               {diceEsito(t.esito)}
+              {t.detto && ` · ${t.detto}`}
             </span>{" "}
             <small>{racconta(t)}</small>
           </li>

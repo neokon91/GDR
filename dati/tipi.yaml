@@ -32,6 +32,7 @@
 #             da aggiungere e i legami. Ogni tipo ha i suoi; dove il tema è lo stesso, si chiama allo stesso modo
 #   linguette le schede interne, dopo la «Panoramica»: ognuna con le sue sezioni, e fra i pezzi `assi`, `gioco` e `mappa`
 #             quelli che ci stanno. Un pezzo che nessuna nomina resta in Panoramica. Senza `linguette` la scheda è una sola
+#   pannelli  le meccaniche che si vedono in Panoramica; nelle linguette si nominano fra i pezzi
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
 
@@ -318,6 +319,57 @@ campi:
   decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
   area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
 
+  # MECCANICHE. Le `righe` sono un elenco che si spunta (`segno: spunta`) o che avanza (`segno: passi`); nella nota restano
+  # testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. Un campo con `pannello` lo mostra quel pannello, e non sta
+  # nelle sezioni. I pannelli si mettono in `linguette`, o in `pannelli` per averli in Panoramica.
+  istinto: { etichetta: Istinto, segreto: true, aiuto: "Reazione automatica. Es. se sente un corno, scappa" }
+  dovere: { etichetta: Dovere, segreto: true, aiuto: "Che cosa è tenuto a fare, anche contro ciò che vuole" }
+  convince: { etichetta: Lo convince, segreto: true, aiuto: "Argomenti, doni, persone" }
+  irrita: { etichetta: Lo irrita, segreto: true, aiuto: "Che cosa chiude la conversazione" }
+  ricercato: { etichetta: Ricercato, aiuto: "Reato, taglia e chi la offre" }
+  statura: { etichetta: Statura, tipo: scelta, opzioni: [minore, maggiore, suprema], segreto: true }
+  affetti:
+    { etichetta: Affetti, tipo: righe, segno: passi, segreto: true, aiuto: "Una persona cara: cala se la trascura" }
+  progetti: { etichetta: Obiettivi in corso, tipo: righe, segno: passi, segreto: true, aiuto: "Es. comprare il porto" }
+  ritorsioni:
+    { etichetta: Ritorsioni, tipo: righe, segno: spunta, segreto: true, aiuto: "Dalla più lieve alla più grave" }
+  domande:
+    {
+      etichetta: Domande aperte,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una domanda a cui risponde il gioco",
+    }
+  rivelazioni:
+    {
+      etichetta: Rivelazioni,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una conclusione a cui devono arrivare",
+    }
+  strutture: { etichetta: Strutture, tipo: righe, segno: passi, aiuto: "Es. fucina: ripara armi e armature" }
+  mantenimento: { etichetta: Mantenimento, aiuto: "Es. 30 mo al mese" }
+  degrado: { etichetta: Se viene trascurato, segreto: true, aiuto: "Es. il personale se ne va, i vicini rubano" }
+  aperto: { etichetta: La soluzione si decide giocando, tipo: si_no, segreto: true }
+  saldezza: { etichetta: Morale, tipo: numero, segreto: true, pannello: incontro }
+  confidenza: { etichetta: Influenza del gruppo, tipo: numero, segreto: true, pannello: influenza }
+  favori:
+    {
+      etichetta: Favori,
+      tipo: righe,
+      segreto: true,
+      pannello: influenza,
+      aiuto: "Punteggio e favore. Es. 3: apre l'archivio",
+    }
+  tenuta: { etichetta: Tenuta, tipo: scelta, opzioni: [salda, debole], segreto: true, pannello: posizione }
+  avanzamento: { etichetta: Avanzamento, tipo: numero, segreto: true, pannello: avanzamento }
+  complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
+  scorta:
+    { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  pagato_il: { etichetta: Pagato il, aiuto: "Es. 12 marzo 1021", segreto: true, pannello: rifugio }
+
 # GLI ASSI: scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Nella nota si scrive il numero. Come i
 # campi, un asse si definisce una volta sola e vuol dire la stessa cosa ovunque; un tipo può cambiarne le etichette.
 # Sono del master: non vanno nel sito dei giocatori, a meno di `segreto: false`. Anche una scelta può avere due `poli`,
@@ -381,6 +433,9 @@ assi:
   integrita:
     poli: [Rovina, Integrità]
     gradi: [crollato, pericolante, danneggiato, solido, intatto]
+  fortificazione:
+    poli: [Indifeso, Fortificato]
+    gradi: [senza difese, qualche guardia, palizzata e milizia, mura e guarnigione, quasi inespugnabile]
   sovrannaturale:
     poli: [Mondano, Sovrannaturale]
     gradi: [nessuna traccia di magia, qualche diceria, segni sporadici, magia quotidiana, leggi naturali alterate]
@@ -530,6 +585,7 @@ tipi:
       dungeon: complesso da esplorare
       stanza: ambiente di un altro luogo
       rovina: costruzione abbandonata o distrutta
+      rifugio: "covo, rocca o nave del gruppo"
       natura: "bosco, fiume, montagna"
       via: "strada, rotta, valico"
       piano: "altro piano d'esistenza"
@@ -542,6 +598,7 @@ tipi:
       citazione: atmosfera
       forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
       vista: [-si_trova_in, -ha_sede_in]
+    pannelli: [rifugio]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
       Società: [Abitanti e presenze, Attività, Potere, assi]
@@ -580,7 +637,7 @@ tipi:
           -si_trova_in,
           -viene_da,
         ]
-      Attività: [uso, economia, servizi, orari, personale, manca, retro]
+      Attività: [uso, economia, servizi, orari, personale, strutture, mantenimento, degrado, manca, retro]
       Potere:
         [governo, comanda, tensione, difese, capoluogo_di, -capoluogo_di, -controlla, -rivendica, -ha_sede_in, -vale_in]
       Pericoli: [minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
@@ -591,8 +648,9 @@ tipi:
       apertura: { per: [regione, insediamento, quartiere] }
       tradizione: { per: [regione, insediamento, quartiere] }
       selvaggio: { per: [regione, rovina, natura, via] }
-      integrita: { per: [edificio, dungeon, stanza, rovina, via] }
-      affollamento: { per: [insediamento, quartiere, edificio, dungeon, stanza, rovina, via] }
+      fortificazione: { per: [insediamento] }
+      integrita: { per: [edificio, rifugio, dungeon, stanza, rovina, via] }
+      affollamento: { per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via] }
       sovrannaturale: {}
       notorieta: {}
     campi:
@@ -628,11 +686,15 @@ tipi:
       # Che cosa si costruisce
       uso: { per: [edificio], base: true, aiuto: "Es. locanda, bisca clandestina" }
       orari: { per: [edificio] }
-      personale: { per: [edificio] }
+      personale: { per: [edificio, rifugio] }
+      strutture: { per: [rifugio], base: true }
+      mantenimento: { per: [rifugio], base: true }
+      degrado: { per: [rifugio] }
+      pagato_il: { per: [rifugio] }
       retro: { per: [edificio] }
-      accesso: { per: [edificio, dungeon, stanza, rovina, piano], base: true }
-      difese: { per: [insediamento, edificio, dungeon] }
-      origine: { per: [edificio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
+      accesso: { per: [edificio, rifugio, dungeon, stanza, rovina, piano], base: true }
+      difese: { per: [insediamento, edificio, dungeon, rifugio] }
+      origine: { per: [edificio, rifugio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
       # Che cosa si esplora
       era: { per: [rovina], base: true }
       caduta: { per: [rovina], base: true }
@@ -673,19 +735,20 @@ tipi:
     scheda:
       colore: blue
       immagine: ritratto
-      riga: [ruolo, titolo, eta, pronomi, giocatore, stato, verso_di_voi]
+      riga: [ruolo, titolo, eta, pronomi, giocatore, stato, statura, verso_di_voi]
       legami: [si_trova_in, guida, fa_parte_di, serve]
       citazione: frase
       forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
     linguette:
       Carattere: [Identità, Personalità, assi]
-      Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali]
+      Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali, influenza]
       Trama: [Piani, Storia, Nella campagna]
-      Gioco: [Combattimento, gioco]
+      Gioco: [Combattimento, incontro, gioco]
     sezioni:
       Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
-      Personalità: [vuole, teme, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
-      Famiglia e affetti: [genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
+      Personalità:
+        [vuole, dovere, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+      Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
       Potere e appartenenza:
         [
           guida,
@@ -702,13 +765,27 @@ tipi:
           ha_creato,
         ]
       Alleati e rivali:
-        [verso_di_voi, offre, alleato_di, nemico_di, deve_a, -deve_a, ha_tradito, -ha_tradito, caccia, -caccia]
-      Piani: [piano, mossa, conseguenza, cerca]
+        [
+          verso_di_voi,
+          offre,
+          convince,
+          irrita,
+          alleato_di,
+          nemico_di,
+          deve_a,
+          -deve_a,
+          ha_tradito,
+          -ha_tradito,
+          caccia,
+          -caccia,
+        ]
+      Piani: [statura, piano, mossa, conseguenza, ritorsioni, domande, cerca]
       Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
       Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
       Nella campagna:
         [
           sa,
+          ricercato,
           gancio,
           verita,
           -affidata_da,
@@ -739,6 +816,7 @@ tipi:
       interessi: { per: [giocante], base: true }
       passato: { per: [giocante, principale] }
       promessa: { per: [giocante] }
+      affetti: { per: [giocante] }
       # Di chi conduce
       vuole: { base: [principale, antagonista] }
       teme: { base: [principale] }
@@ -754,6 +832,17 @@ tipi:
       sconfitta: { per: [antagonista] }
       conseguenza: {}
       # Per dargli voce
+      istinto: {}
+      dovere: {}
+      convince: { per: [principale, antagonista, comparsa] }
+      irrita: { per: [principale, antagonista, comparsa] }
+      confidenza: { per: [principale, antagonista, comparsa] }
+      favori: { per: [principale, antagonista, comparsa] }
+      saldezza: { per: [principale, antagonista, comparsa] }
+      statura: { per: [antagonista] }
+      ritorsioni: { per: [antagonista] }
+      domande: { per: [giocante, antagonista] }
+      ricercato: {}
       modi: { base: [comparsa] }
       frase: { base: [comparsa] }
       titolo: {}
@@ -798,17 +887,19 @@ tipi:
       Natura: [Natura, Ecologia]
       Condotta: [Comportamento, Volontà, Patti e alleanze, assi]
       Trama: [Nella campagna]
-      Gioco: [Combattimento, gioco]
+      Gioco: [Combattimento, incontro, gioco]
     sezioni:
       Natura: [unica, aspetto, eta, materia, era, origine, specie_di, -specie_di, -ha_creato]
       Ecologia: [si_trova_in, viene_da, ambiente, tana, dieta, ritmo, branco, diffusione, segni]
-      Comportamento: [comportamento, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
+      Comportamento:
+        [comportamento, istinto, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
       Volontà: [vuole, piano, mossa, conseguenza, stato, verso_di_voi, ordine, presenza, trattiene, pace]
       Patti e alleanze: [offre, chiede, vincolo, richiamo, serve, guida, alleato_di, nemico_di]
       Combattimento: [pericolo, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
       Nella campagna:
         [
           intoccata,
+          ricercato,
           dicerie,
           gancio,
           verita,
@@ -864,6 +955,9 @@ tipi:
       usanza: { per: [gigante, umanoide], base: [umanoide] }
       struttura: { per: [gigante, umanoide], aiuto: "Dimensione dei gruppi e gerarchia" }
       # Di tutte
+      istinto: {}
+      saldezza: {}
+      ricercato: { per: [unica] }
       branco: {}
       segni: { aiuto: "Es. orme, carcasse, silenzio" }
       diffusione: {}
@@ -902,12 +996,12 @@ tipi:
       vista: [-fa_parte_di]
     linguette:
       Struttura: [Identità, Scopi, Organizzazione, assi]
-      Potere: [Dottrina, Risorse, Territorio]
+      Potere: [Dottrina, Risorse, Territorio, posizione]
       Rapporti: [Rapporti, Conflitti]
       Trama: [Storia, Nella campagna]
     sezioni:
       Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
-      Scopi: [obiettivo, metodi, mossa, conseguenza, colpo, cerca]
+      Scopi: [obiettivo, progetti, metodi, mossa, conseguenza, colpo, domande, cerca]
       Organizzazione:
         [
           -guida,
@@ -943,7 +1037,8 @@ tipi:
         ]
       Territorio: [ha_sede_in, si_trova_in, territorio, controlla, rivendica]
       Rapporti: [verso_di_voi, offre, chiede, alleato_di, serve, -serve, deve_a, -deve_a]
-      Conflitti: [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, tattica, morale, divisione, debolezza]
+      Conflitti:
+        [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, ritorsioni, tattica, morale, divisione, debolezza]
       Storia: [origine, dicerie, -ha_creato, -racconta_di]
       Nella campagna:
         [gancio, verita, -affidata_da, -coinvolge, causa, -colpisce, -porta_a, -partecipa, legato_a, -in_gioco]
@@ -960,6 +1055,10 @@ tipi:
       obiettivo: { base: true, segreto: true }
       metodi: { base: true }
       struttura: { base: true }
+      progetti: {}
+      ritorsioni: {}
+      domande: {}
+      tenuta: {}
       portata: {}
       membri: {}
       stato: { opzioni: [in ascesa, stabile, in crisi, in guerra, in clandestinità, sciolta] }
@@ -1028,7 +1127,7 @@ tipi:
       vista: [coinvolge]
     linguette:
       Svolgimento: [Tempo e luogo, Forze in campo, Svolgimento, assi]
-      Conseguenze: [Cause, Conseguenze]
+      Conseguenze: [Cause, Conseguenze, effetti]
       Trama: [Nella campagna]
     sezioni:
       Tempo e luogo: [quando, stato, portata, durata, ritorno, si_trova_in, accade_in]
@@ -1036,7 +1135,7 @@ tipi:
       Cause: [perche, origine, -causa]
       Svolgimento: [segni, attivita, riti, testimoni, mossa]
       Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
-      Nella campagna: [scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna: [domande, scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       gravita: {}
       notorieta: {}
@@ -1046,6 +1145,7 @@ tipi:
       in_breve: { base: true }
       quando: { base: true }
       stato: { base: true, opzioni: [annunciato, in corso, concluso, sventato] }
+      domande: {}
       portata: {}
       posta: { per: [conflitto], base: true }
       segni: { per: [calamità, intrigo], base: true }
@@ -1091,16 +1191,17 @@ tipi:
       legami: [affidata_da, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
       vista: [coinvolge, -porta_a]
+    pannelli: [avanzamento, teoria]
     linguette:
       Incarico: [Incarico, Svolgimento, assi]
       Sviluppi: [Ostacoli, Conclusione]
       Trama: [Nella campagna]
     sezioni:
       Incarico: [affidata_da, obiettivo, status, kind, entro, durata, rewards]
-      Svolgimento: [si_trova_in, tappe, segni, difese, coinvolge]
+      Svolgimento: [rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
       Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
       Conclusione: [successo, conseguenza, esito, causa]
-      Nella campagna: [gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
     assi:
       difficolta: {}
       urgenza: {}
@@ -1110,13 +1211,18 @@ tipi:
       obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
       status: {}
       kind: {}
+      avanzamento: {}
+      complessita: { per: [aperto] }
+      aperto: { per: [indagine] }
+      rivelazioni: { per: [-aperto], base: [indagine] }
+      domande: {}
       entro: { base: true }
       rewards: { base: true }
       complicazione: { base: true }
       gancio: {}
       minaccia: { per: [recupero, scorta, caccia, esplorazione, difesa], base: true }
       durata: { per: [scorta, esplorazione], aiuto: "Es. quattro giorni di viaggio" }
-      verita: { per: [indagine], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
+      verita: { per: [indagine, -aperto], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
       successo: {}
       conseguenza: { etichetta: In caso di fallimento }
       esito: {}
@@ -1146,7 +1252,7 @@ tipi:
       citazione: contenuto
       forte: [uso, potere, prezzo, rimedio]
     linguette:
-      Uso: [Descrizione, Uso, Rischi, assi, gioco]
+      Uso: [Descrizione, Uso, Rischi, assi, scorta, gioco]
       Provenienza: [Possesso, Storia]
       Trama: [Nella campagna]
     sezioni:
@@ -1171,6 +1277,7 @@ tipi:
       equipaggio: { per: [veicolo], base: true }
       carico: { per: [veicolo] }
       potere: { base: true }
+      scorta: { per: [arma, strumento, sostanza] }
       prezzo: {}
       valore: {}
       stato: {}

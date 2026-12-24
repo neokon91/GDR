@@ -1,4 +1,5 @@
 // LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
+import { citati, INDIZI, leggiRighe } from "./meccaniche";
 import { inCorso, prossimo, type Orologio } from "./tempo";
 import { pieno, testo, type Dati } from "./valori";
 
@@ -11,8 +12,6 @@ export type Guardata = {
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
 const CHIUSE = ["done", "failed"];
-/** Con meno di tre indizi, basta mancarne uno perché un'indagine si fermi. */
-const INDIZI = 3;
 
 type Regola = [titolo: string, manca: (n: Guardata) => boolean];
 const genere = (n: Guardata) => testo(n.fm.genere);
@@ -29,9 +28,18 @@ export const REGOLE: Regola[] = [
   ["Fazioni senza obiettivo", (n) => n.tipo === "fazione" && !pieno(n.fm.obiettivo)],
   ["Missioni senza committente", (n) => aperta(n) && !ha(n, "affidata_da")],
   [
+    "Rivelazioni con meno di tre indizi",
+    (n) => aperta(n) && leggiRighe(n.fm.rivelazioni).some((r) => !r.fatta && citati(r.testo).length < INDIZI),
+  ],
+  [
     "Indagini con meno di tre indizi",
+    // Con le rivelazioni si conta per ognuna; se la soluzione si decide giocando, gli indizi non puntano a niente.
     (n) =>
-      aperta(n) && genere(n) === "indagine" && n.legami.filter((l) => l.id === "porta_a" && l.inversa).length < INDIZI,
+      !leggiRighe(n.fm.rivelazioni).length &&
+      n.fm.aperto !== true &&
+      aperta(n) &&
+      genere(n) === "indagine" &&
+      n.legami.filter((l) => l.id === "porta_a" && l.inversa).length < INDIZI,
   ],
   ["Indizi senza destinazione", (n) => n.tipo === "indizio" && !ha(n, "porta_a")],
   [

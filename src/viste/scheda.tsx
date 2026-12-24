@@ -9,6 +9,7 @@ import { Campi } from "./campi";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
 import { Linguette } from "./linguette";
+import { Pannelli } from "./meccaniche";
 import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
@@ -108,7 +109,11 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
         ...tipo.linguette.map((l) => {
           const sue = tipo.sezioni.filter((x) => l.sezioni.includes(x.titolo));
           const campi = tipo.campi.filter(
-            (c) => scritto(c, fm) && (c.asse ? l.pezzi.includes("assi") : sue.some((x) => x.campi.includes(c.chiave))),
+            (c) =>
+              scritto(c, fm) &&
+              (c.asse || c.pannello
+                ? l.pezzi.includes(c.pannello || "assi")
+                : sue.some((x) => x.campi.includes(c.chiave))),
           );
           const note = legami.filter((x) =>
             sue.some((y) => y.relazioni.includes(chiaveLegame(x.relazione, x.inversa))),
@@ -130,6 +135,9 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           <Icona nome="door-open" /> Elenca le stanze
         </button>
       )}
+      <Riparo>
+        <Pannelli p={p} nota={nota} tipo={tipo} nomi={tipo.pannelli} />
+      </Riparo>
       {orologio && (
         <Riparo>
           {compila ? (
@@ -186,6 +194,11 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
         >
           {parti}
         </Lettura>
+      )}
+      {parte && (
+        <Riparo>
+          <Pannelli p={p} nota={nota} tipo={tipo} nomi={parte.pezzi} />
+        </Riparo>
       )}
       {qui("gioco") && (
         <>

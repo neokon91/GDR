@@ -143,6 +143,7 @@ prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra
   const regia = pagina.locator(".gdr-regia");
   await regia.waitFor();
   assert.match(await regia.innerText(), /Sessione 1/);
+  assert.ok(await regia.locator("button", { hasText: "Reazione" }).count(), "i tiri di chi è sulla mappa");
   await regia.locator(".gdr-voce input").first().click();
   await attendi(900);
   assert.match(await o.leggi("Sessioni/Sessione 1.md"), /fatta: false/);
@@ -212,6 +213,38 @@ prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", asy
     .locator(".mod-root .workspace-tab-header")
     .evaluateAll((x) => x.map((e) => e.getAttribute("aria-label")));
   assert.ok(aperte.includes("Mara") && aperte.some((x) => x.includes("atlasmap")), aperte.join());
+});
+
+prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e l'altra", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  const linguetta = (t) => qui(".gdr-schede button", { hasText: t }).click();
+  await dentro(async (n) => {
+    await n.note.crea("fazione", "Casa Tarsi", { influenza: 3, progetti: ["[1/2] Comprare il porto"] });
+    await n.note.crea("missione", "Chi ha spento il faro", { genere: "indagine", status: "active", difficolta: 3 });
+  });
+  await attendi(1200);
+  await nota("Casa Tarsi");
+  await linguetta("Potere");
+  await qui("button", { hasText: "Guadagna terreno" }).click();
+  await attendi(900);
+  assert.match(await leggi("Fazioni/Casa Tarsi.md"), /^influenza: 4$[\s\S]*^tenuta: debole$/m);
+  await linguetta("Rapporti");
+  await qui(".gdr-mancano button", { hasText: "Ritorsioni" }).click();
+  await qui('.gdr-righe input[placeholder*="lieve"]').fill("Bruciano il molo");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  await qui(".gdr-righe").getByLabel("Bruciano il molo", { exact: true }).check();
+  await attendi(900);
+  assert.match(await leggi("Fazioni/Casa Tarsi.md"), /- "\[x\] Bruciano il molo"/);
+  await nota("Chi ha spento il faro");
+  await qui("button", { hasText: "Segna una tappa" }).click();
+  await attendi(900);
+  assert.match(await leggi("Missioni/Chi ha spento il faro.md"), /avanzamento: 8/);
+  await nota("Sessione 1");
+  await linguetta("Chiudi");
+  await qui("button", { hasText: "Tira per tutte" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
 });
 
 prova("il sito dei giocatori non contiene segreti", async () => {

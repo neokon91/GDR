@@ -11,6 +11,12 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Campi riservati:** l'occhio barrato indica i campi visibili solo al master.
 - **Relazioni:** cita un'altra nota nel testo con `[[`, poi scegli la relazione in fondo alla nota. La relazione inversa si aggiorna da sola. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Linguette:** «Panoramica» raccoglie l'essenziale; le altre linguette dividono il resto per argomento, per esempio «Carattere», «Rapporti», «Trama» e «Gioco». Il numero accanto al nome conta i campi e i legami già scritti. Con le frecce si passa da una all'altra.
+- **Meccaniche:** valgono con qualunque sistema e sono tutte facoltative; finché non le usi vedi solo un «+».
+  - *Personaggi e creature:* tiro di reazione, morale, influenza del gruppo con i suoi favori.
+  - *Fazioni:* obiettivi che avanzano, ritorsioni dalla più lieve alla più grave, posizione che sale o scende.
+  - *Missioni:* dieci caselle di avanzamento, rivelazioni con i loro indizi, soluzione decisa giocando.
+  - *Oggetti e risorse:* una scorta che cala da sola. *Luoghi:* il rifugio del gruppo, con strutture e mantenimento.
+  - *Sessione:* «Prepara» dice chi si fa vivo, «Chiudi» fa muovere fazioni, missioni e rifugio.
 - **Sezioni:** i campi e i legami di ogni nota sono divisi per tema, per esempio «Personalità», «Piani» e «Storia» in un personaggio. Il «+» accanto a un tema aggiunge un campo.
 - **Assi:** scale da 1 a 5 fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
 - **Mondo:** «Apri la nota del mondo», nella Home, per descrivere premessa, tono, cosmologia e argomenti da escludere.

@@ -1,0 +1,146 @@
+// Quello che si muove fra una sessione e l'altra: chi si fa vivo, le fazioni, le missioni, la casa del gruppo.
+import { Notice } from "obsidian";
+import { useState } from "preact/hooks";
+import { avanza, leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { senzaLink, type Campo } from "../cuore/modello";
+import type Nucleo from "../main";
+import type { Legame, Nota } from "../servizi/indice";
+import { Icona, LinkNota, Sezione } from "./comuni";
+import { Avanzamento, Rifugio } from "./meccaniche";
+import { Righe } from "./righe";
+
+const campoDi = (p: Nucleo, n: Nota, chiave: string): Campo | undefined =>
+  p.config.tipo(n.tipo)?.campi.find((c) => c.chiave === chiave);
+
+type Trovato = ReturnType<Nucleo["sessioni"]["siFannoVivi"]>[number];
+/** Preparando: un d6 per ogni rapporto dei giocanti dice chi entra in scena; e chi deve qualcosa a chi. */
+export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scena: (t: string) => void }) {
+  const { p, path, scene, scena } = props;
+  const [vivi, setVivi] = useState<Trovato[] | null>(null);
+  const rapporti = p.sessioni.rapporti();
+  const debiti = p.indice.gruppo().flatMap((pg) =>
+    p.indice
+      .legami(pg)
+      .filter((l) => l.relazione.id === "deve_a" && !l.finito && l.altra)
+      .map((l) => ({ pg, l })),
+  );
+  if (!rapporti.length) return null;
+  return (
+    <Sezione titolo="Rapporti del gruppo">
+      {debiti.length > 0 && (
+        <ul>
+          {debiti.map(({ pg, l }, i) => {
+            return (
+              <li key={i}>
+                <LinkNota p={p} nota={pg} da={path} /> {l.etichetta.toLowerCase()}{" "}
+                <LinkNota p={p} nota={l.altra!} da={path} /> {l.motivo && <small>{l.motivo}</small>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div class="gdr-riga">
+        <button class="gdr-piccolo" onClick={() => setVivi(p.sessioni.siFannoVivi())}>
+          <Icona nome="dices" /> Chi si fa vivo?
+        </button>
+        <small>
+          Un d6 per {rapporti.length === 1 ? "il solo rapporto" : `ognuno dei ${rapporti.length} rapporti`}: contano 5 e
+          6.
+        </small>
+      </div>
+      {vivi && !vivi.length && <p class="gdr-piano">Nessuno, questa volta.</p>}
+      {vivi?.map((v, i) => (
+        <div key={i} class="gdr-proposta">
+          <div>
+            <LinkNota p={p} nota={v.altra} da={path} /> <small>{v.come}</small>
+            <p>{senzaLink(v.scena)}</p>
+          </div>
+          <button class="gdr-piccolo" disabled={scene.includes(v.scena)} onClick={() => scena(v.scena)}>
+            <Icona nome="plus" /> Scena
+          </button>
+        </div>
+      ))}
+    </Sezione>
+  );
+}
+
+/** Chiudendo: le missioni attive, le domande a cui il gioco ha risposto, gli obiettivi delle fazioni, il rifugio. */
+export function FraLeSessioni(props: {
+  p: Nucleo;
+  path: string;
+  inGioco: Legame[];
+  fatto: boolean;
+  annota: (t: string) => void;
+}) {
+  const { p, path, inGioco, fatto, annota } = props;
+  const attive = p.indice.diTipo("missione").filter((n) => n.fm.status === "active");
+  const usate = new Set([...attive, ...inGioco.flatMap((l) => l.altra ?? []), ...p.indice.gruppo()]);
+  const conDomande = [...usate].filter((n) => leggiRighe(n.fm.domande).some((r) => !r.fatta));
+  const fazioni = p.indice
+    .diTipo("fazione")
+    .filter((n) => n.fm.stato !== "sciolta" && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta));
+  const rifugi = p.indice.diTipo("luogo").filter((n) => n.fm.genere === "rifugio");
+  /** Ogni fazione si muove su un obiettivo solo, il primo non finito: un mondo che corre troppo non si segue. */
+  const turno = async () => {
+    const righe: string[] = [];
+    for (const n of fazioni) {
+      const quanto = avanza(1 + Math.floor(Math.random() * 6), n.fm.tenuta !== "debole");
+      if (!quanto) continue;
+      await p.note.cambiaFm(n.file, (fm) => {
+        const tutte = leggiRighe(fm.progetti, 6),
+          r = tutte.find((x) => !x.fatta);
+        if (!r) return;
+        r.passi = Math.min(r.totali, r.passi + quanto);
+        fm.progetti = tutte.map(scriviRiga);
+        const fine = r.passi >= r.totali;
+        righe.push(`[[${n.nome}]]: ${r.testo}, ${fine ? "obiettivo raggiunto" : `${r.passi} di ${r.totali}`}.`);
+      });
+    }
+    new Notice(righe.length ? senzaLink(righe.join("\n")) : "Nessuna fazione si muove.", 8000);
+    annota(["**Turno delle fazioni.**", ...(righe.length ? righe : ["Nessuna si muove."])].join("\n\n"));
+  };
+  return (
+    <>
+      {attive.length > 0 && (
+        <Sezione titolo="Missioni attive">
+          {attive.map((n) => (
+            <div key={n.file.path} class="gdr-fila">
+              <LinkNota p={p} nota={n} da={path} />
+              <Avanzamento p={p} nota={n} tipo={p.config.tipo(n.tipo)!} />
+            </div>
+          ))}
+        </Sezione>
+      )}
+      {conDomande.length > 0 && (
+        <Sezione titolo="Domande aperte">
+          <p class="gdr-piano">Spunta quelle a cui avete risposto. Clicca il testo per scrivere la risposta.</p>
+          {conDomande.map((n) => (
+            <div key={n.file.path} class="gdr-fila">
+              <LinkNota p={p} nota={n} da={path} />
+              <Righe p={p} nota={n} campo={campoDi(p, n, "domande")!} aggiungi={false} solo={(r) => !r.fatta} />
+            </div>
+          ))}
+        </Sezione>
+      )}
+      {fazioni.length > 0 && (
+        <Sezione titolo="Turno delle fazioni">
+          <button class="gdr-piccolo" onClick={() => void turno()}>
+            <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
+          </button>
+          {fazioni.map((n) => (
+            <div key={n.file.path} class="gdr-fila">
+              <LinkNota p={p} nota={n} da={path} />
+              <Righe p={p} nota={n} campo={campoDi(p, n, "progetti")!} aggiungi={false} solo={(r) => !r.fatta} />
+            </div>
+          ))}
+        </Sezione>
+      )}
+      {rifugi.map((n) => (
+        <Sezione key={n.file.path} titolo="Rifugio">
+          <LinkNota p={p} nota={n} da={path} />
+          <Rifugio p={p} nota={n} tipo={p.config.tipo(n.tipo)!} />
+        </Sezione>
+      ))}
+    </>
+  );
+}

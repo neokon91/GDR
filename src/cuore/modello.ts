@@ -1,12 +1,13 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
 import { parse, stringify } from "yaml";
 import { controlla, rendi } from "./modelli";
+import { leggiRighe } from "./meccaniche";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
   chiave: string;
   etichetta: string;
-  tipo: "testo" | "numero" | "si_no" | "scelta" | "lista" | "coppie" | "voci";
+  tipo: "testo" | "numero" | "si_no" | "scelta" | "lista" | "righe" | "coppie" | "voci";
   /** Le scelte: che cosa si scrive nella nota, e come si legge. */
   opzioni: { valore: string; nome: string }[];
   segreto: boolean;
@@ -16,7 +17,7 @@ export type Campo = {
   aiuto: string;
   /** Si vede subito, anche vuoto: sempre, o solo in questi generi. */
   base: boolean | string[];
-  /** Solo per questi generi, o se questi sì sono spuntati; nessuno vuol dire sempre. */
+  /** Solo per questi generi, o se questi sì sono spuntati; con `-` davanti, tranne. Nessuno vuol dire sempre. */
   per: string[];
   /** Nei moduli: segue un campo del mondo, scritto `tipo.campo`. */
   da: string;
@@ -24,6 +25,10 @@ export type Campo = {
   poli: string[];
   /** È un asse: nella nota sta scritto il numero del gradino, da 1 a 5. */
   asse: boolean;
+  /** Nelle righe: che cosa sta davanti a ognuna. */
+  segno: "spunta" | "passi" | "";
+  /** Lo mostra e lo scrive un pannello, non l'elenco dei campi. */
+  pannello: string;
 };
 /** Com'è fatta la scheda di un tipo quando si legge: ogni cosa ha la forma di quello che è. */
 export type Forma = {
@@ -65,6 +70,8 @@ export type Tipo = {
   /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
   sezioni: Parte[];
   linguette: Linguetta[];
+  /** I pannelli in Panoramica; gli altri li nominano le linguette. */
+  pannelli: string[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
   uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
@@ -100,8 +107,21 @@ export type Modulo = {
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
-const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "coppie", "voci"]);
-const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per", "da", "poli"]);
+const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "righe", "coppie", "voci"]);
+const DI_UN_CAMPO = new Set([
+  "etichetta",
+  "tipo",
+  "opzioni",
+  "segreto",
+  "in",
+  "aiuto",
+  "base",
+  "per",
+  "da",
+  "poli",
+  "segno",
+  "pannello",
+]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
 const RISERVATE = new Set([
   "tipo",
@@ -144,7 +164,11 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   da: "",
   poli: [],
   asse: false,
+  segno: "",
+  pannello: "",
 });
+/** Un campo che non sta nell'elenco dei campi: un asse, o quello che mostra un pannello. */
+export const aParte = (c: Campo): boolean => c.asse || !!c.pannello;
 
 /** I campi di un tipo. Quelli del vocabolario si citano per nome: il tipo può ritoccarli, ma non cambiarne la forma. */
 function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {}): Campo[] {
@@ -168,7 +192,9 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       continue;
     }
     if (!TIPI_CAMPO.has(tipo)) {
-      guai.push(`${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, lista, coppie, voci)`);
+      guai.push(
+        `${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, lista, righe, coppie, voci)`,
+      );
       continue;
     }
     const opzioni = Array.isArray(c.opzioni)
@@ -197,6 +223,8 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       da: testo(c.da),
       poli: poli.length === 2 && opzioni.length === GRADINI ? poli : [],
       asse: false,
+      segno: c.segno === "passi" || c.segno === "spunta" ? c.segno : "",
+      pannello: testo(c.pannello),
     });
   }
   return out;
@@ -248,7 +276,11 @@ const campoGenere = (generi: Genere[], domanda: string): Campo => ({
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
 });
 /** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
-export const riguarda = (c: Campo, che: string[]): boolean => !c.per.length || c.per.some((x) => che.includes(x));
+export const riguarda = (c: Campo, che: string[]): boolean => {
+  const no = c.per.filter((x) => x.startsWith("-")),
+    si = c.per.filter((x) => !x.startsWith("-"));
+  return !no.some((x) => che.includes(x.slice(1))) && (!si.length || si.some((x) => che.includes(x)));
+};
 /** Che cos'è una nota: il suo genere, e i sì che ha spuntato (`unica`). Da questo dipende quali campi ha. */
 export const cheCose = (campi: Campo[], fm: Dati): string[] =>
   [testo(fm.genere), ...campi.flatMap((c) => (c.tipo === "si_no" && fm[c.chiave] === true ? [c.chiave] : []))].filter(
@@ -280,7 +312,8 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   };
 }
 
-const PEZZI = ["assi", "gioco", "mappa"];
+export const PANNELLI = ["incontro", "influenza", "posizione", "avanzamento", "teoria", "scorta", "effetti", "rifugio"];
+const PEZZI = ["assi", "gioco", "mappa", ...PANNELLI];
 function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
   const sezioni = Object.keys(oggetto(t.sezioni));
   return Object.entries(oggetto(t.linguette)).map(([titolo, x]) => {
@@ -319,7 +352,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     const generi = Object.entries(oggetto(t.generi)).map(([g, d]) => ({ nome: g, descrizione: testo(d) }));
     const suoi = [...campi(t.campi, id, guai, vocabolario), ...assi(t.assi, id, guai, oggetto(grezzo.assi))];
     for (const c of suoi)
-      for (const g of [...c.per, ...(Array.isArray(c.base) ? c.base : [])])
+      for (const g of [...c.per.map((x) => x.replace(/^-/, "")), ...(Array.isArray(c.base) ? c.base : [])])
         if (!generi.some((x) => x.nome === g) && !suoi.some((x) => x.chiave === g && x.tipo === "si_no"))
           guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
     if (generi.length) suoi.unshift(campoGenere(generi, testo(t.genere)));
@@ -341,6 +374,9 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
         relazioni: [],
       })),
       linguette: linguette(t, id, guai),
+      pannelli: lista(t.pannelli)
+        .map(testo)
+        .filter((x) => PANNELLI.includes(x) || (guai.push(`${id}: il pannello «${x}» non c'è`), false)),
       uno: t.uno === true,
       nasce: oggetto(t.nasce),
     });
@@ -471,7 +507,7 @@ export function postoLegame(t: Tipo, chiave: string): number {
 }
 /** I campi divisi per sezione, nell'ordine del tipo; quelli che nessuna nomina vanno in fondo, sotto `altro`. */
 export function perSezione(t: Tipo, tutti: Campo[], altro = "Altri dettagli"): { titolo: string; campi: Campo[] }[] {
-  const campi = tutti.filter((c) => !c.asse);
+  const campi = tutti.filter((c) => !aParte(c));
   const nominati = new Set(t.sezioni.flatMap((a) => a.campi));
   return [
     ...t.sezioni.map((a) => ({
@@ -546,9 +582,13 @@ export const allaNascita = (tipo: Tipo, mondo: string): Dati =>
   Object.fromEntries(Object.entries(tipo.nasce).map(([k, v]) => [k, typeof v === "string" ? rendi(v, { mondo }) : v]));
 /** Un valore come si legge: di una scelta, il suo nome. */
 export const leggibile = (c: Campo, v: unknown): string =>
-  c.tipo === "lista"
-    ? lista(v).map(testo).filter(Boolean).join(", ")
-    : (c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v));
+  c.tipo === "righe"
+    ? leggiRighe(v)
+        .map((r) => r.testo)
+        .join("; ")
+    : c.tipo === "lista"
+      ? lista(v).map(testo).filter(Boolean).join(", ")
+      : (c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v));
 
 const FENCE = "```";
 const CON_BLOCCO = ["sessione", "scontro", "tabella"];

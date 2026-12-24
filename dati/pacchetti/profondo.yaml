@@ -318,7 +318,7 @@ tipi:
       forte: [uso, origine, prezzo]
     linguette:
       Natura: [Natura, assi]
-      Economia: [Economia]
+      Economia: [Economia, scorta]
       Trama: [Nella campagna]
     sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
@@ -333,6 +333,7 @@ tipi:
       uso: { base: true }
       origine: { base: true, etichetta: Provenienza, aiuto: "Giacimenti, coltivazioni, laboratori" }
       diffusione: { base: true }
+      scorta: {}
       aspetto: {}
       valore: {}
       prezzo: { per: [magica] }

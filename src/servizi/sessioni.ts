@@ -1,6 +1,7 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
+import { leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -48,6 +49,21 @@ export class Sessioni {
       if (mossa && !nota.fm.passi_totali && ["ostile", "diffidente"].includes(testo(nota.fm.verso_di_voi)))
         out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
     }
+    /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
+    const contro = (n: Nota) =>
+      ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
+      indice.legami(n).some((l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante");
+    // Chi ha un conto aperto col gruppo passa alla ritorsione seguente, dalla più lieve alla più grave.
+    for (const nota of indice.tutte()) {
+      const colpo = contro(nota) && prossimaRitorsione(nota.fm);
+      if (colpo) out.push({ nota, perche: "ritorsione", scena: `${colpo} ([[${nota.nome}]])`, peso: 58 });
+    }
+    // Un obiettivo a un passo dalla fine si comincia a vedere.
+    for (const nota of indice.diTipo("fazione")) {
+      const quasi = leggiRighe(nota.fm.progetti).find((r) => r.totali && !r.fatta && r.passi >= r.totali - 1);
+      if (quasi)
+        out.push({ nota, perche: "obiettivo quasi raggiunto", scena: `${quasi.testo} ([[${nota.nome}]])`, peso: 48 });
+    }
     const attive = indice.diTipo("missione").filter((n) => n.fm.status === "active");
     for (const nota of attive) {
       const quando = tempo.quanto(testo(nota.fm.entro));
@@ -85,6 +101,50 @@ export class Sessioni {
       if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
     }
     return scegliProposte(out, { note: new Set(inGioco), scene });
+  }
+
+  /** Chi ha un rapporto forte con un giocante: alleati, nemici, chi li comanda, chi è in debito. */
+  rapporti(): { pg: Nota; altra: Nota; come: string; ostile: boolean }[] {
+    const CONTANO = ["alleato_di", "nemico_di", "serve", "deve_a", "fa_parte_di", "ha_tradito", "caccia"];
+    return this.p.indice.gruppo().flatMap((pg) =>
+      this.p.indice.legami(pg).flatMap((l) =>
+        l.altra &&
+        !l.finito &&
+        CONTANO.includes(l.relazione.id) &&
+        (l.altra.tipo === "fazione" || (l.altra.tipo === "personaggio" && l.altra.fm.genere !== "giocante"))
+          ? [
+              {
+                pg,
+                altra: l.altra,
+                come: l.etichetta.toLowerCase(),
+                ostile: ["nemico_di", "ha_tradito", "caccia"].includes(l.relazione.id),
+              },
+            ]
+          : [],
+      ),
+    );
+  }
+  /** Un d6 per ogni rapporto: col 6 si fa vivo, col 5 anche, ma vuole qualcosa. */
+  siFannoVivi() {
+    // Anche con tanti rapporti, più di tre in una sessione non ci stanno: si pescano a caso.
+    const inOrdineSparso = this.rapporti()
+      .map((r) => ({ r, k: Math.random() }))
+      .sort((a, b) => a.k - b.k)
+      .map((x) => x.r);
+    return inOrdineSparso
+      .flatMap((r) => {
+        const esito = siFaVivo(1 + Math.floor(Math.random() * 6));
+        if (!esito) return [];
+        const cosa = r.ostile
+          ? esito === "aiuto"
+            ? "commette un errore di cui approfittare"
+            : "colpisce, ma si scopre"
+          : esito === "aiuto"
+            ? "offre un aiuto"
+            : "offre un aiuto, e chiede qualcosa in cambio";
+        return [{ ...r, scena: `[[${r.altra.nome}]] ${cosa} ([[${r.pg.nome}]])` }];
+      })
+      .slice(0, 3);
   }
 
   // La fase è solo la scheda aperta: resta su questo dispositivo, non nella nota.

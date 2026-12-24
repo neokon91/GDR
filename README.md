@@ -100,6 +100,9 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 - **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro il «+» della loro sezione; la prosa va nel testo della nota.
 - **`linguette`** raggruppa le sezioni in schede interne, al massimo quattro oltre alla «Panoramica», e dice dove stanno gli
   assi, i dati di gioco e la mappa. Chi ha pochi campi non ne ha.
+- **Le meccaniche** (`src/cuore/meccaniche.ts`, `src/viste/meccaniche.tsx`) sono pannelli che un tipo nomina in `linguette` o
+  in `pannelli`. I loro campi hanno `pannello:` e non stanno nelle sezioni. Un campo di tipo `righe` è un elenco che si spunta o
+  avanza, e nella nota resta testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. In `per`, un `-` davanti vuol dire tranne.
 - **Ogni tipo ha le sue sezioni** (`sezioni`): i temi in cui si dividono i campi e le relazioni, per esempio «Ecologia» e
   «Volontà» per una creatura, «Dottrina» e «Territorio» per una fazione. Un campo o una relazione sta in una sezione sola, e
   un test controlla che non ne resti fuori nessuno.

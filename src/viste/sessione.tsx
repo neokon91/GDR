@@ -12,6 +12,7 @@ import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
+import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
 import { Svela } from "./svela";
@@ -160,6 +161,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
           </div>
         ))}
       </Sezione>
+      <Rapporti p={p} path={path} scene={scene.map((s) => s.testo)} scena={scena} />
       <Sezione titolo="Scena iniziale">
         <Apertura p={p} valore={testo(dati.apertura)} scrivi={apertura} />
       </Sezione>
@@ -293,7 +295,8 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
   );
 }
 
-function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
+function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props) {
+  const annota = (t: string) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
   const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
   const appunti = lista(dati.note).map(testo).filter(Boolean);
@@ -341,6 +344,13 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
           <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />
         ))}
       </Sezione>
+      <FraLeSessioni
+        p={p}
+        path={path}
+        inGioco={inGioco}
+        fatto={appunti.some((n) => n.startsWith("**Turno delle fazioni"))}
+        annota={annota}
+      />
       <Sezione titolo="Questioni aperte">
         {restano.length ? (
           <ul>
