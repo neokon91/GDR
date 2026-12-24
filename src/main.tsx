@@ -40,14 +40,22 @@ type DatiPlugin = {
   raccolta: string;
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
 };
-type PrimoMondo = { mondo: string; premessa: string; gioco: string; luogo: string; chi: string; guaio: string };
+type PrimoMondo = {
+  mondo: string;
+  premessa: string;
+  gioco: string;
+  luogo: string;
+  chi: string;
+  guaio: string;
+  gente?: string;
+};
 
 export default class Nucleo extends Plugin {
   dati: DatiPlugin = {
     mondo: "",
     gioco: "",
     homeAllAvvio: true,
-    pacchetti: [],
+    pacchetti: ["profondo"],
     modello: 0,
     tabelle: 0,
     raccolta: "",
@@ -288,11 +296,12 @@ export default class Nucleo extends Plugin {
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
     const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);
-    const luogo = await this.note.crea("luogo", r.luogo);
+    const gente = r.gente ? await this.note.crea("cultura", r.gente) : null;
+    const luogo = await this.note.crea("luogo", r.luogo, gente ? { appartiene_a: link(gente) } : {});
     const chi = await this.note.crea("personaggio", r.chi, { si_trova_in: link(luogo) });
     const minaccia = { passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
     const guaio = await this.note.crea("evento", r.guaio, minaccia);
     await this.salva();
-    if (guaio ?? luogo ?? chi) new Notice("Fatto. Le prime note sono già collegate fra loro.");
+    if (guaio ?? luogo ?? chi ?? gente) new Notice("Fatto. Le prime note sono già collegate fra loro.");
   }
 }

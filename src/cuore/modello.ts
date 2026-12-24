@@ -63,12 +63,17 @@ export type Partenza = {
   genere: string;
   per: string[];
 };
+/** Il campo che presenta una nota in una frase; niente, se quel tipo non ne ha uno. */
+export const campoFrase = (t: Tipo): string =>
+  t.voce?.domande[0]?.campo ?? (t.campi.some((c) => c.chiave === "in_breve") ? "in_breve" : "");
 export type Voce = { domande: Domanda[]; aggiungi: Partenza[] };
 export type Tipo = {
   id: string;
   nome: string;
   icona: string;
   cartella: string;
+  /** Con quali altri tipi si trova, in «Crea» e nella Home. */
+  famiglia: string;
   /** Che cosa può essere una nota di questo tipo. */
   generi: Genere[];
   campi: Campo[];
@@ -408,6 +413,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       nome,
       icona: testo(t.icona) || "file",
       cartella,
+      famiglia: testo(t.famiglia) || "Altro",
       generi,
       campi: suoi,
       data: testo(t.data),

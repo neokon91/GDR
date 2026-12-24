@@ -20,9 +20,11 @@ prova("il primo avvio crea un mondo già collegato", async () => {
   await pagina.fill("#gdr-premessa", "Un arcipelago conteso");
   await pagina.fill("#gdr-luogo", "Aster");
   await pagina.fill("#gdr-chi", "Mara");
+  await pagina.fill("#gdr-gente", "Gente dei fari");
   await pagina.getByRole("button", { name: "Crea il mondo" }).or(pagina.locator(".gdr button.mod-cta")).first().click();
   await attendi(2000);
   assert.match(await leggi("Mondo/Astaria.md"), /in_breve: "?Un arcipelago conteso/);
+  assert.match(await leggi("Luoghi/Aster.md"), /appartiene_a:\n\s+- "\[\[Gente dei fari\]\]"/);
   assert.match(await leggi("Personaggi/Mara.md"), /si_trova_in:\n\s+- "\[\[Aster\]\]"/);
 });
 
@@ -156,11 +158,11 @@ prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note 
   await dentro(async (n) => {
     n.dati.gioco = "dnd55";
     await n.salva();
-    await n.note.crea("creatura", "Granchio Re");
+    await n.note.crea("creatura", "Granchio Re", { genere: "bestia" });
   });
   await attendi(1200);
   await nota("Granchio Re");
-  await qui(".gdr-scheda").getByLabel("Aspetto").click();
+  await qui(".gdr-domande button", { hasText: "Che cosa si vede per primo?" }).click();
   await pagina.keyboard.type("Vive sotto [[Moli");
   await pagina.locator(".suggestion-container .suggestion-item", { hasText: "Moli Vecchi" }).first().waitFor();
   await pagina.keyboard.press("Enter");
@@ -265,13 +267,6 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
 
 prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
-  // Culture e leggi stanno nel pacchetto «profondo».
-  await dentro(async (n) => {
-    n.dati.pacchetti = ["profondo"];
-    await n.salva();
-    await n.config.carica();
-  });
-  await attendi(800);
   await dentro((n) => n.note.crea("cultura", "Gente del sale", { tabu: "versare acqua" }));
   await dentro((n) => n.note.crea("luogo", "Salina", { genere: "insediamento", appartiene_a: ["[[Gente del sale]]"] }));
   await attendi(1200);
@@ -299,6 +294,37 @@ prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
   assert.match(scritta, /tensione: Manca un secchio/);
   // Quello che vale nel paese vale anche nella locanda.
   assert.match(await qui(".gdr-eredita").innerText(), /Gente del sale[\s\S]*versare acqua/);
+});
+
+prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome diventa un link", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro((n) =>
+    n.note.crea("leggenda", "La sete lunga", { in_breve: "Cento giorni senza pozzo" }, "A Salina la contano a secchi."),
+  );
+  await attendi(1200);
+  await dentro((n) => n.apriHome());
+  await attendi(500);
+  const home = pagina.locator(".gdr-home");
+  await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
+  // La locanda sta dentro il paese.
+  assert.match(await home.locator(".gdr-sfoglia li li", { hasText: "Locanda" }).last().innerText(), /Si paga in acqua/);
+  await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
+  assert.match(await home.innerText(), /Da continuare/);
+  await home.locator('input[type="search"]').fill("secchi");
+  await attendi(900);
+  assert.match(await home.innerText(), /La sete lunga\s+A Salina la contano a secchi/);
+  await home.locator('input[type="search"]').fill("");
+  await nota("La sete lunga");
+  await qui(".gdr-citate button", { hasText: "Salina" }).click();
+  await attendi(1000);
+  assert.match(await leggi("Leggende/La sete lunga.md"), /A \[\[Salina\]\] la contano/);
+  // «Crea»: nome, frase, tipo.
+  await dentro((n) => n.finestraCrea());
+  await pagina.locator(".gdr-crea input").first().fill("Legge del sale");
+  await pagina.locator(".gdr-crea input").nth(1).fill("Chi versa acqua paga");
+  await pagina.locator(".gdr-crea button", { hasText: "Legge" }).last().click();
+  await attendi(1200);
+  assert.match(await leggi("Leggi/Legge del sale.md"), /contenuto: "?Chi versa acqua paga/);
 });
 
 prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+Z", async () => {

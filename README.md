@@ -121,6 +121,9 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   (`gdr-legami`), senza cambiare i file. `domande` sono campi chiesti finché la voce è un abbozzo; senza testo, le risposte ne fanno
   le veci. `aggiungi` crea note già collegate. Usanze, tabù e leggi del posto non si copiano: `servizi/eredita.ts` li legge
   da cultura, popolo, divinità e leggi, risalendo i luoghi.
+- **I tipi stanno in famiglie** (`famiglia` nel modello): valgono per «Crea» e per la Home. `viste/sfoglia.tsx` dispone le note di un
+  tipo ad albero, se la relazione le mette una dentro l'altra, o in gruppi. `cuore/ricerca.ts` cerca nel testo e riconosce i nomi
+  scritti senza link. Missioni, indizi e scontri non hanno `voce`: al tavolo si consultano.
 - **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, dati brevi, legami in cima, citazione, carte in
   vista e se le carte sono passi; il resto va diviso per sezione, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
   «Compila» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.

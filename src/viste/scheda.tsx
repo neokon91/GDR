@@ -8,7 +8,7 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { BottoneAnnulla, Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
-import { Citate, Legami } from "./legami";
+import { Citate, Legami, Nominate } from "./legami";
 import { Linguette } from "./linguette";
 import { AggiungiQui, DaQuesteParti } from "./voce";
 import { Pannelli } from "./meccaniche";
@@ -313,6 +313,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       {dove && !parte && (
         <>
           <DaQuesteParti p={p} nota={nota} />
+          <Nominate p={p} nota={nota} />
           <Citate p={p} nota={nota} />
         </>
       )}

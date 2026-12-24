@@ -103,6 +103,10 @@ export class Manutenzione {
         8000,
       );
     }
+    if (da < 4 && !dati.pacchetti.includes("profondo")) {
+      dati.pacchetti = [...dati.pacchetti, "profondo"];
+      await this.p.config.carica();
+    }
     if (dati.modello !== MODELLO) {
       dati.modello = MODELLO;
       await this.p.salva();

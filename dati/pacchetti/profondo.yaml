@@ -1,4 +1,4 @@
-# Pacchetto facoltativo: si accende dalle impostazioni. I campi sono quelli del nucleo; qui solo quelli che mancano.
+# Pacchetto acceso da subito: si spegne dalle impostazioni. I campi sono quelli del nucleo; qui solo quelli che mancano.
 nome: Worldbuilding profondo
 descrizione: Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia.
 campi:
@@ -37,10 +37,26 @@ tipi:
     nome: Cultura
     icona: languages
     cartella: Culture
+    famiglia: Storia e sapere
     scheda:
       colore: orange
       legami: [si_trova_in, venera, parla]
       forte: [valori, usanza, tabu]
+    voce:
+      domande:
+        in_breve: "In una frase, che gente è?"
+        valori: "Che cosa conta più di tutto?"
+        usanza: "Che cosa fanno che altrove stupisce?"
+        tabu: "Che cosa non si fa mai?"
+        nomi: "Come si chiamano le persone?"
+        morti: "Che cosa fanno dei loro morti?"
+        cibo: "Che cosa si mangia quando arriva un ospite?"
+      aggiungi:
+        "Dove vive": { tipo: luogo, relazione: si_trova_in }
+        "Uno di loro": { tipo: personaggio, relazione: -appartiene_a }
+        "La loro divinità": { tipo: divinita, relazione: venera }
+        "La loro lingua": { tipo: lingua, relazione: parla }
+        "Una fazione": { tipo: fazione, relazione: -appartiene_a }
     linguette:
       Costumi: [Valori, Vita quotidiana]
       Identità: [Identità, assi]
@@ -78,12 +94,27 @@ tipi:
     nome: Popolo
     icona: users
     cartella: Popoli
+    famiglia: Abitanti
     scheda:
       colore: blue
       immagine: ritratto
       riga: [vita, diffusione]
       legami: [si_trova_in, appartiene_a]
       forte: [aspetto, dote, dicerie]
+    voce:
+      domande:
+        in_breve: "In una frase, chi sono?"
+        aspetto: "Come si riconoscono?"
+        dote: "Che cosa li distingue dagli altri popoli?"
+        origine: "Da dove vengono, secondo loro?"
+        nomi: "Come si chiamano fra loro?"
+        dicerie: "Che cosa dicono di loro gli altri?"
+      aggiungi:
+        "Dove vivono": { tipo: luogo, relazione: si_trova_in }
+        "Uno di loro": { tipo: personaggio, relazione: -appartiene_a }
+        "La loro cultura": { tipo: cultura, relazione: appartiene_a }
+        "La loro divinità": { tipo: divinita, relazione: venera }
+        "La loro lingua": { tipo: lingua, relazione: parla }
     linguette:
       Natura: [Caratteristiche, assi]
       Diffusione: [Diffusione]
@@ -113,6 +144,7 @@ tipi:
     nome: Divinità
     icona: sun
     cartella: Divinità
+    famiglia: Storia e sapere
     generi:
       maggiore: culto diffuso
       minore: culto locale o di categoria
@@ -125,6 +157,20 @@ tipi:
       riga: [ambito, portata]
       legami: [si_trova_in]
       forte: [chiede, offre]
+    voce:
+      domande:
+        in_breve: "In una frase, chi si prega?"
+        ambito: "Di che cosa si occupa?"
+        chiede: "Che cosa chiede a chi la venera?"
+        offre: "Che cosa dà in cambio?"
+        segni: "Come si fa sentire?"
+        riti: "Come la si prega?"
+        silenzio: "Di che cosa non parla mai?"
+      aggiungi:
+        "Un culto": { tipo: fazione, relazione: -venera }
+        "Un fedele": { tipo: personaggio, relazione: -venera }
+        "Un luogo sacro": { tipo: luogo, relazione: si_trova_in }
+        "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Natura: [Natura, assi]
       Culto: [Culto]
@@ -164,12 +210,25 @@ tipi:
     nome: Epoca
     icona: hourglass
     cartella: Epoche
+    famiglia: Storia e sapere
     data: inizio
     scheda:
       colore: orange
       riga: [inizio, fine]
       legami: [segue, -segue]
       forte: [resta]
+    voce:
+      domande:
+        in_breve: "In una frase, che tempi erano?"
+        valori: "In che cosa credeva la gente?"
+        resta: "Che cosa ne resta oggi?"
+        dicerie: "Che cosa se ne racconta?"
+        verita: "Che cosa è stato dimenticato?"
+      aggiungi:
+        "Un evento": { tipo: evento, relazione: -accade_in }
+        "L'epoca prima": { tipo: epoca, relazione: segue }
+        "L'epoca dopo": { tipo: epoca, relazione: -segue }
+        "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Tempo: [Tempo, assi]
       Trama: [Eredità, Nella campagna]
@@ -197,6 +256,7 @@ tipi:
     nome: Lingua
     icona: message-circle
     cartella: Lingue
+    famiglia: Storia e sapere
     generi:
       parlata: uso quotidiano
       dotta: testi e studi
@@ -206,6 +266,16 @@ tipi:
       colore: cyan
       riga: [diffusione]
       forte: [suono, parole]
+    voce:
+      domande:
+        in_breve: "In una frase, chi la parla e quando?"
+        suono: "Che suono ha?"
+        parole: "Quali parole conoscono anche gli stranieri?"
+        scrittura: "Come si scrive?"
+      aggiungi:
+        "Una cultura che la parla": { tipo: cultura, relazione: -parla }
+        "Un popolo che la parla": { tipo: popolo, relazione: -parla }
+        "Chi la conosce": { tipo: personaggio, relazione: -parla }
     sezioni:
       Forma: [suono, scrittura, parole, nomi]
       Diffusione: [diffusione, -parla]
@@ -230,6 +300,7 @@ tipi:
     nome: Leggenda
     icona: book-open-text
     cartella: Leggende
+    famiglia: Storia e sapere
     generi:
       mito: racconto delle origini
       leggenda: racconto di imprese
@@ -239,6 +310,18 @@ tipi:
       riga: [stato, diffusione]
       citazione: contenuto
       forte: [condizioni, verita]
+    voce:
+      domande:
+        in_breve: "In una frase, che cosa racconta?"
+        contenuto: "Come la racconta chi la sa a memoria?"
+        condizioni: "Che cosa deve accadere perché si avveri?"
+        dicerie: "Chi la racconta in un altro modo?"
+        verita: "Che cosa c'è di vero?"
+      aggiungi:
+        "Di chi parla": { tipo: personaggio, relazione: racconta_di }
+        "Il luogo": { tipo: luogo, relazione: racconta_di }
+        "L'oggetto": { tipo: oggetto, relazione: racconta_di }
+        "Il fatto da cui nasce": { tipo: evento, relazione: racconta_di }
     linguette:
       Racconto: [Racconto, Profezia, assi]
       Trama: [Nella campagna]
@@ -264,6 +347,7 @@ tipi:
     nome: Legge
     icona: scale
     cartella: Leggi
+    famiglia: Storia e sapere
     data: quando
     generi:
       legge: norma generale
@@ -276,6 +360,18 @@ tipi:
       legami: [-emana, vale_in]
       citazione: contenuto
       forte: [pena, chiede, offre, interesse]
+    voce:
+      domande:
+        contenuto: "In una frase, che cosa dice?"
+        pena: "Che cosa rischia chi la viola?"
+        chiede: "Che cosa impone?"
+        offre: "Che cosa concede?"
+        interesse: "A chi conviene?"
+        verita: "Perché è stata scritta davvero?"
+      aggiungi:
+        "Dove vale": { tipo: luogo, relazione: vale_in }
+        "Chi l'ha voluta": { tipo: personaggio, relazione: -emana }
+        "La fazione che la impone": { tipo: fazione, relazione: -emana }
     linguette:
       Norma: [Norma, Applicazione, assi]
       Trama: [Nella campagna]
@@ -305,6 +401,7 @@ tipi:
     nome: Risorsa
     icona: pickaxe
     cartella: Risorse
+    famiglia: Luoghi e cose
     generi:
       materia: materia prima
       prodotto: bene lavorato
@@ -316,6 +413,18 @@ tipi:
       riga: [diffusione, valore]
       legami: [-controlla]
       forte: [uso, origine, prezzo]
+    voce:
+      domande:
+        in_breve: "In una frase, che cos'è?"
+        uso: "A che cosa serve?"
+        origine: "Dove si trova, e come si ricava?"
+        prezzo: "Quanto vale, e per chi?"
+        verita: "Che cosa non sa chi la compra?"
+      aggiungi:
+        "Da dove viene": { tipo: luogo, relazione: -produce }
+        "Chi la controlla": { tipo: fazione, relazione: -controlla }
+        "Chi non può farne a meno": { tipo: luogo, relazione: -dipende_da }
+        "Un oggetto che se ne fa": { tipo: oggetto, relazione: -fatto_di }
     linguette:
       Natura: [Natura, assi]
       Economia: [Economia, scorta]
@@ -343,10 +452,24 @@ tipi:
     nome: Magia
     icona: sparkles
     cartella: Magie
+    famiglia: Storia e sapere
     scheda:
       colore: purple
       riga: [stato]
       forte: [origine, limiti, prezzo]
+    voce:
+      domande:
+        in_breve: "In una frase, che magia è?"
+        origine: "Da dove viene?"
+        limiti: "Che cosa non può fare?"
+        prezzo: "Che cosa costa a chi la usa?"
+        accesso: "Chi può impararla?"
+        segni: "Che cosa si nota quando qualcuno la usa?"
+      aggiungi:
+        "Chi la usa": { tipo: personaggio, relazione: -usa }
+        "Chi la insegna": { tipo: fazione, relazione: -usa }
+        "Un oggetto": { tipo: oggetto, relazione: -usa }
+        "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Pratica: [Natura, Pratica, assi]
       Trama: [Nella campagna]

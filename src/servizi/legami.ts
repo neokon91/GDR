@@ -1,6 +1,16 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
 import { Notice, type TFile } from "obsidian";
-import { conMotivo, destinazione, nomeDa, nomeFile, relazioniFra, type Partenza, type Verso } from "../cuore/modello";
+import {
+  campoFrase,
+  conMotivo,
+  destinazione,
+  nomeDa,
+  nomeFile,
+  relazioniFra,
+  type Partenza,
+  type Verso,
+} from "../cuore/modello";
+import { mettiLink } from "../cuore/ricerca";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { eVoce, Scegli, ScegliAzione, ScegliNota } from "../finestre/scegli";
@@ -62,7 +72,7 @@ export class Legami {
     }
     const file = await this.p.note.crea(t.id, pulito, {
       ...(che.genere && { genere: che.genere }),
-      ...(frase && { in_breve: frase }),
+      ...(frase && campoFrase(t) && { [campoFrase(t)]: frase }),
       // Quando il legame lo scrive lei, nasce già con quello.
       ...(che.inversa && { [relazione.id]: [this.p.note.link(n.file, `${t.cartella}/${pulito}.md`)] }),
     });
@@ -70,6 +80,15 @@ export class Legami {
     const nuova: Nota = { file, nome: file.basename, tipo: t.id, fm: {} };
     if (!che.inversa) await this.lega(n, nuova, { relazione, inversa: false });
     return nuova;
+  }
+
+  /** Un nome scritto nel testo diventa un link, la prima volta che compare. */
+  async linkNelTesto(n: Nota, altra: Nota, nome: string) {
+    let prima = "",
+      dopo = "";
+    const meta = this.p.app.metadataCache.fileToLinktext(altra.file, n.file.path);
+    await this.p.note.cambiaTesto(n.file.path, (t) => (dopo = mettiLink((prima = t), nome, meta)));
+    this.p.annulla.testo(n.file, prima, dopo);
   }
 
   lega(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {

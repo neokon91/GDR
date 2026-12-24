@@ -463,11 +463,35 @@ function Scrive(props: {
     el?.focus();
     if (el?.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length);
   }, []);
+  // Chiudendosi, la casella accorcia la pagina: se succede mentre il dito è giù, il bottone sotto scappa e il clic si perde.
+  const giu = useRef(false);
+  useEffect(() => {
+    const doc = r.current?.doc ?? activeDocument;
+    const segna = () => void (giu.current = true);
+    const alza = () => void (giu.current = false);
+    doc.addEventListener("pointerdown", segna, true);
+    doc.addEventListener("pointerup", alza);
+    return () => {
+      doc.removeEventListener("pointerdown", segna, true);
+      doc.removeEventListener("pointerup", alza);
+    };
+  }, []);
+  const esci = () => {
+    if (!giu.current) return props.fine();
+    const doc = r.current?.doc ?? activeDocument;
+    const dopo = () => {
+      doc.removeEventListener("pointerup", dopo, true);
+      doc.removeEventListener("pointercancel", dopo, true);
+      window.setTimeout(props.fine);
+    };
+    doc.addEventListener("pointerup", dopo, true);
+    doc.addEventListener("pointercancel", dopo, true);
+  };
   return (
     <div
       ref={r}
       class="gdr-scrive"
-      onFocusOut={props.fine}
+      onFocusOut={esci}
       onKeyDown={(e) => {
         if (e.key !== "Tab" || e.ctrlKey || e.altKey) return;
         e.preventDefault();

@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { chiaveLegame, postoLegame, relazioniFra } from "../cuore/modello";
 import type { Legame, Nota } from "../servizi/indice";
@@ -96,6 +96,32 @@ export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** I nomi di altre note scritti nel testo senza link: un clic e diventano link. */
+export function Nominate({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const giro = useMondo(p);
+  const [chi, setChi] = useState<{ nota: Nota; nome: string }[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    void p.indice.nominate(nota).then((x) => vivo && setChi(x));
+    return () => {
+      vivo = false;
+    };
+  }, [nota.file.path, giro]);
+  if (!chi.length) return null;
+  return (
+    <div class="gdr-citate">
+      <p class="gdr-piano">Nominati nel testo, ancora senza link</p>
+      <div class="gdr-riga">
+        {chi.slice(0, MOLTI).map(({ nota: n, nome }) => (
+          <button key={n.file.path} class="gdr-piccolo" onClick={() => void p.legami.linkNelTesto(nota, n, nome)}>
+            <Icona nome="link" /> {nome}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

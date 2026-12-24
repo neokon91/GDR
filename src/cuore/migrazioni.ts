@@ -18,6 +18,8 @@ const PASSI: Passo[] = [
     fm.progetti = [mossa, ...lista(fm.progetti)];
     delete fm.mossa;
   },
+  // 4: le note restano uguali; culture, popoli e leggi si accendono per tutti (lo fa `aggiornaModello`).
+  () => {},
 ];
 /** La versione del modello di questo plugin. */
 export const MODELLO = PASSI.length + 1;

@@ -1,15 +1,27 @@
 // INDICE: il mondo letto dalla cache di Obsidian. Niente plugin di query: note per tipo, legami nei
 // due versi, citazioni senza relazione, nomi scritti fra [[ ]] che non hanno ancora una nota.
 import type { App, TFile } from "obsidian";
-import { destinazione, finito, motivo, nomeDa, type Modello, type Relazione } from "../cuore/modello";
+import {
+  campoFrase,
+  destinazione,
+  finito,
+  leggibile,
+  motivo,
+  nomeDa,
+  type Modello,
+  type Relazione,
+} from "../cuore/modello";
 import { piano } from "../cuore/catalogo";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import { estratto, nominati } from "../cuore/ricerca";
 import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
 export type Nota = { file: TFile; nome: string; tipo: string; fm: Dati };
+/** Una nota trovata nel testo, con la riga che risponde. */
+export type Trovata = { nota: Nota; riga: string };
 export type Legame = {
   relazione: Relazione;
   inversa: boolean;
@@ -85,13 +97,65 @@ export class Indice {
   }
   /** A che punto è una voce. */
   stadio(n: Nota): Stadio {
-    const domande = this.modello().tipi.find((t) => t.id === n.tipo)?.voce?.domande ?? [];
+    const tipo = this.modello().tipi.find((t) => t.id === n.tipo),
+      prima = tipo ? campoFrase(tipo) : "",
+      domande = tipo?.voce?.domande ?? [];
     return stadio({
       testo: this.lettere(n),
-      frase: testo(n.fm.in_breve) !== "",
-      risposte: domande.filter((d) => d.campo !== "in_breve" && (testo(n.fm[d.campo]) || lista(n.fm[d.campo]).length))
+      frase: testo(n.fm[prima]) !== "",
+      risposte: domande.filter((d) => d.campo !== prima && (testo(n.fm[d.campo]) || lista(n.fm[d.campo]).length))
         .length,
       legami: this.legami(n).length,
+    });
+  }
+  /** La riga che presenta una nota negli elenchi. */
+  frase(n: Nota): string {
+    const tipo = this.modello().tipi.find((t) => t.id === n.tipo);
+    for (const k of [tipo ? campoFrase(tipo) : "", "ruolo", "genere"]) {
+      const c = tipo?.campi.find((c) => c.chiave === k),
+        t = c ? leggibile(c, n.fm[k]) : "";
+      if (t) return t;
+    }
+    return "";
+  }
+  /** Le voci rimaste a un abbozzo, prima quelle a cui altre note sono più legate. */
+  abbozzi(): Nota[] {
+    const voci = new Set(
+      this.modello()
+        .tipi.filter((t) => t.voce)
+        .map((t) => t.id),
+    );
+    return this.tutte()
+      .filter((n) => voci.has(n.tipo) && this.stadio(n) === "abbozzo")
+      .map((n) => ({ n, peso: this.legami(n).length }))
+      .sort((a, b) => b.peso - a.peso || b.n.file.stat.mtime - a.n.file.stat.mtime)
+      .map((x) => x.n);
+  }
+  /** Le note che hanno tutte queste parole nel testo o nella scheda. */
+  async cercaNelTesto(q: string, quante = 30): Promise<Trovata[]> {
+    if (q.trim().length < 3) return [];
+    const out: Trovata[] = [];
+    for (const nota of this.tutte()) {
+      const riga = estratto(await this.app.vault.cachedRead(nota.file), q);
+      if (riga) out.push({ nota, riga });
+      if (out.length >= quante) break;
+    }
+    return out;
+  }
+  /** Le note che questa nomina nel testo senza un link, e che non cita già altrove. */
+  async nominate(n: Nota): Promise<{ nota: Nota; nome: string }[]> {
+    const t = await this.app.vault.cachedRead(n.file);
+    const citate = new Set(Object.keys(this.app.metadataCache.resolvedLinks[n.file.path] ?? {}));
+    const chi = new Map<string, Nota>();
+    for (const x of this.tutte())
+      if (x.file !== n.file && x.tipo !== "sessione" && !citate.has(x.file.path))
+        for (const nome of [x.nome, ...lista(x.fm.aliases).map(testo)]) if (nome && !chi.has(nome)) chi.set(nome, x);
+    const visti = new Set<Nota>();
+    return nominati(t, [...chi.keys()]).flatMap((nome) => {
+      const nota = chi.get(nome)!;
+      if (visti.has(nota)) return [];
+      visti.add(nota);
+      return [{ nota, nome }];
     });
   }
   tutte(): Nota[] {

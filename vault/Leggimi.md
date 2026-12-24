@@ -7,7 +7,9 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## Le note
 
 - **Creare:** premi «Crea» e scegli il tipo, oppure clicca un `[[nome]]` che non esiste ancora.
-- **Voci:** luoghi, personaggi e fazioni sono pagine da scrivere. In alto c'è l'essenziale, in mezzo il testo, in fondo dettagli, legami e dati di gioco. Una voce nuova propone qualche domanda: rispondi a quelle che ti servono, oppure scrivi direttamente il testo.
+- **Voci:** quasi tutte le note sono pagine da scrivere. Missioni, indizi e scontri restano schede, perché si consultano giocando. In alto c'è l'essenziale, in mezzo il testo, in fondo dettagli, legami e dati di gioco. Una voce nuova propone qualche domanda: rispondi a quelle che ti servono, oppure scrivi direttamente il testo.
+- **Home:** le note sono divise in famiglie. Scegli un tipo e sfoglialo per luogo, per fazione, per data o dalla A alla Z. La ricerca legge anche il testo. «Da continuare» propone le voci appena abbozzate, a partire da quelle più collegate.
+- **Nomi nel testo:** se nomini una nota senza collegarla, la trovi in fondo alla voce: un clic e diventa un link.
 - **Aggiungere da una voce:** «Aggiungi», sotto il testo, crea una nota già collegata: chi vive in un luogo, un membro di una fazione, un nemico. Bastano un nome e, se vuoi, una frase.
 - **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» apre i campi della linguetta in cui ti trovi. Le schede più brevi non hanno linguette: lì «Aggiungi campo» cerca un campo per nome.
 - **Annullare:** la freccia accanto a «Compila», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.
@@ -56,7 +58,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
 - **Tipi, campi, relazioni e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
 - **Calendario:** mesi, settimana e feste si modificano nelle impostazioni, senza toccare file.
-- **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. Si attiva nelle impostazioni.
+- **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.
 - Dopo ogni modifica a mano: *Impostazioni → GDR Nucleo → Rileggi*.
 
 Le note sono file Markdown, leggibili anche senza il plugin.

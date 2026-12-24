@@ -8,6 +8,9 @@ import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { DaContinuare, Famiglie, NelTesto } from "./frontespizio";
+import { Mappa } from "./mappa";
+import { Riga, Sfoglia } from "./sfoglia";
 import { Dadi } from "./dadi";
 import { Cronologia } from "./cronologia";
 import { Gruppo } from "./gruppo";
@@ -101,13 +104,12 @@ function Home({ p }: { p: Nucleo }) {
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
   const svelate = p.sito.svelate().length;
   const q = cerca.trim();
-  const trovate = q || genere ? p.indice.cerca(q, genere ? new Set([genere]) : undefined) : [];
+  const trovate = q ? p.indice.cerca(q) : [];
+  const daSfogliare = genere ? p.config.tipo(genere) : undefined;
   const visti = trovate.slice(0, 60);
   const premessa = testo(p.indice.mondo()?.fm.in_breve);
-  const conteggi = p.config.modello.tipi
-    .filter((x) => !x.uno)
-    .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
-    .filter((x) => x.quante);
+  const conMappa = p.indice.mondo();
+  const quante = p.indice.tutte().filter((x) => x.tipo !== "mondo").length;
   // Un mondo appena nato è tutto da completare: dirlo non aiuta.
   const lacune = p.indice.tutte().length < POCHE ? [] : p.indice.daCompletare(),
     quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
@@ -143,11 +145,16 @@ function Home({ p }: { p: Nucleo }) {
           )}
         </div>
       </header>
+      {!q && conMappa?.fm.mappa !== undefined && (
+        <Riparo>
+          <Mappa p={p} path={conMappa.file.path} />
+        </Riparo>
+      )}
       <Oggi p={p} />
       <input
         type="search"
         aria-label="Cerca nel mondo"
-        placeholder="Cerca un nome, o scrivine uno nuovo"
+        placeholder="Cerca un nome o una parola del testo, o scrivi un nome nuovo"
         value={cerca}
         onInput={(e) => setCerca(e.currentTarget.value)}
         onKeyDown={(e) => {
@@ -158,7 +165,8 @@ function Home({ p }: { p: Nucleo }) {
           setCerca("");
         }}
       />
-      {conteggi.length > 1 && (
+      {!q && <Famiglie p={p} genere={genere} scegli={(id) => (setGenere(id), setVista(""))} />}
+      {quante > 1 && (
         <div class="gdr-riga gdr-filtri">
           <button class="gdr-piccolo" aria-pressed={vista === "tempo"} onClick={() => mostra("tempo")}>
             <Icona nome="calendar-range" /> Cronologia
@@ -171,32 +179,20 @@ function Home({ p }: { p: Nucleo }) {
               <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
             </button>
           )}
-          <button
-            class="gdr-piccolo"
-            onClick={() => void p.apriTabelle(genere ? nomeVista(p.config.tipo(genere)!) : "")}
-          >
+          <button class="gdr-piccolo" onClick={() => void p.apriTabelle(daSfogliare ? nomeVista(daSfogliare) : "")}>
             <Icona nome="table" /> Archivio
           </button>
-          {conteggi.map(({ tipo, quante }) => (
-            <button
-              key={tipo.id}
-              class="gdr-piccolo"
-              aria-pressed={genere === tipo.id}
-              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setVista(""))}
-            >
-              <Icona nome={tipo.icona} /> {tipo.cartella.split("/").pop()} <small>{quante}</small>
-            </button>
-          ))}
         </div>
       )}
-      {q || genere ? (
-        <div class="gdr-elenco gdr-largo">
+      {q ? (
+        <div class="gdr-elenco">
           {visti.map((x) => (
-            <LinkNota key={x.file.path} p={p} nota={x} />
+            <Riga key={x.file.path} p={p} nota={x} />
           ))}
           {trovate.length > visti.length && (
             <p class="gdr-piano">E altre {trovate.length - visti.length}: scrivi qualche lettera.</p>
           )}
+          <NelTesto p={p} q={q} tranne={new Set(trovate.map((x) => x.file.path))} />
           {nomeFile(cerca) && (
             <button
               class="gdr-lieve"
@@ -209,6 +205,8 @@ function Home({ p }: { p: Nucleo }) {
             </button>
           )}
         </div>
+      ) : daSfogliare ? (
+        <Sfoglia key={daSfogliare.id} p={p} tipo={daSfogliare} />
       ) : vista === "tempo" ? (
         <Cronologia p={p} />
       ) : vista === "rete" ? (
@@ -217,6 +215,7 @@ function Home({ p }: { p: Nucleo }) {
         <DaCompletare p={p} lacune={lacune} />
       ) : (
         <div class="gdr-colonne">
+          <DaContinuare p={p} />
           <Sezione titolo="Ultime note">
             {recenti.length ? (
               <div class="gdr-elenco">

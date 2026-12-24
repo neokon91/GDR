@@ -33,6 +33,11 @@ export function Domande(props: {
 }) {
   const { p, nota, tipo, fm, senzaTesto, scrive, pezzo, comincia } = props;
   const genere = tipo.campi.find((c) => c.chiave === "genere");
+  const racconta = senzaTesto && (
+    <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
+      <Icona nome="pen-line" /> Racconta con parole tue
+    </button>
+  );
   if (genere && !testo(fm.genere))
     return (
       <section class="gdr-domande">
@@ -45,6 +50,7 @@ export function Domande(props: {
             </button>
           ))}
         </div>
+        {racconta}
       </section>
     );
   const visibili = daChiedere(tipo, fm);
@@ -69,11 +75,7 @@ export function Domande(props: {
           )}
         </div>
       ))}
-      {senzaTesto && (
-        <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
-          <Icona nome="pen-line" /> Racconta con parole tue
-        </button>
-      )}
+      {racconta}
     </section>
   );
 }

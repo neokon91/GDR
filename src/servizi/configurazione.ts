@@ -34,6 +34,15 @@ export class Configurazione {
     return this.modello.tipi.find((t) => t.id === id);
   }
 
+  /** I tipi divisi per famiglia, nell'ordine del modello. */
+  famiglie(): { nome: string; tipi: Tipo[] }[] {
+    const tipi = this.modello.tipi.filter((t) => !t.uno);
+    return [...new Set(tipi.map((t) => t.famiglia))].map((nome) => ({
+      nome,
+      tipi: tipi.filter((t) => t.famiglia === nome),
+    }));
+  }
+
   async carica() {
     const guai: string[] = [];
     const { adapter } = this.p.app.vault;

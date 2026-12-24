@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 
-/** Tre domande, tre note già collegate. Tutto si può saltare tranne il nome del mondo. */
+/** Quattro modi di cominciare, note già collegate. Tutto si può saltare tranne il nome del mondo. */
 export function PrimoAvvio({ p }: { p: Nucleo }) {
   const [mondo, setMondo] = useState(""),
     [premessa, setPremessa] = useState(""),
@@ -9,13 +9,14 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     [luogo, setLuogo] = useState(""),
     [chi, setChi] = useState(""),
     [guaio, setGuaio] = useState(""),
+    [gente, setGente] = useState(""),
     [via, setVia] = useState(false);
   const parti = async (e: Event) => {
     e.preventDefault();
     if (!mondo.trim() || via) return;
     setVia(true);
     try {
-      await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio });
+      await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio, gente });
       document.querySelector(".gdr-home")?.scrollIntoView();
     } finally {
       setVia(false);
@@ -46,13 +47,18 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Consulta», nella Home.</small>
         )}
       </label>
-      <h2>Prime note</h2>
-      <p class="gdr-piano">Campi facoltativi: puoi completarli in seguito.</p>
-      {riga("gdr-luogo", "Luogo di partenza", "Es. una città portuale", luogo, setLuogo)}
-      {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
-      {riga("gdr-guaio", "Evento iniziale", "Es. la scomparsa del guardiano", guaio, setGuaio)}
+      <h2>Da dove vuoi cominciare?</h2>
       <p class="gdr-piano">
-        L'evento nasce con un orologio di 6 passi: a ogni passo la situazione peggiora, finché si compie.
+        Ne basta uno, o nessuno. Quello che scrivi nasce già collegato, e il resto viene scrivendo.
+      </p>
+      {riga("gdr-luogo", "Un luogo", "Es. un villaggio senza acqua", luogo, setLuogo)}
+      {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
+      {riga("gdr-guaio", "Un conflitto", "Es. la scomparsa del guardiano", guaio, setGuaio)}
+      {p.config.tipo("cultura") &&
+        riga("gdr-gente", "Un'idea su chi ci vive", "Es. la gente dei pozzi", gente, setGente)}
+      <p class="gdr-piano">
+        Il conflitto diventa un evento con un orologio di 6 passi: a ogni passo la situazione peggiora, finché si
+        compie.
       </p>
       <button type="submit" class="mod-cta" disabled={!mondo.trim() || via}>
         Crea il mondo

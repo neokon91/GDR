@@ -4,6 +4,7 @@ import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
 import { segueIlMondo } from "../cuore/gioco";
 import {
+  campoFrase,
   allaNascita,
   conTipo,
   destinazione,
@@ -203,8 +204,11 @@ export class Note {
     this.cursoreNelTesto();
   }
   /** Crea e apre col cursore nello spazio per scrivere, fra la scheda e i legami. */
-  async creaEApri(tipo: string, nome: string) {
-    const f = await this.crea(tipo, nome);
+  async creaEApri(tipo: string, nome: string, frase = "") {
+    const t = this.p.config.tipo(tipo),
+      campo = t ? campoFrase(t) : "";
+    // Un tipo senza una frase sua la tiene come prima riga del testo.
+    const f = await this.crea(tipo, nome, frase && campo ? { [campo]: frase } : {}, campo ? "" : frase);
     if (!f) return;
     await this.apri(f);
     this.cursoreNelTesto();

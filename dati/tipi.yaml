@@ -32,6 +32,7 @@
 #             da aggiungere e i legami. Ogni tipo ha i suoi; dove il tema è lo stesso, si chiama allo stesso modo
 #   linguette le schede interne, dopo la «Panoramica»: ognuna con le sue sezioni, e fra i pezzi `assi`, `gioco` e `mappa`
 #             quelli che ci stanno. Un pezzo che nessuna nomina resta in Panoramica. Senza `linguette` la scheda è una sola
+#   famiglia  con quali altri tipi sta, in «Crea» e nella Home; l'ordine è quello in cui compaiono qui
 #   voce      la pagina col testo al centro: sopra l'essenziale, sotto il resto. `domande` sono i campi chiesti a una voce
 #             appena nata, con la domanda che fa scrivere; `aggiungi` le note che ne possono nascere, già collegate
 #   pannelli  le meccaniche che si vedono in Panoramica; nelle linguette si nominano fra i pezzi
@@ -581,6 +582,7 @@ tipi:
     nome: Luogo
     icona: map-pin
     cartella: Luoghi
+    famiglia: Luoghi e cose
     orologio: true
     generi:
       regione: territorio che comprende altri luoghi
@@ -616,6 +618,7 @@ tipi:
       aggiungi:
         Chi ci vive: { tipo: personaggio, relazione: -si_trova_in }
         Un luogo qui dentro: { tipo: luogo, relazione: -si_trova_in }
+        Dove sta: { tipo: luogo, relazione: si_trova_in }
         Una fazione: { tipo: fazione, relazione: -ha_sede_in }
         Un evento: { tipo: evento, relazione: -si_trova_in }
         Un oggetto: { tipo: oggetto, relazione: -si_trova_in }
@@ -748,6 +751,7 @@ tipi:
     nome: Personaggio
     icona: user
     cartella: Personaggi
+    famiglia: Abitanti
     orologio: true
     genere: Ruolo nella storia
     generi:
@@ -773,6 +777,7 @@ tipi:
         teme: Di che cosa ha paura?
         verita: Che cosa nasconde?
       aggiungi:
+        Dove vive: { tipo: luogo, relazione: si_trova_in }
         Un alleato: { tipo: personaggio, relazione: alleato_di }
         Un nemico: { tipo: personaggio, relazione: nemico_di }
         Un parente: { tipo: personaggio, relazione: parente_di }
@@ -896,6 +901,7 @@ tipi:
     nome: Creatura
     icona: paw-print
     cartella: Creature
+    famiglia: Abitanti
     orologio: true
     genere: Tipo di creatura
     generi:
@@ -919,6 +925,21 @@ tipi:
       riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
       legami: [specie_di, si_trova_in, serve, guida]
       forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
+    voce:
+      domande:
+        in_breve: "In una frase, che creatura è?"
+        aspetto: "Che cosa si vede per primo?"
+        comportamento: "Che cosa fa quando incontra qualcuno?"
+        vuole: "Che cosa cerca?"
+        debolezza: "Che cosa la ferma?"
+        dicerie: "Che cosa se ne racconta?"
+        verita: "Che cosa non sa nessuno?"
+      aggiungi:
+        "Dove vive": { tipo: luogo, relazione: si_trova_in }
+        "Una sua variante": { tipo: creatura, relazione: -specie_di }
+        "Chi la caccia": { tipo: personaggio, relazione: -caccia }
+        "Una fazione che la teme": { tipo: fazione, relazione: nemico_di }
+        "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Natura: [Natura, Ecologia]
       Condotta: [Comportamento, Volontà, Patti e alleanze, assi]
@@ -1010,6 +1031,7 @@ tipi:
     nome: Fazione
     icona: flag
     cartella: Fazioni
+    famiglia: Abitanti
     orologio: true
     generi:
       regno: stato con un territorio
@@ -1164,6 +1186,7 @@ tipi:
     nome: Evento
     icona: flame
     cartella: Eventi
+    famiglia: Storia e sapere
     data: quando
     orologio: true
     generi:
@@ -1179,6 +1202,20 @@ tipi:
       forte: [perche, mossa, conseguenza]
       verso: true
       vista: [coinvolge]
+    voce:
+      domande:
+        in_breve: "In una frase, che cosa succede?"
+        perche: "Perché è cominciato?"
+        conseguenza: "Che cosa cambia per chi c'era?"
+        resta: "Che cosa ne resta?"
+        dicerie: "Che cosa se ne dice in giro?"
+        verita: "Che cosa non si è mai saputo?"
+      aggiungi:
+        "Dove": { tipo: luogo, relazione: si_trova_in }
+        "Chi c'era": { tipo: personaggio, relazione: coinvolge }
+        "Una fazione coinvolta": { tipo: fazione, relazione: coinvolge }
+        "Che cosa ha causato": { tipo: evento, relazione: causa }
+        "La sua epoca": { tipo: epoca, relazione: accade_in }
     linguette:
       Svolgimento: [Tempo e luogo, Forze in campo, Svolgimento, assi]
       Conseguenze: [Cause, Conseguenze, effetti]
@@ -1228,6 +1265,7 @@ tipi:
     nome: Missione
     icona: scroll-text
     cartella: Missioni
+    famiglia: Al tavolo
     data: entro
     orologio: true
     nasce: { atlas-type: quest, campaign: "{{mondo}}", status: hidden, kind: side }
@@ -1289,6 +1327,7 @@ tipi:
     nome: Oggetto
     icona: gem
     cartella: Oggetti
+    famiglia: Luoghi e cose
     generi:
       arma: da mischia o a distanza
       protezione: "armatura, scudo, veste"
@@ -1305,6 +1344,21 @@ tipi:
       legami: [-possiede, si_trova_in, -ha_creato]
       citazione: contenuto
       forte: [uso, potere, prezzo, rimedio]
+    voce:
+      domande:
+        in_breve: "In una frase, che oggetto è?"
+        aspetto: "Come si riconosce?"
+        uso: "A che cosa serve?"
+        potere: "Che cosa sa fare di straordinario?"
+        prezzo: "Che cosa costa usarlo?"
+        origine: "Da dove arriva?"
+        verita: "Che cosa non si vede?"
+      aggiungi:
+        "Chi lo possiede": { tipo: personaggio, relazione: -possiede }
+        "Chi l'ha fatto": { tipo: personaggio, relazione: -ha_creato }
+        "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+        "Di che cosa è fatto": { tipo: risorsa, relazione: fatto_di }
+        "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Uso: [Descrizione, Uso, Rischi, assi, scorta, gioco]
       Provenienza: [Possesso, Storia]
@@ -1351,6 +1405,7 @@ tipi:
     nome: Pericolo
     icona: triangle-alert
     cartella: Pericoli
+    famiglia: Luoghi e cose
     orologio: true
     generi:
       trappola: "dispositivo o incantesimo di protezione"
@@ -1363,6 +1418,18 @@ tipi:
       legami: [si_trova_in, -ha_creato]
       forte: [segni, innesco, effetto]
       verso: true
+    voce:
+      domande:
+        in_breve: "In una frase, che pericolo è?"
+        segni: "Da che cosa ci si accorge che è vicino?"
+        innesco: "Che cosa lo fa scattare?"
+        effetto: "Che cosa fa a chi ci capita?"
+        rimedio: "Come se ne esce?"
+        origine: "Da dove viene?"
+      aggiungi:
+        "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+        "Chi l'ha creato": { tipo: personaggio, relazione: -ha_creato }
+        "Chi ne è colpito": { tipo: personaggio, relazione: colpisce }
     linguette:
       Funzionamento: [Riconoscerlo, Come agisce, Contrasto, assi, gioco]
       Trama: [Storia, Nella campagna]
@@ -1398,6 +1465,7 @@ tipi:
     nome: Indizio
     icona: search
     cartella: Indizi
+    famiglia: Al tavolo
     generi:
       traccia: prova fisica
       testimonianza: dichiarazione di un testimone
@@ -1436,6 +1504,7 @@ tipi:
     nome: Sessione
     icona: dices
     cartella: Sessioni
+    famiglia: Al tavolo
     data: quando
     campi:
       giocata_il: { base: true }
@@ -1444,6 +1513,7 @@ tipi:
     nome: Scontro
     icona: swords
     cartella: Scontri
+    famiglia: Al tavolo
     sezioni:
       Avversari: [obiettivo, tattica, resa]
       Scena: [si_trova_in, posto, svolta]
@@ -1465,6 +1535,7 @@ tipi:
     nome: Tabella
     icona: list
     cartella: Tabelle
+    famiglia: Al tavolo
     campi: {}
 
 # `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così

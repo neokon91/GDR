@@ -1567,3 +1567,77 @@ button.gdr-dado {
     flex: none;
   }
 }
+
+/* IL FRONTESPIZIO. Le famiglie sono l'indice del mondo: una riga per famiglia. */
+.gdr-famiglie {
+  display: grid;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3) var(--size-4-4);
+  border-radius: var(--gdr-raggio);
+  background: var(--gdr-pannello);
+}
+.gdr-famiglie > section {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.gdr-famiglie > section > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.gdr.gdr-home .gdr-famiglie h2 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-famiglie p {
+  margin: 0;
+  padding: var(--size-4-1) var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+@container (max-width: 30rem) {
+  .gdr-famiglie > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-famiglie > section > :is(div, p) {
+    margin-inline-start: calc(-1 * var(--size-4-2));
+  }
+}
+.gdr ul.gdr-voci {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr ul.gdr-voci ul.gdr-voci {
+  margin: var(--size-4-2) 0 0 var(--size-4-2);
+  padding-inline-start: var(--size-4-4);
+  border-inline-start: 1px solid var(--gdr-bordo);
+}
+.gdr-voci li {
+  margin: 0;
+}
+.gdr-riga-voce {
+  display: grid;
+  justify-items: start;
+}
+.gdr-riga-voce > small {
+  padding-inline-start: 1.5em;
+  color: var(--text-muted);
+}
+.gdr-sfoglia {
+  display: grid;
+  gap: var(--size-4-4);
+}
+.gdr .gdr-sfoglia h3 {
+  margin: 0 0 var(--size-4-2);
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--gdr-bordo);
+  font-size: var(--font-ui-medium);
+}
+.gdr .gdr-crea h3,
+.gdr-crea h3 {
+  margin: 0 0 var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
