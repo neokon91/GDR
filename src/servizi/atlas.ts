@@ -6,7 +6,7 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { modelloAtlas, scriviGioco } from "../cuore/gioco";
+import { modelloAtlas } from "../cuore/gioco";
 import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
 import { testo, type Dati } from "../cuore/valori";
@@ -261,7 +261,7 @@ export class Atlas {
   private async statblock(n: Nota) {
     const { modulo } = this.p.config;
     if (n.fm.statblock || !modulo?.statblock[n.tipo]) return;
-    await this.p.note.aggiorna(n.file, (fm) => scriviGioco(fm, modulo, n.tipo, {}, n.nome));
+    await this.p.agganci.scrivi(n);
   }
   private notaDi(v: Voce) {
     const gia = this.p.indice.diTipo(v.tipo).find((n) => n.nome === v.nome);

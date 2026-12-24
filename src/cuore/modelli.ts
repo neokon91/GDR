@@ -14,6 +14,7 @@ const suNumeri =
     const n = a.slice(0, -1).map(numero);
     return n.some((x) => x === undefined) ? MANCA : f(...(n as number[]));
   };
+const semplice = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const c_e = (v: unknown) => v !== undefined && v !== null && v !== "" && v !== MANCA;
 /** Etichette e valori a coppie: quelli che mancano si saltano, etichetta compresa. */
 const etichettati =
@@ -36,6 +37,41 @@ const AIUTANTI = {
   su: (a: unknown, b: unknown) => (c_e(a) && c_e(b) && a !== b ? `${a}/${b}` : c_e(a) ? a : c_e(b) ? b : MANCA),
   // `21 (6d6)`; senza la nota, solo il valore.
   nota: (a: unknown, b: unknown) => (c_e(a) && c_e(b) ? `${a} (${b})` : c_e(a) ? a : MANCA),
+  massimo: suNumeri((a, b) => Math.max(a, b)),
+  oppure: (a: unknown, b: unknown) => (c_e(a) ? a : b),
+  se: (si: unknown, a: unknown, b: unknown) => (si ? a : b),
+  // Se un testo contiene una parola: `ha da.proprieta "accurata"`.
+  ha: (t: unknown, parola: unknown) => testo(t).toLowerCase().includes(testo(parola).toLowerCase()),
+  // Il valore di un campo di questa scheda, dal nome con cui lo si dice: «Intelligenza».
+  mio(this: Dati, nome: unknown) {
+    const k = semplice(testo(nome)),
+      trovato = Object.keys(this).find((x) => semplice(x) === k);
+    return k && trovato ? this[trovato] : MANCA;
+  },
+  // `14 + mod DES (max 2)` coi numeri di questa scheda; `+2` resta un'aggiunta.
+  calcola(this: Dati, formula: unknown) {
+    const f = testo(formula);
+    if (/^\+?\d+$/.test(f)) return f;
+    const m = /^(\d+)\s*\+\s*(?:mod\s+)?(\p{L}{3,})\.?(?:\s*\(max\s*(\d+)\))?$/iu.exec(f);
+    const k = m && Object.keys(this).find((x) => semplice(x).startsWith(semplice(m[2]!)));
+    const punteggio = k ? numero(this[k]) : undefined;
+    if (!m || punteggio === undefined) return MANCA;
+    return Number(m[1]) + Math.min(m[3] ? Number(m[3]) : Infinity, Math.floor((punteggio - 10) / 2));
+  },
+  // `1d8 tagliente` con un bonus: `1d8 + 3 tagliente`.
+  col_bonus: (danno: unknown, bonus: unknown) => {
+    const n = numero(bonus);
+    if (!c_e(danno) || n === undefined) return MANCA;
+    return testo(danno).replace(/^(\d*d\d+|\d+)/, (d) => (n ? `${d} ${n > 0 ? "+" : "-"} ${Math.abs(n)}` : d));
+  },
+  // Nomi che si aprono nel catalogo, separati da virgole.
+  dal_catalogo: (t: unknown) =>
+    c_e(t)
+      ? testo(t)
+          .split(",")
+          .map((x) => `\`voce: ${x.trim()}\``)
+          .join(", ")
+      : MANCA,
   coppie: (v: unknown) =>
     Object.entries(oggetto(v))
       .map(([k, n]) => `${k} ${numero(n) === undefined ? n : conSegno(numero(n)!)}`)

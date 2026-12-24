@@ -176,6 +176,12 @@ tutto il resto è nella nota di cui parla.
 | `piu`, `meno`, `per`, `uguale` | `{{piu a b}}`                          | somma, differenza, prodotto, confronto |
 | `coppie`, `voci`               | `{{voci "Azioni" azioni}}`             | un titolo e le sue voci                |
 
+**Agganci.** Il mondo non sa di nessun gioco; è il modulo a dire, sotto `agganci`, che cosa la scheda prende seguendo una relazione: `prendi` copia
+un campo, `voce` ne fa un'azione o un tratto, `somma` sceglie il migliore e aggiunge gli altri. Tre regole: il mondo non cambia mai, quello
+scritto a mano vince, ogni valore dice da dove viene. Uno statblock tiene una copia dei valori, perché Atlas legge solo le proprietà: la riga
+`agganci.<gioco>.segno` ricorda quali sono arrivati da fuori, così si aggiornano con la loro fonte. `agganci.<gioco>.come` è la voce del
+catalogo a cui la nota somiglia. Se una fonte non si trova, la nota non si tocca.
+
 Le regole in numeri (difficoltà, influenza, concentrazione, terreni) stanno sotto `regole`, e chi non le ha non vede quei pannelli. Un file
 che comincia con `modifica: dnd55` cambia solo quello che nomina: è il modo di giocare con regole proprie senza copiare il modulo.
 

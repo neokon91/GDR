@@ -15,15 +15,18 @@ export type Generatore = {
   /** Campo della scheda, e il modello con cui si scrive. */
   campi: Record<string, string>;
   colonne: Record<string, string[]>;
-  /** Per le persone: a quale voce del catalogo assomiglia, dal valore di una colonna. */
-  numeri: { colonna: string; voci: Record<string, string> };
 };
-export type Generato = { di: Generatore; titolo: string; campi: Record<string, string>; numeri: string };
+/** `usciti`: che cosa è venuto da ogni colonna. Un modulo di gioco ci riconosce una sua voce. */
+export type Generato = {
+  di: Generatore;
+  titolo: string;
+  campi: Record<string, string>;
+  usciti: Record<string, string>;
+};
 
 export function leggiGeneratori(yaml: string): Generatore[] {
   return Object.entries(oggetto(parse(yaml))).map(([id, x]) => {
     const g = oggetto(x),
-      n = oggetto(g.numeri),
       testi = (v: unknown) => Object.fromEntries(Object.entries(oggetto(v)).map(([k, t]) => [k, testo(t)]));
     return {
       id,
@@ -34,7 +37,6 @@ export function leggiGeneratori(yaml: string): Generatore[] {
       titolo: testo(g.titolo),
       campi: testi(g.campi),
       colonne: Object.fromEntries(Object.entries(oggetto(g.colonne)).map(([k, v]) => [k, lista(v).map(testo)])),
-      numeri: { colonna: testo(n.colonna), voci: testi(n.voci) },
     };
   });
 }
@@ -52,7 +54,7 @@ export function genera(g: Generatore, dal: (chiave: string) => string, caso: () 
     di: g,
     titolo: maiuscola(riempi(g.titolo, usciti, dal)),
     campi: Object.fromEntries(Object.entries(g.campi).map(([k, m]) => [k, maiuscola(riempi(m, usciti, dal))])),
-    numeri: g.numeri.voci[usciti[g.numeri.colonna] ?? ""] ?? "",
+    usciti,
   };
 }
 /** I nomi scritti in una cultura: «Es. Marek, Ilse; di famiglia Torvald» diventa un elenco da cui pescare. */

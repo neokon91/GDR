@@ -31,3 +31,13 @@ tiri:
 schede:
   personaggio: &scheda "**FOR** {{for}} · **DES** {{des}} · **VOL** {{vol}} · **PF** {{pf}}/{{pf_max}}{{#if armatura}} · **Armatura** {{armatura}}{{/if}}"
   creatura: *scheda
+# Che cosa la scheda prende dal mondo: vedi il modulo di D&D.
+agganci:
+  personaggio:
+    - { via: possiede, serve: danno, tranne: &riposto [ripost, zaino, non indossa], prendi: { danno: danno } }
+    - via: possiede
+      serve: armatura
+      tranne: *riposto
+      somma: { in: armatura, valore: "+{{da.armatura}}", senza: "0", massimo: 3 }
+  creatura:
+    - { via: specie_di, tutto: true }

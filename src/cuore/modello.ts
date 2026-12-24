@@ -2,7 +2,7 @@
 import { parse, stringify } from "yaml";
 import { controlla, rendi } from "./modelli";
 import { leggiRighe } from "./meccaniche";
-import { lista, oggetto, testo, type Dati } from "./valori";
+import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
   chiave: string;
@@ -115,6 +115,24 @@ export type Relazione = {
   per: Record<string, { etichetta: string; inversa: string }>;
 };
 export type Prova = { nome: string; formula: string; riesce: string };
+/** Una relazione che porta valori nella scheda. In un modello, `da` è la nota a cui porta. */
+export type Aggancio = {
+  /** Le relazioni da seguire, una dopo l'altra. */
+  via: string[];
+  tipo: string;
+  /** Il campo che la fonte deve avere. */
+  serve: string;
+  /** Se il motivo del legame dice una di queste cose, non conta: «nello zaino». */
+  tranne: string[];
+  /** Solo se un campo della nota contiene questo. */
+  se: { campo: string; contiene: string } | null;
+  tutto: boolean;
+  /** Campo della scheda, e da quale campo della fonte; `nome` è il suo nome. */
+  prendi: Record<string, string>;
+  voce: { campo: string; nome: string; testo: string; altrimenti: string } | null;
+  /** Il migliore fra i valori, più quelli che cominciano con `+`; `senza` è da dove si parte se non ce n'è uno. */
+  somma: { campo: string; valore: string; senza: string; massimo: number | null } | null;
+};
 export type Modulo = {
   id: string;
   nome: string;
@@ -124,6 +142,14 @@ export type Modulo = {
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
+  /** Che cosa la scheda di ogni tipo prende dal mondo, seguendo le relazioni. */
+  agganci: Record<string, Aggancio[]>;
+  /** I campi di testo che raccolgono da più parti, separati da virgole. */
+  uniscono: string[];
+  /** I campi che si riempiono scegliendo dal catalogo, e da quale genere. */
+  raccoglie: Record<string, { campo: string; genere: string }>;
+  /** Per ogni generatore: a quale voce del catalogo somiglia quello che è uscito in una colonna. */
+  generatori: Record<string, { colonna: string; voci: Record<string, string> }>;
   /** Le regole che non sono di una nota: difficoltà degli scontri, viaggio, influenza. Ogni modulo ha le sue, o nessuna. */
   regole: Dati;
 };
@@ -149,6 +175,7 @@ const DI_UN_CAMPO = new Set([
 const RISERVATE = new Set([
   "tipo",
   "gioco",
+  "agganci",
   "immagine",
   "tags",
   "aliases",
@@ -509,6 +536,33 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
 }
 
 /** Un modulo di gioco; null (con la ragione nei guai) se non si può usare. */
+function aggancio(a: Dati, tipo: string, suoi: Campo[], tutti: string[], file: string, guai: string[]): Aggancio {
+  const v = oggetto(a.voce),
+    s = oggetto(a.somma),
+    [campoSe, contiene] = Object.entries(oggetto(a.se))[0] ?? [];
+  const prendi = Object.fromEntries(Object.entries(oggetto(a.prendi)).map(([k, x]) => [k, testo(x)]));
+  for (const k of [...Object.keys(prendi), testo(v.in), testo(s.in), campoSe ?? ""])
+    if (k && !suoi.some((c) => c.chiave === k)) guai.push(`${file}, agganci di ${tipo}: il campo «${k}» non c'è`);
+  const noti = [...suoi.map((c) => c.chiave), "da.nome", ...tutti.map((k) => `da.${k}`)];
+  for (const m of [v.nome, v.testo, v.altrimenti, s.valore, s.senza].map(testo))
+    guai.push(...controlla(m, noti).map((x) => `${file}, agganci di ${tipo}: ${x}`));
+  return {
+    via: lista(a.via).map(testo),
+    tipo: testo(a.tipo),
+    serve: testo(a.serve),
+    tranne: lista(a.tranne).map(testo),
+    se: campoSe ? { campo: campoSe, contiene: testo(contiene) } : null,
+    tutto: a.tutto === true,
+    prendi,
+    voce: v.in
+      ? { campo: testo(v.in), nome: testo(v.nome), testo: testo(v.testo), altrimenti: testo(v.altrimenti) }
+      : null,
+    somma: s.in
+      ? { campo: testo(s.in), valore: testo(s.valore), senza: testo(s.senza), massimo: numero(s.massimo) ?? null }
+      : null,
+  };
+}
+
 /** L'id del modulo che questo file modifica, se dice `modifica: dnd55`; altrimenti è un modulo intero. */
 export function chiModifica(yaml: string): string {
   try {
@@ -548,9 +602,22 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     guai.push(...male.map((m) => `${file}, ${dove}: ${m}`));
     return !male.length;
   };
+  const tuttiICampi = [...new Set(Object.values(campiPerTipo).flatMap((cc) => cc.map((c) => c.chiave)))];
+  const agganci = perTipo(g.agganci, (x, t) =>
+    lista(x)
+      .map(oggetto)
+      .map((a) => aggancio(a, t, campiPerTipo[t] ?? [], tuttiICampi, file, guai)),
+  );
   return {
     id,
     nome: testo(g.nome) || id,
+    agganci,
+    uniscono: lista(g.uniscono).map(testo),
+    raccoglie: perTipo(g.raccoglie, (x) => ({ campo: testo(oggetto(x).campo), genere: testo(oggetto(x).genere) })),
+    generatori: perTipo(g.generatori, (x) => ({
+      colonna: testo(oggetto(x).colonna),
+      voci: Object.fromEntries(Object.entries(oggetto(oggetto(x).voci)).map(([k, v]) => [k, testo(v)])),
+    })),
     dado: testo(g.dado) || "1d20",
     campi: campiPerTipo,
     tiri: perTipo(g.tiri, (x, t) =>

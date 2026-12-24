@@ -2,45 +2,86 @@ import type { TFile } from "obsidian";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { conDadi } from "../cuore/catalogo";
 import { tira } from "../cuore/dadi";
-import { leggiGioco, modelloAtlas, scriviGioco } from "../cuore/gioco";
+import { leggiGioco, modelloAtlas } from "../cuore/gioco";
 import { rendi, rendiCompleto } from "../cuore/modelli";
-import { pieno, testo, type Dati } from "../cuore/valori";
+import { oggetto, pieno, testo, type Dati } from "../cuore/valori";
+import { pezzi } from "../cuore/agganci";
+import { Conferma } from "../finestre/conferma";
+import type { Origine } from "../servizi/agganci";
 import type { StatblockAtlas } from "../servizi/atlas";
 import type { Nota } from "../servizi/indice";
-import { riguarda, type Campo } from "../cuore/modello";
+import { leggibile, riguarda, type Campo, type Modulo } from "../cuore/modello";
 import type Nucleo from "../main";
 import { CampoNota } from "./campo";
-import { Icona, Md } from "./comuni";
+import { Icona, LinkNota, Md } from "./comuni";
 
-/** Coppie e voci sono elenchi: qui si leggono, si modificano nello statblock di Atlas. */
-const scrivibile = (c: Campo) => c.tipo !== "coppie" && c.tipo !== "voci";
+/** Le coppie qui si leggono; si modificano nello statblock di Atlas. */
+const scrivibile = (c: Campo) => c.tipo !== "coppie";
 
 /** La parte del gioco: la scheda del modulo, i tiri, e i campi quando si modifica. */
 export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | null }) {
   const [apri, setApri] = useState(p.schermo.aperte.has(path));
   const nota = p.indice.nota(path)!,
     m = p.config.modulo,
+    dalMondo = p.agganci.di(nota),
     // Un valore già scritto resta, anche se il genere dell'oggetto è cambiato.
-    scritti = m ? leggiGioco(nota.fm, m, nota.tipo) : {},
+    scritti = dalMondo.valori,
     campi = m?.campi[nota.tipo]?.filter((c) => riguarda(c, [testo(nota.fm.genere)]) || pieno(scritti[c.chiave]));
   if (!m || !campi?.length) return null;
   const dati = scritti,
-    scritta = Object.values(dati).some(pieno),
+    statblock = !!modelloAtlas(nota.fm, m, nota.tipo),
+    // Uno statblock comincia quando lo si chiede: finché non c'è, si dice solo che cosa ci entrerebbe.
+    scritta =
+      Object.values(dati).some(pieno) && (!statblock || Object.values(leggiGioco(nota.fm, m, nota.tipo)).some(pieno)),
     scheda = m.schede[nota.tipo];
-  const scrivi = (chiave: string, v: unknown) =>
-    void p.note.cambiaFm(nota.file, (fm) => scriviGioco(fm, m, nota.tipo, { [chiave]: v }, nota.nome));
+  const scrivi = (chiave: string, v: unknown) => void p.agganci.aMano(nota, chiave, v);
   // Con Atlas i numeri si scrivono nel suo statblock, qui dentro: il nostro modulo serve dove Atlas non c'è.
+  const { mano } = dalMondo;
   const nostro = p.atlas.nellaScheda(nota);
   const sulCampo = !!modelloAtlas(nota.fm, m, nota.tipo) && !!p.atlas.api?.statblocks?.sheet;
   const comincia = () => {
-    if (sulCampo) void p.note.cambiaFm(nota.file, (fm) => scriviGioco(fm, m, nota.tipo, {}, nota.nome));
+    if (sulCampo) void p.agganci.scrivi(nota);
     else cambia();
   };
-  const daCatalogo = p.contenuti.voci().some((v) => p.contenuti.scambiaNumeri(v, nota.tipo)) && (
-    <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.consulta(null, nota)}>
-      <Icona nome="book-open" /> Copia i numeri dal catalogo
+  const come = p.agganci.come(nota);
+  const daCatalogo = come.voce ? (
+    <span class="gdr-pastiglia">
+      come{" "}
+      <button class="gdr-lieve gdr-nome" onClick={() => p.contenuti.consulta(come.voce)}>
+        {come.voce.nome}
+      </button>
+      <button
+        class="gdr-x clickable-icon"
+        aria-label={`Non è più come ${come.voce.nome}`}
+        onClick={() => void p.agganci.collega(nota, null)}
+      >
+        <Icona nome="x" />
+      </button>
+    </span>
+  ) : (
+    p.contenuti.voci().some((v) => p.contenuti.scambiaNumeri(v, nota.tipo)) && (
+      <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.chiediCome(nota)}>
+        <Icona nome="link" /> È come… nel catalogo
+      </button>
+    )
+  );
+  const raccoglie = m.raccoglie[nota.tipo];
+  const daRaccogliere = raccoglie && (
+    <button
+      class="gdr-lieve gdr-piccolo"
+      onClick={() =>
+        p.contenuti.consulta(null, {
+          titolo: `${raccoglie.genere} per «${nota.nome}»`,
+          si: "Aggiungi",
+          buona: (v) => v.genere === raccoglie.genere,
+          fatto: (v) => void p.agganci.aggiungi(nota, raccoglie.campo, v.nome),
+        })
+      }
+    >
+      <Icona nome="plus" /> {raccoglie.genere} dal catalogo
     </button>
   );
+  const provenienza = <DaDove p={p} nota={nota} m={m} />;
   const cambia = () => {
     if (apri) p.schermo.aperte.delete(path);
     else p.schermo.aperte.add(path);
@@ -53,6 +94,8 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           <Icona nome="plus" /> Dati di {m.nome}
         </button>
         {daCatalogo}
+        {daRaccogliere}
+        {provenienza}
       </div>
     );
   if (nostro)
@@ -62,6 +105,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           <b>{m.nome}</b>
           {daCatalogo}
         </div>
+        {provenienza}
         <Statblock key={path} p={p} nota={nota} img={img} />
       </div>
     );
@@ -79,10 +123,13 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     <div class="gdr-gioco">
       <div class="gdr-testa">
         <b>{m.nome}</b>
+        {daCatalogo}
+        {daRaccogliere}
         <button class="gdr-lieve" onClick={cambia}>
           {apri ? "Fatto" : "Modifica"}
         </button>
       </div>
+      {provenienza}
       {apri ? (
         // I valori che stanno insieme (le sei caratteristiche) restano insieme, in una riga loro.
         [true, false].map((insieme) => (
@@ -93,7 +140,17 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
                 <div key={c.chiave}>
                   <dt>{c.etichetta}</dt>
                   <dd>
-                    <CampoNota p={p} campo={c} valore={dati[c.chiave]} scrivi={(v) => scrivi(c.chiave, v)} />
+                    {c.tipo === "voci" ? (
+                      <VociNota campo={c} valore={mano[c.chiave]} scrivi={(v) => scrivi(c.chiave, v)} />
+                    ) : (
+                      // Si scrive sopra quello che arriva dal mondo: vuoto, si vede che cosa arriva.
+                      <CampoNota
+                        p={p}
+                        campo={{ ...c, aiuto: leggibile(c, dati[c.chiave]) || c.aiuto }}
+                        valore={mano[c.chiave]}
+                        scrivi={(v) => scrivi(c.chiave, v)}
+                      />
+                    )}
                   </dd>
                 </div>
               ))}
@@ -124,6 +181,88 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Che cosa di questa scheda viene dal mondo o dal catalogo, e da chi. */
+function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
+  const { visti, mano } = p.agganci.di(nota);
+  const da = new Map<Origine, string[]>();
+  for (const c of m.campi[nota.tipo] ?? [])
+    for (const x of visti.get(c.chiave) ?? []) {
+      const suoi = da.get(x.da) ?? [];
+      // Le sigle restano sigle: «CA», non «ca».
+      const nome = /^\p{Lu}{2}/u.test(c.etichetta) ? c.etichetta : c.etichetta.toLowerCase();
+      if (!suoi.includes(nome)) suoi.push(nome);
+      da.set(x.da, suoi);
+    }
+  const note = [...da].filter((x): x is [Nota, string[]] => "file" in x[0]);
+  if (!da.size) return null;
+  return (
+    <div class="gdr-da-dove">
+      {note.map(([n, che]) => (
+        <span key={n.file.path}>
+          <Icona nome="corner-down-right" /> Da <LinkNota p={p} nota={n} da={nota.file.path} />: {che.join(", ")}
+        </span>
+      ))}
+      {Object.keys(mano).length > 0 && (
+        <button
+          class="gdr-lieve gdr-piccolo"
+          title="Restano solo i valori che arrivano dal mondo e dal catalogo"
+          onClick={() =>
+            new Conferma(
+              p.app,
+              `Togliere i valori scritti a mano di «${nota.nome}»?`,
+              [
+                `${(m.campi[nota.tipo] ?? [])
+                  .filter((c) => c.chiave in mano)
+                  .map((c) => c.etichetta)
+                  .join(", ")}. Resta quello che arriva dal mondo e dal catalogo.`,
+              ],
+              "Togli",
+              () => void p.agganci.soloDalMondo(nota),
+            ).open()
+          }
+        >
+          Riparti dal mondo
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Un elenco di voci con nome e testo: i tratti di un popolo. Senza nome né testo, una voce si toglie. */
+function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; scrivi: (v: unknown) => void }) {
+  const voci = pezzi(campo, valore).map((x) => ({ nome: testo(oggetto(x).nome), testo: testo(oggetto(x).testo) }));
+  const metti = (i: number, k: "nome" | "testo", t: string) => {
+    const nuove = [...voci];
+    nuove[i] = { ...(nuove[i] ?? { nome: "", testo: "" }), [k]: t.trim() };
+    const piene = nuove.filter((x) => x.nome || x.testo);
+    scrivi(piene.length ? piene : null);
+  };
+  return (
+    <div class="gdr-voci-nota">
+      {[...voci, { nome: "", testo: "" }].map((x, i) => (
+        <div key={i}>
+          <input
+            type="text"
+            aria-label={`${campo.etichetta}, ${i + 1}: nome`}
+            placeholder={i < voci.length ? "Nome" : "Aggiungi un nome"}
+            defaultValue={x.nome}
+            onChange={(e) => metti(i, "nome", e.currentTarget.value)}
+          />
+          {i < voci.length && (
+            <textarea
+              rows={2}
+              aria-label={`${x.nome}: che cosa fa`}
+              placeholder="Che cosa fa"
+              defaultValue={x.testo}
+              onChange={(e) => metti(i, "testo", e.currentTarget.value)}
+            />
+          )}
+        </div>
+      ))}
     </div>
   );
 }

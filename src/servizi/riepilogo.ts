@@ -2,7 +2,6 @@
 import { Notice } from "obsidian";
 import { salienti } from "../cuore/assi";
 import { leggiBlocco } from "../cuore/blocchi";
-import { leggiGioco } from "../cuore/gioco";
 import { inCorsoOra, leggiRighe, prossimaRitorsione } from "../cuore/meccaniche";
 import { rendi } from "../cuore/modelli";
 import { leggibile, nomeFile } from "../cuore/modello";
@@ -127,7 +126,7 @@ export class Riepiloghi {
     const { modulo } = this.p.config,
       tipo = this.p.config.tipo(n.tipo),
       scheda = modulo?.schede[n.tipo],
-      valori = modulo ? leggiGioco(n.fm, modulo, n.tipo) : {};
+      valori = this.p.agganci.valori(n);
     return {
       nome: n.nome,
       che: [testo(n.fm.ruolo) || testo(n.fm.genere) || tipo?.nome].filter(Boolean).join(""),

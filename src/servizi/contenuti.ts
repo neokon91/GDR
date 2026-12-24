@@ -1,11 +1,10 @@
 // CONTENUTI: le raccolte in `_gdr/contenuti`, da consultare e da portare nel mondo.
 import { Notice, type TFile } from "obsidian";
 import { leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
-import { leggiGioco, scriviGioco } from "../cuore/gioco";
+import { scriviGioco } from "../cuore/gioco";
 import { rendi } from "../cuore/modelli";
-import { pieno, type Dati } from "../cuore/valori";
-import { Conferma } from "../finestre/conferma";
-import { Consulta } from "../finestre/consulta";
+import type { Dati } from "../cuore/valori";
+import { Consulta, type Scelta } from "../finestre/consulta";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -38,29 +37,24 @@ export class Contenuti {
     }
     return null;
   }
-  /** Apre il catalogo. Con `per`, i numeri della voce scelta vanno a quella nota. */
-  consulta(v: Voce | null = null, per: Nota | null = null) {
-    new Consulta(this.p, v, per).open();
+  /** Apre il catalogo. Con `scelta`, si cerca una voce per farne qualcosa. */
+  consulta(v: Voce | null = null, scelta: Scelta | null = null) {
+    new Consulta(this.p, v, scelta).open();
+  }
+  /** Chiede a quale voce somiglia una nota, e le dà i suoi numeri. */
+  chiediCome(n: Nota) {
+    this.consulta(null, {
+      titolo: `In ${this.p.config.modulo?.nome}, «${n.nome}» è come…`,
+      si: "È come questo",
+      buona: (v) => this.scambiaNumeri(v, n.tipo),
+      fatto: (v) => void this.p.agganci.collega(n, v),
+    });
   }
   /** Se una voce ha numeri che vanno bene a questo tipo di nota: dello stesso tipo, o con lo stesso statblock, come un mostro e un PNG. */
   scambiaNumeri(v: Voce, tipo: string): boolean {
     const s = this.p.config.modulo?.statblock ?? {};
     return (s[tipo] ? s[v.tipo] === s[tipo] : v.tipo === tipo) && Object.keys(v.gioco).length > 0;
   }
-  /** Dà a una nota i numeri di una voce. Quello che racconta la nota resta suo. */
-  async daiNumeri(v: Voce, n: Nota) {
-    const { modulo } = this.p.config;
-    if (!modulo) return;
-    const dai = async () => {
-      await this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, modulo, n.tipo, v.gioco, n.nome));
-      new Notice(`«${n.nome}» ha i numeri di ${v.nome}.`);
-    };
-    const suoi = Object.values(leggiGioco(n.fm, modulo, n.tipo)).some(pieno);
-    if (!suoi) return dai();
-    const avviso = `I valori che ${v.nome} ha sostituiscono quelli che hai scritto.`;
-    new Conferma(this.p.app, `«${n.nome}» ha già dei numeri`, [avviso], "Sostituisci", () => void dai()).open();
-  }
-
   /** `voce: palla di fuoco` nel testo diventa un bottone che apre il catalogo su quella voce. */
   bottoni(el: HTMLElement) {
     for (const c of Array.from(el.querySelectorAll("code"))) {

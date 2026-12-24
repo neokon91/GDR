@@ -2,7 +2,6 @@
 import { parse } from "yaml";
 import GENERATORI from "../../dati/generatori.yaml";
 import { genera, leggiGeneratori, nomiDa, type Generato, type Generatore } from "../cuore/generatori";
-import { leggiGioco } from "../cuore/gioco";
 import { finitoDavvero } from "../cuore/conseguenze";
 import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
 import { pesca } from "../cuore/viaggio";
@@ -79,6 +78,11 @@ export class Qui {
   genera(g: Generatore): Generato {
     return genera(g, this.dal);
   }
+  /** La voce del catalogo a cui somiglia quello che è uscito, se il gioco ne ha una. */
+  somiglia(g: Generato): string {
+    const x = this.p.config.modulo?.generatori[g.di.id];
+    return x?.voci[g.usciti[x.colonna] ?? ""] ?? "";
+  }
   /** Quello che è uscito diventa una nota, dove sta il gruppo, coi suoi campi e i numeri del gioco. */
   async tieni(tipo: string, nome: string, campi: Dati, numeri = "", genere = ""): Promise<Nota | null> {
     const { p } = this,
@@ -100,7 +104,7 @@ export class Qui {
     if (!file) return null;
     const nota: Nota = { file, nome: file.basename, tipo, fm: {} };
     const voce = numeri && p.contenuti.voci().find((v) => v.nome === numeri && p.contenuti.scambiaNumeri(v, tipo));
-    if (voce) await p.contenuti.daiNumeri(voce, nota);
+    if (voce) await p.agganci.collega(nota, voce);
     return nota;
   }
 
@@ -143,8 +147,7 @@ export class Qui {
   }
   /** I valori di gioco di una nota; vuoti se il vault non ha un gioco. */
   numeri(n: Nota): Dati {
-    const m = this.p.config.modulo;
-    return m ? leggiGioco(n.fm, m, n.tipo) : {};
+    return this.p.agganci.valori(n);
   }
 }
 const MANCA: Record<string, string> = {

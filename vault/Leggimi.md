@@ -71,6 +71,8 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda. Il resto continua ad aggiornarsi.
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
+- **Dal mondo alla scheda:** il mondo si scrive senza pensare a un gioco. La scheda prende da sola quello che le serve: dal popolo velocità, sensi e tratti, dalle lingue che parla, dalle armi e armature che possiede, dalla magia che usa, dalla creatura di cui è una variante. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
+- **«È come… nel catalogo»:** una nota prende i numeri di una voce e resta quella che è. Il tuo popolo può essere come un Nano, la tua spada come una Spada lunga.
 - **Tipi, campi, relazioni e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
 - **Calendario:** mesi, settimana e feste si modificano nelle impostazioni, senza toccare file.
 - **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.

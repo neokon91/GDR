@@ -120,7 +120,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
                 genere={g.di.genere}
                 nome={senzaLink(g.titolo)}
                 campi={g.campi}
-                numeri={g.numeri}
+                numeri={p.qui.somiglia(g)}
               />
             )}
             {prendi && (

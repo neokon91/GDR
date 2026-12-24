@@ -7,6 +7,7 @@ import { Impostazioni } from "./impostazioni";
 import { Campagne } from "./servizi/campagne";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
+import { Agganci } from "./servizi/agganci";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
@@ -85,6 +86,7 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  agganci = new Agganci(this);
   qui = new Qui(this);
   reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
@@ -107,6 +109,8 @@ export default class Nucleo extends Plugin {
   hoverPopover = null;
   private ascoltatori = new Set<() => void>();
   private attesa = 0;
+  /** Obsidian ha letto tutto il vault: prima di allora un legame può sembrare rotto. */
+  private pronto = false;
 
   async onload() {
     this.dati = { ...this.dati, ...((await this.loadData()) as Partial<DatiPlugin> | null) };
@@ -165,12 +169,15 @@ export default class Nucleo extends Plugin {
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
+      this.pronto = true;
+      this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
     });
   }
   onunload() {
     this.atlas.chiudiRegia();
     window.clearTimeout(this.attesa);
+    this.agganci.ferma();
     this.manutenzione.ferma();
   }
 
@@ -248,6 +255,8 @@ export default class Nucleo extends Plugin {
   /** Il mondo è cambiato: si rilegge, e si ridisegna una volta sola per una raffica di modifiche. */
   cambiato() {
     this.indice.scaduto();
+    this.agganci.scaduto();
+    if (this.pronto) this.agganci.presto();
     window.clearTimeout(this.attesa);
     this.attesa = window.setTimeout(() => this.avvisa(), 60);
   }

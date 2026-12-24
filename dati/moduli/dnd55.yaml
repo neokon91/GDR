@@ -49,6 +49,7 @@ campi:
     rarita: { etichetta: Rarità, tipo: scelta, opzioni: [comune, non comune, raro, molto raro, leggendario] }
     sintonia: { etichetta: Richiede sintonia, tipo: si_no }
     danno: { etichetta: Danno, tipo: testo, per: [arma, sostanza], aiuto: "1d8 perforante" }
+    bonus: { etichetta: Bonus magico, tipo: numero, per: [arma], aiuto: "1" }
     ca: { etichetta: CA, tipo: testo, per: [protezione], aiuto: "14 + Des (max 2)" }
     proprieta: { etichetta: Proprietà, tipo: testo, per: [arma, protezione], aiuto: "accurata, leggera" }
     padronanza: { etichetta: Padronanza, tipo: testo, per: [arma], aiuto: "rallentare" }
@@ -62,7 +63,7 @@ campi:
     velocita: { etichetta: Velocità, tipo: testo, aiuto: 9 m }
     sensi: { etichetta: Sensi, tipo: testo, aiuto: "scurovisione 18 m" }
     resistenze: { etichetta: Resistenze, tipo: testo }
-    tratti: { etichetta: Tratti di specie, tipo: testo, aiuto: "Nome e che cosa fanno" }
+    tratti: { etichetta: Tratti di specie, tipo: voci }
   # Trappole, contagi, maledizioni e pericoli ambientali.
   pericolo:
     livelli: { etichetta: Per i livelli, tipo: scelta, opzioni: [1-4, 5-10, 11-16, 17-20] }
@@ -141,17 +142,90 @@ schede:
   popolo: |
     {{fila "Tipo" creatura "Taglia" taglia "Velocità" velocita}}
 
-    {{righe "Sensi" sensi "Resistenze" resistenze "Tratti" tratti}}
+    {{righe "Sensi" sensi "Resistenze" resistenze}}
+
+    {{voci "Tratti di specie" tratti}}
   pericolo: |
     {{fila "Livelli" livelli "Notarlo" (nota trovarla abilita) "Disattivarlo" (nota disattivarla con_che_cosa)}}
 
     {{righe "Tiro salvezza" (nota salvezza cd) "Danni" (nota danno tipo_danno) "Se riesce" riuscita "Condizione" condizione}}
   magia: |
-    {{righe "Classi" classi "Caratteristica" caratteristica "Scuole" scuole "Incantesimi" incantesimi}}
+    {{righe "Classi" classi "Caratteristica" caratteristica "Scuole" scuole "Incantesimi" (dal_catalogo incantesimi)}}
   divinita: |
     {{righe "Allineamento" allineamento "Domini" domini}}
   lingua: |
     {{righe "Lingua" rarita}}
+# Che cosa la scheda prende dal mondo. Il mondo non cambia: qui si dice solo come D&D lo legge, e quello che è scritto a mano
+# vince. `prendi`: campo della scheda, e campo della nota a cui porta la relazione (`nome` è il suo nome). `voce` e `somma`
+# calcolano: `da` è quella nota, il resto è di chi ha la scheda.
+uniscono: [lingue, sensi, resistenze, immunita, vulnerabilita, incantesimi]
+agganci:
+  personaggio:
+    - via: appartiene_a
+      tipo: popolo
+      prendi:
+        { creatura: nome, taglia: taglia, velocita: velocita, sensi: sensi, resistenze: resistenze, tratti: tratti }
+    - &lingue { via: parla, prendi: { lingue: nome } }
+    - { via: [appartiene_a, parla], prendi: { lingue: nome } }
+    # Competenza e addestramento si danno per buoni: chi porta un'arma di solito la sa usare.
+    - via: possiede
+      serve: danno
+      tranne: &riposto [ripost, zaino, non indossa, non la porta, non lo porta]
+      voce:
+        in: azioni
+        nome: "{{da.nome}}"
+        testo: >-
+          *Tiro per colpire:* {{segno (piu (oppure da.bonus 0) (piu bc (se (ha da.proprieta "munizioni") (mod destrezza) (se (ha da.proprieta "accurata") (massimo (mod forza) (mod destrezza)) (mod forza)))))}}.
+          *Colpito:* {{col_bonus da.danno (piu (oppure da.bonus 0) (se (ha da.proprieta "munizioni") (mod destrezza) (se (ha da.proprieta "accurata") (massimo (mod forza) (mod destrezza)) (mod forza))))}}.{{#if da.proprieta}} Proprietà: {{da.proprieta}}.{{/if}}
+        altrimenti: "*Colpito:* {{da.danno}}.{{#if da.proprieta}} Proprietà: {{da.proprieta}}.{{/if}}"
+    - via: possiede
+      serve: ca
+      tranne: *riposto
+      somma: { in: ca, valore: "{{calcola da.ca}}", senza: '{{calcola "10 + Des"}}' }
+    - &magia
+      via: usa
+      tipo: magia
+      serve: incantesimi
+      voce:
+        in: azioni
+        nome: "Incantesimi, {{da.nome}}"
+        testo: >-
+          Caratteristica: {{da.caratteristica}}. CD {{piu (piu 8 bc) (mod (mio da.caratteristica))}}, per colpire
+          {{segno (piu bc (mod (mio da.caratteristica)))}}. {{da.incantesimi}}.
+        altrimenti: "{{#if da.caratteristica}}Caratteristica: {{da.caratteristica}}. {{/if}}{{da.incantesimi}}."
+    - via: venera
+      tipo: divinita
+      serve: domini
+      se: { classe: chierico }
+      voce: { in: tratti, nome: "Domini di {{da.nome}}", testo: "{{da.domini}}." }
+  creatura:
+    - { via: specie_di, tutto: true }
+    - *lingue
+    - *magia
+# Per riempire un campo scegliendo dal catalogo.
+raccoglie:
+  magia: { campo: incantesimi, genere: Incantesimi }
+# A quale voce del catalogo somiglia chi esce da «Improvvisa».
+generatori:
+  persona:
+    colonna: mestiere
+    voci:
+      guardia del posto: Guardia
+      soldato in congedo: Guerriero veterano
+      marinaio senza nave: Pirata
+      guida: Esploratore
+      sacerdote di passaggio: Sacerdote accolito
+      nobile senza più un soldo: Nobile
+      ladro di professione: Spia
+      esattore: Bruto
+      guaritore: Druido
+      copista: Popolano
+      fabbro: Popolano
+      oste: Popolano
+      venditore ambulante: Popolano
+      pastore: Popolano
+      levatrice: Popolano
+      becchino: Popolano
 # Le regole in numeri (SRD 5.2.1, CC-BY-4.0). Cambiarle qui, o in un file `modifica: dnd55`, cambia il gioco.
 regole:
   # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.

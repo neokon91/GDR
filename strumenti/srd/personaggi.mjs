@@ -93,6 +93,27 @@ const varianti = (s) =>
   ]
     .flatMap((x) => x ?? [])
     .join("\n");
+/** I tratti di una specie come voci, e quello che dicono di sensi e resistenze. */
+function daiTratti(s) {
+  // «a, b e c»: l'ultimo «e» separa come una virgola.
+  const nomi = (s.tratti_sintesi ?? "")
+    .replace(/([a-z])-([a-z])/g, "$1 $2")
+    .replace(/ e (?!.* e )/, ", ")
+    .split(", ")
+    .filter(Boolean)
+    .map((n) => n.charAt(0).toUpperCase() + n.slice(1));
+  const tratti = s.tratti
+    ? s.tratti.map((t) => ({ nome: t.nome, testo: prosa(t.descrizione) }))
+    : nomi.map((n) => ({ nome: n, testo: "" }));
+  const vede = tratti.find((t) => /^scurovisione/i.test(t.nome)),
+    quanto = /gittata di (\d+) metri/.exec(vede?.testo ?? "")?.[1] ?? (/superiore/.test(vede?.nome) ? 36 : 18),
+    resiste = tratti.map((t) => /resistenza ai danni da (\p{L}+)/u.exec(t.testo)?.[1]).filter(Boolean);
+  return {
+    ...(vede && { sensi: `scurovisione ${quanto} m` }),
+    ...(resiste.length && { resistenze: resiste.join(", ") }),
+    tratti,
+  };
+}
 export const specie = (s) => ({
   id: s.id,
   nome: s.nome,
@@ -104,9 +125,9 @@ export const specie = (s) => ({
     creatura: parole(s.tipo),
     taglia: [s.taglia].flat().map(parole).join(" o "),
     velocita: metri(s.velocita.camminata),
-    ...(s.tratti_sintesi && { tratti: s.tratti_sintesi.replace(/([a-z])-([a-z])/g, "$1 $2") }),
+    ...daiTratti(s),
   },
-  testo: [...(s.tratti ? privilegi(s.tratti) : []), varianti(s)].filter(Boolean).join("\n\n"),
+  testo: [varianti(s)].filter(Boolean).join("\n\n"),
 });
 export const background = (b) => ({
   id: b.id,

@@ -1,6 +1,7 @@
 # GENERATORI PRONTI. Ogni colonna è un elenco da cui esce una voce. `{colonna}` mette quello che è uscito; `{personaggio}`,
 # `{luogo}`, `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
-# `campi` riempie la scheda della nota, se la tieni. `numeri`: a quale voce del catalogo somiglia, per chi gioca con un modulo.
+# `campi` riempie la scheda della nota, se la tieni. Qui non c'è nessun gioco: a che cosa somiglia una persona lo dice il
+# modulo, sotto `generatori`.
 persona:
   nome: Una persona
   icona: user
@@ -14,25 +15,6 @@ persona:
     vuole: "{vuole}"
     convince: "{convince}"
     irrita: "{irrita}"
-  numeri:
-    colonna: mestiere
-    voci:
-      guardia del posto: Guardia
-      soldato in congedo: Guerriero veterano
-      marinaio senza nave: Pirata
-      guida: Esploratore
-      sacerdote di passaggio: Sacerdote accolito
-      nobile senza più un soldo: Nobile
-      ladro di professione: Spia
-      esattore: Bruto
-      guaritore: Druido
-      copista: Popolano
-      fabbro: Popolano
-      oste: Popolano
-      venditore ambulante: Popolano
-      pastore: Popolano
-      levatrice: Popolano
-      becchino: Popolano
   colonne:
     mestiere:
       - guardia del posto

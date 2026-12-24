@@ -243,6 +243,66 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   );
 });
 
+prova("la scheda del gioco si riempie dal mondo, segue chi la riempie e rispetta quello scritto a mano", async () => {
+  const { dentro, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    const { note, agganci, contenuti } = n;
+    const crea = async (tipo, nome, fm = {}) => {
+      const file = await note.crea(tipo, nome, fm);
+      return { file, nome, tipo, fm: {} };
+    };
+    const voce = (nome, tipo) => contenuti.voci().find((v) => v.nome === nome && v.tipo === tipo);
+    await agganci.collega(await crea("popolo", "Genti della pietra"), voce("Nano", "popolo"));
+    await agganci.collega(await crea("oggetto", "Lama del guado", { genere: "arma" }), voce("Pugnale", "oggetto"));
+    await crea("lingua", "Carsico");
+    await crea("personaggio", "Orsa", {
+      genere: "principale",
+      appartiene_a: ["[[Genti della pietra]]"],
+      parla: ["[[Carsico]]"],
+      possiede: ["[[Lama del guado]]"],
+    });
+  });
+  await attendi(1500);
+  // Il mondo resta suo: il popolo non sa di essere un nano, se non nella riga del gioco.
+  assert.doesNotMatch(await leggi("Popoli/Genti della pietra.md"), /scurovisione|velocita/);
+  await nota("Orsa");
+  await qui(".gdr-schede button", { hasText: "Gioco" }).click();
+  assert.match(await qui(".gdr-da-dove").innerText(), /Genti della pietra: [\s\S]*velocità[\s\S]*Carsico: lingue/);
+  await qui("button", { hasText: "Dati di D&D 5.5e" }).click();
+  await attendi(2000);
+  const orsa = await leggi("Personaggi/Orsa.md");
+  assert.match(orsa, /velocita: 9 m/);
+  assert.match(orsa, /creatura: Genti della pietra/);
+  assert.match(orsa, /lingue: Carsico/);
+  assert.match(orsa, /nome: Lama del guado/);
+  const metti = (chi, k, v) =>
+    dentro(
+      (n, x) =>
+        n.agganci.aMano(
+          n.indice.tutte().find((y) => y.nome === x.chi),
+          x.k,
+          x.v,
+        ),
+      { chi, k, v },
+    );
+  await metti("Genti della pietra", "velocita", "7,5 m");
+  await attendi(2500);
+  assert.match(await leggi("Personaggi/Orsa.md"), /velocita: 7,5 m/);
+  await metti("Orsa", "velocita", "12 m");
+  await metti("Genti della pietra", "velocita", "6 m");
+  await attendi(2500);
+  assert.match(await leggi("Personaggi/Orsa.md"), /velocita: 12 m/);
+  // Senza più quel popolo, i suoi valori se ne vanno; quello scritto a mano resta.
+  await dentro(async (n) => {
+    const x = n.indice.tutte().find((x) => x.nome === "Orsa");
+    await n.legami.scollega(n.indice.legami(x).find((l) => l.relazione.id === "appartiene_a"));
+  });
+  await attendi(2500);
+  const dopo = await leggi("Personaggi/Orsa.md");
+  assert.doesNotMatch(dopo, /scurovisione|Resilienza|creatura: Genti/);
+  assert.match(dopo, /velocita: 12 m[\s\S]*lingue: Carsico|lingue: Carsico[\s\S]*velocita: 12 m/);
+});
+
 prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce nel sito", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   await dentro(async (n) => {

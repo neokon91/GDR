@@ -3,44 +3,46 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { cerca, conDadi, type Voce } from "../cuore/catalogo";
 import type Nucleo from "../main";
-import type { Nota } from "../servizi/indice";
 import { Icona, Md } from "../viste/comuni";
 import { eVoce, ScegliNota } from "./scegli";
+
+/** Il catalogo aperto per scegliere: che cosa si cerca, e che cosa se ne fa. */
+export type Scelta = { titolo: string; si: string; buona: (v: Voce) => boolean; fatto: (v: Voce) => void };
 
 /** «Consulta»: il catalogo del gioco, da cercare e da leggere senza uscire dalla nota. */
 export class Consulta extends Modal {
   constructor(
     private p: Nucleo,
     private voce: Voce | null = null,
-    private per: Nota | null = null,
+    private per: Scelta | null = null,
   ) {
     super(p.app);
   }
   onOpen() {
     this.modalEl.addClass("gdr-consulta");
-    this.setTitle(this.per ? `Numeri per «${this.per.nome}»` : "Consulta");
+    this.setTitle(this.per?.titolo ?? "Consulta");
     render(<Catalogo p={this.p} prima={this.voce} per={this.per} chiudi={() => this.close()} />, this.contentEl);
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
-type Props = { p: Nucleo; prima: Voce | null; per: Nota | null; chiudi: () => void };
+type Props = { p: Nucleo; prima: Voce | null; per: Scelta | null; chiudi: () => void };
 function Catalogo({ p, prima, per, chiudi }: Props) {
   const prendono = (v: Voce) => p.config.modello.tipi.map((t) => t.id).filter((t) => p.contenuti.scambiaNumeri(v, t));
   const scegliChi = (v: Voce) =>
     new ScegliNota(p, new Set(prendono(v)), "", (n) => {
       if (typeof n === "string") void p.note.crea(v.tipo, n).then((f) => f && dai(v, f.path));
-      else if (!eVoce(n)) void p.contenuti.daiNumeri(v, n);
+      else if (!eVoce(n)) void p.agganci.collega(n, v);
     }).open();
   const dai = (v: Voce, path: string) => {
     const f = p.note.file(path);
-    if (f) void p.contenuti.daiNumeri(v, { file: f, nome: f.basename, tipo: v.tipo, fm: {} });
+    if (f) void p.agganci.collega({ file: f, nome: f.basename, tipo: v.tipo, fm: {} }, v);
   };
   const [q, setQ] = useState(""),
     [genere, setGenere] = useState(""),
     [v, setV] = useState<Voce | null>(prima),
-    voci = p.contenuti.voci().filter((x) => !per || p.contenuti.scambiaNumeri(x, per.tipo));
+    voci = p.contenuti.voci().filter((x) => !per || per.buona(x));
   if (v)
     return (
       <div class="gdr">
@@ -55,10 +57,10 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                 class="mod-cta"
                 onClick={() => {
                   chiudi();
-                  void p.contenuti.daiNumeri(v, per);
+                  per.fatto(v);
                 }}
               >
-                Usa questi numeri
+                {per.si}
               </button>
             )}
             {!per && prendono(v).length > 0 && (
@@ -68,7 +70,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                   scegliChi(v);
                 }}
               >
-                <Icona nome="copy" /> Dai i numeri a una nota
+                <Icona nome="copy" /> Una nota è come questo
               </button>
             )}
             {!per && p.config.tipo(v.tipo) && (

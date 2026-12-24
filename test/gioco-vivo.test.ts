@@ -122,11 +122,12 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
         g.id,
       );
     }
-    for (const [mestiere, voce] of Object.entries(g.numeri.voci)) {
-      assert.ok(g.colonne[g.numeri.colonna]!.includes(mestiere), mestiere);
-      assert.ok(mostri.includes(`"nome":"${voce}"`), voce);
+    // Il generatore non sa di D&D: è il modulo a riconoscere le sue voci, e tutte esistono nel catalogo.
+    const suo = dnd.generatori[g.id];
+    if (suo) {
+      assert.deepEqual(Object.keys(suo.voci).sort(), [...g.colonne[suo.colonna]!].sort());
+      for (const voce of Object.values(suo.voci)) assert.ok(mostri.includes(`"nome":"${voce}"`), voce);
     }
-    if (g.numeri.colonna) assert.equal(g.colonne[g.numeri.colonna]!.length, Object.keys(g.numeri.voci).length);
     for (let i = 0; i < 60; i++) {
       const x = genera(g, dal);
       assert.doesNotMatch(JSON.stringify([x.titolo, x.campi]), /[{}](?!")(?=\w)|\{\w/);
