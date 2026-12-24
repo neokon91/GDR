@@ -1,5 +1,6 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
+import { aggiungi } from "../cuore/blocchi";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
@@ -106,7 +107,7 @@ export class Sessioni {
   /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
   contro(n: Nota): boolean {
     return (
-      ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
+      ["ostile", "diffidente"].includes(this.p.reputazione.di(n).valore) ||
       this.p.indice
         .legami(n)
         .some(
@@ -156,6 +157,11 @@ export class Sessioni {
         return [{ ...r, scena: `[[${r.altra.nome}]] ${cosa} ([[${r.pg.nome}]])` }];
       })
       .slice(0, 3);
+  }
+
+  /** Una riga nelle note rapide di una sessione. */
+  annota(s: Nota, riga: string) {
+    return this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => aggiungi(d, "note", riga));
   }
 
   // La fase è solo la scheda aperta: resta su questo dispositivo, non nella nota.

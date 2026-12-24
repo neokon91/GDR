@@ -97,19 +97,16 @@ export const specie = (s) => ({
   id: s.id,
   nome: s.nome,
   genere: "Origini",
+  // Una specie nel mondo è un popolo, coi suoi valori di gioco.
+  tipo: "popolo",
   riga: "specie",
-  testo: [
-    righe([
-      ["Tipo", parole(s.tipo)],
-      ["Taglia", [s.taglia].flat().map(parole).join(" o ")],
-      ["Velocità", metri(s.velocita.camminata)],
-      ["Tratti", s.tratti_sintesi?.replace(/([a-z])-([a-z])/g, "$1 $2")],
-    ]),
-    ...(s.tratti ? privilegi(s.tratti) : []),
-    varianti(s),
-  ]
-    .filter(Boolean)
-    .join("\n\n"),
+  gioco: {
+    creatura: parole(s.tipo),
+    taglia: [s.taglia].flat().map(parole).join(" o "),
+    velocita: metri(s.velocita.camminata),
+    ...(s.tratti_sintesi && { tratti: s.tratti_sintesi.replace(/([a-z])-([a-z])/g, "$1 $2") }),
+  },
+  testo: [...(s.tratti ? privilegi(s.tratti) : []), varianti(s)].filter(Boolean).join("\n\n"),
 });
 export const background = (b) => ({
   id: b.id,

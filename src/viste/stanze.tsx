@@ -1,11 +1,14 @@
 import type { Document } from "yaml";
 import { aggiungi } from "../cuore/blocchi";
-import { destinazione } from "../cuore/modello";
+import { conDadi } from "../cuore/catalogo";
+import { citati } from "../cuore/meccaniche";
+import { rendi } from "../cuore/modelli";
+import { destinazione, senzaLink } from "../cuore/modello";
 import { stanze, type Stanza } from "../cuore/stanze";
-import type { Dati } from "../cuore/valori";
+import { pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, useMondo, useNome } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo, useNome } from "./comuni";
 import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;
@@ -109,7 +112,40 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           {campo("nasconde", "contenuto nascosto", "Segreti, trappole, tesori")}
         </div>
       )}
+      <Insidie p={p} path={path} s={s} />
     </div>
+  );
+}
+
+/** I pericoli citati in una stanza: da che cosa si notano, che cosa li fa scattare, che cosa fanno, coi numeri del gioco. */
+function Insidie({ p, path, s }: { p: Nucleo; path: string; s: Stanza }) {
+  const m = p.config.modulo;
+  const chi = citati(`${s.vista} ${s.nasconde}`).flatMap((l) => {
+    const f = p.note.risolvi(l, path),
+      n = f && p.indice.nota(f.path);
+    return n?.tipo === "pericolo" ? [n] : [];
+  });
+  return (
+    <>
+      {[...new Set(chi)].map((n) => {
+        const g = p.qui.numeri(n),
+          scheda = m?.schede.pericolo;
+        return (
+          <div key={n.file.path} class="gdr-insidia">
+            <LinkNota p={p} nota={n} da={path} />
+            <p>
+              {(["segni", "innesco", "effetto"] as const)
+                .map((k) => senzaLink(testo(n.fm[k])))
+                .filter(Boolean)
+                .join(" → ")}
+            </p>
+            {m && scheda && Object.values(g).some(pieno) && (
+              <Md p={p} testo={conDadi(rendi(scheda, g), m.dado)} path={path} classe="gdr-piano" />
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 }
 

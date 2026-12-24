@@ -1,0 +1,182 @@
+// ATTORNO AL COMBATTIMENTO: quanto è duro prima, quanto fa un colpo durante, chi resta dopo. Turni, punti ferita e
+// condizioni li tiene Atlas sulla mappa: qui non c'è una seconda lista di turni.
+import { useState } from "preact/hooks";
+import { combattenti, type Combattente } from "../cuore/scontro";
+import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
+import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { Icona, LinkNota, pronta } from "./comuni";
+
+const chiE = (p: Nucleo, path: string, c: Combattente): Nota | null => {
+  const f = c.nota ? p.note.risolvi(c.nota, path) : null;
+  return f && p.indice.nota(f.path);
+};
+/** Sta dalla parte del gruppo: un giocante, o un alleato. */
+const amico = (p: Nucleo, n: Nota | null) =>
+  !!n && (n.fm.genere === "giocante" || p.reputazione.di(n).valore === "alleato");
+const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
+
+function avversari(p: Nucleo, path: string, cc: Combattente[]) {
+  const regole = p.config.modulo?.regole ?? {};
+  return cc.flatMap((c) => {
+    const nota = chiE(p, path, c),
+      gioco: Dati = nota ? p.qui.numeri(nota) : (p.contenuti.voce(c.voce)?.gioco ?? {});
+    return amico(p, nota) ? [] : [{ c, nota, vale: valgono(regole, gioco), quanti: inMedia(c.quanti) }];
+  });
+}
+
+/** Prima: quanto pesa sul gruppo com'è adesso. */
+export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Combattente[] }) {
+  const m = p.config.modulo;
+  if (!m || !oggetto(m.regole.sfida).livelli || !cc.length) return null;
+  const chi = avversari(p, path, cc),
+    muti = chi.filter((x) => x.vale === undefined),
+    totale = chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0),
+    gruppo = p.indice.gruppo(),
+    livelli = gruppo.flatMap((n) => numero(p.qui.numeri(n).livello) ?? []);
+  if (!chi.length) return null;
+  const s = livelli.length ? sfida(m.regole, livelli, totale) : null;
+  const alta = s?.soglie.at(-1)?.punti ?? 0;
+  return (
+    <section class="gdr-meccanica">
+      <h3>Difficoltà</h3>
+      {s ? (
+        <>
+          <p>
+            <b>{s.nome.charAt(0).toUpperCase() + s.nome.slice(1)}</b>, {conPunti(totale)} PE per {livelli.length}{" "}
+            {livelli.length === 1 ? "personaggio" : "personaggi"}
+          </p>
+          <div class="gdr-barra" role="img" aria-label={`${conPunti(totale)} punti su ${conPunti(alta)}`}>
+            <span style={{ width: `${Math.min(100, (100 * totale) / (alta * 1.25))}%` }} />
+            {s.soglie.map((x) => (
+              <i key={x.nome} style={{ left: `${(100 * x.punti) / (alta * 1.25)}%` }} />
+            ))}
+          </div>
+          <small class="gdr-piano">{s.soglie.map((x) => `${x.nome} fino a ${conPunti(x.punti)}`).join(", ")}</small>
+        </>
+      ) : (
+        <p class="gdr-piano">
+          {conPunti(totale)} PE. Per sapere se è troppo, scrivi il livello nella scheda dei personaggi giocanti.
+        </p>
+      )}
+      {livelli.length > 0 && livelli.length < gruppo.length && (
+        <p class="gdr-piano">
+          Manca il livello di{" "}
+          {gruppo
+            .filter((n) => numero(p.qui.numeri(n).livello) === undefined)
+            .map((n) => n.nome)
+            .join(", ")}
+          .
+        </p>
+      )}
+      {muti.length > 0 && (
+        <p class="gdr-errore">Non contati, perché senza GS: {muti.map((x) => x.c.nome).join(", ")}.</p>
+      )}
+    </section>
+  );
+}
+
+/** Durante: quanto toglie davvero questo colpo. Il numero si scrive poi sul token di Atlas. */
+export function Colpo({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const m = p.config.modulo,
+    tipi = lista(m?.regole.danni).map(testo),
+    gioco = p.qui.numeri(nota);
+  const [quanti, setQuanti] = useState(""),
+    [tipo, setTipo] = useState("");
+  if (!m || !tipi.length || numero(gioco.ca) === undefined) return null;
+  const n = numero(quanti);
+  const c = n ? colpisci(m.regole, gioco, n, tipo) : null;
+  return (
+    <div class="gdr-riga gdr-colpo">
+      <input
+        type="number"
+        min={0}
+        aria-label={`Danni a ${nota.nome}`}
+        placeholder="Danni"
+        value={quanti}
+        onInput={(e) => setQuanti(e.currentTarget.value)}
+      />
+      <select class="dropdown" aria-label="Tipo di danno" value={tipo} onChange={(e) => setTipo(e.currentTarget.value)}>
+        <option value="">di che tipo?</option>
+        {tipi.map((t) => (
+          <option key={t}>{t}</option>
+        ))}
+      </select>
+      {c && (
+        <span>
+          <b>−{c.danni}</b>
+          {c.perche && ` (${c.perche})`}
+          {c.concentrazione > 0 && <small> Se è concentrato: CD {c.concentrazione}</small>}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const FINI = { personaggio: ["morto", "prigioniero"], creatura: ["morta", "prigioniera"] } as Record<string, string[]>;
+/** Dopo: chi non c'è più. Solo per chi ha una storia sua; di tre goblin basta sapere che sono finiti. */
+export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati: Dati }) {
+  const nota = p.indice.nota(path),
+    m = p.config.modulo;
+  const [aperto, setAperto] = useState(false);
+  if (!nota) return null;
+  const cc = combattenti(dati),
+    chi = avversari(p, path, cc);
+  const loro = chi.flatMap((x) =>
+    x.nota && (x.nota.tipo === "personaggio" || x.nota.fm.unica === true) ? [x.nota] : [],
+  );
+  const pe = m ? chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0) : 0,
+    quanti = p.indice.gruppo().length;
+  if (!cc.length) return null;
+  if (!aperto && !testo(nota.fm.esito))
+    return (
+      <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
+        <Icona nome="flag" /> Lo scontro è finito
+      </button>
+    );
+  return (
+    <section class="gdr-meccanica">
+      <h3>Dopo lo scontro</h3>
+      {pe > 0 && quanti > 0 && (
+        <p>
+          {conPunti(pe)} PE, {conPunti(Math.floor(pe / quanti))} a testa.
+        </p>
+      )}
+      {loro.map((n) => {
+        const c = p.config.tipo(n.tipo)!.campi.find((c) => c.chiave === "stato")!;
+        return (
+          <div key={n.file.path} class="gdr-riga">
+            <LinkNota p={p} nota={n} da={path} />
+            {FINI[n.tipo]!.map((s) => (
+              <button
+                key={s}
+                class="gdr-piccolo"
+                aria-pressed={n.fm.stato === s}
+                onClick={() => void p.note.scriviCampo(n, c, n.fm.stato === s ? null : s)}
+              >
+                {s}
+              </button>
+            ))}
+            {FINI[n.tipo]!.includes(testo(n.fm.stato)) && <small>apri la nota per vedere che cosa ne segue</small>}
+          </div>
+        );
+      })}
+      {!testo(nota.fm.esito) && (
+        <form
+          class="gdr-riga"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const t = new FormData(e.currentTarget).get("esito");
+            if (typeof t === "string" && t.trim()) void p.note.cambiaFm(nota.file, (fm) => void (fm.esito = t.trim()));
+          }}
+        >
+          <input ref={pronta} name="esito" type="text" aria-label="Com'è finita" placeholder="Com'è finita?" />
+          <button type="submit" class="mod-cta">
+            Segna come giocato
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}

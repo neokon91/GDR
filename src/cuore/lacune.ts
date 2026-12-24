@@ -11,6 +11,8 @@ export type Guardata = {
   legami: { id: string; inversa: boolean; tipo: string }[];
   /** Quanti indizi cita una frase: un link a una persona non è un indizio. */
   indizi: (testo: string) => number;
+  /** Il gioco scelto ha dei valori per questo tipo, e qui non ce n'è nessuno. */
+  senzaNumeri?: boolean;
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
 const CHIUSE = ["done", "failed"];
@@ -46,6 +48,13 @@ export const REGOLE: Regola[] = [
       genere(n) === "indagine" &&
       n.legami.filter((l) => l.id === "porta_a" && l.inversa).length < INDIZI,
   ],
+  [
+    "Segreti con meno di tre indizi",
+    (n) =>
+      n.tipo === "segreto" &&
+      n.fm.svelato !== true &&
+      n.legami.filter((l) => l.id === "porta_a" && l.inversa).length < INDIZI,
+  ],
   ["Indizi senza destinazione", (n) => n.tipo === "indizio" && !ha(n, "porta_a")],
   [
     "Luoghi senza abitanti",
@@ -56,6 +65,12 @@ export const REGOLE: Regola[] = [
       !ha(n, "ha_sede_in", true) &&
       // Una città divisa in quartieri ha gli abitanti nei quartieri.
       !ha(n, "si_trova_in", true, ["luogo"]),
+  ],
+  [
+    "Senza i numeri del gioco",
+    (n) =>
+      n.senzaNumeri === true &&
+      (["creatura", "pericolo"].includes(n.tipo) || ["antagonista", "giocante"].includes(genere(n))),
   ],
   [
     "Note senza relazioni",

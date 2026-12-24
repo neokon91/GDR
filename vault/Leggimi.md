@@ -52,13 +52,23 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione.
 - **Apri sulla mappa:** porta la sessione sopra la mappa di Atlas. La vede solo il master.
 - **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» apre la mappa e prepara tutte le pedine: premi Invio, poi clicca dove metterle. Iniziativa e punti ferita si gestiscono in Atlas.
+- **Difficoltà:** con D&D 5.5e lo scontro dice se è facile, moderato o difficile per i livelli del gruppo. Sulla mappa, accanto a ogni presente, «Danni» calcola quanto toglie un colpo a chi ha resistenze o vulnerabilità e la CD di concentrazione: il numero si scrive poi sul token. «Lo scontro è finito» segna chi è caduto e i punti esperienza.
 - **Gruppo:** aggiungi i personaggi dei giocatori nella Home. Lì compaiono anche PNG e fazioni ostili o alleati.
 - **Consulta:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai i numeri a una nota» copia le statistiche di un mostro su una tua creatura. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
-- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella.
+- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo. Collegata a un luogo, una tabella compare per prima quando siete lì. «Tieni» fa del risultato una nota.
+- **Improvvisa:** in Gioca, una persona, una locanda, una bottega, una diceria, un incontro o una complicazione. «Tieni» la mette nel mondo, nel posto in cui siete; una persona può prendere i numeri dal catalogo.
+- **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo.
+- **Reputazione:** fazioni, insediamenti, culture e popoli hanno un'opinione del gruppo, e chi ne fa parte parte da lì finché non ne ha una sua. «Migliora» e «Peggiora» chiedono che cosa avete fatto; chi è alleato o nemico viene proposto, mai cambiato da solo.
+- **Trattativa:** nella scheda di un personaggio, «Tratta» tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira un dado sui suoi assi.
+- **Segreti:** un segreto è una nota: chi lo sa, di chi parla, quali indizi ci portano, che cosa succede quando viene fuori.
+- **Conseguenze:** quando qualcuno muore, un posto cade o una fazione si scioglie, la nota elenca a chi importa e perché.
+- **Una stagione:** se passano mesi, arrivano notizie da insediamenti e casate. Le accetti, ne fai un evento, o le lasci perdere.
 - **Dadi e catalogo nel testo:** `` `dado: 2d6+3` `` crea un bottone per tirare, `` `voce: palla di fuoco` `` apre la voce del catalogo.
 - **Sito dei giocatori:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». Il file si crea dalla Home; i campi riservati non vengono mai inclusi.
 
 ## Personalizzazione
+
+- **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda. Il resto continua ad aggiornarsi.
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
 - **Tipi, campi, relazioni e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.

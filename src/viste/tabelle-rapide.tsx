@@ -1,10 +1,17 @@
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { senzaLink } from "../cuore/modello";
+import { testo } from "../cuore/valori";
 import { Md, Sezione } from "./comuni";
+import { Tieni } from "./generatori";
 
 /** Tutte le tabelle a portata di mano; `prendi` riceve il risultato, se serve altrove. */
 export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
-  const tt = p.indice.diTipo("tabella").sort((a, b) => a.nome.localeCompare(b.nome)),
+  // Prima quelle che valgono dove sta il gruppo.
+  const qui = p.qui.intorno("tabella"),
+    di = (n: Nota) => Number(qui.some((x) => x.file === n.file));
+  const tt = p.indice.diTipo("tabella").sort((a, b) => di(b) - di(a) || a.nome.localeCompare(b.nome)),
     [ultima, setUltima] = useState("");
   if (!tt.length) return null;
   const e = p.tabelle.esiti.get(ultima);
@@ -17,7 +24,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
             class="gdr-piccolo"
             onClick={() => void p.tabelle.tira(t.file.path).then(() => setUltima(t.file.path))}
           >
-            {t.nome}
+            {t.nome} {di(t) > 0 && <small>di qui</small>}
           </button>
         ))}
       </div>
@@ -29,6 +36,13 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
               Nelle note
             </button>
           )}
+          <Tieni
+            key={`${ultima}${e.numero}${e.testo}`}
+            p={p}
+            tipo={testo(p.indice.nota(ultima)?.fm.esce)}
+            nome=""
+            campi={{ in_breve: senzaLink(e.testo) }}
+          />
         </div>
       )}
     </Sezione>

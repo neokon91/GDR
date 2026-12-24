@@ -1,0 +1,157 @@
+// QUI: dove sta il gruppo e che cosa ha intorno. Tabelle, generatori, viaggio e proposte pescano da qui.
+import { parse } from "yaml";
+import GENERATORI from "../../dati/generatori.yaml";
+import { genera, leggiGeneratori, nomiDa, type Generato, type Generatore } from "../cuore/generatori";
+import { leggiGioco } from "../cuore/gioco";
+import { finitoDavvero } from "../cuore/conseguenze";
+import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
+import { pesca } from "../cuore/viaggio";
+import { lista, oggetto, pieno, testo, type Dati } from "../cuore/valori";
+import { ScegliNota, eVoce } from "../finestre/scegli";
+import type Nucleo from "../main";
+import type { Nota } from "./indice";
+
+export class Qui {
+  readonly generatori: Generatore[] = leggiGeneratori(GENERATORI).filter((g) => g.nome);
+  private readonly nomi = lista(oggetto(oggetto(oggetto(parse(GENERATORI)).nomi).colonne).nome).map(testo);
+  constructor(private p: Nucleo) {}
+
+  /** Dove si trova il gruppo: il posto in cui sta la maggior parte dei giocanti, o un luogo della sessione. */
+  luogo(): Nota | null {
+    const { indice } = this.p;
+    const conta = new Map<Nota, number>();
+    for (const pg of indice.gruppo())
+      for (const l of this.verso(pg, "si_trova_in")) conta.set(l, (conta.get(l) ?? 0) + 1);
+    const primo = [...conta].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (primo) return primo;
+    const s = indice.ultimaSessione();
+    return (s && this.verso(s, "in_gioco").find((n) => n.tipo === "luogo")) ?? null;
+  }
+  verso(n: Nota, id: string, inversa = false): Nota[] {
+    return this.p.indice
+      .legami(n)
+      .flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra ? [l.altra] : []));
+  }
+  /** Il posto, quelli che lo contengono, e quello che c'è dentro ognuno: il molo, il porto, la città. */
+  giro(): Nota[] {
+    const qui = this.luogo(),
+      r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    return qui && r ? [qui, ...this.p.indice.catena(qui, r)] : [];
+  }
+  /** Le note di questi tipi che stanno da queste parti, dalle più vicine. */
+  intorno(...tipi: string[]): Nota[] {
+    const out = new Set<Nota>();
+    for (const l of this.giro()) {
+      if (tipi.includes("luogo"))
+        for (const x of [...this.verso(l, "vicino_a"), ...this.verso(l, "collega")]) out.add(x);
+      for (const id of ["si_trova_in", "ha_sede_in", "vale_in"])
+        for (const x of this.verso(l, id, true)) if (tipi.includes(x.tipo)) out.add(x);
+    }
+    return [...out].filter((n) => this.inGioco(n));
+  }
+  /** Una nota che può comparire: non un giocante, non di un'altra campagna, non finita. */
+  private inGioco(n: Nota): boolean {
+    return !n.altrui && n.fm.genere !== "giocante" && !finitoDavvero(n.fm.stato);
+  }
+  /** Quello che `{personaggio}` o `{nome}` mette in una frase: qualcosa di qui, se c'è; se no da tutto il mondo. */
+  dal = (chiave: string): string => {
+    if (chiave === "nome") return this.nome();
+    if (chiave === "diceria") {
+      const voci = [...this.giro(), ...this.intorno("personaggio", "fazione", "luogo")]
+        .map((n) => testo(n.fm.dicerie))
+        .filter(Boolean);
+      return pesca(voci) ?? "nessuno ha voglia di parlare";
+    }
+    if (!this.p.config.tipo(chiave)) return "";
+    const vicine = this.intorno(chiave),
+      n = pesca(vicine.length ? vicine : this.p.indice.diTipo(chiave).filter((x) => this.inGioco(x)));
+    return n ? this.p.note.link(n.file, "") : (MANCA[chiave] ?? this.p.config.tipo(chiave)!.nome.toLowerCase());
+  };
+  /** Un nome della gente di qui, se una cultura o un popolo ne ha scritti; altrimenti uno qualsiasi. */
+  private nome(): string {
+    const gente = this.giro().flatMap((l) => [...this.verso(l, "appartiene_a"), ...this.verso(l, "si_trova_in", true)]);
+    const loro = gente.flatMap((g) => nomiDa(testo(g.fm.nomi)));
+    const usati = new Set(this.p.indice.tutte().map((n) => n.nome));
+    const liberi = (nn: string[]) => nn.filter((n) => !usati.has(n));
+    return pesca(liberi(loro)) ?? pesca(liberi(this.nomi)) ?? pesca(this.nomi)!;
+  }
+
+  genera(g: Generatore): Generato {
+    return genera(g, this.dal);
+  }
+  /** Quello che è uscito diventa una nota, dove sta il gruppo, coi suoi campi e i numeri del gioco. */
+  async tieni(tipo: string, nome: string, campi: Dati, numeri = "", genere = ""): Promise<Nota | null> {
+    const { p } = this,
+      t = p.config.tipo(tipo),
+      qui = this.luogo(),
+      r = p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    if (!t) return null;
+    const suoi = Object.fromEntries(
+      Object.entries(campi).flatMap(([k, v]) => {
+        const c = t.campi.find((c) => c.chiave === k);
+        return c && testo(v) ? [[k, c.tipo === "lista" ? testo(v).split(", ") : v]] : [];
+      }),
+    );
+    const file = await p.note.crea(tipo, nome, {
+      ...(genere && { genere }),
+      ...suoi,
+      ...(qui && r?.da.includes(tipo) && { si_trova_in: [p.note.link(qui.file, "")] }),
+    });
+    if (!file) return null;
+    const nota: Nota = { file, nome: file.basename, tipo, fm: {} };
+    const voce = numeri && p.contenuti.voci().find((v) => v.nome === numeri && p.contenuti.scambiaNumeri(v, tipo));
+    if (voce) await p.contenuti.daiNumeri(voce, nota);
+    return nota;
+  }
+
+  /** Tutto il gruppo si sposta: ogni giocante cambia posto, e se in quel posto c'è qualcosa che cova, lo si vede. */
+  spostatevi(fatto?: (n: Nota) => void) {
+    const gruppo = this.p.indice.gruppo();
+    const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    if (!r) return;
+    const vai = (n: Nota) =>
+      void this.p.annulla
+        .insieme(async () => {
+          for (const pg of gruppo) await this.p.legami.lega(pg, n, { relazione: r, inversa: false });
+        })
+        .then(() => fatto?.(n));
+    new ScegliNota(this.p, new Set(["luogo"]), "", (v) => {
+      if (typeof v === "string")
+        void this.p.note.crea("luogo", v).then((f) => f && vai({ file: f, nome: f.basename, tipo: "luogo", fm: {} }));
+      else if (!eVoce(v)) vai(v);
+    }).open();
+  }
+
+  /** I presagi che si possono incontrare qui: gli orologi di chi sta da queste parti, o che toccano questo posto. */
+  presagi(): { nota: Nota; orologio: Orologio; segno: string }[] {
+    const giro = new Set(this.giro().map((n) => n.file.path));
+    return this.p.tempo.daSeguire().flatMap(({ nota, orologio }) => {
+      const tocca =
+        giro.has(nota.file.path) ||
+        this.p.indice.legami(nota).some((l) => !l.finito && l.altra && giro.has(l.altra.file.path));
+      const segno = prossimo(orologio, nota.fm);
+      return tocca && segno && inCorso(orologio) ? [{ nota, orologio, segno }] : [];
+    });
+  }
+  /** Se il gioco ha dei valori per questo tipo di nota, e lei non ne ha nessuno. */
+  senzaNumeri(n: Nota): boolean {
+    return (
+      !!this.p.config.modulo?.campi[n.tipo]?.length &&
+      !finitoDavvero(n.fm.stato) &&
+      !Object.values(this.numeri(n)).some(pieno)
+    );
+  }
+  /** I valori di gioco di una nota; vuoti se il vault non ha un gioco. */
+  numeri(n: Nota): Dati {
+    const m = this.p.config.modulo;
+    return m ? leggiGioco(n.fm, m, n.tipo) : {};
+  }
+}
+const MANCA: Record<string, string> = {
+  personaggio: "uno del posto",
+  luogo: "il villaggio vicino",
+  fazione: "chi comanda da queste parti",
+  creatura: "una bestia affamata",
+  oggetto: "qualcosa di valore",
+  pericolo: "un pericolo nascosto",
+};

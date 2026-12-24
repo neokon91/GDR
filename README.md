@@ -92,6 +92,9 @@ nella raccolta, dove Atlas li adotta da sé. Atlas è per computer: sul telefono
   come il mondo, e nasce nascosta ai giocatori.
 - **Uno scontro si prepara qui e si gioca in Atlas.** Il blocco `gdr-scontro` dice solo chi c'è e quanti: «Porta in Atlas»
   apre la mappa dello scontro o del suo luogo e ne fa un incontro, con una pedina per partecipante. Iniziativa, turni, punti e condizioni sono di Atlas, e qui non si rifanno.
+- **Attorno allo scontro** c'è quello che Atlas non fa: la difficoltà prima, resistenze e concentrazione durante (nella regia sopra la mappa), chi
+  è caduto e i punti esperienza dopo. L'API 0.24 non dà accesso a iniziativa, punti e condizioni: per questo il danno si calcola qui e si scrive
+  sul token. Una seconda lista di turni direbbe prima o poi il contrario della prima.
 - **I tiri** passano dai dadi 3D di Atlas, anche senza una mappa aperta; senza Atlas, o quando un tiro riesce o fallisce
   (le salvezze di Cairn), li fa il plugin.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
@@ -172,6 +175,9 @@ tutto il resto è nella nota di cui parla.
 | `mod`, `segno`                 | `{{mod forza}}`                        | +3                                     |
 | `piu`, `meno`, `per`, `uguale` | `{{piu a b}}`                          | somma, differenza, prodotto, confronto |
 | `coppie`, `voci`               | `{{voci "Azioni" azioni}}`             | un titolo e le sue voci                |
+
+Le regole in numeri (difficoltà, influenza, concentrazione, terreni) stanno sotto `regole`, e chi non le ha non vede quei pannelli. Un file
+che comincia con `modifica: dnd55` cambia solo quello che nomina: è il modo di giocare con regole proprie senza copiare il modulo.
 
 ## Contenuti per un altro gioco
 

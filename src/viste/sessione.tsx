@@ -26,8 +26,10 @@ import { Campi } from "./campi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
+import { Generatori } from "./generatori";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
+import { MosseDelPosto, Viaggio } from "./viaggio";
 
 const FASI: [Fase, string][] = [
   ["prepara", "Prepara"],
@@ -56,7 +58,7 @@ export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
     inGioco,
     scene: voci(dati.scene, "fatta"),
     segreti: voci(dati.segreti, "svelato"),
-    indizi: inGioco.flatMap((l) => (l.altra?.tipo === "indizio" ? [l.altra] : [])),
+    indizi: inGioco.flatMap((l) => (["indizio", "segreto"].includes(l.altra?.tipo ?? "") ? [l.altra!] : [])),
   };
 }
 /** I dati di un blocco letti dalla nota, per chi li mostra fuori dalla nota; null finché non si leggono, o se sono rotti. */
@@ -301,7 +303,10 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
         </Sezione>
       )}
       <ScontriPronti p={p} path={path} nota={nota} />
+      <Viaggio p={p} prendi={annota} />
+      <MosseDelPosto p={p} prendi={annota} />
       <TabelleRapide p={p} prendi={annota} />
+      <Generatori p={p} prendi={annota} />
       <Sezione titolo="Note rapide">
         {lista(dati.note)
           .map(testo)

@@ -42,10 +42,10 @@ export class Contenuti {
   consulta(v: Voce | null = null, per: Nota | null = null) {
     new Consulta(this.p, v, per).open();
   }
-  /** Se una voce ha numeri che vanno bene a questo tipo di nota: lo stesso statblock, come un mostro e un PNG. */
+  /** Se una voce ha numeri che vanno bene a questo tipo di nota: dello stesso tipo, o con lo stesso statblock, come un mostro e un PNG. */
   scambiaNumeri(v: Voce, tipo: string): boolean {
     const s = this.p.config.modulo?.statblock ?? {};
-    return !!s[tipo] && s[v.tipo] === s[tipo] && Object.keys(v.gioco).length > 0;
+    return (s[tipo] ? s[v.tipo] === s[tipo] : v.tipo === tipo) && Object.keys(v.gioco).length > 0;
   }
   /** Dà a una nota i numeri di una voce. Quello che racconta la nota resta suo. */
   async daiNumeri(v: Voce, n: Nota) {

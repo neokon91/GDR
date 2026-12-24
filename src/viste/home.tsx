@@ -113,7 +113,7 @@ function Home({ p }: { p: Nucleo }) {
   const figura = p.note.figura(conMappa);
   const quante = p.indice.tutte().filter((x) => x.tipo !== "mondo").length;
   // Un mondo appena nato è tutto da completare: dirlo non aiuta.
-  const lacune = p.indice.tutte().length < POCHE ? [] : p.indice.daCompletare(),
+  const lacune = p.indice.tutte().length < POCHE ? [] : p.indice.daCompletare((n) => p.qui.senzaNumeri(n)),
     quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),

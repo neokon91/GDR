@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
+import { senzaLink } from "../cuore/modello";
 import { leggiTabella, type RigaTabella } from "../cuore/tabelle";
-import { Aggiungi, Icona, Md, useMondo } from "./comuni";
+import { testo } from "../cuore/valori";
+import { CampoNota } from "./campo";
+import { Aggiungi, Icona, LinkNota, Md, useMondo } from "./comuni";
+import { Tieni } from "./generatori";
 
 export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: string }) {
   useMondo(p);
   const righe = leggiTabella(corpo),
-    ultimo = p.tabelle.esiti.get(path);
+    ultimo = p.tabelle.esiti.get(path),
+    nota = p.indice.nota(path),
+    esce = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "esce"),
+    posti = nota ? p.qui.verso(nota, "si_trova_in") : [];
   return (
     <div class="gdr gdr-tabella" style={{ "--gdr-tinta": "var(--color-cyan)" }}>
       {righe.length > 0 && (
@@ -19,6 +26,15 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
           </button>
           {ultimo && <Md p={p} testo={ultimo.testo} path={path} classe="gdr-esito" />}
         </header>
+      )}
+      {ultimo && (
+        <Tieni
+          key={ultimo.numero + ultimo.testo}
+          p={p}
+          tipo={testo(nota?.fm.esce)}
+          nome=""
+          campi={{ in_breve: senzaLink(ultimo.testo) }}
+        />
       )}
       {righe.length ? (
         <table>
@@ -43,8 +59,20 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
       />
       <p class="gdr-piano">
         <code>3x Nebbia</code> esce tre volte più spesso, <code>{"{1d4}"} lupi</code> tira il dado,{" "}
-        <code>[[Altra tabella]]</code> tira su quella.
+        <code>[[Altra tabella]]</code> tira su quella. <code>{"{personaggio}"}</code>, <code>{"{creatura}"}</code>,{" "}
+        <code>{"{luogo}"}</code>, <code>{"{fazione}"}</code>, <code>{"{diceria}"}</code> e <code>{"{nome}"}</code>{" "}
+        pescano dal mondo, prima vicino al gruppo.
       </p>
+      {nota && esce && (
+        <div class="gdr-riga gdr-piano">
+          <span>Se ne tieni un risultato, nasce</span>
+          <CampoNota p={p} campo={esce} valore={nota.fm.esce} scrivi={(v) => void p.note.scriviCampo(nota, esce, v)} />
+          {posti.length > 0 && <span>Vale a</span>}
+          {posti.map((n) => (
+            <LinkNota key={n.file.path} p={p} nota={n} da={path} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

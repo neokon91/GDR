@@ -1,4 +1,6 @@
-# Modulo di gioco: solo campi, tiri e scheda. Nessun testo del manuale.
+# Modulo di gioco: campi, tiri, scheda e regole in numeri. Nessun testo del manuale.
+# Per giocare con regole vostre non serve copiarlo: basta un file con `modifica: dnd55` e solo quello che cambia
+# (Impostazioni, «Regole della casa»).
 id: dnd55
 nome: D&D 5.5e
 dado: 1d20
@@ -8,6 +10,8 @@ statblock: { personaggio: creatura-55-it-gdr55e, creatura: creatura-55-it-gdr55e
 campi:
   personaggio: &numeri
     livello: { etichetta: Livello, tipo: numero }
+    classe: { etichetta: Classe e sottoclasse, tipo: testo, per: [giocante], aiuto: "Es. guerriero (campione)" }
+    background: { etichetta: Background, tipo: testo, per: [giocante], aiuto: "Es. soldato" }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
     # Atlas lo legge nello statblock; per una creatura segue il suo tipo.
@@ -51,6 +55,43 @@ campi:
     cariche: { etichetta: Cariche, tipo: testo, aiuto: "7, ne torna 1d6+1 all'alba" }
     costo: { etichetta: Costo, tipo: testo, aiuto: "50 mo" }
     peso: { etichetta: Peso, tipo: testo, aiuto: "1,5 kg" }
+  # Un popolo è una specie: quello che un personaggio ne prende.
+  popolo:
+    creatura: { etichetta: Tipo di creatura, tipo: testo, aiuto: umanoide }
+    taglia: { etichetta: Taglia, tipo: testo, aiuto: media o piccola }
+    velocita: { etichetta: Velocità, tipo: testo, aiuto: 9 m }
+    sensi: { etichetta: Sensi, tipo: testo, aiuto: "scurovisione 18 m" }
+    resistenze: { etichetta: Resistenze, tipo: testo }
+    tratti: { etichetta: Tratti di specie, tipo: testo, aiuto: "Nome e che cosa fanno" }
+  # Trappole, contagi, maledizioni e pericoli ambientali.
+  pericolo:
+    livelli: { etichetta: Per i livelli, tipo: scelta, opzioni: [1-4, 5-10, 11-16, 17-20] }
+    trovarla: { etichetta: CD per notarlo, tipo: numero, aiuto: "15" }
+    abilita: { etichetta: Prova per notarlo, tipo: testo, aiuto: Percezione }
+    disattivarla: { etichetta: CD per disattivarlo, tipo: numero, per: [trappola], aiuto: "15" }
+    con_che_cosa: { etichetta: Prova per disattivarlo, tipo: testo, per: [trappola], aiuto: "Rapidità di mano" }
+    salvezza:
+      {
+        etichetta: Tiro salvezza,
+        tipo: scelta,
+        opzioni: [Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma],
+      }
+    cd: { etichetta: CD del tiro salvezza, tipo: numero, aiuto: "13" }
+    danno: { etichetta: Danni, tipo: testo, aiuto: 2d10 }
+    tipo_danno: { etichetta: Tipo di danno, tipo: testo, aiuto: contundente }
+    riuscita: { etichetta: Se il tiro salvezza riesce, tipo: testo, aiuto: metà danni }
+    condizione: { etichetta: Condizione, tipo: testo, aiuto: avvelenato per 1 ora }
+  # Una tradizione magica: chi la insegna e che cosa insegna.
+  magia:
+    classi: { etichetta: Classi che la usano, tipo: testo, aiuto: "mago, warlock" }
+    caratteristica: { etichetta: Caratteristica da incantatore, tipo: testo, aiuto: Intelligenza }
+    scuole: { etichetta: Scuole, tipo: testo, aiuto: "necromanzia, divinazione" }
+    incantesimi: { etichetta: Incantesimi tipici, tipo: testo, aiuto: "parlare con i morti, vita falsata" }
+  divinita:
+    allineamento: { etichetta: Allineamento, tipo: testo, aiuto: neutrale buono }
+    domini: { etichetta: Domini del chierico, tipo: testo, aiuto: "Vita, Luce" }
+  lingua:
+    rarita: { etichetta: Fra le lingue, tipo: scelta, opzioni: [comune, rara] }
 tiri:
   personaggio: &tiri
     - {
@@ -66,10 +107,14 @@ tiri:
   creatura: *tiri
   oggetto:
     - { nome: Danno, formula: "{{danno}}" }
+  pericolo:
+    - { nome: Danni, formula: "{{danno}}" }
 # Gli aiutanti saltano da soli quello che manca: vedi `src/cuore/modelli.ts`.
 schede:
   personaggio: &scheda |
-    {{fila "Livello" livello "CA" ca "Iniziativa" (segno iniziativa) "PF" (nota (su pf pf_max) dadi_vita) "Velocità" velocita}}
+    {{fila "Classe" classe "Livello" livello "Background" background}}
+
+    {{fila "CA" ca "Iniziativa" (segno iniziativa) "PF" (nota (su pf pf_max) dadi_vita) "Velocità" velocita}}
 
     {{#if forza}}
     | FOR | DES | COS | INT | SAG | CAR |
@@ -93,3 +138,114 @@ schede:
     {{righe "Danno" danno "CA" ca "Proprietà" proprieta "Padronanza" padronanza "Rarità" rarita "Cariche" cariche "Costo" costo "Peso" peso}}{{#if sintonia}}
 
     **Richiede sintonia**{{/if}}
+  popolo: |
+    {{fila "Tipo" creatura "Taglia" taglia "Velocità" velocita}}
+
+    {{righe "Sensi" sensi "Resistenze" resistenze "Tratti" tratti}}
+  pericolo: |
+    {{fila "Livelli" livelli "Notarlo" (nota trovarla abilita) "Disattivarlo" (nota disattivarla con_che_cosa)}}
+
+    {{righe "Tiro salvezza" (nota salvezza cd) "Danni" (nota danno tipo_danno) "Se riesce" riuscita "Condizione" condizione}}
+  magia: |
+    {{righe "Classi" classi "Caratteristica" caratteristica "Scuole" scuole "Incantesimi" incantesimi}}
+  divinita: |
+    {{righe "Allineamento" allineamento "Domini" domini}}
+  lingua: |
+    {{righe "Lingua" rarita}}
+# Le regole in numeri (SRD 5.2.1, CC-BY-4.0). Cambiarle qui, o in un file `modifica: dnd55`, cambia il gioco.
+regole:
+  # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.
+  sfida:
+    nomi: [bassa, moderata, alta]
+    oltre: più che alta
+    livelli:
+      "1": [50, 75, 100]
+      "2": [100, 150, 200]
+      "3": [150, 225, 400]
+      "4": [250, 375, 500]
+      "5": [500, 750, 1100]
+      "6": [600, 1000, 1400]
+      "7": [750, 1300, 1700]
+      "8": [1000, 1700, 2100]
+      "9": [1300, 2000, 2600]
+      "10": [1600, 2300, 3100]
+      "11": [1900, 2900, 4100]
+      "12": [2200, 3700, 4700]
+      "13": [2600, 4200, 5400]
+      "14": [2900, 4900, 6200]
+      "15": [3300, 5400, 7800]
+      "16": [3800, 6100, 9800]
+      "17": [4500, 7200, 11700]
+      "18": [5000, 8700, 14200]
+      "19": [5500, 10700, 17200]
+      "20": [6400, 13200, 22000]
+    gradi:
+      {
+        "0": 10,
+        "1/8": 25,
+        "1/4": 50,
+        "1/2": 100,
+        "1": 200,
+        "2": 450,
+        "3": 700,
+        "4": 1100,
+        "5": 1800,
+        "6": 2300,
+        "7": 2900,
+        "8": 3900,
+        "9": 5000,
+        "10": 5900,
+        "11": 7200,
+        "12": 8400,
+        "13": 10000,
+        "14": 11500,
+        "15": 13000,
+        "16": 15000,
+        "17": 18000,
+        "18": 20000,
+        "19": 22000,
+        "20": 25000,
+        "21": 33000,
+        "22": 41000,
+        "23": 50000,
+        "24": 62000,
+        "25": 75000,
+        "26": 90000,
+        "27": 105000,
+        "28": 120000,
+        "29": 135000,
+        "30": 155000,
+      }
+  danni:
+    [
+      acido,
+      contundente,
+      forza,
+      freddo,
+      fulmine,
+      fuoco,
+      necrotico,
+      perforante,
+      psichico,
+      radioso,
+      tagliente,
+      tuono,
+      veleno,
+    ]
+  concentrazione: { minimo: 10, massimo: 30 }
+  influenza:
+    cd: 15
+    o_la_sua: intelligenza
+    prove: "Inganno, Intimidire, Intrattenere o Persuasione; Addestrare Animali con una bestia"
+    atteggiamento: { ostile: con svantaggio, amichevole: con vantaggio, alleato: con vantaggio }
+  viaggio:
+    fatica: "Oltre le 8 ore di marcia: tiro salvezza su Costituzione, CD 10 più le ore in eccesso, o 1 livello di indebolimento."
+    terreni:
+      pianura: { passo: veloce, foraggiare: 15, orientarsi: 5, cercare: 15 }
+      foresta: { passo: normale, foraggiare: 10, orientarsi: 15, cercare: 15 }
+      deserto: { passo: normale, foraggiare: 20, orientarsi: 10, cercare: 10 }
+      costa: { passo: normale, foraggiare: 10, orientarsi: 5, cercare: 15 }
+      ghiacci: { passo: "veloce, con l'attrezzatura adatta", foraggiare: 20, orientarsi: 10, cercare: 10 }
+      montagna: { passo: lento }
+      palude: { passo: lento }
+      sotterraneo: { passo: normale }

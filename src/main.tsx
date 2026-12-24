@@ -17,6 +17,8 @@ import { Indice } from "./servizi/indice";
 import { Legami } from "./servizi/legami";
 import { Manutenzione, TABELLE } from "./servizi/manutenzione";
 import { Note } from "./servizi/note";
+import { Qui } from "./servizi/qui";
+import { Reputazioni } from "./servizi/reputazione";
 import { Riepiloghi } from "./servizi/riepilogo";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
@@ -83,6 +85,8 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  qui = new Qui(this);
+  reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
   riepiloghi = new Riepiloghi(this);

@@ -120,6 +120,12 @@ export class Impostazioni extends PluginSettingTab {
       )
       .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
     new Setting(el)
+      .setName("Regole della casa")
+      .setDesc(
+        "Se giocate con regole modificate: un file dove scrivere solo quello che cambia, in _gdr/moduli. Il resto continua ad aggiornarsi col plugin.",
+      )
+      .addButton((b) => b.setButtonText("Prepara il file").onClick(() => void p.config.regoleDellaCasa()));
+    new Setting(el)
       .setName("Rileggi tipi e moduli")
       .setDesc("Dopo aver cambiato a mano un file nella cartella _gdr.")
       .addButton((b) =>

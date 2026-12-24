@@ -6,7 +6,9 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { Farebbe, Pensa, PannelloTrattativa } from "./incontro";
 import { TiriIncontro } from "./meccaniche";
+import { Colpo } from "./sfida";
 import { Riparo } from "./riparo";
 import { Gioca, leggiSessione, useBlocco } from "./sessione";
 import { useAtlas } from "./tavolo";
@@ -60,10 +62,16 @@ function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => voi
                   </summary>
                   <Carattere p={p} nota={n} />
                   {["personaggio", "creatura"].includes(n.tipo) && n.fm.genere !== "giocante" && (
-                    <div class="gdr-riga">
-                      <TiriIncontro p={p} nota={n} />
-                    </div>
+                    <>
+                      <Pensa p={p} nota={n} />
+                      <div class="gdr-riga">
+                        <TiriIncontro p={p} nota={n} />
+                        <PannelloTrattativa p={p} nota={n} subito />
+                      </div>
+                      <Farebbe p={p} nota={n} />
+                    </>
                   )}
+                  <Colpo p={p} nota={n} />
                   <dl class="gdr-letti">
                     {p.config
                       .tipo(n.tipo)

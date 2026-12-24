@@ -124,6 +124,8 @@ export type Modulo = {
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
+  /** Le regole che non sono di una nota: difficoltà degli scontri, viaggio, influenza. Ogni modulo ha le sue, o nessuna. */
+  regole: Dati;
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
@@ -344,6 +346,10 @@ export const PANNELLI = [
   "scorta",
   "effetti",
   "rifugio",
+  "reputazione",
+  "trattativa",
+  "carattere",
+  "conseguenze",
 ];
 function voce(v: Dati, id: string, campi: Campo[], guai: string[]): Voce {
   return {
@@ -503,10 +509,24 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
 }
 
 /** Un modulo di gioco; null (con la ragione nei guai) se non si può usare. */
-export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo | null {
+/** L'id del modulo che questo file modifica, se dice `modifica: dnd55`; altrimenti è un modulo intero. */
+export function chiModifica(yaml: string): string {
+  try {
+    return testo(oggetto(parse(yaml)).modifica);
+  } catch {
+    return "";
+  }
+}
+/** Con `sopra`, le modifiche di chi gioca con regole sue: cambia quello che nominano, il resto resta quello di serie. */
+export function leggiModulo(yaml: string, file: string, guai: string[], sopra = ""): Modulo | null {
   let g: Dati;
   try {
     g = oggetto(parse(yaml));
+    if (sopra) {
+      const { modifica: _, ...suo } = oggetto(parse(sopra));
+      // Una voce ancora vuota, coi suggerimenti commentati, non cancella quelle di serie.
+      g = fondi(g, Object.fromEntries(Object.entries(suo).filter(([, v]) => v !== null)));
+    }
   } catch (e) {
     guai.push(`${file}: ${(e as Error).message.split("\n")[0]}`);
     return null;
@@ -544,6 +564,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
     ),
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
     statblock: perTipo(g.statblock, testo),
+    regole: oggetto(g.regole),
   };
 }
 

@@ -149,6 +149,19 @@ prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra
   await regia.locator(".gdr-voce input").first().click();
   await attendi(900);
   assert.match(await o.leggi("Sessioni/Sessione 1.md"), /fatta: false/);
+  // Con D&D, quanto toglie un colpo a chi resiste: i punti ferita restano sul token.
+  await dentro(async (n) => {
+    n.dati.gioco = "dnd55";
+    await n.salva();
+    const v = n.indice.tutte().find((x) => x.nome === "Voss");
+    await n.note.cambiaFm(v.file, (fm) => Object.assign(fm, { ca: 13, resistenze: "freddo, fuoco" }));
+  });
+  await attendi(1200);
+  const voss = pagina.locator(".gdr-regia details", { hasText: "Voss" }).first();
+  await voss.locator("summary").click();
+  await voss.getByLabel("Danni a Voss").fill("11");
+  await voss.getByLabel("Tipo di danno").selectOption("fuoco");
+  assert.match(await voss.locator(".gdr-colpo").innerText(), /−5 \(resistenza\)[\s\S]*CD 10/);
   await regia.getByLabel("Chiudi la regia").click();
   assert.equal(await regia.count(), 0);
 });
@@ -180,6 +193,77 @@ prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note 
       await n.note.apri(n.note.file(x));
   });
   assert.ok((await quante()) <= prima, "ogni nota aperta aggiunge una scheda");
+});
+
+prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    const { note } = n;
+    const porto = "[[Porto d'Oro]]";
+    await note.crea("fazione", "Dogana", { genere: "gilda" });
+    await note.crea("personaggio", "Berto", {
+      genere: "comparsa",
+      fa_parte_di: ["[[Dogana]]"],
+      si_trova_in: [porto],
+      irrita: "la fretta",
+      coraggio: 5,
+    });
+    await note.crea("luogo", "Secca del Corvo", {
+      genere: "natura",
+      terreno: "costa",
+      mosse: ["la marea sale"],
+      si_trova_in: [porto],
+    });
+    await note.crea("personaggio", "Nives", { genere: "giocante", si_trova_in: ["[[Secca del Corvo]]"] });
+  });
+  await attendi(1500);
+  await nota("Dogana");
+  await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
+  await qui("button", { hasText: "Peggiora" }).click();
+  // Il cursore è già nella casella: si scrive e basta.
+  await pagina.keyboard.type("avete forzato il blocco");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Fazioni/Dogana.md"), /verso_di_voi: diffidente/);
+  assert.match(await leggi("Fazioni/Dogana.md"), /da neutrale a diffidente, avete forzato il blocco/);
+  assert.equal(await dentro((n) => n.reputazione.di(n.indice.nota("Personaggi/Berto.md")).valore), "diffidente");
+  await nota("Berto");
+  await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
+  await qui("button", { hasText: "Tratta" }).click();
+  assert.match(await qui(".gdr-trattativa").innerText(), /la fretta[\s\S]*CD 15/);
+  for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Lo irrita" }).click();
+  assert.match(await qui(".gdr-trattativa").innerText(), /Finisce così: rifiuta/);
+  // Il gruppo è alla secca: il viaggio e le tabelle pescano da lì.
+  const posto = await dentro((n) => n.qui.giro().map((x) => x.nome));
+  assert.ok(posto.length > 0, "si sa dove sta il gruppo");
+  const generati = await dentro((n) => n.qui.generatori.map((g) => n.qui.genera(g).titolo));
+  assert.ok(
+    generati.every((t) => t && !/[{}]|undefined/.test(t)),
+    generati.join(" | "),
+  );
+});
+
+prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce nel sito", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("segreto", "Il carico falso", {
+      in_breve: "Le casse sono vuote",
+      conseguenza: "La Dogana chiude il porto",
+      riguarda: ["[[Dogana]]"],
+    });
+    await n.note.crea("personaggio", "Clelia", { genere: "principale", guida: ["[[Dogana]]"], stato: "morto" });
+  });
+  await attendi(1200);
+  await nota("Il carico falso");
+  await qui("button", { hasText: "Lo hanno scoperto" }).click();
+  await attendi(1000);
+  assert.match(await leggi("Segreti/Il carico falso.md"), /svelato: true/);
+  assert.match(await qui(".gdr-fondo").innerText(), /La Dogana chiude il porto/);
+  await nota("Clelia");
+  assert.match(await qui(".gdr-fondo").innerText(), /Che cosa ne segue[\s\S]*Dogana[\s\S]*resta senza una guida/);
+  // Un segreto non finisce mai nel sito, nemmeno il suo nome.
+  assert.ok(!(await dentro((n) => n.sito.svelate().some((x) => x.tipo === "segreto"))));
+  assert.equal(await pagina.locator(".modal").count(), 0);
 });
 
 prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", async () => {

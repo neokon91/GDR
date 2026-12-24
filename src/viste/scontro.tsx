@@ -5,6 +5,7 @@ import type { Dati } from "../cuore/valori";
 import { Campi } from "./campi";
 import { Legami } from "./legami";
 import { Mappa } from "./mappa";
+import { Difficolta, DopoLoScontro } from "./sfida";
 import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
@@ -67,6 +68,8 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </div>
+      <Difficolta p={p} path={path} cc={cc} />
+      <DopoLoScontro p={p} path={path} dati={dati} />
       {nota && tipo && (
         <Campi
           p={p}

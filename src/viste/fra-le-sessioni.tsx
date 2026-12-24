@@ -9,6 +9,7 @@ import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
 import { Avanzamento, Rifugio } from "./meccaniche";
 import { Righe } from "./righe";
+import { Affetti } from "./stagione";
 
 const campoDi = (p: Nucleo, n: Nota, chiave: string): Campo | undefined =>
   p.config.tipo(n.tipo)?.campi.find((c) => c.chiave === chiave);
@@ -167,6 +168,7 @@ export function FraLeSessioni(props: {
           )}
         </Sezione>
       )}
+      <Affetti p={p} path={path} />
       {rifugi.map((n) => (
         <Sezione key={n.file.path} titolo="Rifugio">
           <LinkNota p={p} nota={n} da={path} />

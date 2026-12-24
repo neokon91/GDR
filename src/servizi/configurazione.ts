@@ -7,7 +7,7 @@ import DND55 from "../../dati/moduli/dnd55.yaml";
 import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import TIPI from "../../dati/tipi.yaml";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
-import { leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
+import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
 import { oggetto, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 
@@ -73,7 +73,14 @@ export class Configurazione {
       if (m) moduli.set(m.id, m);
     }
     for (const f of await this.elenca("_gdr/moduli", /\.ya?ml$/)) {
-      const m = leggiModulo(await this.p.app.vault.adapter.read(f), f.split("/").pop()!, guai);
+      const scritto = await this.p.app.vault.adapter.read(f),
+        base = chiModifica(scritto),
+        diSerie = MODULI.find((x) => testo(oggetto(parse(x)).id) === base);
+      if (base && !diSerie) {
+        guai.push(`${f}: modifica «${base}», che non è un modulo di serie`);
+        continue;
+      }
+      const m = leggiModulo(diSerie ?? scritto, f.split("/").pop()!, guai, diSerie ? scritto : "");
       if (!m) continue;
       if (dellUtente.has(m.id)) {
         guai.push(`${f}: l'id «${m.id}» c'è già`);
@@ -95,6 +102,27 @@ export class Configurazione {
       return;
     }
     await this.copia(path, yaml, "Per un gioco nuovo cambia l'id.");
+  }
+  /** Un file per le regole della casa: solo quello che cambia, così il resto si aggiorna col plugin. */
+  async regoleDellaCasa() {
+    const id = this.p.dati.gioco || "dnd55",
+      nome = this.moduli.find((m) => m.id === id)?.nome ?? id;
+    await this.copia(
+      `_gdr/moduli/${id}-casa.yaml`,
+      `# Le vostre regole per ${nome}: scrivete solo quello che cambia, il resto resta com'è.
+# Togliete il cancelletto dalle righe che vi servono.
+modifica: ${id}
+regole:
+  # influenza: { cd: 13 }
+  # concentrazione: { minimo: 12 }
+  # sfida: { livelli: { "1": [40, 60, 90] } }
+# Un valore in più nella scheda di chi gioca:
+# campi:
+#   personaggio:
+#     sanita: { etichetta: Sanità, tipo: numero, per: [giocante] }
+`,
+      "",
+    );
   }
   async scriviCalendario(yaml: string) {
     await this.p.note.cartella("_gdr");

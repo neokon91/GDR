@@ -1674,3 +1674,55 @@ button.gdr-dado {
   width: var(--checkbox-size);
   vertical-align: middle;
 }
+
+/* L'incontro, il viaggio, quello che esce dai dadi. */
+.gdr-generato,
+.gdr-trattativa {
+  display: grid;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-pallini {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  margin-inline-end: var(--size-4-3);
+}
+.gdr-pallini i {
+  width: 0.7em;
+  height: 0.7em;
+  border: 1px solid var(--gdr-tinta, var(--gdr-accento));
+  border-radius: 50%;
+}
+.gdr-pallini i.gdr-pieno {
+  background: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-insidia {
+  padding-inline-start: var(--size-4-3);
+  border-inline-start: 2px solid var(--color-red);
+}
+.gdr-barra {
+  position: relative;
+  height: var(--size-4-2);
+  margin-block: var(--size-4-1);
+  background: var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.gdr-barra span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--gdr-tinta, var(--gdr-accento));
+  border-radius: inherit;
+}
+.gdr-barra i {
+  position: absolute;
+  inset-block: -2px;
+  width: 2px;
+  background: var(--text-normal);
+}
+.gdr .gdr-colpo input[type="number"] {
+  width: 5.5em;
+}

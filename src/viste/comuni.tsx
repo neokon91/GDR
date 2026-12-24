@@ -101,6 +101,14 @@ export function ConLink({ p, testo: t, da }: { p: Nucleo; testo: string; da: str
   );
 }
 
+/** Una casella che compare perché l'hai chiesta è già pronta per scriverci. */
+export const pronta = (el: HTMLInputElement | null) => {
+  if (el && !el.dataset.pronta) {
+    el.dataset.pronta = "1";
+    el.focus();
+  }
+};
+
 /** Un campo di testo con Invio: aggiunge e resta pronto per la voce dopo. */
 export function Aggiungi({
   p,

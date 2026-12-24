@@ -18,3 +18,8 @@ export function salienti(assi: Campo[], fm: Dati, quanti = 3): string[] {
     .slice(0, quanti)
     .map((x) => x.nome);
 }
+
+/** Che cosa farebbe: un d6 contro la sua posizione fra i due poli. Più è vicino a un polo, più di rado lo tradisce. */
+export function farebbe(c: Campo, valore: number, d6: number): string {
+  return d6 <= valore ? c.poli[1]! : c.poli[0]!;
+}

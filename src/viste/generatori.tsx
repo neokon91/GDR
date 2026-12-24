@@ -1,0 +1,136 @@
+// GENERATORI E «TIENI»: quello che esce da un dado diventa una nota del mondo, già al suo posto.
+import { useState } from "preact/hooks";
+import type { Generato } from "../cuore/generatori";
+import { nomeFile, senzaLink } from "../cuore/modello";
+import type { Dati } from "../cuore/valori";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
+
+/** I tipi che possono nascere da un risultato di tabella. */
+const NASCONO = ["personaggio", "luogo", "creatura", "oggetto", "pericolo", "evento", "missione", "indizio"];
+
+/** Dà un nome a quello che è uscito e ne fa una nota. */
+export function Tieni(props: { p: Nucleo; tipo: string; genere?: string; nome: string; campi: Dati; numeri?: string }) {
+  const { p, genere, campi, numeri } = props;
+  const [aperto, setAperto] = useState(false),
+    [tipo, setTipo] = useState(props.tipo || "personaggio"),
+    [nome, setNome] = useState(props.nome),
+    [conNumeri, setConNumeri] = useState(true),
+    [fatta, setFatta] = useState<Nota | null>(null);
+  if (fatta)
+    return (
+      <span class="gdr-riga">
+        <span class="gdr-piano">Nel mondo:</span> <LinkNota p={p} nota={fatta} />
+      </span>
+    );
+  if (!aperto)
+    return (
+      <button class="gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
+        <Icona nome="bookmark-plus" /> Tieni
+      </button>
+    );
+  const voce = numeri && p.contenuti.voci().some((v) => v.nome === numeri);
+  const qui = p.qui.luogo();
+  return (
+    <form
+      class="gdr-riga"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!nomeFile(nome)) return;
+        void p.qui.tieni(tipo, nome, campi, conNumeri ? numeri : "", genere).then(setFatta);
+      }}
+    >
+      {!props.tipo && (
+        <select class="dropdown" aria-label="Che cos'è" value={tipo} onChange={(e) => setTipo(e.currentTarget.value)}>
+          {NASCONO.map((t) => (
+            <option key={t} value={t}>
+              {p.config.tipo(t)?.nome}
+            </option>
+          ))}
+        </select>
+      )}
+      <input
+        ref={pronta}
+        type="text"
+        aria-label="Nome"
+        placeholder="Come si chiama?"
+        value={nome}
+        onInput={(e) => setNome(e.currentTarget.value)}
+      />
+      {voce && (
+        <label class="gdr-piano">
+          <input type="checkbox" checked={conNumeri} onChange={(e) => setConNumeri(e.currentTarget.checked)} /> coi
+          numeri di {numeri}
+        </label>
+      )}
+      <button type="submit" class="mod-cta" disabled={!nomeFile(nome)}>
+        Crea{qui && ` a ${qui.nome}`}
+      </button>
+    </form>
+  );
+}
+
+/** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
+export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
+  const [g, setG] = useState<Generato | null>(null),
+    [volta, setVolta] = useState(0);
+  const tipo = g && p.config.tipo(g.di.tipo);
+  const righe = g
+    ? Object.entries(g.campi)
+        .filter(([, v], i, tutte) => v && tutte.findIndex((x) => x[1] === v) === i)
+        .map(([k, v]) => ({ nome: tipo?.campi.find((c) => c.chiave === k)?.etichetta ?? "", testo: v }))
+    : [];
+  const inRiga = g && `**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`;
+  return (
+    <Sezione titolo="Improvvisa">
+      <div class="gdr-riga">
+        {p.qui.generatori.map((x) => (
+          <button
+            key={x.id}
+            class="gdr-piccolo"
+            aria-pressed={g?.di.id === x.id}
+            onClick={() => {
+              setG(p.qui.genera(x));
+              setVolta(volta + 1);
+            }}
+          >
+            <Icona nome={x.icona} /> {x.nome}
+          </button>
+        ))}
+      </div>
+      {g && (
+        <div class="gdr-generato" key={volta}>
+          <b>{senzaLink(g.titolo)}</b>
+          <dl class="gdr-letti">
+            {righe.map((r, i) => (
+              <div key={i}>
+                {r.nome && <dt>{r.nome}</dt>}
+                <dd>
+                  <ConLink p={p} testo={r.testo} da="" />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="gdr-riga">
+            {g.di.tipo && (
+              <Tieni
+                p={p}
+                tipo={g.di.tipo}
+                genere={g.di.genere}
+                nome={senzaLink(g.titolo)}
+                campi={g.campi}
+                numeri={g.numeri}
+              />
+            )}
+            {prendi && (
+              <button class="gdr-piccolo" onClick={() => prendi(inRiga!)}>
+                Nelle note
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </Sezione>
+  );
+}

@@ -6,6 +6,7 @@ import { compiuto, leggiOrologio, racconta } from "../cuore/tempo";
 import type Nucleo from "../main";
 import { Icona, Md } from "../viste/comuni";
 import { Oggi } from "../viste/oggi";
+import { Stagione } from "../viste/stagione";
 
 /** «Fai passare il tempo»: prima si vede che cosa succederebbe, poi si decide. */
 export class FinestraTempo extends Modal {
@@ -22,9 +23,10 @@ export class FinestraTempo extends Modal {
 }
 
 function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
-  const { settimana, mesi } = p.config.calendario;
+  const { settimana, mesi, anno } = p.config.calendario;
   const [giorni, setGiorni] = useState(1);
   const [, ridisegna] = useState(0);
+  const [dopo, setDopo] = useState(false);
   const oggi = p.tempo.oggi();
   if (oggi === null)
     return (
@@ -33,6 +35,7 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         <Oggi p={p} fatto={() => ridisegna((n) => n + 1)} />
       </div>
     );
+  if (dopo) return <Stagione p={p} chiudi={chiudi} />;
   const passaggio = p.tempo.prova(giorni)!;
   const gia = p.campagne.oltre(oggi)[0];
   const righe = racconta(p.config.calendario, passaggio);
@@ -40,16 +43,20 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const fermi = p.indice
     .orologi()
     .filter(({ nota, orologio }) => !orologio.ogni && !orologio.fermato && !compiuto(leggiOrologio(nota.fm)!));
+  const mese = mesi[0]?.giorni ?? 30,
+    stagione = Math.max(mese + 1, Math.floor(anno / 4));
   const vai = async (annota: boolean) => {
-    chiudi();
+    if (giorni < stagione) chiudi();
     const fatte = await p.tempo.passa(giorni);
     if (annota) await p.tempo.annota(fatte, giorni);
+    // Dopo mesi il mondo ha notizie sue: si guardano prima di chiudere.
+    if (giorni >= stagione) setDopo(true);
   };
-  const mese = mesi[0]?.giorni ?? 30;
   const scelte: [string, number][] = [
     ["Un giorno", 1],
     ["Una settimana", settimana.length || 7],
     ["Un mese", mese],
+    ["Una stagione", stagione],
   ];
   return (
     <div class="gdr gdr-tempo">

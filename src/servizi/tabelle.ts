@@ -18,7 +18,7 @@ export class Tabelle {
       if (corpo !== null) corpi.set(f.path, corpo);
     }
     const altra = (link: string) => corpi.get(this.p.note.risolvi(link, path)?.path ?? "") ?? null;
-    const esito = tiraTabella(corpi.get(path) ?? "", altra);
+    const esito = tiraTabella(corpi.get(path) ?? "", altra, Math.random, [], this.p.qui.dal);
     if (!esito) {
       new Notice("Questa tabella è ancora vuota.");
       return;

@@ -275,6 +275,23 @@ campi:
   giocata_il: { etichetta: Data di gioco, aiuto: "Es. 12 gennaio" }
   presenti: { etichetta: Giocatori presenti, tipo: lista, aiuto: "Es. Marta, Leo, Sara" }
 
+  esce:
+    {
+      etichetta: Che cosa ne nasce,
+      tipo: scelta,
+      opzioni:
+        {
+          personaggio: un personaggio,
+          luogo: un luogo,
+          creatura: una creatura,
+          oggetto: un oggetto,
+          pericolo: un pericolo,
+          evento: un evento,
+          missione: una missione,
+          indizio: un indizio,
+        },
+    }
+
   # Delle fazioni
   gradi: { etichetta: Gradi, tipo: lista, aiuto: "Dal più basso, es. novizio, fratello, maestro" }
   divisione: { etichetta: Contrasti interni, segreto: true, aiuto: "Correnti, rivalità, motivi" }
@@ -317,6 +334,8 @@ campi:
   simboli: { etichetta: Simboli, tipo: lista, aiuto: "Es. corvo, porta chiusa, acqua" }
   esame: { etichetta: Esame richiesto, aiuto: "Competenza o strumento per interpretarla" }
   # Dei pericoli
+  indole: { etichetta: Che cosa tende a fare, segreto: true, aiuto: "Es. inghiottire chi lascia il sentiero" }
+  mosse: { etichetta: Mosse, tipo: lista, segreto: true, aiuto: "Es. la nebbia sale, un ponte cede" }
   innesco: { etichetta: Innesco, segreto: true, aiuto: "Che cosa lo attiva" }
   disattivazione: { etichetta: Disattivazione, segreto: true, aiuto: "Meccanismo e strumenti necessari" }
   ripristino: { etichetta: Ripristino, segreto: true, aiuto: "Se e come torna attivo" }
@@ -623,7 +642,7 @@ tipi:
       riga: [dimensione, popolazione, ricchezza, terreno, livelli, carattere, stato]
       legami: [si_trova_in, -controlla, capoluogo_di]
       citazione: atmosfera
-      forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
+      forte: [tensione, indole, regole, reazione, minaccia, occupanti, uscita]
       vista: [-si_trova_in, -ha_sede_in]
     voce:
       domande:
@@ -632,6 +651,7 @@ tipi:
         tensione: Che cosa non va, qui?
         servizi: Perché qualcuno ci viene?
         occupanti: Chi o che cosa lo occupa oggi?
+        indole: "Se avesse una volontà, che cosa farebbe a chi ci entra?"
         minaccia: Che cosa c'è di pericoloso?
         dicerie: Che cosa se ne racconta in giro?
         verita: Che cosa non si vede?
@@ -643,10 +663,12 @@ tipi:
         Un evento: { tipo: evento, relazione: -si_trova_in }
         Un oggetto: { tipo: oggetto, relazione: -si_trova_in }
         La sua cultura: { tipo: cultura, relazione: appartiene_a }
-    pannelli: [rifugio]
+        Un segreto: { tipo: segreto, relazione: -riguarda }
+        Una tabella: { tipo: tabella, relazione: -si_trova_in }
+    pannelli: [rifugio, conseguenze]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
-      Società: [Abitanti e presenze, Attività, Potere, assi]
+      Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
       Trama: [Pericoli, Storia, Nella campagna]
     sezioni:
       Ambiente:
@@ -684,10 +706,36 @@ tipi:
         ]
       Attività: [uso, economia, servizi, orari, personale, strutture, mantenimento, degrado, manca, retro]
       Potere:
-        [governo, comanda, tensione, difese, capoluogo_di, -capoluogo_di, -controlla, -rivendica, -ha_sede_in, -vale_in]
-      Pericoli: [minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
+        [
+          governo,
+          comanda,
+          tensione,
+          difese,
+          verso_di_voi,
+          capoluogo_di,
+          -capoluogo_di,
+          -controlla,
+          -rivendica,
+          -ha_sede_in,
+          -vale_in,
+        ]
+      Pericoli: [indole, mosse, minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
       Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
-      Nella campagna: [campagna, gancio, verita, conseguenza, -coinvolge, causa, -cerca, -porta_a, legato_a, -in_gioco]
+      Nella campagna:
+        [
+          campagna,
+          -rapporti,
+          -riguarda,
+          gancio,
+          verita,
+          conseguenza,
+          -coinvolge,
+          causa,
+          -cerca,
+          -porta_a,
+          legato_a,
+          -in_gioco,
+        ]
     assi:
       ordine_sociale: { per: [regione, insediamento, quartiere] }
       apertura: { per: [regione, insediamento, quartiere] }
@@ -702,6 +750,9 @@ tipi:
       in_breve: { base: true }
       atmosfera: { base: true }
       tensione: { base: true }
+      verso_di_voi: { per: [regione, insediamento, quartiere], etichetta: Reputazione del gruppo }
+      indole: { per: [regione, dungeon, rovina, natura, via, piano], base: [natura, piano] }
+      mosse: { per: [-stanza] }
       # Terre e strade
       confini: { per: [regione] }
       coesione: { per: [regione], base: true }
@@ -803,9 +854,11 @@ tipi:
         Un parente: { tipo: personaggio, relazione: parente_di }
         La sua fazione: { tipo: fazione, relazione: fa_parte_di }
         Un oggetto suo: { tipo: oggetto, relazione: possiede }
+        Un segreto: { tipo: segreto, relazione: -riguarda }
+    pannelli: [conseguenze]
     linguette:
-      Carattere: [Identità, Personalità, assi]
-      Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali, influenza]
+      Carattere: [Identità, Personalità, assi, carattere]
+      Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali, trattativa, influenza]
       Trama: [Piani, Storia, Nella campagna]
       Gioco: [Combattimento, incontro, gioco]
     sezioni:
@@ -850,6 +903,8 @@ tipi:
           campagna,
           -rapporti,
           sa,
+          conosce,
+          -riguarda,
           ricercato,
           gancio,
           verita,
@@ -962,9 +1017,10 @@ tipi:
         "Chi la caccia": { tipo: personaggio, relazione: -caccia }
         "Una fazione che la teme": { tipo: fazione, relazione: nemico_di }
         "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
+    pannelli: [conseguenze]
     linguette:
       Natura: [Natura, Ecologia]
-      Condotta: [Comportamento, Volontà, Patti e alleanze, assi]
+      Condotta: [Comportamento, Volontà, Patti e alleanze, trattativa, assi, carattere]
       Trama: [Nella campagna]
       Gioco: [Combattimento, incontro, gioco]
     sezioni:
@@ -978,6 +1034,7 @@ tipi:
       Nella campagna:
         [
           -rapporti,
+          -riguarda,
           intoccata,
           ricercato,
           dicerie,
@@ -1090,11 +1147,12 @@ tipi:
         La sua sede: { tipo: luogo, relazione: ha_sede_in }
         Un'alleata: { tipo: fazione, relazione: alleato_di }
         Una rivale: { tipo: fazione, relazione: nemico_di }
-    pannelli: [obiettivi]
+        Un segreto: { tipo: segreto, relazione: -riguarda }
+    pannelli: [obiettivi, conseguenze]
     linguette:
       Struttura: [Identità, Scopi, Organizzazione, assi]
       Potere: [Dottrina, Risorse, Territorio, posizione]
-      Rapporti: [Rapporti, Conflitti]
+      Rapporti: [Rapporti, reputazione, Conflitti]
       Trama: [Storia, Nella campagna]
     sezioni:
       Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
@@ -1140,6 +1198,8 @@ tipi:
       Nella campagna:
         [
           -rapporti,
+          conosce,
+          -riguarda,
           gancio,
           verita,
           -affidata_da,
@@ -1261,7 +1321,8 @@ tipi:
       Cause: [perche, origine, -causa]
       Svolgimento: [segni, attivita, riti, testimoni, mossa]
       Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
-      Nella campagna: [domande, scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna:
+        [domande, -riguarda, scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       gravita: {}
       notorieta: {}
@@ -1328,7 +1389,7 @@ tipi:
       Svolgimento: [rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
       Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
       Conclusione: [successo, conseguenza, esito, causa]
-      Nella campagna: [campagna, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [campagna, -riguarda, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
     assi:
       difficolta: {}
       urgenza: {}
@@ -1404,7 +1465,7 @@ tipi:
       Rischi: [prezzo, rimedio, autenticita, -colpisce]
       Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
       Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
-      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       eccezionalita: {}
       rischio: {}
@@ -1473,7 +1534,7 @@ tipi:
       Come agisce: [innesco, effetto, contagio, decorso, durata, colpisce]
       Contrasto: [rimedio, disattivazione, ripristino]
       Storia: [origine, dicerie, -ha_creato, -causa]
-      Nella campagna: [gancio, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       evidenza: {}
       rapidita: {}
@@ -1535,6 +1596,45 @@ tipi:
       reticenza: { per: [testimonianza], base: true }
       autenticita: { per: [documento] }
       simboli: { per: [visione], base: true }
+  # Una cosa che qualcuno sa e altri no: chi la conosce, di chi parla, che cosa succede quando viene fuori.
+  segreto:
+    nome: Segreto
+    icona: key-round
+    cartella: Segreti
+    famiglia: Al tavolo
+    scheda:
+      colore: purple
+      riga: [svelato]
+      legami: [riguarda, -conosce]
+      forte: [perche, conseguenza]
+      verso: true
+      vista: [-porta_a]
+    voce:
+      domande:
+        in_breve: "In una frase, qual è la verità?"
+        perche: "Perché chi lo sa non ne parla?"
+        conseguenza: "Che cosa succede quando si viene a sapere?"
+      aggiungi:
+        Chi lo sa: { tipo: personaggio, relazione: -conosce }
+        Una fazione che lo sa: { tipo: fazione, relazione: -conosce }
+        Un indizio: { tipo: indizio, relazione: -porta_a }
+        Di chi parla: { tipo: personaggio, relazione: riguarda }
+    pannelli: [conseguenze]
+    linguette:
+      Verità: [Verità, Chi c'entra, assi]
+      Tracce: [Tracce]
+    sezioni:
+      Verità: [perche, conseguenza]
+      Chi c'entra: [riguarda, -riguarda, -conosce]
+      Tracce: [svelato, -porta_a, -in_gioco]
+    assi:
+      gravita: {}
+      evidenza: {}
+    campi:
+      in_breve: { base: true, etichetta: Il segreto, segreto: true, aiuto: "Es. il guardiano spegne il faro apposta" }
+      perche: { base: true, etichetta: Perché si tace, aiuto: "Paura, vergogna, un patto" }
+      conseguenza: { base: true, etichetta: Se si viene a sapere, aiuto: "Chi reagisce, e come" }
+      svelato: { etichetta: Scoperto }
   campagna:
     nome: Campagna
     icona: flag
@@ -1562,7 +1662,7 @@ tipi:
       Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
     sezioni:
       Gruppo: [stato, oggi, gruppo, -campagna, rapporti]
-      Storia: [gancio, cambia, domande, verita, legato_a]
+      Storia: [gancio, cambia, domande, verita, -riguarda, legato_a]
       Sicurezza al tavolo: [fuori, velati]
     assi:
       speranza: {}
@@ -1615,7 +1715,8 @@ tipi:
     icona: list
     cartella: Tabelle
     famiglia: Al tavolo
-    campi: {}
+    campi:
+      esce: {}
 
 # `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così
 # le due note non possono contraddirsi. `svelabile`: può comparire nel sito dei giocatori (fra due note svelate).
@@ -1647,7 +1748,7 @@ relazioni:
       etichetta: Come vedono il gruppo,
       inversa: Rapporto col gruppo in,
       da: [campagna],
-      a: [personaggio, creatura, fazione],
+      a: [personaggio, creatura, fazione, luogo],
     }
   si_trova_in:
     {
@@ -1663,10 +1764,11 @@ relazioni:
           oggetto: { inversa: Oggetti },
           scontro: { etichetta: Si svolge a, inversa: Scontri },
           indizio: { inversa: Indizi da trovare },
+          tabella: { etichetta: Vale in, inversa: Tabelle },
         },
       etichetta: Si trova in,
       inversa: Contiene,
-      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio],
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio, tabella],
       a: [luogo],
       unico: [luogo, personaggio, oggetto, scontro],
       catena: true,
@@ -1778,15 +1880,37 @@ relazioni:
       etichetta: In gioco,
       inversa: Appare in,
       da: [sessione],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio, tabella],
+      a:
+        [
+          pericolo,
+          luogo,
+          personaggio,
+          creatura,
+          fazione,
+          evento,
+          missione,
+          oggetto,
+          scontro,
+          indizio,
+          segreto,
+          tabella,
+        ],
     }
   porta_a:
     {
       etichetta: Indizio su,
       inversa: Indizi,
       da: [indizio],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio, segreto],
     }
+  riguarda:
+    {
+      etichetta: Riguarda,
+      inversa: Segreti,
+      da: [segreto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna, segreto],
+    }
+  conosce: { etichetta: Conosce, inversa: Lo sanno, da: [personaggio, fazione], a: [segreto] }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
   # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
   legato_a:

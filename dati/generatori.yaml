@@ -1,0 +1,294 @@
+# GENERATORI PRONTI. Ogni colonna è un elenco da cui esce una voce. `{colonna}` mette quello che è uscito; `{personaggio}`,
+# `{luogo}`, `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
+# `campi` riempie la scheda della nota, se la tieni. `numeri`: a quale voce del catalogo somiglia, per chi gioca con un modulo.
+persona:
+  nome: Una persona
+  icona: user
+  tipo: personaggio
+  genere: comparsa
+  titolo: "{nome}"
+  campi:
+    ruolo: "{mestiere}"
+    aspetto: "{aspetto}"
+    modi: "{modi}"
+    vuole: "{vuole}"
+    convince: "{convince}"
+    irrita: "{irrita}"
+  numeri:
+    colonna: mestiere
+    voci:
+      guardia del posto: Guardia
+      soldato in congedo: Guerriero veterano
+      marinaio senza nave: Pirata
+      guida: Esploratore
+      sacerdote di passaggio: Sacerdote accolito
+      nobile senza più un soldo: Nobile
+      ladro di professione: Spia
+      esattore: Bruto
+      guaritore: Druido
+      copista: Popolano
+      fabbro: Popolano
+      oste: Popolano
+      venditore ambulante: Popolano
+      pastore: Popolano
+      levatrice: Popolano
+      becchino: Popolano
+  colonne:
+    mestiere:
+      - guardia del posto
+      - soldato in congedo
+      - marinaio senza nave
+      - guida
+      - sacerdote di passaggio
+      - nobile senza più un soldo
+      - ladro di professione
+      - esattore
+      - guaritore
+      - copista
+      - fabbro
+      - oste
+      - venditore ambulante
+      - pastore
+      - levatrice
+      - becchino
+    aspetto:
+      - mani sporche d'inchiostro, unghie rosicchiate
+      - una cicatrice che piega il labbro in un mezzo sorriso
+      - capelli bianchi su un viso giovane
+      - vestiti buoni, ma della misura sbagliata
+      - cammina con un bastone senza averne bisogno
+      - occhi chiarissimi, non batte quasi mai le palpebre
+      - un anello al collo, appeso a uno spago
+      - spalle larghe e voce sottile
+      - odora di fumo e di pece
+      - sempre un cane alle calcagna, mai lo stesso
+      - denti d'oro, messi bene in mostra
+      - vestiti sempre fradici, anche quando non piove
+    modi:
+      - parla piano e costringe gli altri ad avvicinarsi
+      - finisce le frasi altrui, spesso sbagliando
+      - conta le monete mentre ascolta
+      - chiama tutti con il nome del mestiere
+      - ride prima di dare una cattiva notizia
+      - non risponde mai alla domanda, ma a quella dopo
+      - tocca legno ogni volta che nomina il futuro
+      - cita un parente che la sapeva lunga
+      - guarda la porta ogni pochi secondi
+      - offre sempre qualcosa da mangiare
+    vuole:
+      - lasciare questo posto prima dell'inverno
+      - ritrovare un fratello partito da anni
+      - saldare un debito con {personaggio}
+      - vendere qualcosa di cui non può dire la provenienza
+      - che qualcuno creda a quello che ha visto
+      - entrare nelle grazie di {fazione}
+      - una sepoltura decente per una persona cara
+      - sapere chi mette in giro certe voci
+      - un compagno di viaggio fino a {luogo}
+      - che nessuno faccia domande sul suo passato
+    convince:
+      - chi mantiene una promessa piccola
+      - una moneta messa sul tavolo prima di parlare
+      - sentir parlare di casa sua
+      - chi ammette di aver bisogno di aiuto
+      - una storia che non ha mai sentito
+      - il nome di {personaggio}
+      - un trattamento alla pari
+    irrita:
+      - chi ha fretta
+      - le minacce, anche velate
+      - chi tocca le sue cose
+      - la pietà
+      - sentir nominare {fazione}
+      - chi promette e non dice quando
+      - le armi sul tavolo
+locanda:
+  nome: Una locanda
+  icona: beer
+  tipo: luogo
+  genere: edificio
+  titolo: "{insegna}"
+  campi:
+    uso: locanda
+    atmosfera: "{atmosfera}"
+    tensione: "{tensione}"
+    servizi: "{piatto}"
+    retro: "{retro}"
+  colonne:
+    insegna:
+      - Il Corvo Zoppo
+      - La Lanterna Spenta
+      - Al Terzo Ponte
+      - La Botte Rotta
+      - Il Gallo Muto
+      - Da Nessuno
+      - L'Ancora e la Rosa
+      - Il Cappello del Boia
+      - La Volpe Sazia
+      - Le Due Sorelle
+      - Il Chiodo Storto
+      - La Capra d'Argento
+    atmosfera:
+      - soffitto basso, fumo denso, tutti si girano quando la porta si apre
+      - tavoli lucidi e pochi clienti, troppo silenzio per l'ora
+      - un camino enorme e un solo sgabello libero, accanto a uno sconosciuto
+      - musica stonata, pavimento appiccicoso, risate da un tavolo solo
+      - odore di pane e di vernice fresca, hanno appena cambiato l'insegna
+      - reti e remi alle pareti, il vento passa dalle assi
+      - candele ovunque, e neanche una finestra
+    tensione:
+      - l'oste non ha ancora trovato chi ha ripulito la cassa
+      - al piano di sopra c'è un ospite che nessuno ha visto uscire
+      - due tavoli non si parlano da quando è morto il vecchio padrone
+      - gli uomini di {fazione} bevono senza pagare
+      - qualcuno ha messo in palio una somma per una notizia
+      - la cantina è chiusa a chiave da tre giorni, e di notte si sente bussare
+    piatto:
+      - stufato di montone, birra scura, letti in camerata
+      - zuppa di pesce, sidro, due stanze pulite
+      - formaggio e pane nero, vino annacquato, il fienile
+      - selvaggina quando c'è, acquavite della casa, un bagno caldo a pagamento
+      - focacce e olive, vino forte, stanza con serratura
+    retro:
+      - una botola che dà sul canale
+      - una bisca, solo per chi conosce la parola
+      - una stanza preparata per qualcuno che non è mai arrivato
+      - merce che non ha pagato il dazio
+      - un altare piccolo, tenuto con cura
+      - niente, e l'oste ci tiene a dirlo
+bottega:
+  nome: Una bottega
+  icona: store
+  tipo: luogo
+  genere: edificio
+  titolo: "{che} di {nome}"
+  campi:
+    uso: "{che}"
+    atmosfera: "{atmosfera}"
+    servizi: "{vende}"
+    tensione: "{tensione}"
+  colonne:
+    che: [Fucina, Erboristeria, Sartoria, Bottega di carte, Conceria, Rigatteria, Bottega di candele, Armeria]
+    atmosfera:
+      - scaffali fino al soffitto, una scala che cigola
+      - ordine perfetto, ogni cosa ha un'etichetta scritta a mano
+      - un campanello alla porta, e nessuno che risponde
+      - merce ammassata, si passa di fianco
+      - un gatto dorme sulla roba migliore
+      - la vetrina è vuota, il retro no
+    vende:
+      - cose comuni a prezzo onesto, una rara a prezzo assurdo
+      - riparazioni in giornata, ordinazioni in una settimana
+      - roba usata, qualche pezzo con lo stemma raschiato via
+      - solo su ordinazione, e bisogna essere presentati
+      - quello che arriva da {luogo}, quando arriva
+      - pezzi di seconda scelta che sembrano di prima
+    tensione:
+      - un concorrente gli porta via i clienti e forse anche le scorte
+      - non gli arrivano più rifornimenti da {luogo}
+      - deve a {fazione} più di quanto valga la bottega
+      - l'apprendista è sparito con la chiave
+      - ha venduto a qualcuno una cosa che non doveva vendere
+      - vuole chiudere, ma non può dire perché
+diceria:
+  nome: Una diceria
+  icona: message-square-quote
+  tipo: indizio
+  genere: voce
+  titolo: "Si dice di {di}"
+  campi:
+    contenuto: "{che}"
+    in_breve: "{che}"
+    verita: "{verita}"
+  colonne:
+    di: ["{personaggio}", "{luogo}", "{fazione}", "{personaggio}", "{luogo}"]
+    che:
+      - "{di}: di notte c'è un gran movimento, e di giorno nessuno sa niente"
+      - "chi ha avuto a che fare con {di} ha smesso di parlarne tutto d'un colpo"
+      - "qualcuno paga bene per notizie su {di}"
+      - "{di} non è più lo stesso dopo quello che è successo in autunno"
+      - "dietro {di} c'è {fazione}, lo sanno tutti"
+      - "hanno visto {personaggio} uscire di nascosto, e c'entra {di}"
+      - "sotto la storia di {di} c'è un morto che non hanno mai trovato"
+      - "{di} ha i giorni contati, basta guardare chi compra e chi vende"
+    verita:
+      - è vera, parola per parola
+      - è vera, ma riguarda qualcun altro
+      - è falsa, e chi l'ha messa in giro ci guadagna
+      - è vecchia di anni, e nel frattempo è cambiato tutto
+      - è vera solo a metà, la metà meno grave
+incontro:
+  nome: Un incontro
+  icona: footprints
+  tipo: ""
+  titolo: "{chi}"
+  campi:
+    che: "{chi}, {fa}. {intoppo}."
+  colonne:
+    chi:
+      - "{creatura}"
+      - "{creatura}"
+      - "{personaggio}"
+      - un mercante con un carro troppo pesante
+      - tre pellegrini, uno con stivali da soldato
+      - una pattuglia che non dovrebbe essere qui
+      - un bambino solo
+      - qualcuno che scappa
+      - uomini di {fazione}
+    fa:
+      - si è appena accampato
+      - segue una pista fresca
+      - litiga per qualcosa che ha trovato
+      - è ferito e non vuole che si sappia
+      - aspetta qualcuno, e vi scambia per lui
+      - torna indietro di corsa
+      - seppellisce qualcosa
+    intoppo:
+      - Non è solo
+      - Vuole la vostra stessa strada
+      - Qualcuno lo sta osservando
+      - Ha con sé una cosa che appartiene a {personaggio}
+      - Sa chi siete
+      - Fra poco farà buio
+complicazione:
+  nome: Una complicazione
+  icona: shuffle
+  tipo: ""
+  titolo: Complicazione
+  campi:
+    che: "{che}"
+  colonne:
+    che:
+      - arriva qualcuno che non doveva sapere
+      - "{personaggio} ha un interesse in questa faccenda, e lo scoprite adesso"
+      - la via d'uscita non c'è più
+      - la cosa che cercate è già stata spostata, da poco
+      - chi vi ha aiutato vuole essere pagato subito
+      - uno dei presenti riconosce uno di voi, e non è contento
+      - il tempo peggiora, e bisogna decidere in fretta
+      - "{fazione} ha avuto la stessa idea"
+      - qualcosa si rompe nel momento peggiore
+      - un innocente finisce in mezzo
+nomi:
+  colonne:
+    nome:
+      - Alvise
+      - Berenice
+      - Corrado
+      - Dalia
+      - Ermanno
+      - Fiorenza
+      - Gaspare
+      - Ginevra
+      - Isidoro
+      - Loreta
+      - Marzio
+      - Nerina
+      - Oreste
+      - Palmira
+      - Ruggero
+      - Selene
+      - Tebaldo
+      - Ubaldina
+      - Vanni
+      - Zelinda

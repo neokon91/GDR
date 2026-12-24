@@ -1,5 +1,5 @@
 // TABELLE CASUALI: una voce per riga. `3x testo` pesa tre; `{1d4}` si tira dentro la voce;
-// una voce che è solo `[[Altra tabella]]` tira su quella.
+// una voce che è solo `[[Altra tabella]]` tira su quella; `{personaggio}` pesca dal mondo, vicino al gruppo.
 import { tira } from "./dadi";
 
 /** `riga` e `scritta`: dove sta nel blocco, e com'è scritta lì. */
@@ -24,6 +24,7 @@ export function tiraTabella(
   altra: (nome: string) => string | null,
   caso: () => number = Math.random,
   visti: string[] = [],
+  dal: (chiave: string) => string = () => "",
 ): EsitoTabella | null {
   const righe = leggiTabella(corpo),
     totale = righe.at(-1)?.a ?? 0;
@@ -33,13 +34,15 @@ export function tiraTabella(
   const link = /^\[\[([^\]|#]+)(?:[^\]]*)\]\]$/.exec(r.testo)?.[1]?.trim();
   if (link && !visti.includes(link) && visti.length < 5) {
     const c = altra(link),
-      e = c === null ? null : tiraTabella(c, altra, caso, [...visti, link]);
+      e = c === null ? null : tiraTabella(c, altra, caso, [...visti, link], dal);
     if (e) return { numero, totale, testo: e.testo, catena: [link, ...e.catena] };
   }
   return {
     numero,
     totale,
-    testo: r.testo.replace(/\{([^{}]+)\}/g, (t, f: string) => String(tira(f, caso)?.totale ?? t)),
+    testo: r.testo.replace(/\{([^{}]+)\}/g, (t, f: string) =>
+      String(tira(f, caso)?.totale ?? (dal(f.trim().toLowerCase()) || t)),
+    ),
     catena: [],
   };
 }

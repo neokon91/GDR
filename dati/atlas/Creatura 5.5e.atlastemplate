@@ -20,6 +20,16 @@
       "type": "number"
     },
     {
+      "key": "classe",
+      "label": "Classe",
+      "type": "text"
+    },
+    {
+      "key": "background",
+      "label": "Background",
+      "type": "text"
+    },
+    {
       "key": "taglia",
       "label": "Taglia",
       "type": "choice",
@@ -210,6 +220,16 @@
           "taglia"
         ],
         "pattern": "{creatura}[, {taglia}]"
+      },
+      {
+        "id": "gdrclas0",
+        "type": "line",
+        "fields": [
+          "classe",
+          "livello",
+          "background"
+        ],
+        "pattern": "[{classe}][, livello {livello}][, {background}]"
       },
       {
         "id": "gdrdivi0",

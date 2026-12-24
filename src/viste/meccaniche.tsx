@@ -24,6 +24,8 @@ import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
+import { Conseguenze } from "./conseguenze";
+import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
 import { Icona, LinkNota, Segreto } from "./comuni";
 import { Righe } from "./righe";
@@ -90,7 +92,8 @@ function Conta(props: { nome: string; ora: number; max?: number; metti: (n: numb
 
 /** I due tiri di un incontro: come reagisce, e se regge. Servono anche sopra la mappa. */
 export function TiriIncontro({ p, nota }: { p: Nucleo; nota: Nota }) {
-  const peso = pesoAtteggiamento(nota.fm.verso_di_voi),
+  const pensa = p.reputazione.di(nota),
+    peso = pesoAtteggiamento(pensa.valore),
     regge = numero(nota.fm.saldezza);
   return (
     <>
@@ -119,6 +122,7 @@ function Incontro(props: Props) {
   if (!saldezza) return null;
   return (
     <Pannello titolo="Incontro">
+      {!testo(nota.fm.verso_di_voi) && <Pensa p={p} nota={nota} />}
       <div class="gdr-riga">
         <TiriIncontro p={p} nota={nota} />
         <label class="gdr-riga gdr-corto">
@@ -502,6 +506,10 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   scorta: Scorta,
   effetti: Effetti,
   rifugio: Rifugio,
+  reputazione: Reputazione,
+  trattativa: PannelloTrattativa,
+  carattere: Carattere,
+  conseguenze: Conseguenze,
 };
 export const Pannelli = ({ nomi, ...props }: Props & { nomi: string[] }) => (
   <>

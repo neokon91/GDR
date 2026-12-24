@@ -59,13 +59,13 @@ tipi:
         "Una fazione": { tipo: fazione, relazione: -appartiene_a }
     linguette:
       Costumi: [Valori, Vita quotidiana]
-      Identità: [Identità, assi]
+      Identità: [Identità, reputazione, assi]
       Trama: [Nella campagna]
     sezioni:
       Valori: [valori, tabu, venera, usa]
       Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
-      Identità: [simbolo, dicerie, si_trova_in, -appartiene_a]
-      Nella campagna: [gancio, verita, -coinvolge, legato_a, -in_gioco]
+      Identità: [simbolo, dicerie, verso_di_voi, si_trova_in, -appartiene_a]
+      Nella campagna: [-rapporti, -riguarda, gancio, verita, -coinvolge, legato_a, -in_gioco]
     assi:
       apertura: {}
       tradizione: {}
@@ -87,7 +87,8 @@ tipi:
       morti: {}
       economia: {}
       simbolo: {}
-      dicerie: { etichetta: Reputazione, aiuto: "Opinione degli altri popoli" }
+      dicerie: { etichetta: Fama, aiuto: "Opinione degli altri popoli" }
+      verso_di_voi: { etichetta: Reputazione del gruppo }
       gancio: {}
       verita: {}
   popolo:
@@ -116,14 +117,14 @@ tipi:
         "La loro divinità": { tipo: divinita, relazione: venera }
         "La loro lingua": { tipo: lingua, relazione: parla }
     linguette:
-      Natura: [Caratteristiche, assi]
-      Diffusione: [Diffusione]
+      Natura: [Caratteristiche, assi, gioco]
+      Diffusione: [Diffusione, reputazione]
       Trama: [Storia, Nella campagna]
     sezioni:
       Caratteristiche: [aspetto, dote, vita, nomi]
-      Diffusione: [si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
+      Diffusione: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
-      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-rapporti, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       apertura: {}
       intelletto: {}
@@ -137,6 +138,7 @@ tipi:
       nomi: {}
       ambiente: {}
       diffusione: {}
+      verso_di_voi: { etichetta: Reputazione del gruppo }
       origine: { aiuto: "Terra e storia di provenienza" }
       gancio: {}
       verita: {}
@@ -173,12 +175,12 @@ tipi:
         "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
       Natura: [Natura, assi]
-      Culto: [Culto]
+      Culto: [Culto, gioco]
       Trama: [Nella campagna]
     sezioni:
       Natura: [ambito, portata, aspetto, segni, si_trova_in]
       Culto: [chiede, offre, riti, tabu, simbolo, -venera]
-      Nella campagna: [silenzio, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna: [silenzio, -riguarda, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       altruismo:
         {
@@ -235,7 +237,7 @@ tipi:
     sezioni:
       Tempo: [inizio, fine, segue, -segue, -accade_in]
       Eredità: [valori, resta, dicerie, -racconta_di]
-      Nella campagna: [verita, legato_a, -in_gioco]
+      Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
     assi:
       speranza: {}
       progresso: {}
@@ -279,7 +281,7 @@ tipi:
     sezioni:
       Forma: [suono, scrittura, parole, nomi]
       Diffusione: [diffusione, -parla]
-      Nella campagna: [verita, legato_a, -in_gioco]
+      Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
     assi:
       chiarezza:
         {
@@ -301,6 +303,7 @@ tipi:
     icona: book-open-text
     cartella: Leggende
     famiglia: Storia e sapere
+    orologio: true
     generi:
       mito: racconto delle origini
       leggenda: racconto di imprese
@@ -328,7 +331,7 @@ tipi:
     sezioni:
       Racconto: [contenuto, dicerie, diffusione, racconta_di]
       Profezia: [stato, condizioni, segni]
-      Nella campagna: [verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       veridicita: {}
       notorieta: {}
@@ -378,7 +381,7 @@ tipi:
     sezioni:
       Norma: [contenuto, pena, chiede, offre]
       Applicazione: [stato, quando, -emana, vale_in]
-      Nella campagna: [interesse, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [interesse, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       severita: {}
       rispetto: {}
@@ -432,7 +435,7 @@ tipi:
     sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
-      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       rischio: {}
       legalita: { gradi: [vietata ovunque, solo di contrabbando, serve un permesso, tollerata, libera] }
@@ -471,12 +474,12 @@ tipi:
         "Un oggetto": { tipo: oggetto, relazione: -usa }
         "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
     linguette:
-      Pratica: [Natura, Pratica, assi]
+      Pratica: [Natura, Pratica, assi, gioco]
       Trama: [Nella campagna]
     sezioni:
       Natura: [origine, segni, limiti, prezzo, stato]
       Pratica: [accesso, riti, -usa]
-      Nella campagna: [dicerie, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, dicerie, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       rischio: {}
       legalita: { gradi: [punita con la morte, perseguitata, serve un permesso, tollerata, libera] }
@@ -546,3 +549,5 @@ relazioni:
     }
   in_gioco: { a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia] }
   porta_a: { a: [popolo, divinita, leggenda, legge, risorsa, magia] }
+  rapporti: { a: [cultura, popolo] }
+  riguarda: { a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia] }
