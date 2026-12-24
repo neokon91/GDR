@@ -72,7 +72,7 @@ export default class Nucleo extends Plugin {
   manutenzione = new Manutenzione(this);
 
   /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
-  schermo = { aperte: new Set<string>(), compila: new Set<string>(), fuoco: "" };
+  schermo = { aperte: new Set<string>(), compila: new Set<string>(), linguette: new Map<string, string>(), fuoco: "" };
   /** Lo chiede l'anteprima dei link di Obsidian. */
   hoverPopover = null;
   private ascoltatori = new Set<() => void>();

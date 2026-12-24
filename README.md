@@ -98,6 +98,8 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`), e anche un sì può averne: una creatura `unica` ha un piano e una tana. Per esempio: un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
 - **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro il «+» della loro sezione; la prosa va nel testo della nota.
+- **`linguette`** raggruppa le sezioni in schede interne, al massimo quattro oltre alla «Panoramica», e dice dove stanno gli
+  assi, i dati di gioco e la mappa. Chi ha pochi campi non ne ha.
 - **Ogni tipo ha le sue sezioni** (`sezioni`): i temi in cui si dividono i campi e le relazioni, per esempio «Ecologia» e
   «Volontà» per una creatura, «Dottrina» e «Territorio» per una fazione. Un campo o una relazione sta in una sezione sola, e
   un test controlla che non ne resti fuori nessuno.

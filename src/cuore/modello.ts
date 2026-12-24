@@ -33,6 +33,8 @@ export type Forma = {
   riga: string[];
   /** Relazioni in cima; con `-` davanti, viste dall'altro capo. */
   legami: string[];
+  /** Relazioni di cui la Panoramica mostra le note. */
+  vista: string[];
   /** Un campo da leggere ad alta voce. */
   citazione: string;
   /** Le carte in vista. */
@@ -42,6 +44,8 @@ export type Forma = {
 };
 /** Un tema di una nota: i campi e le relazioni che ne parlano. Con `-` davanti, la relazione è vista dall'altro capo. */
 export type Parte = { titolo: string; campi: string[]; relazioni: string[] };
+/** Una scheda interna: le sue sezioni, e i pezzi (assi, gioco, mappa) che ci stanno. */
+export type Linguetta = { titolo: string; sezioni: string[]; pezzi: string[] };
 export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
   id: string;
@@ -60,6 +64,7 @@ export type Tipo = {
   scheda: Forma;
   /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
   sezioni: Parte[];
+  linguette: Linguetta[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
   uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
@@ -268,10 +273,22 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
     colore: COLORI.find((x) => x === f.colore) ?? "",
     riga: noti("riga", f.riga),
     legami: lista(f.legami).map(testo),
+    vista: lista(f.vista).map(testo),
     citazione: noti("citazione", f.citazione)[0] ?? "",
     forte: noti("forte", f.forte),
     verso: f.verso === true,
   };
+}
+
+const PEZZI = ["assi", "gioco", "mappa"];
+function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
+  const sezioni = Object.keys(oggetto(t.sezioni));
+  return Object.entries(oggetto(t.linguette)).map(([titolo, x]) => {
+    const voci = lista(x).map(testo);
+    for (const v of voci)
+      if (!PEZZI.includes(v) && !sezioni.includes(v)) guai.push(`${id}, linguetta «${titolo}»: «${v}» non c'è`);
+    return { titolo, sezioni: voci.filter((v) => sezioni.includes(v)), pezzi: voci.filter((v) => PEZZI.includes(v)) };
+  });
 }
 
 /** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
@@ -323,6 +340,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
         campi: lista(x).map(testo),
         relazioni: [],
       })),
+      linguette: linguette(t, id, guai),
       uno: t.uno === true,
       nasce: oggetto(t.nasce),
     });
@@ -372,6 +390,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     t.scheda.legami = t.scheda.legami.filter(
       (k) => suaRelazione(k) || (guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`), false),
     );
+    t.scheda.vista = t.scheda.vista.filter(suaRelazione);
     // Una sezione nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
     for (const a of t.sezioni) {
       const voci = a.campi;

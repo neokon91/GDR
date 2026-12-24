@@ -1,7 +1,16 @@
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
 import { ScegliAzione, type Azione } from "../finestre/scegli";
-import { cheCose, diBase, leggibile, perSezione, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import {
+  cheCose,
+  diBase,
+  leggibile,
+  perSezione,
+  riguarda,
+  type Campo,
+  type Linguetta,
+  type Tipo,
+} from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
@@ -58,18 +67,29 @@ export function Campi({
   tipo,
   altro = [],
   children,
+  parte,
 }: {
   p: Nucleo;
   nota: Nota;
   tipo: Tipo;
   altro?: Azione[];
   children?: ComponentChildren;
+  /** La linguetta aperta; `null` è la Panoramica, niente vuol dire che questa scheda non ha linguette. */
+  parte?: Linguetta | null;
 }) {
   const { fm, file } = nota;
   const che = cheCose(tipo.campi, fm);
   const base = (c: Campo) => diBase(c, che);
-  const visti = tipo.campi.filter((c) => !c.asse && (Object.hasOwn(fm, c.chiave) || base(c)));
-  const assenti = tipo.campi.filter((c) => !c.asse && riguarda(c, che) && !visti.includes(c));
+  // In Panoramica solo l'essenziale; in una linguetta tutto quello che riguarda il suo tema, anche vuoto.
+  const nominati = tipo.sezioni.flatMap((x) => x.campi);
+  const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
+  const visti = tipo.campi.filter((c) => {
+    if (c.asse) return false;
+    const suo = Object.hasOwn(fm, c.chiave);
+    if (parte) return dentro.has(c.chiave) && (suo || riguarda(c, che));
+    return base(c) || (suo && (parte === undefined || !nominati.includes(c.chiave)));
+  });
+  const assenti = tipo.campi.filter((c) => parte === undefined && !c.asse && riguarda(c, che) && !visti.includes(c));
   const testa = visti.filter((c) => IN_TESTA.includes(c.chiave));
   const sezioni = perSezione(
     tipo,
@@ -77,7 +97,7 @@ export function Campi({
     tipo.sezioni.length ? "Altri dettagli" : "",
   );
   // Un campo di base vuoto si vede comunque: nella nota non serve.
-  const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !base(c));
+  const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !parte && !base(c));
   const aggiungi = (c: Campo) => scrivi(c, VUOTO[c.tipo]);
   const riga = (c: Campo) => (
     <div key={c.chiave}>
@@ -89,7 +109,7 @@ export function Campi({
         <CampoNota p={p} campo={c} valore={fm[c.chiave]} scrivi={(v) => scrivi(c, v)} />
         {c.chiave === tipo.data && <Quando p={p} data={testo(fm[c.chiave])} />}
         {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
-        {!base(c) && !leggibile(c, fm[c.chiave]) && (
+        {!parte && !base(c) && !leggibile(c, fm[c.chiave]) && (
           <button
             class="gdr-x clickable-icon"
             aria-label={`Togli ${c.etichetta}`}
@@ -130,9 +150,9 @@ export function Campi({
           </section>
         );
       })}
-      <Assi p={p} nota={nota} tipo={tipo} tutti />
+      {(parte === undefined || parte?.pezzi.includes("assi")) && <Assi p={p} nota={nota} tipo={tipo} tutti />}
       {children}
-      {(assenti.length > 0 || altro.length > 0) && (
+      {(assenti.length > 0 || (altro.length > 0 && !parte)) && (
         <div class="gdr-riga gdr-mancano">
           {assenti.length > 0 && (
             <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, assenti, aggiungi)}>

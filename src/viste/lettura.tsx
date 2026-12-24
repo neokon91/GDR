@@ -10,8 +10,10 @@ import {
   riguarda,
   senzaLink,
   type Campo,
+  type Linguetta,
   type Tipo,
 } from "../cuore/modello";
+import { salienti } from "../cuore/assi";
 import { lista, testo, type Dati } from "../cuore/valori";
 import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
@@ -36,13 +38,16 @@ type Props = {
   children: ComponentChildren;
   /** La mappa, dopo le sezioni. */
   mappa: ComponentChildren;
+  /** La linguetta aperta: `null` la Panoramica, niente se questa scheda non ne ha. */
+  parte?: Linguetta | null;
+  barra: ComponentChildren;
 };
 
 /**
  * Una nota da leggere: solo quello che c'è scritto, nella forma del suo tipo (`scheda` nel modello). Un tocco su un
  * valore lo modifica lì dov'è; quello che manca è una riga di nomi, non un modulo da riempire.
  */
-export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }: Props) {
+export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, parte, barra }: Props) {
   const [scrive, setScrive] = useState("");
   // Quello che si è appena scritto si vede subito, senza aspettare che Obsidian rilegga la nota.
   const [appena, setAppena] = useState<Dati>({});
@@ -95,7 +100,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
     });
   const inCima = collegate(scheda.legami, false),
     aLato = collegate(
-      tipo.sezioni.flatMap((a) => a.relazioni).filter((k) => !scheda.legami.includes(k) && k !== "-in_gioco"),
+      parte === undefined
+        ? tipo.sezioni.flatMap((a) => a.relazioni).filter((k) => !scheda.legami.includes(k) && k !== "-in_gioco")
+        : scheda.vista,
       true,
     );
 
@@ -103,10 +110,14 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
   const passa = (c: Campo, verso: 1 | -1) => {
     const fila = [
       ...tipo.campi.filter((x) => x.chiave === "in_breve"),
-      ...perSezione(tipo, tipo.campi).flatMap((x) => x.campi),
+      ...perSezione(tipo, tipo.campi).flatMap((x) => (!parte || parte.sezioni.includes(x.titolo) ? x.campi : [])),
     ].filter(
       (x) =>
-        x === c || (x.chiave !== "genere" && x.tipo !== "si_no" && riguarda(x, che) && (visto(x) || diBase(x, che))),
+        x === c ||
+        (x.chiave !== "genere" &&
+          x.tipo !== "si_no" &&
+          riguarda(x, che) &&
+          (visto(x) || diBase(x, che) || (!!parte && x.chiave !== "in_breve"))),
     );
     const altro = fila.filter((x, i, a) => a.indexOf(x) === i);
     setScrive(altro[altro.indexOf(c) + verso]?.chiave ?? "");
@@ -157,7 +168,8 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
       ))}
     </dl>
   );
-  const sezioni = perSezione(tipo, resto);
+  const nominati = tipo.sezioni.flatMap((x) => x.campi);
+  const sezioni = perSezione(tipo, parte === undefined ? resto : resto.filter((c) => !nominati.includes(c.chiave)));
   const ritratto = scheda.immagine === "ritratto";
   const conTesto = sezioni.length > 0;
   return (
@@ -225,68 +237,114 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
           ))}
         </dl>
       )}
-      {carte.length > 0 && (
-        <div class={`gdr-carte ${scheda.verso ? "gdr-verso" : ""}`}>
-          {carte.map((c) => (
-            <section key={c.chiave} class={visto(c) ? "" : "gdr-vuota"}>
-              <h3>
-                {c.etichetta} {c.segreto && <Segreto />}
-              </h3>
-              {visto(c) ? (
-                pezzo(c)
-              ) : (
-                <button
-                  class="gdr-lieve"
-                  title={c.aiuto}
-                  aria-label={`Compila: ${c.etichetta}`}
-                  onClick={() => comincia(c)}
-                >
-                  <Icona nome="plus" /> da scrivere
-                </button>
-              )}
-            </section>
-          ))}
+      {barra}
+      {parte ? (
+        <div class="gdr-dedicata">
+          {parte.sezioni.map((titolo) => {
+            const sua = tipo.sezioni.find((x) => x.titolo === titolo)!;
+            const suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []);
+            const scritti = suoi.filter(visto),
+              vuoti = suoi.filter((c) => !visto(c) && riguarda(c, che)),
+              note = collegate(sua.relazioni, true);
+            if (!scritti.length && !vuoti.length && !note.length) return null;
+            return (
+              <section key={titolo}>
+                <h3>{titolo}</h3>
+                {scritti.length > 0 && elenco(scritti)}
+                {note.length > 0 && (
+                  <div class="gdr-collegate gdr-affiancate">
+                    {note.map(({ etichetta, suoi }) => (
+                      <Collegate key={etichetta} p={p} da={path} titolo={etichetta} legami={suoi} />
+                    ))}
+                  </div>
+                )}
+                {vuoti.length > 0 && (
+                  <div class="gdr-riga gdr-mancano">
+                    {vuoti.map((c) => (
+                      <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
+                        <Icona nome="plus" /> {c.etichetta}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+          {parte.pezzi.includes("assi") && <Assi p={p} nota={nota} tipo={tipo} tutti />}
+          {mappa}
         </div>
-      )}
-      <Assi p={p} nota={nota} tipo={tipo} tutti={false} />
-      {children}
-      {(conTesto || aLato.length > 0) && (
-        <div class={`gdr-corpo ${conTesto && aLato.length ? "gdr-due" : ""}`}>
-          {conTesto && (
-            <div class="gdr-sezioni">
-              {sezioni.map((x) => (
-                <section key={x.titolo}>
-                  <h3>{x.titolo}</h3>
-                  {elenco(x.campi)}
+      ) : (
+        <>
+          {carte.length > 0 && (
+            <div class={`gdr-carte ${scheda.verso ? "gdr-verso" : ""}`}>
+              {carte.map((c) => (
+                <section key={c.chiave} class={visto(c) ? "" : "gdr-vuota"}>
+                  <h3>
+                    {c.etichetta} {c.segreto && <Segreto />}
+                  </h3>
+                  {visto(c) ? (
+                    pezzo(c)
+                  ) : (
+                    <button
+                      class="gdr-lieve"
+                      title={c.aiuto}
+                      aria-label={`Compila: ${c.etichetta}`}
+                      onClick={() => comincia(c)}
+                    >
+                      <Icona nome="plus" /> da scrivere
+                    </button>
+                  )}
                 </section>
               ))}
             </div>
           )}
-          {aLato.length > 0 && (
-            <aside class="gdr-collegate">
-              {aLato.map(({ etichetta, suoi }) => (
-                <Collegate key={etichetta} p={p} da={path} titolo={etichetta} legami={suoi} />
-              ))}
-            </aside>
+          {parte === undefined ? <Assi p={p} nota={nota} tipo={tipo} tutti={false} /> : <Tratti tipo={tipo} fm={fm} />}
+          {children}
+          {(conTesto || aLato.length > 0) && (
+            <div class={`gdr-corpo ${conTesto && aLato.length ? "gdr-due" : ""}`}>
+              {conTesto && (
+                <div class="gdr-sezioni">
+                  {sezioni.map((x) => (
+                    <section key={x.titolo}>
+                      <h3>{x.titolo}</h3>
+                      {elenco(x.campi)}
+                    </section>
+                  ))}
+                </div>
+              )}
+              {aLato.length > 0 && (
+                <aside class="gdr-collegate">
+                  {aLato.map(({ etichetta, suoi }) => (
+                    <Collegate key={etichetta} p={p} da={path} titolo={etichetta} legami={suoi} />
+                  ))}
+                </aside>
+              )}
+            </div>
           )}
-        </div>
+          {mappa}
+          <div class="gdr-riga gdr-mancano">
+            {mancano.map((c) => (
+              <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
+                <Icona nome="plus" /> {c.etichetta}
+              </button>
+            ))}
+            {parte === undefined && liberi.length > 0 && (
+              <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
+                <Icona nome="plus" /> Aggiungi campo
+              </button>
+            )}
+            <Altro altro={altro} />
+          </div>
+        </>
       )}
-      {mappa}
-      <div class="gdr-riga gdr-mancano">
-        {mancano.map((c) => (
-          <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
-            <Icona nome="plus" /> {c.etichetta}
-          </button>
-        ))}
-        {liberi.length > 0 && (
-          <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
-            <Icona nome="plus" /> Aggiungi campo
-          </button>
-        )}
-        <Altro altro={altro} />
-      </div>
     </>
   );
+}
+
+/** Gli assi più estremi, in una riga: il resto sta nella sua linguetta. */
+function Tratti({ tipo, fm }: { tipo: Tipo; fm: Dati }) {
+  const tratti = salienti(tipo.campi, fm);
+  return tratti.length ? <p class="gdr-tratti">{tratti.join(", ")}</p> : null;
 }
 
 const IN_ELENCO = 6;

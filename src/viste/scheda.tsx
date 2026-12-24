@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { destinazione } from "../cuore/modello";
+import { chiaveLegame, destinazione } from "../cuore/modello";
 import type { Tipo } from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
@@ -8,6 +8,7 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
+import { Linguette } from "./linguette";
 import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
@@ -92,6 +93,36 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           },
         ]),
   ];
+  // Le linguette: «» è la Panoramica. Quella aperta resta aperta finché Obsidian è acceso.
+  const [aperta, setAperta] = useState(p.schermo.linguette.get(path) ?? "");
+  const conLinguette = tipo.linguette.length > 0;
+  const parte = conLinguette ? (tipo.linguette.find((l) => l.titolo === aperta) ?? null) : undefined;
+  /** Dove sta un pezzo: nella linguetta che lo nomina, altrimenti in Panoramica. */
+  const qui = (pezzo: string) =>
+    parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
+  const legami = p.indice.legami(nota);
+  const barra = conLinguette && (
+    <Linguette
+      voci={[
+        { chiave: "", nome: "Panoramica" },
+        ...tipo.linguette.map((l) => {
+          const sue = tipo.sezioni.filter((x) => l.sezioni.includes(x.titolo));
+          const campi = tipo.campi.filter(
+            (c) => scritto(c, fm) && (c.asse ? l.pezzi.includes("assi") : sue.some((x) => x.campi.includes(c.chiave))),
+          );
+          const note = legami.filter((x) =>
+            sue.some((y) => y.relazioni.includes(chiaveLegame(x.relazione, x.inversa))),
+          );
+          return { chiave: l.titolo, nome: l.titolo, quante: campi.length + note.length };
+        }),
+      ]}
+      aperta={parte?.titolo ?? ""}
+      apri={(k) => {
+        p.schermo.linguette.set(path, k);
+        setAperta(k);
+      }}
+    />
+  );
   const parti = (
     <>
       {senzaStanze && inVista && (
@@ -110,7 +141,7 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
       )}
     </>
   );
-  const mappa = (
+  const mappa = qui("mappa") && (
     <Riparo>
       <Mappa p={p} path={path} />
     </Riparo>
@@ -131,26 +162,41 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
             </span>
             {comando}
           </div>
-          <div class={src ? "gdr-con-immagine" : ""}>
-            {src && <img src={src} alt={nota.nome} />}
+          {barra}
+          <div class={src && !parte ? "gdr-con-immagine" : ""}>
+            {src && !parte && <img src={src} alt={nota.nome} />}
             <div>
-              <Campi p={p} nota={nota} tipo={tipo} altro={altro} />
+              <Campi p={p} nota={nota} tipo={tipo} altro={altro} parte={parte} />
             </div>
           </div>
-          {parti}
+          {!parte && parti}
           {mappa}
         </>
       ) : (
-        <Lettura p={p} nota={nota} tipo={tipo} img={src} altro={altro} comando={comando} mappa={mappa}>
+        <Lettura
+          p={p}
+          nota={nota}
+          tipo={tipo}
+          img={src}
+          altro={altro}
+          comando={comando}
+          mappa={mappa}
+          parte={parte}
+          barra={barra}
+        >
           {parti}
         </Lettura>
       )}
-      <Tavolo p={p} nota={nota} img={img} />
-      <Riparo>
-        <Gioco p={p} path={path} img={img} />
-      </Riparo>
-      <Svela p={p} path={path} />
-      {senzaTesto && (
+      {qui("gioco") && (
+        <>
+          <Tavolo p={p} nota={nota} img={img} />
+          <Riparo>
+            <Gioco p={p} path={path} img={img} />
+          </Riparo>
+        </>
+      )}
+      {!parte && <Svela p={p} path={path} />}
+      {senzaTesto && !parte && (
         <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
           <Icona nome="pen-line" /> Scrivi qui sotto il testo della nota: descrizione, storia, appunti
         </button>

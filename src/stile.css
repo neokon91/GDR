@@ -1214,3 +1214,45 @@ button.gdr-dado {
     justify-content: space-between;
   }
 }
+
+/* Le linguette di una scheda: strette quanto serve, e nello stretto si scorrono di lato. */
+.gdr-schede {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gdr-schede button {
+  flex: none;
+}
+.gdr-schede small {
+  color: var(--text-faint);
+}
+.gdr-scheda > .gdr-schede {
+  margin: var(--size-4-2) 0 var(--size-4-3);
+}
+.gdr-scheda .gdr-schede button {
+  font-size: var(--font-ui-small);
+}
+.gdr-scheda .gdr-schede button[aria-selected="true"] {
+  border-bottom-color: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-dedicata {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+}
+.gdr .gdr-dedicata > section > h3 {
+  margin: 0 0 var(--size-4-1);
+  padding: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-affiancate {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: var(--size-4-3);
+}
+.gdr-scheda > .gdr-schede + div h3:first-child {
+  margin-top: 0;
+}
+.gdr-dedicata .gdr-affiancate {
+  margin-top: var(--size-4-2);
+}

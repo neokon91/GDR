@@ -41,6 +41,10 @@ tipi:
       colore: orange
       legami: [si_trova_in, venera, parla]
       forte: [valori, usanza, tabu]
+    linguette:
+      Costumi: [Valori, Vita quotidiana]
+      Identità: [Identità, assi]
+      Trama: [Nella campagna]
     sezioni:
       Valori: [valori, tabu, venera, usa]
       Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
@@ -80,6 +84,10 @@ tipi:
       riga: [vita, diffusione]
       legami: [si_trova_in, appartiene_a]
       forte: [aspetto, dote, dicerie]
+    linguette:
+      Natura: [Caratteristiche, assi]
+      Diffusione: [Diffusione]
+      Trama: [Storia, Nella campagna]
     sezioni:
       Caratteristiche: [aspetto, dote, vita, nomi]
       Diffusione: [si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
@@ -117,6 +125,10 @@ tipi:
       riga: [ambito, portata]
       legami: [si_trova_in]
       forte: [chiede, offre]
+    linguette:
+      Natura: [Natura, assi]
+      Culto: [Culto]
+      Trama: [Nella campagna]
     sezioni:
       Natura: [ambito, portata, aspetto, segni, si_trova_in]
       Culto: [chiede, offre, riti, tabu, simbolo, -venera]
@@ -158,6 +170,9 @@ tipi:
       riga: [inizio, fine]
       legami: [segue, -segue]
       forte: [resta]
+    linguette:
+      Tempo: [Tempo, assi]
+      Trama: [Eredità, Nella campagna]
     sezioni:
       Tempo: [inizio, fine, segue, -segue, -accade_in]
       Eredità: [valori, resta, dicerie, -racconta_di]
@@ -224,6 +239,9 @@ tipi:
       riga: [stato, diffusione]
       citazione: contenuto
       forte: [condizioni, verita]
+    linguette:
+      Racconto: [Racconto, Profezia, assi]
+      Trama: [Nella campagna]
     sezioni:
       Racconto: [contenuto, dicerie, diffusione, racconta_di]
       Profezia: [stato, condizioni, segni]
@@ -258,6 +276,9 @@ tipi:
       legami: [-emana, vale_in]
       citazione: contenuto
       forte: [pena, chiede, offre, interesse]
+    linguette:
+      Norma: [Norma, Applicazione, assi]
+      Trama: [Nella campagna]
     sezioni:
       Norma: [contenuto, pena, chiede, offre]
       Applicazione: [stato, quando, -emana, vale_in]
@@ -295,6 +316,10 @@ tipi:
       riga: [diffusione, valore]
       legami: [-controlla]
       forte: [uso, origine, prezzo]
+    linguette:
+      Natura: [Natura, assi]
+      Economia: [Economia]
+      Trama: [Nella campagna]
     sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
@@ -321,6 +346,9 @@ tipi:
       colore: purple
       riga: [stato]
       forte: [origine, limiti, prezzo]
+    linguette:
+      Pratica: [Natura, Pratica, assi]
+      Trama: [Nella campagna]
     sezioni:
       Natura: [origine, segni, limiti, prezzo, stato]
       Pratica: [accesso, riti, -usa]

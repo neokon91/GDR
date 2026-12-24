@@ -284,3 +284,17 @@ test("un asse a caso resta fra 1 e 5, e al tavolo si leggono solo gli estremi", 
     "omette e svia",
   ]);
 });
+
+test("le linguette coprono tutte le sezioni, una volta ciascuna", () => {
+  const { tipi } = leggiModello(BASE, null, []);
+  const con = tipi.filter((t) => t.linguette.length);
+  assert.ok(con.length >= 7);
+  for (const t of con) {
+    const sezioni = t.linguette.flatMap((l) => l.sezioni);
+    assert.deepEqual([...sezioni].sort(), t.sezioni.map((x) => x.titolo).sort(), t.id);
+    const pezzi = t.linguette.flatMap((l) => l.pezzi);
+    assert.equal(new Set(pezzi).size, pezzi.length, t.id);
+    assert.ok(pezzi.includes("assi"), t.id);
+    assert.ok(t.linguette.length <= 4, `${t.id}: troppe linguette`);
+  }
+});

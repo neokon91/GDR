@@ -166,6 +166,7 @@ prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note 
   await pagina.keyboard.press("Tab");
   await attendi(1200);
   assert.match(await leggi("Creature/Granchio Re.md"), /aspetto: .*sotto \[\[Moli Vecchi\]\]/);
+  await qui(".gdr-schede button", { hasText: "Gioco" }).click();
   await qui("button", { hasText: "Dati di D&D 5.5e" }).click();
   await qui(".gdr-statblock .atlas-statblock").waitFor();
   assert.equal(await qui(".atlas-sb-note-panel:not(.atlas-sb-values-sheet):visible").count(), 0);
@@ -183,6 +184,14 @@ prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", asy
   await nota("Mara");
   const compila = qui(".gdr-scheda button", { hasText: "Compila" });
   if (await compila.count()) await compila.first().click();
+  await qui(".gdr-schede button", { hasText: "Panoramica" }).focus();
+  await pagina.keyboard.press("ArrowRight");
+  assert.equal(
+    await qui('.gdr-schede [aria-selected="true"]')
+      .innerText()
+      .then((x) => x.split(/\s/)[0]),
+    "Carattere",
+  );
   const sincerita = qui(".gdr-scala", { hasText: "Menzogna" });
   await sincerita.getByRole("radio").first().click();
   await attendi(900);
