@@ -18,7 +18,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
   const luogo = nota && p.indice.legami(nota).find((l) => l.relazione.id === "si_trova_in" && !l.inversa)?.altra;
   const interi = cc.map((c) => Number(c.quanti)),
     totale = interi.reduce((a, b) => a + b, 0);
-  const quanti = totale > 0 ? `${totale} ${totale === 1 ? "avversario" : "avversari"}` : "";
+  const quanti = totale > 0 ? `${totale} ${totale === 1 ? "partecipante" : "partecipanti"}` : "";
   const cambia = (fn: Cambia) => void p.note.cambiaBlocco(path, "scontro", fn);
   return (
     <div class="gdr gdr-scontro" style={{ "--gdr-tinta": "var(--color-red)" }}>
