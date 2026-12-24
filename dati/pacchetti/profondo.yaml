@@ -19,6 +19,19 @@ campi:
   pena: { etichetta: Pena, aiuto: "Es. multa, esilio" }
   interesse: { etichetta: Beneficiari, segreto: true, aiuto: "Chi trae vantaggio dalla norma" }
   limiti: { etichetta: Limiti, aiuto: "Che cosa non è possibile fare" }
+assi:
+  veridicita:
+    poli: [Falsa, Vera]
+    gradi: [inventata, quasi tutta falsa, un fondo di verità, abbellita, accaduta davvero]
+  severita:
+    poli: [Mite, Spietata]
+    gradi: [un ammonimento, sanzioni lievi, pene proporzionate, pene dure, morte o peggio]
+  rispetto:
+    poli: [Ignorata, Rispettata]
+    gradi: [nessuno la applica, aggirata da tutti, applicata a tratti, quasi sempre rispettata, inviolabile]
+  accessibilita:
+    poli: [Per pochi, Per tutti]
+    gradi: [un solo iniziato, pochi eletti, chi può studiarla, chiunque si impegni, alla portata di tutti]
 tipi:
   cultura:
     nome: Cultura
@@ -28,11 +41,21 @@ tipi:
       colore: orange
       legami: [si_trova_in, venera, parla]
       forte: [valori, usanza, tabu]
-    assi:
+    sezioni:
       Valori: [valori, tabu, venera, usa]
       Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
       Identità: [simbolo, dicerie, si_trova_in, -appartiene_a]
       Nella campagna: [gancio, verita, -coinvolge, legato_a, -in_gioco]
+    assi:
+      apertura: {}
+      tradizione: {}
+      gerarchia: {}
+      durezza: {}
+      divino:
+        {
+          gradi: [non credono in nulla, fede di facciata, riti nelle feste, fede quotidiana, ogni gesto è sacro],
+          poli: [Laicità, Devozione],
+        }
     campi:
       in_breve: { base: true }
       valori: { base: true }
@@ -57,11 +80,15 @@ tipi:
       riga: [vita, diffusione]
       legami: [si_trova_in, appartiene_a]
       forte: [aspetto, dote, dicerie]
-    assi:
+    sezioni:
       Caratteristiche: [aspetto, dote, vita, nomi]
       Diffusione: [si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
       Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      apertura: {}
+      intelletto: {}
+      socialita: {}
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -90,10 +117,23 @@ tipi:
       riga: [ambito, portata]
       legami: [si_trova_in]
       forte: [chiede, offre]
-    assi:
+    sezioni:
       Natura: [ambito, portata, aspetto, segni, si_trova_in]
       Culto: [chiede, offre, riti, tabu, simbolo, -venera]
       Nella campagna: [silenzio, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+    assi:
+      altruismo:
+        {
+          poli: [Crudeltà, Benevolenza],
+          gradi: [gode del dolore, indifferente ai mortali, giusta ma severa, generosa coi fedeli, veglia su tutti],
+        }
+      divino:
+        {
+          poli: [Distante, Presente],
+          gradi: [non risponde più, segni rari, parla ai sacerdoti, interviene spesso, cammina fra i mortali],
+        }
+      impulso: {}
+      notorieta: {}
     campi:
       in_breve: { base: true }
       ambito: { base: true }
@@ -118,10 +158,18 @@ tipi:
       riga: [inizio, fine]
       legami: [segue, -segue]
       forte: [resta]
-    assi:
+    sezioni:
       Tempo: [inizio, fine, segue, -segue, -accade_in]
       Eredità: [valori, resta, dicerie, -racconta_di]
       Nella campagna: [verita, legato_a, -in_gioco]
+    assi:
+      speranza: {}
+      progresso: {}
+      ordine_sociale:
+        {
+          gradi: [guerra totale, potere frammentato, equilibrio instabile, pace armata, lunga pace],
+          poli: [Guerra, Pace],
+        }
     campi:
       in_breve: { base: true }
       inizio: { base: true }
@@ -143,10 +191,18 @@ tipi:
       colore: cyan
       riga: [diffusione]
       forte: [suono, parole]
-    assi:
+    sezioni:
       Forma: [suono, scrittura, parole, nomi]
       Diffusione: [diffusione, -parla]
       Nella campagna: [verita, legato_a, -in_gioco]
+    assi:
+      chiarezza:
+        {
+          poli: [Impenetrabile, Accessibile],
+          gradi: [nessuno la decifra, richiede anni di studio, impegnativa, facile da imparare, la capiscono tutti],
+        }
+      notorieta:
+        { gradi: [morta, pochi studiosi, una comunità, un'intera regione, lingua franca], poli: [Dimenticata, Diffusa] }
     campi:
       in_breve: { base: true }
       suono: { base: true }
@@ -168,10 +224,14 @@ tipi:
       riga: [stato, diffusione]
       citazione: contenuto
       forte: [condizioni, verita]
-    assi:
+    sezioni:
       Racconto: [contenuto, dicerie, diffusione, racconta_di]
       Profezia: [stato, condizioni, segni]
       Nella campagna: [verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      veridicita: {}
+      notorieta: {}
+      importanza: {}
     campi:
       in_breve: { base: true }
       contenuto: { base: true, etichetta: Testo, aiuto: "Versione più nota" }
@@ -198,10 +258,18 @@ tipi:
       legami: [-emana, vale_in]
       citazione: contenuto
       forte: [pena, chiede, offre, interesse]
-    assi:
+    sezioni:
       Norma: [contenuto, pena, chiede, offre]
       Applicazione: [stato, quando, -emana, vale_in]
       Nella campagna: [interesse, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      severita: {}
+      rispetto: {}
+      giustizia:
+        {
+          poli: [Iniqua, Giusta],
+          gradi: [colpisce i deboli, favorisce pochi, discutibile, ragionevole, protegge tutti],
+        }
     campi:
       contenuto: { base: true, etichetta: Disposizione, aiuto: "Es. vietato accendere fuochi sui moli di notte" }
       pena: { per: [legge, divieto], base: true }
@@ -227,10 +295,14 @@ tipi:
       riga: [diffusione, valore]
       legami: [-controlla]
       forte: [uso, origine, prezzo]
-    assi:
+    sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
       Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      rischio: {}
+      legalita: { gradi: [vietata ovunque, solo di contrabbando, serve un permesso, tollerata, libera] }
+      importanza: { gradi: [superflua, comoda, utile, strategica, senza si muore] }
     campi:
       in_breve: { base: true }
       uso: { base: true }
@@ -249,10 +321,14 @@ tipi:
       colore: purple
       riga: [stato]
       forte: [origine, limiti, prezzo]
-    assi:
+    sezioni:
       Natura: [origine, segni, limiti, prezzo, stato]
       Pratica: [accesso, riti, -usa]
       Nella campagna: [dicerie, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+    assi:
+      rischio: {}
+      legalita: { gradi: [punita con la morte, perseguitata, serve un permesso, tollerata, libera] }
+      accessibilita: {}
     campi:
       in_breve: { base: true }
       origine: { base: true, etichetta: Fonte, aiuto: "Divina, naturale, studio, sangue" }

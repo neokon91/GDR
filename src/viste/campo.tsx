@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { leggibile, type Campo } from "../cuore/modello";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
+import { Scala } from "./assi";
 import { useNome } from "./comuni";
 import { useLink } from "./link";
 
@@ -18,6 +19,7 @@ export function CampoNota({ p, campo, valore, scrivi }: Props) {
         <input type="checkbox" {...nome} checked={valore === true} onChange={(e) => scrivi(e.currentTarget.checked)} />
       </>
     );
+  if (campo.poli.length) return <Scala campo={campo} valore={valore} scrivi={scrivi} />;
   if (campo.tipo === "scelta") {
     const ora = testo(valore);
     // Un valore scritto a mano fuori dall'elenco resta visibile: non si perde aprendo la nota.

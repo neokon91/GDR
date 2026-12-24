@@ -1,8 +1,10 @@
 import { render } from "preact";
 import { useState } from "preact/hooks";
+import { salienti } from "../cuore/assi";
 import { senzaLink } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { Riparo } from "./riparo";
 import { Gioca, leggiSessione, useBlocco } from "./sessione";
@@ -10,6 +12,12 @@ import { useAtlas } from "./tavolo";
 
 /** Quello che serve di chi hai davanti: come si comporta, che cosa vuole, dove è debole. */
 const PRESENTA = ["in_breve", "modi", "vuole", "comportamento", "tattica", "debolezza"];
+
+/** I suoi assi più estremi, in una riga: «mente per abitudine, temerario». */
+function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const tratti = salienti(p.config.tipo(nota.tipo)?.campi ?? [], nota.fm);
+  return tratti.length ? <p class="gdr-tratti">{tratti.join(", ")}</p> : null;
+}
 
 /** La sessione aperta sopra la mappa di Atlas: si spuntano scene e segreti senza lasciare il tavolo. */
 function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => void }) {
@@ -39,6 +47,7 @@ function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => voi
                   <summary>
                     <LinkNota p={p} nota={n} da={path} />
                   </summary>
+                  <Carattere p={p} nota={n} />
                   <dl class="gdr-letti">
                     {p.config
                       .tipo(n.tipo)

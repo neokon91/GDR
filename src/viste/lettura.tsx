@@ -6,7 +6,7 @@ import {
   cheCose,
   diBase,
   leggibile,
-  perAsse,
+  perSezione,
   riguarda,
   senzaLink,
   type Campo,
@@ -16,6 +16,7 @@ import { lista, testo, type Dati } from "../cuore/valori";
 import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
 import { Altro, scegliCampo } from "./campi";
+import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
 
@@ -74,8 +75,8 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
     [frase] = prendi(["in_breve"]),
     riga = prendi(scheda.riga),
     [citazione] = prendi([scheda.citazione]),
-    resto = tipo.campi.filter((c) => !presi.has(c.chiave) && visto(c)),
-    liberi = tipo.campi.filter((c) => !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
+    resto = tipo.campi.filter((c) => !c.asse && !presi.has(c.chiave) && visto(c)),
+    liberi = tipo.campi.filter((c) => !c.asse && !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
     mancano = liberi.filter((c) => diBase(c, che));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const legami = p.indice.legami(nota);
@@ -94,10 +95,22 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
     });
   const inCima = collegate(scheda.legami, false),
     aLato = collegate(
-      tipo.assi.flatMap((a) => a.relazioni).filter((k) => !scheda.legami.includes(k) && k !== "-in_gioco"),
+      tipo.sezioni.flatMap((a) => a.relazioni).filter((k) => !scheda.legami.includes(k) && k !== "-in_gioco"),
       true,
     );
 
+  /** Tab porta al campo dopo, anche vuoto se è di base: si compila di seguito senza tornare al mouse. */
+  const passa = (c: Campo, verso: 1 | -1) => {
+    const fila = [
+      ...tipo.campi.filter((x) => x.chiave === "in_breve"),
+      ...perSezione(tipo, tipo.campi).flatMap((x) => x.campi),
+    ].filter(
+      (x) =>
+        x === c || (x.chiave !== "genere" && x.tipo !== "si_no" && riguarda(x, che) && (visto(x) || diBase(x, che))),
+    );
+    const altro = fila.filter((x, i, a) => a.indexOf(x) === i);
+    setScrive(altro[altro.indexOf(c) + verso]?.chiave ?? "");
+  };
   const pezzo = (c: Campo, classe = "") =>
     scrive === c.chiave ? (
       <Scrive
@@ -106,7 +119,8 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
         campo={c}
         valore={fm[c.chiave]}
         salva={(v) => salva(c, v)}
-        fine={() => setScrive("")}
+        fine={() => setScrive((x) => (x === c.chiave ? "" : x))}
+        passa={(verso) => passa(c, verso)}
       />
     ) : (
       <Valore key={c.chiave} etichetta={c.etichetta} classe={classe} modifica={() => comincia(c)}>
@@ -143,7 +157,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
       ))}
     </dl>
   );
-  const sezioni = perAsse(tipo, resto);
+  const sezioni = perSezione(tipo, resto);
   const ritratto = scheda.immagine === "ritratto";
   const conTesto = sezioni.length > 0;
   return (
@@ -234,6 +248,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
           ))}
         </div>
       )}
+      <Assi p={p} nota={nota} tipo={tipo} tutti={false} />
       {children}
       {(conTesto || aLato.length > 0) && (
         <div class={`gdr-corpo ${conTesto && aLato.length ? "gdr-due" : ""}`}>
@@ -325,15 +340,33 @@ function Valore(props: { etichetta: string; classe: string; modifica: () => void
 }
 
 /** Lo stesso valore, aperto: il cursore è già lì, e uscendo si torna a leggere. */
-function Scrive(props: { p: Nucleo; campo: Campo; valore: unknown; salva: (v: unknown) => void; fine: () => void }) {
+function Scrive(props: {
+  p: Nucleo;
+  campo: Campo;
+  valore: unknown;
+  salva: (v: unknown) => void;
+  fine: () => void;
+  passa: (verso: 1 | -1) => void;
+}) {
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = r.current?.querySelector<HTMLTextAreaElement>("textarea, input, select");
+    const el = r.current?.querySelector<HTMLTextAreaElement>("textarea, input, select, [tabindex='0']");
     el?.focus();
     if (el?.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length);
   }, []);
   return (
-    <div ref={r} class="gdr-scrive" onFocusOut={props.fine}>
+    <div
+      ref={r}
+      class="gdr-scrive"
+      onFocusOut={props.fine}
+      onKeyDown={(e) => {
+        if (e.key !== "Tab" || e.ctrlKey || e.altKey) return;
+        e.preventDefault();
+        // Prima si lascia il campo, che così si salva; poi si apre l'altro.
+        (e.target as HTMLElement).blur();
+        props.passa(e.shiftKey ? -1 : 1);
+      }}
+    >
       <CampoNota p={props.p} campo={props.campo} valore={props.valore} scrivi={props.salva} />
     </div>
   );

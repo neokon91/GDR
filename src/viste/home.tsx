@@ -50,6 +50,7 @@ export class VistaHome extends ItemView {
 }
 
 const PRIME = 12;
+const POCHE = 6;
 /** Quello che manca per giocare, raggruppato per mancanza: un tocco porta alla nota. */
 function DaCompletare({ p, lacune }: { p: Nucleo; lacune: ReturnType<Nucleo["indice"]["daCompletare"]> }) {
   return (
@@ -106,7 +107,8 @@ function Home({ p }: { p: Nucleo }) {
     .filter((x) => !x.uno)
     .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
     .filter((x) => x.quante);
-  const lacune = p.indice.daCompletare(),
+  // Un mondo appena nato è tutto da completare: dirlo non aiuta.
+  const lacune = p.indice.tutte().length < POCHE ? [] : p.indice.daCompletare(),
     quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),

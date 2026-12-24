@@ -4,6 +4,8 @@ import type { Modello, Tipo } from "./modello";
 
 /** Oltre, su uno schermo normale una tabella si scorre di lato. */
 const COLONNE = 6;
+/** Con pochi assi non c'è niente da confrontare. */
+const COLONNE_ASSI = 5;
 /** Il nome della vista di un tipo: quello della sua cartella. */
 export const nomeVista = (t: Tipo): string => t.cartella.split("/").pop()!;
 
@@ -14,7 +16,7 @@ export function basi(m: Modello): string {
     ...new Set([
       ...t.scheda.riga,
       ...t.scheda.legami.filter((x) => !x.startsWith("-")),
-      ...(t.scheda.riga.length ? [] : t.campi.map((c) => c.chiave)),
+      ...(t.scheda.riga.length ? [] : t.campi.filter((c) => !c.asse).map((c) => c.chiave)),
     ]),
   ];
   const nomi: Record<string, { displayName: string }> = {
@@ -24,7 +26,7 @@ export function basi(m: Modello): string {
     "note.genere": { displayName: "Tipo" },
   };
   for (const t of tipi)
-    for (const k of colonne(t)) {
+    for (const k of [...colonne(t), ...t.campi.filter((c) => c.asse).map((c) => c.chiave)]) {
       const nome = t.campi.find((c) => c.chiave === k)?.etichetta ?? m.relazioni.find((r) => r.id === k)?.etichetta;
       if (nome) nomi[`note.${k}`] ??= { displayName: nome };
     }
@@ -64,6 +66,17 @@ export function basi(m: Modello): string {
           order: tabella,
           sort: perNome,
         })),
+        // Un confronto fra note dello stesso tipo: gli assi in colonna, da 1 a 5, che si ordinano con un clic.
+        ...tipi
+          .filter((t) => t.campi.filter((c) => c.asse).length >= COLONNE_ASSI)
+          .map((t) => ({
+            type: "table",
+            name: `${nomeVista(t)}, assi`,
+            filters: { and: [`tipo == "${t.id}"`] },
+            order: ["file.name", "genere", ...t.campi.filter((c) => c.asse).map((c) => c.chiave)],
+            columnSize: Object.fromEntries(t.campi.filter((c) => c.asse).map((c) => [`note.${c.chiave}`, 170])),
+            sort: perNome,
+          })),
         ...viste
           .filter(({ t }) => t.scheda.immagine === "ritratto")
           .map(({ t, galleria }) => ({

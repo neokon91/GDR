@@ -18,6 +18,7 @@
 #   generi    che cosa può essere, e quando sceglierlo. Ogni genere ha i campi che lo nominano in `per`
 #   genere    l'etichetta del genere, se «Tipo» non va
 #   data      il campo che dice quando, per la cronologia
+#   assi      gli assi di questo tipo, dal vocabolario `assi`; con `per`, solo di alcuni generi
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
 #   stanze    i generi che possono elencare le loro stanze nella nota
@@ -26,8 +27,8 @@
 #             `citazione` un campo da leggere ad alta voce; `forte` fino a quattro carte in vista, le prime scritte;
 #             `verso` le carte sono passi, uno porta all'altro, e quelle vuote si vedono; `immagine` ritratto, stemma
 #             o fascia; `colore` red, orange, yellow, green, cyan, blue, purple, pink
-#   assi      i temi della nota, ognuno coi suoi campi e le sue relazioni (`-` davanti a quelle scritte dall'altra).
-#             Ogni campo sta in un asse solo. Gli assi dividono la scheda, il modulo da compilare, l'elenco dei campi
+#   sezioni   i temi della nota, ognuno coi suoi campi e le sue relazioni (`-` davanti a quelle scritte dall'altra).
+#             Ogni campo sta in una sezione sola. Le sezioni dividono la scheda, il modulo da compilare, l'elenco dei campi
 #             da aggiungere e i legami. Ogni tipo ha i suoi; dove il tema è lo stesso, si chiama allo stesso modo
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
@@ -42,12 +43,26 @@ campi:
   stato: { etichetta: Stato, tipo: scelta, opzioni: [intatto, danneggiato, perduto, distrutto] }
   origine: { etichetta: Origine, aiuto: "Provenienza, autore, periodo" }
   simbolo: { etichetta: Simbolo, aiuto: "Es. sole nero su campo bianco" }
-  pericolo: { etichetta: Pericolosità, tipo: scelta, opzioni: [nessuno, basso, serio, mortale], segreto: true }
-  portata: { etichetta: "Raggio d'azione", tipo: scelta, opzioni: [personale, locale, regionale, nazionale, mondiale] }
+  pericolo:
+    {
+      etichetta: Pericolosità,
+      tipo: scelta,
+      poli: [Innocuo, Letale],
+      opzioni: [nessuno, basso, medio, serio, mortale],
+      segreto: true,
+    }
+  portata:
+    {
+      etichetta: "Raggio d'azione",
+      tipo: scelta,
+      poli: [Personale, Mondiale],
+      opzioni: [personale, locale, regionale, nazionale, mondiale],
+    }
   verso_di_voi:
     {
       etichetta: Atteggiamento,
       tipo: scelta,
+      poli: [Ostilità, Alleanza],
       opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
       segreto: true,
     }
@@ -84,7 +99,13 @@ campi:
   accesso: { etichetta: Accesso, aiuto: "Ingressi e requisiti" }
   rimedio: { etichetta: Rimedio, segreto: true, aiuto: "Cura, antidoto o controincantesimo" }
   durata: { etichetta: Durata, aiuto: "Es. tre giorni di marcia" }
-  diffusione: { etichetta: Diffusione, tipo: scelta, opzioni: [ovunque, comune, raro, quasi scomparso] }
+  diffusione:
+    {
+      etichetta: Diffusione,
+      tipo: scelta,
+      poli: [Diffuso, Raro],
+      opzioni: [ovunque, comune, non comune, raro, quasi scomparso],
+    }
   # Del mondo
   tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
   temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
@@ -97,10 +118,17 @@ campi:
     {
       etichetta: Scala della campagna,
       tipo: scelta,
+      poli: [Locale, Cosmica],
       opzioni: [una città, una regione, un continente, tutto, più mondi],
     }
   cosmo: { etichetta: Cosmologia, aiuto: "Piani, astri, struttura del mondo" }
-  magico: { etichetta: Diffusione della magia, tipo: scelta, opzioni: [nessuna, un sospetto, rara, comune, ovunque] }
+  magico:
+    {
+      etichetta: Diffusione della magia,
+      tipo: scelta,
+      poli: [Assente, Onnipresente],
+      opzioni: [nessuna, un sospetto, rara, comune, ovunque],
+    }
   tecnica: { etichetta: Livello tecnologico, aiuto: "Es. tardo medioevo, prime armi da fuoco" }
   ispirazioni: { etichetta: Ispirazioni, tipo: lista, aiuto: "Film, libri, giochi, periodi storici" }
   fuori: { etichetta: Argomenti esclusi, tipo: lista, aiuto: "Contenuti che non compaiono mai" }
@@ -116,7 +144,13 @@ campi:
   chiusura: { etichetta: Se viene interrotta, segreto: true, aiuto: "Conseguenze per i luoghi collegati" }
   comanda: { etichetta: Potere effettivo, segreto: true, aiuto: "Chi prende davvero le decisioni" }
   abitanti: { etichetta: Abitanti, aiuto: "Ceti, mestieri, popoli" }
-  ricchezza: { etichetta: Ricchezza, tipo: scelta, opzioni: [misera, modesta, agiata, ricca] }
+  ricchezza:
+    {
+      etichetta: Ricchezza,
+      tipo: scelta,
+      poli: [Miseria, Ricchezza],
+      opzioni: [misera, modesta, dignitosa, agiata, ricca],
+    }
   manca: { etichetta: Carenze, aiuto: "Beni o servizi che mancano" }
   stranieri: { etichetta: Accoglienza, aiuto: "Atteggiamento verso i forestieri" }
   evitare: { etichetta: Persone pericolose, segreto: true, aiuto: "Individui o gruppi da evitare" }
@@ -133,7 +167,13 @@ campi:
   # Solo di qualcuno
   atmosfera: { etichetta: Atmosfera, aiuto: "Luci, suoni, odori" }
   tensione: { etichetta: Conflitto in corso, segreto: true, aiuto: "Parti coinvolte e motivo" }
-  dimensione: { etichetta: Dimensione, tipo: scelta, opzioni: [borgo, villaggio, cittadina, città, metropoli] }
+  dimensione:
+    {
+      etichetta: Dimensione,
+      tipo: scelta,
+      poli: [Piccolo, Grande],
+      opzioni: [borgo, villaggio, cittadina, città, metropoli],
+    }
   terreno:
     {
       etichetta: Terreno,
@@ -211,7 +251,14 @@ campi:
   equipaggio: { etichetta: Equipaggio, aiuto: "Numero e competenze richieste" }
   carico: { etichetta: Capacità, aiuto: "Passeggeri e merci" }
   dove: { etichetta: Dove si trova, segreto: true, aiuto: "Luogo e modo per scoprirlo" }
-  affidabilita: { etichetta: Attendibilità, tipo: scelta, opzioni: [certo, probabile, dubbio, falso], segreto: true }
+  affidabilita:
+    {
+      etichetta: Attendibilità,
+      tipo: scelta,
+      poli: [Falso, Certo],
+      opzioni: [falso, improbabile, dubbio, probabile, certo],
+      segreto: true,
+    }
   altrimenti: { etichetta: Fonte alternativa, segreto: true, aiuto: "Altro modo per ottenere l'informazione" }
   svelato: { etichetta: Trovato, tipo: si_no, segreto: true }
   posto: { etichetta: Campo di battaglia, aiuto: "Coperture, ostacoli, elementi interattivi" }
@@ -269,6 +316,161 @@ campi:
   decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
   area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
 
+# GLI ASSI: scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Nella nota si scrive il numero. Come i
+# campi, un asse si definisce una volta sola e vuol dire la stessa cosa ovunque; un tipo può cambiarne le etichette.
+# Sono del master: non vanno nel sito dei giocatori, a meno di `segreto: false`. Anche una scelta può avere due `poli`,
+# se le sue opzioni sono cinque e in ordine: allora si mostra come un asse, ma nella nota resta la parola.
+assi:
+  # Di chi ha un carattere
+  altruismo:
+    poli: [Egoismo, Altruismo]
+    gradi: [sfrutta chiunque, pensa prima a sé, ricambia i favori, aiuta volentieri, si sacrifica per gli altri]
+  sincerita:
+    poli: [Menzogna, Sincerità]
+    gradi: [mente per abitudine, omette e svia, sincero se conviene, quasi sempre sincero, dice tutto in faccia]
+  coraggio:
+    poli: [Viltà, Audacia]
+    gradi: [fugge subito, evita i rischi, prudente, affronta il pericolo, temerario]
+  impulso:
+    poli: [Autocontrollo, Impulsività]
+    gradi: [imperturbabile, riflessivo, misurato, irascibile, esplosivo]
+  ambizione:
+    poli: [Rinuncia, Ambizione]
+    gradi: [non chiede nulla, si accontenta, vuole migliorare, determinato, disposto a tutto]
+  fiducia:
+    poli: [Diffidenza, Fiducia]
+    gradi: [sospetta di tutti, guardingo, cauto, aperto, si fida di chiunque]
+  lealta:
+    poli: [Opportunismo, Lealtà]
+    gradi:
+      [tradisce per un vantaggio, cambia parte facilmente, leale finché conviene, affidabile, fedele fino alla morte]
+  # Di chi vive insieme
+  ordine_sociale:
+    poli: [Anarchia, Ordine]
+    gradi: [nessuna legge, legge del più forte, regole incerte, leggi rispettate, controllo ferreo]
+  apertura:
+    poli: [Chiusura, Apertura]
+    gradi: [forestieri respinti, forestieri sorvegliati, forestieri tollerati, forestieri benvenuti, forestieri contesi]
+  tradizione:
+    poli: [Tradizione, Innovazione]
+    gradi: [tutto come un tempo, novità malviste, vecchio e nuovo convivono, novità ricercate, tutto cambia di continuo]
+  gerarchia:
+    poli: [Uguaglianza, Gerarchia]
+    gradi: [decidono tutti, portavoce eletti, consiglio ristretto, catena di comando, obbedienza assoluta]
+  durezza:
+    poli: [Diplomazia, Violenza]
+    gradi: [solo trattative, pressioni discrete, minacce credibili, forza quando serve, violenza come regola]
+  unita:
+    poli: [Divisione, Unità]
+    gradi: [sull'orlo della scissione, correnti ostili, dissensi contenuti, compatta, una sola volontà]
+  legalita:
+    poli: [Illegalità, Legalità]
+    gradi: [fuori legge, tollerata di nascosto, zona grigia, riconosciuta, è lei la legge]
+  segretezza:
+    poli: [Segretezza, Notorietà]
+    gradi: [nessuno sa che esiste, la conoscono in pochi, attività nascoste, agisce in pubblico, si fa vedere ovunque]
+  influenza:
+    poli: [Debolezza, Potenza]
+    gradi: [sopravvive a stento, influenza limitata, peso locale, potenza regionale, quasi intoccabile]
+  # Dei luoghi e del mondo
+  selvaggio:
+    poli: [Selvaggio, Civilizzato]
+    gradi: [mai abitato, rari passaggi, insediamenti sparsi, ben abitato, trasformato dall'uomo]
+  integrita:
+    poli: [Rovina, Integrità]
+    gradi: [crollato, pericolante, danneggiato, solido, intatto]
+  sovrannaturale:
+    poli: [Mondano, Sovrannaturale]
+    gradi: [nessuna traccia di magia, qualche diceria, segni sporadici, magia quotidiana, leggi naturali alterate]
+  affollamento:
+    poli: [Deserto, Affollato]
+    gradi: [nessuno, qualche presenza, via vai moderato, affollato, ressa continua]
+  speranza:
+    poli: [Cupo, Luminoso]
+    gradi: [senza speranza, spietato, duro ma non perduto, fiducioso, eroico]
+  sfumature:
+    poli: [Bene e male netti, Morale ambigua]
+    gradi:
+      [buoni e cattivi evidenti, poche eccezioni, scelte difficili, tutti hanno le loro ragioni, nessuno è innocente]
+  letalita:
+    poli: [Clemente, Letale]
+    gradi:
+      [i personaggi non muoiono, morte solo per scelta, rischio nei momenti chiave, ogni scontro conta, basta un errore]
+  progresso:
+    poli: [Primitivo, Avanzato]
+    gradi: [pietra e bronzo, ferro, tardo medioevo, polvere da sparo, macchine]
+  divino:
+    poli: [Dèi assenti, Dèi presenti]
+    gradi: [nessuno li ha mai visti, silenzio da secoli, segni ambigui, rispondono ai fedeli, camminano nel mondo]
+  notorieta:
+    poli: [Ignoto, Noto]
+    gradi: [nessuno lo sa, lo sanno in pochi, se ne parla, risaputo nella regione, risaputo ovunque]
+  # Delle creature
+  aggressivita:
+    poli: [Docilità, Aggressività]
+    gradi: [si lascia avvicinare, preferisce fuggire, attacca se minacciata, difende il territorio, attacca a vista]
+  intelletto:
+    poli: [Istinto, Intelletto]
+    gradi: [solo istinto, impara dall'esperienza, astuta, ragiona e comunica, mente superiore]
+  socialita:
+    poli: [Solitaria, Gregaria]
+    gradi: [sempre sola, in coppia, piccoli gruppi, branco organizzato, colonia]
+  visibilita:
+    poli: [Elusiva, Manifesta]
+    gradi: [non la vede nessuno, lascia solo tracce, si intravede, si mostra, impossibile ignorarla]
+  innaturale:
+    poli: [Naturale, Innaturale]
+    gradi: [parte dell'ecosistema, insolita, fuori posto, altera l'ambiente, viola le leggi naturali]
+  # Di quello che succede
+  gravita:
+    poli: [Trascurabile, Catastrofico]
+    gradi: [passa inosservato, qualche disagio, danni seri, svolta storica, nulla sarà come prima]
+  reversibile:
+    poli: [Rimediabile, Irreversibile]
+    gradi:
+      [si risolve da sé, basta intervenire, serve uno sforzo comune, lascia danni permanenti, non si torna indietro]
+  volontarieta:
+    poli: [Caso, Disegno]
+    gradi: [puro caso, negligenza, conseguenza prevedibile, provocato, pianificato nei dettagli]
+  difficolta:
+    poli: [Facile, Disperata]
+    gradi: [routine, qualche ostacolo, impegnativa, rischio di morte, quasi impossibile]
+  urgenza:
+    poli: [Nessuna fretta, Urgenza]
+    gradi: [può aspettare, entro la stagione, giorni contati, ore contate, già in ritardo]
+  giustizia:
+    poli: [Causa sbagliata, Causa giusta]
+    gradi: [danneggia innocenti, committente in malafede, torti da ogni parte, buone intenzioni, giusta senza dubbi]
+  approccio:
+    poli: [Dialogo, Combattimento]
+    gradi: [si risolve parlando, trattativa e inganno, più strade possibili, scontro probabile, scontro inevitabile]
+  # Di oggetti, pericoli e indizi
+  eccezionalita:
+    poli: [Ordinario, Leggendario]
+    gradi: [se ne trovano ovunque, ben fatto, notevole, eccezionale, unico al mondo]
+  rischio:
+    poli: [Innocuo, Pericoloso]
+    gradi:
+      [
+        nessun effetto indesiderato,
+        qualche fastidio,
+        un prezzo da pagare,
+        danni seri a chi lo usa,
+        distrugge chi lo usa,
+      ]
+  evidenza:
+    poli: [Nascosto, Evidente]
+    gradi: [impossibile da notare, lo nota un esperto, si nota cercandolo, si nota facilmente, impossibile ignorarlo]
+  rapidita:
+    poli: [Lento, Fulmineo]
+    gradi: [anni, mesi, giorni, minuti, un istante]
+  chiarezza:
+    poli: [Oscuro, Chiaro]
+    gradi: [incomprensibile da solo, ambiguo, suggerisce una direzione, chiaro, prova schiacciante]
+  importanza:
+    poli: [Marginale, Decisivo]
+    gradi: [colore locale, conferma, utile, importante, senza non si procede]
+
 tipi:
   mondo:
     nome: Mondo
@@ -278,12 +480,18 @@ tipi:
     scheda:
       riga: [filone, tono, scala, magico, tecnica]
       forte: [tutti_sanno, cambia, verita]
-    assi:
+    sezioni:
       Tono e temi: [filone, tono, temi, ispirazioni]
       Ambientazione: [scala, tutti_sanno, non_esiste, cosmo, origine]
       Magia e tecnica: [magico, tecnica]
       Campagna: [gruppo, gancio, cambia, verita]
       Sicurezza al tavolo: [fuori, velati]
+    assi:
+      speranza: {}
+      sfumature: {}
+      letalita: {}
+      progresso: {}
+      divino: {}
     campi:
       in_breve: { base: true, etichetta: Premessa, aiuto: "L'ambientazione in una o due righe" }
       tono: { base: true }
@@ -327,7 +535,7 @@ tipi:
       legami: [si_trova_in, -controlla, capoluogo_di]
       citazione: atmosfera
       forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
-    assi:
+    sezioni:
       Ambiente:
         [atmosfera, di_notte, terreno, clima, stagioni, offre, carattere, regole, tempo, effetto, produce, dipende_da]
       Posizione e accessi:
@@ -367,6 +575,15 @@ tipi:
       Pericoli: [minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
       Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
       Nella campagna: [gancio, verita, conseguenza, -coinvolge, causa, -cerca, -porta_a, legato_a, -in_gioco]
+    assi:
+      ordine_sociale: { per: [regione, insediamento, quartiere] }
+      apertura: { per: [regione, insediamento, quartiere] }
+      tradizione: { per: [regione, insediamento, quartiere] }
+      selvaggio: { per: [regione, rovina, natura, via] }
+      integrita: { per: [edificio, dungeon, stanza, rovina, via] }
+      affollamento: { per: [insediamento, quartiere, edificio, dungeon, stanza, rovina, via] }
+      sovrannaturale: {}
+      notorieta: {}
     campi:
       in_breve: { base: true }
       atmosfera: { base: true }
@@ -449,7 +666,7 @@ tipi:
       legami: [si_trova_in, guida, fa_parte_di, serve]
       citazione: frase
       forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
-    assi:
+    sezioni:
       Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
       Personalità: [vuole, teme, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
       Famiglia e affetti: [genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
@@ -488,6 +705,14 @@ tipi:
           legato_a,
           -in_gioco,
         ]
+    assi:
+      altruismo: {}
+      sincerita: {}
+      coraggio: {}
+      impulso: {}
+      ambizione: {}
+      fiducia: {}
+      lealta: {}
     campi:
       in_breve: { base: [giocante, principale, antagonista] }
       ruolo: { base: true }
@@ -553,7 +778,7 @@ tipi:
       riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
       legami: [specie_di, si_trova_in, serve, guida]
       forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
-    assi:
+    sezioni:
       Natura: [unica, aspetto, eta, materia, era, origine, specie_di, -specie_di, -ha_creato]
       Ecologia: [si_trova_in, viene_da, ambiente, tana, dieta, ritmo, branco, diffusione, segni]
       Comportamento: [comportamento, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
@@ -575,6 +800,12 @@ tipi:
           legato_a,
           -in_gioco,
         ]
+    assi:
+      aggressivita: {}
+      intelletto: {}
+      socialita: {}
+      visibilita: {}
+      innaturale: {}
     campi:
       unica: { base: true }
       in_breve: { base: true }
@@ -647,7 +878,7 @@ tipi:
       citazione: motto
       forte: [obiettivo, mossa, conseguenza]
       verso: true
-    assi:
+    sezioni:
       Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
       Scopi: [obiettivo, metodi, mossa, conseguenza, colpo, cerca]
       Organizzazione:
@@ -689,6 +920,14 @@ tipi:
       Storia: [origine, dicerie, -ha_creato, -racconta_di]
       Nella campagna:
         [gancio, verita, -affidata_da, -coinvolge, causa, -colpisce, -porta_a, -partecipa, legato_a, -in_gioco]
+    assi:
+      influenza: {}
+      segretezza: {}
+      legalita: {}
+      durezza: {}
+      gerarchia: {}
+      unita: {}
+      tradizione: {}
     campi:
       in_breve: { base: true }
       obiettivo: { base: true, segreto: true }
@@ -759,13 +998,18 @@ tipi:
       legami: [si_trova_in, -causa]
       forte: [perche, mossa, conseguenza]
       verso: true
-    assi:
+    sezioni:
       Tempo e luogo: [quando, stato, portata, durata, ritorno, si_trova_in, accade_in]
       Forze in campo: [parti, posta, bersaglio, coinvolge, -finanzia]
       Cause: [perche, origine, -causa]
       Svolgimento: [segni, attivita, riti, testimoni, mossa]
       Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
       Nella campagna: [scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+    assi:
+      gravita: {}
+      notorieta: {}
+      reversibile: {}
+      volontarieta: { per: [fatto, conflitto, calamità, intrigo] }
     campi:
       in_breve: { base: true }
       quando: { base: true }
@@ -814,12 +1058,17 @@ tipi:
       riga: [status, kind, entro, durata]
       legami: [affidata_da, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
-    assi:
+    sezioni:
       Incarico: [affidata_da, obiettivo, status, kind, entro, durata, rewards]
       Svolgimento: [si_trova_in, tappe, segni, difese, coinvolge]
       Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
       Conclusione: [successo, conseguenza, esito, causa]
       Nella campagna: [gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+    assi:
+      difficolta: {}
+      urgenza: {}
+      giustizia: {}
+      approccio: {}
     campi:
       obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
       status: {}
@@ -859,13 +1108,18 @@ tipi:
       legami: [-possiede, si_trova_in, -ha_creato]
       citazione: contenuto
       forte: [uso, potere, prezzo, rimedio]
-    assi:
+    sezioni:
       Descrizione: [aspetto, fattura, contenuto, codifica, valore, stato, fatto_di]
       Uso: [uso, potere, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
       Rischi: [prezzo, rimedio, autenticita, -colpisce]
       Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
       Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
       Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      eccezionalita: {}
+      rischio: {}
+      legalita: { gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero] }
+      notorieta: {}
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -907,12 +1161,16 @@ tipi:
       legami: [si_trova_in, -ha_creato]
       forte: [segni, innesco, effetto]
       verso: true
-    assi:
+    sezioni:
       Riconoscerlo: [segni, area, pericolo, stato, si_trova_in]
       Come agisce: [innesco, effetto, contagio, decorso, durata, colpisce]
       Contrasto: [rimedio, disattivazione, ripristino]
       Storia: [origine, dicerie, -ha_creato, -causa]
       Nella campagna: [gancio, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
+    assi:
+      evidenza: {}
+      rapidita: {}
+      reversibile: {}
     campi:
       in_breve: { base: true }
       segni: { base: true, aiuto: "Come può essere notato" }
@@ -948,11 +1206,15 @@ tipi:
       citazione: contenuto
       forte: [dove, in_breve, verita]
       verso: true
-    assi:
+    sezioni:
       Contenuto: [contenuto, simboli]
       Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
       Significato: [verita, esame, porta_a, -porta_a]
       Fonte: [affidabilita, autenticita, reticenza]
+    assi:
+      evidenza: {}
+      chiarezza: {}
+      importanza: {}
     campi:
       in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }
       dove: { base: true }
@@ -977,11 +1239,14 @@ tipi:
     nome: Scontro
     icona: swords
     cartella: Scontri
-    assi:
+    sezioni:
       Avversari: [obiettivo, tattica, resa]
       Scena: [si_trova_in, posto, svolta]
       Conclusione: [bottino, esito]
       Nella campagna: [partecipa, -in_gioco]
+    assi:
+      difficolta: {}
+      approccio: { gradi: [si può evitare, si può trattare, si può aggirare, difficile da evitare, inevitabile] }
     campi:
       obiettivo:
         { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }

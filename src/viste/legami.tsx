@@ -11,8 +11,8 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
   if (!nota) return null;
   const tipo = p.config.tipo(nota.tipo);
   const posto = (l: Legame) => (tipo ? postoLegame(tipo, chiaveLegame(l.relazione, l.inversa)) : 0);
-  const asse = (l: Legame) =>
-    tipo?.assi.find((a) => a.relazioni.includes(chiaveLegame(l.relazione, l.inversa)))?.titolo ?? "Altri legami";
+  const sezione = (l: Legame) =>
+    tipo?.sezioni.find((a) => a.relazioni.includes(chiaveLegame(l.relazione, l.inversa)))?.titolo ?? "Altri legami";
   const legami = p.indice
       .legami(nota)
       .filter((l) => !senza.includes(l.relazione.id))
@@ -23,10 +23,10 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
     }),
     gruppi = [...new Set(legami.map((l) => l.etichetta))].map((etichetta) => {
       const suoi = legami.filter((l) => l.etichetta === etichetta);
-      return { etichetta, suoi, asse: asse(suoi[0]!) };
+      return { etichetta, suoi, sezione: sezione(suoi[0]!) };
     }),
-    // Pochi legami si leggono senza titoli; quando sono tanti, gli assi li dividono per tema.
-    assi = gruppi.length > POCHI ? [...new Set(tipo?.assi.map((a) => a.titolo)), "Altri legami"] : [""];
+    // Pochi legami si leggono senza titoli; quando sono tanti, le sezioni li dividono per tema.
+    sezioni = gruppi.length > POCHI ? [...new Set(tipo?.sezioni.map((a) => a.titolo)), "Altri legami"] : [""];
   return (
     <div class="gdr gdr-legami">
       <div class="gdr-testa">
@@ -40,11 +40,11 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
           Ancora nessuno. Cita un'altra nota nel testo con <code>[[</code> e qui ti propongo come collegarle.
         </p>
       )}
-      {assi.map((titolo) => {
-        const suoi = gruppi.filter((g) => !titolo || g.asse === titolo);
+      {sezioni.map((titolo) => {
+        const suoi = gruppi.filter((g) => !titolo || g.sezione === titolo);
         if (!suoi.length) return null;
         return (
-          <section key={titolo} class="gdr-asse">
+          <section key={titolo} class="gdr-tema">
             {titolo && <h3>{titolo}</h3>}
             <dl class="gdr-campi">
               {suoi.map((g) => (

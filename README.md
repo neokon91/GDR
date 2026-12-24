@@ -97,12 +97,16 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 - **Un campo si definisce una volta sola**, nel vocabolario `campi`, e vuol dire la stessa cosa ovunque. Un tipo lo cita e può
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`), e anche un sì può averne: una creatura `unica` ha un piano e una tana. Per esempio: un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
-- **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro il «+» del loro asse; la prosa va nel testo della nota.
-- **Ogni tipo ha i suoi assi** (`assi`): i temi in cui si dividono i campi e le relazioni, per esempio «Ecologia» e «Volontà»
-  per una creatura, «Dottrina» e «Territorio» per una fazione. Un campo o una relazione sta in un asse solo, e un test
-  controlla che non ne resti fuori nessuno. Dividono la scheda, «Compila», l'elenco dei campi da aggiungere e i legami.
+- **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro il «+» della loro sezione; la prosa va nel testo della nota.
+- **Ogni tipo ha le sue sezioni** (`sezioni`): i temi in cui si dividono i campi e le relazioni, per esempio «Ecologia» e
+  «Volontà» per una creatura, «Dottrina» e «Territorio» per una fazione. Un campo o una relazione sta in una sezione sola, e
+  un test controlla che non ne resti fuori nessuno.
+- **Ogni tipo ha i suoi assi** (`assi`): scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Un asse si
+  definisce una volta nel vocabolario `assi`; un tipo lo cita, può cambiarne poli ed etichette, e limitarlo ad alcuni generi
+  con `per`. Nella nota si scrive il numero, così si ordina e si confronta. Sono riservati al master. Una scelta con cinque
+  opzioni in ordine può avere anche lei due `poli`: si mostra come un asse, ma nella nota resta la parola.
 - **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, dati brevi, legami in cima, citazione, carte in
-  vista e se le carte sono passi; il resto va diviso per asse, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
+  vista e se le carte sono passi; il resto va diviso per sezione, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
   «Compila» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.

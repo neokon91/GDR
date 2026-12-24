@@ -18,7 +18,7 @@ test("ogni tipo ha la sua tabella, coi nomi che si leggono nella scheda", () => 
   assert.ok(viste.find((v) => v.name === "Missioni")!.order.includes("formula.status"));
   assert.ok(b.formulas.status.startsWith('if(status == "hidden", "nascosta", if('));
   for (const v of viste) {
-    assert.ok(v.order.length <= 7, v.name);
+    assert.ok(v.order.length <= (v.name.endsWith(", assi") ? 10 : 7), v.name);
     for (const k of v.order.slice(1)) assert.ok(b.properties[k.includes(".") ? k : `note.${k}`], `${v.name}: ${k}`);
   }
 });

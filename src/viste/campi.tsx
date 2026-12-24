@@ -1,9 +1,10 @@
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
 import { ScegliAzione, type Azione } from "../finestre/scegli";
-import { cheCose, diBase, leggibile, perAsse, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { cheCose, diBase, leggibile, perSezione, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
+import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { Icona, Quando, Segreto } from "./comuni";
 
@@ -18,18 +19,18 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
 };
 /** Dicono che cos'è la nota, prima di ogni tema. */
 const IN_TESTA = ["genere", "in_breve"];
-/** Che cos'è un campo, detto a chi lo sta cercando fra gli altri: il suo asse, se è riservato, un esempio. */
+/** Che cos'è un campo, detto a chi lo sta cercando fra gli altri: la sua sezione, se è riservato, un esempio. */
 const sottoCampo = (tipo: Tipo, c: Campo) =>
   [
-    tipo.assi.find((a) => a.campi.includes(c.chiave))?.titolo,
+    tipo.sezioni.find((a) => a.campi.includes(c.chiave))?.titolo,
     c.segreto && "riservato al master",
     c.aiuto || c.opzioni.map((o) => o.nome).join(", "),
   ]
     .filter(Boolean)
     .join(" · ");
-/** L'elenco da cui si aggiunge un campo, asse per asse. */
+/** L'elenco da cui si aggiunge un campo, una sezione dopo l'altra. */
 export function scegliCampo(p: Nucleo, tipo: Tipo, campi: Campo[], fai: (c: Campo) => void) {
-  const ordinati = perAsse(tipo, campi).flatMap((x) => x.campi);
+  const ordinati = perSezione(tipo, campi).flatMap((x) => x.campi);
   new ScegliAzione(
     p.app,
     ordinati.map((c) => ({ titolo: c.etichetta, sotto: sottoCampo(tipo, c), fai: () => fai(c) })),
@@ -47,8 +48,8 @@ export const Altro = ({ altro }: { altro: Azione[] }) => (
 );
 
 /**
- * I campi di una nota, divisi per asse: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
- * stanno dietro il «+» del loro asse, o tutti insieme sotto «Aggiungi campo». Un campo scritto resta in vista anche se
+ * I campi di una nota, divisi per sezione: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
+ * stanno dietro il «+» della loro sezione, o tutti insieme sotto «Aggiungi campo». Un campo scritto resta in vista anche se
  * il genere cambia: non si perde niente di nascosto.
  */
 export function Campi({
@@ -67,13 +68,13 @@ export function Campi({
   const { fm, file } = nota;
   const che = cheCose(tipo.campi, fm);
   const base = (c: Campo) => diBase(c, che);
-  const visti = tipo.campi.filter((c) => Object.hasOwn(fm, c.chiave) || base(c));
-  const assenti = tipo.campi.filter((c) => riguarda(c, che) && !visti.includes(c));
+  const visti = tipo.campi.filter((c) => !c.asse && (Object.hasOwn(fm, c.chiave) || base(c)));
+  const assenti = tipo.campi.filter((c) => !c.asse && riguarda(c, che) && !visti.includes(c));
   const testa = visti.filter((c) => IN_TESTA.includes(c.chiave));
-  const assi = perAsse(
+  const sezioni = perSezione(
     tipo,
     visti.filter((c) => !testa.includes(c)),
-    tipo.assi.length ? "Altri dettagli" : "",
+    tipo.sezioni.length ? "Altri dettagli" : "",
   );
   // Un campo di base vuoto si vede comunque: nella nota non serve.
   const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !base(c));
@@ -107,10 +108,10 @@ export function Campi({
   return (
     <>
       {testa.length > 0 && <dl class="gdr-campi">{testa.map(riga)}</dl>}
-      {assi.map((a) => {
-        const altri = assenti.filter((c) => tipo.assi.find((x) => x.titolo === a.titolo)?.campi.includes(c.chiave));
+      {sezioni.map((a) => {
+        const altri = assenti.filter((c) => tipo.sezioni.find((x) => x.titolo === a.titolo)?.campi.includes(c.chiave));
         return (
-          <section key={a.titolo} class="gdr-asse">
+          <section key={a.titolo} class="gdr-tema">
             {a.titolo && (
               <h3>
                 {a.titolo}
@@ -129,6 +130,7 @@ export function Campi({
           </section>
         );
       })}
+      <Assi p={p} nota={nota} tipo={tipo} tutti />
       {children}
       {(assenti.length > 0 || altro.length > 0) && (
         <div class="gdr-riga gdr-mancano">

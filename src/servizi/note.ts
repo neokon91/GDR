@@ -17,6 +17,7 @@ import {
 import type { Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
+import { VISTA_HOME } from "../viste/home";
 import type { Nota } from "./indice";
 
 export class Note {
@@ -53,6 +54,40 @@ export class Note {
     const foglia = nuova ? workspace.getLeaf("tab") : this.diLavoro();
     await foglia.openFile(file);
     workspace.setActiveLeaf(foglia, { focus: true });
+  }
+  /** Che cosa mostrava ogni scheda, e quale era davanti: serve a capire che cosa ha preso il posto di che cosa. */
+  private prima = new Map<WorkspaceLeaf, string>();
+  private davanti: WorkspaceLeaf | null = null;
+  /**
+   * Obsidian e Atlas aprono nella scheda che hai davanti, o ne aggiungono una. Due casi disturbano: una mappa che prende
+   * il posto della nota su cui lavoravi (la nota torna, in una scheda accanto), e dalla Home una seconda copia di una nota
+   * già aperta (si passa a quella).
+   */
+  async riordina(f: TFile | null) {
+    const { workspace } = this.app;
+    const attiva = workspace.getMostRecentLeaf(workspace.rootSplit);
+    const { prima, davanti } = this;
+    const foglie = this.foglie();
+    this.prima = new Map(foglie.map((l) => [l, mostra(l)]));
+    this.davanti = attiva;
+    if (!f || !attiva || mostra(attiva) !== f.path) return;
+    const altrove = foglie.find((l) => l !== attiva && mostra(l) === f.path);
+    if (altrove && !prima.has(attiva) && davanti?.view.getViewType() === VISTA_HOME) {
+      attiva.detach();
+      workspace.setActiveLeaf(altrove, { focus: true });
+      return;
+    }
+    const nota = this.file(prima.get(attiva) ?? "");
+    if (f.extension !== "atlasmap" || nota?.extension !== "md" || foglie.some((l) => mostra(l) === nota.path)) return;
+    const accanto = workspace.createLeafInParent(attiva.parent, Math.max(0, foglie.indexOf(attiva)));
+    await accanto.openFile(nota, { active: false });
+  }
+  /** Si segna le schede com'erano: `file-open` arriva quando è già tutto cambiato. */
+  guarda() {
+    window.setTimeout(() => {
+      this.prima = new Map(this.foglie().map((l) => [l, mostra(l)]));
+      this.davanti = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+    }, 150);
   }
   private foglie(): WorkspaceLeaf[] {
     const out: WorkspaceLeaf[] = [];

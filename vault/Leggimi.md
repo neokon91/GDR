@@ -10,7 +10,8 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» mostra tutti i campi, «Aggiungi campo» li cerca per nome.
 - **Campi riservati:** l'occhio barrato indica i campi visibili solo al master.
 - **Relazioni:** cita un'altra nota nel testo con `[[`, poi scegli la relazione in fondo alla nota. La relazione inversa si aggiorna da sola. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
-- **Assi:** i campi e i legami di ogni nota sono divisi per tema, per esempio «Personalità», «Piani» e «Storia» in un personaggio. Il «+» accanto a un tema aggiunge un campo di quel tema.
+- **Sezioni:** i campi e i legami di ogni nota sono divisi per tema, per esempio «Personalità», «Piani» e «Storia» in un personaggio. Il «+» accanto a un tema aggiunge un campo.
+- **Assi:** scale da 1 a 5 fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
 - **Mondo:** «Apri la nota del mondo», nella Home, per descrivere premessa, tono, cosmologia e argomenti da escludere.
 - **Creature:** spunta «Creatura unica» per aggiungere tana, piano e atteggiamento.
 - **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota.

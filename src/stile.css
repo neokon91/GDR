@@ -1033,11 +1033,11 @@ button.gdr-dado {
   display: none;
 }
 
-/* Gli assi: i temi in cui si dividono i campi e i legami di una nota. */
-.gdr-asse {
+/* Le sezioni: i temi in cui si dividono i campi e i legami di una nota. */
+.gdr-tema {
   margin-top: var(--size-4-3);
 }
-.gdr .gdr-asse > h3 {
+.gdr .gdr-tema > h3 {
   display: flex;
   align-items: center;
   gap: var(--size-4-1);
@@ -1120,4 +1120,97 @@ button.gdr-dado {
 }
 .gdr-calendario .mod-cta {
   align-self: flex-start;
+}
+
+/* Gli assi: cinque gradini fra due poli opposti. */
+.gdr-elenco-assi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--size-4-1) var(--size-4-6);
+  margin-top: var(--size-4-2);
+}
+.gdr-scala {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--size-4-2);
+  width: 100%;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.gdr-scala > .gdr-polo {
+  text-align: right;
+}
+.gdr-scala .gdr-verso-qui {
+  color: var(--text-normal);
+  font-weight: var(--font-medium);
+}
+.gdr-scala > small {
+  grid-column: 1 / -1;
+  min-height: 1.4em;
+  text-align: center;
+  color: var(--text-normal);
+}
+.gdr-scala [role="radiogroup"] {
+  position: relative;
+  display: flex;
+}
+/* La linea fra i due poli, dietro ai gradini. */
+.gdr-scala [role="radiogroup"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) var(--size-4-3);
+  height: 2px;
+  background: var(--gdr-bordo);
+}
+.gdr .gdr-scala button[role="radio"] {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.gdr .gdr-scala button[role="radio"]::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--background-modifier-border-hover);
+  border-radius: 50%;
+  background: var(--background-primary);
+}
+.gdr .gdr-scala button[role="radio"]:hover::after {
+  border-color: var(--gdr-accento);
+}
+.gdr .gdr-scala button[role="radio"][aria-checked="true"]::after {
+  width: 15px;
+  height: 15px;
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+  background: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-tratti {
+  font-style: italic;
+}
+.is-mobile .gdr .gdr-scala button[role="radio"] {
+  width: 34px;
+  height: 34px;
+}
+/* Nello stretto i poli vanno sopra, uno per lato, e i gradini prendono tutta la riga. */
+@container (max-width: 26rem) {
+  .gdr-scala {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gdr-scala > .gdr-polo {
+    text-align: left;
+  }
+  .gdr-scala > span:not(.gdr-polo) {
+    text-align: right;
+  }
+  .gdr-scala [role="radiogroup"] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
 }

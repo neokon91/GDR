@@ -178,6 +178,33 @@ prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note 
   assert.ok((await quante()) <= prima, "ogni nota aperta aggiunge una scheda");
 });
 
+prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await nota("Mara");
+  const compila = qui(".gdr-scheda button", { hasText: "Compila" });
+  if (await compila.count()) await compila.first().click();
+  const sincerita = qui(".gdr-scala", { hasText: "Menzogna" });
+  await sincerita.getByRole("radio").first().click();
+  await attendi(900);
+  assert.match(await sincerita.innerText(), /mente per abitudine/);
+  assert.match(await leggi("Personaggi/Mara.md"), /^sincerita: 1$/m);
+  await qui(".gdr-assi").getByLabel("Tira a caso quelli vuoti").click();
+  await attendi(1200);
+  assert.match(await leggi("Personaggi/Mara.md"), /^coraggio: [1-5]$/m);
+  assert.match(await leggi("Personaggi/Mara.md"), /^sincerita: 1$/m);
+  // Come fa Atlas: la scena nella scheda che si ha davanti.
+  await dentro(async (n) => {
+    for (const l of n.app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    const f = n.app.vault.getFiles().find((x) => x.extension === "atlasmap");
+    await n.app.workspace.getLeaf(false).openFile(f);
+  });
+  await attendi(2500);
+  const aperte = await pagina
+    .locator(".mod-root .workspace-tab-header")
+    .evaluateAll((x) => x.map((e) => e.getAttribute("aria-label")));
+  assert.ok(aperte.includes("Mara") && aperte.some((x) => x.includes("atlasmap")), aperte.join());
+});
+
 prova("il sito dei giocatori non contiene segreti", async () => {
   const { dentro, leggi, attendi } = o;
   await dentro((n) =>

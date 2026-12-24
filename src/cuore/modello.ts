@@ -20,6 +20,10 @@ export type Campo = {
   per: string[];
   /** Nei moduli: segue un campo del mondo, scritto `tipo.campo`. */
   da: string;
+  /** I due estremi, se le opzioni sono cinque gradini fra due opposti; altrimenti nessuno. */
+  poli: string[];
+  /** È un asse: nella nota sta scritto il numero del gradino, da 1 a 5. */
+  asse: boolean;
 };
 /** Com'è fatta la scheda di un tipo quando si legge: ogni cosa ha la forma di quello che è. */
 export type Forma = {
@@ -37,7 +41,7 @@ export type Forma = {
   verso: boolean;
 };
 /** Un tema di una nota: i campi e le relazioni che ne parlano. Con `-` davanti, la relazione è vista dall'altro capo. */
-export type Asse = { titolo: string; campi: string[]; relazioni: string[] };
+export type Parte = { titolo: string; campi: string[]; relazioni: string[] };
 export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
   id: string;
@@ -55,7 +59,7 @@ export type Tipo = {
   stanze: string[];
   scheda: Forma;
   /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
-  assi: Asse[];
+  sezioni: Parte[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
   uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
@@ -92,7 +96,7 @@ export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 const ID = /^[a-z][a-z0-9_]*$/;
 const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "coppie", "voci"]);
-const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per", "da"]);
+const DI_UN_CAMPO = new Set(["etichetta", "tipo", "opzioni", "segreto", "in", "aiuto", "base", "per", "da", "poli"]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
 const RISERVATE = new Set([
   "tipo",
@@ -133,6 +137,8 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   base: false,
   per: [],
   da: "",
+  poli: [],
+  asse: false,
 });
 
 /** I campi di un tipo. Quelli del vocabolario si citano per nome: il tipo può ritoccarli, ma non cambiarne la forma. */
@@ -170,6 +176,9 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       guai.push(`${dove}.${chiave}: una scelta vuole le sue opzioni`);
       continue;
     }
+    const poli = lista(c.poli).map(testo);
+    if (poli.length && (poli.length !== 2 || opzioni.length !== GRADINI))
+      guai.push(`${dove}.${chiave}: fra due poli ci vogliono ${GRADINI} gradini`);
     out.push({
       chiave,
       etichetta: testo(c.etichetta) || chiave,
@@ -181,9 +190,35 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       base: Array.isArray(c.base) ? c.base.map(testo) : c.base === true,
       per: lista(c.per).map(testo).filter(Boolean),
       da: testo(c.da),
+      poli: poli.length === 2 && opzioni.length === GRADINI ? poli : [],
+      asse: false,
     });
   }
   return out;
+}
+
+const GRADINI = 5;
+/** Gli assi di un tipo: dal vocabolario, coi ritocchi del tipo. Sono scelte fra 1 e 5, riservate al master. */
+function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Campo[] {
+  const grezzi = Object.entries(oggetto(v)).flatMap(([chiave, x]) => {
+    const a = { ...oggetto(vocabolario[chiave]), ...oggetto(x) };
+    const poli = lista(a.poli).map(testo),
+      gradi = lista(a.gradi).map(testo);
+    if (poli.length !== 2 || gradi.length !== GRADINI) {
+      guai.push(`${dove}, asse «${chiave}»: servono 2 poli e ${GRADINI} gradi`);
+      return [];
+    }
+    const campo = {
+      etichetta: testo(a.etichetta) || poli.join(" – "),
+      tipo: "scelta",
+      opzioni: Object.fromEntries(gradi.map((g, i) => [i + 1, g])),
+      poli,
+      segreto: a.segreto !== false,
+      per: a.per,
+    };
+    return [[chiave, campo] as const];
+  });
+  return campi(Object.fromEntries(grezzi), dove, guai).map((c) => ({ ...c, asse: true }));
 }
 
 /** Fonde due oggetti YAML: le mappe per chiave, i capi di una relazione si sommano, il resto lo decide il secondo. */
@@ -265,7 +300,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     // La cartella resta dentro il vault, senza caratteri che un sistema rifiuta.
     const cartella = (testo(t.cartella) || nome).split("/").map(nomeFile).filter(Boolean).join("/");
     const generi = Object.entries(oggetto(t.generi)).map(([g, d]) => ({ nome: g, descrizione: testo(d) }));
-    const suoi = campi(t.campi, id, guai, vocabolario);
+    const suoi = [...campi(t.campi, id, guai, vocabolario), ...assi(t.assi, id, guai, oggetto(grezzo.assi))];
     for (const c of suoi)
       for (const g of [...c.per, ...(Array.isArray(c.base) ? c.base : [])])
         if (!generi.some((x) => x.nome === g) && !suoi.some((x) => x.chiave === g && x.tipo === "si_no"))
@@ -283,7 +318,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       stanze: lista(t.stanze).map(testo),
       scheda: forma(t.scheda, id, oggetto(t.campi), guai),
       // Le relazioni si riconoscono dopo, quando ci sono tutte.
-      assi: Object.entries(oggetto(t.assi)).map(([titolo, x]) => ({
+      sezioni: Object.entries(oggetto(t.sezioni)).map(([titolo, x]) => ({
         titolo,
         campi: lista(x).map(testo),
         relazioni: [],
@@ -337,8 +372,8 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     t.scheda.legami = t.scheda.legami.filter(
       (k) => suaRelazione(k) || (guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`), false),
     );
-    // Un asse nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
-    for (const a of t.assi) {
+    // Una sezione nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
+    for (const a of t.sezioni) {
       const voci = a.campi;
       a.campi = voci.filter((k) => t.campi.some((c) => c.chiave === k));
       a.relazioni = voci.filter((k) => !a.campi.includes(k) && suaRelazione(k));
@@ -406,20 +441,21 @@ export function finito(motivo: string, passata: (data: string) => boolean): bool
 
 /** Una relazione da uno dei due capi, col nome che ha da lì. */
 export type Verso = { relazione: Relazione; inversa: boolean; nome: string };
-/** Come gli assi nominano una relazione: col `-` se la scrive l'altra nota. Una reciproca è la stessa dai due lati. */
+/** Come le sezioni nominano una relazione: col `-` se la scrive l'altra nota. Una reciproca è la stessa dai due lati. */
 export const chiaveLegame = (r: Relazione, inversa: boolean): string =>
   (inversa && r.etichetta !== r.inversa ? "-" : "") + r.id;
-/** Il posto di una relazione fra gli assi di un tipo: prima quelle in cima alla scheda, poi asse per asse. */
+/** Il posto di una relazione fra le sezioni di un tipo: prima quelle in cima alla scheda, poi una sezione dopo l'altra. */
 export function postoLegame(t: Tipo, chiave: string): number {
-  const ordine = [...t.scheda.legami, ...t.assi.flatMap((a) => a.relazioni)];
+  const ordine = [...t.scheda.legami, ...t.sezioni.flatMap((a) => a.relazioni)];
   const i = ordine.indexOf(chiave);
   return i < 0 ? ordine.length : i;
 }
-/** I campi divisi per asse, nell'ordine degli assi; quelli che nessun asse nomina vanno in fondo, sotto `altro`. */
-export function perAsse(t: Tipo, campi: Campo[], altro = "Altri dettagli"): { titolo: string; campi: Campo[] }[] {
-  const nominati = new Set(t.assi.flatMap((a) => a.campi));
+/** I campi divisi per sezione, nell'ordine del tipo; quelli che nessuna nomina vanno in fondo, sotto `altro`. */
+export function perSezione(t: Tipo, tutti: Campo[], altro = "Altri dettagli"): { titolo: string; campi: Campo[] }[] {
+  const campi = tutti.filter((c) => !c.asse);
+  const nominati = new Set(t.sezioni.flatMap((a) => a.campi));
   return [
-    ...t.assi.map((a) => ({
+    ...t.sezioni.map((a) => ({
       titolo: a.titolo,
       campi: a.campi.flatMap((k) => campi.find((c) => c.chiave === k) ?? []),
     })),

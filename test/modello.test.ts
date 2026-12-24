@@ -18,6 +18,7 @@ import {
   senzaLink,
   eMappa,
 } from "../src/cuore/modello";
+import { salienti, tiraAsse } from "../src/cuore/assi";
 
 const BASE = readFileSync("dati/tipi.yaml", "utf8");
 
@@ -111,7 +112,12 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
   const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
   const m = leggiModello(BASE, null, guai, [profondo]);
   assert.deepEqual(guai, []);
-  const vocabolario = { ...parse(BASE).campi, ...parse(profondo).campi };
+  const vocabolario: Record<string, unknown> = {
+    ...parse(BASE).campi,
+    ...parse(profondo).campi,
+    ...parse(BASE).assi,
+    ...parse(profondo).assi,
+  };
   const usati = new Set(m.tipi.flatMap((t) => t.campi.map((c) => c.chiave)));
   // Nel vocabolario non resta niente che nessuno usa, e un pacchetto non ridefinisce un campo del nucleo.
   for (const k of Object.keys(vocabolario)) assert.ok(usati.has(k), k);
@@ -210,21 +216,24 @@ test("ogni entità ha la forma sua, e un tipo che non la dice si legge lo stesso
     if (!["nave", "luogo", "sessione", "scontro", "tabella"].includes(t.id)) assert.ok(t.scheda.forte.length, t.id);
 });
 
-test("ogni campo e ogni relazione di un tipo stanno in un asse solo", () => {
+test("ogni campo e ogni relazione di un tipo stanno in una sezione sola", () => {
   const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
   const m = leggiModello(BASE, null, [], [profondo]);
   const grezzi = { ...parse(BASE).tipi, ...parse(profondo).tipi };
   for (const t of m.tipi) {
     if (["tabella", "sessione"].includes(t.id)) continue;
-    assert.ok(t.assi.length >= 3, `${t.id}: ${t.assi.length} assi`);
-    const nominati: string[] = Object.values(grezzi[t.id].assi as Record<string, string[]>).flat();
+    assert.ok(t.sezioni.length >= 3, `${t.id}: ${t.sezioni.length} sezioni`);
+    const nominati: string[] = Object.values(grezzi[t.id].sezioni as Record<string, string[]>).flat();
     assert.equal(new Set(nominati).size, nominati.length, `${t.id}: ripetuti in ${nominati}`);
     const relazioni = m.relazioni.flatMap((r) => [
       ...(r.da.includes(t.id) ? [chiaveLegame(r, false)] : []),
       ...(r.a.includes(t.id) ? [chiaveLegame(r, true)] : []),
     ]);
-    // «In breve» presenta la nota, il genere la definisce: stanno in testa, fuori dagli assi.
-    const suoi = t.campi.map((c) => c.chiave).filter((k) => !["genere", "in_breve"].includes(k));
+    // «In breve» presenta la nota, il genere la definisce: stanno in testa, fuori dalle sezioni.
+    const suoi = t.campi
+      .filter((c) => !c.asse)
+      .map((c) => c.chiave)
+      .filter((k) => !["genere", "in_breve"].includes(k));
     assert.deepEqual([...nominati].sort(), [...new Set([...suoi, ...relazioni])].sort(), t.id);
   }
 });
@@ -233,4 +242,45 @@ test("chi collega vede prima il rapporto più naturale", () => {
   const m = leggiModello(BASE, null, []);
   assert.equal(relazioniFra(m, "missione", "personaggio")[0]!.nome, "Affidata da");
   assert.ok(!relazioniFra(m, "luogo", "luogo").some((v) => ["Luoghi", "Capoluogo"].includes(v.nome)));
+});
+
+test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => {
+  const guai: string[] = [];
+  const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
+  const m = leggiModello(BASE, null, guai, [profondo]);
+  assert.deepEqual(guai, []);
+  const campi = { ...parse(BASE).campi, ...parse(profondo).campi };
+  const usati = new Set<string>();
+  for (const t of m.tipi) {
+    const assi = t.campi.filter((c) => c.asse);
+    if (!["sessione", "tabella"].includes(t.id)) assert.ok(assi.length >= 2, `${t.id}: ${assi.length} assi`);
+    // Un tipo non ne mostra mai tanti da non poterli guardare insieme.
+    for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""])
+      assert.ok(assi.filter((c) => riguarda(c, [g])).length <= 8, `${t.id} ${g}`);
+    for (const c of assi) {
+      usati.add(c.chiave);
+      assert.ok(!(c.chiave in campi), `${c.chiave} è anche un campo`);
+      assert.equal(c.poli.length, 2, c.chiave);
+      assert.notEqual(c.poli[0], c.poli[1], c.chiave);
+      assert.deepEqual(
+        c.opzioni.map((o) => o.valore),
+        ["1", "2", "3", "4", "5"],
+      );
+      assert.equal(new Set(c.opzioni.map((o) => o.nome)).size, 5, `${t.id}.${c.chiave}`);
+      assert.ok(c.segreto, `${c.chiave} finirebbe nel sito`);
+    }
+  }
+  for (const k of [...Object.keys(parse(BASE).assi), ...Object.keys(parse(profondo).assi)]) assert.ok(usati.has(k), k);
+  const male: string[] = [];
+  leggiModello(BASE, "assi: { boh: { poli: [A, B], gradi: [x, y] } }\ntipi: { luogo: { assi: { boh: {} } } }", male);
+  assert.equal(male.length, 1);
+});
+
+test("un asse a caso resta fra 1 e 5, e al tavolo si leggono solo gli estremi", () => {
+  assert.deepEqual([tiraAsse(() => 0), tiraAsse(() => 0.5), tiraAsse(() => 0.99)], [1, 3, 5]);
+  const { campi } = leggiModello(BASE, null, []).tipi.find((t) => t.id === "personaggio")!;
+  assert.deepEqual(salienti(campi, { sincerita: 2, coraggio: 5, impulso: 3, ambizione: "x" }), [
+    "temerario",
+    "omette e svia",
+  ]);
 });

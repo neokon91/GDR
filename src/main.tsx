@@ -123,7 +123,13 @@ export default class Nucleo extends Plugin {
       this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
-      this.registerEvent(this.app.workspace.on("file-open", (f) => f && this.note.accogli(f)));
+      this.registerEvent(
+        this.app.workspace.on("file-open", (f) => {
+          if (f) this.note.accogli(f);
+          void this.note.riordina(f);
+        }),
+      );
+      this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.note.guarda()));
       await this.config.carica();
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
