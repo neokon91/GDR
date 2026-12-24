@@ -18,7 +18,7 @@ test("importa il mondo del vault precedente senza perdere niente", () => {
   });
   const e = importa(vecchie, leggiModello(BASE, null, []));
   assert.equal(e.mondo, "Astaria");
-  assert.equal(e.note.length, 6 + 2);
+  assert.equal(e.note.length, 7 + 3);
   const di = (n: string) => e.note.find((x) => x.a.endsWith(`/${n}.md`))!,
     fm = (n: string) => parse(di(n).testo.split("---")[1]!);
   const aster = fm("Aster"),
@@ -39,6 +39,20 @@ test("importa il mondo del vault precedente senza perdere niente", () => {
     [fm("La mossa di Corsari dell'Ombra").passi, fm("La mossa di Corsari dell'Ombra").passi_totali],
     [2, 4],
   );
+  assert.equal(di("Astaria").a, "Mondo/Astaria.md");
+  assert.equal(fm("Astaria").tipo, "mondo");
+  assert.deepEqual(
+    [fm("Astaria").filone, fm("Astaria").tono, fm("Astaria").magico],
+    ["dark fantasy", "cupo", "comune"],
+  );
+  assert.equal(fm("Astaria").temi.length, 4);
+  assert.equal(fm("La mossa di Astaria").coinvolge, undefined);
+  const altro = { path: "Mondi/Altrove.md", nome: "Altrove", fm: { categoria: "mondo" }, corpo: "" };
+  assert.deepEqual(
+    importa([...vecchie, altro], leggiModello(BASE, null, [])).saltate.map((s) => s.path),
+    ["Mondi/Altrove.md"],
+  );
+  assert.ok(!importa(vecchie, leggiModello(BASE, null, []), "Nerea").note.some((n) => n.a.startsWith("Mondo/")));
   const t = di("Aster").testo;
   assert.ok(
     t.includes("Nebbia salmastra") &&

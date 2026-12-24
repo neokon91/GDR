@@ -21,6 +21,7 @@
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
 #   stanze    i generi che possono elencare le loro stanze nella nota
+#   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
 
 campi:
@@ -76,6 +77,23 @@ campi:
   rimedio: { etichetta: Come si ferma, segreto: true, aiuto: "la cura, l'antidoto, il rito contrario" }
   durata: { etichetta: Quanto dura, aiuto: "tre giorni a piedi" }
   diffusione: { etichetta: Quanto è diffuso, tipo: scelta, opzioni: [ovunque, comune, raro, quasi scomparso] }
+  # Del mondo
+  tono: { etichetta: Che tono ha, aiuto: "cupo, ma al tavolo si ride" }
+  temi: { etichetta: Di che cosa parla, tipo: lista, aiuto: "i debiti, la casa, chi resta indietro" }
+  gruppo: { etichetta: Chi sono i personaggi, aiuto: "l'equipaggio di una nave senza bandiera" }
+  tutti_sanno: { etichetta: Che cosa sanno tutti, aiuto: "il mare sale di un palmo ogni anno" }
+  cambia: { etichetta: Che cosa sta cambiando, aiuto: "i fari si spengono, uno dopo l'altro" }
+  non_esiste:
+    { etichetta: Che cosa non esiste, tipo: lista, aiuto: "gli elfi, la polvere da sparo, il ritorno dei morti" }
+  filone: { etichetta: Che genere di storie, aiuto: "avventura di mare, con un po' di orrore" }
+  scala:
+    { etichetta: Quanto ne giochiamo, tipo: scelta, opzioni: [una città, una regione, un continente, tutto, più mondi] }
+  cosmo: { etichetta: Com'è fatto il cosmo, aiuto: "un mare solo, e sotto un altro cielo" }
+  magico: { etichetta: Quanta magia c'è, tipo: scelta, opzioni: [nessuna, un sospetto, rara, comune, ovunque] }
+  tecnica: { etichetta: Che cosa si sa costruire, aiuto: "velieri e orologi, niente vapore" }
+  ispirazioni: { etichetta: A che cosa somiglia, tipo: lista, aiuto: "un film, un libro, un posto dove sei stato" }
+  fuori: { etichetta: Fuori dal tavolo, tipo: lista, aiuto: "quello che non deve comparire mai" }
+  velati: { etichetta: Si accenna e basta, tipo: lista, aiuto: "succede, ma non lo si descrive" }
   # Dei luoghi
   di_notte: { etichetta: Di notte, aiuto: "le porte si sbarrano, il molo si riempie" }
   carattere: { etichetta: Carattere, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
@@ -192,6 +210,31 @@ campi:
   presenti: { etichetta: Chi c'era, tipo: lista, aiuto: "Marta, Leo, Sara" }
 
 tipi:
+  mondo:
+    nome: Mondo
+    icona: globe
+    cartella: Mondo
+    uno: true
+    domanda: Che cosa non può restare com'è?
+    campi:
+      in_breve: { base: true, etichetta: La premessa, aiuto: "quello che diresti per convincere qualcuno a giocarci" }
+      tono: { base: true }
+      temi: { base: true }
+      gruppo: { base: true }
+      tutti_sanno: { base: true }
+      cambia: { base: true }
+      non_esiste: { base: true }
+      verita: { base: true }
+      filone: {}
+      scala: {}
+      cosmo: {}
+      magico: {}
+      tecnica: {}
+      origine: { aiuto: "com'è cominciato, o come si racconta" }
+      gancio: { etichetta: Come comincia la campagna, aiuto: "il committente è sparito, e il carico è ancora vostro" }
+      ispirazioni: {}
+      fuori: {}
+      velati: {}
   luogo:
     nome: Luogo
     icona: map-pin

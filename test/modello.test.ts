@@ -24,17 +24,17 @@ test("il modello del nucleo è integro e l'utente lo estende", () => {
   const guai: string[] = [];
   const m = leggiModello(BASE, null, guai);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 11);
+  assert.equal(m.tipi.length, 12);
   const u = leggiModello(
     BASE,
     "tipi:\n  nave: { nome: Nave, cartella: ../Navi, campi: { ciurma: { tipo: numero } } }\n  luogo: { campi: { odore: { etichetta: Odore } } }\nrelazioni:\n  salpa_da: { da: [nave], a: [luogo, boh] }\n",
     guai,
   );
-  assert.equal(u.tipi.length, 12);
+  assert.equal(u.tipi.length, 13);
   assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
   assert.ok(u.tipi.find((t) => t.id === "luogo")!.campi.some((c) => c.chiave === "tensione"));
   assert.equal(guai.length, 1);
-  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 11);
+  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 12);
 });
 
 test("il nucleo non nomina un gioco", () => {
@@ -55,7 +55,7 @@ test("nomi e note nuove", () => {
   assert.equal(nomeFile('  La "Torre" / di [[Sale]]: #1. '), "La Torre di Sale 1");
   assert.equal(nomeFile("../..//"), "");
   assert.equal(destinazione("[[Luoghi/Aster|la città]]"), "Luoghi/Aster");
-  const t = leggiModello(BASE, null, []).tipi[0]!;
+  const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;
   const n = notaNuova(t, { atmosfera: 'dice "ciao": sì', si_trova_in: ["[[Costa]]"] }, "Testo.");
   assert.ok(n.startsWith('---\ntipo: luogo\natmosfera: "dice \\"ciao\\": sì"\nsi_trova_in:\n  - "[[Costa]]"\n---\n'));
 });
@@ -64,7 +64,7 @@ test("i pacchetti si sommano al nucleo", () => {
   const guai: string[] = [],
     m = leggiModello(BASE, null, guai, [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 20);
+  assert.equal(m.tipi.length, 21);
   const r = m.relazioni.find((x) => x.id === "si_trova_in")!;
   assert.ok(r.da.includes("personaggio") && r.da.includes("cultura") && r.svelabile);
 });
@@ -81,25 +81,27 @@ test("fuori da Obsidian i link diventano parole, e si riconosce una mappa", () =
 });
 
 test("una nota nuova scrive bene anche elenchi di voci", () => {
-  const t = leggiModello(BASE, null, []).tipi[0]!;
+  const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;
   const voci = [{ nome: "Morso", testo: 'Dice: "ahi"' }];
   const n = notaNuova(t, { azioni: voci, a: ["x"], vuota: [] });
   assert.deepEqual(parse(n.split("---")[1]!), { tipo: "luogo", azioni: voci, a: ["x"] });
 });
 
 test("una nota qualsiasi prende un tipo senza perdere niente", () => {
-  const [luogo] = leggiModello(BASE, null, []).tipi;
-  const x = conTipo("---\naliases: [Il Faro]\ntipo: boh\n---\nTesto mio.\n", luogo!);
+  const luogo = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;
+  const x = conTipo("---\naliases: [Il Faro]\ntipo: boh\n---\nTesto mio.\n", luogo);
   assert.ok(
     x.startsWith("---\ntipo: luogo\naliases: [Il Faro]\n---\n\n```gdr-scheda\n```\n\nTesto mio.\n\n```gdr-legami"),
   );
-  assert.equal(conTipo("", luogo!), "---\ntipo: luogo\n---\n\n```gdr-scheda\n```\n\n\n\n```gdr-legami\n```\n");
-  assert.equal(conTipo(x, luogo!).match(/gdr-scheda/g)!.length, 1);
+  assert.equal(conTipo("", luogo), "---\ntipo: luogo\n---\n\n```gdr-scheda\n```\n\n\n\n```gdr-legami\n```\n");
+  assert.equal(conTipo(x, luogo).match(/gdr-scheda/g)!.length, 1);
 });
 
 test("fra due note del mondo c'è sempre un legame possibile", () => {
   const m = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
-  const mondo = m.tipi.map((t) => t.id).filter((t) => !["sessione", "scontro", "tabella", "indizio"].includes(t));
+  const mondo = m.tipi
+    .map((t) => t.id)
+    .filter((t) => !["mondo", "sessione", "scontro", "tabella", "indizio"].includes(t));
   for (const da of mondo) for (const a of mondo) assert.ok(relazioniFra(m, da, a).length, `${da} e ${a}`);
 });
 
@@ -177,4 +179,16 @@ test("una creatura unica ha una volontà sua, di qualunque tipo sia", () => {
   assert.ok(!subito({ genere: "drago" }).includes("piano"));
   assert.ok(["tana", "piano", "vuole", "orgoglio"].every((k) => subito({ genere: "drago", unica: true }).includes(k)));
   assert.ok(!subito({ genere: "bestia", unica: false }).includes("tana"));
+});
+
+test("il mondo è uno solo: niente legami, perché tutto ci sta già dentro", () => {
+  const m = leggiModello(BASE, null, []);
+  const mondo = m.tipi.find((t) => t.id === "mondo")!;
+  assert.deepEqual(
+    m.tipi.filter((t) => t.uno).map((t) => t.id),
+    ["mondo"],
+  );
+  assert.ok(!m.relazioni.some((r) => [...r.da, ...r.a].includes("mondo")));
+  assert.ok(!notaNuova(mondo, { in_breve: "Un arcipelago" }).includes("gdr-legami"));
+  assert.ok(!conTipo("Testo.", mondo).includes("gdr-legami"));
 });

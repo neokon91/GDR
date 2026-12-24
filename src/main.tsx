@@ -18,6 +18,7 @@ import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
 import { Tempo } from "./servizi/tempo";
 import { Tabelle } from "./servizi/tabelle";
+import { nomeFile } from "./cuore/modello";
 import { BLOCCHI } from "./viste/blocchi";
 import { Riparo } from "./viste/riparo";
 import { VISTA_HOME, VistaHome } from "./viste/home";
@@ -29,7 +30,7 @@ type DatiPlugin = {
   pacchetti: string[];
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
 };
-type PrimoMondo = { mondo: string; gioco: string; luogo: string; chi: string; guaio: string };
+type PrimoMondo = { mondo: string; premessa: string; gioco: string; luogo: string; chi: string; guaio: string };
 
 export default class Nucleo extends Plugin {
   dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [], oggi: "" };
@@ -65,7 +66,7 @@ export default class Nucleo extends Plugin {
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
     for (const [nome, vista] of Object.entries(BLOCCHI))
       this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) =>
-        this.monta(vista(this, ctx.sourcePath, corpo), el, ctx),
+        this.monta((path) => vista(this, path, corpo), el, ctx),
       );
     this.registerMarkdownPostProcessor((el) => {
       this.dadi.bottoni(el);
@@ -76,6 +77,12 @@ export default class Nucleo extends Plugin {
     this.registerEvent(
       this.app.vault.on("rename", (f, prima) => {
         if (f instanceof TFile) void this.atlas.rinominata(f, prima);
+        // Il mondo si chiama come la sua nota.
+        const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
+        if (f instanceof TFile && nota?.tipo === "mondo" && f.basename !== nomeFile(this.dati.mondo)) {
+          this.dati.mondo = f.basename;
+          void this.salva();
+        }
         this.cambiato();
       }),
     );
@@ -132,11 +139,19 @@ export default class Nucleo extends Plugin {
     });
   }
   /** Disegna un componente in un blocco e lo smonta quando il blocco sparisce. */
-  private monta(cosa: ComponentChild, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
+  private monta(cosa: (path: string) => ComponentChild, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
     const figlio = new MarkdownRenderChild(el);
     figlio.register(() => render(null, el));
+    const disegna = (path: string) => render(<Riparo key={path}>{cosa(path)}</Riparo>, el);
+    // Se la nota cambia nome mentre è aperta, Obsidian non rifà i blocchi: resterebbero su quella di prima.
+    let path = ctx.sourcePath;
+    figlio.registerEvent(
+      this.app.vault.on("rename", (f, prima) => {
+        if (prima === path) disegna((path = f.path));
+      }),
+    );
     ctx.addChild(figlio);
-    render(<Riparo>{cosa}</Riparo>, el);
+    disegna(path);
   }
 
   // --- Avvisare chi disegna ---
@@ -184,12 +199,31 @@ export default class Nucleo extends Plugin {
     }
     await workspace.getLeaf(workspace.getActiveFile() ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
   }
+  /** La nota del mondo; se non c'è ancora, nasce adesso. */
+  async apriMondo() {
+    const f = this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
+    if (f) await this.note.apri(f);
+  }
+  /** Il mondo cambia nome, e la sua nota con lui. */
+  async rinominaMondo(nome: string) {
+    if (!nome.trim()) return;
+    this.dati.mondo = nome.trim();
+    const file = this.indice.mondo()?.file,
+      pulito = nomeFile(nome);
+    if (file && pulito && pulito !== file.basename) {
+      const a = `${file.parent?.path === "/" ? "" : `${file.parent?.path}/`}${pulito}.md`;
+      if (!this.app.vault.getAbstractFileByPath(a)) await this.app.fileManager.renameFile(file, a);
+    }
+    await this.salva();
+  }
   /** Dal primo avvio: tre note già collegate fra loro. Quello che è vuoto non si crea. */
   async comincia(r: PrimoMondo) {
     // Prima il nome del mondo: ci sono note che nascono portandolo con sé.
     this.dati.mondo = r.mondo.trim();
     this.dati.gioco = r.gioco;
-    const link = (f: TFile | null) => (f ? [`[[${f.basename}]]`] : []);
+    if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
+    // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
+    const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);
     const luogo = await this.note.crea("luogo", r.luogo);
     const chi = await this.note.crea("personaggio", r.chi, { si_trova_in: link(luogo) });
     const minaccia = { passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };

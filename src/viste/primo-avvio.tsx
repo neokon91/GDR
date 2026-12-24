@@ -4,6 +4,7 @@ import type Nucleo from "../main";
 /** Tre domande, tre note già collegate. Tutto si può saltare tranne il nome del mondo. */
 export function PrimoAvvio({ p }: { p: Nucleo }) {
   const [mondo, setMondo] = useState(""),
+    [premessa, setPremessa] = useState(""),
     [gioco, setGioco] = useState(""),
     [luogo, setLuogo] = useState(""),
     [chi, setChi] = useState(""),
@@ -14,7 +15,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     if (!mondo.trim() || via) return;
     setVia(true);
     try {
-      await p.comincia({ mondo, gioco, luogo, chi, guaio });
+      await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio });
     } finally {
       setVia(false);
     }
@@ -29,6 +30,13 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     <form class="gdr gdr-home gdr-avvio" onSubmit={(e) => void parti(e)}>
       <h1>Cominciamo</h1>
       {riga("gdr-mondo", "Come si chiama il tuo mondo?", "Anche provvisorio: si cambia quando vuoi", mondo, setMondo)}
+      {riga(
+        "gdr-premessa",
+        "In una frase, che mondo è?",
+        "Un arcipelago dove i fari si spengono",
+        premessa,
+        setPremessa,
+      )}
       <label htmlFor="gdr-gioco">
         <b>A che gioco giocate?</b>
         <select id="gdr-gioco" class="dropdown" value={gioco} onChange={(e) => setGioco(e.currentTarget.value)}>

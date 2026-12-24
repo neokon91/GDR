@@ -9,12 +9,8 @@ export class Impostazioni extends PluginSettingTab {
     const { containerEl: el, p } = this;
     el.empty();
     new Setting(el).setName("Nome del mondo").addText((t) =>
-      t.setValue(p.dati.mondo).onChange((v) => {
-        if (v.trim()) {
-          p.dati.mondo = v.trim();
-          void p.salva();
-        }
-      }),
+      // Alla fine, non a ogni lettera: anche la nota del mondo cambia nome.
+      t.setValue(p.dati.mondo).inputEl.addEventListener("change", () => void p.rinominaMondo(t.getValue())),
     );
     new Setting(el)
       .setName("Gioco")

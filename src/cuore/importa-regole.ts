@@ -2,6 +2,7 @@
 
 type Regola = { tipo: string; genere?: string; sotto?: string };
 export const CATEGORIE: Record<string, Regola> = {
+  mondo: { tipo: "mondo" },
   luogo: { tipo: "luogo" },
   bioma: { tipo: "luogo", genere: "natura" },
   ecosistema: { tipo: "luogo", genere: "natura" },
@@ -116,6 +117,7 @@ export const GENERI: Record<string, Record<string, string>> = {
 /** Vecchio campo -> campo nuovo, per tipo; `*` vale per tutti. Un nome rimasto uguale non serve scriverlo. */
 export const CAMPI: Record<string, Record<string, string>> = {
   "*": { fondazione: "origine", prossima_mossa: "mossa", costo: "valore" },
+  mondo: { genere: "filone", diffusione_magia: "magico" },
   luogo: {
     clima: "atmosfera",
     famiglia: "carattere",
@@ -159,6 +161,9 @@ export const CAMPI: Record<string, Record<string, string>> = {
 /** Valori che hanno cambiato nome, per campo nuovo. */
 export const VALORI: Record<string, Record<string, string>> = {
   carattere: { santuario: "sacro", confine: "di confine" },
+  // Erano cursori da 1 a 5: qui si leggono a parole.
+  tono: { 1: "luminoso", 2: "avventuroso", 3: "ambiguo", 4: "cupo", 5: "spietato" },
+  magico: { 1: "nessuna", 2: "rara", 3: "comune", 4: "comune", 5: "ovunque" },
 };
 /** Vecchia relazione -> nuova. `-` davanti: la scrive l'altra nota. */
 export const LEGAMI: Record<string, Record<string, string>> = {

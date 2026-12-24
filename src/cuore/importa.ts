@@ -45,8 +45,8 @@ type Bozza = {
 const nomeLink = (x: unknown) => destinazione(x).split("/").pop()!;
 const eLink = (x: unknown) => /^\[\[.+\]\]$/.test(testo(x));
 
-export function importa(vecchie: Vecchia[], modello: Modello): Esito {
-  const { bozze, saltate, mondo } = smista(vecchie);
+export function importa(vecchie: Vecchia[], modello: Modello, gia = ""): Esito {
+  const { bozze, saltate, mondo } = smista(vecchie, gia);
   const cartella = (tipo: string) => modello.tipi.find((t) => t.id === tipo)?.cartella ?? tipo;
   const nascita = (id: string) => {
     const t = modello.tipi.find((x) => x.id === id);
@@ -73,19 +73,24 @@ export function importa(vecchie: Vecchia[], modello: Modello): Esito {
 }
 
 /** Che cosa diventa ogni nota, e che cosa resta dov'è. */
-function smista(vecchie: Vecchia[]) {
+function smista(vecchie: Vecchia[], gia: string) {
   const saltate: Esito["saltate"] = [];
   const bozze: Bozza[] = [];
-  let mondo = "";
+  let mondo = gia;
   for (const v of vecchie) {
     const categoria = testo(v.fm.categoria);
     const regola = CATEGORIE[categoria];
+    if (categoria === "mondo") {
+      // Un vault, un mondo: il primo.
+      if (mondo) {
+        saltate.push({ path: v.path, perche: `in un vault sta un mondo solo, e c'è già «${mondo}»` });
+        continue;
+      }
+      mondo = testo(v.fm.nome) || v.nome;
+    }
     if (regola) {
       const vuota = { props: {}, resto: {}, daRivedere: new Set<string>(), testo: [], blocco: "" };
       bozze.push({ vecchia: v, tipo: regola.tipo, ...vuota });
-    } else if (categoria === "mondo") {
-      mondo ||= testo(v.fm.nome) || v.nome;
-      saltate.push({ path: v.path, perche: "il mondo ora è nelle impostazioni" });
     } else saltate.push({ path: v.path, perche: `«${categoria || "senza categoria"}» non ha un posto nel nucleo` });
   }
   return { bozze, saltate, mondo };
@@ -96,7 +101,7 @@ function identita({ vecchia: { fm }, tipo, props, resto }: Bozza) {
   const vecchioTipo = testo(fm.tipo).toLowerCase();
   const genere = CATEGORIE[testo(fm.categoria)]!.genere ?? GENERI[tipo]?.[vecchioTipo];
   if (genere) props.genere = genere;
-  else if (vecchioTipo) resto.tipo = fm.tipo;
+  else if (vecchioTipo && vecchioTipo !== tipo) resto.tipo = fm.tipo;
   if (tipo === "personaggio" && vecchioTipo === "pg") props.genere = "giocante";
   const immagine = testo(fm.ritratto) || testo(fm.immagine) || testo(fm.banner);
   if (immagine) props.immagine = immagine;
@@ -158,7 +163,8 @@ function testi(b: Bozza) {
   const parti = [
     prosa(corpo),
     testo(fm.uso_al_tavolo) && `## Al tavolo\n\n${testo(fm.uso_al_tavolo)}`,
-    b.daRivedere.size && `Da ricollegare: ${[...b.daRivedere].map((n) => `[[${n}]]`).join(", ")}.`,
+    b.daRivedere.size &&
+      `${b.tipo === "mondo" ? "Ne fanno parte" : "Da ricollegare"}: ${[...b.daRivedere].map((n) => `[[${n}]]`).join(", ")}.`,
     testo(fm.player_safe) && `## Per i giocatori\n\n${testo(fm.player_safe)}`,
   ];
   b.testo = parti.filter((p) => typeof p === "string" && p !== "") as string[];
@@ -178,7 +184,10 @@ function minaccia({ vecchia: { fm, nome }, tipo, props, resto }: Bozza): { nome:
   if (testo(fm.conseguenza)) evento.conseguenza = testo(fm.conseguenza);
   delete resto.prossima_mossa;
   delete resto.conseguenza;
-  return { nome: nomeFile(`La mossa di ${nome}`), testo: nota(evento, { ...passi, coinvolge: [`[[${nome}]]`] }, "") };
+  return {
+    nome: nomeFile(`La mossa di ${nome}`),
+    testo: nota(evento, { ...passi, ...(tipo !== "mondo" && { coinvolge: [`[[${nome}]]`] }) }, ""),
+  };
 }
 
 function tabella(b: Bozza) {
@@ -203,5 +212,5 @@ function nota(base: Dati, props: Dati, corpo: string, blocco = ""): string {
   const fm = stringify({ ...base, ...props }, { lineWidth: 0 });
   if (base.tipo === "scontro" || base.tipo === "tabella")
     return `---\n${fm}---\n\n\`\`\`gdr-${base.tipo}\n${blocco}\`\`\`\n\n${corpo}\n`;
-  return `---\n${fm}---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n\n\`\`\`gdr-legami\n\`\`\`\n`;
+  return `---\n${fm}---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n${base.tipo === "mondo" ? "" : "\n```gdr-legami\n```\n"}`;
 }

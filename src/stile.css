@@ -421,6 +421,23 @@ button.gdr-dado {
   align-items: center;
   gap: var(--gdr-spazio);
 }
+.gdr-mondo {
+  display: grid;
+  justify-items: start;
+  gap: var(--size-2-2);
+}
+.gdr-mondo p {
+  margin: 0;
+  max-width: 34rem;
+}
+.gdr.gdr-home .gdr-mondo h1 button.gdr-lieve {
+  height: auto;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+}
 .gdr-home h1,
 .gdr-home h2 {
   margin: 0;

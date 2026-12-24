@@ -38,7 +38,7 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
       {file && <p class="gdr-piano">Quello che hai già scritto resta. Per lasciarla una nota qualsiasi, chiudi.</p>}
       <div class="gdr-griglia">
         {p.config.modello.tipi
-          .filter((t) => t.id !== "sessione")
+          .filter((t) => t.id !== "sessione" && !t.uno)
           .map((t) => (
             <button
               key={t.id}

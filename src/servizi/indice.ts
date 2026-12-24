@@ -88,11 +88,16 @@ export class Indice {
     }
     return out.sort((a, b) => a[0] - b[0] || a[1].nome.localeCompare(b[1].nome)).map(([, n]) => n);
   }
+  /** La nota del mondo, se qualcuno l'ha scritta. */
+  mondo(): Nota | null {
+    return this.diTipo("mondo")[0] ?? null;
+  }
   diTipo(tipo: string): Nota[] {
     return this.tutte().filter((n) => n.tipo === tipo);
   }
   recenti(quante: number): Nota[] {
     return this.tutte()
+      .filter((n) => n.tipo !== "mondo")
       .sort((a, b) => b.file.stat.mtime - a.file.stat.mtime)
       .slice(0, quante);
   }

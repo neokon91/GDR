@@ -5,6 +5,7 @@ import type Nucleo from "../main";
 import { leggiBlocco } from "../cuore/blocchi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
+import { testo } from "../cuore/valori";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { Dadi } from "./dadi";
 import { Cronologia } from "./cronologia";
@@ -79,7 +80,9 @@ function Home({ p }: { p: Nucleo }) {
   const q = cerca.trim();
   const trovate = q || genere ? p.indice.cerca(q, genere ? new Set([genere]) : undefined) : [];
   const visti = trovate.slice(0, 60);
+  const premessa = testo(p.indice.mondo()?.fm.in_breve);
   const conteggi = p.config.modello.tipi
+    .filter((x) => !x.uno)
     .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
     .filter((x) => x.quante);
   const minacce = p.tempo.daSeguire(),
@@ -88,7 +91,24 @@ function Home({ p }: { p: Nucleo }) {
   return (
     <div class="gdr gdr-home">
       <header>
-        <h1>{p.dati.mondo}</h1>
+        <div class="gdr-mondo">
+          <h1>
+            <button
+              class="gdr-lieve"
+              aria-label={`${p.dati.mondo}: apri la nota del mondo`}
+              onClick={() => void p.apriMondo()}
+            >
+              {p.dati.mondo}
+            </button>
+          </h1>
+          {premessa ? (
+            <p class="gdr-piano">{senzaLink(premessa)}</p>
+          ) : (
+            <button class="gdr-lieve gdr-piccolo" onClick={() => void p.apriMondo()}>
+              Che mondo è?
+            </button>
+          )}
+        </div>
         <div class="gdr-riga">
           <button class="mod-cta" onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}>
             <Icona nome="dices" /> {ultima ? ultima.nome : "Prepara la prima sessione"}

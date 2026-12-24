@@ -37,6 +37,8 @@ export type Tipo = {
   orologio: boolean;
   /** I generi che possono elencare le loro stanze. */
   stanze: string[];
+  /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
+  uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
   nasce: Dati;
 };
@@ -239,6 +241,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       data: testo(t.data),
       orologio: t.orologio === true,
       stanze: lista(t.stanze).map(testo),
+      uno: t.uno === true,
       nasce: oggetto(t.nasce),
     });
   }
@@ -396,7 +399,7 @@ export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
   const testa = ["---", `tipo: ${tipo.id}`, ...nate, ...proprieta, "---", "", ""].join("\n");
   const blocco = (nome: string) => (corpo.includes(`${FENCE}gdr-${nome}`) ? "" : `${FENCE}gdr-${nome}\n${FENCE}\n`);
   if (CON_BLOCCO.includes(tipo.id)) return `${testa}${blocco(tipo.id)}\n${corpo}\n`;
-  return `${testa}${blocco("scheda")}\n${corpo}\n\n${blocco("legami")}`;
+  return `${testa}${blocco("scheda")}\n${corpo}\n\n${tipo.uno ? "" : blocco("legami")}`;
 }
 
 const virgolette = (s: string) => JSON.stringify(s);
@@ -416,5 +419,5 @@ export function notaNuova(tipo: Tipo, props: Dati = {}, corpo = ""): string {
     else if (testo(v)) fm.push(`${k}: ${virgolette(testo(v))}`);
   }
   if (CON_BLOCCO.includes(tipo.id)) return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-${tipo.id}\n${corpo}\`\`\`\n\n`;
-  return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n\n\`\`\`gdr-legami\n\`\`\`\n`;
+  return `---\n${fm.join("\n")}\n---\n\n\`\`\`gdr-scheda\n\`\`\`\n\n${corpo}\n${tipo.uno ? "" : "\n```gdr-legami\n```\n"}`;
 }

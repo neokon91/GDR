@@ -42,7 +42,7 @@ src/
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
 dati/
-  tipi.yaml       il modello dati: vocabolario dei campi, 11 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  tipi.yaml       il modello dati: vocabolario dei campi, 12 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
   pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia

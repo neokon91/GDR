@@ -17,7 +17,7 @@ export class Importazione {
       new Notice("Non trovo note del vault precedente. Copia la sua cartella Mondi in questo vault e riprova.");
       return;
     }
-    const prova = importa(vecchie, this.p.config.modello);
+    const prova = importa(vecchie, this.p.config.modello, this.mondo);
     const perche = [...new Set(prova.saltate.map((s) => s.perche))].join("; ");
     const saltate = prova.saltate.length ? `, ${prova.saltate.length} lasciate come sono (${perche})` : "";
     const righe = [
@@ -29,14 +29,21 @@ export class Importazione {
     const vai = () => void this.esegui(vecchie, prova.profondo);
     new Conferma(this.p.app, "Importa il mondo precedente", righe, "Importa", vai).open();
   }
+  /** Il mondo che c'è già: quello importato non ne fa un secondo. */
+  private get mondo() {
+    const n = this.p.indice.mondo();
+    return n && !testo(n.fm.categoria) ? n.nome : "";
+  }
   /** Le note con una `categoria`, com'erano nel vault precedente. */
   private async trova(): Promise<Vecchia[]> {
     const { vault, metadataCache } = this.p.app;
     const out: Vecchia[] = [];
     for (const f of vault.getMarkdownFiles()) {
       const fm = metadataCache.getFileCache(f)?.frontmatter as Dati | undefined;
-      if (!fm || !testo(fm.categoria) || this.p.indice.nota(f.path)) continue;
+      if (!fm || !testo(fm.categoria)) continue;
       const corpo = (await vault.read(f)).replace(/^---\n[\s\S]*?\n---\n/, "");
+      // Il `tipo` non basta a dire che è già nostra: c'era anche prima, con altri nomi e qualcuno uguale.
+      if (/^```gdr-/m.test(corpo)) continue;
       out.push({ path: f.path, nome: f.basename, fm, corpo });
     }
     return out;
@@ -49,7 +56,7 @@ export class Importazione {
       await this.p.salva();
       await this.p.config.carica();
     }
-    const esito = importa(vecchie, this.p.config.modello);
+    const esito = importa(vecchie, this.p.config.modello, this.mondo);
     const guai: string[] = [];
     for (const n of esito.note) {
       try {
