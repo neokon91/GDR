@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Vault Obsidian vuoto per worldbuilding e sessioni, senza un gioco dentro.",
   "scripts": {
-    "check": "npm run formato && npm run tipi && npm test && npm run contenuti && npm run build",
+    "check": "npm run formato && npm run tipi && npm run contenuti && npm test && npm run build",
     "formato": "prettier --check --log-level warn .",
     "riordina": "prettier --write --log-level warn .",
     "tipi": "tsc --noEmit",
