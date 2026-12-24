@@ -66,6 +66,15 @@ export class Manutenzione {
     await this.p.salva();
   }
 
+  /** Le copie in `.md` erano note anche loro, con lo stesso nome di quelle vere: i link non sapevano quale scegliere. */
+  private async zittisciCopie(cartella: string) {
+    const { adapter } = this.p.app.vault;
+    if (!(await adapter.exists(cartella))) return;
+    const { files, folders } = await adapter.list(cartella);
+    for (const f of files)
+      if (f.endsWith(".md") && !(await adapter.exists(`${f}.txt`))) await adapter.rename(f, `${f}.txt`);
+    for (const c of folders) await this.zittisciCopie(c);
+  }
   /** All'avvio: porta le note alla versione del modello di questo plugin. */
   async aggiornaModello() {
     const { dati, note, app } = this.p;
@@ -87,7 +96,7 @@ export class Manutenzione {
     if (vecchie.length) {
       const copia = `_gdr/copie/modello-${da}`;
       for (const { file } of vecchie) {
-        const path = `${copia}/${file.path}`;
+        const path = `${copia}/${file.path}.txt`;
         await note.cartella(path.split("/").slice(0, -1).join("/"));
         if (!(await app.vault.adapter.exists(path))) await app.vault.adapter.write(path, await app.vault.read(file));
       }
@@ -107,6 +116,7 @@ export class Manutenzione {
       dati.pacchetti = [...dati.pacchetti, "profondo"];
       await this.p.config.carica();
     }
+    if (da < 6) await this.zittisciCopie("_gdr/copie");
     const mondo = this.p.indice.mondo();
     if (da < 5 && mondo)
       await note.cambiaTesto(mondo.file.path, (t) =>

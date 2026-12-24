@@ -59,7 +59,7 @@ export class Riepiloghi {
     const inScena = [...new Set([...inGioco, ...combattono])].filter(
       (n) => ["personaggio", "creatura", "fazione"].includes(n.tipo) && n.fm.genere !== "giocante",
     );
-    const attive = indice.diTipo("missione").filter((n) => n.fm.status === "active");
+    const attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
     const muove = [
       ...tempo.daSeguire().flatMap(({ nota, orologio: o }) => {
         const poi = prossimo(o, nota.fm);

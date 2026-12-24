@@ -121,6 +121,11 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   (`gdr-legami`), senza cambiare i file. `domande` sono campi chiesti finché la voce è un abbozzo; senza testo, le risposte ne fanno
   le veci. `aggiungi` crea note già collegate. Usanze, tabù e leggi del posto non si copiano: `servizi/eredita.ts` li legge
   da cultura, popolo, divinità e leggi, risalendo i luoghi.
+- **Un mondo, più campagne.** Quello che riguarda un gruppo sta nella nota `campagna` (`rapporti`, `svelate`, `scoperti`, `oggi`);
+  quello che vale per tutti nella nota del mondo. `Indice.sovrapponi` li unisce in lettura, così le viste usano `nota.fm` e basta;
+  in scrittura passa tutto da `Campagne.segna`. `nota.altrui` è di un'altra campagna, `nota.futuro` uno stato con una data
+  (`stato_dal`) non ancora arrivata. Il tempo del mondo conta dalla campagna più avanti (`Tempo.segno`, `Tempo.vissuto`).
+  Senza note `campagna` tutto resta nelle singole note.
 - **I tipi stanno in famiglie** (`famiglia` nel modello): valgono per «Crea» e per la Home. `viste/sfoglia.tsx` dispone le note di un
   tipo ad albero, se la relazione le mette una dentro l'altra, o in gruppi. `cuore/ricerca.ts` cerca nel testo e riconosce i nomi
   scritti senza link. Missioni, indizi e scontri non hanno `voce`: al tavolo si consultano.
@@ -139,7 +144,7 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 ### Quando il modello cambia
 
 - **Le note si adeguano da sole.** `cuore/migrazioni.ts` è una lista di passi, uno per versione: per rinominare un campo se ne
-  aggiunge uno in fondo. All'avvio il plugin aggiorna le note e mette una copia delle vecchie in `_gdr/copie/`.
+  aggiunge uno in fondo. All'avvio il plugin aggiorna le note e mette una copia delle vecchie in `_gdr/copie/`, in `.txt`: in `.md` avrebbero lo stesso nome di quelle vere.
 - **I link si seguono.** Obsidian aggiorna quelli nella prosa e nelle relazioni; quelli dentro una frase della scheda o in un
   blocco li aggiorna `servizi/manutenzione.ts`.
 - **Le tabelle** (`Tutto il mondo.base`) si riscrivono dal modello, una vista per tipo, finché l'utente non le cambia.

@@ -28,6 +28,7 @@ export class Tempo {
     const d = leggiData(this.c, scritta);
     if (d?.precisione !== "giorno") return false;
     this.p.dati.oggi = scriviData(this.c, d.giorno);
+    await this.p.campagne.segnaOggi();
     await this.p.salva();
     return true;
   }
@@ -65,6 +66,8 @@ export class Tempo {
   prova(giorni: number): Passaggio<NotaDatata> | null {
     const oggi = this.oggi();
     if (oggi === null) return null;
+    // Il tempo del mondo passa una volta sola: dove un'altra campagna è già stata, gli orologi si sono già mossi.
+    const vissuto = this.vissuto() ?? oggi;
     // Una missione chiusa non scade, una sessione non accade: contano solo le cose ancora in ballo.
     const chiusa = (n: Nota) => n.tipo === "sessione" || ["done", "failed"].includes(testo(n.fm.status));
     const datate = new Map<string, NotaDatata>(this.p.indice.nelTempo().map((n) => [n.file.path, n]));
@@ -74,12 +77,32 @@ export class Tempo {
       if (!datate.has(nota.file.path)) datate.set(nota.file.path, { ...nota, data: "", scade: false });
     for (const { nota, data } of this.daPagare())
       datate.set(nota.file.path, { ...nota, data, scade: false, cosa: "da pagare" });
-    return passaTempo(
+    const note = [...datate.values()].filter((n) => !chiusa(n) && !n.altrui),
+      fine = oggi + giorni;
+    const tutto = passaTempo(this.c, note, oggi, fine);
+    if (vissuto <= oggi) return tutto;
+    const nostre = (n: NotaDatata) => lista(n.fm.campagna).length > 0;
+    const mondo = passaTempo(
       this.c,
-      [...datate.values()].filter((n) => !chiusa(n)),
-      oggi,
-      oggi + giorni,
+      note.filter((n) => !nostre(n)),
+      vissuto,
+      fine,
     );
+    return {
+      ...tutto,
+      mosse: [...tutto.mosse.filter((m) => nostre(m.nota)), ...mondo.mosse],
+      avviati: [...tutto.avviati.filter(nostre), ...mondo.avviati],
+      obiettivi: [...tutto.obiettivi.filter((o) => nostre(o.nota)), ...mondo.obiettivi],
+    };
+  }
+  /** Il giorno a cui è già arrivata un'altra campagna, se è dopo oggi. */
+  vissuto(): number | null {
+    const oggi = this.oggi();
+    return oggi === null ? null : (this.p.campagne.oltre(oggi)[0]?.giorno ?? null);
+  }
+  /** La data da segnare su un orologio: per il mondo, il giorno della campagna più avanti. */
+  segno(n: Nota): string {
+    return lista(n.fm.campagna).length ? this.p.dati.oggi : this.p.campagne.finDove();
   }
   /** Passano i giorni: si spostano la data e gli orologi. Torna il racconto. */
   async passa(giorni: number): Promise<string[]> {
@@ -93,7 +116,7 @@ export class Tempo {
       });
     for (const n of p.avviati)
       await this.p.note.aggiorna(n.file, (fm) => {
-        fm.mosso_il = scriviData(this.c, oggi);
+        fm.mosso_il = this.segno(n);
       });
     for (const o of p.obiettivi)
       await this.p.note.aggiorna(o.nota.file, (fm) => {
@@ -102,6 +125,7 @@ export class Tempo {
         fm.turno_il = o.turno_il;
       });
     this.p.dati.oggi = scriviData(this.c, oggi + giorni);
+    await this.p.campagne.segnaOggi();
     await this.p.salva();
     return racconta(this.c, p);
   }
@@ -119,7 +143,7 @@ export class Tempo {
   /** I rifugi col mantenimento a scadenza, e il giorno del prossimo pagamento. */
   daPagare(): { nota: Nota; giorno: number; data: string; detto: string }[] {
     const oggi = this.oggi();
-    return this.p.indice.diTipo("luogo").flatMap((nota) => {
+    return this.p.indice.alTavolo("luogo").flatMap((nota) => {
       const ogni = Math.floor(numero(nota.fm.pagare_ogni) ?? 0),
         ultimo = leggiData(this.c, nota.fm.pagato_il);
       if (nota.fm.genere !== "rifugio" || ogni <= 0 || ultimo?.precisione !== "giorno") return [];
@@ -144,7 +168,7 @@ export class Tempo {
       const o = leggiOrologio(fm);
       if (!o) return;
       fm.passi = Math.min(o.totali, Math.max(0, o.passi + verso));
-      if (o.ogni && this.p.dati.oggi) fm.mosso_il = this.p.dati.oggi;
+      if (o.ogni && this.p.dati.oggi) fm.mosso_il = this.segno(n);
     });
   }
   /** Quanti passi: 0 toglie l'orologio, ma i presagi scritti restano nella nota. */
@@ -174,7 +198,7 @@ export class Tempo {
     await this.cambia(n, (fm) => {
       if (giorni > 0) {
         fm.ogni = Math.floor(giorni);
-        if (this.p.dati.oggi) fm.mosso_il = this.p.dati.oggi;
+        if (this.p.dati.oggi) fm.mosso_il = this.segno(n);
       } else {
         delete fm.ogni;
         delete fm.mosso_il;

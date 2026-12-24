@@ -11,6 +11,10 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Home:** le note sono divise in famiglie. Scegli un tipo e sfoglialo per luogo, per fazione, per data o dalla A alla Z. La ricerca legge anche il testo. «Da continuare» propone le voci appena abbozzate, a partire da quelle più collegate.
 - **Nomi nel testo:** se nomini una nota senza collegarla, la trovi in fondo alla voce: un clic e diventa un link.
 - **Il mondo:** la sua nota è la prima pagina: premessa, che cosa lo distingue, che cosa sanno tutti. Si apre dalla Home. L'immagine e la mappa che le dai compaiono nella Home.
+- **Campagne:** se giochi un gruppo solo non ti servono. Con un secondo gruppo nello stesso mondo, *Crea → Campagna*: chiede a quale campagna appartiene quello che avete già giocato, e sposta lì sessioni, missioni, personaggi giocanti e quello che i giocatori sanno. In cima alla Home scegli quale si gioca.
+  - Il mondo è uno solo e ogni campagna ha la sua data. Se un personaggio muore il 20 marzo, chi gioca al 2 lo trova vivo, e la sua pagina ti avvisa.
+  - Orologi e fazioni avanzano una volta sola: dove una campagna è già passata, per le altre il mondo si è già mosso.
+  - Un mondo diverso, dove nessuno può viaggiare da questo, sta meglio in un altro vault.
 - **Aggiungere da una voce:** «Aggiungi», sotto il testo, crea una nota già collegata: chi vive in un luogo, un membro di una fazione, un nemico. Bastano un nome e, se vuoi, una frase.
 - **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» apre i campi della linguetta in cui ti trovi. Le schede più brevi non hanno linguette: lì «Aggiungi campo» cerca un campo per nome.
 - **Annullare:** la freccia accanto a «Compila», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.

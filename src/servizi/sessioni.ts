@@ -15,12 +15,15 @@ export class Sessioni {
 
   /** Una sessione col numero seguente; `resto` è quello che la precedente ha lasciato aperto. */
   async nuova(resto: Resto = { scene: [], segreti: [] }) {
-    const n = Math.max(0, ...this.p.indice.diTipo("sessione").map((s) => numero(s.fm.numero) ?? 0)) + 1;
+    const n = Math.max(0, ...this.p.indice.alTavolo("sessione").map((s) => numero(s.fm.numero) ?? 0)) + 1;
     const d: Dati = {};
     if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: v.testo, fatta: false }));
     if (resto.segreti.length) d.segreti = resto.segreti.map((v) => ({ testo: v.testo, svelato: false }));
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
-    const f = await this.p.note.crea("sessione", `Sessione ${n}`, { numero: n, quando: this.p.dati.oggi }, corpo);
+    // Con più campagne i numeri si ripetono: la nota porta anche il nome della sua.
+    const campagna = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
+    const nome = campagna ? `${campagna.nome}, sessione ${n}` : `Sessione ${n}`;
+    const f = await this.p.note.crea("sessione", nome, { numero: n, quando: this.p.dati.oggi }, corpo);
     if (!f) return;
     this.ricordaFase(f.path, "prepara");
     await this.p.note.apri(f);
@@ -61,13 +64,13 @@ export class Sessioni {
       if (quasi)
         out.push({ nota, perche: "obiettivo quasi raggiunto", scena: `${quasi.testo} ([[${nota.nome}]])`, peso: 48 });
     }
-    const attive = indice.diTipo("missione").filter((n) => n.fm.status === "active");
+    const attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
     for (const nota of attive) {
       const quando = tempo.quanto(testo(nota.fm.entro));
       out.push({ nota, perche: `missione attiva${quando && `, scade ${quando}`}`, scena: "", peso: 70 });
     }
     // Prima di essere attiva una missione va presentata: anche questo è un modo di cominciare una sessione.
-    const daPresentare = indice.diTipo("missione").filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)));
+    const daPresentare = indice.alTavolo("missione").filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)));
     for (const nota of daPresentare)
       out.push({
         nota,
@@ -106,7 +109,9 @@ export class Sessioni {
       ["ostile", "diffidente"].includes(testo(n.fm.verso_di_voi)) ||
       this.p.indice
         .legami(n)
-        .some((l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante")
+        .some(
+          (l) => l.relazione.id === "nemico_di" && !l.finito && l.altra?.fm.genere === "giocante" && !l.altra.altrui,
+        )
     );
   }
   /** Chi ha un rapporto forte con un giocante: alleati, nemici, chi li comanda, chi è in debito. */

@@ -34,7 +34,7 @@ export class Scontri {
       vicini.has(n.file.path) ||
       this.p.indice.legami(n).some((l) => l.relazione.id === "si_trova_in" && vicini.has(l.altra?.file.path ?? ""));
     return this.p.indice
-      .diTipo("scontro")
+      .alTavolo("scontro")
       .filter((n) => !testo(n.fm.esito))
       .sort((a, b) => Number(vicino(b)) - Number(vicino(a)) || b.file.stat.mtime - a.file.stat.mtime)
       .slice(0, 6);

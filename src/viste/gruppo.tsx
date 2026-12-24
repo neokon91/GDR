@@ -12,6 +12,7 @@ export function Gruppo({ p }: { p: Nucleo }) {
     if (file)
       await p.note.cambiaFm(file, (fm) => {
         fm.genere = "giocante";
+        if (!fm.campagna) Object.assign(fm, p.campagne.allaNascita("", "giocante"));
       });
   };
   return (

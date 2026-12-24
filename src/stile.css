@@ -1652,3 +1652,25 @@ button.gdr-dado {
   object-fit: cover;
   border-radius: var(--gdr-raggio);
 }
+.gdr .gdr-futuro {
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--color-yellow) 18%, transparent);
+}
+.gdr-crea label:has(> input[type="text"]) {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-crea fieldset {
+  display: grid;
+  gap: var(--size-4-2);
+  margin: 0;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.gdr-crea input[type="radio"] {
+  width: var(--checkbox-size);
+  vertical-align: middle;
+}

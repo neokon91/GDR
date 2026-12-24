@@ -21,6 +21,7 @@ import type { Legame, Nota } from "../servizi/indice";
 import { Altro, scegliCampo } from "./campi";
 import { Assi } from "./assi";
 import { RigheDi } from "./rivelazioni";
+import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
 import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
@@ -173,6 +174,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         ) : (
           <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} />
         )}
+        {c.chiave === "stato" && testo(fm.stato_dal) && <small> dal {testo(fm.stato_dal)}</small>}
         {c.chiave === tipo.data && (
           <>
             {" "}
@@ -243,6 +245,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
               )}
             </div>
           </header>
+          <NonAncora p={p} nota={nota} />
           {riga.length + inCima.length > 0 && (
             <dl class="gdr-dati">
               {riga.map((c) => (

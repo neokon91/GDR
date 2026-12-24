@@ -501,6 +501,91 @@ prova("il vecchio vault si importa intero", async () => {
   assert.match(await leggi("Fazioni/Corsari dell'Ombra.md"), /territorio: /);
 });
 
+prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e quello che sa", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  const mese = await dentro((n) => n.config.calendario.mesi[2].nome);
+  await dentro(async (n, mese) => {
+    await n.tempo.decidi(`10 ${mese} 1021`);
+    const f = await n.note.crea("personaggio", "Ilario", {
+      genere: "principale",
+      verso_di_voi: "ostile",
+      svelata: true,
+    });
+    await n.note.crea("evento", "La marea", { passi: 0, passi_totali: 12, ogni: 3, mosso_il: `10 ${mese} 1021` });
+    return f.path;
+  }, mese);
+  await attendi(1200);
+  await dentro((n) => n.app.commands.executeCommandById("gdr-nucleo:campagna"));
+  const finestra = pagina.locator(".modal .gdr-crea");
+  await finestra.locator("input[type=text]").first().fill("I contrabbandieri");
+  await finestra.getByLabel("Di un'altra").check();
+  await finestra.getByLabel("Nome della campagna già in corso").fill("La rotta dei fari");
+  await finestra.locator("input[type=text]").last().fill(`1 ${mese} 1021`);
+  await finestra.getByRole("button", { name: "Crea la campagna" }).click();
+  await attendi(3000);
+  // Quello che si era già giocato è dell'altra, con la sua data.
+  const prima = await leggi("Campagne/La rotta dei fari.md");
+  assert.match(prima, /"?\[\[Ilario\|ostile\]\]"?/);
+  assert.match(prima, new RegExp(`oggi: 10 ${mese} 1021`));
+  assert.doesNotMatch(await leggi("Personaggi/Ilario.md"), /verso_di_voi|svelata/);
+  assert.match(await leggi("Sessioni/Sessione 1.md"), /campagna:\n\s+- "?\[\[La rotta dei fari\]\]/);
+  const come = () =>
+    dentro((n) => ({
+      oggi: n.dati.oggi,
+      gruppo: n.indice.gruppo().length,
+      sessione: n.indice.ultimaSessione()?.nome ?? "",
+      ilario: n.indice.nota("Personaggi/Ilario.md").fm.verso_di_voi ?? "",
+      svelato: n.sito.svelate().some((x) => x.nome === "Ilario"),
+      passi: n.indice.nota("Eventi/La marea.md").fm.passi,
+    }));
+  assert.deepEqual(await come(), {
+    oggi: `1 ${mese} 1021`,
+    gruppo: 0,
+    sessione: "",
+    ilario: "",
+    svelato: false,
+    passi: 0,
+  });
+  // Dove il mondo è già passato, gli orologi non girano una seconda volta.
+  await dentro((n) => n.tempo.passa(5));
+  await attendi(900);
+  assert.equal((await come()).passi, 0);
+  // Dalla Home si torna ai fari, e lì Ilario muore.
+  await dentro((n) => n.apriHome());
+  await attendi(500);
+  await pagina.locator(".gdr-quale-campagna select").selectOption({ label: "La rotta dei fari" });
+  await attendi(900);
+  const fari = await come();
+  assert.equal(fari.oggi, `10 ${mese} 1021`);
+  assert.equal(fari.ilario, "ostile");
+  assert.ok(fari.gruppo > 0 && fari.sessione && fari.svelato);
+  await dentro(async (n) => {
+    const ilario = n.indice.nota("Personaggi/Ilario.md");
+    const stato = n.config.tipo("personaggio").campi.find((c) => c.chiave === "stato");
+    await n.note.scriviCampo(ilario, stato, "morto");
+  });
+  await attendi(900);
+  assert.match(await leggi("Personaggi/Ilario.md"), new RegExp(`stato_dal: 10 ${mese} 1021`));
+  // Per gli altri, che sono al 6, non è ancora successo; ci arrivano, e lo è.
+  await dentro((n) => n.campagne.scegli("Campagne/I contrabbandieri.md"));
+  await attendi(600);
+  await nota("Ilario");
+  assert.match(await qui(".gdr-futuro").innerText(), /morto[\s\S]*I contrabbandieri[\s\S]*non è ancora successo/);
+  // Da qui lo stato futuro non si cancella.
+  await dentro(async (n) => {
+    const stato = n.config.tipo("personaggio").campi.find((c) => c.chiave === "stato");
+    await n.note.scriviCampo(n.indice.nota("Personaggi/Ilario.md"), stato, "ferito");
+  });
+  await attendi(600);
+  assert.match(await leggi("Personaggi/Ilario.md"), /stato: morto/);
+  await dentro((n) => n.tempo.passa(10));
+  await attendi(1200);
+  assert.equal(await qui(".gdr-futuro").count(), 0);
+  assert.equal(await dentro((n) => n.indice.nota("Personaggi/Ilario.md").fm.stato), "morto");
+  // Dal 10 al 16: due passi da tre giorni.
+  assert.equal((await come()).passi, 2);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

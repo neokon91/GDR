@@ -113,6 +113,7 @@ campi:
       opzioni: [ovunque, comune, non comune, raro, quasi scomparso],
     }
   # Del mondo
+  oggi: { etichetta: Data di oggi, aiuto: "Es. 12 marzo 1021" }
   tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
   temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
   gruppo: { etichetta: Ruolo del gruppo, aiuto: "Es. mercenari al servizio della corona" }
@@ -686,7 +687,7 @@ tipi:
         [governo, comanda, tensione, difese, capoluogo_di, -capoluogo_di, -controlla, -rivendica, -ha_sede_in, -vale_in]
       Pericoli: [minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
       Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
-      Nella campagna: [gancio, verita, conseguenza, -coinvolge, causa, -cerca, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [campagna, gancio, verita, conseguenza, -coinvolge, causa, -cerca, -porta_a, legato_a, -in_gioco]
     assi:
       ordine_sociale: { per: [regione, insediamento, quartiere] }
       apertura: { per: [regione, insediamento, quartiere] }
@@ -846,6 +847,8 @@ tipi:
       Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
       Nella campagna:
         [
+          campagna,
+          -rapporti,
           sa,
           ricercato,
           gancio,
@@ -974,6 +977,7 @@ tipi:
       Combattimento: [pericolo, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
       Nella campagna:
         [
+          -rapporti,
           intoccata,
           ricercato,
           dicerie,
@@ -1134,7 +1138,19 @@ tipi:
         [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, ritorsioni, tattica, morale, divisione, debolezza]
       Storia: [origine, dicerie, -ha_creato, -racconta_di]
       Nella campagna:
-        [gancio, verita, -affidata_da, -coinvolge, causa, -colpisce, -porta_a, -partecipa, legato_a, -in_gioco]
+        [
+          -rapporti,
+          gancio,
+          verita,
+          -affidata_da,
+          -coinvolge,
+          causa,
+          -colpisce,
+          -porta_a,
+          -partecipa,
+          legato_a,
+          -in_gioco,
+        ]
     assi:
       influenza: {}
       segretezza: {}
@@ -1312,7 +1328,7 @@ tipi:
       Svolgimento: [rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
       Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
       Conclusione: [successo, conseguenza, esito, causa]
-      Nella campagna: [domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [campagna, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
     assi:
       difficolta: {}
       urgenza: {}
@@ -1519,6 +1535,50 @@ tipi:
       reticenza: { per: [testimonianza], base: true }
       autenticita: { per: [documento] }
       simboli: { per: [visione], base: true }
+  campagna:
+    nome: Campagna
+    icona: flag
+    cartella: Campagne
+    famiglia: Al tavolo
+    scheda:
+      colore: orange
+      riga: [stato, oggi]
+      forte: [gruppo, gancio]
+      vista: [-campagna]
+    voce:
+      domande:
+        in_breve: "In una frase, di che cosa parla?"
+        gruppo: "Che cosa tiene insieme il gruppo?"
+        gancio: "Dove e come comincia?"
+        cambia: "Che cosa succede se nessuno interviene?"
+        fuori: "Di che cosa al tavolo non si parla mai?"
+        verita: "Che cosa scopriranno solo alla fine?"
+      aggiungi:
+        "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
+        "Una missione": { tipo: missione, relazione: -campagna }
+    pannelli: [campagna]
+    linguette:
+      Storia: [Storia]
+      Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
+    sezioni:
+      Gruppo: [stato, oggi, gruppo, -campagna, rapporti]
+      Storia: [gancio, cambia, domande, verita, legato_a]
+      Sicurezza al tavolo: [fuori, velati]
+    assi:
+      speranza: {}
+      sfumature: {}
+      letalita: {}
+    campi:
+      in_breve: { base: true, etichetta: Premessa, aiuto: "La campagna in una riga" }
+      stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }
+      oggi: {}
+      gruppo: { base: true }
+      gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
+      cambia: { base: true, aiuto: "Che cosa succede se nessuno interviene" }
+      domande: {}
+      verita: {}
+      fuori: {}
+      velati: {}
   sessione:
     nome: Sessione
     icona: dices
@@ -1537,7 +1597,7 @@ tipi:
       Avversari: [obiettivo, tattica, resa]
       Scena: [si_trova_in, posto, svolta]
       Conclusione: [bottino, esito]
-      Nella campagna: [partecipa, -in_gioco]
+      Nella campagna: [campagna, partecipa, -in_gioco]
     assi:
       difficolta: {}
       approccio: { gradi: [si può evitare, si può trattare, si può aggirare, difficile da evitare, inevitabile] }
@@ -1564,6 +1624,31 @@ tipi:
 # Il motivo di un legame è il testo del link: `[[Voss|gli ha ucciso il fratello]]`.
 # `esclude`: fra le stesse due note non possono stare insieme.
 relazioni:
+  # Di quale campagna è: solo per le note di un gruppo. Il resto del mondo è di tutte.
+  campagna:
+    {
+      etichetta: Campagna,
+      inversa: Ne fanno parte,
+      da: [sessione, missione, personaggio, scontro, luogo],
+      a: [campagna],
+      unico: [sessione, missione, personaggio, scontro, luogo],
+      per:
+        {
+          sessione: { inversa: Sessioni },
+          missione: { inversa: Missioni },
+          personaggio: { inversa: Personaggi giocanti },
+          scontro: { inversa: Scontri },
+          luogo: { inversa: Rifugi },
+        },
+    }
+  # Il dettaglio dice come guardano il gruppo: «ostile, influenza 3».
+  rapporti:
+    {
+      etichetta: Come vedono il gruppo,
+      inversa: Rapporto col gruppo in,
+      da: [campagna],
+      a: [personaggio, creatura, fazione],
+    }
   si_trova_in:
     {
       per:
@@ -1708,6 +1793,6 @@ relazioni:
     {
       etichetta: Legato a,
       inversa: Legato a,
-      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto],
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna],
     }

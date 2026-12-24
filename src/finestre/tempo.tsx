@@ -34,6 +34,7 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       </div>
     );
   const passaggio = p.tempo.prova(giorni)!;
+  const gia = p.campagne.oltre(oggi)[0];
   const righe = racconta(p.config.calendario, passaggio);
   const compiute = passaggio.mosse.filter((m) => m.compiuta).length;
   const fermi = p.indice
@@ -73,6 +74,12 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       <p>
         Dal {scriviData(p.config.calendario, oggi)} al <b>{scriviData(p.config.calendario, oggi + giorni)}</b>
       </p>
+      {gia && (
+        <p class="gdr-piano">
+          In «{gia.nota.nome}» è già il {gia.data}: fino a quel giorno il mondo si è già mosso, e qui orologi e fazioni
+          non avanzano una seconda volta.
+        </p>
+      )}
       <section class="gdr-sezione" aria-live="polite">
         <h2 class="gdr-titolo">{compiute ? "Succede questo, e qualcosa si compie" : "Succede questo"}</h2>
         {righe.length ? (

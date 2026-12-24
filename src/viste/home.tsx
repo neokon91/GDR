@@ -12,6 +12,7 @@ import { DaContinuare, Famiglie, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
 import { Riga, Sfoglia } from "./sfoglia";
 import { Dadi } from "./dadi";
+import { ScegliCampagna } from "./campagna";
 import { Cronologia } from "./cronologia";
 import { Gruppo } from "./gruppo";
 import { InArrivo } from "./in-arrivo";
@@ -139,6 +140,7 @@ function Home({ p }: { p: Nucleo }) {
               <Icona nome="book-open" /> Consulta
             </button>
           )}
+          <ScegliCampagna p={p} />
           {svelate > 0 && (
             <button onClick={() => void p.sito.genera()}>
               <Icona nome="share-2" /> Sito dei giocatori <small>{svelate}</small>

@@ -82,7 +82,7 @@ export function FraLeSessioni(props: {
   annota: (t: string) => void;
 }) {
   const { p, path, inGioco, fatto, annota } = props;
-  const attive = p.indice.diTipo("missione").filter((n) => n.fm.status === "active");
+  const attive = p.indice.alTavolo("missione").filter((n) => n.fm.status === "active");
   const usate = new Set([...attive, ...inGioco.flatMap((l) => l.altra ?? []), ...p.indice.gruppo()]);
   const conDomande = [...usate].filter((n) => leggiRighe(n.fm.domande).some((r) => !r.fatta));
   const fazioni = p.indice
@@ -103,7 +103,7 @@ export function FraLeSessioni(props: {
       <Righe p={p} nota={n} campo={campoDi(p, n, "progetti")!} aggiungi={false} solo={(r) => !r.fatta} />
     </div>
   );
-  const rifugi = p.indice.diTipo("luogo").filter((n) => n.fm.genere === "rifugio");
+  const rifugi = p.indice.alTavolo("luogo").filter((n) => n.fm.genere === "rifugio");
   /** Chi avanza da solo coi giorni non tira anche il dado: si muoverebbe due volte. */
   const aDado = fazioni.filter((n) => !numero(n.fm.turno_ogni));
   /** Ogni fazione si muove su un obiettivo solo, il primo non finito: un mondo che corre troppo non si segue. */

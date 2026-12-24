@@ -24,6 +24,7 @@ import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
+import { PannelloCampagna } from "./campagna";
 import { Icona, LinkNota, Segreto } from "./comuni";
 import { Righe } from "./righe";
 
@@ -424,7 +425,7 @@ function OgniGiorni(props: { p: Nucleo; nota: Nota; campo: Campo; prima: string;
             // Si conta da oggi: cambiare ritmo non fa scattare quello che è già passato.
             if (n) fm[campo.chiave] = n;
             else delete fm[campo.chiave];
-            if (n && p.dati.oggi && (segna === "turno_il" || !testo(fm[segna]))) fm[segna] = p.dati.oggi;
+            if (n && p.dati.oggi && (segna === "turno_il" || !testo(fm[segna]))) fm[segna] = p.tempo.segno(nota);
             if (!n && segna === "turno_il") delete fm[segna];
           });
         }}
@@ -491,6 +492,7 @@ export function Rifugio(props: Props) {
 }
 
 const PANNELLI: Record<string, FunctionComponent<Props>> = {
+  campagna: PannelloCampagna,
   incontro: Incontro,
   influenza: Influenza,
   posizione: PosizioneFazione,

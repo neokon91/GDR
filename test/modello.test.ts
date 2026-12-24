@@ -26,17 +26,17 @@ test("il modello del nucleo è integro e l'utente lo estende", () => {
   const guai: string[] = [];
   const m = leggiModello(BASE, null, guai);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 13);
+  assert.equal(m.tipi.length, 14);
   const u = leggiModello(
     BASE,
     "tipi:\n  nave: { nome: Nave, cartella: ../Navi, campi: { ciurma: { tipo: numero } } }\n  luogo: { campi: { odore: { etichetta: Odore } } }\nrelazioni:\n  salpa_da: { da: [nave], a: [luogo, boh] }\n",
     guai,
   );
-  assert.equal(u.tipi.length, 14);
+  assert.equal(u.tipi.length, 15);
   assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
   assert.ok(u.tipi.find((t) => t.id === "luogo")!.campi.some((c) => c.chiave === "tensione"));
   assert.equal(guai.length, 1);
-  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 13);
+  assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 14);
 });
 
 test("il nucleo non nomina un gioco", () => {
@@ -66,7 +66,7 @@ test("i pacchetti si sommano al nucleo", () => {
   const guai: string[] = [],
     m = leggiModello(BASE, null, guai, [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   assert.deepEqual(guai, []);
-  assert.equal(m.tipi.length, 22);
+  assert.equal(m.tipi.length, 23);
   const r = m.relazioni.find((x) => x.id === "si_trova_in")!;
   assert.ok(r.da.includes("personaggio") && r.da.includes("cultura") && r.svelabile);
 });

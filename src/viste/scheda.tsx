@@ -46,6 +46,10 @@ function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
   );
 }
 
+const vestito = (p: Nucleo, id: string) => {
+  const t = p.config.tipo(id);
+  return t && p.campagne.vesti(t);
+};
 /** Se nella nota c'è il blocco in fondo: è lì che una voce tiene tutto quello che non è essenziale. */
 function useSotto(p: Nucleo, path: string, giro: number): boolean {
   const [si, setSi] = useState(true);
@@ -59,7 +63,7 @@ function useSotto(p: Nucleo, path: string, giro: number): boolean {
 export function Fondo({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const nota = p.indice.nota(path),
-    tipo = nota && p.config.tipo(nota.tipo);
+    tipo = nota && vestito(p, nota.tipo);
   if (!nota || !tipo?.voce) return <Legami p={p} path={path} />;
   return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove="sotto" />;
 }
@@ -68,7 +72,7 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const sotto = useSotto(p, path, giro);
   const nota = p.indice.nota(path),
-    tipo = nota && p.config.tipo(nota.tipo);
+    tipo = nota && vestito(p, nota.tipo);
   if (!nota || !tipo) return <SenzaTipo p={p} path={path} />;
   return (
     <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove={tipo.voce && sotto ? "sopra" : undefined} />

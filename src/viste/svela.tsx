@@ -4,6 +4,7 @@ import type Nucleo from "../main";
 export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaTesto?: boolean }) {
   const nota = p.indice.nota(path);
   if (!nota) return null;
+  const piu = p.campagne.tutte().length > 1 ? p.campagne.attiva() : null;
   const svelata = nota.fm.svelata === true;
   return (
     <div class="gdr-riga gdr-svela">
@@ -12,14 +13,10 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
           type="checkbox"
           checked={svelata}
           onChange={(e) => {
-            const si = e.currentTarget.checked;
-            void p.note.cambiaFm(nota.file, (fm) => {
-              if (si) fm.svelata = true;
-              else delete fm.svelata;
-            });
+            void p.campagne.segna(nota, "svelata", e.currentTarget.checked);
           }}
         />{" "}
-        Pubblica nel sito dei giocatori
+        Pubblica nel sito dei giocatori{piu && ` di «${piu.nome}»`}
       </label>
       {svelata && !senzaTesto && !p.sito.haSezione(nota.file) && (
         <button class="gdr-piccolo" onClick={() => void p.sito.scriviSezione(nota.file)}>

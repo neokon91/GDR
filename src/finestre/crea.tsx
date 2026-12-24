@@ -3,6 +3,7 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
+import { FinestraCampagna } from "./campagna";
 import { Icona } from "../viste/comuni";
 
 /** «Crea»: un nome, una frase se c'è, e che cos'è. I tipi stanno divisi per famiglia. */
@@ -77,6 +78,7 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
                   disabled={!valido}
                   onClick={() => {
                     chiudi();
+                    if (t.id === "campagna" && !file) return new FinestraCampagna(p, n, frase.trim()).open();
                     void (file ? p.note.daiTipo(file, t.id, n) : p.note.creaEApri(t.id, n, frase.trim()));
                   }}
                 >

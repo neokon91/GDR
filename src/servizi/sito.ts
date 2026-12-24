@@ -56,7 +56,8 @@ export class Sito {
       const f = this.p.note.risolvi(link, da);
       return f && svelate.has(f.path) ? f.path : null;
     };
-    const path = nomeSito(dati.mondo);
+    const piu = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
+    const path = nomeSito(piu ? `${dati.mondo}, ${piu.nome}` : dati.mondo);
     await app.vault.adapter.write(path, sito(dati.mondo, pagine, trova));
     const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
     new Notice(`Sito aggiornato: ${quante}. È il file «${path}» nella cartella del vault: mandalo ai giocatori.`, 8000);

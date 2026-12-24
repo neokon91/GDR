@@ -67,10 +67,7 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
 /** Un indizio è una nota: la spunta sta nelle sue proprietà, così vale anche nelle altre sessioni. */
 export function Indizio({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
   const svelato = nota.fm.svelato === true;
-  const segna = (si: boolean) =>
-    void p.note.cambiaFm(nota.file, (fm) => {
-      fm.svelato = si;
-    });
+  const segna = (si: boolean) => void p.campagne.segna(nota, "svelato", si);
   return (
     <div class={`gdr-voce ${svelato ? "gdr-fatta" : ""}`}>
       <input

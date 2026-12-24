@@ -12,7 +12,7 @@ const scadenza = (quanto: string) => quanto && `${quanto.endsWith(" fa") ? "scad
 /** Le missioni in ballo e quello che sta per succedere, nello stesso posto: è ciò che un DM guarda prima di giocare. */
 export function InArrivo({ p }: { p: Nucleo }) {
   const missioni = p.indice
-    .diTipo("missione")
+    .alTavolo("missione")
     .filter((n) => APERTE.includes(testo(n.fm.status)))
     .sort(
       (a, b) =>

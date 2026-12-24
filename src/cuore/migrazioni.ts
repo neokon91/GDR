@@ -22,6 +22,8 @@ const PASSI: Passo[] = [
   () => {},
   // 5: la nota del mondo diventa una voce, col blocco in fondo (lo mette `aggiornaModello`).
   () => {},
+  // 6: le copie di sicurezza smettono di essere note (lo fa `aggiornaModello`).
+  () => {},
 ];
 /** La versione del modello di questo plugin. */
 export const MODELLO = PASSI.length + 1;

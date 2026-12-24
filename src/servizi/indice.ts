@@ -11,6 +11,7 @@ import {
   type Modello,
   type Relazione,
 } from "../cuore/modello";
+import { delleNote } from "../cuore/campagne";
 import { piano } from "../cuore/catalogo";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
@@ -19,7 +20,17 @@ import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
-export type Nota = { file: TFile; nome: string; tipo: string; fm: Dati };
+export type Nota = {
+  file: TFile;
+  nome: string;
+  tipo: string;
+  /** Le proprietà come le vede la campagna che si gioca: quello che riguarda il gruppo viene dalla sua nota. */
+  fm: Dati;
+  /** È di un'altra campagna: al tavolo non c'entra. */
+  altrui?: boolean;
+  /** Uno stato con una data che per questa campagna deve ancora venire. */
+  futuro?: { stato: string; dal: string };
+};
 /** Una nota trovata nel testo, con la riga che risponde. */
 export type Trovata = { nota: Nota; riga: string };
 export type Legame = {
@@ -36,12 +47,14 @@ export type Legame = {
 };
 
 export class Indice {
-  private memoria: { note: Map<string, Nota>; entranti: Map<string, Legame[]> } | null = null;
+  private memoria: { note: Map<string, Nota>; entranti: Map<string, Legame[]>; campagna: Nota | null } | null = null;
   constructor(
     private app: App,
     private modello: () => Modello,
     /** Se questa data è già passata; senza calendario o senza un oggi, sì. */
     private passata: (data: string) => boolean = () => true,
+    /** La campagna che si gioca, e la sua data. */
+    private gioco: () => { campagna: string; oggi: string } = () => ({ campagna: "", oggi: "" }),
   ) {}
   scaduto() {
     this.memoria = null;
@@ -57,6 +70,7 @@ export class Indice {
       const tipo = testo(fm?.tipo);
       if (fm && tipi.has(tipo)) note.set(file.path, { file, nome: file.basename, tipo, fm });
     }
+    const campagna = this.sovrapponi(note);
     const entranti = new Map<string, Legame[]>();
     for (const n of note.values())
       for (const l of this.uscenti(n, note)) {
@@ -65,7 +79,42 @@ export class Indice {
         di.push({ ...l, inversa: true, etichetta: nomeDa(l.relazione, n.tipo, true), altra: n });
         entranti.set(l.altra.file.path, di);
       }
-    return (this.memoria = { note, entranti });
+    return (this.memoria = { note, entranti, campagna });
+  }
+  /** Su ogni nota, quello che ne dice la campagna che si gioca. Senza campagne non cambia niente. */
+  private sovrapponi(note: Map<string, Nota>): Nota | null {
+    const { campagna, oggi } = this.gioco();
+    const tutte = [...note.values()].filter((n) => n.tipo === "campagna");
+    const scelta = tutte.find((n) => n.file.path === campagna) ?? tutte.sort((a, b) => a.nome.localeCompare(b.nome))[0];
+    const trova = (link: string, da: string) =>
+      (link && this.app.metadataCache.getFirstLinkpathDest(link, da)?.path) || null;
+    const scala =
+      this.modello()
+        .tipi.find((t) => t.id === "personaggio")
+        ?.campi.find((c) => c.chiave === "verso_di_voi")
+        ?.opzioni.map((o) => o.valore) ?? [];
+    const dice = scelta ? delleNote(scelta.fm, scala, (l) => trova(l, scelta.file.path)) : new Map<string, Dati>();
+    for (const n of note.values()) {
+      const suo = dice.get(n.file.path);
+      if (suo) n.fm = { ...n.fm, ...suo };
+      if (scelta && n.fm.campagna !== undefined && n.tipo !== "campagna") {
+        const di = lista(n.fm.campagna).flatMap((v) => trova(destinazione(v), n.file.path) ?? []);
+        n.altrui = di.length > 0 && !di.includes(scelta.file.path);
+      }
+      const dal = testo(n.fm.stato_dal);
+      if (dal && testo(n.fm.stato) && !this.passata(dal)) {
+        n.futuro = { stato: testo(n.fm.stato), dal };
+        n.fm = { ...n.fm };
+        delete n.fm.stato;
+      }
+    }
+    // La data della campagna che si gioca la sa il plugin: la nota ne tiene una copia.
+    if (scelta && oggi) scelta.fm = { ...scelta.fm, oggi };
+    return scelta ?? null;
+  }
+  /** La campagna che si gioca; null se il mondo non ne ha. */
+  campagna(): Nota | null {
+    return this.leggi().campagna;
   }
 
   private uscenti(n: Nota, note: Map<string, Nota>): Legame[] {
@@ -127,7 +176,8 @@ export class Indice {
         .map((t) => t.id),
     );
     return this.tutte()
-      .filter((n) => voci.has(n.tipo) && this.stadio(n) === "abbozzo")
+      .filter((n) => voci.has(n.tipo) && !n.altrui && (n.tipo !== "campagna" || n === this.campagna()))
+      .filter((n) => this.stadio(n) === "abbozzo")
       .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
       .sort((a, b) => (b.peso === a.peso ? 0 : b.peso - a.peso) || b.n.file.stat.mtime - a.n.file.stat.mtime)
       .map((x) => x.n);
@@ -181,6 +231,10 @@ export class Indice {
   /** La nota del mondo, se qualcuno l'ha scritta. */
   mondo(): Nota | null {
     return this.diTipo("mondo")[0] ?? null;
+  }
+  /** Come `diTipo`, senza quello che è di altre campagne. */
+  alTavolo(tipo: string): Nota[] {
+    return this.diTipo(tipo).filter((n) => !n.altrui);
   }
   diTipo(tipo: string): Nota[] {
     return this.tutte().filter((n) => n.tipo === tipo);
@@ -259,6 +313,7 @@ export class Indice {
         .map((t) => t.id),
     );
     return this.tutte()
+      .filter((n) => !n.altrui)
       .flatMap((nota) => {
         const orologio = possono.has(nota.tipo) ? leggiOrologio(nota.fm) : null;
         return orologio ? [{ nota, orologio }] : [];
@@ -278,21 +333,23 @@ export class Indice {
   daCompletare() {
     const orologi = new Map(this.orologi().map((x) => [x.nota.file.path, x.orologio]));
     return lacune(
-      this.tutte().map((n) => ({
-        ...n,
-        orologio: orologi.get(n.file.path) ?? null,
-        indizi: (frase: string) => this.indiziIn(frase, n.file.path).length,
-        legami: this.legami(n).map((l) => ({
-          id: l.relazione.id,
-          inversa: l.inversa,
-          tipo: l.altra?.tipo ?? "",
+      this.tutte()
+        .filter((n) => !n.altrui)
+        .map((n) => ({
+          ...n,
+          orologio: orologi.get(n.file.path) ?? null,
+          indizi: (frase: string) => this.indiziIn(frase, n.file.path).length,
+          legami: this.legami(n).map((l) => ({
+            id: l.relazione.id,
+            inversa: l.inversa,
+            tipo: l.altra?.tipo ?? "",
+          })),
         })),
-      })),
     );
   }
   /** I personaggi dei giocatori. */
   gruppo(): Nota[] {
-    return this.diTipo("personaggio").filter((n) => n.fm.genere === "giocante");
+    return this.alTavolo("personaggio").filter((n) => n.fm.genere === "giocante");
   }
   /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
   versoIlGruppo(): { come: string; note: Nota[] }[] {
@@ -319,6 +376,6 @@ export class Indice {
   }
 
   ultimaSessione(): Nota | null {
-    return this.diTipo("sessione").sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0))[0] ?? null;
+    return this.alTavolo("sessione").sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0))[0] ?? null;
   }
 }

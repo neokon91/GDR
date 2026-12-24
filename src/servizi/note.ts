@@ -2,6 +2,7 @@
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
+import { delGruppo } from "../cuore/campagne";
 import { segueIlMondo } from "../cuore/gioco";
 import {
   campoFrase,
@@ -15,7 +16,7 @@ import {
   notaNuova,
   type Campo,
 } from "../cuore/modello";
-import type { Dati } from "../cuore/valori";
+import { lista, testo, type Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
 import { VISTA_HOME } from "../viste/home";
@@ -132,11 +133,33 @@ export class Note {
     }
   }
   /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
-  scriviCampo(nota: Nota, c: Campo, v: unknown, tieni = false) {
+  scriviCampo(nota: Nota, c: Campo, v: unknown, tieni = false): Promise<unknown> {
+    const { campagne, dati, tempo } = this.p;
+    if (delGruppo(c.chiave)) return campagne.segna(nota, c.chiave, v);
+    // La data della campagna che si gioca è l'oggi di tutto il resto.
+    if (c.chiave === "oggi" && nota.file === campagne.attiva()?.file && testo(v))
+      return tempo.decidi(testo(v)).then((ok) => {
+        if (!ok) new Notice(`«${testo(v)}» non è un giorno di questo calendario.`);
+      });
+    const cambiaStato = c.chiave === "stato" && nota.tipo !== "campagna";
+    if (cambiaStato && nota.futuro) {
+      new Notice(
+        `«${nota.nome}» ha già uno stato dal ${nota.futuro.dal}: ${nota.futuro.stato}. Per non cancellarlo, quello che succede prima scrivilo nel testo, o cambia lo stato dalla campagna che c'è già arrivata.`,
+        12000,
+      );
+      return Promise.resolve();
+    }
+    if (cambiaStato && testo(v)) campagne.avverti(nota);
     return this.cambiaFm(nota.file, (fm) => {
       const prima = fm[c.chiave];
       if (tieni || (leggibile(c, v) && v !== false)) fm[c.chiave] = v;
       else delete fm[c.chiave];
+      if (cambiaStato) {
+        // Da quando: chi gioca in un giorno precedente trova le cose com'erano.
+        if (fm.stato && dati.oggi) fm.stato_dal = dati.oggi;
+        else delete fm.stato_dal;
+      }
+      if (c.chiave === "genere" && !lista(fm.campagna).length) Object.assign(fm, campagne.allaNascita("", testo(v)));
       const m = this.p.config.modulo;
       if (m) segueIlMondo(fm, m, nota.tipo, c.chiave, prima);
     });
@@ -176,7 +199,18 @@ export class Note {
       return gia;
     }
     await this.cartella(t.cartella);
-    return this.app.vault.create(path, notaNuova(t, { ...allaNascita(t, this.p.dati.mondo), ...props }, corpo));
+    return this.app.vault.create(
+      path,
+      notaNuova(
+        t,
+        {
+          ...allaNascita(t, this.p.dati.mondo),
+          ...this.p.campagne.allaNascita(tipo, testo(props.genere)),
+          ...props,
+        },
+        corpo,
+      ),
+    );
   }
   /** Una nota appena nata da un `[[link]]` è vuota e non ha un tipo: si chiede subito che cos'è. */
   accogli(f: TFile) {

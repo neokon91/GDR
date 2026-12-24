@@ -4,6 +4,8 @@ import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext,
 import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
+import { Campagne } from "./servizi/campagne";
+import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
@@ -39,6 +41,7 @@ type DatiPlugin = {
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
   raccolta: string;
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
+  /** La nota della campagna che si gioca; vuoto finché il mondo non ne ha. */ campagna: string;
 };
 type PrimoMondo = {
   mondo: string;
@@ -60,6 +63,7 @@ export default class Nucleo extends Plugin {
     tabelle: 0,
     raccolta: "",
     oggi: "",
+    campagna: "",
   };
 
   config = new Configurazione(this);
@@ -68,10 +72,12 @@ export default class Nucleo extends Plugin {
     this.app,
     () => this.config.modello,
     (d) => this.tempo.passata(d),
+    () => this.dati,
   );
   note = new Note(this);
   annulla = new Annulla(this);
   eredita = new Eredita(this);
+  campagne = new Campagne(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);
@@ -120,6 +126,7 @@ export default class Nucleo extends Plugin {
         if (f instanceof TFile) {
           this.manutenzione.rinominata(f, prima);
           void this.atlas.rinominata(f, prima);
+          this.campagne.rinominata(prima, f.path);
         }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
@@ -168,6 +175,7 @@ export default class Nucleo extends Plugin {
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("crea", "Crea una nota", () => this.finestraCrea());
+    comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
