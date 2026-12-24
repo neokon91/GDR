@@ -4,6 +4,7 @@ import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext,
 import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
+import { Eredita } from "./servizi/eredita";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
@@ -62,6 +63,7 @@ export default class Nucleo extends Plugin {
   );
   note = new Note(this);
   annulla = new Annulla(this);
+  eredita = new Eredita(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);

@@ -1,11 +1,21 @@
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { chiaveLegame, postoLegame, relazioniFra } from "../cuore/modello";
-import type { Legame } from "../servizi/indice";
+import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
 /** I legami di una nota. L'inverso non è scritto da nessuna parte: si ricava. */
-export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza?: string[] }) {
+export function Legami({
+  p,
+  path,
+  senza = [],
+  dentro,
+}: {
+  p: Nucleo;
+  path: string;
+  senza?: string[];
+  dentro?: boolean;
+}) {
   useMondo(p);
   const nota = p.indice.nota(path);
   if (!nota) return null;
@@ -17,10 +27,6 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
       .legami(nota)
       .filter((l) => !senza.includes(l.relazione.id))
       .sort((a, b) => posto(a) - posto(b)),
-    citate = p.indice.citate(nota).flatMap((c) => {
-      const versi = relazioniFra(p.config.modello, nota.tipo, c.tipo);
-      return versi.length ? [{ nota: c, versi }] : [];
-    }),
     gruppi = [...new Set(legami.map((l) => l.etichetta))].map((etichetta) => {
       const suoi = legami.filter((l) => l.etichetta === etichetta);
       return { etichetta, suoi, sezione: sezione(suoi[0]!) };
@@ -28,9 +34,9 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
     // Pochi legami si leggono senza titoli; quando sono tanti, le sezioni li dividono per tema.
     sezioni = gruppi.length > POCHI ? [...new Set(tipo?.sezioni.map((a) => a.titolo)), "Altri legami"] : [""];
   return (
-    <div class="gdr gdr-legami">
+    <div class={dentro ? "gdr-legami-dentro" : "gdr gdr-legami"}>
       <div class="gdr-testa">
-        <h2 class="gdr-titolo">Legami</h2>
+        {dentro ? <span /> : <h2 class="gdr-titolo">Legami</h2>}
         <button onClick={() => p.legami.collega(nota)}>
           <Icona nome="link" /> Collega
         </button>
@@ -59,30 +65,37 @@ export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza
           </section>
         );
       })}
-      {citate.length > 0 && (
-        <div class="gdr-citate">
-          <p class="gdr-piano">Citati nel testo: scegli la relazione</p>
-          {citate.map(({ nota: c, versi }) => (
-            <div key={c.file.path} class="gdr-riga">
-              <LinkNota p={p} nota={c} da={path} />
-              {versi.length > MOLTI && (
-                <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
-                  Scegli il rapporto…
-                </button>
-              )}
-              {(versi.length > MOLTI ? [] : versi).map((r) => (
-                <button
-                  key={r.relazione.id + r.inversa}
-                  class="gdr-piccolo"
-                  onClick={() => void p.legami.lega(nota, c, r)}
-                >
-                  {r.nome}
-                </button>
-              ))}
-            </div>
+      {!dentro && <Citate p={p} nota={nota} />}
+    </div>
+  );
+}
+
+/** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
+export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const path = nota.file.path;
+  const citate = p.indice.citate(nota).flatMap((c) => {
+    const versi = relazioniFra(p.config.modello, nota.tipo, c.tipo);
+    return versi.length ? [{ nota: c, versi }] : [];
+  });
+  if (!citate.length) return null;
+  return (
+    <div class="gdr-citate">
+      <p class="gdr-piano">Citati nel testo: scegli la relazione</p>
+      {citate.map(({ nota: c, versi }) => (
+        <div key={c.file.path} class="gdr-riga">
+          <LinkNota p={p} nota={c} da={path} />
+          {versi.length > MOLTI && (
+            <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
+              Scegli il rapporto…
+            </button>
+          )}
+          {(versi.length > MOLTI ? [] : versi).map((r) => (
+            <button key={r.relazione.id + r.inversa} class="gdr-piccolo" onClick={() => void p.legami.lega(nota, c, r)}>
+              {r.nome}
+            </button>
           ))}
         </div>
-      )}
+      ))}
     </div>
   );
 }

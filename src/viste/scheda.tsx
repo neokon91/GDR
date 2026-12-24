@@ -8,7 +8,9 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { BottoneAnnulla, Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
+import { Citate, Legami } from "./legami";
 import { Linguette } from "./linguette";
+import { AggiungiQui, DaQuesteParti } from "./voce";
 import { Pannelli } from "./meccaniche";
 import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
@@ -44,23 +46,47 @@ function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
   );
 }
 
-export function Scheda({ p, path }: { p: Nucleo; path: string }) {
+/** Se nella nota c'è il blocco in fondo: è lì che una voce tiene tutto quello che non è essenziale. */
+function useSotto(p: Nucleo, path: string, giro: number): boolean {
+  const [si, setSi] = useState(true);
+  useEffect(() => {
+    const f = p.note.file(path);
+    if (f) void p.app.vault.cachedRead(f).then((t) => setSi(t.includes("```gdr-legami")));
+  }, [path, giro]);
+  return si;
+}
+/** Il blocco in fondo a una nota: in una voce gli approfondimenti, altrove i legami. */
+export function Fondo({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const nota = p.indice.nota(path),
     tipo = nota && p.config.tipo(nota.tipo);
-  if (!nota || !tipo) return <SenzaTipo p={p} path={path} />;
-  return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} />;
+  if (!nota || !tipo?.voce) return <Legami p={p} path={path} />;
+  return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove="sotto" />;
 }
 
+export function Scheda({ p, path }: { p: Nucleo; path: string }) {
+  const giro = useMondo(p);
+  const sotto = useSotto(p, path, giro);
+  const nota = p.indice.nota(path),
+    tipo = nota && p.config.tipo(nota.tipo);
+  if (!nota || !tipo) return <SenzaTipo p={p} path={path} />;
+  return (
+    <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove={tipo.voce && sotto ? "sopra" : undefined} />
+  );
+}
+
+const LEGAMI = "Legami";
 /**
  * La scheda si legge; «Compila» mostra tutti i campi del suo genere in fila, per chi sta costruendo. Una nota appena
  * nata si apre già così, e ci resta finché non si dice «Leggi»: non cambia forma sotto le dita.
  */
-function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number }) {
+function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?: "sopra" | "sotto" }) {
+  const { p, nota, tipo, giro, dove } = props;
   const { fm, file } = nota,
     path = file.path;
   const nuova = () => !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, fm));
-  const [compila, setCompila] = useState(() => p.schermo.compila.has(path) || nuova());
+  // Una voce appena nata non apre il modulo: fa qualche domanda.
+  const [compila, setCompila] = useState(() => p.schermo.compila.has(path) || (!dove && nuova()));
   const cambia = () => {
     if (compila) p.schermo.compila.delete(path);
     else p.schermo.compila.add(path);
@@ -70,8 +96,8 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   const [elencate, setElencate] = useState(true);
   useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
   // Un link vuoto per Obsidian è la nota stessa: senza immagine non si cerca niente.
-  const dove = destinazione(fm.immagine) || destinazione(fm.image),
-    img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null,
+  const figura = destinazione(fm.immagine) || destinazione(fm.image),
+    img = figura ? p.app.metadataCache.getFirstLinkpathDest(figura, path) : null,
     src = img && p.app.vault.getResourcePath(img);
   // Lo spazio per scrivere, da vuoto, è solo un buco: lo si indica finché non c'è niente.
   const senzaTesto = (p.app.metadataCache.getFileCache(file)?.sections ?? []).every((s) =>
@@ -124,6 +150,7 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   const qui = (pezzo: string) =>
     parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
   const legami = p.indice.legami(nota);
+  const suiLegami = !!dove && aperta === LEGAMI;
   const barra = conLinguette && (
     <Linguette
       voci={[
@@ -142,8 +169,9 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           );
           return { chiave: l.titolo, nome: l.titolo, quante: campi.length + note.length };
         }),
+        ...(dove ? [{ chiave: LEGAMI, nome: LEGAMI, quante: legami.length }] : []),
       ]}
-      aperta={parte?.titolo ?? ""}
+      aperta={suiLegami ? LEGAMI : (parte?.titolo ?? "")}
       apri={(k) => {
         p.schermo.linguette.set(path, k);
         setAperta(k);
@@ -185,16 +213,77 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
       </button>
     </span>
   );
+  const tinta = colore && { "--gdr-tinta": `var(--color-${colore})` };
+  const lettura = (
+    <Lettura
+      p={p}
+      nota={nota}
+      tipo={tipo}
+      img={src}
+      altro={altro}
+      comando={comando}
+      mappa={mappa}
+      parte={parte}
+      barra={barra}
+      dove={dove}
+    >
+      {parti}
+    </Lettura>
+  );
+  if (dove === "sopra")
+    return (
+      <div class="gdr gdr-scheda gdr-pagina" style={tinta}>
+        <Lettura
+          p={p}
+          nota={nota}
+          tipo={tipo}
+          img={src}
+          altro={[]}
+          comando={
+            <span class="gdr-comandi">
+              <BottoneAnnulla p={p} path={path} />
+              <small class="gdr-stadio">{p.indice.stadio(nota)}</small>
+            </span>
+          }
+          mappa={null}
+          parte={null}
+          barra={null}
+          dove="sopra"
+        >
+          {null}
+        </Lettura>
+      </div>
+    );
+  if (suiLegami)
+    return (
+      <div class="gdr gdr-scheda gdr-fondo" style={tinta}>
+        <AggiungiQui p={p} nota={nota} tipo={tipo} />
+        {barra}
+        <Legami p={p} path={path} dentro />
+        <Citate p={p} nota={nota} />
+      </div>
+    );
   return (
-    <div class="gdr gdr-scheda" style={colore && { "--gdr-tinta": `var(--color-${colore})` }}>
+    <div
+      class={`gdr gdr-scheda ${dove ? "gdr-fondo" : ""}`}
+      style={colore && { "--gdr-tinta": `var(--color-${colore})` }}
+    >
+      {dove && (
+        <div class="gdr-testa">
+          <AggiungiQui p={p} nota={nota} tipo={tipo} />
+          {comando}
+        </div>
+      )}
       {compila ? (
         <>
-          <div class="gdr-testa">
-            <span class="gdr-tipo-nota">
-              <Icona nome={tipo.icona} /> {tipo.nome}
-            </span>
-            {comando}
-          </div>
+          {!dove && (
+            <div class="gdr-testa">
+              <span class="gdr-tipo-nota">
+                <Icona nome={tipo.icona} /> {tipo.nome}
+              </span>
+              {comando}
+            </div>
+          )}
           {barra}
           <div class={src && !parte ? "gdr-con-immagine" : ""}>
             {src && !parte && <img src={src} alt={nota.nome} />}
@@ -206,19 +295,7 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           {mappa}
         </>
       ) : (
-        <Lettura
-          p={p}
-          nota={nota}
-          tipo={tipo}
-          img={src}
-          altro={altro}
-          comando={comando}
-          mappa={mappa}
-          parte={parte}
-          barra={barra}
-        >
-          {parti}
-        </Lettura>
+        lettura
       )}
       {parte && (
         <Riparo>
@@ -233,8 +310,14 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           </Riparo>
         </>
       )}
+      {dove && !parte && (
+        <>
+          <DaQuesteParti p={p} nota={nota} />
+          <Citate p={p} nota={nota} />
+        </>
+      )}
       {!parte && <Svela p={p} path={path} />}
-      {senzaTesto && !parte && (
+      {senzaTesto && !parte && !dove && (
         <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
           <Icona nome="pen-line" /> Scrivi qui sotto il testo della nota: descrizione, storia, appunti
         </button>

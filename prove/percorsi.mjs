@@ -263,6 +263,44 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   assert.match(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
 });
 
+prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  // Culture e leggi stanno nel pacchetto «profondo».
+  await dentro(async (n) => {
+    n.dati.pacchetti = ["profondo"];
+    await n.salva();
+    await n.config.carica();
+  });
+  await attendi(800);
+  await dentro((n) => n.note.crea("cultura", "Gente del sale", { tabu: "versare acqua" }));
+  await dentro((n) => n.note.crea("luogo", "Salina", { genere: "insediamento", appartiene_a: ["[[Gente del sale]]"] }));
+  await attendi(1200);
+  await nota("Salina");
+  await qui(".gdr-aggiungi-qui button", { hasText: "Un luogo qui dentro" }).click();
+  await pagina.keyboard.type("Locanda");
+  await pagina.keyboard.press("Tab");
+  await pagina.keyboard.type("Si paga in acqua");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Luoghi/Locanda.md"), /in_breve: "?Si paga in acqua"?\nsi_trova_in:\n  - "\[\[Salina\]\]"/);
+  await nota("Locanda");
+  await qui(".gdr-generi button", { hasText: "edificio" }).click();
+  await attendi(900);
+  // L'atmosfera è anche la citazione: si apre una volta sola. Tab porta alla domanda dopo.
+  await qui(".gdr-domande button", { hasText: "Che cosa si vede" }).click();
+  await pagina.keyboard.type("Corde e sale");
+  await pagina.keyboard.press("Tab");
+  await attendi(900);
+  await pagina.keyboard.type("Manca un secchio");
+  await pagina.keyboard.press("Tab");
+  await attendi(900);
+  const scritta = await leggi("Luoghi/Locanda.md");
+  assert.match(scritta, /atmosfera: Corde e sale/);
+  assert.match(scritta, /tensione: Manca un secchio/);
+  // Quello che vale nel paese vale anche nella locanda.
+  assert.match(await qui(".gdr-eredita").innerText(), /Gente del sale[\s\S]*versare acqua/);
+});
+
 prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+Z", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   await dentro((n) => n.note.crea("personaggio", "Ilda", { genere: "principale", altruismo: 2 }));
@@ -276,7 +314,7 @@ prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+
   };
   await scegli(4);
   assert.equal(await altruismo(), "5");
-  await qui('[aria-label="Annulla l\'ultima modifica"]').click();
+  await qui('.gdr-fondo [aria-label="Annulla l\'ultima modifica"]').click();
   await attendi(900);
   assert.equal(await altruismo(), "2");
   await scegli(0);

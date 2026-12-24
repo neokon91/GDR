@@ -5,6 +5,7 @@ import { destinazione, finito, motivo, nomeDa, type Modello, type Relazione } fr
 import { piano } from "../cuore/catalogo";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
@@ -76,6 +77,23 @@ export class Indice {
     return out;
   }
 
+  /** Quante lettere ha il testo di una nota, senza proprietà né blocchi: Obsidian lo sa già, non si rilegge il file. */
+  lettere(n: Nota): number {
+    return (this.app.metadataCache.getFileCache(n.file)?.sections ?? [])
+      .filter((s) => !["yaml", "code"].includes(s.type))
+      .reduce((somma, s) => somma + s.position.end.offset - s.position.start.offset, 0);
+  }
+  /** A che punto è una voce. */
+  stadio(n: Nota): Stadio {
+    const domande = this.modello().tipi.find((t) => t.id === n.tipo)?.voce?.domande ?? [];
+    return stadio({
+      testo: this.lettere(n),
+      frase: testo(n.fm.in_breve) !== "",
+      risposte: domande.filter((d) => d.campo !== "in_breve" && (testo(n.fm[d.campo]) || lista(n.fm[d.campo]).length))
+        .length,
+      legami: this.legami(n).length,
+    });
+  }
   tutte(): Nota[] {
     return [...this.leggi().note.values()];
   }

@@ -1445,3 +1445,125 @@ button.gdr-dado {
 .gdr-legenda .gdr-ostile {
   border-top: 3px dashed var(--color-red);
 }
+
+/* LA VOCE. Sopra il testo l'essenziale, senza bordo in fondo: la pagina continua con quello che si scrive. */
+.gdr-stadio {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+.gdr-pagina .gdr-frase {
+  font-size: 1.15em;
+  line-height: var(--line-height-tight);
+}
+/* Sotto non c'è altro: i dati chiudono il riquadro. */
+.gdr-pagina > .gdr-dati:last-child {
+  margin-bottom: calc(-1 * var(--size-4-4));
+  border-bottom: 0;
+}
+.gdr-risposte .gdr-letti {
+  margin: 0;
+}
+.gdr-domande {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+}
+.gdr-domande > div {
+  width: 100%;
+}
+.gdr .gdr-domande h3 {
+  margin: 0 0 var(--size-4-1);
+  padding: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr .gdr-domande > div > button.gdr-lieve {
+  width: 100%;
+  height: auto;
+  justify-content: start;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-inline-start: 3px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: var(--font-text-size);
+  white-space: normal;
+  text-align: start;
+}
+.gdr .gdr-domande > div > button.gdr-lieve:hover {
+  border-inline-start-color: var(--gdr-tinta, var(--gdr-accento));
+  color: var(--text-normal);
+}
+.gdr-generi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: var(--size-4-1);
+  width: 100%;
+}
+.gdr .gdr-generi button {
+  display: grid;
+  gap: 0;
+  justify-content: start;
+  justify-items: start;
+  height: auto;
+  padding: var(--size-4-2);
+  text-align: start;
+  white-space: normal;
+}
+.gdr-generi small {
+  color: var(--text-muted);
+}
+.gdr-fondo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gdr-fondo > .gdr-testa {
+  min-width: 0;
+  align-items: start;
+}
+.gdr-aggiungi-qui {
+  flex: 1;
+  min-width: 0;
+}
+.gdr-nuova {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+.gdr-nuova > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.gdr-eredita {
+  padding: var(--size-4-3);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+}
+.gdr .gdr-eredita h3 {
+  margin: 0 0 var(--size-4-2);
+  padding: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-eredita > div + div {
+  margin-top: var(--size-4-3);
+}
+@container (max-width: 30rem) {
+  .gdr-nuova {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Una riga sola, da scorrere: in colonna spingerebbe giù tutto il resto. */
+  .gdr-fondo > .gdr-testa {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .gdr-aggiungi-qui {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .gdr-aggiungi-qui > .gdr-riga {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gdr-aggiungi-qui > .gdr-riga > * {
+    flex: none;
+  }
+}

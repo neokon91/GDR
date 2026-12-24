@@ -52,6 +52,18 @@ export type Parte = { titolo: string; campi: string[]; relazioni: string[] };
 /** Una scheda interna: le sue sezioni, e i pezzi (assi, gioco, mappa) che ci stanno. */
 export type Linguetta = { titolo: string; sezioni: string[]; pezzi: string[] };
 export type Genere = { nome: string; descrizione: string };
+/** Una domanda che fa scrivere: la risposta è un campo. */
+export type Domanda = { campo: string; domanda: string };
+/** Una nota che può nascere da questa, già collegata; `per`, solo da questi generi. */
+export type Partenza = {
+  nome: string;
+  tipo: string;
+  relazione: string;
+  inversa: boolean;
+  genere: string;
+  per: string[];
+};
+export type Voce = { domande: Domanda[]; aggiungi: Partenza[] };
 export type Tipo = {
   id: string;
   nome: string;
@@ -70,6 +82,8 @@ export type Tipo = {
   /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
   sezioni: Parte[];
   linguette: Linguetta[];
+  /** La pagina col testo al centro. Senza, la scheda sta tutta sopra. */
+  voce: Voce | null;
   /** I pannelli in Panoramica; gli altri li nominano le linguette. */
   pannelli: string[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
@@ -325,6 +339,27 @@ export const PANNELLI = [
   "effetti",
   "rifugio",
 ];
+function voce(v: Dati, id: string, campi: Campo[], guai: string[]): Voce {
+  return {
+    domande: Object.entries(oggetto(v.domande)).flatMap(([campo, x]) => {
+      if (campi.some((c) => c.chiave === campo)) return [{ campo, domanda: testo(x) }];
+      guai.push(`${id}, voce: il campo «${campo}» non c'è`);
+      return [];
+    }),
+    aggiungi: Object.entries(oggetto(v.aggiungi)).map(([nome, x]) => {
+      const a = oggetto(x),
+        r = testo(a.relazione);
+      return {
+        nome,
+        tipo: testo(a.tipo),
+        relazione: r.replace(/^-/, ""),
+        inversa: r.startsWith("-"),
+        genere: testo(a.genere),
+        per: lista(a.per).map(testo),
+      };
+    }),
+  };
+}
 const PEZZI = ["assi", "gioco", "mappa", ...PANNELLI];
 function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
   const sezioni = Object.keys(oggetto(t.sezioni));
@@ -386,6 +421,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
         relazioni: [],
       })),
       linguette: linguette(t, id, guai),
+      voce: t.voce ? voce(oggetto(t.voce), id, suoi, guai) : null,
       pannelli: lista(t.pannelli)
         .map(testo)
         .filter((x) => PANNELLI.includes(x) || (guai.push(`${id}: il pannello «${x}» non c'è`), false)),
@@ -440,6 +476,13 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       (k) => suaRelazione(k) || (guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`), false),
     );
     t.scheda.vista = t.scheda.vista.filter(suaRelazione);
+    for (const a of t.voce?.aggiungi ?? []) {
+      // Un tipo di un pacchetto spento si salta quando si mostra: qui si controlla solo che la relazione esista per i due.
+      const r = relazioni.find((x) => x.id === a.relazione),
+        [da, verso] = a.inversa ? [a.tipo, t.id] : [t.id, a.tipo];
+      if (noti.has(a.tipo) && !(r?.da.includes(da) && r.a.includes(verso)))
+        guai.push(`${t.id}, voce, «${a.nome}»: «${a.relazione}» non va da ${da} a ${verso}`);
+    }
     // Una sezione nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
     for (const a of t.sezioni) {
       const voci = a.campi;

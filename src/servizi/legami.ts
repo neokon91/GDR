@@ -1,6 +1,6 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
 import { Notice, type TFile } from "obsidian";
-import { conMotivo, destinazione, nomeDa, relazioniFra, type Verso } from "../cuore/modello";
+import { conMotivo, destinazione, nomeDa, nomeFile, relazioniFra, type Partenza, type Verso } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { eVoce, Scegli, ScegliAzione, ScegliNota } from "../finestre/scegli";
@@ -47,6 +47,29 @@ export class Legami {
       versi.map((v) => ({ titolo: v.nome, sotto: frase(v), fai: () => void this.lega(n, altra, v) })),
       `Che rapporto c'è fra «${n.nome}» e «${altra.nome}»?`,
     ).open();
+  }
+
+  /** Una nota nuova che nasce da `n`, già collegata. Se c'è già, si collega e basta. Torna la nota. */
+  async nasce(n: Nota, che: Partenza, nome: string, frase: string): Promise<Nota | null> {
+    const relazione = this.p.config.modello.relazioni.find((r) => r.id === che.relazione),
+      t = this.p.config.tipo(che.tipo),
+      pulito = nomeFile(nome);
+    if (!relazione || !t || !pulito) return null;
+    const gia = this.p.indice.cerca(pulito, new Set([t.id])).find((x) => x.nome.toLowerCase() === pulito.toLowerCase());
+    if (gia) {
+      if (gia.file !== n.file) await this.lega(n, gia, { relazione, inversa: che.inversa });
+      return gia;
+    }
+    const file = await this.p.note.crea(t.id, pulito, {
+      ...(che.genere && { genere: che.genere }),
+      ...(frase && { in_breve: frase }),
+      // Quando il legame lo scrive lei, nasce già con quello.
+      ...(che.inversa && { [relazione.id]: [this.p.note.link(n.file, `${t.cartella}/${pulito}.md`)] }),
+    });
+    if (!file) return null;
+    const nuova: Nota = { file, nome: file.basename, tipo: t.id, fm: {} };
+    if (!che.inversa) await this.lega(n, nuova, { relazione, inversa: false });
+    return nuova;
   }
 
   lega(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {

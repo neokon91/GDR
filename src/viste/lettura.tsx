@@ -21,6 +21,7 @@ import type { Legame, Nota } from "../servizi/indice";
 import { Altro, scegliCampo } from "./campi";
 import { Assi } from "./assi";
 import { RigheDi } from "./rivelazioni";
+import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
 import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
 
@@ -43,13 +44,15 @@ type Props = {
   /** La linguetta aperta: `null` la Panoramica, niente se questa scheda non ne ha. */
   parte?: Linguetta | null;
   barra: ComponentChildren;
+  /** In una voce la scheda si divide: l'essenziale sopra il testo, il resto sotto. */
+  dove?: "sopra" | "sotto";
 };
 
 /**
  * Una nota da leggere: solo quello che c'è scritto, nella forma del suo tipo (`scheda` nel modello). Un tocco su un
  * valore lo modifica lì dov'è; quello che manca è una riga di nomi, non un modulo da riempire.
  */
-export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, parte, barra }: Props) {
+export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, parte, barra, dove }: Props) {
   const [scrive, setScrive] = useState("");
   // Quello che si è appena scritto si vede subito, senza aspettare che Obsidian rilegga la nota.
   const [appena, setAppena] = useState<Dati>({});
@@ -78,10 +81,14 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
     for (const c of out) presi.add(c.chiave);
     return out;
   };
-  const carte = prendi(scheda.forte, CARTE, scheda.verso),
+  // In una voce comanda l'essenziale; altrove le carte, che scelgono per prime.
+  const inVoce = !!dove,
+    carteSubito = inVoce ? [] : prendi(scheda.forte, CARTE, scheda.verso),
     [frase] = prendi(["in_breve"]),
-    riga = prendi(scheda.riga),
     [citazione] = prendi([scheda.citazione]),
+    riga = prendi(scheda.riga),
+    risposte = inVoce ? prendi((tipo.voce?.domande ?? []).map((d) => d.campo)) : [],
+    carte = inVoce ? prendi(scheda.forte, CARTE) : carteSubito,
     resto = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && visto(c)),
     liberi = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
     mancano = liberi.filter((c) => diBase(c, che));
@@ -108,8 +115,21 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
       true,
     );
 
+  const abbozzo = inVoce && p.indice.stadio(nota) === "abbozzo";
+  /** Si sta scrivendo sotto la sua domanda: altrove non si apre, o i due si ruberebbero il cursore. */
+  const risponde = (c: Campo) =>
+    abbozzo && scrive === c.chiave && !!tipo.voce?.domande.some((d) => d.campo === c.chiave);
   /** Tab porta al campo dopo, anche vuoto se è di base: si compila di seguito senza tornare al mouse. */
   const passa = (c: Campo, verso: 1 | -1) => {
+    // Fra le domande si passa alla domanda accanto.
+    if (risponde(c)) {
+      const chi = tipo.voce!.domande.map((d) => d.campo);
+      const libere = [...daChiedere(tipo, fm).map((d) => d.campo), c.chiave].sort(
+        (a, b) => chi.indexOf(a) - chi.indexOf(b),
+      );
+      const fila = [...new Set(libere)];
+      return setScrive(fila[fila.indexOf(c.chiave) + verso] ?? "");
+    }
     const fila = [
       ...tipo.campi.filter((x) => x.chiave === "in_breve"),
       ...perSezione(tipo, tipo.campi).flatMap((x) => (!parte || parte.sezioni.includes(x.titolo) ? x.campi : [])),
@@ -175,75 +195,97 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   );
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const sezioni = perSezione(tipo, parte === undefined ? resto : resto.filter((c) => !nominati.includes(c.chiave)));
+  // Finché non c'è un testo, le risposte fanno le sue veci; quando c'è, scendono fra gli approfondimenti.
+  const conRacconto = inVoce && p.indice.lettere(nota) > 0;
+  const lette = risposte.filter((c) => !risponde(c));
+  const risposteLette = lette.length > 0 && <div class="gdr-risposte">{elenco(lette)}</div>;
+  const chieste = new Set(inVoce ? daChiedere(tipo, fm).map((d) => d.campo) : []);
   const ritratto = scheda.immagine === "ritratto";
   const conTesto = sezioni.length > 0;
   return (
     <>
-      <header class={`gdr-testata gdr-con-${scheda.immagine} ${img || ritratto ? "gdr-figura" : ""}`}>
-        <div class="gdr-testa">
-          <span class="gdr-tipo-nota">
-            <Icona nome={tipo.icona} /> {tipo.nome}
-            {genere &&
-              (scrive === "genere" ? (
-                pezzo(genere)
-              ) : (
-                <button class="gdr-lieve gdr-genere" onClick={() => setScrive("genere")}>
-                  {testo(fm.genere) || "scegli il tipo"}
+      {dove !== "sotto" && (
+        <>
+          <header class={`gdr-testata gdr-con-${scheda.immagine} ${img || ritratto ? "gdr-figura" : ""}`}>
+            <div class="gdr-testa">
+              <span class="gdr-tipo-nota">
+                <Icona nome={tipo.icona} /> {tipo.nome}
+                {genere &&
+                  (scrive === "genere" ? (
+                    pezzo(genere)
+                  ) : (
+                    <button class="gdr-lieve gdr-genere" onClick={() => setScrive("genere")}>
+                      {testo(fm.genere) || "scegli il tipo"}
+                    </button>
+                  ))}
+              </span>
+              {comando}
+            </div>
+            {img ? (
+              <img src={img} alt={nota.nome} />
+            ) : (
+              ritratto && (
+                <button
+                  class="gdr-senza-ritratto"
+                  aria-label="Scegli un'immagine"
+                  onClick={() => p.note.scegliImmagine(nota.file)}
+                >
+                  <Icona nome={tipo.icona} />
                 </button>
+              )
+            )}
+            <div class="gdr-presenta">
+              {frase && !risponde(frase) && <div class="gdr-frase">{pezzo(frase)}</div>}
+              {citazione && !risponde(citazione) && (
+                <blockquote class="gdr-citazione" title={citazione.etichetta}>
+                  {pezzo(citazione)}
+                </blockquote>
+              )}
+            </div>
+          </header>
+          {riga.length + inCima.length > 0 && (
+            <dl class="gdr-dati">
+              {riga.map((c) => (
+                <div key={c.chiave}>
+                  <dt>
+                    {c.etichetta} {c.segreto && <Segreto />}
+                  </dt>
+                  <dd>{pezzo(c)}</dd>
+                </div>
               ))}
-          </span>
-          {comando}
-        </div>
-        {img ? (
-          <img src={img} alt={nota.nome} />
-        ) : (
-          ritratto && (
-            <button
-              class="gdr-senza-ritratto"
-              aria-label="Scegli un'immagine"
-              onClick={() => p.note.scegliImmagine(nota.file)}
-            >
-              <Icona nome={tipo.icona} />
-            </button>
-          )
-        )}
-        <div class="gdr-presenta">
-          {frase && <div class="gdr-frase">{pezzo(frase)}</div>}
-          {citazione && (
-            <blockquote class="gdr-citazione" title={citazione.etichetta}>
-              {pezzo(citazione)}
-            </blockquote>
+              {inCima.map(({ etichetta, suoi }) => (
+                <div key={etichetta}>
+                  <dt>{etichetta}</dt>
+                  <dd>
+                    {suoi.slice(0, CARTE).map((l, i) => (
+                      <span key={l.altra!.file.path}>
+                        {i > 0 && ", "}
+                        <LinkNota p={p} nota={l.altra!} da={path} />
+                      </span>
+                    ))}
+                    {suoi.length > CARTE && <small> +{suoi.length - CARTE}</small>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )}
-        </div>
-      </header>
-      {riga.length + inCima.length > 0 && (
-        <dl class="gdr-dati">
-          {riga.map((c) => (
-            <div key={c.chiave}>
-              <dt>
-                {c.etichetta} {c.segreto && <Segreto />}
-              </dt>
-              <dd>{pezzo(c)}</dd>
-            </div>
-          ))}
-          {inCima.map(({ etichetta, suoi }) => (
-            <div key={etichetta}>
-              <dt>{etichetta}</dt>
-              <dd>
-                {suoi.slice(0, CARTE).map((l, i) => (
-                  <span key={l.altra!.file.path}>
-                    {i > 0 && ", "}
-                    <LinkNota p={p} nota={l.altra!} da={path} />
-                  </span>
-                ))}
-                {suoi.length > CARTE && <small> +{suoi.length - CARTE}</small>}
-              </dd>
-            </div>
-          ))}
-        </dl>
+          {!conRacconto && risposteLette}
+          {dove === "sopra" && abbozzo && (
+            <Domande
+              p={p}
+              nota={nota}
+              tipo={tipo}
+              fm={fm}
+              senzaTesto={!conRacconto}
+              scrive={scrive}
+              pezzo={(c) => pezzo(c)}
+              comincia={comincia}
+            />
+          )}
+        </>
       )}
       {barra}
-      {parte ? (
+      {dove === "sopra" ? null : parte ? (
         <div class="gdr-dedicata">
           {parte.sezioni.map((titolo) => {
             const sua = tipo.sezioni.find((x) => x.titolo === titolo)!;
@@ -280,8 +322,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         </div>
       ) : (
         <>
+          {dove === "sotto" && conRacconto && risposteLette}
           {carte.length > 0 && (
-            <div class={`gdr-carte ${scheda.verso ? "gdr-verso" : ""}`}>
+            <div class={`gdr-carte ${scheda.verso && !inVoce ? "gdr-verso" : ""}`}>
               {carte.map((c) => (
                 <section key={c.chiave} class={visto(c) ? "" : "gdr-vuota"}>
                   <h3>
@@ -328,11 +371,13 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
           )}
           {mappa}
           <div class="gdr-riga gdr-mancano">
-            {mancano.map((c) => (
-              <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
-                <Icona nome="plus" /> {c.etichetta}
-              </button>
-            ))}
+            {mancano
+              .filter((c) => !(abbozzo && (chieste.has(c.chiave) || c.chiave === "in_breve")))
+              .map((c) => (
+                <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
+                  <Icona nome="plus" /> {c.etichetta}
+                </button>
+              ))}
             {parte === undefined && liberi.length > 0 && (
               <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
                 <Icona nome="plus" /> Aggiungi campo

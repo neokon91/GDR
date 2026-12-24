@@ -32,6 +32,8 @@
 #             da aggiungere e i legami. Ogni tipo ha i suoi; dove il tema è lo stesso, si chiama allo stesso modo
 #   linguette le schede interne, dopo la «Panoramica»: ognuna con le sue sezioni, e fra i pezzi `assi`, `gioco` e `mappa`
 #             quelli che ci stanno. Un pezzo che nessuna nomina resta in Panoramica. Senza `linguette` la scheda è una sola
+#   voce      la pagina col testo al centro: sopra l'essenziale, sotto il resto. `domande` sono i campi chiesti a una voce
+#             appena nata, con la domanda che fa scrivere; `aggiungi` le note che ne possono nascere, già collegate
 #   pannelli  le meccaniche che si vedono in Panoramica; nelle linguette si nominano fra i pezzi
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
@@ -601,6 +603,23 @@ tipi:
       citazione: atmosfera
       forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
       vista: [-si_trova_in, -ha_sede_in]
+    voce:
+      domande:
+        in_breve: "In una frase, che posto è?"
+        atmosfera: Che cosa si vede e si sente arrivando?
+        tensione: Che cosa non va, qui?
+        servizi: Perché qualcuno ci viene?
+        occupanti: Chi o che cosa lo occupa oggi?
+        minaccia: Che cosa c'è di pericoloso?
+        dicerie: Che cosa se ne racconta in giro?
+        verita: Che cosa non si vede?
+      aggiungi:
+        Chi ci vive: { tipo: personaggio, relazione: -si_trova_in }
+        Un luogo qui dentro: { tipo: luogo, relazione: -si_trova_in }
+        Una fazione: { tipo: fazione, relazione: -ha_sede_in }
+        Un evento: { tipo: evento, relazione: -si_trova_in }
+        Un oggetto: { tipo: oggetto, relazione: -si_trova_in }
+        La sua cultura: { tipo: cultura, relazione: appartiene_a }
     pannelli: [rifugio]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
@@ -743,6 +762,22 @@ tipi:
       legami: [si_trova_in, guida, fa_parte_di, serve]
       citazione: frase
       forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
+    voce:
+      domande:
+        in_breve: "In una frase, chi è?"
+        aspetto: Come si riconosce in mezzo agli altri?
+        modi: Come parla e si muove?
+        vuole: Che cosa vuole, adesso?
+        piano: Come pensa di riuscirci?
+        sospeso: Che cosa ha lasciato in sospeso?
+        teme: Di che cosa ha paura?
+        verita: Che cosa nasconde?
+      aggiungi:
+        Un alleato: { tipo: personaggio, relazione: alleato_di }
+        Un nemico: { tipo: personaggio, relazione: nemico_di }
+        Un parente: { tipo: personaggio, relazione: parente_di }
+        La sua fazione: { tipo: fazione, relazione: fa_parte_di }
+        Un oggetto suo: { tipo: oggetto, relazione: possiede }
     linguette:
       Carattere: [Identità, Personalità, assi]
       Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali, influenza]
@@ -995,6 +1030,21 @@ tipi:
       forte: [obiettivo, conseguenza]
       verso: true
       vista: [-fa_parte_di]
+    voce:
+      domande:
+        in_breve: "In una frase, che cos'è?"
+        obiettivo: Che cosa vuole ottenere?
+        metodi: Come se lo procura?
+        struttura: Chi decide, e chi obbedisce?
+        volto: Chi incontra per primo un estraneo?
+        dicerie: Che cosa si dice di loro in giro?
+        verita: Che cosa non vogliono far sapere?
+      aggiungi:
+        Chi la guida: { tipo: personaggio, relazione: -guida }
+        Un membro: { tipo: personaggio, relazione: -fa_parte_di }
+        La sua sede: { tipo: luogo, relazione: ha_sede_in }
+        Un'alleata: { tipo: fazione, relazione: alleato_di }
+        Una rivale: { tipo: fazione, relazione: nemico_di }
     pannelli: [obiettivi]
     linguette:
       Struttura: [Identità, Scopi, Organizzazione, assi]

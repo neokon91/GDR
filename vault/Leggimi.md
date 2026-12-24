@@ -7,6 +7,8 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## Le note
 
 - **Creare:** premi «Crea» e scegli il tipo, oppure clicca un `[[nome]]` che non esiste ancora.
+- **Voci:** luoghi, personaggi e fazioni sono pagine da scrivere. In alto c'è l'essenziale, in mezzo il testo, in fondo dettagli, legami e dati di gioco. Una voce nuova propone qualche domanda: rispondi a quelle che ti servono, oppure scrivi direttamente il testo.
+- **Aggiungere da una voce:** «Aggiungi», sotto il testo, crea una nota già collegata: chi vive in un luogo, un membro di una fazione, un nemico. Bastano un nome e, se vuoi, una frase.
 - **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» apre i campi della linguetta in cui ti trovi. Le schede più brevi non hanno linguette: lì «Aggiungi campo» cerca un campo per nome.
 - **Annullare:** la freccia accanto a «Compila», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.
 - **Incorporare:** `![[Nome]]` mostra in un'altra nota una scheda breve, da leggere.
