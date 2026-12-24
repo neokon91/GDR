@@ -9,9 +9,15 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 
 ## Usarlo
 
-1. Costruisci il vault (sotto), oppure scaricalo dall'ultima esecuzione riuscita in _Actions → vault_.
+1. Scarica `gdr-vault` dai rilasci. Finché non ce n'è uno, costruisci il vault (sotto) o prendilo da _Actions → vault_.
 2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su `vault/`, e accetta i plugin.
 3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e usa «Consulta».
+
+**Aggiornare:** scarica `gdr-aggiornamento` e scompattalo sopra il tuo vault, poi riavvia Obsidian. Contiene solo il plugin: note
+e impostazioni restano. Con [BRAT](https://github.com/TfTHacker/obsidian42-brat) basta aggiungere `neokon91/GDR`. Atlas si
+aggiorna da sé fra i plugin della community.
+
+**Rete:** il plugin si collega solo a GitHub, e solo quando premi «Cerca aggiornamenti» nelle impostazioni.
 
 Il resto è nel `Leggimi` dentro il vault. Chi ha un vault GDR precedente può importarne le note.
 
@@ -24,14 +30,15 @@ npm ci
 npm run check      # tipi, test, contenuti e vault, in dist/
 ```
 
-| Comando             | Cosa fa                                                                 |
-| ------------------- | ----------------------------------------------------------------------- |
-| `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)      |
-| `npm run tipi`      | Controlla i tipi                                                        |
-| `npm test`          | Prova `src/cuore`, senza Obsidian                                       |
-| `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`) |
-| `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`              |
-| `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano |
+| Comando             | Cosa fa                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)                               |
+| `npm run tipi`      | Controlla i tipi                                                                                 |
+| `npm test`          | Prova `src/cuore`, senza Obsidian                                                                |
+| `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`)                          |
+| `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`                                       |
+| `npm run rilascio`  | I file di un rilascio, in `dist/rilascio/`. Si pubblica col tag `x.y.z` uguale a `manifest.json` |
+| `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano                          |
 
 ## Com'è fatto
 

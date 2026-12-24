@@ -29,6 +29,8 @@ export function InArrivo({ p }: { p: Nucleo }) {
     })
     .sort((a, b) => a.giorno - b.giorno)
     .slice(0, 8);
+  // Un affitto scaduto resta in vista finché non si paga.
+  const conti = oggi === null ? [] : p.tempo.daPagare().filter((x) => x.giorno <= oggi + VICINO);
   const stato = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
   return (
     <>
@@ -52,9 +54,15 @@ export function InArrivo({ p }: { p: Nucleo }) {
           </ul>
         </Sezione>
       )}
-      {eventi.length > 0 && (
+      {eventi.length + conti.length > 0 && (
         <Sezione titolo="Prossime date">
           <ul class="gdr-cronologia">
+            {conti.map(({ nota, detto, giorno }) => (
+              <li key={nota.file.path}>
+                <LinkNota p={p} nota={nota} />
+                <small class={giorno <= oggi! ? "gdr-errore" : ""}>{detto}</small>
+              </li>
+            ))}
             {eventi.map(({ n }) => (
               <li key={n.file.path}>
                 <LinkNota p={p} nota={n} />

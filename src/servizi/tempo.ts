@@ -3,13 +3,13 @@ import { Notice } from "obsidian";
 import { distanza, leggiData, scriviData } from "../cuore/calendario";
 import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
 import { aggiungi } from "../cuore/blocchi";
-import { lista, testo, type Dati } from "../cuore/valori";
+import { lista, numero, testo, type Dati } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { FinestraTempo } from "../finestre/tempo";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-export type NotaDatata = Nota & { data: string; scade: boolean };
+export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string };
 
 export class Tempo {
   constructor(private p: Nucleo) {}
@@ -62,9 +62,13 @@ export class Tempo {
     if (oggi === null) return null;
     // Una missione chiusa non scade, una sessione non accade: contano solo le cose ancora in ballo.
     const chiusa = (n: Nota) => n.tipo === "sessione" || ["done", "failed"].includes(testo(n.fm.status));
-    const datate = new Map(this.p.indice.nelTempo().map((n) => [n.file.path, n]));
+    const datate = new Map<string, NotaDatata>(this.p.indice.nelTempo().map((n) => [n.file.path, n]));
     for (const { nota } of this.p.indice.orologi())
       if (!datate.has(nota.file.path)) datate.set(nota.file.path, { ...nota, data: "", scade: false });
+    for (const nota of this.p.indice.diTipo("fazione"))
+      if (!datate.has(nota.file.path)) datate.set(nota.file.path, { ...nota, data: "", scade: false });
+    for (const { nota, data } of this.daPagare())
+      datate.set(nota.file.path, { ...nota, data, scade: false, cosa: "da pagare" });
     return passaTempo(
       this.c,
       [...datate.values()].filter((n) => !chiusa(n)),
@@ -78,13 +82,18 @@ export class Tempo {
     const p = this.prova(giorni);
     if (oggi === null || !p) return [];
     for (const m of p.mosse)
-      await this.p.note.cambiaFm(m.nota.file, (fm) => {
+      await this.p.note.aggiorna(m.nota.file, (fm) => {
         fm.passi = m.a;
         fm.mosso_il = m.mosso_il;
       });
     for (const n of p.avviati)
-      await this.p.note.cambiaFm(n.file, (fm) => {
+      await this.p.note.aggiorna(n.file, (fm) => {
         fm.mosso_il = scriviData(this.c, oggi);
+      });
+    for (const o of p.obiettivi)
+      await this.p.note.aggiorna(o.nota.file, (fm) => {
+        fm.progetti = o.righe;
+        fm.turno_il = o.turno_il;
       });
     this.p.dati.oggi = scriviData(this.c, oggi + giorni);
     await this.p.salva();
@@ -95,8 +104,24 @@ export class Tempo {
     const s = this.p.indice.ultimaSessione();
     if (!s || !righe.length) return;
     const testa = `**Passano ${giorni} ${giorni === 1 ? "giorno" : "giorni"}: è il ${this.p.dati.oggi}.**`;
-    await this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => aggiungi(d, "note", [testa, ...righe].join("\n\n")));
+    await this.p.note.aggiornaBlocco(s.file.path, "sessione", (d) =>
+      aggiungi(d, "note", [testa, ...righe].join("\n\n")),
+    );
     new Notice(`Scritto nelle note di «${s.nome}».`);
+  }
+
+  /** I rifugi col mantenimento a scadenza, e il giorno del prossimo pagamento. */
+  daPagare(): { nota: Nota; giorno: number; data: string; detto: string }[] {
+    const oggi = this.oggi();
+    return this.p.indice.diTipo("luogo").flatMap((nota) => {
+      const ogni = Math.floor(numero(nota.fm.pagare_ogni) ?? 0),
+        ultimo = leggiData(this.c, nota.fm.pagato_il);
+      if (nota.fm.genere !== "rifugio" || ogni <= 0 || ultimo?.precisione !== "giorno") return [];
+      const giorno = ultimo.giorno + ogni;
+      const data = scriviData(this.c, giorno),
+        detto = `${oggi !== null && giorno < oggi ? "mantenimento scaduto" : "da pagare"} ${this.quanto(data)}`;
+      return [{ nota, giorno, data, detto }];
+    });
   }
 
   // --- Orologi ---

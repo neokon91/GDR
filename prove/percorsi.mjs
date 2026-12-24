@@ -263,6 +263,82 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   assert.match(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
 });
 
+prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+Z", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro((n) => n.note.crea("personaggio", "Ilda", { genere: "principale", altruismo: 2 }));
+  await attendi(1000);
+  await nota("Ilda");
+  await qui(".gdr-schede button", { hasText: "Carattere" }).click();
+  const altruismo = async () => (await leggi("Personaggi/Ilda.md")).match(/^altruismo: (\d)$/m)?.[1];
+  const scegli = async (n) => {
+    await qui(".gdr-scala", { hasText: "Altruismo" }).getByRole("radio").nth(n).click();
+    await attendi(900);
+  };
+  await scegli(4);
+  assert.equal(await altruismo(), "5");
+  await qui('[aria-label="Annulla l\'ultima modifica"]').click();
+  await attendi(900);
+  assert.equal(await altruismo(), "2");
+  await scegli(0);
+  await pagina.keyboard.press("Control+z");
+  await attendi(900);
+  assert.equal(await altruismo(), "2");
+  // Un legame che ne toglie un altro si annulla tutto insieme.
+  await dentro(async (n) => {
+    const { relazioni } = n.config.modello;
+    const lega = (id) =>
+      n.legami.lega(n.indice.nota("Personaggi/Ilda.md"), n.indice.nota("Personaggi/Voss.md"), {
+        relazione: relazioni.find((r) => r.id === id),
+        inversa: false,
+      });
+    await lega("nemico_di");
+    await new Promise((ok) => setTimeout(ok, 800));
+    await lega("alleato_di");
+    await new Promise((ok) => setTimeout(ok, 800));
+    await n.annulla.ultima();
+  });
+  await attendi(900);
+  assert.match(await leggi("Personaggi/Ilda.md"), /nemico_di:\n\s+- "\[\[Voss\]\]"/);
+  assert.doesNotMatch(await leggi("Personaggi/Ilda.md"), /alleato_di/);
+});
+
+prova("un tipo scritto male si corregge, e una nota incorporata mostra la scheda breve", async () => {
+  const { dentro, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.app.vault.create("Maiuscola.md", "---\ntipo: Luogo\n---\n\n```gdr-scheda\n```\n");
+    await n.app.vault.create("Quaderno.md", "Appunti\n\n![[Ilda]]\n");
+  });
+  await attendi(1200);
+  await nota("Maiuscola");
+  await qui("button", { hasText: "Correggi in" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Maiuscola.md"), /^tipo: luogo$/m);
+  assert.equal(await qui(".gdr-schede").count(), 1);
+  await nota("Quaderno");
+  await qui(".gdr-breve").waitFor();
+  assert.equal(await qui(".gdr-schede").count(), 0);
+});
+
+prova("il tempo muove le fazioni e fa scadere il rifugio", async () => {
+  const { dentro, leggi, attendi, qui, nota } = o;
+  await dentro(async (n) => {
+    await n.tempo.decidi("1 maggio 1021");
+    await n.note.crea("fazione", "Lega", {
+      progetti: ["[1/2] Il pozzo", "Il mulino"],
+      turno_ogni: 10,
+      turno_il: "1 maggio 1021",
+    });
+    await n.note.crea("luogo", "Mulino", { genere: "rifugio", pagato_il: "1 maggio 1021", pagare_ogni: 20 });
+    await new Promise((ok) => setTimeout(ok, 1200));
+  });
+  const righe = await dentro((n) => n.tempo.passa(25));
+  await attendi(1200);
+  assert.ok(righe.includes("21 maggio 1021: [[Mulino]], da pagare."), righe.join());
+  assert.match(await leggi("Fazioni/Lega.md"), /"\[2\/2\] Il pozzo"\n\s+- "\[1\/6\] Il mulino"/);
+  await nota("Mulino");
+  assert.match(await qui(".gdr-meccanica").first().innerText(), /Mantenimento scaduto 5 giorni fa/);
+});
+
 prova("il sito dei giocatori non contiene segreti", async () => {
   const { dentro, leggi, attendi } = o;
   await dentro((n) =>

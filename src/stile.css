@@ -1353,3 +1353,29 @@ button.gdr-dado {
 .gdr .gdr-sezione .gdr-meccanica > h3 {
   display: none;
 }
+
+.gdr-comandi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+/* La scheda dentro un'altra nota, o nell'anteprima di un link. */
+.gdr-breve {
+  display: flex;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-inline-start: 3px solid var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-breve > img {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+}
+.gdr-breve > div {
+  flex: 1;
+  min-width: 0;
+}
+.gdr-breve p {
+  margin: var(--size-4-1) 0;
+}

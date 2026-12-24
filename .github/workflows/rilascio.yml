@@ -1,0 +1,26 @@
+name: rilascio
+
+# Parte solo da un tag uguale alla versione di manifest.json, per esempio 0.1.0.
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  rilascio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run prove
+      - run: npm run rilascio -- "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" dist/rilascio/* --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

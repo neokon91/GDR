@@ -3,6 +3,7 @@ import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
 import { avanza, leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { senzaLink, type Campo } from "../cuore/modello";
+import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
@@ -97,18 +98,21 @@ export function FraLeSessioni(props: {
   ];
   const una = (n: Nota) => (
     <div key={n.file.path} class="gdr-fila">
-      <LinkNota p={p} nota={n} da={path} />
+      <LinkNota p={p} nota={n} da={path} />{" "}
+      {!!numero(n.fm.turno_ogni) && <small>avanza ogni {numero(n.fm.turno_ogni)} giorni</small>}
       <Righe p={p} nota={n} campo={campoDi(p, n, "progetti")!} aggiungi={false} solo={(r) => !r.fatta} />
     </div>
   );
   const rifugi = p.indice.diTipo("luogo").filter((n) => n.fm.genere === "rifugio");
+  /** Chi avanza da solo coi giorni non tira anche il dado: si muoverebbe due volte. */
+  const aDado = fazioni.filter((n) => !numero(n.fm.turno_ogni));
   /** Ogni fazione si muove su un obiettivo solo, il primo non finito: un mondo che corre troppo non si segue. */
   const turno = async () => {
     const righe: string[] = [];
-    for (const n of fazioni) {
+    for (const n of aDado) {
       const quanto = avanza(1 + Math.floor(Math.random() * 6), n.fm.tenuta !== "debole");
       if (!quanto) continue;
-      await p.note.cambiaFm(n.file, (fm) => {
+      await p.note.aggiorna(n.file, (fm) => {
         const tutte = leggiRighe(fm.progetti, 6),
           r = tutte.find((x) => !x.fatta);
         if (!r) return;
@@ -146,14 +150,16 @@ export function FraLeSessioni(props: {
       )}
       {fazioni.length > 0 && (
         <Sezione titolo="Turno delle fazioni">
-          <button class="gdr-piccolo" onClick={() => void turno()}>
-            <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
-          </button>
+          {aDado.length > 0 && (
+            <button class="gdr-piccolo" onClick={() => void turno()}>
+              <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
+            </button>
+          )}
           {coinvolte.map(una)}
           {altre.length > 0 && (
             <details>
               <summary>
-                {altre.length === 1 ? "Un'altra fazione" : `Altre ${altre.length} fazioni`}, lontane dal gruppo
+                {altre.length === 1 ? "Un'altra fazione, lontana" : `Altre ${altre.length} fazioni, lontane`} dal gruppo
               </summary>
               {altre.map(una)}
             </details>

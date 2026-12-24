@@ -156,6 +156,14 @@ export const Sezione = ({ titolo, children }: { titolo: string; children: Compon
   </section>
 );
 
+/** Annulla l'ultima modifica, se è di questa nota: su un telefono non c'è Ctrl+Z. */
+export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>
+  p.annulla.di(path) ? (
+    <button class="gdr-x clickable-icon" aria-label="Annulla l'ultima modifica" onClick={() => void p.annulla.ultima()}>
+      <Icona nome="undo-2" />
+    </button>
+  ) : null;
+
 /** Un blocco col YAML rotto lo dice e non scrive. */
 export const BloccoRotto = ({ errore }: { errore: string }) => (
   <div class="gdr">

@@ -1,10 +1,32 @@
-import { PluginSettingTab, Setting } from "obsidian";
+import { PluginSettingTab, requestUrl, Setting } from "obsidian";
 import { FinestraCalendario } from "./finestre/calendario";
+import { testo } from "./cuore/valori";
+import { dopo } from "./cuore/versioni";
 import type Nucleo from "./main";
+
+const REPO = "neokon91/GDR";
 
 export class Impostazioni extends PluginSettingTab {
   constructor(private p: Nucleo) {
     super(p.app, p);
+  }
+  /** Dice se c'è una versione nuova e dove prenderla. Non scarica niente: un plugin non può aggiornarsi da solo. */
+  private async cerca(): Promise<string | DocumentFragment> {
+    const r = await requestUrl({ url: `https://api.github.com/repos/${REPO}/releases/latest`, throw: false }).catch(
+      () => null,
+    );
+    if (r?.status === 404) return "Non è ancora uscita nessuna versione da scaricare.";
+    if (r?.status !== 200) return "Non riesco a raggiungere GitHub. Riprova più tardi.";
+    const nuova = testo((r.json as { tag_name?: unknown }).tag_name);
+    if (!dopo(nuova, this.p.manifest.version)) return "Hai già l'ultima versione.";
+    return createFragment((f) => {
+      f.appendText(`È uscita la ${nuova}. `);
+      f.createEl("a", {
+        text: "Apri la pagina",
+        href: `https://github.com/${REPO}/releases/tag/${encodeURIComponent(nuova)}`,
+      });
+      f.appendText(", scarica il file «gdr-aggiornamento» e scompattalo sopra il vault: le note non cambiano.");
+    });
   }
   display() {
     const { containerEl: el, p } = this;
@@ -80,6 +102,16 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Importa dal vault GDR precedente")
       .setDesc("Copia prima la sua cartella Mondi dentro questo vault.")
       .addButton((b) => b.setButtonText("Importa…").onClick(() => void p.importazione.chiedi()));
+    const versione = new Setting(el)
+      .setName(`Versione ${p.manifest.version}`)
+      .setDesc("Il controllo chiede a GitHub l'ultima versione, e solo quando premi il pulsante.")
+      .addButton((b) =>
+        b.setButtonText("Cerca aggiornamenti").onClick(async () => {
+          b.setDisabled(true);
+          versione.setDesc(await this.cerca());
+          b.setDisabled(false);
+        }),
+      );
     new Setting(el).setName("Per chi modifica i file").setHeading();
     new Setting(el)
       .setName("Modifica o aggiungi un gioco")

@@ -21,7 +21,7 @@ export class Scontri {
     const f = await this.p.note.crea("scontro", `${base} ${n}`);
     if (!f) return;
     if (sessione)
-      await this.p.note.cambiaFm(sessione.file, (fm) => {
+      await this.p.note.aggiorna(sessione.file, (fm) => {
         fm.in_gioco = [...lista(fm.in_gioco), `[[${f.basename}]]`];
       });
     await this.p.note.apri(f);

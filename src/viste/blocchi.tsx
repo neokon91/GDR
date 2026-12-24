@@ -2,6 +2,7 @@ import type { ComponentChild } from "preact";
 import { leggiCorpo } from "../cuore/blocchi";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
+import { Breve, Contesto } from "./breve";
 import { Legami } from "./legami";
 import { Scheda } from "./scheda";
 import { Scontro } from "./scontro";
@@ -26,8 +27,8 @@ const conDati =
 
 /** Che cosa disegna ogni blocco ```gdr-…```. */
 export const BLOCCHI: Record<string, Vista> = {
-  scheda: (p, path) => <Scheda p={p} path={path} />,
-  legami: (p, path) => <Legami p={p} path={path} />,
+  scheda: (p, path) => <Contesto intera={<Scheda p={p} path={path} />} breve={<Breve p={p} path={path} />} />,
+  legami: (p, path) => <Contesto intera={<Legami p={p} path={path} />} breve={null} />,
   tabella: (p, path, corpo) => <Tabella p={p} path={path} corpo={corpo} />,
   sessione: conDati(Sessione),
   scontro: conDati(Scontro),

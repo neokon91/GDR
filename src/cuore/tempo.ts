@@ -1,6 +1,6 @@
 // TEMPO: orologi che avanzano e che cosa succede quando i giorni passano. Decide, non scrive.
 import { festa, leggiData, scriviData, type Calendario, type Data } from "./calendario";
-import { inCorsoOra } from "./meccaniche";
+import { inCorsoOra, leggiRighe, scriviRiga } from "./meccaniche";
 import { lista, numero, testo, type Dati } from "./valori";
 
 /** Un orologio sta nelle proprietà di una nota: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
@@ -34,7 +34,8 @@ export const compiuto = (o: Orologio) => !o.fermato && o.passi >= o.totali;
 export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] || testo(fm.mossa) || inCorsoOra(fm);
 
 /** `scade`: la sua data non è quando accade, ma entro quando va fatta. */
-type Voce = { nome: string; fm: Dati; data: string; scade?: boolean };
+/** `cosa`: che cosa succede quel giorno, se non è la nota stessa ad accadere. */
+type Voce = { nome: string; fm: Dati; data: string; scade?: boolean; cosa?: string };
 export type Mossa<T extends Voce> = {
   nota: T;
   da: number;
@@ -50,14 +51,38 @@ export type Passaggio<T extends Voce> = {
   mosse: Mossa<T>[];
   arrivi: Arrivo<T>[];
   feste: { giorno: number; nome: string }[];
+  /** Gli obiettivi delle fazioni che avanzano da soli. */
+  obiettivi: Obiettivo<T>[];
 };
+export type Obiettivo<T extends Voce> = {
+  nota: T;
+  /** Le righe come diventano; e per ognuna che si è mossa, da dove a dove. Nessuna, se si comincia solo a contare. */
+  righe: string[];
+  mossi: { testo: string; a: number; totali: number }[];
+  turno_il: string;
+};
+/** I passi di `quanti` turni, su un obiettivo alla volta: finito uno, si passa al seguente. */
+export function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" | "mossi"> {
+  const tutte = leggiRighe(righe, PASSI_OBIETTIVO),
+    mossi: Obiettivo<Voce>["mossi"] = [];
+  for (const r of tutte) {
+    const n = Math.min(quanti, r.totali - r.passi);
+    if (n <= 0) continue;
+    r.passi += n;
+    quanti -= n;
+    mossi.push({ testo: r.testo, a: r.passi, totali: r.totali });
+  }
+  return { righe: tutte.map(scriviRiga), mossi };
+}
+export const PASSI_OBIETTIVO = 6;
 
 /** Che cosa succede dal giorno `da` (escluso) al giorno `a` (compreso). Tornare indietro non disfa niente. */
 export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number, a: number): Passaggio<T> {
   const mosse: Mossa<T>[] = [];
   const arrivi: Arrivo<T>[] = [];
   const avviati: T[] = [];
-  if (a <= da) return { avviati, mosse, arrivi, feste: [] };
+  const obiettivi: Obiettivo<T>[] = [];
+  if (a <= da) return { avviati, mosse, arrivi, feste: [], obiettivi };
   for (const nota of note) {
     const o = leggiOrologio(nota.fm);
     if (o && inCorso(o) && o.ogni) {
@@ -77,13 +102,22 @@ export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number,
         });
       } else if (!valido) avviati.push(nota);
     }
+    const ogni = intero(nota.fm.turno_ogni);
+    if (ogni && testo(nota.fm.stato) !== "sciolta" && inCorsoOra(nota.fm)) {
+      const segnato = leggiData(c, nota.fm.turno_il),
+        valido = segnato !== null && segnato.giorno <= da,
+        ultimo = valido ? segnato.giorno : da,
+        turni = Math.floor((a - ultimo) / ogni);
+      if (turni > 0 || !valido)
+        obiettivi.push({ nota, ...lavora(nota.fm.progetti, turni), turno_il: scriviData(c, ultimo + turni * ogni) });
+    }
     const d = leggiData(c, nota.data);
     if (d?.precisione === "giorno" && d.giorno > da && d.giorno <= a) arrivi.push({ nota, giorno: d.giorno });
   }
   const feste: { giorno: number; nome: string }[] = [];
   for (let g = da + 1; g <= Math.min(a, da + c.anno); g++)
     if (festa(c, g)) feste.push({ giorno: g, nome: festa(c, g) });
-  return { avviati, mosse, arrivi: arrivi.sort((x, y) => x.giorno - y.giorno), feste };
+  return { avviati, mosse, arrivi: arrivi.sort((x, y) => x.giorno - y.giorno), feste, obiettivi };
 }
 
 /** Il passaggio raccontato, una riga per cosa: va nelle note della sessione. */
@@ -92,7 +126,7 @@ export function racconta<T extends Voce>(c: Calendario, p: Passaggio<T>): string
   return [
     ...p.arrivi.map((x) => {
       const dopo = testo(x.nota.fm.conseguenza);
-      const cosa = x.nota.scade ? ` scade${dopo ? `: ${dopo}` : ""}` : "";
+      const cosa = x.nota.cosa ? `, ${x.nota.cosa}` : x.nota.scade ? ` scade${dopo ? `: ${dopo}` : ""}` : "";
       return `${scriviData(c, x.giorno)}: ${link(x.nota)}${cosa}`.replace(/([^.!?…])$/, "$1.");
     }),
     ...p.mosse.map((m) => {
@@ -100,6 +134,11 @@ export function racconta<T extends Voce>(c: Calendario, p: Passaggio<T>): string
       const cosa = [...m.presagi, fine].filter(Boolean).join(" ");
       return `${link(m.nota)}, da ${m.da} a ${m.a}${cosa ? `: ${cosa}` : ""}`.replace(/([^.!?…])$/, "$1.");
     }),
+    ...p.obiettivi.flatMap((o) =>
+      o.mossi.map(
+        (m) => `${link(o.nota)}: ${m.testo}, ${m.a >= m.totali ? "obiettivo raggiunto" : `${m.a} di ${m.totali}`}.`,
+      ),
+    ),
     ...p.feste.map((f) => `${scriviData(c, f.giorno)}: ${f.nome}.`),
   ];
 }

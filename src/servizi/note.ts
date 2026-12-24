@@ -111,7 +111,19 @@ export class Note {
     );
   }
 
+  /** Una modifica fatta da chi usa il vault: si può annullare. */
   async cambiaFm(file: TFile, fn: (fm: Dati) => void) {
+    let prima: Dati | null = null,
+      dopo: Dati = {};
+    await this.aggiorna(file, (fm) => {
+      prima = structuredClone(fm);
+      fn(fm);
+      dopo = structuredClone(fm);
+    });
+    if (prima) this.p.annulla.campi(file, prima, dopo);
+  }
+  /** Una modifica che viene da sé: una rinomina, il tempo che passa, Atlas. */
+  async aggiorna(file: TFile, fn: (fm: Dati) => void) {
     try {
       await this.app.fileManager.processFrontMatter(file, fn);
     } catch {
@@ -132,7 +144,15 @@ export class Note {
     const f = this.file(path);
     if (f) await this.app.vault.process(f, fn);
   }
-  cambiaBlocco(path: string, tipo: string, fn: (d: Document) => void) {
+  async cambiaBlocco(path: string, tipo: string, fn: (d: Document) => void) {
+    const f = this.file(path);
+    if (!f) return;
+    let prima = "",
+      dopo = "";
+    await this.app.vault.process(f, (t) => (dopo = scriviBlocco((prima = t), tipo, fn)));
+    this.p.annulla.testo(f, prima, dopo);
+  }
+  aggiornaBlocco(path: string, tipo: string, fn: (d: Document) => void) {
     return this.cambiaTesto(path, (t) => scriviBlocco(t, tipo, fn));
   }
 

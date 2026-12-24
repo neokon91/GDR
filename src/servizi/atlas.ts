@@ -109,7 +109,7 @@ export class Atlas {
     const vecchio = prima.split("/").pop()!.replace(/\.md$/, "");
     const fm = this.p.app.metadataCache.getFileCache(f)?.frontmatter;
     if (!fm?.statblock || fm.name !== vecchio || vecchio === f.basename) return;
-    await this.p.note.cambiaFm(f, (x) => {
+    await this.p.note.aggiorna(f, (x) => {
       x.name = f.basename;
     });
   }
@@ -193,7 +193,7 @@ export class Atlas {
       scena = scenePath ? await this.attendi(scenePath) : null;
       // La nota di chi è la mappa punta alla scena: il prossimo scontro lì la trova già pronta.
       if (scena && nota)
-        await this.p.note.cambiaFm(nota, (fm) => {
+        await this.p.note.aggiorna(nota, (fm) => {
           fm.mappa = `[[${scenePath}]]`;
         });
     }
@@ -261,7 +261,7 @@ export class Atlas {
   private async statblock(n: Nota) {
     const { modulo } = this.p.config;
     if (n.fm.statblock || !modulo?.statblock[n.tipo]) return;
-    await this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, modulo, n.tipo, {}, n.nome));
+    await this.p.note.aggiorna(n.file, (fm) => scriviGioco(fm, modulo, n.tipo, {}, n.nome));
   }
   private notaDi(v: Voce) {
     const gia = this.p.indice.diTipo(v.tipo).find((n) => n.nome === v.nome);
@@ -274,7 +274,7 @@ export class Atlas {
       const image = await this.p.app.vault.readBinary(mappa);
       const { scenePath } = await api.libraryMaps.create({ collectionId, name: n.nome, image, createScene: true });
       if (!scenePath) return;
-      await this.p.note.cambiaFm(n.file, (fm) => {
+      await this.p.note.aggiorna(n.file, (fm) => {
         fm.mappa = `[[${scenePath}]]`;
       });
       const f = await this.attendi(scenePath);

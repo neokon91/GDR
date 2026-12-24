@@ -7,7 +7,18 @@ import { lista, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import type { Fase } from "../servizi/sessioni";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, Quando, Sezione, useMondo, useNome } from "./comuni";
+import {
+  Aggiungi,
+  BloccoRotto,
+  BottoneAnnulla,
+  Icona,
+  LinkNota,
+  Md,
+  Quando,
+  Sezione,
+  useMondo,
+  useNome,
+} from "./comuni";
 import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
@@ -88,6 +99,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
           <span class="gdr-tipo-nota">
             <Icona nome="dices" /> Sessione
           </span>
+          <BottoneAnnulla p={p} path={path} />
           {p.atlas.api && (
             <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
               <Icona nome="map" /> Apri sulla mappa
@@ -296,7 +308,7 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
 }
 
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props) {
-  const annota = (t: string) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
+  const annota = (t: string) => void p.note.aggiornaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
   const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
   const appunti = lista(dati.note).map(testo).filter(Boolean);

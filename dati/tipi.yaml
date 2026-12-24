@@ -366,6 +366,9 @@ campi:
   complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
   scorta:
     { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  pagare_ogni: { etichetta: Ogni quanti giorni, tipo: numero, segreto: true, pannello: rifugio }
+  turno_ogni: { etichetta: Avanza ogni, tipo: numero, segreto: true, pannello: obiettivi }
+  turno_il: { etichetta: Ultimo turno, segreto: true, pannello: obiettivi, aiuto: "Es. 12 marzo 1021" }
   pagato_il: { etichetta: Pagato il, aiuto: "Es. 12 marzo 1021", segreto: true, pannello: rifugio }
 
 # GLI ASSI: scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Nella nota si scrive il numero. Come i
@@ -689,6 +692,7 @@ tipi:
       mantenimento: { per: [rifugio], base: true }
       degrado: { per: [rifugio] }
       pagato_il: { per: [rifugio] }
+      pagare_ogni: { per: [rifugio] }
       retro: { per: [edificio] }
       accesso: { per: [edificio, rifugio, dungeon, stanza, rovina, piano], base: true }
       difese: { per: [insediamento, edificio, dungeon, rifugio] }
@@ -1052,6 +1056,8 @@ tipi:
       metodi: { base: true }
       struttura: { base: true }
       progetti: {}
+      turno_ogni: {}
+      turno_il: {}
       ritorsioni: {}
       domande: {}
       tenuta: {}

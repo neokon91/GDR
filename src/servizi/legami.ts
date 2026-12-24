@@ -49,7 +49,10 @@ export class Legami {
     ).open();
   }
 
-  async lega(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {
+  lega(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {
+    return this.p.annulla.insieme(() => this.scrivi(n, altra, v));
+  }
+  private async scrivi(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {
     const { relazione: r } = v;
     const [da, a] = v.inversa ? [altra, n] : [n, altra];
     if (this.p.indice.legami(da).some((l) => l.relazione.id === r.id && !l.inversa && l.altra?.file === a.file)) return;
@@ -93,7 +96,10 @@ export class Legami {
     ).open();
   }
   /** Toglie il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
-  async scollega(l: Legame) {
+  scollega(l: Legame) {
+    return this.p.annulla.insieme(() => this.stacca(l));
+  }
+  private async stacca(l: Legame) {
     await this.p.note.cambiaFm(l.da, (fm) => {
       const resto = lista(fm[l.relazione.id]).filter((x) => destinazione(x) !== l.link);
       if (resto.length) fm[l.relazione.id] = resto;

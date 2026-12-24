@@ -12,6 +12,7 @@
     "test": "node strumenti/prova.mjs",
     "contenuti": "node strumenti/contenuti.mjs",
     "build": "node strumenti/costruisci.mjs",
+    "rilascio": "node strumenti/rilascio.mjs",
     "prove": "node --test prove/percorsi.mjs"
   },
   "devDependencies": {

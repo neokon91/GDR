@@ -4,6 +4,7 @@ import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext,
 import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
+import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
 import { Contenuti } from "./servizi/contenuti";
@@ -59,6 +60,7 @@ export default class Nucleo extends Plugin {
     (d) => this.tempo.passata(d),
   );
   note = new Note(this);
+  annulla = new Annulla(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);
@@ -159,6 +161,7 @@ export default class Nucleo extends Plugin {
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
     comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
     comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
+    comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
     this.addCommand({
@@ -186,6 +189,15 @@ export default class Nucleo extends Plugin {
   private monta(cosa: (path: string) => ComponentChild, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
     const figlio = new MarkdownRenderChild(el);
     figlio.register(() => render(null, el));
+    // Dentro la scheda Ctrl+Z annulla la scheda; in una casella di testo, quello che si sta scrivendo.
+    figlio.registerDomEvent(el, "keydown", (e) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      const dove = e.target as HTMLElement;
+      if (dove.matches("textarea, input:not([type='checkbox'], [type='radio'])")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void this.annulla.ultima();
+    });
     const disegna = (path: string) => render(<Riparo key={path}>{cosa(path)}</Riparo>, el);
     // Se la nota cambia nome mentre è aperta, Obsidian non rifà i blocchi: resterebbero su quella di prima.
     let path = ctx.sourcePath;

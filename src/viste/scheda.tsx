@@ -6,7 +6,7 @@ import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
-import { Icona, useMondo } from "./comuni";
+import { BottoneAnnulla, Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
 import { Linguette } from "./linguette";
 import { Pannelli } from "./meccaniche";
@@ -17,16 +17,38 @@ import { Riparo } from "./riparo";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
+const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+/** Il tipo manca, o è scritto in un modo che non si riconosce: si dice quale dei due, e si rimedia da qui. */
+function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
+  const file = p.note.file(path);
+  if (!file) return null;
+  const scritto = testo(p.app.metadataCache.getFileCache(file)?.frontmatter?.tipo),
+    simile = scritto && p.config.modello.tipi.find((t) => [t.id, t.nome].some((x) => piano(x) === piano(scritto)));
+  return (
+    <div class="gdr gdr-riga">
+      <span class="gdr-piano">
+        {simile
+          ? `Il tipo di questa nota è scritto «${scritto}».`
+          : scritto
+            ? `Il tipo «${scritto}» non esiste, o è in un pacchetto spento nelle impostazioni.`
+            : "Questa nota non ha ancora un tipo."}
+      </span>
+      {simile ? (
+        <button onClick={() => void p.note.cambiaFm(file, (fm) => void (fm.tipo = simile.id))}>
+          Correggi in «{simile.id}»
+        </button>
+      ) : (
+        <button onClick={() => p.finestraCrea(file.basename, file)}>Scegli il tipo</button>
+      )}
+    </div>
+  );
+}
+
 export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const nota = p.indice.nota(path),
     tipo = nota && p.config.tipo(nota.tipo);
-  if (!nota || !tipo)
-    return (
-      <p class="gdr-piano">
-        Questa nota non ha ancora un tipo: scrivi <code>tipo: luogo</code> nelle proprietà.
-      </p>
-    );
+  if (!nota || !tipo) return <SenzaTipo p={p} path={path} />;
   return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} />;
 }
 
@@ -156,9 +178,12 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   );
   const { colore } = tipo.scheda;
   const comando = (
-    <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
-      <Icona nome={compila ? "eye" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
-    </button>
+    <span class="gdr-comandi">
+      <BottoneAnnulla p={p} path={path} />
+      <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
+        <Icona nome={compila ? "eye" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
+      </button>
+    </span>
   );
   return (
     <div class="gdr gdr-scheda" style={colore && { "--gdr-tinta": `var(--color-${colore})` }}>

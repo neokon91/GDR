@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import {
   aParte,
@@ -412,7 +412,8 @@ function Scrive(props: {
   passa: (verso: 1 | -1) => void;
 }) {
   const r = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  // Subito, prima che si possa premere un tasto.
+  useLayoutEffect(() => {
     const el = r.current?.querySelector<HTMLTextAreaElement>("textarea, input, select, [tabindex='0']");
     el?.focus();
     if (el?.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length);

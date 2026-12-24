@@ -23,7 +23,7 @@ import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
-import { Icona, LinkNota, Quando, Segreto } from "./comuni";
+import { Icona, LinkNota, Segreto } from "./comuni";
 import { Righe } from "./righe";
 
 type Props = { p: Nucleo; nota: Nota; tipo: Tipo };
@@ -222,11 +222,12 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
 /** In Panoramica si vede a che cosa sta lavorando, senza cercarlo fra gli scopi. */
 function Obiettivi(props: Props) {
   const { p, nota } = props,
-    { progetti } = suoi(props, "progetti");
+    { progetti, turno_ogni: ogni } = suoi(props, "progetti", "turno_ogni");
   if (!progetti) return null;
   return (
     <Pannello titolo={progetti.etichetta} segreto vuoto={!leggiRighe(nota.fm.progetti).length}>
       <Righe p={p} nota={nota} campo={progetti} />
+      {ogni && <OgniGiorni p={p} nota={nota} campo={ogni} prima="Avanza da solo ogni" poi="giorni" segna="turno_il" />}
     </Pannello>
   );
 }
@@ -390,13 +391,42 @@ function Effetti({ p, nota }: Props) {
   );
 }
 
+/** «Ogni N giorni», per quello che il tempo muove da solo. */
+function OgniGiorni(props: { p: Nucleo; nota: Nota; campo: Campo; prima: string; poi: string; segna: string }) {
+  const { p, nota, campo, prima, poi, segna } = props;
+  return (
+    <label class="gdr-riga gdr-corto gdr-piano">
+      {prima}
+      <input
+        type="number"
+        min={0}
+        placeholder="—"
+        value={numero(nota.fm[campo.chiave]) ?? ""}
+        onChange={(e) => {
+          const n = Math.min(9999, Math.max(0, Math.floor(Number(e.currentTarget.value) || 0)));
+          cambia(p, nota, (fm) => {
+            // Si conta da oggi: cambiare ritmo non fa scattare quello che è già passato.
+            if (n) fm[campo.chiave] = n;
+            else delete fm[campo.chiave];
+            if (n && p.dati.oggi && (segna === "turno_il" || !testo(fm[segna]))) fm[segna] = p.dati.oggi;
+            if (!n && segna === "turno_il") delete fm[segna];
+          });
+        }}
+      />
+      {poi}
+    </label>
+  );
+}
+
 /** La casa del gruppo: se il mantenimento salta, si rovina di un gradino. */
 export function Rifugio(props: Props) {
   const { p, nota } = props,
-    { pagato_il: pagato } = suoi(props, "pagato_il");
-  if (!pagato || nota.fm.genere !== "rifugio") return null;
+    { pagato_il: pagato, pagare_ogni: ogni } = suoi(props, "pagato_il", "pagare_ogni");
+  if (!pagato || !ogni || nota.fm.genere !== "rifugio") return null;
   const integrita = numero(nota.fm.integrita) ?? 5,
-    grado = props.tipo.campi.find((c) => c.chiave === "integrita")?.opzioni[integrita - 1]?.nome;
+    grado = props.tipo.campi.find((c) => c.chiave === "integrita")?.opzioni[integrita - 1]?.nome,
+    oggi = p.tempo.oggi(),
+    conto = p.tempo.daPagare().find((x) => x.nota.file.path === nota.file.path);
   const metti = (n: number, paga: boolean) =>
     cambia(p, nota, (fm) => {
       fm.integrita = limita(n, 1, 5);
@@ -406,32 +436,40 @@ export function Rifugio(props: Props) {
     <Pannello titolo="Mantenimento">
       <p>
         {testo(nota.fm.mantenimento) || <span class="gdr-piano">Scrivi quanto costa nel campo «Mantenimento».</span>}
-        {testo(nota.fm.pagato_il) && (
-          <>
+        {testo(nota.fm.pagato_il) && <small> Pagato il {testo(nota.fm.pagato_il)}.</small>}
+        {conto && oggi !== null && (
+          <small class={conto.giorno <= oggi ? "gdr-errore" : ""}>
             {" "}
-            <small>pagato il {testo(nota.fm.pagato_il)}</small> <Quando p={p} data={testo(nota.fm.pagato_il)} />
-          </>
+            {conto.detto[0]!.toUpperCase() + conto.detto.slice(1)}.
+          </small>
         )}
       </p>
       <div class="gdr-riga">
         <span>
           Stato: <b>{grado}</b>
         </span>
-        <button
-          class="gdr-piccolo"
-          disabled={!p.dati.oggi}
-          title={p.dati.oggi ? "" : "Prima di' dalla Home che giorno è nel mondo"}
-          onClick={() => metti(integrita, true)}
-        >
-          Pagato
-        </button>
-        <button class="gdr-piccolo" disabled={integrita <= 1} onClick={() => metti(integrita - 1, false)}>
+        {oggi !== null && (
+          <button class="gdr-piccolo" onClick={() => metti(integrita, true)}>
+            Pagato
+          </button>
+        )}
+        <button class="gdr-piccolo" disabled={integrita <= 1} onClick={() => metti(integrita - 1, oggi !== null)}>
           Trascurato
         </button>
         <button class="gdr-lieve gdr-piccolo" disabled={integrita >= 5} onClick={() => metti(integrita + 1, false)}>
           Riparato
         </button>
       </div>
+      {oggi === null ? (
+        <div class="gdr-riga">
+          <span class="gdr-piano">Per segnare i pagamenti serve la data del mondo.</span>
+          <button class="gdr-piccolo" onClick={() => p.tempo.chiedi()}>
+            <Icona nome="calendar" /> Imposta la data
+          </button>
+        </div>
+      ) : (
+        <OgniGiorni p={p} nota={nota} campo={ogni} prima="Si paga ogni" poi="giorni" segna="pagato_il" />
+      )}
     </Pannello>
   );
 }

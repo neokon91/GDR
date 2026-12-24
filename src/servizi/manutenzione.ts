@@ -45,7 +45,7 @@ export class Manutenzione {
         return r && !cache.getFirstLinkpathDest(dove, file.path) ? cache.fileToLinktext(r.f, file.path) : null;
       };
       if (cambiaValore(fm, cambia) !== fm)
-        await this.p.note.cambiaFm(file, (x) => {
+        await this.p.note.aggiorna(file, (x) => {
           for (const [k, v] of Object.entries(x)) x[k] = cambiaValore(v, cambia);
         });
       const testo = await vault.cachedRead(file);
@@ -92,7 +92,7 @@ export class Manutenzione {
         if (!(await app.vault.adapter.exists(path))) await app.vault.adapter.write(path, await app.vault.read(file));
       }
       for (const { file } of vecchie)
-        await note.cambiaFm(file, (fm) => {
+        await note.aggiorna(file, (fm) => {
           const nuovo: Dati | null = migra(fm, da);
           if (!nuovo) return;
           for (const k of Object.keys(fm)) delete fm[k];
