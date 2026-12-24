@@ -192,3 +192,19 @@ test("il mondo è uno solo: niente legami, perché tutto ci sta già dentro", ()
   assert.ok(!notaNuova(mondo, { in_breve: "Un arcipelago" }).includes("gdr-legami"));
   assert.ok(!conTipo("Testo.", mondo).includes("gdr-legami"));
 });
+
+test("ogni entità ha la forma sua, e un tipo che non la dice si legge lo stesso", () => {
+  const guai: string[] = [];
+  const m = leggiModello(
+    BASE,
+    "tipi:\n  nave: { nome: Nave, campi: { ciurma: { etichetta: Ciurma } } }\n  luogo: { scheda: { forte: [boh], legami: [-guida] } }\n",
+    guai,
+    [readFileSync("dati/pacchetti/profondo.yaml", "utf8")],
+  );
+  assert.equal(guai.length, 2);
+  const forma = (id: string) => m.tipi.find((t) => t.id === id)!.scheda;
+  assert.deepEqual([forma("nave").immagine, forma("nave").forte], ["fascia", []]);
+  assert.deepEqual([forma("personaggio").immagine, forma("fazione").immagine], ["ritratto", "stemma"]);
+  for (const t of m.tipi)
+    if (!["nave", "luogo", "sessione", "scontro", "tabella"].includes(t.id)) assert.ok(t.scheda.forte.length, t.id);
+});

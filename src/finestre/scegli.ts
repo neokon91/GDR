@@ -1,4 +1,4 @@
-import { FuzzySuggestModal, SuggestModal, type App } from "obsidian";
+import { FuzzySuggestModal, SuggestModal, type App, type FuzzyMatch } from "obsidian";
 import { cerca, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
@@ -24,6 +24,31 @@ export class Scegli<T> extends FuzzySuggestModal<T> {
   }
   onChooseItem(v: T) {
     this.fatto(v);
+  }
+}
+
+export type Azione = { titolo: string; sotto: string; fai: () => void };
+/** Che cosa aggiungere a una nota: si cerca per nome, e sotto c'è scritto di che si tratta. */
+export class ScegliAzione extends FuzzySuggestModal<Azione> {
+  constructor(
+    app: App,
+    private azioni: Azione[],
+  ) {
+    super(app);
+    this.setPlaceholder("Che cosa vuoi aggiungere?");
+  }
+  getItems() {
+    return this.azioni;
+  }
+  getItemText(a: Azione) {
+    return a.titolo;
+  }
+  renderSuggestion(m: FuzzyMatch<Azione>, el: HTMLElement) {
+    super.renderSuggestion(m, el.createDiv());
+    if (m.item.sotto) el.createEl("small", { text: m.item.sotto });
+  }
+  onChooseItem(a: Azione) {
+    a.fai();
   }
 }
 

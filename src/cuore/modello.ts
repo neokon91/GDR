@@ -21,6 +21,21 @@ export type Campo = {
   /** Nei moduli: segue un campo del mondo, scritto `tipo.campo`. */
   da: string;
 };
+/** Com'è fatta la scheda di un tipo quando si legge: ogni cosa ha la forma di quello che è. */
+export type Forma = {
+  immagine: "ritratto" | "stemma" | "fascia";
+  colore: string;
+  /** Valori brevi, in fila. */
+  riga: string[];
+  /** Relazioni in cima; con `-` davanti, viste dall'altro capo. */
+  legami: string[];
+  /** Un campo da leggere ad alta voce. */
+  citazione: string;
+  /** Le carte in vista. */
+  forte: string[];
+  /** Le carte sono passi: uno porta all'altro. */
+  verso: boolean;
+};
 export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
   id: string;
@@ -37,6 +52,7 @@ export type Tipo = {
   orologio: boolean;
   /** I generi che possono elencare le loro stanze. */
   stanze: string[];
+  scheda: Forma;
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
   uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
@@ -198,6 +214,26 @@ export const cheCose = (campi: Campo[], fm: Dati): string[] =>
 export const diBase = (c: Campo, che: string[]): boolean =>
   riguarda(c, che) && (Array.isArray(c.base) ? c.base.some((x) => che.includes(x)) : c.base);
 
+const COLORI = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
+const IMMAGINI = ["ritratto", "stemma", "fascia"] as const;
+/** La forma della scheda; un nome che il tipo non ha si dice, e si salta. */
+function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
+  const f = oggetto(v);
+  const noti = (chiave: string, x: unknown) =>
+    lista(x)
+      .map(testo)
+      .filter((k) => k in suoi || (guai.push(`${id}, scheda, ${chiave}: il campo «${k}» non c'è`), false));
+  return {
+    immagine: IMMAGINI.find((x) => x === f.immagine) ?? "fascia",
+    colore: COLORI.find((x) => x === f.colore) ?? "",
+    riga: noti("riga", f.riga),
+    legami: lista(f.legami).map(testo),
+    citazione: noti("citazione", f.citazione)[0] ?? "",
+    forte: noti("forte", f.forte),
+    verso: f.verso === true,
+  };
+}
+
 /** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
 export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
   let extra: Dati = {};
@@ -241,6 +277,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       data: testo(t.data),
       orologio: t.orologio === true,
       stanze: lista(t.stanze).map(testo),
+      scheda: forma(t.scheda, id, oggetto(t.campi), guai),
       uno: t.uno === true,
       nasce: oggetto(t.nasce),
     });
@@ -270,6 +307,13 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       catena: r.catena === true,
     });
   }
+  for (const t of tipi)
+    t.scheda.legami = t.scheda.legami.filter((k) => {
+      const r = relazioni.find((x) => x.id === k.replace(/^-/, ""));
+      const va = r && (k.startsWith("-") ? r.a : r.da).includes(t.id);
+      if (!va) guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`);
+      return va;
+    });
   return { tipi, relazioni };
 }
 

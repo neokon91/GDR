@@ -5,7 +5,8 @@ Apri la **Home** dal globo nella barra a sinistra. Da lì si fa tutto: cercare, 
 ## Tre cose da sapere
 
 - **Scrivi e collega.** Cita un'altra nota nel testo con `[[`. In fondo alla nota trovi la proposta: «vive qui», «è nemico di». L'altra nota lo sa da sola. Con la matita scrivi perché: «gli ha ucciso il fratello».
-- **Di' che cos'è.** Scegli il genere (un insediamento, un dungeon, una rovina) e compaiono i campi che gli servono. «Aggiungi» mostra gli altri. L'occhio barrato vuol dire: solo per te.
+- **Di' che cos'è.** Scegli il genere (un insediamento, un dungeon, una rovina) e compaiono i campi che gli servono. «Altro…» mostra quelli che restano. L'occhio barrato vuol dire: solo per te.
+- **Leggi e compila.** Una scheda mostra solo quello che hai scritto. Tocca un valore per cambiarlo; «Compila» mostra tutti i campi in fila, «Altro…» li cerca per nome.
 - **Il mondo:** premi il suo nome in cima alla Home. Premessa, tono, che cosa sanno tutti, che cosa non esiste, e di che cosa al tavolo non si parla.
 - **Personaggi:** di' che parte hanno. Una comparsa sta in quattro righe; un antagonista ha un piano, una prossima mossa e un punto debole.
 - **Creature:** scegli il tipo (bestia, drago, non morto…). Se ce n'è una sola al mondo spuntalo: compaiono tana, piano e prossima mossa.

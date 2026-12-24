@@ -2,10 +2,22 @@
 import { MarkdownView, normalizePath, Notice, TFile } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
-import { allaNascita, conTipo, destinazione, eImmagine, eMappa, nomeFile, notaNuova } from "../cuore/modello";
+import { segueIlMondo } from "../cuore/gioco";
+import {
+  allaNascita,
+  conTipo,
+  destinazione,
+  eImmagine,
+  eMappa,
+  leggibile,
+  nomeFile,
+  notaNuova,
+  type Campo,
+} from "../cuore/modello";
 import type { Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
+import type { Nota } from "./indice";
 
 export class Note {
   constructor(private p: Nucleo) {}
@@ -36,6 +48,16 @@ export class Note {
     } catch {
       new Notice(`Non riesco a leggere le proprietà di «${file.basename}»: controllale a mano.`);
     }
+  }
+  /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
+  scriviCampo(nota: Nota, c: Campo, v: unknown, tieni = false) {
+    return this.cambiaFm(nota.file, (fm) => {
+      const prima = fm[c.chiave];
+      if (tieni || (leggibile(c, v) && v !== false)) fm[c.chiave] = v;
+      else delete fm[c.chiave];
+      const m = this.p.config.modulo;
+      if (m) segueIlMondo(fm, m, nota.tipo, c.chiave, prima);
+    });
   }
   async cambiaTesto(path: string, fn: (t: string) => string) {
     const f = this.file(path);

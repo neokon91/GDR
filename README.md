@@ -92,6 +92,9 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`), e anche un sì può averne: una creatura `unica` ha un piano e una tana. Per esempio: un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
 - **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
+- **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, riga breve, legami in cima, citazione, carte in
+  vista e se le carte sono passi; il resto va in elenco, i segreti a parte. Si legge, e un tocco su un valore lo modifica;
+  «Compila» mostra tutti i campi in fila. Un tipo dell'utente senza `scheda` si legge lo stesso.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
 - **Il motivo di un legame è il testo del suo link:** `[[Voss|gli ha ucciso il fratello]]`. Obsidian lo segue quando la nota

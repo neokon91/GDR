@@ -1,23 +1,22 @@
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
+import type { Tipo } from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
+import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { Icona, useMondo } from "./comuni";
 import { Gioco } from "./gioco";
 import { Mappa } from "./mappa";
-import { SchedaOrologio } from "./orologio";
+import { Lettura, scritto } from "./lettura";
+import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
-/** La scheda di una nota: solo i campi che servono, gli altri dietro «Aggiungi»; sotto, la parte del gioco. */
 export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
-  // Finché non si sa, non si propone.
-  const [elencate, setElencate] = useState(true);
-  useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
   const nota = p.indice.nota(path),
     tipo = nota && p.config.tipo(nota.tipo);
   if (!nota || !tipo)
@@ -26,36 +25,60 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
         Questa nota non ha ancora un tipo: scrivi <code>tipo: luogo</code> nelle proprietà.
       </p>
     );
+  return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} />;
+}
+
+/**
+ * La scheda si legge; «Compila» mostra tutti i campi del suo genere in fila, per chi sta costruendo. Una nota appena
+ * nata si apre già così, e ci resta finché non si dice «Leggi»: non cambia forma sotto le dita.
+ */
+function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number }) {
+  const { fm, file } = nota,
+    path = file.path;
+  const nuova = () => !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, fm));
+  const [compila, setCompila] = useState(() => p.schermo.compila.has(path) || nuova());
+  const cambia = () => {
+    if (compila) p.schermo.compila.delete(path);
+    else p.schermo.compila.add(path);
+    setCompila(!compila);
+  };
+  // Finché non si sa, non si propone.
+  const [elencate, setElencate] = useState(true);
+  useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
   // Un link vuoto per Obsidian è la nota stessa: senza immagine non si cerca niente.
-  const dove = destinazione(nota.fm.immagine) || destinazione(nota.fm.image),
-    img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null;
-  const orologio = tipo.orologio ? leggiOrologio(nota.fm) : null;
+  const dove = destinazione(fm.immagine) || destinazione(fm.image),
+    img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null,
+    src = img && p.app.vault.getResourcePath(img);
+  const orologio = tipo.orologio ? leggiOrologio(fm) : null;
   // In un dungeon le stanze sono il punto: il bottone sta in vista. Altrove è una possibilità fra le altre.
-  const senzaStanze =
-    tipo.stanze.includes(testo(nota.fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
-  const inVista = nota.fm.genere === tipo.stanze[0];
+  const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
+  const inVista = fm.genere === tipo.stanze[0];
   const altro = [
-    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", icona: "door-open", fai: senzaStanze }] : []),
+    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", sotto: "un elenco nella nota", fai: senzaStanze }] : []),
     ...(tipo.orologio && !orologio
-      ? [{ titolo: "Orologio", icona: "clock", fai: () => void p.tempo.passi(nota, 6) }]
+      ? [
+          {
+            titolo: "Orologio",
+            sotto: "qualcosa che avanza, un passo alla volta",
+            fai: () => void p.tempo.passi(nota, 6),
+          },
+        ]
       : []),
-    ...(img ? [] : [{ titolo: "Immagine", icona: "image", fai: () => p.note.scegliImmagine(nota.file) }]),
-    ...(nota.fm.mappa ? [] : [{ titolo: "Mappa", icona: "map", fai: () => p.note.scegliMappa(nota.file) }]),
+    ...(img
+      ? []
+      : [{ titolo: "Immagine", sotto: "una che sta già nel vault", fai: () => p.note.scegliImmagine(file) }]),
+    ...(fm.mappa
+      ? []
+      : [
+          {
+            titolo: "Mappa",
+            sotto: "un'immagine, una scena di Atlas, un disegno",
+            fai: () => p.note.scegliMappa(file),
+          },
+        ]),
   ];
-  return (
-    <div class="gdr gdr-scheda">
-      <div class="gdr-testa">
-        <span class="gdr-piano">
-          <Icona nome={tipo.icona} /> {tipo.nome}
-        </span>
-        {tipo.domanda && <em>{tipo.domanda}</em>}
-      </div>
-      <div class={img ? "gdr-con-immagine" : ""}>
-        {img && <img src={p.app.vault.getResourcePath(img)} alt={nota.nome} />}
-        <div>
-          <Campi p={p} nota={nota} tipo={tipo} altro={altro} />
-        </div>
-      </div>
+  const parti = (
+    <>
       {senzaStanze && inVista && (
         <button class="gdr-inizio" onClick={senzaStanze}>
           <Icona nome="door-open" /> Elenca le stanze
@@ -63,12 +86,48 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
       )}
       {orologio && (
         <Riparo>
-          <SchedaOrologio p={p} nota={nota} o={orologio} />
+          {compila ? (
+            <SchedaOrologio p={p} nota={nota} o={orologio} />
+          ) : (
+            <LeggiOrologio p={p} nota={nota} o={orologio} />
+          )}
         </Riparo>
       )}
       <Riparo>
         <Mappa p={p} path={path} />
       </Riparo>
+    </>
+  );
+  const { colore } = tipo.scheda;
+  const comando = (
+    <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
+      <Icona nome={compila ? "book-open" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
+    </button>
+  );
+  return (
+    <div class="gdr gdr-scheda" style={colore && { "--gdr-tinta": `var(--color-${colore})` }}>
+      {compila ? (
+        <>
+          <div class="gdr-testa">
+            <span class="gdr-tipo-nota">
+              <Icona nome={tipo.icona} /> {tipo.nome}
+            </span>
+            {comando}
+          </div>
+          {tipo.domanda && <em class="gdr-domanda">{tipo.domanda}</em>}
+          <div class={src ? "gdr-con-immagine" : ""}>
+            {src && <img src={src} alt={nota.nome} />}
+            <div>
+              <Campi p={p} nota={nota} tipo={tipo} altro={altro} />
+            </div>
+          </div>
+          {parti}
+        </>
+      ) : (
+        <Lettura p={p} nota={nota} tipo={tipo} img={src} altro={altro} comando={comando}>
+          {parti}
+        </Lettura>
+      )}
       <Tavolo p={p} nota={nota} img={img} />
       <Riparo>
         <Gioco p={p} path={path} />

@@ -1,6 +1,7 @@
 import { Component, MarkdownRenderer, setIcon } from "obsidian";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { motivo, senzaLink } from "../cuore/modello";
 import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
 
@@ -44,7 +45,7 @@ export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; pa
   return <div ref={r} class={classe} />;
 }
 
-export function LinkNota({ p, nota, da }: { p: Nucleo; nota: Nota; da?: string }) {
+export function LinkNota({ p, nota, da, nome }: { p: Nucleo; nota: Nota; da?: string; nome?: string }) {
   const t = p.config.tipo(nota.tipo);
   return (
     <a
@@ -67,8 +68,22 @@ export function LinkNota({ p, nota, da }: { p: Nucleo; nota: Nota; da?: string }
         })
       }
     >
-      <Icona nome={t?.icona ?? "file"} /> {nota.nome}
+      <Icona nome={t?.icona ?? "file"} /> {nome || nota.nome}
     </a>
+  );
+}
+
+/** Un testo dell'utente coi suoi `[[link]]` che si aprono. */
+export function ConLink({ p, testo: t, da }: { p: Nucleo; testo: string; da: string }) {
+  return (
+    <>
+      {t.split(/(\[\[[^\]]+\]\])/).map((x, i) => {
+        if (i % 2 === 0) return x;
+        const f = p.note.risolvi(x, da),
+          nota = f && p.indice.nota(f.path);
+        return nota ? <LinkNota key={i} p={p} nota={nota} da={da} nome={motivo(x)} /> : senzaLink(x);
+      })}
+    </>
   );
 }
 

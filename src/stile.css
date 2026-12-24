@@ -193,6 +193,258 @@
 .gdr-cresce > textarea:focus {
   border-color: var(--background-modifier-border-focus);
 }
+
+/* LA SCHEDA DA LEGGERE. La forma la dice il tipo: ritratto, stemma o fascia; carte, passi, citazione. */
+.gdr-tipo-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-genere::before {
+  content: "·";
+  color: var(--text-faint);
+}
+.gdr-tipo-nota > .gdr-icona {
+  padding: var(--size-4-1);
+  border-radius: var(--radius-s);
+  color: var(--gdr-tinta, var(--gdr-accento));
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 15%, transparent);
+}
+.gdr-domanda {
+  color: var(--text-muted);
+}
+.gdr-lettura {
+  display: grid;
+  gap: var(--size-4-4);
+}
+.gdr-lettura > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) {
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+}
+.gdr-figura.gdr-con-stemma {
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+}
+.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) > :is(img, .gdr-senza-ritratto) {
+  grid-column: 1;
+}
+.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) > .gdr-presenta {
+  grid-column: 2;
+}
+.gdr-lettura > img {
+  width: 100%;
+  border-radius: var(--gdr-raggio);
+  align-self: start;
+}
+.gdr-con-ritratto > img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+}
+.gdr-con-fascia > img {
+  max-height: 15rem;
+  object-fit: cover;
+}
+.gdr button.gdr-senza-ritratto {
+  aspect-ratio: 1;
+  width: 100%;
+  align-self: start;
+  background: none;
+  box-shadow: none;
+  border: 1px dashed var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+  color: var(--text-faint);
+  --icon-size: 2rem;
+}
+.gdr-figura:has(> .gdr-senza-ritratto) {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.gdr-senza-ritratto .gdr-icona {
+  --icon-size: 2rem;
+}
+.gdr-presenta {
+  display: grid;
+  gap: var(--size-4-2);
+  align-content: start;
+  justify-items: start;
+}
+.gdr-presenta > * {
+  max-width: 100%;
+}
+.gdr button.gdr-genere {
+  padding: 0;
+  color: var(--text-normal);
+  min-height: 0;
+  font-size: var(--font-ui-small);
+}
+.gdr-frase {
+  font-size: var(--font-ui-large);
+  line-height: 1.35;
+  width: 100%;
+}
+.gdr-breve {
+  gap: var(--size-4-1) var(--size-4-2);
+}
+.gdr-breve > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--size-4-1);
+}
+.gdr-breve > span:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--size-4-1);
+  color: var(--text-faint);
+}
+/* Sul pannello l'accento da solo è troppo chiaro per leggerci un nome. */
+.gdr-lettura a.gdr-link {
+  color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
+}
+.gdr-in-cima {
+  gap: var(--size-4-1) var(--size-4-4);
+}
+.gdr blockquote.gdr-citazione {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.gdr-citazione .gdr-valore > span::before {
+  content: "«";
+}
+.gdr-citazione .gdr-valore > span::after {
+  content: "»";
+}
+.gdr-carte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--size-4-3);
+}
+.gdr-carte > section {
+  position: relative;
+  padding: var(--size-4-3);
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-carte > .gdr-vuota {
+  background: none;
+  border-style: dashed;
+}
+.gdr-vuota button.gdr-lieve {
+  padding: 0;
+  justify-content: start;
+  text-align: start;
+  color: var(--text-muted);
+}
+.gdr-lettura h3 {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--text-muted);
+}
+.gdr-carte.gdr-verso {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--size-4-6);
+}
+.gdr-verso > section:not(:first-child)::before {
+  content: "→";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: var(--size-4-6);
+  text-align: center;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+.gdr dl.gdr-letti {
+  margin: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-letti > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-letti dt {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr-letti dd {
+  margin: 0;
+}
+.gdr-per-te {
+  padding: var(--size-4-3);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-per-te h3 {
+  margin-bottom: var(--size-4-2);
+}
+.gdr-voce-breve {
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+}
+.gdr-valore {
+  cursor: text;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* La matita c'è per chi usa la tastiera, e quando ci passi sopra: ferma, sarebbe rumore su ogni riga. */
+.gdr-valore > button.gdr-x {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: var(--size-4-1);
+  opacity: 0;
+}
+.gdr-valore:hover > button.gdr-x,
+.gdr-valore > button.gdr-x:focus-visible {
+  opacity: 1;
+}
+.gdr-breve .gdr-valore > button.gdr-x,
+.is-mobile .gdr-valore > button.gdr-x {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.gdr-breve .gdr-valore > button.gdr-x:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.gdr-scrive {
+  width: 100%;
+  font-style: normal;
+}
+.gdr-mancano {
+  gap: var(--size-4-1);
+}
+.gdr ol.gdr-passi {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.gdr-passi li {
+  color: var(--text-muted);
+}
+.gdr-passi .gdr-fatto {
+  text-decoration: line-through;
+}
+.gdr-passi .gdr-ora {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
 .gdr-fitti > div {
   grid-template-columns: 8rem minmax(0, 1fr);
 }
@@ -600,8 +852,27 @@ button.gdr-dado {
 @container (max-width: 26rem) {
   .gdr-con-immagine,
   .gdr-fitti > div,
-  .gdr-campi > div {
+  .gdr-campi > div,
+  .gdr-letti > div,
+  .gdr-carte.gdr-verso {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-letti > div {
+    gap: 0;
+  }
+  .gdr-verso > section:not(:first-child)::before {
+    content: "↓";
+    right: auto;
+    left: 0;
+    width: 100%;
+    top: auto;
+    bottom: 100%;
+    transform: none;
+    line-height: var(--size-4-6);
+  }
+  .gdr-figura.gdr-con-ritratto,
+  .gdr-figura:has(> .gdr-senza-ritratto) {
+    grid-template-columns: 5rem minmax(0, 1fr);
   }
   .gdr-campi > div {
     gap: 0;

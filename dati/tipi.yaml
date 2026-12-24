@@ -21,6 +21,11 @@
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
 #   stanze    i generi che possono elencare le loro stanze nella nota
+#   scheda    com'è fatta la scheda quando si legge. Quello che non è nominato va sotto, in elenco:
+#             `riga` valori brevi in fila; `legami` relazioni in cima, con `-` davanti quelle scritte dall'altra nota;
+#             `citazione` un campo da leggere ad alta voce; `forte` fino a quattro carte in vista, le prime scritte;
+#             `verso` le carte sono passi, uno porta all'altro, e quelle vuote si vedono; `immagine` ritratto, stemma
+#             o fascia; `colore` red, orange, yellow, green, cyan, blue, purple, pink
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
 
@@ -216,6 +221,7 @@ tipi:
     cartella: Mondo
     uno: true
     domanda: Che cosa non può restare com'è?
+    scheda: { riga: [filone, scala, magico], forte: [tutti_sanno, cambia, verita] }
     campi:
       in_breve: { base: true, etichetta: La premessa, aiuto: "quello che diresti per convincere qualcuno a giocarci" }
       tono: { base: true }
@@ -254,6 +260,14 @@ tipi:
       piano: un altro mondo, con altre regole
     # Dove le stanze si possono elencare nella nota.
     stanze: [dungeon, edificio, rovina]
+    scheda:
+      {
+        colore: green,
+        riga: [terreno, dimensione, popolazione, ricchezza, livelli, carattere, stato],
+        legami: [si_trova_in, -controlla, capoluogo_di],
+        citazione: atmosfera,
+        forte: [tensione, regole, reazione, minaccia, occupanti, uscita, governo, uso],
+      }
     campi:
       in_breve: { base: true }
       atmosfera: { base: true }
@@ -330,6 +344,15 @@ tipi:
       principale: torna spesso, e cambia
       antagonista: vuole qualcosa che al gruppo costa
       comparsa: una scena, forse due
+    scheda:
+      {
+        colore: blue,
+        immagine: ritratto,
+        riga: [ruolo, titolo, eta, pronomi, stato, verso_di_voi],
+        legami: [si_trova_in, guida, fa_parte_di, serve],
+        citazione: frase,
+        forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi],
+      }
     campi:
       in_breve: { base: [giocante, principale, antagonista] }
       ruolo: { base: true }
@@ -390,6 +413,14 @@ tipi:
       non morto: è morto, e non è bastato
       umanoide: ha una lingua, un popolo, delle usanze
       vegetale: pianta o fungo che si muove, o che pensa
+    scheda:
+      {
+        colore: red,
+        immagine: ritratto,
+        riga: [unica, stato, diffusione, verso_di_voi],
+        legami: [specie_di, si_trova_in, serve, guida],
+        forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole],
+      }
     campi:
       unica: { base: true }
       in_breve: { base: true }
@@ -455,6 +486,16 @@ tipi:
       esercito: esiste per combattere
       banda: vive fuori dalla legge
       movimento: vuole cambiare le cose
+    scheda:
+      {
+        colore: purple,
+        immagine: stemma,
+        riga: [stato, portata, verso_di_voi],
+        legami: [-guida, ha_sede_in, controlla, fa_parte_di],
+        citazione: motto,
+        forte: [obiettivo, mossa, conseguenza],
+        verso: true,
+      }
     campi:
       in_breve: { base: true }
       obiettivo: { base: true, segreto: true }
@@ -499,6 +540,14 @@ tipi:
       calamità: una sciagura che dura e si allarga
       intrigo: qualcuno trama, e gli altri non lo sanno
       ricorrenza: torna, e tutti lo aspettano
+    scheda:
+      {
+        colore: orange,
+        riga: [quando, stato, portata, durata],
+        legami: [si_trova_in, coinvolge, -causa],
+        forte: [perche, mossa, conseguenza],
+        verso: true,
+      }
     campi:
       in_breve: { base: true }
       quando: { base: true }
@@ -536,6 +585,13 @@ tipi:
       caccia: c'è da trovare e fermare qualcuno
       esplorazione: c'è da andare dove nessuno sa
       difesa: c'è da resistere
+    scheda:
+      {
+        colore: yellow,
+        riga: [status, kind, entro, durata],
+        legami: [affidata_da, si_trova_in, coinvolge],
+        forte: [obiettivo, rewards, complicazione, conseguenza],
+      }
     campi:
       obiettivo: { base: true, aiuto: "riportare il guardiano al faro" }
       status: {}
@@ -564,6 +620,15 @@ tipi:
       reliquia: conta per ciò che è stato
       tesoro: vale, e basta
       veicolo: porta altrove
+    scheda:
+      {
+        colore: cyan,
+        immagine: ritratto,
+        riga: [valore, stato, durata, equipaggio],
+        legami: [-possiede, si_trova_in, -ha_creato],
+        citazione: contenuto,
+        forte: [uso, potere, prezzo, rimedio],
+      }
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -592,6 +657,15 @@ tipi:
       documento: è scritto
       voce: si sente in giro
       visione: arriva da altrove
+    scheda:
+      {
+        colore: pink,
+        riga: [affidabilita, svelato],
+        legami: [porta_a, si_trova_in],
+        citazione: contenuto,
+        forte: [dove, in_breve, verita],
+        verso: true,
+      }
     campi:
       in_breve: { base: true, etichetta: Che cosa scoprono, aiuto: "la serratura è stata forzata da dentro" }
       dove: { base: true }

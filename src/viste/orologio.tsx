@@ -1,3 +1,4 @@
+import { useState } from "preact/hooks";
 import { compiuto, inCorso, MASSIMO, prossimo, type Orologio } from "../cuore/tempo";
 import { campoLibero } from "../cuore/modello";
 import { numero, testo } from "../cuore/valori";
@@ -71,6 +72,39 @@ export function Minaccia({ p, nota, o }: Props) {
           </p>
         )}
         <Bottoni p={p} nota={nota} o={o} />
+      </div>
+    </div>
+  );
+}
+
+/** L'orologio quando si legge: a che punto è, e che cosa si è già visto. I passi si scrivono con la matita. */
+export function LeggiOrologio(props: Props) {
+  const { o } = props;
+  const [scrivi, setScrivi] = useState(false);
+  if (scrivi) return <SchedaOrologio {...props} />;
+  return (
+    <div class="gdr-parte">
+      <div class="gdr-minaccia">
+        <Spicchi o={o} />
+        <div>
+          <b>{o.fermato ? "Fermato" : compiuto(o) ? "Si è compiuto" : `${o.passi} di ${o.totali}`}</b>
+          <ol class="gdr-passi">
+            {o.presagi.map(
+              (t, i) =>
+                t && (
+                  <li key={i} value={i + 1} class={i < o.passi ? "gdr-fatto" : i === o.passi ? "gdr-ora" : ""}>
+                    {t}
+                  </li>
+                ),
+            )}
+          </ol>
+          <div class="gdr-riga">
+            <Bottoni {...props} />
+            <button class="gdr-lieve" onClick={() => setScrivi(true)}>
+              Scrivi i passi
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

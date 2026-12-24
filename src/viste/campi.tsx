@@ -1,7 +1,6 @@
-import { Menu } from "obsidian";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
-import { segueIlMondo } from "../cuore/gioco";
+import { ScegliAzione, type Azione } from "../finestre/scegli";
 import { cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
@@ -17,7 +16,9 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
   coppie: {},
   voci: [],
 };
-type Azione = { titolo: string; icona: string; fai: () => void };
+/** Che cos'è un campo, detto a chi lo sta cercando fra gli altri. */
+export const sottoCampo = (c: Campo) =>
+  [c.segreto ? "solo per te" : "", c.aiuto || c.opzioni.map((o) => o.nome).join(", ")].filter(Boolean).join(" · ");
 
 /**
  * I campi di una nota: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri stanno dietro
@@ -43,40 +44,13 @@ export function Campi({
   const visti = tipo.campi.filter((c) => Object.hasOwn(fm, c.chiave) || base(c));
   const ordinati = [...visti.filter(base), ...visti.filter((c) => !base(c))];
   const assenti = suoi.filter((c) => !visti.includes(c));
-  const scrivi = (c: Campo, v: unknown) =>
-    void p.note.cambiaFm(file, (x) => {
-      const prima = x[c.chiave];
-      // Un campo di base vuoto si vede comunque: nella nota non serve.
-      if (base(c) && !leggibile(c, v)) delete x[c.chiave];
-      else x[c.chiave] = v;
-      const m = p.config.modulo;
-      if (m) segueIlMondo(x, m, tipo.id, c.chiave, prima);
-    });
-  const aggiungi = (e: MouseEvent) => {
-    const m = new Menu();
-    const parte = (titolo: string, campi: Campo[]) => {
-      if (!campi.length) return;
-      m.addSeparator();
-      m.addItem((i) => i.setTitle(titolo).setIsLabel(true));
-      for (const c of campi) m.addItem((i) => i.setTitle(c.etichetta).onClick(() => scrivi(c, VUOTO[c.tipo])));
-    };
-    const comuni = assenti.filter((c) => !c.per.length);
-    parte(
-      testo(fm.genere),
-      assenti.filter((c) => c.per.length),
-    );
-    parte(
-      tipo.nome,
-      comuni.filter((c) => !c.segreto),
-    );
-    parte(
-      "Solo per te",
-      comuni.filter((c) => c.segreto),
-    );
-    if (altro.length) m.addSeparator();
-    for (const a of altro) m.addItem((i) => i.setTitle(a.titolo).setIcon(a.icona).onClick(a.fai));
-    m.showAtMouseEvent(e);
-  };
+  // Un campo di base vuoto si vede comunque: nella nota non serve.
+  const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !base(c));
+  const aggiungi = () =>
+    new ScegliAzione(p.app, [
+      ...assenti.map((c) => ({ titolo: c.etichetta, sotto: sottoCampo(c), fai: () => scrivi(c, VUOTO[c.tipo]) })),
+      ...altro,
+    ]).open();
   return (
     <>
       <dl class="gdr-campi">

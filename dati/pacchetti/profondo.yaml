@@ -25,6 +25,7 @@ tipi:
     icona: languages
     cartella: Culture
     domanda: Che cosa per loro è normale, e per gli altri no?
+    scheda: { colore: orange, legami: [si_trova_in, venera, parla], forte: [valori, usanza, tabu] }
     campi:
       in_breve: { base: true }
       valori: { base: true }
@@ -44,6 +45,14 @@ tipi:
     icona: users
     cartella: Popoli
     domanda: Che cosa si racconta di loro che non è vero?
+    scheda:
+      {
+        colore: blue,
+        immagine: ritratto,
+        riga: [diffusione, vita],
+        legami: [si_trova_in, appartiene_a],
+        forte: [dote, dicerie, verita],
+      }
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -67,6 +76,14 @@ tipi:
       spirito: abita qualcosa, e non se ne allontana
       antenato: era come noi
       primordiale: c'era prima
+    scheda:
+      {
+        colore: yellow,
+        immagine: ritratto,
+        riga: [portata],
+        legami: [-venera, si_trova_in],
+        forte: [ambito, chiede, offre],
+      }
     campi:
       in_breve: { base: true }
       ambito: { base: true }
@@ -87,6 +104,7 @@ tipi:
     cartella: Epoche
     data: inizio
     domanda: Che cosa ne resta ancora in piedi?
+    scheda: { colore: orange, legami: [segue, -segue], forte: [inizio, fine, resta], verso: true }
     campi:
       in_breve: { base: true }
       inizio: { base: true }
@@ -105,6 +123,7 @@ tipi:
       dotta: si scrive più di quanto si parli
       sacra: si usa solo nei riti
       gergo: serve a non farsi capire
+    scheda: { colore: cyan, riga: [diffusione], legami: [-parla], forte: [suono, parole, scrittura] }
     campi:
       in_breve: { base: true }
       suono: { base: true }
@@ -122,6 +141,14 @@ tipi:
       mito: spiega perché le cose sono così
       leggenda: racconta di qualcuno, e ingrandisce
       profezia: dice che cosa accadrà
+    scheda:
+      {
+        colore: purple,
+        riga: [stato, diffusione],
+        legami: [racconta_di],
+        citazione: contenuto,
+        forte: [condizioni, verita],
+      }
     campi:
       in_breve: { base: true }
       contenuto: { base: true, etichetta: Come la si racconta, aiuto: "con le parole di chi la dice" }
@@ -143,6 +170,14 @@ tipi:
       divieto: una cosa che non si può più fare
       privilegio: una cosa che può fare solo qualcuno
       trattato: due poteri si sono messi d'accordo
+    scheda:
+      {
+        colore: red,
+        riga: [stato, quando],
+        legami: [-emana, vale_in],
+        citazione: contenuto,
+        forte: [pena, chiede, offre, interesse],
+      }
     campi:
       contenuto: { base: true, etichetta: Che cosa stabilisce, aiuto: "nessuna luce sui moli dopo il tramonto" }
       pena: { per: [legge, divieto], base: true }
@@ -163,6 +198,14 @@ tipi:
       prodotto: qualcuno la lavora
       lusso: serve a mostrare che la si ha
       magica: fa cose che le altre non fanno
+    scheda:
+      {
+        colore: green,
+        immagine: ritratto,
+        riga: [diffusione, valore],
+        legami: [-produce, -controlla, -dipende_da],
+        forte: [uso, origine, prezzo],
+      }
     campi:
       in_breve: { base: true }
       uso: { base: true }
@@ -178,6 +221,7 @@ tipi:
     icona: sparkles
     cartella: Magie
     domanda: Che cosa toglie a chi la usa?
+    scheda: { colore: purple, riga: [stato], legami: [-usa], forte: [origine, limiti, prezzo] }
     campi:
       in_breve: { base: true }
       origine: { base: true, etichetta: Da dove viene, aiuto: "dal sale, e da chi ci è morto" }
