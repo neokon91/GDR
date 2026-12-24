@@ -51,7 +51,7 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
           )}
         </div>
       ))}
-      {children || (!tutte.length && !nuova && <p class="gdr-piano">Niente qui.</p>)}
+      {children || (!tutte.length && !nuova && <p class="gdr-piano">Nessuna voce.</p>)}
       {nuova && (
         <Aggiungi
           p={p}

@@ -2,30 +2,36 @@
 nome: Worldbuilding profondo
 descrizione: Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia.
 campi:
-  nomi: { etichetta: Come sono i nomi, aiuto: "brevi, con la madre al posto del cognome" }
-  cibo: { etichetta: Che cosa si mangia, aiuto: "pane di alghe, mai carne rossa" }
-  morti: { etichetta: Che cosa fanno dei morti, aiuto: "li affidano alla marea" }
-  feste: { etichetta: Feste, tipo: lista, aiuto: "Notte dei fuochi, Prima rete" }
-  dote: { etichetta: Una dote, aiuto: "vedono nel buio, ma non i colori" }
-  vita: { etichetta: Quanto vivono, aiuto: "sessant'anni, gli ultimi venti in mare" }
-  ambito: { etichetta: Su che cosa ha potere, aiuto: "maree, promesse, naufraghi" }
-  silenzio: { etichetta: Su cosa tace, segreto: true, aiuto: "la domanda a cui non risponde mai" }
-  inizio: { etichetta: Inizia con, aiuto: "980, la fondazione" }
-  fine: { etichetta: Finisce con, aiuto: "1021, il grande crollo" }
-  suono: { etichetta: Come suona, aiuto: "consonanti dure, niente erre" }
-  scrittura: { etichetta: Come si scrive, aiuto: "nodi su una corda" }
-  parole: { etichetta: Parole da usare al tavolo, tipo: lista, aiuto: "seth = mare, oru = casa" }
-  condizioni: { etichetta: Perché si avveri, segreto: true, aiuto: "tre campane, e nessuno a suonarle" }
-  pena: { etichetta: Che cosa rischia chi la viola, aiuto: "la mano, o l'esilio" }
-  interesse: { etichetta: A chi conviene, segreto: true, aiuto: "a chi l'ha scritta, di solito" }
-  limiti: { etichetta: Che cosa non può fare, aiuto: "mai riportare chi è annegato" }
+  nomi: { etichetta: Nomi tipici, aiuto: "Esempi e regole di composizione" }
+  cibo: { etichetta: Cucina, aiuto: "Piatti e ingredienti comuni" }
+  morti: { etichetta: Riti funebri, aiuto: "Sepoltura e lutto" }
+  feste: { etichetta: Festività, tipo: lista, aiuto: "Es. Festa del raccolto" }
+  dote: { etichetta: Tratto distintivo, aiuto: "Capacità o caratteristica fisica" }
+  vita: { etichetta: Longevità, aiuto: "Es. 60 anni" }
+  ambito: { etichetta: Domini, aiuto: "Es. mare, tempeste, viaggi" }
+  silenzio: { etichetta: Argomento taciuto, segreto: true, aiuto: "Domanda a cui non risponde" }
+  inizio: { etichetta: Inizio, aiuto: "Es. 980" }
+  fine: { etichetta: Fine, aiuto: "Es. 1021" }
+  suono: { etichetta: Pronuncia, aiuto: "Suoni caratteristici" }
+  scrittura: { etichetta: Scrittura, aiuto: "Alfabeto e supporti" }
+  parole: { etichetta: Vocaboli, tipo: lista, aiuto: "Es. seth = mare, oru = casa" }
+  condizioni: { etichetta: Condizioni, segreto: true, aiuto: "Che cosa deve accadere perché si avveri" }
+  pena: { etichetta: Pena, aiuto: "Es. multa, esilio" }
+  interesse: { etichetta: Beneficiari, segreto: true, aiuto: "Chi trae vantaggio dalla norma" }
+  limiti: { etichetta: Limiti, aiuto: "Che cosa non è possibile fare" }
 tipi:
   cultura:
     nome: Cultura
     icona: languages
     cartella: Culture
-    domanda: Che cosa per loro è normale, e per gli altri no?
-    scheda: { colore: orange, legami: [si_trova_in, venera, parla], forte: [valori, usanza, tabu] }
+    scheda:
+      colore: orange
+      legami: [si_trova_in, venera, parla]
+      forte: [valori, usanza, tabu]
+      parti:
+        Vita quotidiana: [nomi, cibo, feste, morti, economia]
+        Immagine: [simbolo, dicerie]
+      elenchi: [-appartiene_a]
     campi:
       in_breve: { base: true }
       valori: { base: true }
@@ -37,22 +43,23 @@ tipi:
       morti: {}
       economia: {}
       simbolo: {}
-      dicerie: { etichetta: Che cosa ne dicono gli altri }
+      dicerie: { etichetta: Reputazione, aiuto: "Opinione degli altri popoli" }
       gancio: {}
       verita: {}
   popolo:
     nome: Popolo
     icona: users
     cartella: Popoli
-    domanda: Che cosa si racconta di loro che non è vero?
     scheda:
-      {
-        colore: blue,
-        immagine: ritratto,
-        riga: [diffusione, vita],
-        legami: [si_trova_in, appartiene_a],
-        forte: [dote, dicerie, verita],
-      }
+      colore: blue
+      immagine: ritratto
+      riga: [vita, diffusione]
+      legami: [si_trova_in, appartiene_a]
+      forte: [aspetto, dote, dicerie]
+      parti:
+        Caratteristiche: [nomi, ambiente]
+        Storia: [origine]
+      elenchi: [-appartiene_a, venera, parla]
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -62,34 +69,35 @@ tipi:
       nomi: {}
       ambiente: {}
       diffusione: {}
-      origine: { aiuto: "da dove dicono di venire" }
+      origine: { aiuto: "Terra e storia di provenienza" }
       gancio: {}
       verita: {}
   divinita:
     nome: Divinità
     icona: sun
     cartella: Divinità
-    domanda: Che cosa chiede, e che cosa dà in cambio?
     generi:
-      maggiore: la conoscono tutti
-      minore: di un posto, di un mestiere, di una famiglia
-      spirito: abita qualcosa, e non se ne allontana
-      antenato: era come noi
-      primordiale: c'era prima
+      maggiore: culto diffuso
+      minore: culto locale o di categoria
+      spirito: legato a un luogo o a un oggetto
+      antenato: mortale divinizzato
+      primordiale: anteriore al mondo
     scheda:
-      {
-        colore: yellow,
-        immagine: ritratto,
-        riga: [portata],
-        legami: [-venera, si_trova_in],
-        forte: [ambito, chiede, offre],
-      }
+      colore: yellow
+      immagine: ritratto
+      riga: [ambito, portata]
+      legami: [si_trova_in]
+      forte: [chiede, offre]
+      parti:
+        Culto: [riti, tabu, simbolo]
+        Manifestazione: [aspetto, segni]
+      elenchi: [-venera, -racconta_di]
     campi:
       in_breve: { base: true }
       ambito: { base: true }
       chiede: { base: true }
       offre: { base: true }
-      aspetto: { aiuto: "come appare, quando appare" }
+      aspetto: { aiuto: "Manifestazioni e raffigurazioni" }
       simbolo: {}
       segni: {}
       riti: {}
@@ -103,27 +111,34 @@ tipi:
     icona: hourglass
     cartella: Epoche
     data: inizio
-    domanda: Che cosa ne resta ancora in piedi?
-    scheda: { colore: orange, legami: [segue, -segue], forte: [inizio, fine, resta], verso: true }
+    scheda:
+      colore: orange
+      riga: [inizio, fine]
+      legami: [segue, -segue]
+      forte: [resta]
+      elenchi: [-accade_in, -racconta_di]
     campi:
       in_breve: { base: true }
       inizio: { base: true }
       fine: { base: true }
       resta: { base: true }
-      valori: { etichetta: Che cosa contava }
-      dicerie: { etichetta: Come la si ricorda }
+      valori: {}
+      dicerie: { etichetta: Memoria storica, aiuto: "Come viene ricordata" }
       verita: {}
   lingua:
     nome: Lingua
     icona: message-circle
     cartella: Lingue
-    domanda: Quale parola non si può tradurre?
     generi:
-      parlata: si usa tutti i giorni
-      dotta: si scrive più di quanto si parli
-      sacra: si usa solo nei riti
-      gergo: serve a non farsi capire
-    scheda: { colore: cyan, riga: [diffusione], legami: [-parla], forte: [suono, parole, scrittura] }
+      parlata: uso quotidiano
+      dotta: testi e studi
+      sacra: uso liturgico
+      gergo: codice di un gruppo
+    scheda:
+      colore: cyan
+      riga: [diffusione]
+      forte: [suono, parole]
+      elenchi: [-parla]
     campi:
       in_breve: { base: true }
       suono: { base: true }
@@ -136,80 +151,72 @@ tipi:
     nome: Leggenda
     icona: book-open-text
     cartella: Leggende
-    domanda: Chi ci guadagna, se la gente ci crede?
     generi:
-      mito: spiega perché le cose sono così
-      leggenda: racconta di qualcuno, e ingrandisce
-      profezia: dice che cosa accadrà
+      mito: racconto delle origini
+      leggenda: racconto di imprese
+      profezia: predizione
     scheda:
-      {
-        colore: purple,
-        riga: [stato, diffusione],
-        legami: [racconta_di],
-        citazione: contenuto,
-        forte: [condizioni, verita],
-      }
+      colore: purple
+      riga: [stato, diffusione]
+      citazione: contenuto
+      forte: [condizioni, verita]
+      elenchi: [racconta_di]
     campi:
       in_breve: { base: true }
-      contenuto: { base: true, etichetta: Come la si racconta, aiuto: "con le parole di chi la dice" }
+      contenuto: { base: true, etichetta: Testo, aiuto: "Versione più nota" }
       verita: { base: true }
       stato: { per: [profezia], base: true, opzioni: [attesa, si sta compiendo, avverata, sventata], segreto: true }
       condizioni: { per: [profezia], base: true }
       segni: { per: [profezia] }
       diffusione: {}
-      dicerie: { etichetta: Le altre versioni }
+      dicerie: { etichetta: Varianti, aiuto: "Altre versioni conosciute" }
       gancio: {}
   legge:
     nome: Legge
     icona: scale
     cartella: Leggi
     data: quando
-    domanda: Chi la viola ogni giorno, e perché nessuno lo ferma?
     generi:
-      legge: vale per tutti, da sempre
-      divieto: una cosa che non si può più fare
-      privilegio: una cosa che può fare solo qualcuno
-      trattato: due poteri si sono messi d'accordo
+      legge: norma generale
+      divieto: proibizione specifica
+      privilegio: diritto riservato
+      trattato: accordo tra poteri
     scheda:
-      {
-        colore: red,
-        riga: [stato, quando],
-        legami: [-emana, vale_in],
-        citazione: contenuto,
-        forte: [pena, chiede, offre, interesse],
-      }
+      colore: red
+      riga: [stato, quando]
+      legami: [-emana, vale_in]
+      citazione: contenuto
+      forte: [pena, chiede, offre, interesse]
     campi:
-      contenuto: { base: true, etichetta: Che cosa stabilisce, aiuto: "nessuna luce sui moli dopo il tramonto" }
+      contenuto: { base: true, etichetta: Disposizione, aiuto: "Es. vietato accendere fuochi sui moli di notte" }
       pena: { per: [legge, divieto], base: true }
       chiede: { per: [privilegio, trattato] }
       offre: { per: [privilegio, trattato] }
       interesse: { base: true }
       stato: { opzioni: [in vigore, ignorata, contestata, abolita] }
-      quando: { etichetta: In vigore da }
+      quando: { etichetta: In vigore dal }
       gancio: {}
       verita: {}
   risorsa:
     nome: Risorsa
     icona: pickaxe
     cartella: Risorse
-    domanda: Chi resta senza, se finisce?
     generi:
-      materia: si estrae o si raccoglie
-      prodotto: qualcuno la lavora
-      lusso: serve a mostrare che la si ha
-      magica: fa cose che le altre non fanno
+      materia: materia prima
+      prodotto: bene lavorato
+      lusso: bene di prestigio
+      magica: materiale con proprietà magiche
     scheda:
-      {
-        colore: green,
-        immagine: ritratto,
-        riga: [diffusione, valore],
-        legami: [-produce, -controlla, -dipende_da],
-        forte: [uso, origine, prezzo],
-      }
+      colore: green
+      immagine: ritratto
+      riga: [diffusione, valore]
+      legami: [-controlla]
+      forte: [uso, origine, prezzo]
+      elenchi: [-produce, -dipende_da, -fatto_di]
     campi:
       in_breve: { base: true }
       uso: { base: true }
-      origine: { base: true, etichetta: Da dove si ricava }
+      origine: { base: true, etichetta: Provenienza, aiuto: "Giacimenti, coltivazioni, laboratori" }
       diffusione: { base: true }
       aspetto: {}
       valore: {}
@@ -220,15 +227,20 @@ tipi:
     nome: Magia
     icona: sparkles
     cartella: Magie
-    domanda: Che cosa toglie a chi la usa?
-    scheda: { colore: purple, riga: [stato], legami: [-usa], forte: [origine, limiti, prezzo] }
+    scheda:
+      colore: purple
+      riga: [stato]
+      forte: [origine, limiti, prezzo]
+      parti:
+        Pratica: [accesso, segni, riti]
+      elenchi: [-usa, -racconta_di]
     campi:
       in_breve: { base: true }
-      origine: { base: true, etichetta: Da dove viene, aiuto: "dal sale, e da chi ci è morto" }
+      origine: { base: true, etichetta: Fonte, aiuto: "Divina, naturale, studio, sangue" }
       prezzo: { base: true, segreto: false }
       limiti: { base: true }
-      accesso: { etichetta: Chi può usarla, aiuto: "chi è nato con la bassa marea" }
-      segni: { etichetta: Come la si riconosce }
+      accesso: { etichetta: Chi può usarla, aiuto: "Requisiti e addestramento" }
+      segni: { etichetta: Manifestazione, aiuto: "Effetti visibili dell'uso" }
       riti: {}
       stato: { opzioni: [diffusa, rara, proibita, dimenticata] }
       dicerie: {}

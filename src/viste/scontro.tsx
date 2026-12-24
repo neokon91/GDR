@@ -38,7 +38,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
       <Aggiungi
         p={p}
         id={path + "combattenti"}
-        etichetta="Chi c'è? Per esempio Goblin x3"
+        etichetta="Aggiungi: es. Goblin x3"
         fatto={(t) => void p.scontri.schieraScritto(path, t)}
       />
       <div class="gdr-riga">

@@ -16,13 +16,14 @@
 #   segreto   non finisce mai nel sito dei giocatori
 # In un tipo:
 #   generi    che cosa può essere, e quando sceglierlo. Ogni genere ha i campi che lo nominano in `per`
-#   genere    come si chiede il genere, se «Che cos'è» non va
+#   genere    l'etichetta del genere, se «Tipo» non va
 #   data      il campo che dice quando, per la cronologia
 #   orologio  può avere un orologio che avanza
 #   nasce     proprietà con cui nasce la nota
 #   stanze    i generi che possono elencare le loro stanze nella nota
 #   scheda    com'è fatta la scheda quando si legge. Quello che non è nominato va sotto, in elenco:
 #             `riga` valori brevi in fila; `legami` relazioni in cima, con `-` davanti quelle scritte dall'altra nota;
+#             `parti` le sezioni dell'elenco, col loro titolo; `elenchi` relazioni di cui si mostrano le note, a lato;
 #             `citazione` un campo da leggere ad alta voce; `forte` fino a quattro carte in vista, le prime scritte;
 #             `verso` le carte sono passi, uno porta all'altro, e quelle vuote si vedono; `immagine` ritratto, stemma
 #             o fascia; `colore` red, orange, yellow, green, cyan, blue, purple, pink
@@ -31,188 +32,191 @@
 
 campi:
   # Di tutti
-  in_breve: { etichetta: In una frase, aiuto: "quello che diresti se te lo chiedessero al volo" }
-  aspetto: { etichetta: Aspetto, aiuto: "due dettagli che restano in mente" }
-  gancio: { etichetta: Gancio, segreto: true, aiuto: "perché il gruppo dovrebbe occuparsene" }
-  verita: { etichetta: La verità, segreto: true, aiuto: "quello che nessuno sa, o che tutti sbagliano" }
-  dicerie: { etichetta: Che cosa se ne dice, aiuto: "vero o falso, è ciò che sentono in giro" }
+  in_breve: { etichetta: Descrizione breve, aiuto: "Una riga di presentazione" }
+  aspetto: { etichetta: Aspetto, aiuto: "Forma, dimensioni, segni particolari" }
+  gancio: { etichetta: Aggancio, segreto: true, aiuto: "Come coinvolgere il gruppo" }
+  verita: { etichetta: Segreto, segreto: true, aiuto: "Informazione nota solo al master" }
+  dicerie: { etichetta: Dicerie, aiuto: "Voci che circolano, vere o false" }
   stato: { etichetta: Stato, tipo: scelta, opzioni: [intatto, danneggiato, perduto, distrutto] }
-  origine: { etichetta: Origine, aiuto: "chi l'ha fatto, quando, e per che cosa" }
-  simbolo: { etichetta: Simbolo, aiuto: "un sole infranto su campo nero" }
-  pericolo: { etichetta: Pericolo, tipo: scelta, opzioni: [nessuno, basso, serio, mortale], segreto: true }
-  portata: { etichetta: Portata, tipo: scelta, opzioni: [personale, locale, regionale, nazionale, mondiale] }
+  origine: { etichetta: Origine, aiuto: "Provenienza, autore, periodo" }
+  simbolo: { etichetta: Simbolo, aiuto: "Es. sole nero su campo bianco" }
+  pericolo: { etichetta: Pericolosità, tipo: scelta, opzioni: [nessuno, basso, serio, mortale], segreto: true }
+  portata: { etichetta: "Raggio d'azione", tipo: scelta, opzioni: [personale, locale, regionale, nazionale, mondiale] }
   verso_di_voi:
     {
-      etichetta: Verso il gruppo,
+      etichetta: Atteggiamento,
       tipo: scelta,
       opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
       segreto: true,
     }
   # Che cosa vuole, che cosa fa, che cosa succede
-  vuole: { etichetta: Vuole, segreto: true, aiuto: "una cosa concreta, che si può dare o negare" }
-  teme: { etichetta: Teme, segreto: true, aiuto: "che cosa eviterebbe a ogni costo" }
-  obiettivo: { etichetta: Obiettivo, aiuto: "si deve poter dire se è riuscito" }
-  mossa: { etichetta: Prossima mossa, segreto: true, aiuto: "che cosa fa se il gruppo non interviene" }
-  conseguenza: { etichetta: Se ci riesce, segreto: true, aiuto: "che cosa cambia nel mondo, e per chi" }
-  esito: { etichetta: Com'è finita, aiuto: "chi ha vinto, chi ha pagato" }
-  offre: { etichetta: Che cosa offre, aiuto: "denaro, protezione, un nome, una porta aperta" }
-  chiede: { etichetta: Che cosa chiede, aiuto: "il prezzo di quello che offre" }
-  minaccia: { etichetta: Minaccia, segreto: true, aiuto: "chi o che cosa può far male qui" }
-  tattica: { etichetta: Come combatte, segreto: true, aiuto: "colpisce e fugge, punta chi è isolato" }
-  debolezza: { etichetta: Debolezza, segreto: true, aiuto: "come lo si batte senza forza bruta" }
-  bottino: { etichetta: Che cosa se ne ricava, segreto: true, aiuto: "tesori, materiali, informazioni" }
-  segni: { etichetta: Segni, aiuto: "da che cosa si capisce che c'è, o che sta arrivando" }
-  resta: { etichetta: Che cosa ne resta, aiuto: "una traccia che si può ancora toccare" }
+  vuole: { etichetta: Obiettivo, segreto: true, aiuto: "Che cosa vuole ottenere" }
+  teme: { etichetta: Paura, segreto: true, aiuto: "Che cosa cerca di evitare" }
+  obiettivo: { etichetta: Obiettivo, aiuto: "Risultato da raggiungere" }
+  mossa: { etichetta: Prossima mossa, segreto: true, aiuto: "Azione prevista se il gruppo non interviene" }
+  conseguenza: { etichetta: Conseguenze, segreto: true, aiuto: "Effetti in caso di riuscita" }
+  esito: { etichetta: Esito, aiuto: "Com'è andata a finire" }
+  offre: { etichetta: Offerta, aiuto: "Denaro, protezione, informazioni" }
+  chiede: { etichetta: Richiesta, aiuto: "Compenso o condizioni" }
+  minaccia: { etichetta: Minacce, segreto: true, aiuto: "Nemici, trappole, pericoli ambientali" }
+  tattica: { etichetta: Tattica, segreto: true, aiuto: "Comportamento in combattimento" }
+  debolezza: { etichetta: Punto debole, segreto: true, aiuto: "Come può essere sconfitto" }
+  bottino: { etichetta: Bottino, segreto: true, aiuto: "Tesori, materiali, informazioni" }
+  segni: { etichetta: Segnali, aiuto: "Indizi visibili della sua presenza" }
+  resta: { etichetta: Tracce, aiuto: "Resti, reperti, testimonianze" }
   # Società
-  economia: { etichetta: Di che cosa vive, aiuto: "pesca, pedaggi, contrabbando" }
-  governo: { etichetta: "Chi decide, e come", aiuto: "un consiglio di armatori che non si parla più" }
-  successione: { etichetta: Chi viene dopo, aiuto: "il primogenito, un'elezione, un duello" }
-  popolazione: { etichetta: Quanti ci vivono, aiuto: "poche centinaia, più i marinai di passaggio" }
-  usanza: { etichetta: Un'usanza, aiuto: "si entra in casa con un pugno di sale" }
-  valori: { etichetta: Che cosa conta, aiuto: "la parola data vale più della vita" }
-  tabu: { etichetta: Che cosa è proibito, aiuto: "dire il nome di chi è morto in mare" }
-  credo: { etichetta: In che cosa crede, aiuto: "il mare riprende ciò che ha dato" }
-  riti: { etichetta: Riti, aiuto: "che cosa fanno, quando, e con che cosa" }
-  regole: { etichetta: Che cosa qui è diverso, aiuto: "il tempo scorre solo per chi dorme" }
-  prezzo: { etichetta: A che prezzo, segreto: true, aiuto: "che cosa toglie a chi lo usa" }
-  uso: { etichetta: A che cosa serve, aiuto: "che cosa ci si fa, detto da chi lo usa" }
-  valore: { etichetta: Quanto vale, aiuto: "300 monete, o un favore a corte" }
-  contenuto: { etichetta: Che cosa dice, aiuto: "il passo che conta, non tutto il testo" }
-  accesso: { etichetta: Come ci si entra, aiuto: "una grata, solo con la bassa marea" }
-  rimedio: { etichetta: Come si ferma, segreto: true, aiuto: "la cura, l'antidoto, il rito contrario" }
-  durata: { etichetta: Quanto dura, aiuto: "tre giorni a piedi" }
-  diffusione: { etichetta: Quanto è diffuso, tipo: scelta, opzioni: [ovunque, comune, raro, quasi scomparso] }
+  economia: { etichetta: Economia, aiuto: "Es. pesca, commercio, contrabbando" }
+  governo: { etichetta: Governo, aiuto: "Forma di governo e chi lo guida" }
+  successione: { etichetta: Successione, aiuto: "Come viene scelto il prossimo capo" }
+  popolazione: { etichetta: Popolazione, aiuto: "Es. 4.000 abitanti" }
+  usanza: { etichetta: Usanze, aiuto: "Tradizioni e abitudini locali" }
+  valori: { etichetta: Valori, aiuto: "Principi condivisi" }
+  tabu: { etichetta: Divieti, aiuto: "Comportamenti proibiti" }
+  credo: { etichetta: Dottrina, aiuto: "Credenze e ideali" }
+  riti: { etichetta: Riti, aiuto: "Cerimonie, periodi, strumenti" }
+  regole: { etichetta: Regole speciali, aiuto: "Fenomeni e leggi particolari" }
+  prezzo: { etichetta: "Costo d'uso", segreto: true, aiuto: "Conseguenze per chi lo usa" }
+  uso: { etichetta: Funzione, aiuto: "Utilizzo principale" }
+  valore: { etichetta: Valore, aiuto: "Es. 300 mo" }
+  contenuto: { etichetta: Testo, aiuto: "Passaggio principale" }
+  accesso: { etichetta: Accesso, aiuto: "Ingressi e requisiti" }
+  rimedio: { etichetta: Rimedio, segreto: true, aiuto: "Cura, antidoto o controincantesimo" }
+  durata: { etichetta: Durata, aiuto: "Es. tre giorni di marcia" }
+  diffusione: { etichetta: Diffusione, tipo: scelta, opzioni: [ovunque, comune, raro, quasi scomparso] }
   # Del mondo
-  tono: { etichetta: Che tono ha, aiuto: "cupo, ma al tavolo si ride" }
-  temi: { etichetta: Di che cosa parla, tipo: lista, aiuto: "i debiti, la casa, chi resta indietro" }
-  gruppo: { etichetta: Chi sono i personaggi, aiuto: "l'equipaggio di una nave senza bandiera" }
-  tutti_sanno: { etichetta: Che cosa sanno tutti, aiuto: "il mare sale di un palmo ogni anno" }
-  cambia: { etichetta: Che cosa sta cambiando, aiuto: "i fari si spengono, uno dopo l'altro" }
-  non_esiste:
-    { etichetta: Che cosa non esiste, tipo: lista, aiuto: "gli elfi, la polvere da sparo, il ritorno dei morti" }
-  filone: { etichetta: Che genere di storie, aiuto: "avventura di mare, con un po' di orrore" }
+  tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
+  temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
+  gruppo: { etichetta: Ruolo del gruppo, aiuto: "Es. mercenari al servizio della corona" }
+  tutti_sanno: { etichetta: Conoscenze comuni, aiuto: "Fatti noti a qualunque abitante" }
+  cambia: { etichetta: Crisi in corso, aiuto: "Evento o conflitto che muove la campagna" }
+  non_esiste: { etichetta: Elementi assenti, tipo: lista, aiuto: "Es. elfi, polvere da sparo, resurrezione" }
+  filone: { etichetta: Genere, aiuto: "Es. fantasy, horror, avventura" }
   scala:
-    { etichetta: Quanto ne giochiamo, tipo: scelta, opzioni: [una città, una regione, un continente, tutto, più mondi] }
-  cosmo: { etichetta: Com'è fatto il cosmo, aiuto: "un mare solo, e sotto un altro cielo" }
-  magico: { etichetta: Quanta magia c'è, tipo: scelta, opzioni: [nessuna, un sospetto, rara, comune, ovunque] }
-  tecnica: { etichetta: Che cosa si sa costruire, aiuto: "velieri e orologi, niente vapore" }
-  ispirazioni: { etichetta: A che cosa somiglia, tipo: lista, aiuto: "un film, un libro, un posto dove sei stato" }
-  fuori: { etichetta: Fuori dal tavolo, tipo: lista, aiuto: "quello che non deve comparire mai" }
-  velati: { etichetta: Si accenna e basta, tipo: lista, aiuto: "succede, ma non lo si descrive" }
+    {
+      etichetta: Scala della campagna,
+      tipo: scelta,
+      opzioni: [una città, una regione, un continente, tutto, più mondi],
+    }
+  cosmo: { etichetta: Cosmologia, aiuto: "Piani, astri, struttura del mondo" }
+  magico: { etichetta: Diffusione della magia, tipo: scelta, opzioni: [nessuna, un sospetto, rara, comune, ovunque] }
+  tecnica: { etichetta: Livello tecnologico, aiuto: "Es. tardo medioevo, prime armi da fuoco" }
+  ispirazioni: { etichetta: Ispirazioni, tipo: lista, aiuto: "Film, libri, giochi, periodi storici" }
+  fuori: { etichetta: Argomenti esclusi, tipo: lista, aiuto: "Contenuti che non compaiono mai" }
+  velati: { etichetta: Argomenti fuori scena, tipo: lista, aiuto: "Contenuti citati ma mai descritti" }
   # Dei luoghi
-  di_notte: { etichetta: Di notte, aiuto: "le porte si sbarrano, il molo si riempie" }
-  carattere: { etichetta: Carattere, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
-  confini: { etichetta: Confini, aiuto: "il fiume a est; a sud nessuno è d'accordo" }
-  coesione: { etichetta: Che cosa la tiene unita, aiuto: "una lingua, un debito, un nemico" }
-  stagioni: { etichetta: Con le stagioni, aiuto: "d'inverno il passo sparisce" }
-  tappe: { etichetta: Tappe, tipo: lista, aiuto: "il ponte, la locanda, il cippo" }
-  pedaggio: { etichetta: Pedaggio, aiuto: "due monete a cavallo, o una storia" }
-  chiusura: { etichetta: Se si chiude, segreto: true, aiuto: "in una settimana la città è senza grano" }
-  comanda: { etichetta: Chi comanda davvero, segreto: true, aiuto: "la vedova che tiene i registri" }
-  abitanti: { etichetta: Chi ci abita, aiuto: "conciatori, e chi non può permettersi altro" }
+  di_notte: { etichetta: Di notte, aiuto: "Che cosa cambia dopo il tramonto" }
+  carattere: { etichetta: Natura del luogo, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
+  confini: { etichetta: Confini, aiuto: "Limiti geografici e politici" }
+  coesione: { etichetta: Identità comune, aiuto: "Lingua, storia, istituzioni condivise" }
+  stagioni: { etichetta: Stagioni, aiuto: "Variazioni durante l'anno" }
+  tappe: { etichetta: Tappe, tipo: lista, aiuto: "Es. ponte, locanda, valico" }
+  pedaggio: { etichetta: Pedaggio, aiuto: "Importo e chi lo riscuote" }
+  chiusura: { etichetta: Se viene interrotta, segreto: true, aiuto: "Conseguenze per i luoghi collegati" }
+  comanda: { etichetta: Potere effettivo, segreto: true, aiuto: "Chi prende davvero le decisioni" }
+  abitanti: { etichetta: Abitanti, aiuto: "Ceti, mestieri, popoli" }
   ricchezza: { etichetta: Ricchezza, tipo: scelta, opzioni: [misera, modesta, agiata, ricca] }
-  manca: { etichetta: Che cosa manca, aiuto: "legna, medici, giovani" }
-  stranieri: { etichetta: Come tratta gli stranieri, aiuto: "sorrisi, e il prezzo doppio" }
-  evitare: { etichetta: Chi non incontrare, segreto: true, aiuto: "i tre fratelli del vicolo cieco" }
-  orari: { etichetta: Orari, aiuto: "dal tramonto all'ultima campana" }
-  personale: { etichetta: Chi ci lavora, aiuto: "un oste sordo e due nipoti" }
-  retro: { etichetta: Che cosa non mostrano, segreto: true, aiuto: "la botola dietro le botti" }
-  caduta: { etichetta: Perché è caduta, aiuto: "un assedio, una pestilenza, un voto rotto" }
-  occupanti: { etichetta: Chi lo abita adesso, segreto: true, aiuto: "contrabbandieri, e ciò che hanno svegliato" }
-  reazione: { etichetta: Come reagisce agli intrusi, segreto: true, aiuto: "prima il silenzio, poi le porte" }
-  fuga: { etichetta: Via d'uscita nascosta, segreto: true, aiuto: "il pozzo comunica col mare" }
-  tempo: { etichetta: Come scorre il tempo, aiuto: "un giorno qui, un anno fuori" }
-  uscita: { etichetta: Come si torna indietro, aiuto: "dalla stessa porta, ma a ritroso" }
-  effetto: { etichetta: Che cosa fa a chi resta, segreto: true, aiuto: "si dimenticano i nomi" }
+  manca: { etichetta: Carenze, aiuto: "Beni o servizi che mancano" }
+  stranieri: { etichetta: Accoglienza, aiuto: "Atteggiamento verso i forestieri" }
+  evitare: { etichetta: Persone pericolose, segreto: true, aiuto: "Individui o gruppi da evitare" }
+  orari: { etichetta: Orari, aiuto: "Es. dal tramonto a mezzanotte" }
+  personale: { etichetta: Personale, aiuto: "Gestore, dipendenti, guardie" }
+  retro: { etichetta: Attività nascosta, segreto: true, aiuto: "Che cosa si svolge in segreto" }
+  caduta: { etichetta: Causa della rovina, aiuto: "Assedio, epidemia, disastro" }
+  occupanti: { etichetta: Occupanti, segreto: true, aiuto: "Chi lo abita ora" }
+  reazione: { etichetta: Reazione agli intrusi, segreto: true, aiuto: "Allarmi, rinforzi, trappole" }
+  fuga: { etichetta: Uscita segreta, segreto: true, aiuto: "Posizione e destinazione" }
+  tempo: { etichetta: Scorrere del tempo, aiuto: "Rapporto con il tempo del mondo" }
+  uscita: { etichetta: Via di ritorno, aiuto: "Portali, rituali, condizioni" }
+  effetto: { etichetta: Effetti sui visitatori, segreto: true, aiuto: "Alterazioni fisiche o mentali" }
   # Solo di qualcuno
-  atmosfera: { etichetta: Che cosa si percepisce, aiuto: "odore di alghe, campane lontane" }
-  tensione: { etichetta: Tensione, segreto: true, aiuto: "che cosa sta per rompersi, proprio adesso" }
-  dimensione: { etichetta: Grandezza, tipo: scelta, opzioni: [borgo, villaggio, cittadina, città, metropoli] }
+  atmosfera: { etichetta: Atmosfera, aiuto: "Luci, suoni, odori" }
+  tensione: { etichetta: Conflitto in corso, segreto: true, aiuto: "Parti coinvolte e motivo" }
+  dimensione: { etichetta: Dimensione, tipo: scelta, opzioni: [borgo, villaggio, cittadina, città, metropoli] }
   terreno:
     {
       etichetta: Terreno,
       tipo: scelta,
       opzioni: [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa, mare, fiume, sotterraneo],
     }
-  clima: { etichetta: Clima, aiuto: "inverni lunghi, nebbia ogni mattina" }
-  difese: { etichetta: Difese, aiuto: "mura vecchie, trenta guardie, un cannone solo" }
-  servizi: { etichetta: Che cosa ci si trova, tipo: lista, aiuto: "locanda, fabbro, tempio" }
+  clima: { etichetta: Clima, aiuto: "Es. temperato, inverni rigidi" }
+  difese: { etichetta: Difese, aiuto: "Mura, guarnigione, protezioni magiche" }
+  servizi: { etichetta: Servizi, tipo: lista, aiuto: "Es. locanda, fabbro, tempio" }
   livelli: { etichetta: Livelli, tipo: numero }
-  era: { etichetta: Che cos'era, aiuto: "un osservatorio, prima del crollo" }
-  traffico: { etichetta: Chi ci passa, aiuto: "carovane di sale, pellegrini, spie" }
-  ruolo: { etichetta: Ruolo, aiuto: "guardiana del faro" }
-  titolo: { etichetta: Titolo, aiuto: "Capitano della Guardia" }
-  eta: { etichetta: Età, aiuto: "sui quaranta" }
-  pronomi: { etichetta: Pronomi, aiuto: "lei" }
-  modi: { etichetta: Voce e modi, segreto: true, aiuto: "parla piano, non finisce le frasi" }
-  frase: { etichetta: Una sua frase, segreto: true, aiuto: "da dire al tavolo, parola per parola" }
-  sa: { etichetta: Che cosa sa, segreto: true, aiuto: "un'informazione che al gruppo serve" }
-  abitudini: { etichetta: Dove e quando lo si trova, aiuto: "al molo, prima dell'alba" }
-  addosso: { etichetta: Ha sempre con sé, aiuto: "una chiave che non apre niente" }
-  giocatore: { etichetta: Chi lo gioca, aiuto: "il nome di chi sta al tavolo" }
-  sospeso: { etichetta: Che cosa ha lasciato in sospeso, segreto: true, aiuto: "una sorella che lo crede morto" }
-  interessi: { etichetta: Che cosa diverte chi lo gioca, segreto: true, aiuto: "intrighi, e parlare coi mostri" }
-  passato: { etichetta: Da dove viene, aiuto: "tre anni su una nave senza bandiera" }
-  promessa: { etichetta: Una promessa fatta, segreto: true, aiuto: "a chi, e che cosa succede se la rompe" }
-  contraddizione: { etichetta: Contraddizione, segreto: true, aiuto: "predica la calma, e gioca d'azzardo" }
-  limite: { etichetta: Che cosa non farebbe mai, segreto: true, aiuto: "far male a un bambino, nemmeno per vincere" }
-  cambiato: { etichetta: "Com'è cambiato", segreto: true, aiuto: "da quando il gruppo l'ha salvato, si fida" }
-  piano: { etichetta: Il suo piano, segreto: true, aiuto: "tre passi, il primo già fatto" }
-  ragione: { etichetta: Perché crede di avere ragione, segreto: true, aiuto: "senza di lui sarebbe stato peggio" }
-  sconfitta: { etichetta: Se perde, segreto: true, aiuto: "scappa, si vendica, o passa dalla vostra parte" }
-  ambiente: { etichetta: Dove vive, aiuto: "grotte allagate, mai lontano dal sale" }
-  comportamento: { etichetta: Che cosa fa, aiuto: "segue da lontano, attacca solo di notte" }
-  unica: { etichetta: "Ce n'è una sola", tipo: si_no }
-  tana: { etichetta: Tana, segreto: true, aiuto: "sotto il ghiacciaio, un ingresso solo" }
-  dieta: { etichetta: Che cosa mangia, aiuto: "pecore, e chi le accompagna" }
-  ritmo: { etichetta: Quando è attiva, aiuto: "all'alba, e con la nebbia" }
-  calmarla: { etichetta: Come si calma, segreto: true, aiuto: "un fischio basso, e niente fuoco" }
-  addestrarla: { etichetta: Se si addestra, aiuto: "solo da cucciola, e solo da uno" }
-  intoccata: { etichetta: "Perché nessuno l'ha uccisa", segreto: true, aiuto: "il villaggio la nutre" }
-  orgoglio: { etichetta: Di che cosa va fiero, segreto: true, aiuto: "il suo nome, detto per intero" }
-  trattiene: { etichetta: Che cosa lo trattiene, segreto: true, aiuto: "un giuramento mai sciolto" }
-  pace: { etichetta: Come trova pace, segreto: true, aiuto: "qualcuno deve riaccendere la lanterna" }
-  ordine: { etichetta: Che ordine segue, segreto: true, aiuto: "nessuno esce, da duecento anni" }
-  materia: { etichetta: Di che cosa è fatta, aiuto: "acqua di mare e cocci di anfora" }
-  presenza: { etichetta: Perché è qui, segreto: true, aiuto: "qualcuno l'ha chiamata, e poi è scappato" }
-  vincolo: { etichetta: Che cosa non può infrangere, segreto: true, aiuto: "la parola data entro un cerchio" }
-  richiamo: { etichetta: Come si chiama o si scaccia, segreto: true, aiuto: "tre nomi, e sale sulla soglia" }
-  contatto: { etichetta: Che cosa succede a toccarla, segreto: true, aiuto: "la mano dorme, poi il braccio" }
-  branco: { etichetta: Quanti insieme, aiuto: "2d4, o una coppia col nido" }
-  motto: { etichetta: Motto, aiuto: "Finché c'è luce" }
-  membri: { etichetta: Quanti sono, aiuto: "una dozzina, tre dei quali contano" }
-  struttura: { etichetta: "Chi comanda, e come si entra", aiuto: "sette anziani; si entra per debito" }
-  metodi: { etichetta: Come agisce, aiuto: "ricatti, mai sangue in pubblico" }
-  mezzi: { etichetta: Mezzi, segreto: true, aiuto: "due navi, un giudice comprato" }
-  mestiere: { etichetta: Arte o sapere, aiuto: "la fusione del vetro nero" }
+  era: { etichetta: Funzione originaria, aiuto: "Es. osservatorio, fortezza" }
+  traffico: { etichetta: Viaggiatori, aiuto: "Es. mercanti, pellegrini, soldati" }
+  ruolo: { etichetta: Occupazione, aiuto: "Es. guardiano del faro" }
+  titolo: { etichetta: Titolo, aiuto: "Es. Capitano della Guardia" }
+  eta: { etichetta: Età, aiuto: "Es. 40 anni" }
+  pronomi: { etichetta: Pronomi, aiuto: "Es. lei" }
+  modi: { etichetta: Interpretazione, segreto: true, aiuto: "Voce, gesti, modo di parlare" }
+  frase: { etichetta: Frase tipica, segreto: true, aiuto: "Una battuta da usare al tavolo" }
+  sa: { etichetta: Informazioni, segreto: true, aiuto: "Che cosa può rivelare al gruppo" }
+  abitudini: { etichetta: Abitudini, aiuto: "Dove si trova e quando" }
+  addosso: { etichetta: Oggetti personali, aiuto: "Che cosa porta con sé" }
+  giocatore: { etichetta: Giocatore, aiuto: "Nome del giocatore" }
+  sospeso: { etichetta: Questioni in sospeso, segreto: true, aiuto: "Legami e debiti da riprendere in gioco" }
+  interessi: { etichetta: Preferenze del giocatore, segreto: true, aiuto: "Es. combattimento, indagine, dialogo" }
+  passato: { etichetta: Background, aiuto: "Eventi precedenti alla campagna" }
+  promessa: { etichetta: Impegni presi, segreto: true, aiuto: "A chi e con quali conseguenze" }
+  contraddizione: { etichetta: Difetto, segreto: true, aiuto: "Tratto che lo mette nei guai" }
+  limite: { etichetta: Limite morale, segreto: true, aiuto: "Che cosa si rifiuta di fare" }
+  cambiato: { etichetta: Evoluzione, segreto: true, aiuto: "Cambiamenti durante la campagna" }
+  piano: { etichetta: Piano, segreto: true, aiuto: "Fasi previste e stato attuale" }
+  ragione: { etichetta: Motivazione, segreto: true, aiuto: "Perché ritiene giusto agire così" }
+  sconfitta: { etichetta: In caso di sconfitta, segreto: true, aiuto: "Fuga, resa, vendetta" }
+  ambiente: { etichetta: Habitat, aiuto: "Es. paludi, grotte costiere" }
+  comportamento: { etichetta: Comportamento, aiuto: "Es. territoriale, caccia in branco" }
+  unica: { etichetta: Creatura unica, tipo: si_no }
+  tana: { etichetta: Tana, segreto: true, aiuto: "Posizione, accessi, difese" }
+  dieta: { etichetta: Alimentazione, aiuto: "Es. carnivora, si nutre di magia" }
+  ritmo: { etichetta: Periodo di attività, aiuto: "Es. notturna" }
+  calmarla: { etichetta: Come ammansirla, segreto: true, aiuto: "Cibo, suoni, oggetti" }
+  addestrarla: { etichetta: Addestramento, aiuto: "Possibilità e difficoltà" }
+  intoccata: { etichetta: Protezione, segreto: true, aiuto: "Chi o che cosa ne impedisce la caccia" }
+  orgoglio: { etichetta: Vanto, segreto: true, aiuto: "Argomento con cui adularlo" }
+  trattiene: { etichetta: Legame irrisolto, segreto: true, aiuto: "Che cosa lo trattiene tra i vivi" }
+  pace: { etichetta: Come liberarlo, segreto: true, aiuto: "Azione che pone fine alla non morte" }
+  ordine: { etichetta: Ordine ricevuto, segreto: true, aiuto: "Istruzioni del creatore" }
+  materia: { etichetta: Composizione, aiuto: "Materiali o elemento" }
+  presenza: { etichetta: Motivo della presenza, segreto: true, aiuto: "Evocazione, varco, incarico" }
+  vincolo: { etichetta: Vincoli, segreto: true, aiuto: "Patti e regole che deve rispettare" }
+  richiamo: { etichetta: Evocazione e congedo, segreto: true, aiuto: "Rituali e componenti" }
+  contatto: { etichetta: Effetto al contatto, segreto: true, aiuto: "Danni, veleno, condizioni" }
+  branco: { etichetta: Numero, aiuto: "Es. 2d4" }
+  motto: { etichetta: Motto, aiuto: "Es. Finché arde il faro" }
+  membri: { etichetta: Membri, aiuto: "Numero ed elementi di spicco" }
+  struttura: { etichetta: Gerarchia, aiuto: "Gradi, comando, criteri di ammissione" }
+  metodi: { etichetta: Metodi, aiuto: "Es. diplomazia, corruzione, violenza" }
+  mezzi: { etichetta: Risorse, segreto: true, aiuto: "Denaro, uomini, contatti" }
+  mestiere: { etichetta: Specializzazione, aiuto: "Es. lavorazione del vetro, alchimia" }
   morale: { etichetta: Morale, tipo: scelta, opzioni: [saldo, incerto, a pezzi], segreto: true }
-  quando: { etichetta: Quando, aiuto: "12 marzo 1021, oppure 1021" }
-  perche: { etichetta: Perché è successo, segreto: true, aiuto: "la ragione vera, non quella ufficiale" }
-  posta: { etichetta: Per che cosa si combatte, aiuto: "il controllo dello stretto" }
-  ritorno: { etichetta: Ogni quanto torna, aiuto: "ogni solstizio" }
+  quando: { etichetta: Data, aiuto: "Es. 12 marzo 1021, oppure 1021" }
+  perche: { etichetta: Causa, segreto: true, aiuto: "Motivo reale dell'evento" }
+  posta: { etichetta: Posta in gioco, aiuto: "Es. controllo dello stretto" }
+  ritorno: { etichetta: Frequenza, aiuto: "Es. ogni solstizio" }
   status:
     {
       etichetta: Stato,
       tipo: scelta,
       opzioni: { hidden: nascosta, open: disponibile, active: attiva, done: completata, failed: fallita },
     }
-  kind: { etichetta: Importanza, tipo: scelta, opzioni: { main: principale, side: secondaria } }
-  entro: { etichetta: Entro quando, aiuto: "2 aprile 1021" }
-  rewards: { etichetta: Ricompensa, aiuto: "200 monete e un passaggio in nave" }
-  complicazione: { etichetta: Che cosa non sanno, segreto: true, aiuto: "chi paga è anche il colpevole" }
-  successo: { etichetta: Se ce la fanno, segreto: true, aiuto: "che cosa cambia, oltre alla paga" }
-  potere: { etichetta: Potere, segreto: true, aiuto: "che cosa fa, e quando" }
-  equipaggio: { etichetta: Chi serve per muoverlo, aiuto: "sei marinai, o due disperati" }
-  carico: { etichetta: Quanto porta, aiuto: "dieci persone e i cavalli" }
-  dove: { etichetta: Come si trova, segreto: true, aiuto: "sotto l'altare, se spostano la statua" }
-  affidabilita: { etichetta: Quanto è vero, tipo: scelta, opzioni: [certo, probabile, dubbio, falso], segreto: true }
-  altrimenti: { etichetta: Se lo mancano, segreto: true, aiuto: "un'altra strada per la stessa verità" }
+  kind: { etichetta: Priorità, tipo: scelta, opzioni: { main: principale, side: secondaria } }
+  entro: { etichetta: Scadenza, aiuto: "Es. 2 aprile 1021" }
+  rewards: { etichetta: Ricompensa, aiuto: "Es. 200 mo e una lettera di credito" }
+  complicazione: { etichetta: Complicazione, segreto: true, aiuto: "Informazione omessa o imprevisto" }
+  successo: { etichetta: In caso di successo, segreto: true, aiuto: "Effetti oltre alla ricompensa" }
+  potere: { etichetta: Proprietà, segreto: true, aiuto: "Effetti e attivazione" }
+  equipaggio: { etichetta: Equipaggio, aiuto: "Numero e competenze richieste" }
+  carico: { etichetta: Capacità, aiuto: "Passeggeri e merci" }
+  dove: { etichetta: Dove si trova, segreto: true, aiuto: "Luogo e modo per scoprirlo" }
+  affidabilita: { etichetta: Attendibilità, tipo: scelta, opzioni: [certo, probabile, dubbio, falso], segreto: true }
+  altrimenti: { etichetta: Fonte alternativa, segreto: true, aiuto: "Altro modo per ottenere l'informazione" }
   svelato: { etichetta: Trovato, tipo: si_no, segreto: true }
-  posto: { etichetta: Il posto, aiuto: "ponte stretto, corde da tagliare" }
-  svolta: { etichetta: Che cosa cambia a metà, segreto: true, aiuto: "al terzo giro cede il pavimento" }
-  resa: { etichetta: Quando smettono, segreto: true, aiuto: "se cade il capo, scappano" }
-  giocata_il: { etichetta: Giocata il, aiuto: "martedì 12" }
-  presenti: { etichetta: Chi c'era, tipo: lista, aiuto: "Marta, Leo, Sara" }
+  posto: { etichetta: Campo di battaglia, aiuto: "Coperture, ostacoli, elementi interattivi" }
+  svolta: { etichetta: Imprevisto, segreto: true, aiuto: "Cambiamento durante lo scontro" }
+  resa: { etichetta: Condizione di resa, segreto: true, aiuto: "Quando si ritirano o si arrendono" }
+  giocata_il: { etichetta: Data di gioco, aiuto: "Es. 12 gennaio" }
+  presenti: { etichetta: Giocatori presenti, tipo: lista, aiuto: "Es. Marta, Leo, Sara" }
 
 tipi:
   mondo:
@@ -220,10 +224,15 @@ tipi:
     icona: globe
     cartella: Mondo
     uno: true
-    domanda: Che cosa non può restare com'è?
-    scheda: { riga: [filone, scala, magico], forte: [tutti_sanno, cambia, verita] }
+    scheda:
+      riga: [filone, tono, scala, magico, tecnica]
+      forte: [tutti_sanno, cambia, verita]
+      parti:
+        Campagna: [temi, gruppo, ispirazioni]
+        Ambientazione: [cosmo, origine, non_esiste]
+        Sicurezza al tavolo: [fuori, velati]
     campi:
-      in_breve: { base: true, etichetta: La premessa, aiuto: "quello che diresti per convincere qualcuno a giocarci" }
+      in_breve: { base: true, etichetta: Premessa, aiuto: "L'ambientazione in una o due righe" }
       tono: { base: true }
       temi: { base: true }
       gruppo: { base: true }
@@ -236,8 +245,8 @@ tipi:
       cosmo: {}
       magico: {}
       tecnica: {}
-      origine: { aiuto: "com'è cominciato, o come si racconta" }
-      gancio: { etichetta: Come comincia la campagna, aiuto: "il committente è sparito, e il carico è ancora vostro" }
+      origine: { aiuto: "Creazione del mondo, eventi fondativi" }
+      gancio: { etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
       ispirazioni: {}
       fuori: {}
       velati: {}
@@ -246,28 +255,31 @@ tipi:
     icona: map-pin
     cartella: Luoghi
     orologio: true
-    domanda: Che cosa c'è di teso qui, proprio adesso?
     generi:
-      regione: una terra con dentro altri luoghi
-      insediamento: dal borgo alla metropoli
-      quartiere: una parte di città con un carattere suo
-      edificio: una costruzione sola, viva o in uso
-      dungeon: un posto da esplorare, e che si difende
-      stanza: una parte di un altro luogo che merita una nota sua
-      rovina: ciò che resta di qualcos'altro
-      natura: un bosco, un fiume, una montagna
-      via: una strada, una rotta, un passo
-      piano: un altro mondo, con altre regole
+      regione: territorio che comprende altri luoghi
+      insediamento: "villaggio, città, metropoli"
+      quartiere: zona di una città
+      edificio: costruzione singola in uso
+      dungeon: complesso da esplorare
+      stanza: ambiente di un altro luogo
+      rovina: costruzione abbandonata o distrutta
+      natura: "bosco, fiume, montagna"
+      via: "strada, rotta, valico"
+      piano: "altro piano d'esistenza"
     # Dove le stanze si possono elencare nella nota.
     stanze: [dungeon, edificio, rovina]
     scheda:
-      {
-        colore: green,
-        riga: [terreno, dimensione, popolazione, ricchezza, livelli, carattere, stato],
-        legami: [si_trova_in, -controlla, capoluogo_di],
-        citazione: atmosfera,
-        forte: [tensione, regole, reazione, minaccia, occupanti, uscita, governo, uso],
-      }
+      colore: green
+      riga: [dimensione, popolazione, ricchezza, terreno, livelli, carattere, stato]
+      legami: [si_trova_in, -controlla, capoluogo_di]
+      citazione: atmosfera
+      forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
+      parti:
+        Società: [governo, abitanti, economia, coesione, usanza, stranieri, manca]
+        Struttura: [uso, servizi, orari, personale, accesso, difese]
+        Territorio: [clima, stagioni, confini, offre, tabu, tappe, traffico, pedaggio, durata]
+        Storia: [origine, era, caduta, resta, dicerie]
+      elenchi: [-si_trova_in, -ha_sede_in, collega, -collega, vicino_a, -rivendica, -coinvolge]
     campi:
       in_breve: { base: true }
       atmosfera: { base: true }
@@ -278,8 +290,8 @@ tipi:
       terreno: { per: [regione, natura, via], base: true }
       clima: { per: [regione, insediamento, natura, piano] }
       stagioni: { per: [regione, natura] }
-      offre: { per: [natura], base: true, aiuto: "legname, riparo, un veleno raro" }
-      tabu: { per: [natura], etichetta: Che cosa non bisogna fare, aiuto: "accendere fuochi dopo il tramonto" }
+      offre: { per: [natura], base: true, aiuto: "Es. legname, selvaggina, erbe rare", etichetta: Risorse naturali }
+      tabu: { per: [natura] }
       tappe: { per: [via], base: true }
       traffico: { per: [via], base: true }
       pedaggio: { per: [via] }
@@ -299,13 +311,13 @@ tipi:
       usanza: { per: [regione, insediamento, quartiere] }
       evitare: { per: [quartiere] }
       # Che cosa si costruisce
-      uso: { per: [edificio], base: true, aiuto: "locanda, e di notte bisca" }
+      uso: { per: [edificio], base: true, aiuto: "Es. locanda, bisca clandestina" }
       orari: { per: [edificio] }
       personale: { per: [edificio] }
       retro: { per: [edificio] }
       accesso: { per: [edificio, dungeon, stanza, rovina, piano], base: true }
       difese: { per: [insediamento, edificio, dungeon] }
-      origine: { per: [edificio, dungeon, rovina, via], aiuto: "chi l'ha costruito, e per che cosa" }
+      origine: { per: [edificio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
       # Che cosa si esplora
       era: { per: [rovina], base: true }
       caduta: { per: [rovina], base: true }
@@ -328,7 +340,7 @@ tipi:
       di_notte: {}
       carattere: {}
       pericolo: {}
-      conseguenza: { etichetta: Se nessuno fa niente, aiuto: "che cosa succede qui, e a chi tocca" }
+      conseguenza: { etichetta: Evoluzione prevista, aiuto: "Che cosa accade se il gruppo non interviene" }
       dicerie: {}
       gancio: {}
       verita: {}
@@ -337,26 +349,46 @@ tipi:
     icona: user
     cartella: Personaggi
     orologio: true
-    domanda: Che cosa vuole, e cosa farebbe per averlo?
-    genere: Che parte ha
+    genere: Ruolo nella storia
     generi:
-      giocante: lo gioca uno di voi
-      principale: torna spesso, e cambia
-      antagonista: vuole qualcosa che al gruppo costa
-      comparsa: una scena, forse due
+      giocante: personaggio di un giocatore
+      principale: PNG ricorrente
+      antagonista: PNG in conflitto con il gruppo
+      comparsa: PNG minore
     scheda:
-      {
-        colore: blue,
-        immagine: ritratto,
-        riga: [ruolo, titolo, eta, pronomi, stato, verso_di_voi],
-        legami: [si_trova_in, guida, fa_parte_di, serve],
-        citazione: frase,
-        forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi],
-      }
+      colore: blue
+      immagine: ritratto
+      riga: [ruolo, titolo, eta, pronomi, giocatore, stato, verso_di_voi]
+      legami: [si_trova_in, guida, fa_parte_di, serve]
+      citazione: frase
+      forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
+      parti:
+        Profilo: [aspetto, abitudini, addosso]
+        Storia: [passato]
+      elenchi:
+        [
+          alleato_di,
+          nemico_di,
+          genitore_di,
+          -genitore_di,
+          parente_di,
+          ama,
+          -ama,
+          maestro_di,
+          -maestro_di,
+          deve_a,
+          -deve_a,
+          ha_tradito,
+          -ha_tradito,
+          possiede,
+          cerca,
+          -coinvolge,
+          -porta_a,
+        ]
     campi:
       in_breve: { base: [giocante, principale, antagonista] }
       ruolo: { base: true }
-      aspetto: { base: true, etichetta: Come lo si riconosce, aiuto: "una mano sempre guantata" }
+      aspetto: { base: true, aiuto: "Corporatura, abiti, segni particolari" }
       # Di chi gioca
       giocatore: { per: [giocante], base: true }
       sospeso: { per: [giocante], base: true }
@@ -387,7 +419,7 @@ tipi:
       addosso: {}
       stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
       verso_di_voi: {}
-      offre: { segreto: true, aiuto: "che cosa può fare per il gruppo" }
+      offre: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
       tattica: {}
       gancio: {}
       verita: {}
@@ -396,40 +428,43 @@ tipi:
     icona: paw-print
     cartella: Creature
     orologio: true
-    domanda: Che cosa sta facendo, prima di accorgersi del gruppo?
     genere: Tipo di creatura
     generi:
-      aberrazione: aliena, sbagliata, viene da troppo lontano
-      bestia: un animale, senza magia
-      celestiale: viene dall'alto, e serve il bene
-      costrutto: qualcuno l'ha fatta e animata
-      drago: antico, magico, orgoglioso
-      elementale: fuoco, acqua, aria o terra che si muove
-      folletto: capriccioso, legato a patti e regole
-      gigante: enorme, con una cultura sua
-      immondo: viene dal basso, e vuole trascinarci
-      melma: senza forma, divora e si divide
-      mostruosità: innaturale, ma di questo mondo
-      non morto: è morto, e non è bastato
-      umanoide: ha una lingua, un popolo, delle usanze
-      vegetale: pianta o fungo che si muove, o che pensa
+      aberrazione: entità aliena
+      bestia: animale non magico
+      celestiale: creatura dei piani superiori
+      costrutto: creatura artificiale animata
+      drago: rettile magico alato
+      elementale: creatura dei piani elementali
+      folletto: creatura del mondo fatato
+      gigante: umanoide di grande taglia
+      immondo: creatura dei piani inferiori
+      melma: organismo gelatinoso
+      mostruosità: creatura innaturale o ibrida
+      non morto: morto rianimato
+      umanoide: membro di un popolo con lingua e cultura
+      vegetale: pianta o fungo senziente
     scheda:
-      {
-        colore: red,
-        immagine: ritratto,
-        riga: [unica, stato, diffusione, verso_di_voi],
-        legami: [specie_di, si_trova_in, serve, guida],
-        forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole],
-      }
+      colore: red
+      immagine: ritratto
+      riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
+      legami: [specie_di, si_trova_in, serve, guida]
+      forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
+      parti:
+        Ecologia: [aspetto, ambiente, dieta, ritmo, segni, addestrarla]
+        Natura: [materia, era, usanza, struttura]
+        Patti: [offre, chiede]
+        Storia: [origine, dicerie]
+      elenchi: [-specie_di, caccia, -caccia, alleato_di, nemico_di, -coinvolge]
     campi:
       unica: { base: true }
       in_breve: { base: true }
-      aspetto: { base: true, aiuto: "prima l'odore, poi le zanne" }
+      aspetto: { base: true, aiuto: "Forma, taglia, versi, odore" }
       comportamento: { base: true }
       ambiente: { base: true }
       # Quando ce n'è una sola, ha una volontà sua
       tana: { per: [unica, drago, gigante], base: [unica] }
-      vuole: { base: [unica], aiuto: "cibo, territorio, i suoi piccoli" }
+      vuole: { base: [unica], aiuto: "Es. cibo, territorio, prole" }
       piano: { per: [unica], base: true }
       mossa: { per: [unica] }
       stato: { per: [unica], opzioni: [viva, ferita, prigioniera, scomparsa, morta], segreto: true }
@@ -441,32 +476,32 @@ tipi:
       addestrarla: { per: [bestia, drago, mostruosità] }
       intoccata: { per: [aberrazione, drago, mostruosità], base: [mostruosità] }
       orgoglio: { per: [drago, gigante], base: true }
-      eta: { per: [drago], aiuto: "trecento inverni" }
-      era: { per: [non morto], base: true, etichetta: Chi era in vita, aiuto: "il primo guardiano del faro" }
+      eta: { per: [drago], aiuto: "Es. 300 anni" }
+      era: { per: [non morto], base: true, etichetta: Identità in vita, aiuto: "Nome, ruolo, causa della morte" }
       trattiene: { per: [non morto], base: true }
       pace: { per: [non morto] }
       ordine: { per: [costrutto], base: true }
       materia: { per: [costrutto, elementale, melma], base: [elementale] }
       rimedio: { per: [costrutto, elementale, melma], base: [costrutto] }
       presenza: { per: [aberrazione, celestiale, elementale, immondo], base: true }
-      effetto: { per: [aberrazione], base: true, etichetta: Che cosa fa a chi le sta vicino }
+      effetto: { per: [aberrazione], base: true, etichetta: Effetti su chi la avvicina }
       offre: { per: [celestiale, folletto, immondo], base: [immondo] }
       chiede: { per: [celestiale, folletto, immondo], base: [folletto, immondo] }
       vincolo: { per: [celestiale, folletto, immondo], base: [folletto] }
       richiamo: { per: [celestiale, elementale, folletto, immondo] }
       contatto: { per: [melma, vegetale], base: [vegetale] }
       usanza: { per: [gigante, umanoide], base: [umanoide] }
-      struttura: { per: [gigante, umanoide], etichetta: Come si organizzano, aiuto: "bande di dieci, comanda chi urla" }
+      struttura: { per: [gigante, umanoide], aiuto: "Dimensione dei gruppi e gerarchia" }
       # Di tutte
       branco: {}
-      segni: { aiuto: "orme palmate, silenzio degli uccelli" }
+      segni: { aiuto: "Es. orme, carcasse, silenzio" }
       diffusione: {}
-      origine: { aiuto: "da dove viene, e chi l'ha portata" }
+      origine: { aiuto: "Provenienza e diffusione" }
       pericolo: {}
       tattica: {}
       debolezza: {}
       bottino: {}
-      conseguenza: { etichetta: Se nessuno la ferma }
+      conseguenza: { etichetta: Se non viene fermata }
       dicerie: {}
       gancio: {}
       verita: {}
@@ -475,27 +510,30 @@ tipi:
     icona: flag
     cartella: Fazioni
     orologio: true
-    domanda: Che cosa otterrà se nessuno la ferma?
     generi:
-      regno: governa una terra e chi ci vive
-      famiglia: tenuta insieme dal sangue e dal nome
-      gilda: controlla un mestiere o un commercio
-      ordine: legata da un voto
-      culto: legata da una fede
-      accademia: custodisce un sapere
-      esercito: esiste per combattere
-      banda: vive fuori dalla legge
-      movimento: vuole cambiare le cose
+      regno: stato con un territorio
+      famiglia: "casata, clan, dinastia"
+      gilda: associazione di mestiere o commercio
+      ordine: organizzazione cavalleresca o monastica
+      culto: organizzazione religiosa
+      accademia: istituzione di studio
+      esercito: forza militare
+      banda: gruppo criminale
+      movimento: gruppo politico o ideologico
     scheda:
-      {
-        colore: purple,
-        immagine: stemma,
-        riga: [stato, portata, verso_di_voi],
-        legami: [-guida, ha_sede_in, controlla, fa_parte_di],
-        citazione: motto,
-        forte: [obiettivo, mossa, conseguenza],
-        verso: true,
-      }
+      colore: purple
+      immagine: stemma
+      riga: [stato, portata, membri, popolazione, verso_di_voi]
+      legami: [-guida, ha_sede_in, fa_parte_di]
+      citazione: motto
+      forte: [obiettivo, mossa, conseguenza]
+      verso: true
+      parti:
+        Organizzazione: [struttura, governo, successione, metodi]
+        Attività: [economia, mestiere, offre, chiede]
+        Dottrina: [credo, riti, tabu, simbolo]
+        Storia: [origine, dicerie]
+      elenchi: [-fa_parte_di, -serve, controlla, rivendica, possiede, alleato_di, nemico_di, -coinvolge, -porta_a]
     campi:
       in_breve: { base: true }
       obiettivo: { base: true, segreto: true }
@@ -514,10 +552,10 @@ tipi:
       credo: { per: [ordine, culto, movimento], base: true }
       riti: { per: [ordine, culto] }
       tabu: { per: [ordine, culto, famiglia] }
-      origine: { aiuto: "chi l'ha fondata, e contro chi" }
+      origine: { aiuto: "Fondatore, anno, circostanze" }
       morale: { per: [esercito, banda] }
       tattica: { per: [esercito, banda, ordine] }
-      offre: { aiuto: "che cosa ci guadagna chi la serve" }
+      offre: { aiuto: "Vantaggi per i membri e gli alleati" }
       chiede: {}
       mezzi: {}
       debolezza: {}
@@ -533,21 +571,22 @@ tipi:
     cartella: Eventi
     data: quando
     orologio: true
-    domanda: Che cosa succede se i personaggi non fanno niente?
     generi:
-      fatto: è accaduto, e pesa ancora
-      conflitto: qualcuno combatte qualcun altro
-      calamità: una sciagura che dura e si allarga
-      intrigo: qualcuno trama, e gli altri non lo sanno
-      ricorrenza: torna, e tutti lo aspettano
+      fatto: avvenimento storico o recente
+      conflitto: "guerra, battaglia, faida"
+      calamità: "epidemia, carestia, disastro"
+      intrigo: complotto o congiura
+      ricorrenza: festa o evento periodico
     scheda:
-      {
-        colore: orange,
-        riga: [quando, stato, portata, durata],
-        legami: [si_trova_in, coinvolge, -causa],
-        forte: [perche, mossa, conseguenza],
-        verso: true,
-      }
+      colore: orange
+      riga: [quando, stato, portata, durata, ritorno]
+      legami: [si_trova_in, -causa]
+      forte: [perche, mossa, conseguenza]
+      verso: true
+      parti:
+        Svolgimento: [posta, segni, riti]
+        Conclusione: [esito, resta, dicerie]
+      elenchi: [coinvolge, causa, -porta_a]
     campi:
       in_breve: { base: true }
       quando: { base: true }
@@ -561,7 +600,7 @@ tipi:
       durata: {}
       perche: {}
       mossa: {}
-      conseguenza: { etichetta: Se si compie, base: true }
+      conseguenza: { base: true }
       esito: {}
       resta: {}
       dicerie: {}
@@ -573,27 +612,25 @@ tipi:
     nome: Missione
     icona: scroll-text
     cartella: Missioni
-    domanda: Perché proprio loro, e che cosa costa non farla?
     data: entro
     orologio: true
     nasce: { atlas-type: quest, campaign: "{{mondo}}", status: hidden, kind: side }
     generi:
-      incarico: qualcuno paga perché si faccia una cosa
-      recupero: c'è da riportare qualcosa, o qualcuno
-      scorta: c'è da far arrivare qualcosa, o qualcuno
-      indagine: c'è da scoprire com'è andata
-      caccia: c'è da trovare e fermare qualcuno
-      esplorazione: c'è da andare dove nessuno sa
-      difesa: c'è da resistere
+      incarico: lavoro su commissione
+      recupero: riportare un oggetto o una persona
+      scorta: proteggere durante un viaggio
+      indagine: scoprire la verità su un fatto
+      caccia: trovare ed eliminare o catturare un bersaglio
+      esplorazione: raggiungere o mappare un luogo
+      difesa: proteggere una posizione
     scheda:
-      {
-        colore: yellow,
-        riga: [status, kind, entro, durata],
-        legami: [affidata_da, si_trova_in, coinvolge],
-        forte: [obiettivo, rewards, complicazione, conseguenza],
-      }
+      colore: yellow
+      riga: [status, kind, entro, durata]
+      legami: [affidata_da, si_trova_in]
+      forte: [obiettivo, rewards, complicazione, minaccia]
+      elenchi: [coinvolge, -causa, causa, -porta_a]
     campi:
-      obiettivo: { base: true, aiuto: "riportare il guardiano al faro" }
+      obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
       status: {}
       kind: {}
       entro: { base: true }
@@ -601,34 +638,35 @@ tipi:
       complicazione: { base: true }
       gancio: {}
       minaccia: { per: [recupero, scorta, caccia, esplorazione, difesa], base: true }
-      durata: { per: [scorta, esplorazione], aiuto: "quattro giorni, se il passo è aperto" }
-      verita: { per: [indagine], base: true, aiuto: "chi è stato, come, e perché" }
+      durata: { per: [scorta, esplorazione], aiuto: "Es. quattro giorni di viaggio" }
+      verita: { per: [indagine], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
       successo: {}
-      conseguenza: { etichetta: Se falliscono }
+      conseguenza: { etichetta: In caso di fallimento }
       esito: {}
   oggetto:
     nome: Oggetto
     icona: gem
     cartella: Oggetti
-    domanda: Chi lo sta cercando, e perché?
     generi:
-      arma: per ferire
-      protezione: armature, scudi, vesti
-      strumento: serve a fare qualcosa
-      documento: si legge
-      sostanza: si beve, si respira, si spalma
-      reliquia: conta per ciò che è stato
-      tesoro: vale, e basta
-      veicolo: porta altrove
+      arma: da mischia o a distanza
+      protezione: "armatura, scudo, veste"
+      strumento: attrezzo o dispositivo
+      documento: "libro, lettera, mappa"
+      sostanza: "pozione, veleno, droga"
+      reliquia: oggetto storico o sacro
+      tesoro: "gioielli, opere d'arte, monete"
+      veicolo: "nave, carro, mezzo di trasporto"
     scheda:
-      {
-        colore: cyan,
-        immagine: ritratto,
-        riga: [valore, stato, durata, equipaggio],
-        legami: [-possiede, si_trova_in, -ha_creato],
-        citazione: contenuto,
-        forte: [uso, potere, prezzo, rimedio],
-      }
+      colore: cyan
+      immagine: ritratto
+      riga: [valore, stato, durata, equipaggio, carico]
+      legami: [-possiede, si_trova_in, -ha_creato]
+      citazione: contenuto
+      forte: [uso, potere, prezzo, rimedio]
+      parti:
+        Descrizione: [aspetto]
+        Storia: [origine, dicerie]
+      elenchi: [-cerca, -rivendica, -coinvolge, -porta_a]
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -650,26 +688,23 @@ tipi:
     nome: Indizio
     icona: search
     cartella: Indizi
-    domanda: Come ci arrivano, e se lo mancano?
     generi:
-      traccia: si vede o si tocca
-      testimonianza: qualcuno lo dice
-      documento: è scritto
-      voce: si sente in giro
-      visione: arriva da altrove
+      traccia: prova fisica
+      testimonianza: dichiarazione di un testimone
+      documento: prova scritta
+      voce: diceria
+      visione: "sogno, presagio, divinazione"
     scheda:
-      {
-        colore: pink,
-        riga: [affidabilita, svelato],
-        legami: [porta_a, si_trova_in],
-        citazione: contenuto,
-        forte: [dove, in_breve, verita],
-        verso: true,
-      }
+      colore: pink
+      riga: [affidabilita, svelato]
+      legami: [porta_a, si_trova_in]
+      citazione: contenuto
+      forte: [dove, in_breve, verita]
+      verso: true
     campi:
-      in_breve: { base: true, etichetta: Che cosa scoprono, aiuto: "la serratura è stata forzata da dentro" }
+      in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }
       dove: { base: true }
-      verita: { base: true, etichetta: Che cosa significa, aiuto: "il guardiano se n'è andato da solo" }
+      verita: { base: true, etichetta: Interpretazione, aiuto: "Conclusione corretta da trarre" }
       contenuto: { per: [testimonianza, documento, voce, visione] }
       affidabilita: {}
       altrimenti: { base: true }
@@ -687,7 +722,8 @@ tipi:
     icona: swords
     cartella: Scontri
     campi:
-      obiettivo: { base: true, etichetta: Che cosa vogliono, segreto: true, aiuto: "prendere tempo, non vincere" }
+      obiettivo:
+        { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }
       posto: { base: true }
       tattica: {}
       svolta: {}
@@ -772,8 +808,8 @@ relazioni:
   affidata_da: { etichetta: Affidata da, inversa: Affida, da: [missione], a: [personaggio, fazione], svelabile: true }
   causa:
     {
-      etichetta: Porta a,
-      inversa: Nasce da,
+      etichetta: Causa,
+      inversa: Causato da,
       da: [evento, missione, fazione, personaggio, creatura, luogo],
       a: [evento, missione],
       svelabile: true,
@@ -788,7 +824,7 @@ relazioni:
     }
   porta_a:
     {
-      etichetta: Fa pensare a,
+      etichetta: Indizio su,
       inversa: Indizi,
       da: [indizio],
       a: [luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio],

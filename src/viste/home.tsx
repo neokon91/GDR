@@ -105,7 +105,7 @@ function Home({ p }: { p: Nucleo }) {
             <p class="gdr-piano">{senzaLink(premessa)}</p>
           ) : (
             <button class="gdr-lieve gdr-piccolo" onClick={() => void p.apriMondo()}>
-              Che mondo è?
+              Descrivi il mondo
             </button>
           )}
         </div>
@@ -192,10 +192,10 @@ function Home({ p }: { p: Nucleo }) {
                 ))}
               </div>
             ) : (
-              <p class="gdr-piano">Il mondo è vuoto. Comincia da un luogo.</p>
+              <p class="gdr-piano">Nessuna nota. Crea un luogo per cominciare.</p>
             )}
           </Sezione>
-          <Sezione titolo="In sospeso">
+          <Sezione titolo="Orologi e questioni aperte">
             {minacce.map(({ nota, orologio }) => (
               <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
             ))}
@@ -215,7 +215,7 @@ function Home({ p }: { p: Nucleo }) {
           <InArrivo p={p} />
           <Gruppo p={p} />
           {daScrivere.length > 0 && (
-            <Sezione titolo="Nominati, ma non ancora scritti">
+            <Sezione titolo="Note da creare">
               <div class="gdr-riga">
                 {daScrivere.map((d) => (
                   <button key={d.nome} onClick={() => p.finestraCrea(d.nome)}>

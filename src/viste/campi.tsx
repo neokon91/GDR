@@ -18,7 +18,9 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
 };
 /** Che cos'è un campo, detto a chi lo sta cercando fra gli altri. */
 export const sottoCampo = (c: Campo) =>
-  [c.segreto ? "solo per te" : "", c.aiuto || c.opzioni.map((o) => o.nome).join(", ")].filter(Boolean).join(" · ");
+  [c.segreto ? "riservato al master" : "", c.aiuto || c.opzioni.map((o) => o.nome).join(", ")]
+    .filter(Boolean)
+    .join(" · ");
 
 /**
  * I campi di una nota: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri stanno dietro
@@ -59,7 +61,7 @@ export function Campi({
             <dt>
               {c.etichetta}
               {c.segreto && (
-                <span class="gdr-segreto" title="Solo per te: non va nel sito dei giocatori">
+                <span class="gdr-segreto" title="Riservato al master: non va nel sito dei giocatori">
                   <Icona nome="eye-off" />
                 </span>
               )}

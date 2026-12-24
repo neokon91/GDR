@@ -29,7 +29,7 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   if (oggi === null)
     return (
       <div class="gdr gdr-tempo">
-        <p>Per far passare i giorni bisogna sapere da dove si parte.</p>
+        <p>Imposta prima la data attuale.</p>
         <Oggi p={p} fatto={() => ridisegna((n) => n + 1)} />
       </div>
     );

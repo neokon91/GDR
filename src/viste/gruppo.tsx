@@ -24,7 +24,7 @@ export function Gruppo({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
-      <Aggiungi p={p} id="gruppo" etichetta="Chi gioca? Il nome del personaggio" fatto={(t) => void entra(t)} />
+      <Aggiungi p={p} id="gruppo" etichetta="Nome del personaggio" fatto={(t) => void entra(t)} />
       {p.indice.versoIlGruppo().map(({ come, note }) => (
         <div key={come} class="gdr-riga">
           <span class="gdr-piano">{come}</span>

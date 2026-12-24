@@ -53,7 +53,7 @@ export function InArrivo({ p }: { p: Nucleo }) {
         </Sezione>
       )}
       {eventi.length > 0 && (
-        <Sezione titolo="In arrivo">
+        <Sezione titolo="Prossime date">
           <ul class="gdr-cronologia">
             {eventi.map(({ n }) => (
               <li key={n.file.path}>

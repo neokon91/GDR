@@ -19,11 +19,11 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
             });
           }}
         />{" "}
-        Nel sito dei giocatori
+        Pubblica nel sito dei giocatori
       </label>
       {svelata && !senzaTesto && !p.sito.haSezione(nota.file) && (
         <button class="gdr-piccolo" onClick={() => void p.sito.scriviSezione(nota.file)}>
-          Scrivi che cosa ne sanno
+          Aggiungi il testo per i giocatori
         </button>
       )}
     </div>

@@ -33,7 +33,7 @@ export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
   };
   return (
     <form class="gdr-riga gdr-oggi" onSubmit={(e) => void salva(e)}>
-      <label htmlFor="gdr-oggi">Che giorno è nel mondo?</label>
+      <label htmlFor="gdr-oggi">Data nel mondo</label>
       <input
         id="gdr-oggi"
         type="text"

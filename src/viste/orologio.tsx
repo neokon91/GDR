@@ -47,11 +47,11 @@ function Bottoni({ p, nota, o }: Props) {
       )}
       {compiuto(o) ? (
         <button onClick={() => p.tempo.chiediConseguenza(nota)}>
-          <Icona nome="git-branch" /> E adesso?
+          <Icona nome="git-branch" /> Crea evento conseguente
         </button>
       ) : (
         <button class="gdr-lieve" onClick={() => void p.tempo.ferma(nota, !o.fermato)}>
-          {o.fermato ? "Riparte" : "L'hanno fermato"}
+          {o.fermato ? "Riprendi" : "Ferma"}
         </button>
       )}
     </div>
@@ -68,7 +68,7 @@ export function Minaccia({ p, nota, o }: Props) {
         <LinkNota p={p} nota={nota} />
         {cosa && (
           <p>
-            <b>{compiuto(o) ? "Si compie:" : "Prossimo passo:"}</b> {cosa}
+            <b>{compiuto(o) ? "Al completamento:" : "Prossimo passo:"}</b> {cosa}
           </p>
         )}
         <Bottoni p={p} nota={nota} o={o} />
@@ -87,7 +87,7 @@ export function LeggiOrologio(props: Props) {
       <div class="gdr-minaccia">
         <Spicchi o={o} />
         <div>
-          <b>{o.fermato ? "Fermato" : compiuto(o) ? "Si è compiuto" : `${o.passi} di ${o.totali}`}</b>
+          <b>{o.fermato ? "Fermato" : compiuto(o) ? "Completato" : `${o.passi} di ${o.totali}`}</b>
           <ol class="gdr-passi">
             {o.presagi.map(
               (t, i) =>
@@ -101,7 +101,7 @@ export function LeggiOrologio(props: Props) {
           <div class="gdr-riga">
             <Bottoni {...props} />
             <button class="gdr-lieve" onClick={() => setScrivi(true)}>
-              Scrivi i passi
+              Modifica i passi
             </button>
           </div>
         </div>
@@ -110,7 +110,7 @@ export function LeggiOrologio(props: Props) {
   );
 }
 
-const PRESAGIO = campoLibero("presagi", "", "che cosa si vede quando ci arriva");
+const PRESAGIO = campoLibero("presagi", "", "Effetto visibile di questo passo");
 /** L'orologio nella sua nota: qui si scrive che cosa si vede a ogni passo. */
 export function SchedaOrologio({ p, nota, o }: Props) {
   return (
@@ -118,7 +118,7 @@ export function SchedaOrologio({ p, nota, o }: Props) {
       <div class="gdr-minaccia">
         <Spicchi o={o} />
         <div>
-          <b>{o.fermato ? "Fermato" : compiuto(o) ? "Si è compiuto" : `${o.passi} di ${o.totali}`}</b>
+          <b>{o.fermato ? "Fermato" : compiuto(o) ? "Completato" : `${o.passi} di ${o.totali}`}</b>
           <Bottoni p={p} nota={nota} o={o} />
         </div>
       </div>
@@ -127,7 +127,7 @@ export function SchedaOrologio({ p, nota, o }: Props) {
           <li key={i} class={i < o.passi ? "gdr-fatta" : ""}>
             <span aria-hidden="true">{i + 1}</span>
             <CampoNota
-              campo={{ ...PRESAGIO, etichetta: `Che cosa si vede al passo ${i + 1}` }}
+              campo={{ ...PRESAGIO, etichetta: `Descrizione del passo ${i + 1}` }}
               valore={t}
               scrivi={(v) => void p.tempo.presagio(nota, i, testo(v))}
             />

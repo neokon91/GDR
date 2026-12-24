@@ -44,7 +44,7 @@ export class Sito {
     const { app, dati, config } = this.p;
     const note = this.svelate().sort((a, b) => a.nome.localeCompare(b.nome));
     if (!note.length) {
-      new Notice("Nessuna nota è ancora svelata: spunta «Nel sito dei giocatori» in una nota.");
+      new Notice("Nessuna nota è ancora svelata: spunta «Pubblica nel sito dei giocatori» in una nota.");
       return null;
     }
     const svelate = new Set(note.map((n) => n.file.path));

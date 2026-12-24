@@ -35,7 +35,7 @@ export class ScegliAzione extends FuzzySuggestModal<Azione> {
     private azioni: Azione[],
   ) {
     super(app);
-    this.setPlaceholder("Che cosa vuoi aggiungere?");
+    this.setPlaceholder("Cerca un campo");
   }
   getItems() {
     return this.azioni;

@@ -29,6 +29,10 @@ export type Forma = {
   riga: string[];
   /** Relazioni in cima; con `-` davanti, viste dall'altro capo. */
   legami: string[];
+  /** Le sezioni dell'elenco, col loro titolo. */
+  parti: { titolo: string; campi: string[] }[];
+  /** Relazioni di cui si mostrano le note, a lato. */
+  elenchi: string[];
   /** Un campo da leggere ad alta voce. */
   citazione: string;
   /** Le carte in vista. */
@@ -42,7 +46,6 @@ export type Tipo = {
   nome: string;
   icona: string;
   cartella: string;
-  domanda: string;
   /** Che cosa può essere una nota di questo tipo. */
   generi: Genere[];
   campi: Campo[];
@@ -197,7 +200,7 @@ function fondi(a: Dati, b: Dati): Dati {
 }
 
 const campoGenere = (generi: Genere[], domanda: string): Campo => ({
-  ...campoLibero("genere", domanda || "Che cos'è"),
+  ...campoLibero("genere", domanda || "Tipo"),
   tipo: "scelta",
   base: true,
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
@@ -228,6 +231,8 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
     colore: COLORI.find((x) => x === f.colore) ?? "",
     riga: noti("riga", f.riga),
     legami: lista(f.legami).map(testo),
+    parti: Object.entries(oggetto(f.parti)).map(([titolo, x]) => ({ titolo, campi: noti(titolo, x) })),
+    elenchi: lista(f.elenchi).map(testo),
     citazione: noti("citazione", f.citazione)[0] ?? "",
     forte: noti("forte", f.forte),
     verso: f.verso === true,
@@ -271,7 +276,6 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       nome,
       icona: testo(t.icona) || "file",
       cartella,
-      domanda: testo(t.domanda),
       generi,
       campi: suoi,
       data: testo(t.data),
@@ -308,12 +312,13 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     });
   }
   for (const t of tipi)
-    t.scheda.legami = t.scheda.legami.filter((k) => {
-      const r = relazioni.find((x) => x.id === k.replace(/^-/, ""));
-      const va = r && (k.startsWith("-") ? r.a : r.da).includes(t.id);
-      if (!va) guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`);
-      return va;
-    });
+    for (const dove of ["legami", "elenchi"] as const)
+      t.scheda[dove] = t.scheda[dove].filter((k) => {
+        const r = relazioni.find((x) => x.id === k.replace(/^-/, ""));
+        const va = r && (k.startsWith("-") ? r.a : r.da).includes(t.id);
+        if (!va) guai.push(`${t.id}, scheda, ${dove}: «${k}» non è una sua relazione`);
+        return va;
+      });
   return { tipi, relazioni };
 }
 

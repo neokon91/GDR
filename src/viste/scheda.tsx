@@ -54,25 +54,23 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
   const inVista = fm.genere === tipo.stanze[0];
   const altro = [
-    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", sotto: "un elenco nella nota", fai: senzaStanze }] : []),
+    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }] : []),
     ...(tipo.orologio && !orologio
       ? [
           {
             titolo: "Orologio",
-            sotto: "qualcosa che avanza, un passo alla volta",
+            sotto: "Conto alla rovescia a segmenti",
             fai: () => void p.tempo.passi(nota, 6),
           },
         ]
       : []),
-    ...(img
-      ? []
-      : [{ titolo: "Immagine", sotto: "una che sta già nel vault", fai: () => p.note.scegliImmagine(file) }]),
+    ...(img ? [] : [{ titolo: "Immagine", sotto: "Un file del vault", fai: () => p.note.scegliImmagine(file) }]),
     ...(fm.mappa
       ? []
       : [
           {
             titolo: "Mappa",
-            sotto: "un'immagine, una scena di Atlas, un disegno",
+            sotto: "Immagine, scena di Atlas o disegno",
             fai: () => p.note.scegliMappa(file),
           },
         ]),
@@ -93,10 +91,12 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
           )}
         </Riparo>
       )}
-      <Riparo>
-        <Mappa p={p} path={path} />
-      </Riparo>
     </>
+  );
+  const mappa = (
+    <Riparo>
+      <Mappa p={p} path={path} />
+    </Riparo>
   );
   const { colore } = tipo.scheda;
   const comando = (
@@ -114,7 +114,6 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
             </span>
             {comando}
           </div>
-          {tipo.domanda && <em class="gdr-domanda">{tipo.domanda}</em>}
           <div class={src ? "gdr-con-immagine" : ""}>
             {src && <img src={src} alt={nota.nome} />}
             <div>
@@ -122,9 +121,10 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
             </div>
           </div>
           {parti}
+          {mappa}
         </>
       ) : (
-        <Lettura p={p} nota={nota} tipo={tipo} img={src} altro={altro} comando={comando}>
+        <Lettura p={p} nota={nota} tipo={tipo} img={src} altro={altro} comando={comando} mappa={mappa}>
           {parti}
         </Lettura>
       )}

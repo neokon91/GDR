@@ -164,12 +164,12 @@ test("il motivo di un legame è il testo del suo link", () => {
   assert.equal(conMotivo("Voss", "soci"), "[[Voss|soci]]");
 });
 
-test("una comparsa sta in quattro righe, più la domanda su che parte ha", () => {
+test("una comparsa sta in quattro righe, più il ruolo nella storia", () => {
   const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "personaggio")!;
   const subito = (g: string) => t.campi.filter((c) => diBase(c, [g])).map((c) => c.chiave);
   assert.deepEqual(subito("comparsa"), ["genere", "ruolo", "aspetto", "modi", "frase"]);
   assert.deepEqual(subito(""), ["genere", "ruolo", "aspetto"]);
-  assert.equal(t.campi[0]!.etichetta, "Che parte ha");
+  assert.equal(t.campi[0]!.etichetta, "Ruolo nella storia");
 });
 
 test("una creatura unica ha una volontà sua, di qualunque tipo sia", () => {

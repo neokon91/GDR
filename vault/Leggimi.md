@@ -1,48 +1,43 @@
 # Leggimi
 
-Apri la **Home** dal globo nella barra a sinistra. Da lì si fa tutto: cercare, creare, preparare la sessione.
+La **Home** si apre dal globo nella barra a sinistra. Da lì cerchi, crei note e prepari le sessioni.
 
-## Tre cose da sapere
+## Le note
 
-- **Scrivi e collega.** Cita un'altra nota nel testo con `[[`. In fondo alla nota trovi la proposta: «vive qui», «è nemico di». L'altra nota lo sa da sola. Con la matita scrivi perché: «gli ha ucciso il fratello».
-- **Di' che cos'è.** Scegli il genere (un insediamento, un dungeon, una rovina) e compaiono i campi che gli servono. «Altro…» mostra quelli che restano. L'occhio barrato vuol dire: solo per te.
-- **Leggi e compila.** Una scheda mostra solo quello che hai scritto. Tocca un valore per cambiarlo; «Compila» mostra tutti i campi in fila, «Altro…» li cerca per nome.
-- **Il mondo:** premi il suo nome in cima alla Home. Premessa, tono, che cosa sanno tutti, che cosa non esiste, e di che cosa al tavolo non si parla.
-- **Personaggi:** di' che parte hanno. Una comparsa sta in quattro righe; un antagonista ha un piano, una prossima mossa e un punto debole.
-- **Creature:** scegli il tipo (bestia, drago, non morto…). Se ce n'è una sola al mondo spuntalo: compaiono tana, piano e prossima mossa.
-- **Stanze:** in un dungeon premi «Elenca le stanze». Per ognuna scrivi che cosa si vede e che cosa nasconde, e spunta quelle che hanno visto. Se una conta di più, il bottone accanto ne fa una nota.
-- **Il gioco è un modulo.** Si sceglie nelle impostazioni del plugin GDR Nucleo. Cambiarlo non tocca il mondo.
+- **Creare:** premi «Crea» e scegli il tipo, oppure clicca un `[[nome]]` che non esiste ancora.
+- **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» mostra tutti i campi, «Aggiungi campo» li cerca per nome.
+- **Campi riservati:** l'occhio barrato indica i campi visibili solo al master.
+- **Relazioni:** cita un'altra nota nel testo con `[[`, poi scegli la relazione in fondo alla nota. La relazione inversa si aggiorna da sola. Con la matita puoi scriverne il motivo.
+- **Mondo:** clicca il suo nome nella Home per descrivere premessa, tono, cosmologia e argomenti da escludere.
+- **Creature:** spunta «Creatura unica» per aggiungere tana, piano e atteggiamento.
+- **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota.
+- **Mappe:** «Aggiungi campo → Mappa». Un'immagine può diventare una scena di Atlas.
 
-Nel testo, `` `dado: 2d6+3` `` diventa un bottone per tirare e `` `voce: palla di fuoco` `` apre il catalogo.
+## Tempo e missioni
 
-Un `[[nome]]` che non esiste ancora: cliccalo, scegli che cos'è, e la nota nasce già pronta.
+- **Data:** impostala nella Home. La Cronologia ordina eventi, missioni e sessioni.
+- **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
+- **Fai passare il tempo:** mostra in anteprima orologi, scadenze e festività, poi applica le modifiche.
+- **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato.
 
-## Il mondo si muove
+## Al tavolo
 
-- **Che giorno è:** scrivilo nella Home. Da lì la «Cronologia» mette in fila eventi, missioni e sessioni.
-- **Il gruppo:** nella Home scrivi i nomi dei personaggi dei giocatori. Se in un personaggio o in una fazione scegli «Verso il gruppo», lì vedi anche chi è ostile e chi è alleato.
-- **Orologi:** un evento, una fazione o una missione possono averne uno. Scrivi che cosa si vede a ogni passo, e ogni quanti giorni avanza da solo.
-- **Fai passare il tempo:** scegli quanti giorni. Prima vedi che cosa succederebbe, poi decidi. Quando un orologio si compie, «E adesso?» crea l'evento che ne nasce.
-- **Missioni:** chi l'affida, entro quando, che cosa succede se nessuno la fa. Nascono nascoste ai giocatori. In Atlas compaiono nella campagna che ha lo stesso nome del tuo mondo.
+- **Sessioni:** ogni sessione ha tre schede: Prepara, Gioca, Chiudi.
+- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» crea i token; iniziativa e punti ferita si gestiscono in Atlas.
+- **Gruppo:** aggiungi i personaggi dei giocatori nella Home. Lì compaiono anche PNG e fazioni ostili o alleati.
+- **Consulta:** cerca mostri, incantesimi e regole. I contenuti si caricano in *Impostazioni → GDR Nucleo → Contenuti*.
+- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella.
+- **Dadi e catalogo nel testo:** `` `dado: 2d6+3` `` crea un bottone per tirare, `` `voce: palla di fuoco` `` apre la voce del catalogo.
+- **Sito dei giocatori:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». Il file si crea dalla Home; i campi riservati non vengono mai inclusi.
 
-## Al tavolo e dopo
+## Personalizzazione
 
-- **Scontri:** dalla sessione, «Prepara uno scontro». Scrivi chi c'è e quanti: `goblin capo x3`, o `lupo x2d4` per deciderlo coi dadi. «Porta in Atlas» ne fa i token coi loro numeri; iniziativa, turni, punti e condizioni si seguono lì, sulla mappa.
-- **Consulta:** mostri, incantesimi, regole, equipaggiamento. Si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*. «Porta nel mondo» ne fa una nota tua.
-- **Tabelle:** una riga per risultato. `3x` davanti pesa di più, `{1d4}` si tira, `[[Altra tabella]]` tira anche lì.
-- **Indizi:** ognuno dice dove porta. Spuntali mentre giochi: finiscono nel riassunto per i giocatori.
-- **Sito dei giocatori:** spunta «Nel sito dei giocatori» in una nota e scrivi che cosa ne sanno. Esce **solo** la sezione «Per i giocatori», mai il resto. Il bottone è nella Home; il file si manda così com'è.
-- **Mappe:** «Aggiungi → Mappa». Un'immagine funziona da sola; «Gioca questa mappa in Atlas» la trasforma in una scena.
-- **Atlas VTT** (solo su computer) è il tuo tavolo: mappe, nebbia, suoni e schermo dei giocatori. «Token in Atlas» fa il token di un personaggio. I dadi 3D rotolano anche sopra le note.
+- **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo modificabile in `_gdr/moduli/`.
+- **Tipi, campi, relazioni e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
+- **Calendario:** *Copia* crea `_gdr/calendario.yaml`.
+- **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. Si attiva nelle impostazioni.
+- Dopo ogni modifica a mano: *Impostazioni → GDR Nucleo → Rileggi*.
 
-## Se vuoi cambiare qualcosa
-
-- **Tipi di nota, campi e relazioni:** crea `_gdr/tipi.yaml`. Basta scriverci le differenze: un campo nuovo, un genere nuovo, un tipo nuovo.
-- **Un altro calendario:** nelle impostazioni premi *Copia* accanto a Calendario, poi cambia mesi, settimana e feste in `_gdr/calendario.yaml`.
-- **Un altro gioco:** nelle impostazioni premi *Copia*, poi cambia il file in `_gdr/moduli/`.
-- Poi: *Impostazioni → GDR Nucleo → Rileggi*.
-- **Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia:** si accendono nelle impostazioni.
-
-I tuoi testi sono normali file Markdown: restano leggibili anche senza questo plugin.
+Le note sono file Markdown, leggibili anche senza il plugin.
 
 > Questo vault include **Atlas VTT** di Fabian Urbanek, non modificato, licenza AGPL-3.0: github.com/atlas-vtt/atlas-vtt

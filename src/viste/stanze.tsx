@@ -31,7 +31,7 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
       <Aggiungi
         p={p}
         id={path + "stanze"}
-        etichetta="Una stanza: il nome basta"
+        etichetta="Nome della stanza"
         fatto={(nome) => cambia((d) => aggiungi(d, "stanze", { nome }))}
       />
     </div>
@@ -64,7 +64,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
       <div class="gdr-voce">
         <input
           type="checkbox"
-          aria-label={`${s.nome}: l'hanno vista`}
+          aria-label={`${s.nome}: visitata`}
           checked={s.visitata}
           onChange={(e) => metti("visitata", e.currentTarget.checked)}
         />
@@ -92,7 +92,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           <Icona nome="eye" />
           {campo("vista", "che cosa si vede", "che cosa si vede entrando")}
           <Icona nome="eye-off" />
-          {campo("nasconde", "che cosa nasconde", "che cosa nasconde, e a chi lo cerca")}
+          {campo("nasconde", "contenuto nascosto", "Segreti, trappole, tesori")}
         </div>
       )}
     </div>

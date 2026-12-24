@@ -212,38 +212,43 @@
   color: var(--gdr-tinta, var(--gdr-accento));
   background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 15%, transparent);
 }
-.gdr-domanda {
-  color: var(--text-muted);
-}
-.gdr-lettura {
+/* La testata porta il colore del tipo, da un bordo all'altro della scheda. */
+.gdr-testata {
   display: grid;
   gap: var(--size-4-4);
+  margin: calc(-1 * var(--size-4-4)) calc(-1 * var(--size-4-4)) 0;
+  padding: var(--size-4-4);
+  border-radius: var(--gdr-raggio) var(--gdr-raggio) 0 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+  background: linear-gradient(
+    to bottom right,
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 22%, var(--background-primary)),
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 5%, var(--background-primary)) 75%
+  );
 }
-.gdr-lettura > * {
+.gdr-figura.gdr-con-ritratto {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+}
+.gdr-figura.gdr-con-stemma,
+.gdr-figura:has(> .gdr-senza-ritratto) {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.gdr-testata > .gdr-testa {
   grid-column: 1 / -1;
-  min-width: 0;
 }
-.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) {
-  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+.gdr-testata {
+  row-gap: var(--size-4-2);
 }
-.gdr-figura.gdr-con-stemma {
-  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
-}
-.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) > :is(img, .gdr-senza-ritratto) {
-  grid-column: 1;
-}
-.gdr-figura:is(.gdr-con-ritratto, .gdr-con-stemma) > .gdr-presenta {
-  grid-column: 2;
-}
-.gdr-lettura > img {
+.gdr-testata > img {
   width: 100%;
-  border-radius: var(--gdr-raggio);
+  border-radius: var(--radius-s);
   align-self: start;
 }
 .gdr-con-ritratto > img {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: top;
+  border: 2px solid var(--background-primary);
 }
 .gdr-con-fascia > img {
   max-height: 15rem;
@@ -253,66 +258,70 @@
   aspect-ratio: 1;
   width: 100%;
   align-self: start;
-  background: none;
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 14%, var(--background-primary));
   box-shadow: none;
-  border: 1px dashed var(--gdr-bordo);
-  border-radius: var(--gdr-raggio);
-  color: var(--text-faint);
-  --icon-size: 2rem;
-}
-.gdr-figura:has(> .gdr-senza-ritratto) {
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  border-radius: var(--radius-s);
+  color: var(--gdr-tinta, var(--gdr-accento));
 }
 .gdr-senza-ritratto .gdr-icona {
-  --icon-size: 2rem;
+  --icon-size: 2.5rem;
 }
 .gdr-presenta {
   display: grid;
   gap: var(--size-4-2);
   align-content: start;
-  justify-items: start;
-}
-.gdr-presenta > * {
-  max-width: 100%;
+  min-width: 0;
 }
 .gdr button.gdr-genere {
   padding: 0;
   color: var(--text-normal);
   min-height: 0;
   font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
 }
 .gdr-frase {
-  font-size: var(--font-ui-large);
-  line-height: 1.35;
-  width: 100%;
-}
-.gdr-breve {
-  gap: var(--size-4-1) var(--size-4-2);
-}
-.gdr-breve > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--size-4-1);
-}
-.gdr-breve > span:not(:last-child)::after {
-  content: "·";
-  margin-left: var(--size-4-1);
-  color: var(--text-faint);
-}
-/* Sul pannello l'accento da solo è troppo chiaro per leggerci un nome. */
-.gdr-lettura a.gdr-link {
-  color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
-}
-.gdr-in-cima {
-  gap: var(--size-4-1) var(--size-4-4);
+  font-size: calc(var(--font-text-size) * 1.3);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
 }
 .gdr blockquote.gdr-citazione {
   margin: 0;
   padding: 0;
   border: 0;
-  width: 100%;
+  background: none;
   font-style: italic;
   color: var(--text-muted);
+}
+/* I dati brevi, come in cima a una scheda di gioco: l'etichetta sopra, il valore sotto. */
+.gdr dl.gdr-dati {
+  margin: calc(-1 * var(--gdr-spazio)) calc(-1 * var(--size-4-4)) 0;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gdr-bordo);
+  background: var(--background-primary);
+}
+.gdr-dati > div {
+  flex: 1 1 auto;
+  min-width: 6rem;
+  padding: var(--size-4-2) var(--size-4-4);
+  box-shadow:
+    1px 0 0 var(--gdr-bordo),
+    0 1px 0 var(--gdr-bordo);
+}
+.gdr-dati dt {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: normal;
+}
+.gdr-dati dd {
+  margin: 0;
+  font-weight: var(--font-semibold);
+  line-height: 1.35;
+}
+/* Sul pannello l'accento da solo è troppo chiaro per leggerci un nome. */
+.gdr-scheda a.gdr-link {
+  color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
 }
 .gdr-citazione .gdr-valore > span::before {
   content: "«";
@@ -342,12 +351,52 @@
   text-align: start;
   color: var(--text-muted);
 }
-.gdr-lettura h3 {
+.gdr-scheda h3 {
   margin: 0 0 var(--size-4-1);
   font-size: var(--font-ui-small);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);
   color: var(--text-muted);
+}
+/* Il corpo: a sinistra quello che si è scritto, a destra le note che ne fanno parte. */
+.gdr-corpo,
+.gdr-sezioni {
+  display: grid;
+  gap: var(--size-4-5);
+  align-content: start;
+  min-width: 0;
+}
+.gdr-corpo.gdr-due {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+.gdr-sezioni h3,
+.gdr-collegate h3 {
+  padding-bottom: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+  border-bottom: 2px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+.gdr-collegate {
+  display: grid;
+  gap: var(--size-4-4);
+  align-content: start;
+}
+.gdr .gdr-collegate ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr .gdr-collegate li {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  line-height: 1.3;
+}
+.gdr-collegate li small {
+  padding-left: 1.4em;
 }
 .gdr-carte.gdr-verso {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -370,7 +419,7 @@
 }
 .gdr-letti > div {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-columns: 8.5rem minmax(0, 1fr);
   gap: var(--size-4-2);
   align-items: baseline;
 }
@@ -383,8 +432,9 @@
 }
 .gdr-per-te {
   padding: var(--size-4-3);
-  border: 1px solid var(--gdr-bordo);
   border-radius: var(--gdr-raggio);
+  background: var(--background-secondary-alt);
+  box-shadow: inset 0 0 0 1px var(--gdr-bordo);
 }
 .gdr-per-te h3 {
   margin-bottom: var(--size-4-2);
@@ -406,11 +456,20 @@
   margin-left: var(--size-4-1);
   opacity: 0;
 }
+/* Un elenco occupa tutta la riga: la matita gli sta accanto, non sotto. */
+.gdr-valore:has(.gdr-riga) {
+  position: relative;
+}
+.gdr-valore:has(.gdr-riga) > button.gdr-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
 .gdr-valore:hover > button.gdr-x,
 .gdr-valore > button.gdr-x:focus-visible {
   opacity: 1;
 }
-.gdr-breve .gdr-valore > button.gdr-x,
+.gdr-dati .gdr-valore > button.gdr-x,
 .is-mobile .gdr-valore > button.gdr-x {
   position: absolute;
   width: 1px;
@@ -419,7 +478,7 @@
   min-height: 0;
   overflow: hidden;
 }
-.gdr-breve .gdr-valore > button.gdr-x:focus-visible {
+.gdr-dati .gdr-valore > button.gdr-x:focus-visible {
   position: static;
   width: auto;
   height: auto;
@@ -870,9 +929,12 @@ button.gdr-dado {
     transform: none;
     line-height: var(--size-4-6);
   }
+  .gdr-corpo.gdr-due {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .gdr-figura.gdr-con-ritratto,
   .gdr-figura:has(> .gdr-senza-ritratto) {
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: 4.5rem minmax(0, 1fr);
   }
   .gdr-campi > div {
     gap: 0;

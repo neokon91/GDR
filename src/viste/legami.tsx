@@ -41,7 +41,7 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
       </dl>
       {citate.length > 0 && (
         <div class="gdr-citate">
-          <p class="gdr-piano">Citati nel testo. Che rapporto c'è?</p>
+          <p class="gdr-piano">Citati nel testo: scegli la relazione</p>
           {citate.map(({ nota: c, versi }) => (
             <div key={c.file.path} class="gdr-riga">
               <LinkNota p={p} nota={c} da={path} />

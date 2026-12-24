@@ -87,7 +87,7 @@ export class Legami {
     new Domanda(
       this.p.app,
       `${l.da.basename} · ${l.relazione.etichetta.toLowerCase()} · ${l.link.split("/").pop()}`,
-      "Perché? Per esempio: gli ha ucciso il fratello",
+      "Es. rivali per l'eredità",
       "Salva",
       scrivi,
       l.motivo,

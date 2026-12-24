@@ -28,19 +28,13 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
   );
   return (
     <form class="gdr gdr-home gdr-avvio" onSubmit={(e) => void parti(e)}>
-      <h1>Cominciamo</h1>
-      {riga("gdr-mondo", "Come si chiama il tuo mondo?", "Anche provvisorio: si cambia quando vuoi", mondo, setMondo)}
-      {riga(
-        "gdr-premessa",
-        "In una frase, che mondo è?",
-        "Un arcipelago dove i fari si spengono",
-        premessa,
-        setPremessa,
-      )}
+      <h1>Nuovo mondo</h1>
+      {riga("gdr-mondo", "Nome del mondo", "Puoi cambiarlo in seguito", mondo, setMondo)}
+      {riga("gdr-premessa", "Premessa", "L'ambientazione in una riga", premessa, setPremessa)}
       <label htmlFor="gdr-gioco">
-        <b>A che gioco giocate?</b>
+        <b>Sistema di gioco</b>
         <select id="gdr-gioco" class="dropdown" value={gioco} onChange={(e) => setGioco(e.currentTarget.value)}>
-          <option value="">Nessuno, o lo decido dopo</option>
+          <option value="">Nessuno</option>
           {p.config.moduli.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}
@@ -48,11 +42,11 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           ))}
         </select>
       </label>
-      <h2>Il primo pezzo di mondo</h2>
-      <p class="gdr-piano">Quello che lasci vuoto lo scrivi dopo.</p>
-      {riga("gdr-luogo", "Un luogo dove succede qualcosa", "Un porto, una stazione, un bosco", luogo, setLuogo)}
-      {riga("gdr-chi", "Qualcuno che vive lì", "Solo il nome", chi, setChi)}
-      {riga("gdr-guaio", "Che cosa sta per andare storto?", "In poche parole", guaio, setGuaio)}
+      <h2>Prime note</h2>
+      <p class="gdr-piano">Campi facoltativi: puoi completarli in seguito.</p>
+      {riga("gdr-luogo", "Luogo di partenza", "Es. una città portuale", luogo, setLuogo)}
+      {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
+      {riga("gdr-guaio", "Evento iniziale", "Es. la scomparsa del guardiano", guaio, setGuaio)}
       <button type="submit" class="mod-cta" disabled={!mondo.trim() || via}>
         Crea il mondo
       </button>

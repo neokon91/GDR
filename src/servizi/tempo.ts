@@ -143,7 +143,13 @@ export class Tempo {
   }
   chiediConseguenza(n: Nota) {
     const fai = (nome: string) => void this.conseguenza(n, nome);
-    new Domanda(this.p.app, `«${n.nome}» si è compiuto. E adesso?`, "Che cosa ne nasce", "Crea l'evento", fai).open();
+    new Domanda(
+      this.p.app,
+      `«${n.nome}» è completato. Quale evento ne segue?`,
+      "Titolo dell'evento",
+      "Crea l'evento",
+      fai,
+    ).open();
   }
   /** Da quello che è successo ne nasce un altro, già collegato. */
   async conseguenza(n: Nota, nome: string) {

@@ -94,11 +94,11 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
           scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
         />
       </div>
-      <Sezione titolo="Come si apre">
+      <Sezione titolo="Scena iniziale">
         <textarea
           rows={3}
           aria-label="Scena d'apertura"
-          placeholder="La prima cosa che i giocatori vedono, sentono o devono affrontare"
+          placeholder="Situazione con cui comincia la sessione"
           value={testo(dati.apertura)}
           onChange={(e) => apertura(e.currentTarget.value.trim())}
         />
@@ -106,7 +106,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Elenco
         p={p}
         path={path}
-        titolo="Scene possibili"
+        titolo="Scene previste"
         chiave="scene"
         spunta="fatta"
         tutte={scene}
@@ -121,7 +121,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
         tutte={segreti}
         nuova="Qualcosa che potrebbero scoprire"
       />
-      <Sezione titolo="Chi e cosa serve">
+      <Sezione titolo="Note utili">
         <div class="gdr-riga">
           {inGioco.map((l) => (
             <span key={l.link} class="gdr-pastiglia">
@@ -166,7 +166,7 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
         </div>
       )}
       <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />
-      <Elenco p={p} path={path} titolo="Svelato ai giocatori" chiave="segreti" spunta="svelato" tutte={segreti}>
+      <Elenco p={p} path={path} titolo="Informazioni rivelate" chiave="segreti" spunta="svelato" tutte={segreti}>
         {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
       </Elenco>
       {minacce.length > 0 && (
@@ -188,7 +188,7 @@ function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) 
           .map((n, i) => (
             <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />
           ))}
-        <Aggiungi p={p} id={path + "note"} etichetta="Che cosa è successo?" fatto={annota} />
+        <Aggiungi p={p} id={path + "note"} etichetta="Annota un evento" fatto={annota} />
       </Sezione>
     </>
   );
@@ -209,7 +209,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
     );
   return (
     <>
-      <Sezione titolo="Da mandare ai giocatori">
+      <Sezione titolo="Riassunto per i giocatori">
         {successo ? (
           <>
             <Md p={p} testo={riassunto} path={path} classe="gdr-riassunto" />
@@ -225,7 +225,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
-      <Sezione titolo="Che cosa si è mosso nel frattempo?">
+      <Sezione titolo="Avanzamento degli orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Fai passare il tempo
         </button>
@@ -233,7 +233,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
           <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />
         ))}
       </Sezione>
-      <Sezione titolo="Resta aperto">
+      <Sezione titolo="Questioni aperte">
         {restano.length ? (
           <ul>
             {restano.map((v, i) => (
@@ -243,7 +243,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
             ))}
           </ul>
         ) : (
-          <p class="gdr-piano">Tutto chiuso.</p>
+          <p class="gdr-piano">Nessuna.</p>
         )}
         <button class="mod-cta" onClick={() => void p.sessioni.nuova(aperte)}>
           Prepara la prossima sessione
