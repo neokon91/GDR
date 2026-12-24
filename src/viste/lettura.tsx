@@ -69,14 +69,19 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
     mancano = liberi.filter((c) => diBase(c, che));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const legami = p.indice.legami(nota);
-  /** Le note collegate con queste relazioni, un gruppo per relazione. */
-  const collegate = (chiavi: string[]) =>
+  /** Le note collegate con queste relazioni, un gruppo per nome: «Contiene» si divide in luoghi, persone, oggetti. */
+  const collegate = (chiavi: string[], ancheFinite: boolean) =>
     chiavi.flatMap((k) => {
-      const suoi = legami.filter((l) => l.altra && verso(l) === k);
-      return suoi[0] ? [{ etichetta: suoi[0].etichetta, suoi }] : [];
+      const suoi = legami.filter((l) => l.altra && verso(l) === k && (ancheFinite || !l.finito));
+      return [...new Set(suoi.map((l) => l.etichetta))].map((etichetta) => ({
+        etichetta,
+        suoi: suoi
+          .filter((l) => l.etichetta === etichetta)
+          .sort((a, b) => Number(a.finito) - Number(b.finito) || a.altra!.nome.localeCompare(b.altra!.nome)),
+      }));
     });
-  const inCima = collegate(scheda.legami),
-    aLato = collegate(scheda.elenchi);
+  const inCima = collegate(scheda.legami, false),
+    aLato = collegate(scheda.elenchi, true);
 
   const pezzo = (c: Campo, classe = "") =>
     scrive === c.chiave ? (
@@ -280,7 +285,7 @@ function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: s
           const { fm } = l.altra!;
           const presenta = l.motivo || testo(fm.ruolo) || testo(fm.in_breve) || testo(fm.genere);
           return (
-            <li key={l.altra!.file.path}>
+            <li key={l.altra!.file.path} class={l.finito ? "gdr-finito" : ""}>
               <LinkNota p={p} nota={l.altra!} da={da} />
               {presenta && <small>{senzaLink(presenta)}</small>}
             </li>

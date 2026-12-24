@@ -12,7 +12,6 @@ export function Gruppo({ p }: { p: Nucleo }) {
     if (file)
       await p.note.cambiaFm(file, (fm) => {
         fm.genere = "giocante";
-        delete fm.giocante;
       });
   };
   return (

@@ -48,8 +48,22 @@ export class Impostazioni extends PluginSettingTab {
             p.dati.pacchetti = v ? [...p.dati.pacchetti, k.id] : p.dati.pacchetti.filter((x) => x !== k.id);
             await p.salva();
             await p.config.carica();
+            await p.manutenzione.aggiornaTabelle();
           }),
         );
+    const raccolte = p.atlas.raccolte();
+    if (raccolte.length > 1)
+      new Setting(el)
+        .setName("Raccolta di Atlas")
+        .setDesc("Dove finiscono i token e le mappe di questo mondo.")
+        .addDropdown((d) => {
+          d.addOption("", "Quella predefinita di Atlas");
+          for (const r of raccolte) d.addOption(r.id, r.name);
+          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
+            p.dati.raccolta = v;
+            void p.salva();
+          });
+        });
     new Setting(el)
       .setName("Contenuti")
       .setDesc("Mostri, incantesimi e oggetti pronti da consultare. Restano fuori dal mondo finché non li usi.")
@@ -74,6 +88,7 @@ export class Impostazioni extends PluginSettingTab {
       .addButton((b) =>
         b.setButtonText("Rileggi").onClick(async () => {
           await p.config.carica();
+          await p.manutenzione.aggiornaTabelle();
           this.display();
         }),
       );

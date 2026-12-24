@@ -37,6 +37,13 @@ export class Tempo {
     return d && oggi !== null ? distanza(this.c, d, oggi) : "";
   }
 
+  /** Se è già passata. Una data che non si riconosce, o senza un oggi, vale come passata: chi scrive «fino a» parla di prima. */
+  passata(scritta: string): boolean {
+    const d = leggiData(this.c, scritta),
+      oggi = this.oggi();
+    return !d || oggi === null || d.giorno <= oggi;
+  }
+
   chiedi() {
     new FinestraTempo(this.p).open();
   }

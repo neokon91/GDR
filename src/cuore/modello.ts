@@ -74,6 +74,8 @@ export type Relazione = {
   esclude: string[];
   /** Si percorre da una nota all'altra, e non può girare in tondo. */
   catena: boolean;
+  /** Come si chiama quando la scrive una nota di questo tipo: un evento «si svolge a», non «si trova in». */
+  per: Record<string, { etichetta: string; inversa: string }>;
 };
 export type Prova = { nome: string; formula: string; riesce: string };
 export type Modulo = {
@@ -309,6 +311,18 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       unico: lista(r.unico).map(testo),
       esclude: lista(r.esclude).map(testo),
       catena: r.catena === true,
+      per: Object.fromEntries(
+        Object.entries(oggetto(r.per)).map(([t, x]) => {
+          const suo = oggetto(x);
+          return [
+            t,
+            {
+              etichetta: testo(suo.etichetta) || etichetta,
+              inversa: testo(suo.inversa) || testo(r.inversa) || etichetta,
+            },
+          ];
+        }),
+      ),
     });
   }
   for (const t of tipi)
@@ -367,15 +381,29 @@ export function leggiModulo(yaml: string, file: string, guai: string[]): Modulo 
   };
 }
 
+/** Come si legge una relazione scritta da una nota di questo tipo, dal suo capo o dall'altro. */
+export function nomeDa(r: Relazione, tipo: string, inversa: boolean): string {
+  const suo = r.per[tipo] ?? r;
+  return inversa ? suo.inversa : suo.etichetta;
+}
+/** Se il motivo di un legame dice che è finito: «ex capitano», «guardia, fino al 1015». */
+export function finito(motivo: string, passata: (data: string) => boolean): boolean {
+  if (/^ex\b/i.test(motivo)) return true;
+  const fine = /\bfino a(?:l|ll'|llo|lla|i)?\s*(.+)$/i.exec(motivo)?.[1];
+  return !!fine && passata(fine);
+}
+
+/** Una relazione da uno dei due capi, col nome che ha da lì. */
+export type Verso = { relazione: Relazione; inversa: boolean; nome: string };
 /** Le relazioni che si possono scrivere fra due tipi, da ciascuno dei due capi. */
-export function relazioniFra(m: Modello, da: string, a: string): { relazione: Relazione; inversa: boolean }[] {
-  const out: { relazione: Relazione; inversa: boolean }[] = [];
+export function relazioniFra(m: Modello, da: string, a: string): Verso[] {
+  const out: Verso[] = [];
   for (const relazione of m.relazioni) {
     const dritta = relazione.da.includes(da) && relazione.a.includes(a);
-    if (dritta) out.push({ relazione, inversa: false });
+    if (dritta) out.push({ relazione, inversa: false, nome: nomeDa(relazione, da, false) });
     // Una relazione simmetrica (stessa etichetta nei due versi) si propone una volta sola.
     if (relazione.da.includes(a) && relazione.a.includes(da) && !(dritta && relazione.etichetta === relazione.inversa))
-      out.push({ relazione, inversa: true });
+      out.push({ relazione, inversa: true, nome: nomeDa(relazione, a, true) });
   }
   return out;
 }

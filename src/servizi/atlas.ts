@@ -4,17 +4,25 @@
 import { Notice, TFile } from "obsidian";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
-import type { Voce } from "../cuore/catalogo";
+import { render } from "preact";
+import { piano, type Voce } from "../cuore/catalogo";
 import { scriviGioco } from "../cuore/gioco";
 import type { Combattente } from "../cuore/scontro";
+import { testo } from "../cuore/valori";
+import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 type Token = { id: string; name: string; statblockPath?: string };
+type Raccolta = { id: string; name: string };
+/** Lo strato che Atlas mette sopra una sua mappa per i pannelli degli altri plugin. */
+type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
 /** La parte dell'API che usiamo. */
 type Api = {
   apiVersion: { major: number; minor: number };
-  collections: { defaultId(): string | null };
+  collections: { list(): readonly Raccolta[]; defaultId(): string | null };
+  tokens?: { list(): readonly { id: string; name: string }[]; onChange(f: () => void): () => void };
+  views?: { overlayHost(): Promise<Strato | null> };
   libraryTokens: {
     list(collezione: string): Promise<readonly Token[]>;
     create(t: {
@@ -23,6 +31,7 @@ type Api = {
       image: ArrayBuffer;
       statblockPath?: string;
     }): Promise<{ id: string }>;
+    update?(id: string, cambia: { name?: string; image?: ArrayBuffer }): Promise<{ id: string } | null>;
   };
   libraryMaps: {
     create(m: {
@@ -33,7 +42,12 @@ type Api = {
     }): Promise<{ scenePath?: string }>;
   };
   assetManager: { open(scheda?: string, mostra?: { ids?: string[] }): void };
-  playerView: { showImage(png: ArrayBuffer, nome: string): Promise<boolean> };
+  playerView: {
+    showImage(png: ArrayBuffer, nome: string): Promise<boolean>;
+    handoutShown?(): boolean;
+    onHandoutChange?(f: () => void): () => void;
+    takeBackHandout?(): void;
+  };
   dice: { roll(formula: string, opzioni?: { label?: string; abilityName?: string }): boolean };
 };
 const MODELLI = { "Creatura 5.5e.atlastemplate": CREATURA, "Creatura Cairn.atlastemplate": CAIRN };
@@ -49,6 +63,11 @@ export class Atlas {
       ?.plugins;
     const api = plugin?.["atlas-vtt"]?.api;
     return api?.libraryTokens && api.libraryMaps && api.playerView && api.assetManager && api.dice ? api : null;
+  }
+
+  /** Le raccolte di Atlas; nessuna finché non le ha lette. */
+  raccolte(): readonly Raccolta[] {
+    return this.api?.collections.list() ?? [];
   }
 
   /** I modelli italiani di statblock, dove Atlas li cerca. Uno già presente è dell'utente: non si tocca. */
@@ -81,6 +100,17 @@ export class Atlas {
         note.map((nota) => ({ nome: nota.nome, nota })),
       ),
     );
+  }
+  /** Se in Atlas c'è già il suo token, gli dà il nome e il ritratto di adesso: le mappe che lo usano si aggiornano da sole. */
+  async aggiornaToken(nota: Nota) {
+    await this.con(async (api, collezione) => {
+      const suo = (await api.libraryTokens.list(collezione)).find((t) => t.statblockPath === nota.file.path);
+      const ritratto = this.p.note.risolvi(nota.fm.immagine || nota.fm.image, nota.file.path);
+      if (!suo || !api.libraryTokens.update) return this.porta(api, collezione, [{ nome: nota.nome, nota }]);
+      const image = ritratto && (await figura(this.p.app.vault.getResourcePath(ritratto), nota.nome));
+      await api.libraryTokens.update(suo.id, { name: nota.nome, ...(image && { image }) });
+      api.assetManager.open("tokens", { ids: [suo.id] });
+    });
   }
   /** Tutti quelli di uno scontro. Chi viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota. */
   async scontro(path: string, cc: Combattente[]) {
@@ -162,6 +192,61 @@ export class Atlas {
     });
   }
 
+  /** Se i giocatori hanno un'immagine davanti, mostrata da Atlas. */
+  get mostrata(): boolean {
+    return this.api?.playerView.handoutShown?.() ?? false;
+  }
+  togliDalloSchermo() {
+    this.api?.playerView.takeBackHandout?.();
+  }
+  /** Avvisa quando quello che vedono i giocatori, o la mappa aperta, può essere cambiato. */
+  ascolta(f: () => void): () => void {
+    const { api } = this;
+    const via = [api?.playerView.onHandoutChange?.(f), api?.tokens?.onChange(f)];
+    return () => via.forEach((x) => x?.());
+  }
+  /** Le note di chi sta sulla mappa aperta, riconosciute dal nome del token: «Goblin 2» è il Goblin. */
+  sullaMappa(): Nota[] {
+    const nomi = new Set(
+      (this.api?.tokens?.list() ?? []).flatMap((t) => [piano(t.name), piano(t.name.replace(/\s*#?\d+$/, ""))]),
+    );
+    return this.p.indice
+      .tutte()
+      .filter(
+        (n) =>
+          ["personaggio", "creatura"].includes(n.tipo) &&
+          [n.nome, testo(n.fm.name)].some((x) => x && nomi.has(piano(x))),
+      );
+  }
+
+  // --- La regia: la sessione aperta sopra la mappa. Lo strato è solo nella vista del master. ---
+  private pannello: HTMLElement | null = null;
+  async regia() {
+    const sessione = this.p.indice.ultimaSessione();
+    if (!sessione) {
+      new Notice("Non c'è ancora una sessione da portare sulla mappa.");
+      return;
+    }
+    await this.con(async (api) => {
+      const strato = await api.views?.overlayHost();
+      if (!strato) {
+        new Notice("Questa versione di Atlas non può mostrare la sessione sulla mappa.");
+        return;
+      }
+      this.chiudiRegia();
+      const el = strato.el.createDiv();
+      this.pannello = el;
+      strato.onGone(() => this.chiudiRegia());
+      disegnaRegia(this.p, el, sessione.file.path, () => this.chiudiRegia());
+    });
+  }
+  chiudiRegia() {
+    if (!this.pannello) return;
+    render(null, this.pannello);
+    this.pannello.remove();
+    this.pannello = null;
+  }
+
   /** Coi dadi 3D di Atlas, sulla mappa aperta o sopra la nota. */
   tira(formula: string, nome: string): boolean {
     try {
@@ -173,7 +258,8 @@ export class Atlas {
 
   private async con(fai: (api: Api, collezione: string) => Promise<void>) {
     const { api } = this;
-    const collezione = api?.collections.defaultId();
+    const { raccolta } = this.p.dati;
+    const collezione = api?.collections.list().some((r) => r.id === raccolta) ? raccolta : api?.collections.defaultId();
     if (!api || !collezione) {
       new Notice("Atlas VTT non è pronto: controlla che sia acceso, poi riprova.");
       return;

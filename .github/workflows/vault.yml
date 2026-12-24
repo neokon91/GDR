@@ -20,6 +20,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # I percorsi di chi usa il vault, in un Obsidian vero.
+      - uses: actions/cache@v4
+        with:
+          path: .obsidian-prova
+          key: obsidian-${{ hashFiles('prove/obsidian.mjs') }}
+      - run: npm run prove
       # Il vault pronto, scaricabile dalla pagina dell'esecuzione.
       - uses: actions/upload-artifact@v4
         with:

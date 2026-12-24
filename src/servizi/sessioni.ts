@@ -1,7 +1,10 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
-import { numero, type Dati } from "../cuore/valori";
+import { scegliProposte, type Proposta } from "../cuore/proposte";
+import { prossimo } from "../cuore/tempo";
+import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
+import type { Nota } from "./indice";
 
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
@@ -18,6 +21,56 @@ export class Sessioni {
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
     const f = await this.p.note.crea("sessione", `Sessione ${n}`, { numero: n, quando: this.p.dati.oggi }, corpo);
     if (f) await this.p.note.apri(f);
+  }
+
+  /** Che cosa può succedere nella prossima sessione: orologi, avversari, missioni e indizi alla portata del gruppo. */
+  proposte(sessione: Nota, scene: string[]): Proposta<Nota>[] {
+    const { indice, tempo } = this.p,
+      out: Proposta<Nota>[] = [];
+    const legate = (n: Nota, id: string, inversa = false) =>
+      indice.legami(n).flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra) || []);
+    const inGioco = legate(sessione, "in_gioco");
+    for (const { nota, orologio: o } of tempo.daSeguire()) {
+      const passo = prossimo(o, nota.fm);
+      if (passo && o.passi + 1 >= o.totali / 2)
+        out.push({
+          nota,
+          perche: `orologio a ${o.passi} di ${o.totali}`,
+          scena: `${passo} ([[${nota.nome}]])`,
+          peso: 60 + (40 * o.passi) / o.totali,
+        });
+    }
+    for (const nota of indice.tutte()) {
+      const mossa = testo(nota.fm.mossa);
+      if (mossa && !nota.fm.passi_totali && ["ostile", "diffidente"].includes(testo(nota.fm.verso_di_voi)))
+        out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
+    }
+    const attive = indice.diTipo("missione").filter((n) => n.fm.status === "active");
+    for (const nota of attive) {
+      const quando = tempo.quanto(testo(nota.fm.entro));
+      out.push({ nota, perche: `missione attiva${quando && `, scade ${quando}`}`, scena: "", peso: 70 });
+    }
+    // Dove sta il gruppo, e chi si trova lì.
+    const luoghi = new Set(indice.gruppo().flatMap((n) => legate(n, "si_trova_in")));
+    for (const luogo of luoghi) {
+      out.push({ nota: luogo, perche: "il gruppo si trova qui", scena: "", peso: 65 });
+      for (const nota of legate(luogo, "si_trova_in", true)) {
+        if (nota.tipo === "personaggio" && nota.fm.genere !== "giocante")
+          out.push({
+            nota,
+            perche: `si trova a ${luogo.nome}`,
+            scena: "",
+            peso: nota.fm.genere === "comparsa" ? 30 : 45,
+          });
+      }
+    }
+    const portano = new Set([...attive, ...inGioco]);
+    for (const nota of indice.diTipo("indizio")) {
+      if (nota.fm.svelato === true) continue;
+      const verso = legate(nota, "porta_a").find((x) => portano.has(x));
+      if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
+    }
+    return scegliProposte(out, { note: new Set(inGioco), scene });
   }
 
   // La fase è solo la scheda aperta: resta su questo dispositivo, non nella nota.

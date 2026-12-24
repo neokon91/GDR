@@ -1,8 +1,9 @@
 // INDICE: il mondo letto dalla cache di Obsidian. Niente plugin di query: note per tipo, legami nei
 // due versi, citazioni senza relazione, nomi scritti fra [[ ]] che non hanno ancora una nota.
 import type { App, TFile } from "obsidian";
-import { destinazione, motivo, type Modello, type Relazione } from "../cuore/modello";
+import { destinazione, finito, motivo, nomeDa, type Modello, type Relazione } from "../cuore/modello";
 import { piano } from "../cuore/catalogo";
+import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
 
@@ -13,8 +14,10 @@ export type Legame = {
   etichetta: string;
   altra: Nota | null;
   link: string;
-  /** Perché c'è, se qualcuno lo ha scritto. */
+  /** Ruolo, motivo o durata, se qualcuno li ha scritti: «capitano, fino al 1015». */
   motivo: string;
+  /** Vale per il passato: «ex guardia», o una fine già arrivata. */
+  finito: boolean;
   da: TFile;
 };
 
@@ -23,6 +26,8 @@ export class Indice {
   constructor(
     private app: App,
     private modello: () => Modello,
+    /** Se questa data è già passata; senza calendario o senza un oggi, sì. */
+    private passata: (data: string) => boolean = () => true,
   ) {}
   scaduto() {
     this.memoria = null;
@@ -43,7 +48,7 @@ export class Indice {
       for (const l of this.uscenti(n, note)) {
         if (!l.altra) continue;
         const di = entranti.get(l.altra.file.path) ?? [];
-        di.push({ ...l, inversa: true, etichetta: l.relazione.inversa, altra: n });
+        di.push({ ...l, inversa: true, etichetta: nomeDa(l.relazione, n.tipo, true), altra: n });
         entranti.set(l.altra.file.path, di);
       }
     return (this.memoria = { note, entranti });
@@ -59,10 +64,11 @@ export class Indice {
         out.push({
           relazione,
           inversa: false,
-          etichetta: relazione.etichetta,
+          etichetta: nomeDa(relazione, n.tipo, false),
           altra: (f && note.get(f.path)) || null,
           link,
           motivo: motivo(v),
+          finito: finito(motivo(v), this.passata),
           da: n.file,
         });
       }
@@ -130,8 +136,11 @@ export class Indice {
   citate(n: Nota): Nota[] {
     const legate = new Set(this.legami(n).map((l) => l.altra?.file.path)),
       out = new Map<string, Nota>();
-    for (const l of this.app.metadataCache.getFileCache(n.file)?.links ?? []) {
-      const f = this.app.metadataCache.getFirstLinkpathDest(destinazione(`[[${l.link}]]`), n.file.path);
+    // Anche i link dentro una frase della scheda, che Obsidian non conta.
+    const nellaScheda = JSON.stringify(n.fm).match(/\[\[[^\]]+\]\]/g) ?? [];
+    const nelTesto = (this.app.metadataCache.getFileCache(n.file)?.links ?? []).map((l) => `[[${l.link}]]`);
+    for (const l of [...nelTesto, ...nellaScheda]) {
+      const f = this.app.metadataCache.getFirstLinkpathDest(destinazione(l), n.file.path);
       const altra = f && this.nota(f.path);
       if (altra && altra.file.path !== n.file.path && !legate.has(altra.file.path)) out.set(altra.file.path, altra);
     }
@@ -165,11 +174,24 @@ export class Indice {
       })
       .sort((a, b) => b.orologio.passi / b.orologio.totali - a.orologio.passi / a.orologio.totali);
   }
+  /** Che cosa manca al mondo per poterci giocare. */
+  daCompletare() {
+    const orologi = new Map(this.orologi().map((x) => [x.nota.file.path, x.orologio]));
+    return lacune(
+      this.tutte().map((n) => ({
+        ...n,
+        orologio: orologi.get(n.file.path) ?? null,
+        legami: this.legami(n).map((l) => ({
+          id: l.relazione.id,
+          inversa: l.inversa,
+          tipo: l.altra?.tipo ?? "",
+        })),
+      })),
+    );
+  }
   /** I personaggi dei giocatori. */
   gruppo(): Nota[] {
-    return this.diTipo("personaggio").filter(
-      (n) => n.fm.genere === "giocante" || (!n.fm.genere && n.fm.giocante === true),
-    );
+    return this.diTipo("personaggio").filter((n) => n.fm.genere === "giocante");
   }
   /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
   versoIlGruppo(): { come: string; note: Nota[] }[] {

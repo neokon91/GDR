@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Vault Obsidian vuoto per worldbuilding e sessioni, senza un gioco dentro: un plugin e Meta Bind.",
+  "description": "Vault Obsidian vuoto per worldbuilding e sessioni, senza un gioco dentro.",
   "scripts": {
     "check": "npm run formato && npm run tipi && npm test && npm run contenuti && npm run build",
     "formato": "prettier --check --log-level warn .",
@@ -11,13 +11,15 @@
     "tipi": "tsc --noEmit",
     "test": "node strumenti/prova.mjs",
     "contenuti": "node strumenti/contenuti.mjs",
-    "build": "node strumenti/costruisci.mjs"
+    "build": "node strumenti/costruisci.mjs",
+    "prove": "node --test prove/percorsi.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "esbuild": "^0.25.0",
     "handlebars": "^4.7.8",
     "obsidian": "^1.8.7",
+    "playwright-core": "^1.66.1",
     "preact": "^10.26.0",
     "prettier": "^3.10.3",
     "typescript": "^5.7.0",

@@ -11,6 +11,7 @@ import { Dadi } from "./servizi/dadi";
 import { Importazione } from "./servizi/importazione";
 import { Indice } from "./servizi/indice";
 import { Legami } from "./servizi/legami";
+import { Manutenzione, TABELLE } from "./servizi/manutenzione";
 import { Note } from "./servizi/note";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
@@ -28,16 +29,35 @@ type DatiPlugin = {
   gioco: string;
   homeAllAvvio: boolean;
   pacchetti: string[];
+  /** La versione del modello dati con cui sono scritte le note; 0 se nessuno l'ha mai segnata. */
+  modello: number;
+  /** L'impronta delle tabelle scritte dal plugin; 0 se non le ha mai scritte. */
+  tabelle: number;
+  /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
+  raccolta: string;
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
 };
 type PrimoMondo = { mondo: string; premessa: string; gioco: string; luogo: string; chi: string; guaio: string };
 
 export default class Nucleo extends Plugin {
-  dati: DatiPlugin = { mondo: "", gioco: "", homeAllAvvio: true, pacchetti: [], oggi: "" };
+  dati: DatiPlugin = {
+    mondo: "",
+    gioco: "",
+    homeAllAvvio: true,
+    pacchetti: [],
+    modello: 0,
+    tabelle: 0,
+    raccolta: "",
+    oggi: "",
+  };
 
   config = new Configurazione(this);
   contenuti = new Contenuti(this);
-  indice = new Indice(this.app, () => this.config.modello);
+  indice = new Indice(
+    this.app,
+    () => this.config.modello,
+    (d) => this.tempo.passata(d),
+  );
   note = new Note(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
@@ -49,6 +69,7 @@ export default class Nucleo extends Plugin {
   stanze = new Stanze(this);
   atlas = new Atlas(this);
   importazione = new Importazione(this);
+  manutenzione = new Manutenzione(this);
 
   /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
   schermo = { aperte: new Set<string>(), compila: new Set<string>(), fuoco: "" };
@@ -76,7 +97,10 @@ export default class Nucleo extends Plugin {
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
     this.registerEvent(
       this.app.vault.on("rename", (f, prima) => {
-        if (f instanceof TFile) void this.atlas.rinominata(f, prima);
+        if (f instanceof TFile) {
+          this.manutenzione.rinominata(f, prima);
+          void this.atlas.rinominata(f, prima);
+        }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
         if (f instanceof TFile && nota?.tipo === "mondo" && f.basename !== nomeFile(this.dati.mondo)) {
@@ -98,12 +122,16 @@ export default class Nucleo extends Plugin {
     this.app.workspace.onLayoutReady(async () => {
       this.registerEvent(this.app.workspace.on("file-open", (f) => f && this.note.accogli(f)));
       await this.config.carica();
+      await this.manutenzione.aggiornaModello();
+      await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
     });
   }
   onunload() {
+    this.atlas.chiudiRegia();
     window.clearTimeout(this.attesa);
+    this.manutenzione.ferma();
   }
 
   private comandi() {
@@ -114,6 +142,7 @@ export default class Nucleo extends Plugin {
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
+    comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
     comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
@@ -198,6 +227,10 @@ export default class Nucleo extends Plugin {
       return;
     }
     await workspace.getLeaf(workspace.getActiveFile() ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
+  }
+  /** Le tabelle del mondo, su una vista. */
+  async apriTabelle(vista = "") {
+    await this.app.workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", "tab");
   }
   /** La nota del mondo; se non c'è ancora, nasce adesso. */
   async apriMondo() {

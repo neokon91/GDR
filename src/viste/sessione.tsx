@@ -1,6 +1,6 @@
 import { Notice } from "obsidian";
-import { useState } from "preact/hooks";
-import { aggiungi } from "../cuore/blocchi";
+import { useEffect, useState } from "preact/hooks";
+import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
 import { lista, testo, type Dati } from "../cuore/valori";
@@ -31,16 +31,12 @@ type Props = {
   indizi: Nota[];
 };
 
-export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
-  useMondo(p);
-  const [fase, setFase] = useState(p.sessioni.fase(path));
-  const nota = p.indice.nota(path);
-  if (errore) return <BloccoRotto errore={errore} />;
-  if (!nota) return <p class="gdr-piano">Preparo la sessione…</p>;
+/** Quello che serve alle tre fasi: le voci del blocco e le note collegate. */
+export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
   const inGioco = p.indice.legami(nota).filter((l) => l.relazione.id === "in_gioco" && !l.inversa);
-  const props: Props = {
+  return {
     p,
-    path,
+    path: nota.file.path,
     nota,
     dati,
     inGioco,
@@ -48,6 +44,36 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
     segreti: voci(dati.segreti, "svelato"),
     indizi: inGioco.flatMap((l) => (l.altra?.tipo === "indizio" ? [l.altra] : [])),
   };
+}
+/** I dati di un blocco letti dalla nota, per chi li mostra fuori dalla nota; null finché non si leggono, o se sono rotti. */
+export function useBlocco(p: Nucleo, path: string, blocco: string): Dati | null {
+  const giro = useMondo(p),
+    [dati, setDati] = useState<Dati | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const f = p.note.file(path);
+    void (async () => {
+      try {
+        const d = f && leggiBlocco(await p.app.vault.cachedRead(f), blocco);
+        if (vivo) setDati(d ?? {});
+      } catch {
+        if (vivo) setDati(null);
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [path, giro]);
+  return dati;
+}
+
+export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
+  useMondo(p);
+  const [fase, setFase] = useState(p.sessioni.fase(path));
+  const nota = p.indice.nota(path);
+  if (errore) return <BloccoRotto errore={errore} />;
+  if (!nota) return <p class="gdr-piano">Preparo la sessione…</p>;
+  const props = leggiSessione(p, nota, dati);
   const apri = (k: Fase) => {
     p.sessioni.ricordaFase(path, k);
     setFase(k);
@@ -61,7 +87,20 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
     (e.currentTarget.children[i] as HTMLElement).focus();
   };
   return (
-    <div class="gdr gdr-sessione">
+    <div class="gdr gdr-sessione" style={{ "--gdr-tinta": "var(--color-cyan)" }}>
+      <header class="gdr-testata">
+        <div class="gdr-testa">
+          <span class="gdr-tipo-nota">
+            <Icona nome="dices" /> Sessione
+          </span>
+          {p.atlas.api && (
+            <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
+              <Icona nome="map" /> Apri sulla mappa
+            </button>
+          )}
+        </div>
+        <Data p={p} nota={nota} />
+      </header>
       <div class="gdr-schede" role="tablist" onKeyDown={frecce}>
         {FASI.map(([k, t]) => (
           <button key={k} role="tab" tabIndex={fase === k ? 0 : -1} aria-selected={fase === k} onClick={() => apri(k)}>
@@ -78,22 +117,56 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
   );
 }
 
+/** Che giorno è nel mondo quando la sessione comincia. */
+function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
+  return (
+    <div class="gdr-riga gdr-quando-sessione">
+      <span class="gdr-piano">Nel mondo è il</span>
+      <CampoNota
+        campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
+        valore={nota.fm.quando}
+        scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
+      />
+    </div>
+  );
+}
+
 function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   const apertura = (t: string) =>
     void p.note.cambiaBlocco(path, "sessione", (d) => {
       if (t) d.set("apertura", t);
       else d.delete("apertura");
     });
+  const scena = (t: string) =>
+    void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: t, fatta: false }));
+  const relazione = p.config.modello.relazioni.find((r) => r.id === "in_gioco");
+  const proposte = p.sessioni.proposte(
+    nota,
+    scene.map((s) => s.testo),
+  );
   return (
     <>
-      <div class="gdr-riga gdr-quando-sessione">
-        <span class="gdr-piano">Nel mondo è il</span>
-        <CampoNota
-          campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
-          valore={nota.fm.quando}
-          scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
-        />
-      </div>
+      {proposte.length > 0 && (
+        <Sezione titolo="Proposte dal mondo">
+          {proposte.map((x) => (
+            <div key={x.nota.file.path} class="gdr-proposta">
+              <div>
+                <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
+                {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
+              </div>
+              <button
+                class="gdr-piccolo"
+                onClick={() => {
+                  if (x.scena) scena(x.scena);
+                  else if (relazione) void p.legami.lega(nota, x.nota, { relazione, inversa: false });
+                }}
+              >
+                <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
+              </button>
+            </div>
+          ))}
+        </Sezione>
+      )}
       <Sezione titolo="Scena iniziale">
         <textarea
           rows={3}
@@ -144,7 +217,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   );
 }
 
-function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) {
+export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) {
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));

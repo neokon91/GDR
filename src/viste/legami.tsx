@@ -2,7 +2,6 @@ import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { relazioniFra } from "../cuore/modello";
 import type { Legame } from "../servizi/indice";
-import { nomeVerso } from "../servizi/legami";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
 /** I legami di una nota. L'inverso non è scritto da nessuna parte: si ricava. */
@@ -56,7 +55,7 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
                   class="gdr-piccolo"
                   onClick={() => void p.legami.lega(nota, c, r)}
                 >
-                  {nomeVerso(r)}
+                  {r.nome}
                 </button>
               ))}
             </div>
@@ -89,7 +88,7 @@ function Gruppo({ p, path, legami }: { p: Nucleo; path: string; legami: Legame[]
 }
 function Pastiglia({ p, path, l }: { p: Nucleo; path: string; l: Legame }) {
   return (
-    <span class="gdr-pastiglia">
+    <span class={`gdr-pastiglia ${l.finito ? "gdr-finito" : ""}`}>
       {l.altra ? (
         <LinkNota p={p} nota={l.altra} da={path} />
       ) : (
@@ -108,7 +107,7 @@ function Pastiglia({ p, path, l }: { p: Nucleo; path: string; l: Legame }) {
       {l.motivo && <span class="gdr-motivo">{l.motivo}</span>}
       <button
         class="gdr-x clickable-icon"
-        aria-label={`${l.altra?.nome ?? l.link}: ${l.motivo ? "cambia il motivo" : "scrivi perché"}`}
+        aria-label={`${l.altra?.nome ?? l.link}: ${l.motivo ? "modifica il dettaglio" : "aggiungi ruolo, motivo o durata"}`}
         onClick={() => p.legami.chiediMotivo(l)}
       >
         <Icona nome="pencil" />

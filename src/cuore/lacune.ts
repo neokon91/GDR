@@ -1,0 +1,61 @@
+// LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
+import { inCorso, prossimo, type Orologio } from "./tempo";
+import { pieno, testo, type Dati } from "./valori";
+
+/** Una nota coi suoi legami: di ognuno, quale relazione è, da che lato, e di che tipo è l'altra nota. */
+export type Guardata = {
+  tipo: string;
+  fm: Dati;
+  orologio: Orologio | null;
+  legami: { id: string; inversa: boolean; tipo: string }[];
+};
+const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
+const CHIUSE = ["done", "failed"];
+/** Con meno di tre indizi, basta mancarne uno perché un'indagine si fermi. */
+const INDIZI = 3;
+
+type Regola = [titolo: string, manca: (n: Guardata) => boolean];
+const genere = (n: Guardata) => testo(n.fm.genere);
+const ha = (n: Guardata, id: string, inversa = false, tipi?: string[]) =>
+  n.legami.some((l) => l.id === id && l.inversa === inversa && (!tipi || tipi.includes(l.tipo)));
+const aperta = (n: Guardata) => n.tipo === "missione" && !CHIUSE.includes(testo(n.fm.status));
+
+export const REGOLE: Regola[] = [
+  ["Orologi senza prossimo passo", (n) => !!n.orologio && inCorso(n.orologio) && !prossimo(n.orologio, n.fm)],
+  [
+    "Antagonisti senza piano",
+    (n) => n.tipo === "personaggio" && genere(n) === "antagonista" && !pieno(n.fm.piano) && !pieno(n.fm.mossa),
+  ],
+  ["Fazioni senza obiettivo", (n) => n.tipo === "fazione" && !pieno(n.fm.obiettivo)],
+  ["Missioni senza committente", (n) => aperta(n) && !ha(n, "affidata_da")],
+  [
+    "Indagini con meno di tre indizi",
+    (n) =>
+      aperta(n) && genere(n) === "indagine" && n.legami.filter((l) => l.id === "porta_a" && l.inversa).length < INDIZI,
+  ],
+  ["Indizi senza destinazione", (n) => n.tipo === "indizio" && !ha(n, "porta_a")],
+  [
+    "Luoghi senza abitanti",
+    (n) =>
+      n.tipo === "luogo" &&
+      ABITATI.includes(genere(n)) &&
+      !ha(n, "si_trova_in", true, ["personaggio", "creatura", "fazione"]) &&
+      !ha(n, "ha_sede_in", true) &&
+      // Una città divisa in quartieri ha gli abitanti nei quartieri.
+      !ha(n, "si_trova_in", true, ["luogo"]),
+  ],
+  [
+    "Note senza relazioni",
+    (n) => !["mondo", "sessione", "scontro", "tabella", "indizio"].includes(n.tipo) && !n.legami.length,
+  ],
+];
+
+/** Per ogni regola, le note a cui manca qualcosa. Una nota compare una volta sola, sotto la mancanza più urgente. */
+export function lacune<T extends Guardata>(note: T[]): { titolo: string; note: T[] }[] {
+  const viste = new Set<T>();
+  return REGOLE.map(([titolo, manca]) => {
+    const sue = note.filter((n) => !viste.has(n) && manca(n));
+    for (const n of sue) viste.add(n);
+    return { titolo, note: sue };
+  }).filter((x) => x.note.length);
+}

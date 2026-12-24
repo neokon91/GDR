@@ -1,15 +1,11 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
 import { Notice, type TFile } from "obsidian";
-import { conMotivo, destinazione, relazioniFra, type Relazione } from "../cuore/modello";
+import { conMotivo, destinazione, relazioniFra, type Verso } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { eVoce, Scegli, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "./indice";
-
-type Verso = { relazione: Relazione; inversa: boolean };
-/** Come si legge una relazione da questo lato. */
-export const nomeVerso = (v: Verso) => (v.inversa ? v.relazione.inversa : v.relazione.etichetta);
 
 export class Legami {
   constructor(private p: Nucleo) {}
@@ -44,13 +40,13 @@ export class Legami {
     new Scegli(
       this.p.app,
       versi,
-      nomeVerso,
+      (v) => v.nome,
       (v) => void this.lega(n, altra, v),
       `«${n.nome}» … «${altra.nome}»`,
     ).open();
   }
 
-  async lega(n: Nota, altra: Nota, v: Verso) {
+  async lega(n: Nota, altra: Nota, v: Omit<Verso, "nome">) {
     const { relazione: r } = v;
     const [da, a] = v.inversa ? [altra, n] : [n, altra];
     if (this.p.indice.legami(da).some((l) => l.relazione.id === r.id && !l.inversa && l.altra?.file === a.file)) return;
@@ -76,7 +72,7 @@ export class Legami {
       else delete fm[relazione];
     });
   }
-  /** Chiede perché c'è questo legame. Il motivo sta nel link, dalla parte che lo ha scritto. */
+  /** Chiede ruolo, motivo o durata di questo legame. Quello che si scrive sta nel link, dalla parte che lo ha scritto. */
   chiediMotivo(l: Legame) {
     const scrivi = (t: string) =>
       void this.p.note.cambiaFm(l.da, (fm) => {
@@ -86,8 +82,8 @@ export class Legami {
       });
     new Domanda(
       this.p.app,
-      `${l.da.basename} · ${l.relazione.etichetta.toLowerCase()} · ${l.link.split("/").pop()}`,
-      "Es. rivali per l'eredità",
+      `${l.da.basename} · ${l.relazione.etichetta} · ${l.link.split("/").pop()}`,
+      "Es. capitano, fino al 1015",
       "Salva",
       scrivi,
       l.motivo,

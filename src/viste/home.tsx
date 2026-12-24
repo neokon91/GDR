@@ -3,6 +3,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { leggiBlocco } from "../cuore/blocchi";
+import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
@@ -48,11 +49,31 @@ export class VistaHome extends ItemView {
   }
 }
 
+const PRIME = 12;
+/** Quello che manca per giocare, raggruppato per mancanza: un tocco porta alla nota. */
+function DaCompletare({ p, lacune }: { p: Nucleo; lacune: ReturnType<Nucleo["indice"]["daCompletare"]> }) {
+  return (
+    <div class="gdr-colonne">
+      {lacune.map(({ titolo, note }) => (
+        <Sezione key={titolo} titolo={titolo}>
+          <div class="gdr-elenco">
+            {note.slice(0, PRIME).map((n) => (
+              <LinkNota key={n.file.path} p={p} nota={n} />
+            ))}
+          </div>
+          {note.length > PRIME && <p class="gdr-piano">e altre {note.length - PRIME}</p>}
+        </Sezione>
+      ))}
+    </div>
+  );
+}
+
 function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
     [genere, setGenere] = useState(""),
     [tempo, setTempo] = useState(false),
+    [manca, setManca] = useState(false),
     [aperto, setAperto] = useState<string[]>([]);
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
@@ -85,6 +106,8 @@ function Home({ p }: { p: Nucleo }) {
     .filter((x) => !x.uno)
     .map((x) => ({ tipo: x, quante: p.indice.diTipo(x.id).length }))
     .filter((x) => x.quante);
+  const lacune = p.indice.daCompletare(),
+    quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),
     recenti = p.indice.recenti(8);
@@ -144,16 +167,35 @@ function Home({ p }: { p: Nucleo }) {
         }}
       />
       {conteggi.length > 1 && (
-        <div class="gdr-riga">
-          <button class="gdr-piccolo" aria-pressed={tempo} onClick={() => (setTempo(!tempo), setGenere(""))}>
+        <div class="gdr-riga gdr-filtri">
+          <button
+            class="gdr-piccolo"
+            aria-pressed={tempo}
+            onClick={() => (setTempo(!tempo), setManca(false), setGenere(""))}
+          >
             <Icona nome="calendar-range" /> Cronologia
+          </button>
+          {quanteLacune > 0 && (
+            <button
+              class="gdr-piccolo"
+              aria-pressed={manca}
+              onClick={() => (setManca(!manca), setTempo(false), setGenere(""))}
+            >
+              <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
+            </button>
+          )}
+          <button
+            class="gdr-piccolo"
+            onClick={() => void p.apriTabelle(genere ? nomeVista(p.config.tipo(genere)!) : "")}
+          >
+            <Icona nome="table" /> Archivio
           </button>
           {conteggi.map(({ tipo, quante }) => (
             <button
               key={tipo.id}
               class="gdr-piccolo"
               aria-pressed={genere === tipo.id}
-              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setTempo(false))}
+              onClick={() => (setGenere(genere === tipo.id ? "" : tipo.id), setTempo(false), setManca(false))}
             >
               <Icona nome={tipo.icona} /> {tipo.cartella.split("/").pop()} <small>{quante}</small>
             </button>
@@ -182,6 +224,8 @@ function Home({ p }: { p: Nucleo }) {
         </div>
       ) : tempo ? (
         <Cronologia p={p} />
+      ) : manca && lacune.length ? (
+        <DaCompletare p={p} lacune={lacune} />
       ) : (
         <div class="gdr-colonne">
           <Sezione titolo="Ultime note">

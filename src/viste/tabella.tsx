@@ -7,14 +7,17 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
   const righe = leggiTabella(corpo),
     ultimo = p.tabelle.esiti.get(path);
   return (
-    <div class="gdr gdr-tabella">
+    <div class="gdr gdr-tabella" style={{ "--gdr-tinta": "var(--color-cyan)" }}>
       {righe.length > 0 && (
-        <div class="gdr-testa">
+        <header class="gdr-testata gdr-testa">
+          <span class="gdr-tipo-nota">
+            <Icona nome="list" /> Tabella <small>1d{righe.at(-1)!.a}</small>
+          </span>
           <button class="mod-cta" onClick={() => void p.tabelle.tira(path)}>
             <Icona nome="dices" /> Tira
           </button>
           {ultimo && <Md p={p} testo={ultimo.testo} path={path} classe="gdr-esito" />}
-        </div>
+        </header>
       )}
       {righe.length ? (
         <table>

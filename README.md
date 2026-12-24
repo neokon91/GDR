@@ -29,6 +29,7 @@ npm run check      # tipi, test, contenuti e vault, in dist/
 | `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)      |
 | `npm run tipi`      | Controlla i tipi                                                        |
 | `npm test`          | Prova `src/cuore`, senza Obsidian                                       |
+| `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`) |
 | `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`              |
 | `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano |
 
@@ -42,12 +43,13 @@ src/
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
 dati/
-  tipi.yaml       il modello dati: vocabolario dei campi, 12 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  tipi.yaml       il modello dati: vocabolario dei campi, 13 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
   pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
 strumenti/        build, test, e in `srd/` come l'SRD diventa un catalogo
+prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito, importazione
 test/             un file per modulo del cuore; `vecchie/` sono note del vault precedente, da importare
 vault/            i file con cui nasce il vault
 ```
@@ -74,6 +76,8 @@ contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tut
 
 - **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
   della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.
+- **La regia:** «Apri sulla mappa» mette la sessione sopra la mappa, nella sola vista del master: scene, segreti, orologi, e chi
+  è sulla mappa con quello che serve per interpretarlo.
 - **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
 - **Una missione è una missione di Atlas.** Stesse proprietà, stessa nota; appartiene alla campagna di Atlas che si chiama
   come il mondo, e nasce nascosta ai giocatori.
@@ -97,10 +101,20 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   «Compila» mostra tutti i campi in fila. Un tipo dell'utente senza `scheda` si legge lo stesso.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
-- **Il motivo di un legame è il testo del suo link:** `[[Voss|gli ha ucciso il fratello]]`. Obsidian lo segue quando la nota
+- **Ruolo, motivo e durata di un legame sono il testo del suo link:** `[[Corsari|capitano, fino al 1015]]`. Con «ex …» o una
+  data già passata il legame è concluso: resta scritto, ma non fra i dati in cima. Obsidian lo segue quando la nota
   cambia nome; un oggetto al posto del link romperebbe le proprietà.
+- **Una relazione si chiama secondo chi la scrive** (`per`): un evento «si svolge a», e un luogo separa abitanti, oggetti e pericoli.
 - **Una relazione ha i suoi vincoli:** `unico` (una persona sta in un posto solo), `esclude` (alleato o nemico, non tutti e
   due), `catena` (il molo è nel porto, che è nella città; mai in tondo).
+
+### Quando il modello cambia
+
+- **Le note si adeguano da sole.** `cuore/migrazioni.ts` è una lista di passi, uno per versione: per rinominare un campo se ne
+  aggiunge uno in fondo. All'avvio il plugin aggiorna le note e mette una copia delle vecchie in `_gdr/copie/`.
+- **I link si seguono.** Obsidian aggiorna quelli nella prosa e nelle relazioni; quelli dentro una frase della scheda o in un
+  blocco li aggiorna `servizi/manutenzione.ts`.
+- **Le tabelle** (`Tutto il mondo.base`) si riscrivono dal modello, una vista per tipo, finché l'utente non le cambia.
 
 ## Il tempo
 

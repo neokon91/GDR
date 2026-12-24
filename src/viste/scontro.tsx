@@ -3,7 +3,7 @@ import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
 import type { Dati } from "../cuore/valori";
 import { Campi } from "./campi";
-import { Aggiungi, BloccoRotto, Icona, Md, useMondo } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
 
@@ -15,17 +15,26 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
     gruppo = p.indice.gruppo(),
     nota = p.indice.nota(path),
     tipo = nota && p.config.tipo(nota.tipo);
+  const luogo = nota && p.indice.legami(nota).find((l) => l.relazione.id === "si_trova_in" && !l.inversa)?.altra;
+  const interi = cc.map((c) => Number(c.quanti)),
+    totale = interi.reduce((a, b) => a + b, 0);
+  const quanti = totale > 0 ? `${totale} ${totale === 1 ? "avversario" : "avversari"}` : "";
   const cambia = (fn: Cambia) => void p.note.cambiaBlocco(path, "scontro", fn);
   return (
-    <div class="gdr gdr-scontro">
-      <div class="gdr-testa">
-        <h2 class="gdr-titolo">Chi c'è</h2>
+    <div class="gdr gdr-scontro" style={{ "--gdr-tinta": "var(--color-red)" }}>
+      <header class="gdr-testata gdr-testa">
+        <span class="gdr-tipo-nota">
+          <Icona nome="swords" /> Scontro
+          {luogo && <LinkNota p={p} nota={luogo} da={path} />}
+          {quanti && <small>{quanti}</small>}
+        </span>
         {p.atlas.api && cc.length > 0 && (
           <button class="mod-cta" onClick={() => void p.atlas.scontro(path, cc)}>
             <Icona nome="swords" /> Porta in Atlas
           </button>
         )}
-      </div>
+      </header>
+      <h2 class="gdr-titolo">Partecipanti</h2>
       {cc.map((c) => (
         <Riga key={c.i} p={p} path={path} c={c} cambia={cambia} />
       ))}

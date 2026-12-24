@@ -218,6 +218,55 @@ campi:
   giocata_il: { etichetta: Data di gioco, aiuto: "Es. 12 gennaio" }
   presenti: { etichetta: Giocatori presenti, tipo: lista, aiuto: "Es. Marta, Leo, Sara" }
 
+  # Delle fazioni
+  gradi: { etichetta: Gradi, tipo: lista, aiuto: "Dal più basso, es. novizio, fratello, maestro" }
+  divisione: { etichetta: Contrasti interni, segreto: true, aiuto: "Correnti, rivalità, motivi" }
+  riconoscimento: { etichetta: Segni di riconoscimento, aiuto: "Abiti, gesti, parole d'ordine" }
+  volto: { etichetta: Immagine pubblica, aiuto: "Come appare a chi non ne fa parte" }
+  pretendenti: { etichetta: Pretendenti, segreto: true, aiuto: "Chi aspira al comando e con quali appoggi" }
+  leggi: { etichetta: Leggi controverse, aiuto: "Norme contestate e da chi" }
+  matrimoni: { etichetta: Alleanze matrimoniali, aiuto: "Unioni concluse o in trattativa" }
+  monopolio: { etichetta: Monopolio, aiuto: "Beni o servizi sotto controllo esclusivo" }
+  esterni: { etichetta: Rapporto con gli esterni, aiuto: "Trattamento di chi lavora senza affiliazione" }
+  voto: { etichetta: Voto, aiuto: "Impegni assunti con l'ingresso" }
+  sanzioni: { etichetta: Sanzioni, aiuto: "Pene per chi viola le regole" }
+  fedeli: { etichetta: Promessa ai fedeli, aiuto: "Es. guarigione, potere, vita eterna" }
+  iniziati: { etichetta: Riservato agli iniziati, segreto: true, aiuto: "Conoscenze negate ai nuovi membri" }
+  proibito: { etichetta: Studi proibiti, aiuto: "Discipline vietate e chi le pratica comunque" }
+  schieramento: { etichetta: Schieramento, aiuto: "Posizione, effettivi, reparti" }
+  territorio: { etichetta: Territorio, aiuto: "Zone controllate e confini" }
+  colpo: { etichetta: Colpo in preparazione, segreto: true, aiuto: "Bersaglio, data, complici" }
+  protezioni: { etichetta: Protezioni, segreto: true, aiuto: "Funzionari corrotti, informatori" }
+  avversari: { etichetta: Avversari, aiuto: "Istituzioni o gruppi da contrastare" }
+  # Di eventi e missioni
+  testimoni: { etichetta: Testimoni, aiuto: "Chi era presente e che cosa ricorda" }
+  parti: { etichetta: Parti in conflitto, aiuto: "Schieramenti e forze in campo" }
+  danni: { etichetta: Vittime e danni, aiuto: "Perdite, distruzioni, sfollati" }
+  bersaglio: { etichetta: Bersaglio, segreto: true, aiuto: "Persona, carica o istituzione da colpire" }
+  scoperta: { etichetta: Come può essere scoperto, segreto: true, aiuto: "Errori, delatori, prove" }
+  attivita: { etichetta: Attività, tipo: lista, aiuto: "Es. torneo, processione, mercato" }
+  sospetti: { etichetta: Sospetti, tipo: lista, segreto: true, aiuto: "Persone coinvolte e possibile movente" }
+  concorrenti: { etichetta: Concorrenti, segreto: true, aiuto: "Altri interessati allo stesso obiettivo" }
+  # Di oggetti e indizi
+  attivazione: { etichetta: Attivazione, aiuto: "Parola, gesto, condizione" }
+  requisiti: { etichetta: Requisiti, aiuto: "Chi può usarlo" }
+  fattura: { etichetta: Materiale e fattura, aiuto: "Es. acciaio brunito, manifattura nanica" }
+  codifica: { etichetta: Lingua o cifrario, aiuto: "Lingua, codice, chiave di lettura" }
+  autenticita: { etichetta: Autenticità, tipo: scelta, segreto: true, opzioni: [autentico, alterato, falso] }
+  preparazione: { etichetta: Preparazione, aiuto: "Ingredienti, tempo, strumenti" }
+  acquirenti: { etichetta: Possibili acquirenti, aiuto: "Collezionisti, ricettatori, istituzioni" }
+  velocita: { etichetta: Velocità e autonomia, aiuto: "Es. 60 km al giorno" }
+  reticenza: { etichetta: Motivo della reticenza, segreto: true, aiuto: "Paura, interesse, ricatto" }
+  simboli: { etichetta: Simboli, tipo: lista, aiuto: "Es. corvo, porta chiusa, acqua" }
+  esame: { etichetta: Esame richiesto, aiuto: "Competenza o strumento per interpretarla" }
+  # Dei pericoli
+  innesco: { etichetta: Innesco, segreto: true, aiuto: "Che cosa lo attiva" }
+  disattivazione: { etichetta: Disattivazione, segreto: true, aiuto: "Meccanismo e strumenti necessari" }
+  ripristino: { etichetta: Ripristino, segreto: true, aiuto: "Se e come torna attivo" }
+  contagio: { etichetta: Contagio, aiuto: "Es. acqua, contatto, morso" }
+  decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
+  area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
+
 tipi:
   mondo:
     nome: Mondo
@@ -455,7 +504,7 @@ tipi:
         Natura: [materia, era, usanza, struttura]
         Patti: [offre, chiede]
         Storia: [origine, dicerie]
-      elenchi: [-specie_di, caccia, -caccia, alleato_di, nemico_di, -coinvolge]
+      elenchi: [-specie_di, caccia, -caccia, alleato_di, nemico_di, -colpisce, -coinvolge]
     campi:
       unica: { base: true }
       in_breve: { base: true }
@@ -529,11 +578,25 @@ tipi:
       forte: [obiettivo, mossa, conseguenza]
       verso: true
       parti:
-        Organizzazione: [struttura, governo, successione, metodi]
-        Attività: [economia, mestiere, offre, chiede]
-        Dottrina: [credo, riti, tabu, simbolo]
+        Organizzazione: [struttura, gradi, governo, successione, metodi, schieramento, manca, territorio, matrimoni]
+        Attività: [economia, mestiere, monopolio, esterni, avversari, offre, chiede]
+        Dottrina: [credo, voto, fedeli, riti, tabu, sanzioni, proibito, limite, leggi]
+        Immagine: [simbolo, riconoscimento, volto]
         Storia: [origine, dicerie]
-      elenchi: [-fa_parte_di, -serve, controlla, rivendica, possiede, alleato_di, nemico_di, -coinvolge, -porta_a]
+      elenchi:
+        [
+          -fa_parte_di,
+          -serve,
+          controlla,
+          rivendica,
+          possiede,
+          alleato_di,
+          nemico_di,
+          finanzia,
+          -finanzia,
+          -coinvolge,
+          -porta_a,
+        ]
     campi:
       in_breve: { base: true }
       obiettivo: { base: true, segreto: true }
@@ -565,6 +628,27 @@ tipi:
       dicerie: {}
       gancio: {}
       verita: {}
+      gradi: { per: [gilda, ordine, culto, accademia, esercito, banda], base: [ordine, esercito, culto] }
+      divisione: {}
+      riconoscimento: {}
+      volto: {}
+      pretendenti: { per: [regno, famiglia] }
+      leggi: { per: [regno] }
+      matrimoni: { per: [famiglia, regno], base: [famiglia] }
+      monopolio: { per: [gilda] }
+      esterni: { per: [gilda] }
+      voto: { per: [ordine] }
+      sanzioni: { per: [ordine, culto, accademia, gilda] }
+      fedeli: { per: [culto], base: true }
+      iniziati: { per: [culto, accademia] }
+      proibito: { per: [accademia], base: true }
+      schieramento: { per: [esercito], base: true }
+      manca: { per: [esercito], base: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
+      territorio: { per: [banda, movimento], base: [banda] }
+      colpo: { per: [banda] }
+      protezioni: { per: [banda] }
+      avversari: { per: [movimento], base: true }
+      limite: { per: [movimento] }
   evento:
     nome: Evento
     icona: flame
@@ -584,8 +668,9 @@ tipi:
       forte: [perche, mossa, conseguenza]
       verso: true
       parti:
-        Svolgimento: [posta, segni, riti]
-        Conclusione: [esito, resta, dicerie]
+        Svolgimento: [parti, posta, segni, attivita, riti, testimoni]
+        Conseguenze: [danni, rimedio, esito, resta]
+        Storia: [origine, dicerie]
       elenchi: [coinvolge, causa, -porta_a]
     campi:
       in_breve: { base: true }
@@ -606,6 +691,13 @@ tipi:
       dicerie: {}
       gancio: {}
       verita: {}
+      testimoni: { per: [fatto], base: true }
+      parti: { per: [conflitto], base: true }
+      danni: { per: [conflitto, calamità] }
+      bersaglio: { per: [intrigo], base: true }
+      scoperta: { per: [intrigo], base: true }
+      attivita: { per: [ricorrenza], base: true }
+      origine: { per: [ricorrenza], aiuto: "Avvenimento commemorato" }
   # Una missione è anche una missione di Atlas VTT, della campagna che si chiama come il mondo: `status`, `kind` e
   # `rewards` sono le sue parole. Nasce nascosta: i giocatori non la vedono finché non lo dici tu.
   missione:
@@ -628,6 +720,9 @@ tipi:
       riga: [status, kind, entro, durata]
       legami: [affidata_da, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
+      parti:
+        Svolgimento: [segni, tappe, difese]
+        Conclusione: [esito]
       elenchi: [coinvolge, -causa, causa, -porta_a]
     campi:
       obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
@@ -643,6 +738,11 @@ tipi:
       successo: {}
       conseguenza: { etichetta: In caso di fallimento }
       esito: {}
+      sospetti: { per: [indagine], base: true }
+      segni: { per: [caccia], base: true, aiuto: "Orme, avvistamenti, vittime" }
+      tappe: { per: [scorta, esplorazione] }
+      difese: { per: [difesa], aiuto: "Fortificazioni, alleati, scorte" }
+      concorrenti: {}
   oggetto:
     nome: Oggetto
     icona: gem
@@ -659,12 +759,13 @@ tipi:
     scheda:
       colore: cyan
       immagine: ritratto
-      riga: [valore, stato, durata, equipaggio, carico]
+      riga: [valore, stato, durata, velocita, equipaggio, carico]
       legami: [-possiede, si_trova_in, -ha_creato]
       citazione: contenuto
       forte: [uso, potere, prezzo, rimedio]
       parti:
-        Descrizione: [aspetto]
+        Descrizione: [aspetto, fattura, codifica]
+        Uso: [attivazione, requisiti, preparazione, acquirenti]
         Storia: [origine, dicerie]
       elenchi: [-cerca, -rivendica, -coinvolge, -porta_a]
     campi:
@@ -680,6 +781,53 @@ tipi:
       prezzo: {}
       valore: {}
       stato: {}
+      origine: {}
+      dicerie: {}
+      gancio: {}
+      verita: {}
+      attivazione: { per: [arma, protezione, strumento, reliquia] }
+      requisiti: { per: [arma, protezione, strumento, reliquia] }
+      fattura: { per: [arma, protezione, tesoro], base: true }
+      codifica: { per: [documento], base: true }
+      autenticita: { per: [documento, reliquia, tesoro] }
+      preparazione: { per: [sostanza] }
+      acquirenti: { per: [tesoro, reliquia] }
+      velocita: { per: [veicolo], base: true }
+  pericolo:
+    nome: Pericolo
+    icona: triangle-alert
+    cartella: Pericoli
+    orologio: true
+    generi:
+      trappola: "dispositivo o incantesimo di protezione"
+      malattia: "infezione, epidemia, parassita"
+      maledizione: "effetto magico persistente"
+      ambiente: "pericolo naturale o magico di un luogo"
+    scheda:
+      colore: red
+      riga: [stato, pericolo, durata, area]
+      legami: [si_trova_in, -ha_creato]
+      forte: [segni, innesco, effetto]
+      verso: true
+      parti:
+        Contrasto: [rimedio, disattivazione, ripristino]
+        Andamento: [contagio, decorso]
+        Storia: [origine, dicerie]
+      elenchi: [colpisce, -causa, causa, -coinvolge, -porta_a]
+    campi:
+      in_breve: { base: true }
+      segni: { base: true, aiuto: "Come può essere notato" }
+      innesco: { base: [trappola, maledizione, ambiente] }
+      effetto: { base: true, etichetta: Effetti, aiuto: "Danni, condizioni, alterazioni" }
+      rimedio: { base: [malattia, maledizione, ambiente], aiuto: "Cura, rituale, precauzioni" }
+      disattivazione: { per: [trappola], base: true }
+      ripristino: { per: [trappola] }
+      contagio: { per: [malattia], base: true }
+      decorso: { per: [malattia, maledizione], base: [malattia] }
+      area: { per: [ambiente], base: true }
+      pericolo: {}
+      stato: { opzioni: [attivo, latente, disattivato, debellato] }
+      durata: { aiuto: "Es. fino alla guarigione" }
       origine: {}
       dicerie: {}
       gancio: {}
@@ -709,6 +857,10 @@ tipi:
       affidabilita: {}
       altrimenti: { base: true }
       svelato: {}
+      esame: { per: [traccia], base: true }
+      reticenza: { per: [testimonianza], base: true }
+      autenticita: { per: [documento] }
+      simboli: { per: [visione], base: true }
   sessione:
     nome: Sessione
     icona: dices
@@ -745,9 +897,22 @@ tipi:
 relazioni:
   si_trova_in:
     {
+      per:
+        {
+          luogo: { etichetta: Si trova in, inversa: Luoghi },
+          pericolo: { inversa: Pericoli },
+          personaggio: { inversa: Personaggi presenti },
+          creatura: { etichetta: Vive in, inversa: Creature },
+          fazione: { etichetta: Attiva in, inversa: Fazioni attive },
+          evento: { etichetta: Si svolge a, inversa: Eventi },
+          missione: { etichetta: Si svolge a, inversa: Missioni },
+          oggetto: { inversa: Oggetti },
+          scontro: { etichetta: Si svolge a, inversa: Scontri },
+          indizio: { inversa: Indizi da trovare },
+        },
       etichetta: Si trova in,
       inversa: Contiene,
-      da: [luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio],
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio],
       a: [luogo],
       unico: [luogo, personaggio, oggetto, scontro],
       catena: true,
@@ -764,7 +929,15 @@ relazioni:
   caccia: { etichetta: Caccia, inversa: Cacciato da, da: [creatura, personaggio, fazione], a: [creatura, personaggio] }
   # Persone e fazioni
   guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio, creatura], a: [fazione] }
-  fa_parte_di: { etichetta: Fa parte di, inversa: Membri, da: [personaggio, fazione], a: [fazione], catena: true }
+  fa_parte_di:
+    {
+      per: { fazione: { inversa: Divisioni } },
+      etichetta: Fa parte di,
+      inversa: Membri,
+      da: [personaggio, fazione],
+      a: [fazione],
+      catena: true,
+    }
   serve: { etichetta: Serve, inversa: Servito da, da: [personaggio, creatura, fazione], a: [personaggio, fazione] }
   genitore_di:
     { etichetta: Genitore di, inversa: Figlio di, da: [personaggio], a: [personaggio], esclude: [parente_di] }
@@ -794,24 +967,45 @@ relazioni:
   controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   rivendica: { etichetta: Rivendica, inversa: Rivendicato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
-  cerca: { etichetta: Cerca, inversa: Cercato da, da: [personaggio, fazione], a: [oggetto, personaggio, luogo] }
+  cerca:
+    { etichetta: Cerca, inversa: Cercato da, da: [personaggio, fazione], a: [pericolo, oggetto, personaggio, luogo] }
   ha_creato:
-    { etichetta: Ha creato, inversa: Creato da, da: [personaggio, fazione], a: [oggetto, luogo, creatura, fazione] }
+    {
+      etichetta: Ha creato,
+      inversa: Creato da,
+      da: [personaggio, fazione],
+      a: [pericolo, oggetto, luogo, creatura, fazione],
+    }
+  finanzia:
+    {
+      etichetta: Finanzia,
+      inversa: Finanziato da,
+      da: [personaggio, fazione],
+      a: [personaggio, fazione, evento, missione],
+    }
   # Che cosa succede
   coinvolge:
     {
       etichetta: Coinvolge,
       inversa: Coinvolto in,
       da: [evento, missione],
-      a: [luogo, personaggio, creatura, fazione, oggetto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, oggetto],
     }
   affidata_da: { etichetta: Affidata da, inversa: Affida, da: [missione], a: [personaggio, fazione], svelabile: true }
   causa:
     {
       etichetta: Causa,
       inversa: Causato da,
-      da: [evento, missione, fazione, personaggio, creatura, luogo],
-      a: [evento, missione],
+      da: [pericolo, evento, missione, fazione, personaggio, creatura, luogo],
+      a: [pericolo, evento, missione],
+      svelabile: true,
+    }
+  colpisce:
+    {
+      etichetta: Colpisce,
+      inversa: Colpito da,
+      da: [pericolo],
+      a: [personaggio, creatura, fazione, luogo, oggetto],
       svelabile: true,
     }
   # Al tavolo
@@ -820,14 +1014,14 @@ relazioni:
       etichetta: In gioco,
       inversa: Appare in,
       da: [sessione],
-      a: [luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio, tabella],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio, tabella],
     }
   porta_a:
     {
       etichetta: Indizio su,
       inversa: Indizi,
       da: [indizio],
-      a: [luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio],
     }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
   # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
@@ -835,6 +1029,6 @@ relazioni:
     {
       etichetta: Legato a,
       inversa: Legato a,
-      da: [luogo, personaggio, creatura, fazione, evento, missione, oggetto],
-      a: [luogo, personaggio, creatura, fazione, evento, missione, oggetto],
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto],
     }
