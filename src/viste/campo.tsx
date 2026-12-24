@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { leggibile, type Campo } from "../cuore/modello";
 import { numero, testo } from "../cuore/valori";
+import type Nucleo from "../main";
+import { useNome } from "./comuni";
+import { useLink } from "./link";
 
 const ATTESA = 700;
-type Props = { campo: Campo; valore: unknown; scrivi: (v: unknown) => void };
+type Props = { p: Nucleo; campo: Campo; valore: unknown; scrivi: (v: unknown) => void };
 
 /** Un campo di una nota. Salva da sé: dopo una pausa, con Invio, o quando si passa oltre. */
-export function CampoNota({ campo, valore, scrivi }: Props) {
+export function CampoNota({ p, campo, valore, scrivi }: Props) {
+  const [nome, etichetta] = useNome(campo.etichetta);
   if (campo.tipo === "si_no")
     return (
-      <input
-        type="checkbox"
-        aria-label={campo.etichetta}
-        checked={valore === true}
-        onChange={(e) => scrivi(e.currentTarget.checked)}
-      />
+      <>
+        {etichetta}
+        <input type="checkbox" {...nome} checked={valore === true} onChange={(e) => scrivi(e.currentTarget.checked)} />
+      </>
     );
   if (campo.tipo === "scelta") {
     const ora = testo(valore);
@@ -22,26 +24,27 @@ export function CampoNota({ campo, valore, scrivi }: Props) {
     const nota = !ora || campo.opzioni.some((o) => o.valore === ora);
     const opzioni = nota ? campo.opzioni : [{ valore: ora, nome: ora }, ...campo.opzioni];
     return (
-      <select
-        class="dropdown"
-        aria-label={campo.etichetta}
-        value={ora}
-        onChange={(e) => scrivi(e.currentTarget.value || null)}
-      >
-        <option value="">scegli…</option>
-        {opzioni.map((o) => (
-          <option key={o.valore} value={o.valore}>
-            {o.nome}
-          </option>
-        ))}
-      </select>
+      <>
+        {etichetta}
+        <select class="dropdown" {...nome} value={ora} onChange={(e) => scrivi(e.currentTarget.value || null)}>
+          <option value="">scegli…</option>
+          {opzioni.map((o) => (
+            <option key={o.valore} value={o.valore}>
+              {o.nome}
+            </option>
+          ))}
+        </select>
+      </>
     );
   }
-  return <CampoScritto campo={campo} valore={valore} scrivi={scrivi} />;
+  return <CampoScritto p={p} campo={campo} valore={valore} scrivi={scrivi} />;
 }
 
-function CampoScritto({ campo, valore, scrivi }: Props) {
+function CampoScritto({ p, campo, valore, scrivi }: Props) {
   const scritto = leggibile(campo, valore);
+  const [nome, etichetta] = useNome(campo.etichetta);
+  const casella = useRef<HTMLTextAreaElement>(null);
+  const suggerisce = useLink(p, casella);
   const [bozza, setBozza] = useState<string | null>(null);
   const attesa = useRef(0);
   const daSalvare = useRef<string | null>(null);
@@ -72,7 +75,7 @@ function CampoScritto({ campo, valore, scrivi }: Props) {
 
   const mostrato = bozza ?? scritto;
   const comune = {
-    "aria-label": campo.etichetta,
+    ...nome,
     value: mostrato,
     onFocus: () => void (attivo.current = true),
     onBlur: () => {
@@ -86,15 +89,23 @@ function CampoScritto({ campo, valore, scrivi }: Props) {
       attesa.current = window.setTimeout(() => salvaOra.current(), ATTESA);
     },
   };
-  if (campo.tipo === "numero") return <input type="number" step="any" placeholder="—" {...comune} />;
+  if (campo.tipo === "numero")
+    return (
+      <>
+        {etichetta}
+        <input type="number" step="any" placeholder="—" {...comune} />
+      </>
+    );
   return (
     <div class="gdr-cresce" data-testo={mostrato}>
+      {etichetta}
       <textarea
+        ref={casella}
         rows={1}
         placeholder={campo.aiuto || "scrivi…"}
         {...comune}
         onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+          if (e.key !== "Enter" || e.shiftKey || e.isComposing || suggerisce()) return;
           e.preventDefault();
           e.currentTarget.blur();
         }}

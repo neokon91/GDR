@@ -29,10 +29,6 @@ export type Forma = {
   riga: string[];
   /** Relazioni in cima; con `-` davanti, viste dall'altro capo. */
   legami: string[];
-  /** Le sezioni dell'elenco, col loro titolo. */
-  parti: { titolo: string; campi: string[] }[];
-  /** Relazioni di cui si mostrano le note, a lato. */
-  elenchi: string[];
   /** Un campo da leggere ad alta voce. */
   citazione: string;
   /** Le carte in vista. */
@@ -40,6 +36,8 @@ export type Forma = {
   /** Le carte sono passi: uno porta all'altro. */
   verso: boolean;
 };
+/** Un tema di una nota: i campi e le relazioni che ne parlano. Con `-` davanti, la relazione è vista dall'altro capo. */
+export type Asse = { titolo: string; campi: string[]; relazioni: string[] };
 export type Genere = { nome: string; descrizione: string };
 export type Tipo = {
   id: string;
@@ -56,6 +54,8 @@ export type Tipo = {
   /** I generi che possono elencare le loro stanze. */
   stanze: string[];
   scheda: Forma;
+  /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
+  assi: Asse[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
   uno: boolean;
   /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
@@ -233,8 +233,6 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
     colore: COLORI.find((x) => x === f.colore) ?? "",
     riga: noti("riga", f.riga),
     legami: lista(f.legami).map(testo),
-    parti: Object.entries(oggetto(f.parti)).map(([titolo, x]) => ({ titolo, campi: noti(titolo, x) })),
-    elenchi: lista(f.elenchi).map(testo),
     citazione: noti("citazione", f.citazione)[0] ?? "",
     forte: noti("forte", f.forte),
     verso: f.verso === true,
@@ -284,6 +282,12 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       orologio: t.orologio === true,
       stanze: lista(t.stanze).map(testo),
       scheda: forma(t.scheda, id, oggetto(t.campi), guai),
+      // Le relazioni si riconoscono dopo, quando ci sono tutte.
+      assi: Object.entries(oggetto(t.assi)).map(([titolo, x]) => ({
+        titolo,
+        campi: lista(x).map(testo),
+        relazioni: [],
+      })),
       uno: t.uno === true,
       nasce: oggetto(t.nasce),
     });
@@ -325,14 +329,21 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       ),
     });
   }
-  for (const t of tipi)
-    for (const dove of ["legami", "elenchi"] as const)
-      t.scheda[dove] = t.scheda[dove].filter((k) => {
-        const r = relazioni.find((x) => x.id === k.replace(/^-/, ""));
-        const va = r && (k.startsWith("-") ? r.a : r.da).includes(t.id);
-        if (!va) guai.push(`${t.id}, scheda, ${dove}: «${k}» non è una sua relazione`);
-        return va;
-      });
+  for (const t of tipi) {
+    const suaRelazione = (k: string) => {
+      const r = relazioni.find((x) => x.id === k.replace(/^-/, ""));
+      return !!r && (k.startsWith("-") ? r.a : r.da).includes(t.id);
+    };
+    t.scheda.legami = t.scheda.legami.filter(
+      (k) => suaRelazione(k) || (guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`), false),
+    );
+    // Un asse nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
+    for (const a of t.assi) {
+      const voci = a.campi;
+      a.campi = voci.filter((k) => t.campi.some((c) => c.chiave === k));
+      a.relazioni = voci.filter((k) => !a.campi.includes(k) && suaRelazione(k));
+    }
+  }
   return { tipi, relazioni };
 }
 
@@ -395,6 +406,27 @@ export function finito(motivo: string, passata: (data: string) => boolean): bool
 
 /** Una relazione da uno dei due capi, col nome che ha da lì. */
 export type Verso = { relazione: Relazione; inversa: boolean; nome: string };
+/** Come gli assi nominano una relazione: col `-` se la scrive l'altra nota. Una reciproca è la stessa dai due lati. */
+export const chiaveLegame = (r: Relazione, inversa: boolean): string =>
+  (inversa && r.etichetta !== r.inversa ? "-" : "") + r.id;
+/** Il posto di una relazione fra gli assi di un tipo: prima quelle in cima alla scheda, poi asse per asse. */
+export function postoLegame(t: Tipo, chiave: string): number {
+  const ordine = [...t.scheda.legami, ...t.assi.flatMap((a) => a.relazioni)];
+  const i = ordine.indexOf(chiave);
+  return i < 0 ? ordine.length : i;
+}
+/** I campi divisi per asse, nell'ordine degli assi; quelli che nessun asse nomina vanno in fondo, sotto `altro`. */
+export function perAsse(t: Tipo, campi: Campo[], altro = "Altri dettagli"): { titolo: string; campi: Campo[] }[] {
+  const nominati = new Set(t.assi.flatMap((a) => a.campi));
+  return [
+    ...t.assi.map((a) => ({
+      titolo: a.titolo,
+      campi: a.campi.flatMap((k) => campi.find((c) => c.chiave === k) ?? []),
+    })),
+    { titolo: altro, campi: campi.filter((c) => !nominati.has(c.chiave)) },
+  ].filter((x) => x.campi.length);
+}
+
 /** Le relazioni che si possono scrivere fra due tipi, da ciascuno dei due capi. */
 export function relazioniFra(m: Modello, da: string, a: string): Verso[] {
   const out: Verso[] = [];
@@ -405,7 +437,10 @@ export function relazioniFra(m: Modello, da: string, a: string): Verso[] {
     if (relazione.da.includes(a) && relazione.a.includes(da) && !(dritta && relazione.etichetta === relazione.inversa))
       out.push({ relazione, inversa: true, nome: nomeDa(relazione, a, true) });
   }
-  return out;
+  // Prima le più naturali per chi la scrive: una missione è affidata da qualcuno, prima di essere finanziata.
+  const t = m.tipi.find((x) => x.id === da);
+  const posto = (v: Verso) => (t ? postoLegame(t, chiaveLegame(v.relazione, v.inversa)) : 0);
+  return out.sort((x, y) => posto(x) - posto(y));
 }
 
 /** Un nome che va bene come file su ogni sistema, e che un [[link]] sa raggiungere. */

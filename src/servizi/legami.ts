@@ -1,9 +1,9 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
 import { Notice, type TFile } from "obsidian";
-import { conMotivo, destinazione, relazioniFra, type Verso } from "../cuore/modello";
+import { conMotivo, destinazione, nomeDa, relazioniFra, type Verso } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
-import { eVoce, Scegli, ScegliNota } from "../finestre/scegli";
+import { eVoce, Scegli, ScegliAzione, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "./indice";
 
@@ -37,12 +37,15 @@ export class Legami {
     const versi = relazioniFra(this.p.config.modello, n.tipo, altra.tipo);
     const sola = versi[0];
     if (versi.length === 1 && sola) return void this.lega(n, altra, sola);
-    new Scegli(
+    // Sotto ogni nome, la frase intera: così si vede da che parte va.
+    const frase = ({ relazione: r, inversa }: Verso) => {
+      const [chi, cosa] = inversa ? [altra, n] : [n, altra];
+      return `${chi.nome} · ${nomeDa(r, chi.tipo, false).toLowerCase()} · ${cosa.nome}`;
+    };
+    new ScegliAzione(
       this.p.app,
-      versi,
-      (v) => v.nome,
-      (v) => void this.lega(n, altra, v),
-      `«${n.nome}» … «${altra.nome}»`,
+      versi.map((v) => ({ titolo: v.nome, sotto: frase(v), fai: () => void this.lega(n, altra, v) })),
+      `Che rapporto c'è fra «${n.nome}» e «${altra.nome}»?`,
     ).open();
   }
 

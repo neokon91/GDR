@@ -26,6 +26,12 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
           Aggiungi il testo per i giocatori
         </button>
       )}
+      {svelata && !senzaTesto && (
+        <small class="gdr-piano">
+          I giocatori vedono la scheda senza i campi riservati
+          {p.sito.haSezione(nota.file) ? " e il paragrafo «Per i giocatori»." : ". Il testo della nota resta tuo."}
+        </small>
+      )}
     </div>
   );
 }

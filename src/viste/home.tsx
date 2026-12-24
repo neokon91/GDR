@@ -30,10 +30,10 @@ export class VistaHome extends ItemView {
     return VISTA_HOME;
   }
   getDisplayText() {
-    return this.p.dati.mondo || "Il tuo mondo";
+    return "Home";
   }
   getIcon() {
-    return "globe";
+    return "house";
   }
   async onOpen() {
     this.contentEl.empty();
@@ -115,22 +115,11 @@ function Home({ p }: { p: Nucleo }) {
     <div class="gdr gdr-home">
       <header>
         <div class="gdr-mondo">
-          <h1>
-            <button
-              class="gdr-lieve"
-              aria-label={`${p.dati.mondo}: apri la nota del mondo`}
-              onClick={() => void p.apriMondo()}
-            >
-              {p.dati.mondo}
-            </button>
-          </h1>
-          {premessa ? (
-            <p class="gdr-piano">{senzaLink(premessa)}</p>
-          ) : (
-            <button class="gdr-lieve gdr-piccolo" onClick={() => void p.apriMondo()}>
-              Descrivi il mondo
-            </button>
-          )}
+          <h1>{p.dati.mondo}</h1>
+          {premessa && <p class="gdr-piano">{senzaLink(premessa)}</p>}
+          <button class="gdr-lieve gdr-piccolo" onClick={() => void p.apriMondo()}>
+            <Icona nome="globe" /> {premessa ? "Apri la nota del mondo" : "Descrivi il mondo"}
+          </button>
         </div>
         <div class="gdr-riga">
           <button class="mod-cta" onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}>

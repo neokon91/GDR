@@ -44,6 +44,22 @@ export function aggiungi(doc: Document, chiave: string, valore: unknown): void {
   else doc.set(chiave, doc.createNode([valore]));
 }
 
+/** Riscrive la riga numero `i` del blocco; vuota, la toglie. Se nel frattempo è cambiata, la nota resta com'è. */
+export function cambiaRiga(nota: string, tipo: string, i: number, prima: string, nuova: string): string {
+  const corpo = corpoBlocco(nota, tipo);
+  const righe = corpo?.split("\n") ?? [];
+  const ora = righe[i];
+  if (corpo === null || !ora?.includes(prima)) return nota;
+  const pulita = nuova
+    .replace(/\s+/g, " ")
+    .replace(/^`{3,}/, "")
+    .trim();
+  if (pulita) righe[i] = ora.replace(prima, () => pulita);
+  else righe.splice(i, 1);
+  const inizio = nota.indexOf("\n", fence(tipo).exec(nota)!.index) + 1;
+  return nota.slice(0, inizio) + righe.join("\n") + nota.slice(inizio + corpo.length);
+}
+
 /** Aggiunge una riga di testo in fondo al blocco. */
 export function aggiungiRiga(nota: string, tipo: string, riga: string): string {
   const m = fence(tipo).exec(nota);

@@ -49,26 +49,43 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   const dove = destinazione(fm.immagine) || destinazione(fm.image),
     img = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null,
     src = img && p.app.vault.getResourcePath(img);
+  // Lo spazio per scrivere, da vuoto, è solo un buco: lo si indica finché non c'è niente.
+  const senzaTesto = (p.app.metadataCache.getFileCache(file)?.sections ?? []).every((s) =>
+    ["yaml", "code"].includes(s.type),
+  );
   const orologio = tipo.orologio ? leggiOrologio(fm) : null;
   // In un dungeon le stanze sono il punto: il bottone sta in vista. Altrove è una possibilità fra le altre.
   const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
   const inVista = fm.genere === tipo.stanze[0];
   const altro = [
-    ...(senzaStanze && !inVista ? [{ titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }] : []),
+    ...(senzaStanze && !inVista
+      ? [{ icona: "door-open", titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }]
+      : []),
     ...(tipo.orologio && !orologio
       ? [
           {
+            icona: "clock",
             titolo: "Orologio",
-            sotto: "Conto alla rovescia a segmenti",
+            sotto: "Conto alla rovescia: a ogni passo succede qualcosa",
             fai: () => void p.tempo.passi(nota, 6),
           },
         ]
       : []),
-    ...(img ? [] : [{ titolo: "Immagine", sotto: "Un file del vault", fai: () => p.note.scegliImmagine(file) }]),
+    ...(img
+      ? []
+      : [
+          {
+            icona: "image",
+            titolo: "Immagine",
+            sotto: "Dal vault o dal computer",
+            fai: () => p.note.scegliImmagine(file),
+          },
+        ]),
     ...(fm.mappa
       ? []
       : [
           {
+            icona: "map",
             titolo: "Mappa",
             sotto: "Immagine, scena di Atlas o disegno",
             fai: () => p.note.scegliMappa(file),
@@ -101,7 +118,7 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
   const { colore } = tipo.scheda;
   const comando = (
     <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
-      <Icona nome={compila ? "book-open" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
+      <Icona nome={compila ? "eye" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
     </button>
   );
   return (
@@ -130,9 +147,14 @@ function Aperta({ p, nota, tipo, giro }: { p: Nucleo; nota: Nota; tipo: Tipo; gi
       )}
       <Tavolo p={p} nota={nota} img={img} />
       <Riparo>
-        <Gioco p={p} path={path} />
+        <Gioco p={p} path={path} img={img} />
       </Riparo>
       <Svela p={p} path={path} />
+      {senzaTesto && (
+        <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
+          <Icona nome="pen-line" /> Scrivi qui sotto il testo della nota: descrizione, storia, appunti
+        </button>
+      )}
     </div>
   );
 }

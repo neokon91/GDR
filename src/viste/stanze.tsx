@@ -5,7 +5,8 @@ import { stanze, type Stanza } from "../cuore/stanze";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, useMondo, useNome } from "./comuni";
+import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;
 
@@ -68,7 +69,20 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           checked={s.visitata}
           onChange={(e) => metti("visitata", e.currentTarget.checked)}
         />
-        <div>{nota ? <LinkNota p={p} nota={nota} da={path} /> : <Md p={p} testo={s.nome} path={path} />}</div>
+        <div class="gdr-nome-stanza">
+          {nota ? (
+            <LinkNota p={p} nota={nota} da={path} />
+          ) : (
+            <Riga
+              p={p}
+              id={`${path}|${s.i}|nome`}
+              nome="Nome della stanza"
+              aiuto="Nome della stanza"
+              valore={s.nome}
+              scrivi={(t) => t && metti("nome", t)}
+            />
+          )}
+        </div>
         {!nota && (
           <button
             class="gdr-x clickable-icon"
@@ -90,7 +104,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
       {!nota && (
         <div class="gdr-dentro">
           <Icona nome="eye" />
-          {campo("vista", "che cosa si vede", "che cosa si vede entrando")}
+          {campo("vista", "che cosa si vede", "Che cosa si vede entrando")}
           <Icona nome="eye-off" />
           {campo("nasconde", "contenuto nascosto", "Segreti, trappole, tesori")}
         </div>
@@ -117,6 +131,8 @@ function Riga({
 }) {
   const [t, setT] = useState(valore);
   const r = useRef<HTMLTextAreaElement>(null);
+  const [etichetta, nascosta] = useNome(nome);
+  const suggerisce = useLink(p, r);
   const ora = useRef(t);
   ora.current = t;
   useEffect(() => setT(valore), [valore]);
@@ -135,11 +151,12 @@ function Riga({
   scriviOra.current = scrivi;
   return (
     <div class="gdr-cresce" data-testo={t}>
+      {nascosta}
       <textarea
         ref={r}
         rows={1}
         data-fuoco={id}
-        aria-label={nome}
+        {...etichetta}
         placeholder={aiuto}
         value={t}
         onInput={(e) => setT(e.currentTarget.value)}
@@ -151,7 +168,7 @@ function Riga({
           scrivi(pulito);
         }}
         onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+          if (e.key !== "Enter" || e.shiftKey || e.isComposing || suggerisce()) return;
           e.preventDefault();
           e.currentTarget.blur();
         }}

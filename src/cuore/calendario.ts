@@ -1,5 +1,5 @@
 // CALENDARIO del mondo: date scritte a parole, contate in giorni. Un giorno è un numero intero.
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { piano } from "./catalogo";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -20,6 +20,36 @@ export function leggiCalendario(base: string, utente: string | null, guai: strin
     if (c) return c;
   }
   return prova(base, guai)!;
+}
+/** Il calendario come lo si modifica: coi giorni dell'anno detti a parole. */
+export type Bozza = {
+  settimana: string[];
+  mesi: { nome: string; giorni: number }[];
+  feste: { quando: string; nome: string }[];
+};
+export function inBozza(c: Calendario): Bozza {
+  return {
+    settimana: [...c.settimana],
+    mesi: c.mesi.map((m) => ({ ...m })),
+    feste: [...c.feste]
+      .sort((a, b) => a[0] - b[0])
+      .map(([g, nome]) => ({ quando: scriviData(c, g).replace(/ 0$/, ""), nome })),
+  };
+}
+/** Il file di un calendario scritto a mano. Se qualcosa non va, i guai dicono che cosa e non c'è niente da salvare. */
+export function daBozza(b: Bozza, guai: string[]): string | null {
+  const feste = b.feste
+    .map((f) => ({ quando: f.quando.trim(), nome: f.nome.trim() }))
+    .filter((f) => f.quando || f.nome);
+  const yaml = stringify({
+    settimana: b.settimana.map((x) => x.trim()).filter(Boolean),
+    mesi: b.mesi.map((m) => ({ nome: m.nome.trim(), giorni: m.giorni })),
+    feste: Object.fromEntries(feste.map((f) => [f.quando, f.nome || "Festa"])),
+  });
+  const trovati: string[] = [];
+  prova(yaml, trovati);
+  guai.push(...trovati.map((g) => g.replace(/^calendario\.yaml: /, "")));
+  return trovati.length ? null : yaml;
 }
 function prova(yaml: string, guai: string[]): Calendario | null {
   let g: Dati;

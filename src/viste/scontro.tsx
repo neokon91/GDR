@@ -3,6 +3,8 @@ import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
 import type { Dati } from "../cuore/valori";
 import { Campi } from "./campi";
+import { Legami } from "./legami";
+import { Mappa } from "./mappa";
 import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
@@ -65,7 +67,27 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </div>
-      {nota && tipo && <Campi p={p} nota={nota} tipo={tipo} />}
+      {nota && tipo && (
+        <Campi
+          p={p}
+          nota={nota}
+          tipo={tipo}
+          altro={
+            nota.fm.mappa
+              ? []
+              : [
+                  {
+                    icona: "map",
+                    titolo: "Mappa",
+                    sotto: luogo?.fm.mappa ? `Senza, si usa quella di ${luogo.nome}` : "Dove si gioca lo scontro",
+                    fai: () => p.note.scegliMappa(nota.file),
+                  },
+                ]
+          }
+        />
+      )}
+      <Mappa p={p} path={path} />
+      <Legami p={p} path={path} senza={["partecipa"]} />
     </div>
   );
 }

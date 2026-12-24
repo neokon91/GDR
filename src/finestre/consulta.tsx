@@ -3,30 +3,44 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { cerca, conDadi, type Voce } from "../cuore/catalogo";
 import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
 import { Icona, Md } from "../viste/comuni";
+import { eVoce, ScegliNota } from "./scegli";
 
 /** «Consulta»: il catalogo del gioco, da cercare e da leggere senza uscire dalla nota. */
 export class Consulta extends Modal {
   constructor(
     private p: Nucleo,
     private voce: Voce | null = null,
+    private per: Nota | null = null,
   ) {
     super(p.app);
   }
   onOpen() {
     this.modalEl.addClass("gdr-consulta");
-    this.setTitle("Consulta");
-    render(<Catalogo p={this.p} prima={this.voce} chiudi={() => this.close()} />, this.contentEl);
+    this.setTitle(this.per ? `Numeri per «${this.per.nome}»` : "Consulta");
+    render(<Catalogo p={this.p} prima={this.voce} per={this.per} chiudi={() => this.close()} />, this.contentEl);
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
-function Catalogo({ p, prima, chiudi }: { p: Nucleo; prima: Voce | null; chiudi: () => void }) {
+type Props = { p: Nucleo; prima: Voce | null; per: Nota | null; chiudi: () => void };
+function Catalogo({ p, prima, per, chiudi }: Props) {
+  const prendono = (v: Voce) => p.config.modello.tipi.map((t) => t.id).filter((t) => p.contenuti.scambiaNumeri(v, t));
+  const scegliChi = (v: Voce) =>
+    new ScegliNota(p, new Set(prendono(v)), "", (n) => {
+      if (typeof n === "string") void p.note.crea(v.tipo, n).then((f) => f && dai(v, f.path));
+      else if (!eVoce(n)) void p.contenuti.daiNumeri(v, n);
+    }).open();
+  const dai = (v: Voce, path: string) => {
+    const f = p.note.file(path);
+    if (f) void p.contenuti.daiNumeri(v, { file: f, nome: f.basename, tipo: v.tipo, fm: {} });
+  };
   const [q, setQ] = useState(""),
     [genere, setGenere] = useState(""),
     [v, setV] = useState<Voce | null>(prima),
-    voci = p.contenuti.voci();
+    voci = p.contenuti.voci().filter((x) => !per || p.contenuti.scambiaNumeri(x, per.tipo));
   if (v)
     return (
       <div class="gdr">
@@ -36,7 +50,28 @@ function Catalogo({ p, prima, chiudi }: { p: Nucleo; prima: Voce | null; chiudi:
             <p class="gdr-piano">{v.riga || v.genere}</p>
           </div>
           <div class="gdr-riga">
-            {p.config.tipo(v.tipo) && (
+            {per && (
+              <button
+                class="mod-cta"
+                onClick={() => {
+                  chiudi();
+                  void p.contenuti.daiNumeri(v, per);
+                }}
+              >
+                Usa questi numeri
+              </button>
+            )}
+            {!per && prendono(v).length > 0 && (
+              <button
+                onClick={() => {
+                  chiudi();
+                  scegliChi(v);
+                }}
+              >
+                <Icona nome="copy" /> Dai i numeri a una nota
+              </button>
+            )}
+            {!per && p.config.tipo(v.tipo) && (
               <button
                 onClick={() => {
                   chiudi();
@@ -47,7 +82,7 @@ function Catalogo({ p, prima, chiudi }: { p: Nucleo; prima: Voce | null; chiudi:
               </button>
             )}
             <button onClick={() => setV(null)}>
-              <Icona nome="search" /> Cerca
+              <Icona nome="arrow-left" /> Torna alla ricerca
             </button>
           </div>
         </div>
@@ -61,7 +96,7 @@ function Catalogo({ p, prima, chiudi }: { p: Nucleo; prima: Voce | null; chiudi:
   if (!voci.length)
     return (
       <p class="gdr-piano">
-        Nessun contenuto per questo gioco. Si aggiungono dalle impostazioni di GDR Nucleo, «Contenuti».
+        Nessun contenuto per questo gioco. Si aggiungono dalle impostazioni di GDR Nucleo, alla voce «Contenuti».
       </p>
     );
   const trovate = q || genere ? cerca(voci, q, genere) : [];

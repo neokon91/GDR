@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { distanza, festa, leggiCalendario, leggiData, nomeGiorno, scriviData } from "../src/cuore/calendario";
+import {
+  daBozza,
+  distanza,
+  festa,
+  inBozza,
+  leggiCalendario,
+  leggiData,
+  nomeGiorno,
+  scriviData,
+} from "../src/cuore/calendario";
 import { cronologia, leggiOrologio, passaTempo, prossimo, racconta } from "../src/cuore/tempo";
 
 const SERIE = readFileSync("dati/calendario.yaml", "utf8");
@@ -106,4 +115,18 @@ test("la cronologia mette in fila, e non nasconde chi non ha una data", () => {
   const n = (nome: string, data: string) => ({ nome, fm: {}, data });
   const r = cronologia(c, [n("b", "1021"), n("a", "12 marzo 980"), n("c", "tanto tempo fa")]);
   assert.deepEqual([r.datate.map((x) => x.nota.nome), r.senza.map((x) => x.nome)], [["a", "b"], ["c"]]);
+});
+
+test("il calendario si modifica senza scrivere YAML", () => {
+  const c = leggiCalendario(readFileSync("dati/calendario.yaml", "utf8"), null, []);
+  const b = inBozza(c);
+  b.mesi[0] = { nome: "Gelo", giorni: 20 };
+  b.feste.push({ quando: "3 gelo", nome: "Notte dei fuochi" });
+  const guai: string[] = [];
+  const nuovo = leggiCalendario("", daBozza(b, guai), guai);
+  assert.deepEqual(guai, []);
+  assert.equal(nuovo.feste.get(2), "Notte dei fuochi");
+  assert.deepEqual(inBozza(nuovo).feste, [{ quando: "3 Gelo", nome: "Notte dei fuochi" }]);
+  assert.equal(daBozza({ ...b, feste: [{ quando: "40 gelo", nome: "X" }] }, guai), null);
+  assert.equal(guai.length, 1);
 });

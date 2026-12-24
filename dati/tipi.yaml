@@ -23,10 +23,12 @@
 #   stanze    i generi che possono elencare le loro stanze nella nota
 #   scheda    com'è fatta la scheda quando si legge. Quello che non è nominato va sotto, in elenco:
 #             `riga` valori brevi in fila; `legami` relazioni in cima, con `-` davanti quelle scritte dall'altra nota;
-#             `parti` le sezioni dell'elenco, col loro titolo; `elenchi` relazioni di cui si mostrano le note, a lato;
 #             `citazione` un campo da leggere ad alta voce; `forte` fino a quattro carte in vista, le prime scritte;
 #             `verso` le carte sono passi, uno porta all'altro, e quelle vuote si vedono; `immagine` ritratto, stemma
 #             o fascia; `colore` red, orange, yellow, green, cyan, blue, purple, pink
+#   assi      i temi della nota, ognuno coi suoi campi e le sue relazioni (`-` davanti a quelle scritte dall'altra).
+#             Ogni campo sta in un asse solo. Gli assi dividono la scheda, il modulo da compilare, l'elenco dei campi
+#             da aggiungere e i legami. Ogni tipo ha i suoi; dove il tema è lo stesso, si chiama allo stesso modo
 #   uno       ce n'è uno solo: non si crea da «Crea» e non si collega, perché tutto il resto ci sta già dentro
 # Le `opzioni` possono essere `valore: come si legge`.
 
@@ -276,10 +278,12 @@ tipi:
     scheda:
       riga: [filone, tono, scala, magico, tecnica]
       forte: [tutti_sanno, cambia, verita]
-      parti:
-        Campagna: [temi, gruppo, ispirazioni]
-        Ambientazione: [cosmo, origine, non_esiste]
-        Sicurezza al tavolo: [fuori, velati]
+    assi:
+      Tono e temi: [filone, tono, temi, ispirazioni]
+      Ambientazione: [scala, tutti_sanno, non_esiste, cosmo, origine]
+      Magia e tecnica: [magico, tecnica]
+      Campagna: [gruppo, gancio, cambia, verita]
+      Sicurezza al tavolo: [fuori, velati]
     campi:
       in_breve: { base: true, etichetta: Premessa, aiuto: "L'ambientazione in una o due righe" }
       tono: { base: true }
@@ -323,12 +327,46 @@ tipi:
       legami: [si_trova_in, -controlla, capoluogo_di]
       citazione: atmosfera
       forte: [tensione, regole, reazione, minaccia, occupanti, uscita]
-      parti:
-        Società: [governo, abitanti, economia, coesione, usanza, stranieri, manca]
-        Struttura: [uso, servizi, orari, personale, accesso, difese]
-        Territorio: [clima, stagioni, confini, offre, tabu, tappe, traffico, pedaggio, durata]
-        Storia: [origine, era, caduta, resta, dicerie]
-      elenchi: [-si_trova_in, -ha_sede_in, collega, -collega, vicino_a, -rivendica, -coinvolge]
+    assi:
+      Ambiente:
+        [atmosfera, di_notte, terreno, clima, stagioni, offre, carattere, regole, tempo, effetto, produce, dipende_da]
+      Posizione e accessi:
+        [
+          si_trova_in,
+          vicino_a,
+          collega,
+          -collega,
+          confini,
+          tappe,
+          durata,
+          traffico,
+          pedaggio,
+          chiusura,
+          accesso,
+          livelli,
+          fuga,
+          uscita,
+        ]
+      Abitanti e presenze:
+        [
+          dimensione,
+          popolazione,
+          abitanti,
+          ricchezza,
+          usanza,
+          stranieri,
+          coesione,
+          appartiene_a,
+          venera,
+          -si_trova_in,
+          -viene_da,
+        ]
+      Attività: [uso, economia, servizi, orari, personale, manca, retro]
+      Potere:
+        [governo, comanda, tensione, difese, capoluogo_di, -capoluogo_di, -controlla, -rivendica, -ha_sede_in, -vale_in]
+      Pericoli: [minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
+      Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
+      Nella campagna: [gancio, verita, conseguenza, -coinvolge, causa, -cerca, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       atmosfera: { base: true }
@@ -411,28 +449,44 @@ tipi:
       legami: [si_trova_in, guida, fa_parte_di, serve]
       citazione: frase
       forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
-      parti:
-        Profilo: [aspetto, abitudini, addosso]
-        Storia: [passato]
-      elenchi:
+    assi:
+      Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
+      Personalità: [vuole, teme, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+      Famiglia e affetti: [genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
+      Potere e appartenenza:
         [
-          alleato_di,
-          nemico_di,
-          genitore_di,
-          -genitore_di,
-          parente_di,
-          ama,
-          -ama,
-          maestro_di,
-          -maestro_di,
-          deve_a,
-          -deve_a,
-          ha_tradito,
-          -ha_tradito,
+          guida,
+          fa_parte_di,
+          serve,
+          -serve,
+          mezzi,
+          controlla,
+          rivendica,
           possiede,
-          cerca,
+          finanzia,
+          -finanzia,
+          emana,
+          ha_creato,
+        ]
+      Alleati e rivali:
+        [verso_di_voi, offre, alleato_di, nemico_di, deve_a, -deve_a, ha_tradito, -ha_tradito, caccia, -caccia]
+      Piani: [piano, mossa, conseguenza, cerca]
+      Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
+      Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
+      Nella campagna:
+        [
+          sa,
+          gancio,
+          verita,
+          -affidata_da,
           -coinvolge,
+          causa,
+          -colpisce,
+          -cerca,
           -porta_a,
+          -partecipa,
+          legato_a,
+          -in_gioco,
         ]
     campi:
       in_breve: { base: [giocante, principale, antagonista] }
@@ -499,12 +553,28 @@ tipi:
       riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
       legami: [specie_di, si_trova_in, serve, guida]
       forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
-      parti:
-        Ecologia: [aspetto, ambiente, dieta, ritmo, segni, addestrarla]
-        Natura: [materia, era, usanza, struttura]
-        Patti: [offre, chiede]
-        Storia: [origine, dicerie]
-      elenchi: [-specie_di, caccia, -caccia, alleato_di, nemico_di, -colpisce, -coinvolge]
+    assi:
+      Natura: [unica, aspetto, eta, materia, era, origine, specie_di, -specie_di, -ha_creato]
+      Ecologia: [si_trova_in, viene_da, ambiente, tana, dieta, ritmo, branco, diffusione, segni]
+      Comportamento: [comportamento, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
+      Volontà: [vuole, piano, mossa, conseguenza, stato, verso_di_voi, ordine, presenza, trattiene, pace]
+      Patti e alleanze: [offre, chiede, vincolo, richiamo, serve, guida, alleato_di, nemico_di]
+      Combattimento: [pericolo, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
+      Nella campagna:
+        [
+          intoccata,
+          dicerie,
+          gancio,
+          verita,
+          -coinvolge,
+          causa,
+          -colpisce,
+          -porta_a,
+          -partecipa,
+          -racconta_di,
+          legato_a,
+          -in_gioco,
+        ]
     campi:
       unica: { base: true }
       in_breve: { base: true }
@@ -577,26 +647,48 @@ tipi:
       citazione: motto
       forte: [obiettivo, mossa, conseguenza]
       verso: true
-      parti:
-        Organizzazione: [struttura, gradi, governo, successione, metodi, schieramento, manca, territorio, matrimoni]
-        Attività: [economia, mestiere, monopolio, esterni, avversari, offre, chiede]
-        Dottrina: [credo, voto, fedeli, riti, tabu, sanzioni, proibito, limite, leggi]
-        Immagine: [simbolo, riconoscimento, volto]
-        Storia: [origine, dicerie]
-      elenchi:
+    assi:
+      Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
+      Scopi: [obiettivo, metodi, mossa, conseguenza, colpo, cerca]
+      Organizzazione:
         [
+          -guida,
+          struttura,
+          gradi,
+          membri,
+          popolazione,
+          governo,
+          successione,
+          pretendenti,
+          matrimoni,
+          schieramento,
+          fa_parte_di,
           -fa_parte_di,
-          -serve,
-          controlla,
-          rivendica,
+        ]
+      Dottrina: [credo, voto, fedeli, iniziati, riti, tabu, sanzioni, proibito, limite, leggi, venera, emana, -vale_in]
+      Risorse:
+        [
+          economia,
+          mestiere,
+          monopolio,
+          esterni,
+          mezzi,
+          manca,
+          protezioni,
           possiede,
-          alleato_di,
-          nemico_di,
           finanzia,
           -finanzia,
-          -coinvolge,
-          -porta_a,
+          ha_creato,
+          produce,
+          dipende_da,
+          usa,
         ]
+      Territorio: [ha_sede_in, si_trova_in, territorio, controlla, rivendica]
+      Rapporti: [verso_di_voi, offre, chiede, alleato_di, serve, -serve, deve_a, -deve_a]
+      Conflitti: [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, tattica, morale, divisione, debolezza]
+      Storia: [origine, dicerie, -ha_creato, -racconta_di]
+      Nella campagna:
+        [gancio, verita, -affidata_da, -coinvolge, causa, -colpisce, -porta_a, -partecipa, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       obiettivo: { base: true, segreto: true }
@@ -667,11 +759,13 @@ tipi:
       legami: [si_trova_in, -causa]
       forte: [perche, mossa, conseguenza]
       verso: true
-      parti:
-        Svolgimento: [parti, posta, segni, attivita, riti, testimoni]
-        Conseguenze: [danni, rimedio, esito, resta]
-        Storia: [origine, dicerie]
-      elenchi: [coinvolge, causa, -porta_a]
+    assi:
+      Tempo e luogo: [quando, stato, portata, durata, ritorno, si_trova_in, accade_in]
+      Forze in campo: [parti, posta, bersaglio, coinvolge, -finanzia]
+      Cause: [perche, origine, -causa]
+      Svolgimento: [segni, attivita, riti, testimoni, mossa]
+      Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
+      Nella campagna: [scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       quando: { base: true }
@@ -720,10 +814,12 @@ tipi:
       riga: [status, kind, entro, durata]
       legami: [affidata_da, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
-      parti:
-        Svolgimento: [segni, tappe, difese]
-        Conclusione: [esito]
-      elenchi: [coinvolge, -causa, causa, -porta_a]
+    assi:
+      Incarico: [affidata_da, obiettivo, status, kind, entro, durata, rewards]
+      Svolgimento: [si_trova_in, tappe, segni, difese, coinvolge]
+      Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
+      Conclusione: [successo, conseguenza, esito, causa]
+      Nella campagna: [gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
     campi:
       obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
       status: {}
@@ -763,11 +859,13 @@ tipi:
       legami: [-possiede, si_trova_in, -ha_creato]
       citazione: contenuto
       forte: [uso, potere, prezzo, rimedio]
-      parti:
-        Descrizione: [aspetto, fattura, codifica]
-        Uso: [attivazione, requisiti, preparazione, acquirenti]
-        Storia: [origine, dicerie]
-      elenchi: [-cerca, -rivendica, -coinvolge, -porta_a]
+    assi:
+      Descrizione: [aspetto, fattura, contenuto, codifica, valore, stato, fatto_di]
+      Uso: [uso, potere, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
+      Rischi: [prezzo, rimedio, autenticita, -colpisce]
+      Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
+      Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
+      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -809,11 +907,12 @@ tipi:
       legami: [si_trova_in, -ha_creato]
       forte: [segni, innesco, effetto]
       verso: true
-      parti:
-        Contrasto: [rimedio, disattivazione, ripristino]
-        Andamento: [contagio, decorso]
-        Storia: [origine, dicerie]
-      elenchi: [colpisce, -causa, causa, -coinvolge, -porta_a]
+    assi:
+      Riconoscerlo: [segni, area, pericolo, stato, si_trova_in]
+      Come agisce: [innesco, effetto, contagio, decorso, durata, colpisce]
+      Contrasto: [rimedio, disattivazione, ripristino]
+      Storia: [origine, dicerie, -ha_creato, -causa]
+      Nella campagna: [gancio, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       segni: { base: true, aiuto: "Come può essere notato" }
@@ -849,6 +948,11 @@ tipi:
       citazione: contenuto
       forte: [dove, in_breve, verita]
       verso: true
+    assi:
+      Contenuto: [contenuto, simboli]
+      Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
+      Significato: [verita, esame, porta_a, -porta_a]
+      Fonte: [affidabilita, autenticita, reticenza]
     campi:
       in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }
       dove: { base: true }
@@ -873,6 +977,11 @@ tipi:
     nome: Scontro
     icona: swords
     cartella: Scontri
+    assi:
+      Avversari: [obiettivo, tattica, resa]
+      Scena: [si_trova_in, posto, svolta]
+      Conclusione: [bottino, esito]
+      Nella campagna: [partecipa, -in_gioco]
     campi:
       obiettivo:
         { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }
@@ -899,7 +1008,7 @@ relazioni:
     {
       per:
         {
-          luogo: { etichetta: Si trova in, inversa: Luoghi },
+          luogo: { etichetta: Si trova in, inversa: Comprende },
           pericolo: { inversa: Pericoli },
           personaggio: { inversa: Personaggi presenti },
           creatura: { etichetta: Vive in, inversa: Creature },
@@ -919,8 +1028,8 @@ relazioni:
       svelabile: true,
     }
   vicino_a: { etichetta: Vicino a, inversa: Vicino a, da: [luogo], a: [luogo], svelabile: true }
-  collega: { etichetta: Collega, inversa: Raggiunto da, da: [luogo], a: [luogo], svelabile: true }
-  capoluogo_di: { etichetta: Capoluogo di, inversa: Capoluogo, da: [luogo], a: [luogo], svelabile: true }
+  collega: { etichetta: Conduce a, inversa: Raggiungibile da, da: [luogo], a: [luogo], svelabile: true }
+  capoluogo_di: { etichetta: Capoluogo di, inversa: Ha per capoluogo, da: [luogo], a: [luogo], svelabile: true }
   # Non svelabile: di una sede spesso non si sa.
   ha_sede_in: { etichetta: Ha sede in, inversa: Sede di, da: [fazione], a: [luogo], unico: [fazione] }
   viene_da:

@@ -155,6 +155,13 @@ export class Indice {
       if (!note.has(da)) continue;
       for (const [nome, n] of Object.entries(verso)) if (nome) conta.set(nome, (conta.get(nome) ?? 0) + n);
     }
+    // Una scheda può citare un nome dentro una frase: Obsidian quei link non li conta.
+    for (const n of note.values())
+      for (const l of new Set(JSON.stringify(n.fm).match(/\[\[[^\]]+\]\]/g) ?? [])) {
+        const nome = destinazione(l);
+        if (nome && !conta.has(nome) && !this.app.metadataCache.getFirstLinkpathDest(nome, n.file.path))
+          conta.set(nome, 1);
+      }
     return [...conta]
       .map(([nome, volte]) => ({ nome, volte }))
       .sort((a, b) => b.volte - a.volte || a.nome.localeCompare(b.nome));

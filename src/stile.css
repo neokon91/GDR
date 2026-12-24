@@ -440,14 +440,10 @@
 .gdr-letti dd {
   margin: 0;
 }
-.gdr-per-te {
-  padding: var(--size-4-3);
-  border-radius: var(--gdr-raggio);
-  background: var(--background-secondary-alt);
-  box-shadow: inset 0 0 0 1px var(--gdr-bordo);
-}
-.gdr-per-te h3 {
-  margin-bottom: var(--size-4-2);
+/* Un campo riservato sta nel suo tema, ma si riconosce prima di leggerlo ad alta voce. */
+.gdr-letti > .gdr-riservato {
+  background: color-mix(in srgb, var(--text-muted) 9%, transparent);
+  border-radius: var(--radius-s);
 }
 .gdr-voce-breve {
   padding: 0 var(--size-4-2);
@@ -1035,4 +1031,93 @@ button.gdr-dado {
 
 .gdr-presenta:empty {
   display: none;
+}
+
+/* Gli assi: i temi in cui si dividono i campi e i legami di una nota. */
+.gdr-asse {
+  margin-top: var(--size-4-3);
+}
+.gdr .gdr-asse > h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  min-height: var(--size-4-6);
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+
+/* I numeri del gioco stanno nella nostra scheda: il pannello di Atlas li ripeterebbe sopra la nota. */
+.gdr-senza-pannello > .view-content > .atlas-sb-note-panel {
+  display: none;
+}
+.gdr-statblock {
+  margin-top: var(--size-4-2);
+}
+/* Cresce col suo contenuto: a scorrere è la nota. */
+.workspace-leaf-content .gdr .gdr-statblock .atlas-vtt-plugin.atlas-sb-note-panel.atlas-sb-values-sheet {
+  height: auto;
+  max-height: none;
+  border: 0;
+  background: none;
+}
+.workspace-leaf-content .gdr .gdr-statblock .atlas-vtt-plugin .atlas-sb-note-panel__scroll {
+  overflow: visible;
+}
+/* Il nome e il ritratto stanno già in testa alla nostra scheda. */
+.gdr .gdr-statblock .atlas-vtt-plugin .atlas-sb-sheet :is(.atlas-sb-header__heading, .atlas-sb-token-socket-host) {
+  display: none;
+}
+/* Dentro una nota Obsidian dà alle celle una larghezza minima, che qui spingerebbe le caratteristiche una sull'altra. */
+.gdr .gdr-statblock .atlas-sb-score-group :is(td, th) {
+  min-width: 0;
+}
+.gdr .gdr-statblock .atlas-sb-score-group td {
+  font-size: inherit;
+}
+/* Sei valori in fila: Forza accanto a Destrezza, non a metà di un'altra riga. */
+.gdr dl.gdr-insieme {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--size-4-2);
+}
+.gdr-insieme > div {
+  display: block;
+}
+
+.gdr .gdr-tabella td.gdr-comandi,
+.gdr-tabella td.gdr-comandi {
+  width: 4rem;
+  min-width: 4rem;
+  white-space: nowrap;
+}
+.gdr-tabella td.gdr-comandi .gdr-x {
+  display: inline-flex;
+}
+.gdr-tabella td input[type="text"] {
+  width: 100%;
+}
+.gdr-nome-stanza textarea {
+  font-weight: var(--font-semibold);
+}
+.gdr-calendario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+.gdr-calendario .gdr-riga {
+  flex-wrap: nowrap;
+  margin-bottom: var(--size-4-1);
+}
+.gdr-calendario .gdr-settimana {
+  flex-wrap: wrap;
+}
+.gdr-calendario input[type="number"] {
+  width: 5rem;
+}
+.gdr-calendario .mod-cta {
+  align-self: flex-start;
 }

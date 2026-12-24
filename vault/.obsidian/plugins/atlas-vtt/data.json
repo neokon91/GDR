@@ -1,4 +1,14 @@
 {
   "showChangelogOnUpdate": false,
-  "onboarding": { "enabled": true, "completed": { "welcome": true }, "tokenImported": false }
+  "onboarding": {
+    "enabled": true,
+    "completed": {
+      "welcome": true,
+      "assets": true,
+      "tokenStatblocks": true,
+      "map": true,
+      "online": true
+    },
+    "tokenImported": false
+  }
 }

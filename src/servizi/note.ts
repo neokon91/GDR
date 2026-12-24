@@ -1,5 +1,5 @@
 // NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui (e dall'importazione, che accade una volta).
-import { MarkdownView, normalizePath, Notice, TFile } from "obsidian";
+import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";
 import { segueIlMondo } from "../cuore/gioco";
@@ -38,8 +38,42 @@ export class Note {
   link(f: TFile, da: string): string {
     return `[[${this.app.metadataCache.fileToLinktext(f, da)}]]`;
   }
+  /**
+   * Apre una nota. Se è già aperta la porta davanti; altrimenti usa la scheda su cui si stava lavorando, dove «indietro»
+   * riporta a prima: una scheda nuova per ogni clic riempirebbe la barra.
+   */
   async apri(file: TFile, nuova = false) {
-    await this.app.workspace.getLeaf(nuova ? "tab" : false).openFile(file);
+    const { workspace } = this.app;
+    const gia = this.foglie().find((l) => mostra(l) === file.path);
+    if (gia) {
+      await workspace.revealLeaf(gia);
+      workspace.setActiveLeaf(gia, { focus: true });
+      return;
+    }
+    const foglia = nuova ? workspace.getLeaf("tab") : this.diLavoro();
+    await foglia.openFile(file);
+    workspace.setActiveLeaf(foglia, { focus: true });
+  }
+  private foglie(): WorkspaceLeaf[] {
+    const out: WorkspaceLeaf[] = [];
+    this.app.workspace.iterateRootLeaves((l) => void out.push(l));
+    return out;
+  }
+  /** La scheda da riusare: l'ultima con una nota dentro. Mai una bloccata, né la sessione: al tavolo serve sempre. */
+  private diLavoro(): WorkspaceLeaf {
+    const { workspace } = this.app;
+    const libera = (l: WorkspaceLeaf) => {
+      const { type, pinned } = l.getViewState();
+      return (
+        !pinned && (type === "empty" || (type === "markdown" && this.p.indice.nota(mostra(l))?.tipo !== "sessione"))
+      );
+    };
+    const usata = (l: WorkspaceLeaf) => (l as unknown as { activeTime?: number }).activeTime ?? 0;
+    return (
+      this.foglie()
+        .filter(libera)
+        .sort((a, b) => usata(b) - usata(a))[0] ?? workspace.getLeaf("tab")
+    );
   }
 
   async cambiaFm(file: TFile, fn: (fm: Dati) => void) {
@@ -121,7 +155,7 @@ export class Note {
     this.cursoreNelTesto();
   }
   /** Fra la scheda e i legami, dove si scrive. */
-  private cursoreNelTesto() {
+  cursoreNelTesto() {
     const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
     const righe = editor?.getValue().split("\n") ?? [];
     const i = righe.indexOf("```gdr-scheda");
@@ -132,30 +166,62 @@ export class Note {
   }
 
   scegliImmagine(file: TFile) {
-    const immagini = this.app.vault.getFiles().filter((f) => eImmagine(f.path));
-    if (!immagini.length) {
-      new Notice("Non ci sono immagini: trascinane una nel vault, poi riprova.");
-      return;
-    }
-    const metti = (f: TFile) =>
-      void this.cambiaFm(file, (fm) => {
-        fm.immagine = this.link(f, file.path);
-        if (fm.statblock) fm.image = f.path;
-      });
-    new Scegli(this.app, immagini, (f) => f.path, metti, "Quale immagine?").open();
+    this.scegliFile(
+      "Quale immagine?",
+      IMMAGINI,
+      (f) => eImmagine(f.path),
+      (f) =>
+        void this.cambiaFm(file, (fm) => {
+          fm.immagine = this.link(f, file.path);
+          if (fm.statblock) fm.image = f.path;
+        }),
+    );
   }
-  scegliMappa(file: TFile) {
-    const mappe = this.app.vault.getFiles().filter((f) => eMappa(f.path) && !f.path.startsWith("_gdr/"));
-    if (!mappe.length) {
-      new Notice(
-        "Non ci sono mappe: trascina un'immagine nel vault, o crea una scena con Atlas o un disegno con Excalidraw.",
-      );
-      return;
-    }
-    const metti = (f: TFile) =>
-      void this.cambiaFm(file, (fm) => {
-        fm.mappa = `[[${f.path}]]`;
-      });
-    new Scegli(this.app, mappe, (f) => f.path, metti, "Quale mappa?").open();
+  /** La mappa di una nota. `poi` riceve quella scelta. */
+  scegliMappa(file: TFile, poi?: (f: TFile) => void, domanda = "Quale mappa?") {
+    const buona = (f: TFile) =>
+      eMappa(f.path) && !f.path.startsWith("_gdr/") && !f.path.startsWith("atlas-vtt/assets/");
+    this.scegliFile(
+      domanda,
+      IMMAGINI,
+      buona,
+      (f) =>
+        void this.cambiaFm(file, (fm) => {
+          fm.mappa = `[[${f.path}]]`;
+        }).then(() => poi?.(f)),
+    );
+  }
+  /** Sceglie un file del vault, o ne porta dentro uno dal computer. */
+  private scegliFile(domanda: string, accetta: string, buono: (f: TFile) => boolean, fatto: (f: TFile) => void) {
+    const dentro = this.app.vault
+      .getFiles()
+      .filter(buono)
+      .sort((a, b) => b.stat.mtime - a.stat.mtime);
+    const scegli = (f: TFile | null) => (f ? fatto(f) : this.dalComputer(accetta, fatto));
+    if (!dentro.length) return scegli(null);
+    new Scegli<TFile | null>(
+      this.app,
+      [null, ...dentro],
+      (f) => f?.path ?? "Scegli un file dal computer…",
+      scegli,
+      domanda,
+    ).open();
+  }
+  private dalComputer(accetta: string, fatto: (f: TFile) => void) {
+    const i = createEl("input", { type: "file", attr: { accept: accetta } });
+    i.onchange = async () => {
+      const f = i.files?.[0];
+      if (!f) return;
+      const path = await this.app.fileManager.getAvailablePathForAttachment(f.name);
+      fatto(await this.app.vault.createBinary(path, await f.arrayBuffer()));
+    };
+    i.click();
   }
 }
+
+const IMMAGINI = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif";
+/** Il file che una scheda mostra, anche se Obsidian non l'ha ancora caricata. */
+const mostra = (l: WorkspaceLeaf): string => {
+  const { file } = l.getViewState().state ?? {};
+  return typeof file === "string" ? file : "";
+};

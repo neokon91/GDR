@@ -122,11 +122,13 @@ export function SchedaOrologio({ p, nota, o }: Props) {
           <Bottoni p={p} nota={nota} o={o} />
         </div>
       </div>
+      <p class="gdr-piano">A ogni passo scrivi che cosa si nota nel mondo. All'ultimo l'evento si compie.</p>
       <ol class="gdr-presagi">
         {o.presagi.map((t, i) => (
           <li key={i} class={i < o.passi ? "gdr-fatta" : ""}>
             <span aria-hidden="true">{i + 1}</span>
             <CampoNota
+              p={p}
               campo={{ ...PRESAGIO, etichetta: `Descrizione del passo ${i + 1}` }}
               valore={t}
               scrivi={(v) => void p.tempo.presagio(nota, i, testo(v))}

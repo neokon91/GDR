@@ -87,8 +87,10 @@ export class Configurazione {
     }
     await this.copia(path, yaml, "Per un gioco nuovo cambia l'id.");
   }
-  async copiaCalendario() {
-    await this.copia("_gdr/calendario.yaml", CALENDARIO, "Cambia mesi, giorni e feste.");
+  async scriviCalendario(yaml: string) {
+    await this.p.note.cartella("_gdr");
+    await this.p.app.vault.adapter.write("_gdr/calendario.yaml", yaml);
+    await this.carica();
   }
   private async copia(path: string, testo: string, consiglio: string) {
     const { adapter } = this.p.app.vault;
@@ -98,6 +100,9 @@ export class Configurazione {
     }
     await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
     await adapter.write(path, testo);
-    new Notice(`Copiato in ${path}. Modificalo con un editor di testo, poi premi Rileggi. ${consiglio}`, 8000);
+    new Notice(
+      `Copiato in ${path}. Obsidian non mostra questi file: aprilo con un editor di testo, poi premi Rileggi. ${consiglio}`,
+      10000,
+    );
   }
 }

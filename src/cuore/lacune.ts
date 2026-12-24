@@ -46,7 +46,10 @@ export const REGOLE: Regola[] = [
   ],
   [
     "Note senza relazioni",
-    (n) => !["mondo", "sessione", "scontro", "tabella", "indizio"].includes(n.tipo) && !n.legami.length,
+    (n) =>
+      !["mondo", "sessione", "scontro", "tabella", "indizio"].includes(n.tipo) &&
+      !n.legami.length &&
+      genere(n) !== "giocante",
   ],
 ];
 

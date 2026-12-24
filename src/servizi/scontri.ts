@@ -1,8 +1,8 @@
 // SCONTRI: si preparano qui, chi c'è e quanti sono; si giocano in Atlas VTT.
-import { aggiungi } from "../cuore/blocchi";
+import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { piano, type Voce } from "../cuore/catalogo";
-import { leggiQuanti } from "../cuore/scontro";
-import { lista, type Dati } from "../cuore/valori";
+import { combattenti, leggiQuanti } from "../cuore/scontro";
+import { lista, testo, type Dati } from "../cuore/valori";
 import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -25,6 +25,26 @@ export class Scontri {
         fm.in_gioco = [...lista(fm.in_gioco), `[[${f.basename}]]`];
       });
     await this.p.note.apri(f);
+  }
+
+  /** Gli scontri ancora da giocare: prima quelli della sessione o dei suoi luoghi, poi gli altri. */
+  pronti(sessione: Nota): Nota[] {
+    const vicini = new Set(this.p.indice.legami(sessione).flatMap((l) => (l.altra ? [l.altra.file.path] : [])));
+    const vicino = (n: Nota) =>
+      vicini.has(n.file.path) ||
+      this.p.indice.legami(n).some((l) => l.relazione.id === "si_trova_in" && vicini.has(l.altra?.file.path ?? ""));
+    return this.p.indice
+      .diTipo("scontro")
+      .filter((n) => !testo(n.fm.esito))
+      .sort((a, b) => Number(vicino(b)) - Number(vicino(a)) || b.file.stat.mtime - a.file.stat.mtime)
+      .slice(0, 6);
+  }
+  /** Porta in Atlas uno scontro senza aprirne la nota. */
+  async inAtlas(n: Nota) {
+    const dati = leggiBlocco(await this.p.app.vault.cachedRead(n.file), "scontro") ?? {};
+    const cc = combattenti(dati);
+    if (cc.length) await this.p.atlas.scontro(n.file.path, cc);
+    else await this.p.note.apri(n.file);
   }
 
   /** Un nome scritto a mano: se il mondo o il catalogo hanno esattamente quello, porta con sé i suoi numeri. */

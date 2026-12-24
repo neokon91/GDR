@@ -20,8 +20,8 @@ export function basi(m: Modello): string {
   const nomi: Record<string, { displayName: string }> = {
     "file.name": { displayName: "Nome" },
     "file.mtime": { displayName: "Ultima modifica" },
-    "note.tipo": { displayName: "Tipo" },
-    "note.genere": { displayName: "Genere" },
+    "note.tipo": { displayName: "Nota" },
+    "note.genere": { displayName: "Tipo" },
   };
   for (const t of tipi)
     for (const k of colonne(t)) {

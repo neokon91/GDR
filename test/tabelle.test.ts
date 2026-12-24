@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { cambiaRiga } from "../src/cuore/blocchi";
 import { leggiTabella, tiraTabella } from "../src/cuore/tabelle";
 
 test("tabelle: pesi, dadi dentro la voce, rimandi che non girano in tondo", () => {
@@ -47,4 +48,13 @@ test("tabelle: pesi, dadi dentro la voce, rimandi che non girano in tondo", () =
     tiraTabella("\n", () => null),
     null,
   );
+});
+
+test("una voce si corregge e si toglie senza toccare le altre", () => {
+  const nota = "Testo\n\n```gdr-tabella\n- Pioggia\n2x Nebbia\n```\nFine\n";
+  const [prima, seconda] = leggiTabella("- Pioggia\n2x Nebbia\n");
+  const cambia = (r: { riga: number; scritta: string }, t: string) => cambiaRiga(nota, "tabella", r.riga, r.scritta, t);
+  assert.equal(cambia(prima!, "Grandine"), nota.replace("Pioggia", "Grandine"));
+  assert.equal(cambia(seconda!, ""), nota.replace("2x Nebbia\n", ""));
+  assert.equal(cambiaRiga(nota, "tabella", 1, "altro", "x"), nota);
 });

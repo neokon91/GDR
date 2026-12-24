@@ -6,6 +6,7 @@ import {
   conTipo,
   destinazione,
   cheCose,
+  chiaveLegame,
   conMotivo,
   diBase,
   leggiModello,
@@ -46,7 +47,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
   const pl = relazioniFra(m, "personaggio", "luogo").map((r) =>
     r.inversa ? r.relazione.inversa : r.relazione.etichetta,
   );
-  assert.deepEqual(pl, ["Si trova in", "Viene da", "Controlla", "Rivendica", "Cerca", "Ha creato", "Legato a"]);
+  assert.deepEqual(pl, ["Si trova in", "Viene da", "Controlla", "Rivendica", "Ha creato", "Cerca", "Legato a"]);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "nemico_di").length, 1);
   assert.equal(relazioniFra(m, "fazione", "fazione").filter((r) => r.relazione.id === "fa_parte_di").length, 2);
 });
@@ -207,4 +208,29 @@ test("ogni entità ha la forma sua, e un tipo che non la dice si legge lo stesso
   assert.deepEqual([forma("personaggio").immagine, forma("fazione").immagine], ["ritratto", "stemma"]);
   for (const t of m.tipi)
     if (!["nave", "luogo", "sessione", "scontro", "tabella"].includes(t.id)) assert.ok(t.scheda.forte.length, t.id);
+});
+
+test("ogni campo e ogni relazione di un tipo stanno in un asse solo", () => {
+  const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
+  const m = leggiModello(BASE, null, [], [profondo]);
+  const grezzi = { ...parse(BASE).tipi, ...parse(profondo).tipi };
+  for (const t of m.tipi) {
+    if (["tabella", "sessione"].includes(t.id)) continue;
+    assert.ok(t.assi.length >= 3, `${t.id}: ${t.assi.length} assi`);
+    const nominati: string[] = Object.values(grezzi[t.id].assi as Record<string, string[]>).flat();
+    assert.equal(new Set(nominati).size, nominati.length, `${t.id}: ripetuti in ${nominati}`);
+    const relazioni = m.relazioni.flatMap((r) => [
+      ...(r.da.includes(t.id) ? [chiaveLegame(r, false)] : []),
+      ...(r.a.includes(t.id) ? [chiaveLegame(r, true)] : []),
+    ]);
+    // «In breve» presenta la nota, il genere la definisce: stanno in testa, fuori dagli assi.
+    const suoi = t.campi.map((c) => c.chiave).filter((k) => !["genere", "in_breve"].includes(k));
+    assert.deepEqual([...nominati].sort(), [...new Set([...suoi, ...relazioni])].sort(), t.id);
+  }
+});
+
+test("chi collega vede prima il rapporto più naturale", () => {
+  const m = leggiModello(BASE, null, []);
+  assert.equal(relazioniFra(m, "missione", "personaggio")[0]!.nome, "Affidata da");
+  assert.ok(!relazioniFra(m, "luogo", "luogo").some((v) => ["Luoghi", "Capoluogo"].includes(v.nome)));
 });

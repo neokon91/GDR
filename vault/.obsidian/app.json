@@ -1,1 +1,13 @@
-{ "defaultViewMode": "source", "livePreview": true, "propertiesInDocument": "hidden", "showInlineTitle": true, "attachmentFolderPath": "Immagini", "alwaysUpdateLinks": true, "newFileLocation": "current" }
+{
+  "defaultViewMode": "source",
+  "livePreview": true,
+  "propertiesInDocument": "hidden",
+  "showInlineTitle": true,
+  "attachmentFolderPath": "Immagini",
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "current",
+  "userIgnoreFilters": [
+    "atlas-vtt/",
+    "_gdr/"
+  ]
+}

@@ -1,4 +1,5 @@
 // SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa.
+import { tira } from "./dadi";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 /** `quanti` è un numero o dei dadi (`2d4`), come sui manuali. */
@@ -30,4 +31,26 @@ export function leggiQuanti(scritto: string): { nome: string; quanti: string } {
 /** Uno in più o in meno: conta solo dove c'è un numero, i dadi restano come sono. Sotto l'uno non scende. */
 export function cambiaQuanti(quanti: string, di: 1 | -1): string {
   return /^\d+$/.test(quanti) ? String(Math.min(99, Math.max(1, Number(quanti) + di))) : quanti;
+}
+
+/** Quanti sono davvero: i dadi si tirano adesso. */
+export const contaQuanti = (quanti: string, caso?: () => number): number =>
+  Math.min(99, Math.max(1, /^\d+$/.test(quanti) ? Number(quanti) : (tira(quanti, caso)?.totale ?? 1)));
+
+/** Un token della libreria di Atlas, come lo vuole un suo incontro. */
+export type TokenAtlas = { id: string; name: string; imagePath: string; statblockPath?: string };
+/** Un incontro di Atlas: ogni pedina una volta per quante sono, disposte in un quadrato. */
+export function incontro(id: string, name: string, chi: { token: TokenAtlas; quanti: number }[]) {
+  const pedine = chi.flatMap(({ token, quanti }) => Array.from({ length: quanti }, () => token));
+  const lato = Math.max(1, Math.ceil(Math.sqrt(pedine.length)));
+  return {
+    id,
+    name,
+    formation: { gridType: "square", pitch: 70 },
+    tokens: pedine.map(({ id, name, imagePath, statblockPath }, i) => {
+      const x = i % lato,
+        y = Math.floor(i / lato);
+      return { id, name, imagePath, cell: { q: x, r: y }, offset: { x, y }, ...(statblockPath && { statblockPath }) };
+    }),
+  };
 }

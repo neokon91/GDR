@@ -1,4 +1,5 @@
 import { PluginSettingTab, Setting } from "obsidian";
+import { FinestraCalendario } from "./finestre/calendario";
 import type Nucleo from "./main";
 
 export class Impostazioni extends PluginSettingTab {
@@ -30,15 +31,9 @@ export class Impostazioni extends PluginSettingTab {
       }),
     );
     new Setting(el)
-      .setName("Modifica o aggiungi un gioco")
-      .setDesc("Copia il modulo del gioco scelto in _gdr/moduli, dove puoi cambiarlo.")
-      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
-    new Setting(el)
       .setName("Calendario")
-      .setDesc(
-        "Mesi, giorni della settimana e feste del tuo mondo. Lo copia in _gdr/calendario.yaml, dove puoi cambiarlo.",
-      )
-      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaCalendario()));
+      .setDesc("Mesi, giorni della settimana e feste del tuo mondo.")
+      .addButton((b) => b.setButtonText("Modifica").onClick(() => new FinestraCalendario(p).open()));
     for (const k of p.config.pacchetti)
       new Setting(el)
         .setName(k.nome)
@@ -66,7 +61,10 @@ export class Impostazioni extends PluginSettingTab {
         });
     new Setting(el)
       .setName("Contenuti")
-      .setDesc("Mostri, incantesimi e oggetti pronti da consultare. Restano fuori dal mondo finché non li usi.")
+      .setDesc(
+        "Mostri, incantesimi e oggetti da consultare. Quelli di D&D 5.5e (SRD in italiano) sono già inclusi. " +
+          "Qui puoi aggiungere altre raccolte nello stesso formato, un file .json ciascuna.",
+      )
       .addButton((b) => b.setButtonText("Aggiungi un file…").onClick(() => p.contenuti.aggiungi(() => this.display())));
     for (const r of p.contenuti.raccolte)
       new Setting(el)
@@ -82,6 +80,13 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Importa dal vault GDR precedente")
       .setDesc("Copia prima la sua cartella Mondi dentro questo vault.")
       .addButton((b) => b.setButtonText("Importa…").onClick(() => void p.importazione.chiedi()));
+    new Setting(el).setName("Per chi modifica i file").setHeading();
+    new Setting(el)
+      .setName("Modifica o aggiungi un gioco")
+      .setDesc(
+        "Copia il modulo del gioco scelto nella cartella _gdr/moduli. Si apre con un editor di testo, fuori da Obsidian.",
+      )
+      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
     new Setting(el)
       .setName("Rileggi tipi e moduli")
       .setDesc("Dopo aver cambiato a mano un file nella cartella _gdr.")

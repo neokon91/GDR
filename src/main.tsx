@@ -82,7 +82,7 @@ export default class Nucleo extends Plugin {
     this.dati = { ...this.dati, ...((await this.loadData()) as Partial<DatiPlugin> | null) };
     this.addSettingTab(new Impostazioni(this));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
-    this.addRibbonIcon("globe", "Il tuo mondo", () => void this.apriHome());
+    this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
     this.comandi();
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
     for (const [nome, vista] of Object.entries(BLOCCHI))
@@ -118,6 +118,9 @@ export default class Nucleo extends Plugin {
           this.avvisa();
         }),
       );
+    // Atlas mette il suo pannello quando si apre una nota o cambia la disposizione.
+    for (const e of ["layout-change", "file-open", "atlas-vtt:statblock-panel-changed"])
+      this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
       this.registerEvent(this.app.workspace.on("file-open", (f) => f && this.note.accogli(f)));
@@ -191,6 +194,7 @@ export default class Nucleo extends Plugin {
   /** Ridisegna subito. */
   avvisa() {
     for (const f of [...this.ascoltatori]) f();
+    this.atlas.togliDoppioni();
   }
   /** Il mondo è cambiato: si rilegge, e si ridisegna una volta sola per una raffica di modifiche. */
   cambiato() {
@@ -202,11 +206,6 @@ export default class Nucleo extends Plugin {
   // --- Impostazioni e altri plugin ---
   async salva() {
     await this.saveData(this.dati);
-    // Il titolo della Home è il nome del mondo.
-    for (const l of this.app.workspace.getLeavesOfType(VISTA_HOME)) {
-      (l as unknown as { updateHeader?: () => void }).updateHeader?.();
-      (l.view as unknown as { titleEl?: HTMLElement }).titleEl?.setText(this.dati.mondo);
-    }
     this.cambiato();
   }
   acceso(id: string): boolean {
@@ -230,7 +229,10 @@ export default class Nucleo extends Plugin {
   }
   /** Le tabelle del mondo, su una vista. */
   async apriTabelle(vista = "") {
-    await this.app.workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", "tab");
+    const { workspace } = this.app;
+    const gia = workspace.getLeavesOfType("bases")[0];
+    if (gia) workspace.setActiveLeaf(gia, { focus: true });
+    await workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", gia ? false : "tab");
   }
   /** La nota del mondo; se non c'è ancora, nasce adesso. */
   async apriMondo() {

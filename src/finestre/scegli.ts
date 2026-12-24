@@ -27,15 +27,16 @@ export class Scegli<T> extends FuzzySuggestModal<T> {
   }
 }
 
-export type Azione = { titolo: string; sotto: string; fai: () => void };
+export type Azione = { titolo: string; sotto: string; fai: () => void; icona?: string };
 /** Che cosa aggiungere a una nota: si cerca per nome, e sotto c'è scritto di che si tratta. */
 export class ScegliAzione extends FuzzySuggestModal<Azione> {
   constructor(
     app: App,
     private azioni: Azione[],
+    domanda = "Cerca un campo",
   ) {
     super(app);
-    this.setPlaceholder("Cerca un campo");
+    this.setPlaceholder(domanda);
   }
   getItems() {
     return this.azioni;

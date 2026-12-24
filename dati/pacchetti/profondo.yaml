@@ -28,10 +28,11 @@ tipi:
       colore: orange
       legami: [si_trova_in, venera, parla]
       forte: [valori, usanza, tabu]
-      parti:
-        Vita quotidiana: [nomi, cibo, feste, morti, economia]
-        Immagine: [simbolo, dicerie]
-      elenchi: [-appartiene_a]
+    assi:
+      Valori: [valori, tabu, venera, usa]
+      Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
+      Identità: [simbolo, dicerie, si_trova_in, -appartiene_a]
+      Nella campagna: [gancio, verita, -coinvolge, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       valori: { base: true }
@@ -56,10 +57,11 @@ tipi:
       riga: [vita, diffusione]
       legami: [si_trova_in, appartiene_a]
       forte: [aspetto, dote, dicerie]
-      parti:
-        Caratteristiche: [nomi, ambiente]
-        Storia: [origine]
-      elenchi: [-appartiene_a, venera, parla]
+    assi:
+      Caratteristiche: [aspetto, dote, vita, nomi]
+      Diffusione: [si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
+      Storia: [origine, dicerie, -racconta_di]
+      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -88,10 +90,10 @@ tipi:
       riga: [ambito, portata]
       legami: [si_trova_in]
       forte: [chiede, offre]
-      parti:
-        Culto: [riti, tabu, simbolo]
-        Manifestazione: [aspetto, segni]
-      elenchi: [-venera, -racconta_di]
+    assi:
+      Natura: [ambito, portata, aspetto, segni, si_trova_in]
+      Culto: [chiede, offre, riti, tabu, simbolo, -venera]
+      Nella campagna: [silenzio, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       ambito: { base: true }
@@ -116,7 +118,10 @@ tipi:
       riga: [inizio, fine]
       legami: [segue, -segue]
       forte: [resta]
-      elenchi: [-accade_in, -racconta_di]
+    assi:
+      Tempo: [inizio, fine, segue, -segue, -accade_in]
+      Eredità: [valori, resta, dicerie, -racconta_di]
+      Nella campagna: [verita, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       inizio: { base: true }
@@ -138,7 +143,10 @@ tipi:
       colore: cyan
       riga: [diffusione]
       forte: [suono, parole]
-      elenchi: [-parla]
+    assi:
+      Forma: [suono, scrittura, parole, nomi]
+      Diffusione: [diffusione, -parla]
+      Nella campagna: [verita, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       suono: { base: true }
@@ -160,7 +168,10 @@ tipi:
       riga: [stato, diffusione]
       citazione: contenuto
       forte: [condizioni, verita]
-      elenchi: [racconta_di]
+    assi:
+      Racconto: [contenuto, dicerie, diffusione, racconta_di]
+      Profezia: [stato, condizioni, segni]
+      Nella campagna: [verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       contenuto: { base: true, etichetta: Testo, aiuto: "Versione più nota" }
@@ -187,6 +198,10 @@ tipi:
       legami: [-emana, vale_in]
       citazione: contenuto
       forte: [pena, chiede, offre, interesse]
+    assi:
+      Norma: [contenuto, pena, chiede, offre]
+      Applicazione: [stato, quando, -emana, vale_in]
+      Nella campagna: [interesse, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       contenuto: { base: true, etichetta: Disposizione, aiuto: "Es. vietato accendere fuochi sui moli di notte" }
       pena: { per: [legge, divieto], base: true }
@@ -212,7 +227,10 @@ tipi:
       riga: [diffusione, valore]
       legami: [-controlla]
       forte: [uso, origine, prezzo]
-      elenchi: [-produce, -dipende_da, -fatto_di]
+    assi:
+      Natura: [aspetto, uso, prezzo, -fatto_di]
+      Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
+      Nella campagna: [gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       uso: { base: true }
@@ -231,9 +249,10 @@ tipi:
       colore: purple
       riga: [stato]
       forte: [origine, limiti, prezzo]
-      parti:
-        Pratica: [accesso, segni, riti]
-      elenchi: [-usa, -racconta_di]
+    assi:
+      Natura: [origine, segni, limiti, prezzo, stato]
+      Pratica: [accesso, riti, -usa]
+      Nella campagna: [dicerie, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     campi:
       in_breve: { base: true }
       origine: { base: true, etichetta: Fonte, aiuto: "Divina, naturale, studio, sangue" }

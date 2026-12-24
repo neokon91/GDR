@@ -6,14 +6,23 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { scriviGioco } from "../cuore/gioco";
-import type { Combattente } from "../cuore/scontro";
-import { testo } from "../cuore/valori";
+import { modelloAtlas, scriviGioco } from "../cuore/gioco";
+import { eImmagine } from "../cuore/modello";
+import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
+import { testo, type Dati } from "../cuore/valori";
 import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-type Token = { id: string; name: string; statblockPath?: string };
+type Token = TokenAtlas;
+/** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
+export type StatblockAtlas = { update(cosa: CosaDisegna): void; destroy(): void };
+type CosaDisegna = {
+  templateId: string;
+  values: Dati;
+  art: { src: string | null; onChoose: () => void };
+  onChange: (values: Dati) => void;
+};
 type Raccolta = { id: string; name: string };
 /** Lo strato che Atlas mette sopra una sua mappa per i pannelli degli altri plugin. */
 type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
@@ -21,7 +30,12 @@ type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
 type Api = {
   apiVersion: { major: number; minor: number };
   collections: { list(): readonly Raccolta[]; defaultId(): string | null };
-  tokens?: { list(): readonly { id: string; name: string }[]; onChange(f: () => void): () => void };
+  tokens?: {
+    cellSize?(): number | null;
+    list(): readonly { id: string; name: string }[];
+    onChange(f: () => void): () => void;
+  };
+  statblocks?: { sheet(el: HTMLElement, cosa: CosaDisegna): StatblockAtlas };
   views?: { overlayHost(): Promise<Strato | null> };
   libraryTokens: {
     list(collezione: string): Promise<readonly Token[]>;
@@ -52,6 +66,9 @@ type Api = {
 };
 const MODELLI = { "Creatura 5.5e.atlastemplate": CREATURA, "Creatura Cairn.atlastemplate": CAIRN };
 const CARTELLA = "atlas-vtt/statblock-templates";
+const RACCOLTE = "atlas-vtt/collections";
+const INDICE = "atlas-vtt/.atlas-data/assets-metadata.json";
+const VISTA_MAPPA = "atlas-vtt";
 const LATO = 512;
 
 export class Atlas {
@@ -83,6 +100,12 @@ export class Atlas {
 
   /** Il nome dello statblock segue quello della nota, finché nessuno gliene dà uno suo. */
   async rinominata(f: TFile, prima: string) {
+    // Il suo incontro porta il nome di prima: si rifà la prossima volta che lo scontro va in Atlas.
+    const incontroVecchio = `${idIncontro(prima)}.json`;
+    for (const r of this.raccolte()) {
+      const dove = `${RACCOLTE}/${r.id}/encounters/${incontroVecchio}`;
+      if (await this.p.app.vault.adapter.exists(dove)) await this.p.app.vault.adapter.remove(dove);
+    }
     const vecchio = prima.split("/").pop()!.replace(/\.md$/, "");
     const fm = this.p.app.metadataCache.getFileCache(f)?.frontmatter;
     if (!fm?.statblock || fm.name !== vecchio || vecchio === f.basename) return;
@@ -112,8 +135,18 @@ export class Atlas {
       api.assetManager.open("tokens", { ids: [suo.id] });
     });
   }
-  /** Tutti quelli di uno scontro. Chi viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota. */
-  async scontro(path: string, cc: Combattente[]) {
+  /**
+   * Uno scontro diventa un incontro di Atlas, con una pedina per ogni partecipante: lì si posano tutte insieme. Chi
+   * viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota.
+   */
+  async scontro(path: string, cc: Combattente[], scelta: TFile | null = null) {
+    const trovata = scelta ? { mappa: scelta, di: this.p.note.file(path) } : this.mappaDi(path);
+    const mappa = trovata?.mappa;
+    if (!mappa && !this.p.app.workspace.getLeavesOfType(VISTA_MAPPA).length) {
+      const f = this.p.note.file(path);
+      if (f) this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Su quale mappa si gioca?");
+      return;
+    }
     await this.con(async (api, collezione) => {
       const chi: { nome: string; nota?: Nota }[] = [];
       for (const c of cc) {
@@ -122,18 +155,92 @@ export class Atlas {
         const nota = f && (this.p.indice.nota(f.path) ?? { file: f, nome: f.basename, tipo: "creatura", fm: {} });
         chi.push(nota ? { nome: nota.nome, nota } : { nome: c.nome });
       }
-      await this.porta(api, collezione, chi);
-      new Notice(`Da mettere sulla mappa: ${cc.map((c) => `${c.quanti} × ${c.nome}`).join(", ")}.`, 12000);
+      const ids = await this.prepara(api, collezione, chi);
+      if (mappa) await this.apriMappa(api, collezione, trovata.di, mappa);
+      const tutti = await api.libraryTokens.list(collezione);
+      const pedine = cc.flatMap((c, i) => {
+        const token = tutti.find((t) => t.id === ids[i]);
+        return token ? [{ token, quanti: contaQuanti(c.quanti) }] : [];
+      });
+      const id = await this.scriviIncontro(collezione, path, pedine);
+      api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
     });
   }
-  private async porta(api: Api, collectionId: string, chi: { nome: string; nota?: Nota }[]) {
+  /** La mappa di uno scontro, e di che nota è: la sua, o quella del luogo in cui si svolge. */
+  private mappaDi(path: string): { mappa: TFile; di: TFile } | null {
+    const n = this.p.indice.nota(path);
+    if (!n) return null;
+    const luoghi = this.p.indice
+      .legami(n)
+      .flatMap((l) => (l.relazione.id === "si_trova_in" && !l.inversa && l.altra ? [l.altra] : []));
+    for (const x of [n, ...luoghi]) {
+      const f = this.p.note.risolvi(x.fm.mappa, x.file.path);
+      if (f && (f.extension === "atlasmap" || eImmagine(f.path))) return { mappa: f, di: x.file };
+    }
+    return null;
+  }
+  /** Porta davanti la mappa e aspetta che Atlas l'abbia caricata: prima non accetta pedine. */
+  private async apriMappa(api: Api, collectionId: string, nota: TFile | null, mappa: TFile) {
+    let scena: TFile | null = mappa;
+    if (mappa.extension !== "atlasmap") {
+      const image = await this.p.app.vault.readBinary(mappa);
+      const { scenePath } = await api.libraryMaps.create({
+        collectionId,
+        name: mappa.basename,
+        image,
+        createScene: true,
+      });
+      scena = scenePath ? await this.attendi(scenePath) : null;
+      // La nota di chi è la mappa punta alla scena: il prossimo scontro lì la trova già pronta.
+      if (scena && nota)
+        await this.p.note.cambiaFm(nota, (fm) => {
+          fm.mappa = `[[${scenePath}]]`;
+        });
+    }
+    if (!scena) return;
+    await this.p.note.apri(scena, true);
+    for (let i = 0; i < 60 && !api.tokens?.cellSize?.(); i++) await new Promise((r) => window.setTimeout(r, 100));
+    await new Promise((r) => window.setTimeout(r, 300));
+  }
+  /** Scrive l'incontro fra i file della raccolta, dove Atlas lo trova da sé. Vuoto se la raccolta non è dove dovrebbe. */
+  private async scriviIncontro(collezione: string, path: string, pedine: { token: Token; quanti: number }[]) {
+    const { adapter } = this.p.app.vault;
+    const nota = this.p.note.file(path);
+    if (!nota || !(await adapter.exists(`${RACCOLTE}/${collezione}`))) return "";
+    const id = idIncontro(path);
+    await this.p.note.cartella(`${RACCOLTE}/${collezione}/encounters`);
+    await adapter.write(
+      `${RACCOLTE}/${collezione}/encounters/${id}.json`,
+      JSON.stringify(incontro(id, nota.basename, pedine), null, 2),
+    );
+    // Atlas lo registra da sé quando il file compare. Prima di allora la libreria si aprirebbe senza averlo scelto.
+    const quante = pedine.reduce((n, x) => n + x.quanti, 0);
+    for (let i = 0; i < 50; i++) {
+      await new Promise((r) => window.setTimeout(r, 150));
+      try {
+        const { assets } = JSON.parse(await adapter.read(INDICE)) as {
+          assets?: Record<string, { tokens?: unknown[] }>;
+        };
+        if (assets?.[id]?.tokens?.length === quante) break;
+      } catch {
+        // Lo sta scrivendo adesso: si riprova.
+      }
+    }
+    await new Promise((r) => window.setTimeout(r, 200));
+    return id;
+  }
+  private async porta(api: Api, collezione: string, chi: { nome: string; nota?: Nota }[]) {
+    api.assetManager.open("tokens", { ids: [...new Set(await this.prepara(api, collezione, chi))] });
+  }
+  /** Un token per ciascuno: chi ne ha già uno lo tiene, agli altri si fa dal ritratto. Torna i loro id, in ordine. */
+  private async prepara(api: Api, collectionId: string, chi: { nome: string; nota?: Nota }[]) {
     const gia = [...(await api.libraryTokens.list(collectionId))];
-    const ids = new Set<string>();
+    const ids: string[] = [];
     for (const { nome: name, nota } of chi) {
       const statblockPath = nota?.file.path;
       const suo = gia.find((t) => (nota ? t.statblockPath === statblockPath : !t.statblockPath && t.name === name));
       if (suo) {
-        ids.add(suo.id);
+        ids.push(suo.id);
         continue;
       }
       if (nota) await this.statblock(nota);
@@ -145,10 +252,10 @@ export class Atlas {
         image,
         ...(statblockPath && { statblockPath }),
       });
-      gia.push({ id, name, ...(statblockPath && { statblockPath }) });
-      ids.add(id);
+      gia.push({ id, name, imagePath: "", ...(statblockPath && { statblockPath }) });
+      ids.push(id);
     }
-    api.assetManager.open("tokens", { ids: [...ids] });
+    return ids;
   }
   /** Una nota importata o ancora senza numeri diventa uno statblock: senza, il token non saprebbe chi è. */
   private async statblock(n: Nota) {
@@ -182,6 +289,23 @@ export class Atlas {
       await new Promise((r) => window.setTimeout(r, 100));
     }
     return null;
+  }
+
+  // --- Lo statblock nella scheda ---
+  /** Se lo statblock di questa nota si disegna dentro la nostra scheda, invece che in un pannello a parte. */
+  nellaScheda(n: Nota | null): boolean {
+    const m = this.p.config.modulo;
+    return !!n && !!m && n.fm.statblock === true && !!modelloAtlas(n.fm, m, n.tipo) && !!this.api?.statblocks?.sheet;
+  }
+  disegnaStatblock(el: HTMLElement, cosa: CosaDisegna): StatblockAtlas | null {
+    return this.api?.statblocks?.sheet(el, cosa) ?? null;
+  }
+  /** Atlas apre un suo pannello sopra ogni statblock: dove i numeri stanno già nella scheda, sarebbero due volte. */
+  togliDoppioni() {
+    for (const l of this.p.app.workspace.getLeavesOfType("markdown")) {
+      const { file } = l.view as { file?: TFile | null };
+      l.view.containerEl.toggleClass("gdr-senza-pannello", !!file && this.nellaScheda(this.p.indice.nota(file.path)));
+    }
   }
 
   /** Un'immagine sullo schermo dei giocatori. */
@@ -272,6 +396,12 @@ export class Atlas {
     }
   }
 }
+
+/** Sempre lo stesso per la stessa nota: preparare di nuovo uno scontro aggiorna l'incontro che c'è. */
+const idIncontro = (path: string) =>
+  `encounter-gdr-${Array.from(path)
+    .reduce((n, x) => (Math.imul(n, 31) + x.codePointAt(0)!) >>> 0, 7)
+    .toString(36)}`;
 
 /** Un'immagine in PNG; senza, le iniziali su un fondo che dipende dal nome. */
 async function figura(src: string | null, nome: string, massimo = LATO): Promise<ArrayBuffer> {

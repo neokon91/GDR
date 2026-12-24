@@ -1,13 +1,23 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { cheCose, diBase, leggibile, riguarda, senzaLink, type Campo, type Tipo } from "../cuore/modello";
+import {
+  chiaveLegame,
+  cheCose,
+  diBase,
+  leggibile,
+  perAsse,
+  riguarda,
+  senzaLink,
+  type Campo,
+  type Tipo,
+} from "../cuore/modello";
 import { lista, testo, type Dati } from "../cuore/valori";
-import { ScegliAzione, type Azione } from "../finestre/scegli";
+import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
-import { sottoCampo } from "./campi";
+import { Altro, scegliCampo } from "./campi";
 import { CampoNota } from "./campo";
-import { ConLink, Icona, LinkNota } from "./comuni";
+import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
 
 const CARTE = 4;
 export const scritto = (c: Campo, fm: Dati): boolean =>
@@ -72,7 +82,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
   /** Le note collegate con queste relazioni, un gruppo per nome: «Contiene» si divide in luoghi, persone, oggetti. */
   const collegate = (chiavi: string[], ancheFinite: boolean) =>
     chiavi.flatMap((k) => {
-      const suoi = legami.filter((l) => l.altra && verso(l) === k && (ancheFinite || !l.finito));
+      const suoi = legami.filter(
+        (l) => l.altra && chiaveLegame(l.relazione, l.inversa) === k && (ancheFinite || !l.finito),
+      );
       return [...new Set(suoi.map((l) => l.etichetta))].map((etichetta) => ({
         etichetta,
         suoi: suoi
@@ -81,11 +93,21 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
       }));
     });
   const inCima = collegate(scheda.legami, false),
-    aLato = collegate(scheda.elenchi, true);
+    aLato = collegate(
+      tipo.assi.flatMap((a) => a.relazioni).filter((k) => !scheda.legami.includes(k) && k !== "-in_gioco"),
+      true,
+    );
 
   const pezzo = (c: Campo, classe = "") =>
     scrive === c.chiave ? (
-      <Scrive key={c.chiave} campo={c} valore={fm[c.chiave]} salva={(v) => salva(c, v)} fine={() => setScrive("")} />
+      <Scrive
+        key={c.chiave}
+        p={p}
+        campo={c}
+        valore={fm[c.chiave]}
+        salva={(v) => salva(c, v)}
+        fine={() => setScrive("")}
+      />
     ) : (
       <Valore key={c.chiave} etichetta={c.etichetta} classe={classe} modifica={() => comincia(c)}>
         {c.tipo === "lista" ? (
@@ -101,32 +123,29 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
         ) : (
           <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} />
         )}
-        {c.chiave === tipo.data && p.tempo.quanto(testo(fm[c.chiave])) && (
-          <small> {p.tempo.quanto(testo(fm[c.chiave]))}</small>
+        {c.chiave === tipo.data && (
+          <>
+            {" "}
+            <Quando p={p} data={testo(fm[c.chiave])} />
+          </>
         )}
       </Valore>
     );
   const elenco = (campi: Campo[]) => (
     <dl class="gdr-letti">
       {campi.map((c) => (
-        <div key={c.chiave}>
-          <dt>{c.etichetta}</dt>
+        <div key={c.chiave} class={c.segreto ? "gdr-riservato" : ""}>
+          <dt>
+            {c.etichetta} {c.segreto && <Segreto />}
+          </dt>
           <dd>{pezzo(c)}</dd>
         </div>
       ))}
     </dl>
   );
-  const segreti = resto.filter((c) => c.segreto),
-    pubblici = resto.filter((c) => !c.segreto),
-    nominati = scheda.parti.flatMap((x) => x.campi);
-  const sezioni = [
-    ...scheda.parti,
-    { titolo: "Altri dettagli", campi: pubblici.map((c) => c.chiave).filter((k) => !nominati.includes(k)) },
-  ]
-    .map((x) => ({ ...x, campi: x.campi.flatMap((k) => pubblici.find((c) => c.chiave === k) ?? []) }))
-    .filter((x) => x.campi.length);
+  const sezioni = perAsse(tipo, resto);
   const ritratto = scheda.immagine === "ritratto";
-  const conTesto = sezioni.length + segreti.length > 0;
+  const conTesto = sezioni.length > 0;
   return (
     <>
       <header class={`gdr-testata gdr-con-${scheda.immagine} ${img || ritratto ? "gdr-figura" : ""}`}>
@@ -226,14 +245,6 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
                   {elenco(x.campi)}
                 </section>
               ))}
-              {segreti.length > 0 && (
-                <section class="gdr-per-te">
-                  <h3>
-                    <Icona nome="lock" /> Riservato al master
-                  </h3>
-                  {elenco(segreti)}
-                </section>
-              )}
             </div>
           )}
           {aLato.length > 0 && (
@@ -252,24 +263,17 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa }:
             <Icona nome="plus" /> {c.etichetta}
           </button>
         ))}
-        <button
-          class="gdr-lieve gdr-piccolo"
-          onClick={() =>
-            new ScegliAzione(p.app, [
-              ...liberi.map((c) => ({ titolo: c.etichetta, sotto: sottoCampo(c), fai: () => comincia(c) })),
-              ...altro,
-            ]).open()
-          }
-        >
-          <Icona nome="plus" /> Aggiungi campo
-        </button>
+        {liberi.length > 0 && (
+          <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
+            <Icona nome="plus" /> Aggiungi campo
+          </button>
+        )}
+        <Altro altro={altro} />
       </div>
     </>
   );
 }
 
-/** Come `scheda` nomina una relazione: col `-` se la scrive l'altra nota. Una reciproca è la stessa dai due lati. */
-const verso = ({ relazione: r, inversa }: Legame) => (inversa && r.etichetta !== r.inversa ? "-" : "") + r.id;
 const IN_ELENCO = 6;
 /** Le note che stanno in questa: un luogo coi suoi abitanti, una fazione coi suoi membri. Di ognuna, il dato che la presenta. */
 function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: string; legami: Legame[] }) {
@@ -301,12 +305,6 @@ function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: s
   );
 }
 
-const Segreto = () => (
-  <span class="gdr-segreto" title="Riservato al master: non va nel sito dei giocatori">
-    <Icona nome="eye-off" />
-  </span>
-);
-
 /** Un valore da leggere. Si tocca per modificarlo; da tastiera c'è la matita. */
 function Valore(props: { etichetta: string; classe: string; modifica: () => void; children: ComponentChildren }) {
   return (
@@ -327,7 +325,7 @@ function Valore(props: { etichetta: string; classe: string; modifica: () => void
 }
 
 /** Lo stesso valore, aperto: il cursore è già lì, e uscendo si torna a leggere. */
-function Scrive(props: { campo: Campo; valore: unknown; salva: (v: unknown) => void; fine: () => void }) {
+function Scrive(props: { p: Nucleo; campo: Campo; valore: unknown; salva: (v: unknown) => void; fine: () => void }) {
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = r.current?.querySelector<HTMLTextAreaElement>("textarea, input, select");
@@ -336,7 +334,7 @@ function Scrive(props: { campo: Campo; valore: unknown; salva: (v: unknown) => v
   }, []);
   return (
     <div ref={r} class="gdr-scrive" onFocusOut={props.fine}>
-      <CampoNota campo={props.campo} valore={props.valore} scrivi={props.salva} />
+      <CampoNota p={props.p} campo={props.campo} valore={props.valore} scrivi={props.salva} />
     </div>
   );
 }

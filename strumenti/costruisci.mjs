@@ -2,7 +2,7 @@
 // Una cartella già aperta con Obsidian non perde niente: si riscrivono solo i file del progetto.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +40,12 @@ writeFileSync(
 );
 // Impostazioni e appunti di chi usa il vault: si creano la prima volta e poi non si toccano più.
 cpSync("vault", VAULT, { recursive: true, force: false });
+// Mostri, incantesimi e oggetti dell'SRD: chi sceglie D&D li trova già in «Consulta». Gli altri giochi non li vedono.
+for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : []) {
+  const json = readFileSync(join("dist", "contenuti", f), "utf8");
+  mkdirSync(join(VAULT, "_gdr", "contenuti"), { recursive: true });
+  writeFileSync(join(VAULT, "_gdr", "contenuti", `${JSON.parse(json).id}.json`), json);
+}
 // I modelli italiani di statblock. Trovando la sua cartella, Atlas non apre la propria pagina iniziale sopra la nostra.
 cpSync("dati/atlas", join(VAULT, "atlas-vtt", "statblock-templates"), { recursive: true });
 

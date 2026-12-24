@@ -20,7 +20,9 @@ export class Sessioni {
     if (resto.segreti.length) d.segreti = resto.segreti.map((v) => ({ testo: v.testo, svelato: false }));
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
     const f = await this.p.note.crea("sessione", `Sessione ${n}`, { numero: n, quando: this.p.dati.oggi }, corpo);
-    if (f) await this.p.note.apri(f);
+    if (!f) return;
+    this.ricordaFase(f.path, "prepara");
+    await this.p.note.apri(f);
   }
 
   /** Che cosa può succedere nella prossima sessione: orologi, avversari, missioni e indizi alla portata del gruppo. */
@@ -32,12 +34,13 @@ export class Sessioni {
     const inGioco = legate(sessione, "in_gioco");
     for (const { nota, orologio: o } of tempo.daSeguire()) {
       const passo = prossimo(o, nota.fm);
-      if (passo && o.passi + 1 >= o.totali / 2)
+      if (passo)
         out.push({
           nota,
           perche: `orologio a ${o.passi} di ${o.totali}`,
           scena: `${passo} ([[${nota.nome}]])`,
-          peso: 60 + (40 * o.passi) / o.totali,
+          // Uno che sta per finire viene prima di tutto; uno appena partito, dopo le missioni.
+          peso: 35 + (65 * o.passi) / o.totali,
         });
     }
     for (const nota of indice.tutte()) {
@@ -50,6 +53,17 @@ export class Sessioni {
       const quando = tempo.quanto(testo(nota.fm.entro));
       out.push({ nota, perche: `missione attiva${quando && `, scade ${quando}`}`, scena: "", peso: 70 });
     }
+    // Prima di essere attiva una missione va presentata: anche questo è un modo di cominciare una sessione.
+    const daPresentare = indice.diTipo("missione").filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)));
+    for (const nota of daPresentare)
+      out.push({
+        nota,
+        perche: "missione da presentare al gruppo",
+        scena: "",
+        peso: nota.fm.status === "open" ? 50 : 38,
+      });
+    for (const nota of this.p.scontri.pronti(sessione))
+      out.push({ nota, perche: "scontro pronto, ancora da giocare", scena: "", peso: 36 });
     // Dove sta il gruppo, e chi si trova lì.
     const luoghi = new Set(indice.gruppo().flatMap((n) => legate(n, "si_trova_in")));
     for (const luogo of luoghi) {
@@ -64,7 +78,7 @@ export class Sessioni {
           });
       }
     }
-    const portano = new Set([...attive, ...inGioco]);
+    const portano = new Set([...attive, ...daPresentare, ...inGioco]);
     for (const nota of indice.diTipo("indizio")) {
       if (nota.fm.svelato === true) continue;
       const verso = legate(nota, "porta_a").find((x) => portano.has(x));

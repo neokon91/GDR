@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cambiaQuanti, combattenti, leggiQuanti } from "../src/cuore/scontro";
+import { cambiaQuanti, combattenti, contaQuanti, incontro, leggiQuanti } from "../src/cuore/scontro";
 
 test("scontro: chi c'è e quanti, anche coi dadi", () => {
   assert.deepEqual(leggiQuanti("Goblin x3"), { nome: "Goblin", quanti: "3" });
@@ -29,4 +29,15 @@ test("uno scontro scritto prima, coi turni, si legge ancora", () => {
       ["Topo", "4"],
     ],
   );
+});
+
+test("un incontro di Atlas ha una pedina per ogni partecipante, su caselle diverse", () => {
+  const t = (id: string) => ({ id, name: id, imagePath: `${id}.webp` });
+  const x = incontro("a", "Moli", [
+    { token: t("goblin"), quanti: contaQuanti("2d4", () => 0.99) },
+    { token: t("orco"), quanti: contaQuanti("1") },
+  ]);
+  assert.equal(x.tokens.length, 9);
+  assert.equal(new Set(x.tokens.map((p) => `${p.cell.q},${p.cell.r}`)).size, 9);
+  assert.equal(contaQuanti("boh"), 1);
 });

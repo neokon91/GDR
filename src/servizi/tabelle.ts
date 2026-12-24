@@ -1,7 +1,7 @@
 // TABELLE: tirare su una nota-tabella, seguendo i rimandi alle altre.
 import { Notice } from "obsidian";
-import { aggiungiRiga, corpoBlocco } from "../cuore/blocchi";
-import { tiraTabella, type EsitoTabella } from "../cuore/tabelle";
+import { aggiungiRiga, cambiaRiga, corpoBlocco } from "../cuore/blocchi";
+import { tiraTabella, type EsitoTabella, type RigaTabella } from "../cuore/tabelle";
 import type Nucleo from "../main";
 
 export class Tabelle {
@@ -25,6 +25,11 @@ export class Tabelle {
     }
     this.esiti.set(path, esito);
     this.p.avvisa();
+  }
+  /** Corregge una voce; vuota, la toglie. */
+  cambiaRiga(path: string, r: RigaTabella, nuova: string) {
+    this.esiti.delete(path);
+    return this.p.note.cambiaTesto(path, (t) => cambiaRiga(t, "tabella", r.riga, r.scritta, nuova));
   }
   aggiungiRiga(path: string, riga: string) {
     return this.p.note.cambiaTesto(path, (t) => aggiungiRiga(t, "tabella", riga));

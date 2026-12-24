@@ -2,17 +2,18 @@
 // una voce che è solo `[[Altra tabella]]` tira su quella.
 import { tira } from "./dadi";
 
-export type RigaTabella = { testo: string; peso: number; da: number; a: number };
+/** `riga` e `scritta`: dove sta nel blocco, e com'è scritta lì. */
+export type RigaTabella = { testo: string; peso: number; da: number; a: number; riga: number; scritta: string };
 export function leggiTabella(corpo: string): RigaTabella[] {
   let n = 0;
-  return corpo.split(/\r?\n/).flatMap((r) => {
+  return corpo.split(/\r?\n/).flatMap((r, riga) => {
     const s = r.replace(/^\s*[-*]\s+/, "").trim();
     if (!s || s.startsWith("#")) return [];
     const m = /^(\d{1,3})\s*[x×|]\s*(.+)$/i.exec(s),
       peso = Math.max(1, Number(m?.[1] ?? 1)),
       da = n + 1;
     n += peso;
-    return [{ testo: m?.[2] ?? s, peso, da, a: n }];
+    return [{ testo: m?.[2] ?? s, peso, da, a: n, riga, scritta: s }];
   });
 }
 export type EsitoTabella = { numero: number; totale: number; testo: string; catena: string[] };

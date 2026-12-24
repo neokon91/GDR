@@ -1,5 +1,5 @@
 import { Notice } from "obsidian";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
@@ -7,9 +7,10 @@ import { lista, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import type { Fase } from "../servizi/sessioni";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, Quando, Sezione, useMondo, useNome } from "./comuni";
 import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
+import { useLink } from "./link";
 import { Campi } from "./campi";
 import { Minaccia } from "./orologio";
 import { Svela } from "./svela";
@@ -123,10 +124,12 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
     <div class="gdr-riga gdr-quando-sessione">
       <span class="gdr-piano">Nel mondo è il</span>
       <CampoNota
+        p={p}
         campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
         valore={nota.fm.quando}
         scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
       />
+      {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
     </div>
   );
 }
@@ -146,35 +149,32 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   );
   return (
     <>
-      {proposte.length > 0 && (
-        <Sezione titolo="Proposte dal mondo">
-          {proposte.map((x) => (
-            <div key={x.nota.file.path} class="gdr-proposta">
-              <div>
-                <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
-                {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
-              </div>
-              <button
-                class="gdr-piccolo"
-                onClick={() => {
-                  if (x.scena) scena(x.scena);
-                  else if (relazione) void p.legami.lega(nota, x.nota, { relazione, inversa: false });
-                }}
-              >
-                <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
-              </button>
+      <Sezione titolo="Proposte dal mondo">
+        {!proposte.length && (
+          <p class="gdr-piano">
+            Qui compaiono orologi, missioni, scontri pronti e indizi che puoi portare in gioco. Per ora non c'è altro.
+          </p>
+        )}
+        {proposte.map((x) => (
+          <div key={x.nota.file.path} class="gdr-proposta">
+            <div>
+              <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
+              {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
             </div>
-          ))}
-        </Sezione>
-      )}
+            <button
+              class="gdr-piccolo"
+              onClick={() => {
+                if (x.scena) scena(x.scena);
+                else if (relazione) void p.legami.lega(nota, x.nota, { relazione, inversa: false });
+              }}
+            >
+              <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
+            </button>
+          </div>
+        ))}
+      </Sezione>
       <Sezione titolo="Scena iniziale">
-        <textarea
-          rows={3}
-          aria-label="Scena d'apertura"
-          placeholder="Situazione con cui comincia la sessione"
-          value={testo(dati.apertura)}
-          onChange={(e) => apertura(e.currentTarget.value.trim())}
-        />
+        <Apertura p={p} valore={testo(dati.apertura)} scrivi={apertura} />
       </Sezione>
       <Elenco
         p={p}
@@ -217,6 +217,49 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   );
 }
 
+function Apertura({ p, valore, scrivi }: { p: Nucleo; valore: string; scrivi: (t: string) => void }) {
+  const r = useRef<HTMLTextAreaElement>(null);
+  const [nome, nascosta] = useNome("Scena d'apertura");
+  useLink(p, r);
+  return (
+    <>
+      {nascosta}
+      <textarea
+        ref={r}
+        rows={3}
+        {...nome}
+        placeholder="Situazione con cui comincia la sessione"
+        value={valore}
+        onChange={(e) => scrivi(e.currentTarget.value.trim())}
+      />
+    </>
+  );
+}
+
+/** Gli scontri preparati e non ancora giocati, da portare sulla mappa con un clic. */
+function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
+  const pronti = p.scontri.pronti(nota);
+  return (
+    <Sezione titolo="Scontri">
+      {pronti.map((n) => (
+        <div key={n.file.path} class="gdr-riga">
+          <LinkNota p={p} nota={n} da={path} />
+          {p.atlas.api && (
+            <button class="gdr-piccolo" onClick={() => void p.scontri.inAtlas(n)}>
+              <Icona nome="swords" /> Porta in Atlas
+            </button>
+          )}
+        </div>
+      ))}
+      <div class="gdr-riga">
+        <button class="gdr-piccolo" onClick={() => void p.scontri.nuovo(nota)}>
+          <Icona nome="plus" /> Nuovo scontro
+        </button>
+      </div>
+    </Sezione>
+  );
+}
+
 export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) {
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
@@ -249,11 +292,7 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
           ))}
         </Sezione>
       )}
-      <div class="gdr-riga">
-        <button onClick={() => void p.scontri.nuovo(nota)}>
-          <Icona nome="swords" /> Prepara uno scontro
-        </button>
-      </div>
+      <ScontriPronti p={p} path={path} nota={nota} />
       <TabelleRapide p={p} prendi={annota} />
       <Sezione titolo="Note rapide">
         {lista(dati.note)
@@ -270,6 +309,7 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
   const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
+  const appunti = lista(dati.note).map(testo).filter(Boolean);
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
   const riassunto = riassumi(nota.nome, dati, trovati);
@@ -292,12 +332,20 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi }: Props) {
           </>
         ) : (
           <p class="gdr-piano">
-            Spunta scene e segreti mentre giochi: qui trovi il riassunto, senza quello che non hanno scoperto.
+            In «Gioca» spunta scene e segreti: qui trovi il riassunto, senza quello che non hanno scoperto.
           </p>
         )}
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
+      {appunti.length > 0 && (
+        <Sezione titolo="Note rapide">
+          <p class="gdr-piano">Le vedi solo tu. Quello che conta riportalo nelle note di chi riguarda.</p>
+          {appunti.map((n, i) => (
+            <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />
+          ))}
+        </Sezione>
+      )}
       <Sezione titolo="Avanzamento degli orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Fai passare il tempo

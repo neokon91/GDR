@@ -4,6 +4,20 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
 import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
+import { useLink } from "./link";
+
+let contate = 0;
+/** Il nome di una casella per chi non la vede. Non `aria-label`: Obsidian ne farebbe un'etichetta sopra i campi vicini. */
+export function useNome(etichetta: string) {
+  const id = useRef("");
+  id.current ||= `gdr-nome-${++contate}`;
+  return [
+    { "aria-labelledby": id.current },
+    <span id={id.current} hidden>
+      {etichetta}
+    </span>,
+  ] as const;
+}
 
 export function Icona({ nome }: { nome: string }) {
   const r = useRef<HTMLSpanElement>(null);
@@ -101,6 +115,8 @@ export function Aggiungi({
 }) {
   const [t, setT] = useState(""),
     r = useRef<HTMLInputElement>(null);
+  const [nome, nascosta] = useNome(etichetta);
+  useLink(p, r);
   // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova il cursore qui.
   useEffect(() => {
     if (p.schermo.fuoco === id) {
@@ -119,10 +135,11 @@ export function Aggiungi({
         fatto(t.trim());
       }}
     >
+      {nascosta}
       <input
         ref={r}
         type="text"
-        aria-label={etichetta}
+        {...nome}
         placeholder={etichetta}
         value={t}
         onInput={(e) => setT(e.currentTarget.value)}
@@ -145,3 +162,22 @@ export const BloccoRotto = ({ errore }: { errore: string }) => (
     <p class="gdr-errore">Questo blocco ha un errore di scrittura, quindi non lo tocco: {errore}</p>
   </div>
 );
+
+export const Segreto = () => (
+  <span class="gdr-segreto" title="Riservato al master: non va nel sito dei giocatori">
+    <Icona nome="eye-off" />
+  </span>
+);
+
+/** Quanto manca a una data, o quanto è passato. Se non è una data del calendario lo dice: non entrerebbe nella cronologia. */
+export function Quando({ p, data }: { p: Nucleo; data: string }) {
+  if (!data) return null;
+  if (!p.tempo.riconosce(data))
+    return (
+      <small class="gdr-errore">
+        Non è una data del calendario, quindi non entra nella cronologia. Es. {p.tempo.esempio()}
+      </small>
+    );
+  const quanto = p.tempo.quanto(data);
+  return quanto ? <small>{quanto}</small> : null;
+}

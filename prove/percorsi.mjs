@@ -107,31 +107,38 @@ prova("una sessione propone dal mondo, e si gioca", async () => {
   assert.match(await leggi("Sessioni/Sessione 1.md"), /Porto chiuso \(\[\[Gilda dei Fari\]\]\)\n\s+fatta: true/);
 });
 
-prova("uno scontro finisce in Atlas, e la sessione sopra la mappa", async () => {
+prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra la mappa", async () => {
   const { dentro, pagina, attendi, nota, qui } = o;
-  await dentro(async (n) => {
-    await n.note.crea("scontro", "Moli");
-    await new Promise((ok) => setTimeout(ok, 800));
-    await n.scontri.schieraScritto("Scontri/Moli.md", "Voss");
-  });
-  await nota("Moli");
-  await qui(".gdr-scontro button", { hasText: "Porta in Atlas" }).click();
-  await attendi(4000);
-  const { token, scena } = await dentro(async (n) => {
+  const scena = await dentro(async (n) => {
     const { api } = n.atlas,
       collectionId = api.collections.defaultId();
-    api.assetManager.close();
     const tela = document.createElement("canvas");
     tela.width = tela.height = 800;
     tela.getContext("2d").fillRect(0, 0, 800, 800);
     const image = await (await new Promise((ok) => tela.toBlob(ok))).arrayBuffer();
     const { scenePath } = await api.libraryMaps.create({ collectionId, name: "Moli", image, createScene: true });
-    return { token: (await api.libraryTokens.list(collectionId)).map((t) => t.name), scena: scenePath };
+    await n.note.crea("luogo", "Moli Vecchi", { genere: "quartiere", mappa: `[[${scenePath}]]` });
+    await n.note.crea("scontro", "Agguato ai moli", { si_trova_in: ["[[Moli Vecchi]]"] });
+    await new Promise((ok) => setTimeout(ok, 1500));
+    await n.scontri.schieraScritto("Scontri/Agguato ai moli.md", "Voss");
+    await n.scontri.schieraScritto("Scontri/Agguato ai moli.md", "Corsaro x3");
+    return scenePath;
   });
-  assert.ok(token.includes("Voss"), token.join());
+  assert.ok(scena);
+  await nota("Agguato ai moli");
+  await qui(".gdr-scontro button", { hasText: "Porta in Atlas" }).click();
+  await pagina.locator(".atlas-asset-card.atlas-selected", { hasText: "Agguato" }).waitFor({ timeout: 20000 });
   await attendi(1500);
-  await pagina.evaluate((f) => window.app.workspace.openLinkText(f, "", "tab"), scena);
-  await attendi(4000);
+  await pagina.keyboard.press("Enter");
+  await attendi(1500);
+  const mappa = await qui("canvas").first().boundingBox();
+  await pagina.mouse.move(mappa.x + mappa.width / 2, mappa.y + mappa.height / 2, { steps: 4 });
+  await attendi(300);
+  await pagina.mouse.down();
+  await pagina.mouse.up();
+  await attendi(1500);
+  const pedine = await dentro((n) => n.atlas.api.tokens.list().map((t) => t.name));
+  assert.deepEqual(pedine.sort(), ["Corsaro", "Corsaro", "Corsaro", "Voss"]);
   await dentro((n) => n.atlas.regia());
   const regia = pagina.locator(".gdr-regia");
   await regia.waitFor();
@@ -141,6 +148,34 @@ prova("uno scontro finisce in Atlas, e la sessione sopra la mappa", async () => 
   assert.match(await o.leggi("Sessioni/Sessione 1.md"), /fatta: false/);
   await regia.getByLabel("Chiudi la regia").click();
   assert.equal(await regia.count(), 0);
+});
+
+prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note aprono una scheda sola", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    n.dati.gioco = "dnd55";
+    await n.salva();
+    await n.note.crea("creatura", "Granchio Re");
+  });
+  await attendi(1200);
+  await nota("Granchio Re");
+  await qui(".gdr-scheda").getByLabel("Aspetto").click();
+  await pagina.keyboard.type("Vive sotto [[Moli");
+  await pagina.locator(".suggestion-container .suggestion-item", { hasText: "Moli Vecchi" }).first().waitFor();
+  await pagina.keyboard.press("Enter");
+  await pagina.keyboard.press("Tab");
+  await attendi(1200);
+  assert.match(await leggi("Creature/Granchio Re.md"), /aspetto: .*sotto \[\[Moli Vecchi\]\]/);
+  await qui("button", { hasText: "Dati di D&D 5.5e" }).click();
+  await qui(".gdr-statblock .atlas-statblock").waitFor();
+  assert.equal(await qui(".atlas-sb-note-panel:not(.atlas-sb-values-sheet):visible").count(), 0);
+  const quante = () => pagina.locator(".mod-root .workspace-tab-header").count();
+  const prima = await quante();
+  await dentro(async (n) => {
+    for (const x of ["Personaggi/Mara.md", "Personaggi/Voss.md", "Creature/Granchio Re.md"])
+      await n.note.apri(n.note.file(x));
+  });
+  assert.ok((await quante()) <= prima, "ogni nota aperta aggiunge una scheda");
 });
 
 prova("il sito dei giocatori non contiene segreti", async () => {

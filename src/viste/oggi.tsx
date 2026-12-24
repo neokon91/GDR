@@ -10,7 +10,7 @@ export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
   const [t, setT] = useState(p.dati.oggi);
   const [male, setMale] = useState(false);
   const c = p.config.calendario;
-  const esempio = `12 ${c.mesi[Math.min(2, c.mesi.length - 1)]!.nome} 1021`;
+  const esempio = p.tempo.esempio();
   if (oggi !== null && !cambia)
     return (
       <div class="gdr-riga gdr-oggi">
@@ -42,7 +42,7 @@ export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
         aria-invalid={male}
         onInput={(e) => setT(e.currentTarget.value)}
       />
-      <button type="submit">Fatto</button>
+      <button type="submit">Imposta la data</button>
       {male && <p class="gdr-errore">Non è un giorno di questo calendario. Per esempio: {esempio}.</p>}
     </form>
   );

@@ -1,20 +1,32 @@
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { relazioniFra } from "../cuore/modello";
+import { chiaveLegame, postoLegame, relazioniFra } from "../cuore/modello";
 import type { Legame } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
 /** I legami di una nota. L'inverso non è scritto da nessuna parte: si ricava. */
-export function Legami({ p, path }: { p: Nucleo; path: string }) {
+export function Legami({ p, path, senza = [] }: { p: Nucleo; path: string; senza?: string[] }) {
   useMondo(p);
   const nota = p.indice.nota(path);
   if (!nota) return null;
-  const legami = p.indice.legami(nota),
+  const tipo = p.config.tipo(nota.tipo);
+  const posto = (l: Legame) => (tipo ? postoLegame(tipo, chiaveLegame(l.relazione, l.inversa)) : 0);
+  const asse = (l: Legame) =>
+    tipo?.assi.find((a) => a.relazioni.includes(chiaveLegame(l.relazione, l.inversa)))?.titolo ?? "Altri legami";
+  const legami = p.indice
+      .legami(nota)
+      .filter((l) => !senza.includes(l.relazione.id))
+      .sort((a, b) => posto(a) - posto(b)),
     citate = p.indice.citate(nota).flatMap((c) => {
       const versi = relazioniFra(p.config.modello, nota.tipo, c.tipo);
       return versi.length ? [{ nota: c, versi }] : [];
     }),
-    gruppi = [...new Set(legami.map((l) => l.etichetta))];
+    gruppi = [...new Set(legami.map((l) => l.etichetta))].map((etichetta) => {
+      const suoi = legami.filter((l) => l.etichetta === etichetta);
+      return { etichetta, suoi, asse: asse(suoi[0]!) };
+    }),
+    // Pochi legami si leggono senza titoli; quando sono tanti, gli assi li dividono per tema.
+    assi = gruppi.length > POCHI ? [...new Set(tipo?.assi.map((a) => a.titolo)), "Altri legami"] : [""];
   return (
     <div class="gdr gdr-legami">
       <div class="gdr-testa">
@@ -28,16 +40,25 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
           Ancora nessuno. Cita un'altra nota nel testo con <code>[[</code> e qui ti propongo come collegarle.
         </p>
       )}
-      <dl class="gdr-campi">
-        {gruppi.map((g) => (
-          <div key={g}>
-            <dt>{g}</dt>
-            <dd class="gdr-riga">
-              <Gruppo p={p} path={path} legami={legami.filter((l) => l.etichetta === g)} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {assi.map((titolo) => {
+        const suoi = gruppi.filter((g) => !titolo || g.asse === titolo);
+        if (!suoi.length) return null;
+        return (
+          <section key={titolo} class="gdr-asse">
+            {titolo && <h3>{titolo}</h3>}
+            <dl class="gdr-campi">
+              {suoi.map((g) => (
+                <div key={g.etichetta}>
+                  <dt>{g.etichetta}</dt>
+                  <dd class="gdr-riga">
+                    <Gruppo p={p} path={path} legami={g.suoi} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        );
+      })}
       {citate.length > 0 && (
         <div class="gdr-citate">
           <p class="gdr-piano">Citati nel testo: scegli la relazione</p>
@@ -68,6 +89,7 @@ export function Legami({ p, path }: { p: Nucleo; path: string }) {
 
 /** Oltre, una fila di bottoni non si legge più: si sceglie da un elenco con la ricerca. */
 const MOLTI = 8;
+const POCHI = 4;
 const PRIMI = 24;
 /** I legami con la stessa etichetta. Una capitale può averne centinaia: si mostrano i primi. */
 function Gruppo({ p, path, legami }: { p: Nucleo; path: string; legami: Legame[] }) {

@@ -1,7 +1,7 @@
 # GDR
 
 Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
-Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un file a parte.
+Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un catalogo da consultare.
 
 | Statblock in Atlas                                               | Sessione                                              | Scontro                                        |
 | ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------- |
@@ -11,7 +11,7 @@ Nessun regolamento dentro: il gioco è un modulo, e i suoi contenuti sono un fil
 
 1. Costruisci il vault (sotto), oppure scaricalo dall'ultima esecuzione riuscita in _Actions → vault_.
 2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su `vault/`, e accetta i plugin.
-3. Per D&D 5.5e: _Impostazioni → GDR Nucleo → Contenuti_, aggiungi `SRD 5.2.1 italiano.json`.
+3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e usa «Consulta».
 
 Il resto è nel `Leggimi` dentro il vault. Chi ha un vault GDR precedente può importarne le note.
 
@@ -72,17 +72,19 @@ fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs
 
 GDR tiene il mondo, la preparazione e i contenuti italiani; [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt) fa il
 tavolo: mappe, token, nebbia, luci, suoni, dadi 3D, finestra dei giocatori. `servizi/atlas.ts` è l'unico punto di
-contatto e usa solo la sua API pubblica. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
+contatto e usa la sua API pubblica, con una sola eccezione: gli incontri, che l'API non sa creare, si scrivono come file
+nella raccolta, dove Atlas li adotta da sé. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
 
 - **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
   della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.
+  Lo statblock si disegna dentro la nostra scheda (`statblocks.sheet`), e il pannello che Atlas aprirebbe sopra la nota si nasconde.
 - **La regia:** «Apri sulla mappa» mette la sessione sopra la mappa, nella sola vista del master: scene, segreti, orologi, e chi
   è sulla mappa con quello che serve per interpretarlo.
 - **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
 - **Una missione è una missione di Atlas.** Stesse proprietà, stessa nota; appartiene alla campagna di Atlas che si chiama
   come il mondo, e nasce nascosta ai giocatori.
 - **Uno scontro si prepara qui e si gioca in Atlas.** Il blocco `gdr-scontro` dice solo chi c'è e quanti: «Porta in Atlas»
-  ne fa i token. Iniziativa, turni, punti e condizioni sono di Atlas, e qui non si rifanno.
+  apre la mappa dello scontro o del suo luogo e ne fa un incontro, con una pedina per partecipante. Iniziativa, turni, punti e condizioni sono di Atlas, e qui non si rifanno.
 - **I tiri** passano dai dadi 3D di Atlas, anche senza una mappa aperta; senza Atlas, o quando un tiro riesce o fallisce
   (le salvezze di Cairn), li fa il plugin.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
@@ -95,10 +97,13 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
 - **Un campo si definisce una volta sola**, nel vocabolario `campi`, e vuol dire la stessa cosa ovunque. Un tipo lo cita e può
   ritoccarne etichetta, esempio, opzioni e segretezza, mai la forma.
 - **Un genere ha i campi suoi** (`per`), e anche un sì può averne: una creatura `unica` ha un piano e una tana. Per esempio: un dungeon ha livelli e accesso, un insediamento chi decide e che cosa ci si trova.
-- **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro «Aggiungi»; la prosa va nel testo della nota.
+- **`base`** sono i pochi campi che si vedono subito, in tutti i generi o solo in alcuni. Gli altri stanno dietro il «+» del loro asse; la prosa va nel testo della nota.
+- **Ogni tipo ha i suoi assi** (`assi`): i temi in cui si dividono i campi e le relazioni, per esempio «Ecologia» e «Volontà»
+  per una creatura, «Dottrina» e «Territorio» per una fazione. Un campo o una relazione sta in un asse solo, e un test
+  controlla che non ne resti fuori nessuno. Dividono la scheda, «Compila», l'elenco dei campi da aggiungere e i legami.
 - **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, dati brevi, legami in cima, citazione, carte in
-  vista e se le carte sono passi; il resto va in sezioni, le note collegate a lato, i segreti a parte. Si legge, e un tocco su un valore lo modifica;
-  «Compila» mostra tutti i campi in fila. Un tipo dell'utente senza `scheda` si legge lo stesso.
+  vista e se le carte sono passi; il resto va diviso per asse, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
+  «Compila» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
 - **Ruolo, motivo e durata di un legame sono il testo del suo link:** `[[Corsari|capitano, fino al 1015]]`. Con «ex …» o una

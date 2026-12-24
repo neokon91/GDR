@@ -16,6 +16,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     setVia(true);
     try {
       await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio });
+      document.querySelector(".gdr-home")?.scrollIntoView();
     } finally {
       setVia(false);
     }
@@ -41,12 +42,18 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
             </option>
           ))}
         </select>
+        {p.contenuti.raccolte.some((r) => r.gioco === gioco) && (
+          <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Consulta», nella Home.</small>
+        )}
       </label>
       <h2>Prime note</h2>
       <p class="gdr-piano">Campi facoltativi: puoi completarli in seguito.</p>
       {riga("gdr-luogo", "Luogo di partenza", "Es. una città portuale", luogo, setLuogo)}
       {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
       {riga("gdr-guaio", "Evento iniziale", "Es. la scomparsa del guardiano", guaio, setGuaio)}
+      <p class="gdr-piano">
+        L'evento nasce con un orologio di 6 passi: a ogni passo la situazione peggiora, finché si compie.
+      </p>
       <button type="submit" class="mod-cta" disabled={!mondo.trim() || via}>
         Crea il mondo
       </button>

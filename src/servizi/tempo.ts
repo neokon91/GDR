@@ -30,6 +30,15 @@ export class Tempo {
     await this.p.salva();
     return true;
   }
+  /** Se è una data di questo calendario. */
+  riconosce(scritta: string): boolean {
+    return leggiData(this.c, scritta) !== null;
+  }
+  /** Una data scritta bene, coi mesi di questo mondo e intorno all'anno in corso. */
+  esempio(): string {
+    const anno = /-?\d+$/.exec(this.p.dati.oggi)?.[0] ?? "1021";
+    return `12 ${this.c.mesi[Math.min(2, this.c.mesi.length - 1)]!.nome} ${anno}`;
+  }
   /** «fra 3 giorni»; vuoto se la data non si riconosce, o se non si sa che giorno è. */
   quanto(scritta: string): string {
     const d = leggiData(this.c, scritta);
