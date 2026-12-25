@@ -10,6 +10,7 @@ import { modelloAtlas } from "../cuore/gioco";
 import { impronta } from "../cuore/impronta";
 import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
+import { leggiScena, type Pedina } from "../cuore/scena";
 import { testo, type Dati } from "../cuore/valori";
 import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
@@ -170,10 +171,18 @@ export class Atlas {
   async scontro(path: string, cc: Combattente[], scelta: TFile | null = null) {
     const trovata = scelta ? { mappa: scelta, di: this.p.note.file(path) } : this.mappaDi(path);
     const mappa = trovata?.mappa;
-    if (!mappa && !this.p.app.workspace.getLeavesOfType(VISTA_MAPPA).length) {
-      const f = this.p.note.file(path);
-      if (f) this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Su quale mappa si gioca?");
-      return;
+    if (!mappa) {
+      const f = this.p.note.file(path),
+        aperta = this.mappaAperta();
+      if (!f) return;
+      if (!aperta) {
+        this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Su quale mappa si gioca?");
+        return;
+      }
+      // Si gioca sulla mappa che c'è già: lo scontro se la ricorda, per dire alla fine com'è andata.
+      await this.p.note.aggiorna(f, (fm) => {
+        fm.mappa = `[[${aperta.path}]]`;
+      });
     }
     await this.con(async (api, collezione) => {
       const chi: { nome: string; nota?: Nota }[] = [];
@@ -193,6 +202,19 @@ export class Atlas {
       const id = await this.scriviIncontro(collezione, path, this.p.note.file(path)?.basename ?? "Scontro", pedine);
       api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
     });
+  }
+  /** Come stanno le pedine sulla mappa di uno scontro, da quello che Atlas ha salvato. */
+  async pedine(path: string): Promise<Pedina[]> {
+    const mappa = this.mappaDi(path)?.mappa;
+    return mappa?.extension === "atlasmap" ? leggiScena(await this.p.app.vault.cachedRead(mappa)) : [];
+  }
+  private mappaAperta(): TFile | null {
+    const { workspace } = this.p.app;
+    const [prima] = workspace.getLeavesOfType(VISTA_MAPPA),
+      attiva = workspace.getMostRecentLeaf();
+    const foglia = attiva?.view.getViewType() === VISTA_MAPPA ? attiva : prima;
+    const f = foglia && this.p.note.file(testo(foglia.getViewState().state?.file));
+    return f || null;
   }
   /** La mappa di uno scontro, e di che nota è: la sua, o quella del luogo in cui si svolge. */
   private mappaDi(path: string): { mappa: TFile; di: TFile } | null {

@@ -59,7 +59,7 @@ export function disponi(ids: string[], archi: Arco[], w: number, h: number, marg
       d[j]!.x -= dx * f;
       d[j]!.y -= dy * f;
     };
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) spingi(i, j, (l) => (k * k) / l);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) spingi(i, j, (l) => (l > k * 3 ? 0 : (k * k) / l));
     for (const [i, j] of linee) spingi(i, j, (l) => -(l * l) / k);
     const passo = (Math.min(w, h) / 8) * (1 - giro / GIRI) + 0.5;
     for (let i = 0; i < n; i++) {
@@ -67,9 +67,46 @@ export function disponi(ids: string[], archi: Arco[], w: number, h: number, marg
       const dx = d[i]!.x + (w / 2 - p[i]!.x) * 0.06,
         dy = d[i]!.y + (h / 2 - p[i]!.y) * 0.06,
         l = Math.hypot(dx, dy) || 1;
-      p[i]!.x = Math.min(w - margine, Math.max(margine, p[i]!.x + (dx / l) * Math.min(l, passo)));
-      p[i]!.y = Math.min(h - margine / 2, Math.max(margine / 2, p[i]!.y + (dy / l) * Math.min(l, passo)));
+      p[i]!.x += (dx / l) * Math.min(l, passo);
+      p[i]!.y += (dy / l) * Math.min(l, passo);
     }
   }
+  adatta(p, w, h, margine);
   return new Map(ids.map((id, i) => [id, p[i]!]));
+}
+
+/** Il disegno riempie il foglio, poi chi si copre il nome si scosta. Fermarlo ai bordi lo schiaccerebbe tutto lì. */
+function adatta(p: Punto[], w: number, h: number, margine: number) {
+  const asse = (k: "x" | "y", da: number, a: number) => {
+    const min = Math.min(...p.map((q) => q[k])),
+      largo = Math.max(...p.map((q) => q[k])) - min;
+    for (const q of p) q[k] = largo < 1 ? (da + a) / 2 : da + ((q[k] - min) / largo) * (a - da);
+  };
+  asse("x", margine, w - margine);
+  asse("y", margine / 2, h - margine / 2);
+  const nome = margine * 1.7,
+    riga = margine * 0.55;
+  for (let giro = 0; giro < 120; giro++) {
+    let fermi = true;
+    for (let i = 0; i < p.length; i++)
+      for (let j = i + 1; j < p.length; j++) {
+        const a = p[i]!,
+          b = p[j]!,
+          x = nome - Math.abs(a.x - b.x),
+          y = riga - Math.abs(a.y - b.y);
+        if (x <= 0 || y <= 0) continue;
+        fermi = false;
+        // Ci si sposta dalla parte più corta, mezzo ciascuno.
+        const k = x < y ? "x" : "y",
+          verso = a[k] === b[k] ? 1 : Math.sign(b[k] - a[k]),
+          di = (Math.min(x, y) / 2 + 0.5) * verso;
+        a[k] -= di;
+        b[k] += di;
+      }
+    for (const q of p) {
+      q.x = Math.min(w - margine, Math.max(margine, q.x));
+      q.y = Math.min(h - margine / 2, Math.max(margine / 2, q.y));
+    }
+    if (fermi) return;
+  }
 }

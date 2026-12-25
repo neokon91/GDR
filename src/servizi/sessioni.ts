@@ -5,8 +5,9 @@ import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
+import { mettiLink, nominati } from "../cuore/ricerca";
 import { voci } from "../cuore/sessione";
-import { lista, numero, testo, type Dati } from "../cuore/valori";
+import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -17,6 +18,23 @@ type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
 
 export class Sessioni {
   constructor(private p: Nucleo) {}
+
+  /** Quella giocata prima di questa. */
+  precedente(sessione: Nota): Nota | null {
+    const suo = numero(sessione.fm.numero) ?? Infinity;
+    return (
+      this.p.indice
+        .alTavolo("sessione")
+        .filter((n) => n.file !== sessione.file && (numero(n.fm.numero) ?? 0) < suo)
+        .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0))[0] ?? null
+    );
+  }
+  /** Che cosa è successo in una sessione: scene fatte, segreti usciti, appunti. */
+  async successo(s: Nota): Promise<string[]> {
+    const dati = leggiBlocco(await this.p.app.vault.cachedRead(s.file), "sessione") ?? {};
+    const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
+    return [...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)].filter(Boolean);
+  }
 
   /** Una sessione col numero seguente; `resto` è quello che la precedente ha lasciato aperto. */
   async nuova(resto: Resto = { scene: [], segreti: [] }) {
@@ -104,10 +122,7 @@ export class Sessioni {
       }
     }
     // Se nessuno ha scritto dove sta il gruppo: i posti dell'ultima sessione, o all'inizio uno da cui cominciare.
-    const ultima = indice
-      .alTavolo("sessione")
-      .filter((n) => n.file !== sessione.file && (numero(n.fm.numero) ?? 0) < (numero(sessione.fm.numero) ?? Infinity))
-      .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0))[0];
+    const ultima = this.precedente(sessione);
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
@@ -205,9 +220,7 @@ export class Sessioni {
       .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0));
     const out: Ricordo[] = [];
     for (const sessione of sessioni) {
-      const dati = leggiBlocco(await this.p.app.vault.cachedRead(sessione.file), "sessione") ?? {};
-      const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
-      const righe = [...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)]
+      const righe = (await this.successo(sessione))
         .filter((r) =>
           (r.match(LINK) ?? []).some((l) => this.p.note.risolvi(l, sessione.file.path)?.path === n.file.path),
         )
@@ -222,9 +235,62 @@ export class Sessioni {
     return out;
   }
 
-  /** Una riga nelle note rapide di una sessione. */
+  /** Una riga nelle note rapide di una sessione. Chi ha già una nota diventa un link, così la ritrova «Al tavolo». */
   annota(s: Nota, riga: string) {
-    return this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => aggiungi(d, "note", riga));
+    return this.p.note.cambiaBlocco(s.file.path, "sessione", (d) =>
+      aggiungi(d, "note", this.conLink(riga, s.file.path)),
+    );
+  }
+  private conLink(riga: string, da: string): string {
+    const FUORI = ["sessione", "scontro", "tabella", "campagna", "mondo"];
+    const note = this.p.indice.tutte().filter((n) => !FUORI.includes(n.tipo) && !n.altrui),
+      gia = () => new Set((out.match(LINK) ?? []).map((l) => this.p.note.risolvi(l, da)?.path));
+    let out = riga;
+    const lega = (n: Nota | undefined, detto: string) => {
+      if (n && !gia().has(n.file.path))
+        out = mettiLink(out, detto, this.p.app.metadataCache.fileToLinktext(n.file, da));
+    };
+    for (const nome of nominati(
+      riga,
+      note.map((n) => n.nome),
+    ))
+      lega(
+        note.find((n) => n.nome === nome),
+        nome,
+      );
+    // Al tavolo si scrive «Tullia», non «Tullia Ferro».
+    const persone = note.filter((n) => n.tipo === "personaggio");
+    for (const [parola] of out.replace(LINK, "").matchAll(/\p{Lu}\p{Ll}{2,}/gu)) {
+      const sue = persone.filter((n) => n.nome.split(/\s+/)[0] === parola);
+      if (sue.length === 1) lega(sue[0], parola);
+    }
+    return out;
+  }
+  /** Un nome scritto in fretta diventa una nota, già collegata a ogni riga che lo dice. Chi è una persona sta dove siete. */
+  async nasce(s: Nota, nome: string, tipo: string) {
+    const qui = tipo === "personaggio" ? this.p.qui.luogo() : null;
+    await this.p.annulla.insieme(async () => {
+      const f = await this.p.note.crea(tipo, nome, {
+        ...(tipo === "personaggio" && { genere: "comparsa" }),
+        ...(qui && { si_trova_in: [this.p.note.link(qui.file, "")] }),
+      });
+      if (!f) return;
+      const meta = this.p.app.metadataCache.fileToLinktext(f, s.file.path);
+      await this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => {
+        const dati = oggetto(d.toJS());
+        for (const [k, campo] of [
+          ["note", ""],
+          ["scene", "testo"],
+          ["segreti", "testo"],
+        ] as const)
+          lista(dati[k]).forEach((v, i) => {
+            const intero = typeof v !== "object",
+              prima = testo(intero ? v : oggetto(v)[campo]),
+              dopo = mettiLink(prima, nome, meta);
+            if (dopo !== prima) d.setIn(intero ? [k, i] : [k, i, campo], dopo);
+          });
+      });
+    });
   }
 
   // La fase è solo la scheda aperta: resta su questo dispositivo, non nella nota.

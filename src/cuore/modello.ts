@@ -377,6 +377,7 @@ export const PANNELLI = [
   "trattativa",
   "carattere",
   "conseguenze",
+  "famiglia",
 ];
 function voce(v: Dati, id: string, campi: Campo[], guai: string[]): Voce {
   return {

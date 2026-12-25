@@ -15,7 +15,7 @@ import {
   type Tipo,
 } from "../cuore/modello";
 import { salienti } from "../cuore/assi";
-import { lista, testo, type Dati } from "../cuore/valori";
+import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
 import { Altro, scegliCampo } from "./campi";
@@ -105,7 +105,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         etichetta,
         suoi: suoi
           .filter((l) => l.etichetta === etichetta)
-          .sort((a, b) => Number(a.finito) - Number(b.finito) || a.altra!.nome.localeCompare(b.altra!.nome)),
+          .sort((a, b) => Number(a.finito) - Number(b.finito) || perNome(a.altra!, b.altra!)),
       }));
     });
   const inCima = collegate(scheda.legami, false),

@@ -2,7 +2,7 @@
 import { useState } from "preact/hooks";
 import { finitoDavvero, frase, peso } from "../cuore/conseguenze";
 import { INDIZI } from "../cuore/meccaniche";
-import { testo } from "../cuore/valori";
+import { testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota } from "./comuni";
@@ -21,7 +21,7 @@ function colpite(p: Nucleo, nota: Nota): Colpita[] {
       gia = out.get(x.file.path);
     if (perche && (!gia || quanto < gia.peso)) out.set(x.file.path, { nota: x, perche, peso: quanto });
   }
-  return [...out.values()].sort((a, b) => a.peso - b.peso || a.nota.nome.localeCompare(b.nota.nome));
+  return [...out.values()].sort((a, b) => a.peso - b.peso || perNome(a.nota, b.nota));
 }
 
 export function Conseguenze({ p, nota }: { p: Nucleo; nota: Nota }) {
@@ -53,7 +53,7 @@ function Elenco({ p, nota, chi, titolo }: { p: Nucleo; nota: Nota; chi: Colpita[
         )}
         {p.config.modello.relazioni.find((r) => r.id === "causa")?.da.includes(nota.tipo) && (
           <button class="gdr-piccolo" onClick={() => p.tempo.chiediConseguenza(nota)}>
-            <Icona nome="git-branch" /> Crea evento conseguente
+            <Icona nome="git-branch" /> Crea l'evento che ne segue
           </button>
         )}
       </div>

@@ -37,7 +37,7 @@ export class Riepiloghi {
   async genera(sessione: Nota | null = this.p.indice.ultimaSessione(), apri = true): Promise<string | null> {
     const { app, dati, indice, tempo, scontri } = this.p;
     if (!sessione) {
-      new Notice("Prepara prima una sessione: il riepilogo parte da lì.");
+      new Notice("Prepara prima una sessione: la stampa parte da lì.");
       return null;
     }
     const d = await this.blocco(sessione, "sessione");
@@ -101,7 +101,7 @@ export class Riepiloghi {
     const path = `${CARTELLA}/${nomeFile(sessione.nome)} - per il master.html`;
     await app.vault.adapter.write(path, pagina);
     new Notice(
-      `Riepilogo pronto: «${path}», nella cartella del vault. Contiene i segreti: non mandarlo ai giocatori.`,
+      `Pagina da stampare pronta: «${path}», nella cartella del vault. Contiene i segreti: non mandarlo ai giocatori.`,
       8000,
     );
     if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);

@@ -217,12 +217,9 @@
         "type": "line",
         "fields": [
           "creatura",
-          "taglia",
-          "classe",
-          "livello",
-          "background"
+          "taglia"
         ],
-        "pattern": "{creatura}[, {taglia}][, {classe}][, livello {livello}][, {background}]"
+        "pattern": "{creatura}[, {taglia}]"
       },
       {
         "id": "gdrdivi0",

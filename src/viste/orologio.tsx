@@ -47,7 +47,7 @@ function Bottoni({ p, nota, o }: Props) {
       )}
       {compiuto(o) ? (
         <button onClick={() => p.tempo.chiediConseguenza(nota)}>
-          <Icona nome="git-branch" /> Crea evento conseguente
+          <Icona nome="git-branch" /> Crea l'evento che ne segue
         </button>
       ) : (
         <button class="gdr-lieve" onClick={() => void p.tempo.ferma(nota, !o.fermato)}>

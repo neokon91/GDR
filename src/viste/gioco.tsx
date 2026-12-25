@@ -12,7 +12,9 @@ import type { StatblockAtlas } from "../servizi/atlas";
 import type { Nota } from "../servizi/indice";
 import { leggibile, riguarda, type Campo, type Modulo } from "../cuore/modello";
 import type Nucleo from "../main";
+import { righeGiocante } from "../cuore/giocante";
 import { CampoNota } from "./campo";
+import { Giocante } from "./giocante";
 import { Icona, LinkNota, Md } from "./comuni";
 
 /** Le coppie qui si leggono; si modificano nello statblock di Atlas. */
@@ -34,7 +36,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     scritta =
       Object.values(dati).some(pieno) && (!statblock || Object.values(leggiGioco(nota.fm, m, nota.tipo)).some(pieno)),
     scheda = m.schede[nota.tipo];
-  const scrivi = (chiave: string, v: unknown) => void p.agganci.aMano(nota, chiave, v);
+  const scrivi = (chiave: string, v: unknown) => p.agganci.aMano(nota, chiave, v);
   // Con Atlas i numeri si scrivono nel suo statblock, qui dentro: il nostro modulo serve dove Atlas non c'è.
   const { mano } = dalMondo;
   const nostro = p.atlas.nellaScheda(nota);
@@ -46,13 +48,13 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
   const come = p.agganci.come(nota);
   const daCatalogo = come.voce ? (
     <span class="gdr-pastiglia">
-      come{" "}
+      numeri di{" "}
       <button class="gdr-lieve gdr-nome" onClick={() => p.contenuti.consulta(come.voce)}>
         {come.voce.nome}
       </button>
       <button
         class="gdr-x clickable-icon"
-        aria-label={`Non è più come ${come.voce.nome}`}
+        aria-label={`Togli i numeri di ${come.voce.nome}`}
         onClick={() => void p.agganci.collega(nota, null)}
       >
         <Icona nome="x" />
@@ -61,7 +63,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
   ) : (
     p.contenuti.voci().some((v) => p.contenuti.scambiaNumeri(v, nota.tipo)) && (
       <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.chiediCome(nota)}>
-        <Icona nome="link" /> È come… nel catalogo
+        <Icona nome="link" /> Prendi i numeri dal catalogo
       </button>
     )
   );
@@ -87,6 +89,21 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     else p.schermo.aperte.add(path);
     setApri(!apri);
   };
+  const giocante = nota.fm.genere === "giocante" && righeGiocante(m.regole).length > 0;
+  const sua = giocante && <Giocante p={p} nota={nota} m={m} campi={campi} dati={dati} scrivi={scrivi} />;
+  // Chi gioca ha subito le caselle da riempire: lo statblock compare col primo valore scritto.
+  if (giocante && !scritta && !apri && !nostro)
+    return (
+      <div class="gdr-gioco">
+        <div class="gdr-testa">
+          <b>{m.nome}</b>
+          {daCatalogo}
+          {daRaccogliere}
+        </div>
+        {sua}
+        {provenienza}
+      </div>
+    );
   if (!scritta && !apri && !nostro)
     return (
       <div class="gdr-riga">
@@ -105,20 +122,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           <b>{m.nome}</b>
           {daCatalogo}
         </div>
-        {/* Quello che ha solo questo genere (classe e livello di un giocante) si vede e si scrive qui: nella scheda di
-            Atlas, che è la stessa per tutti, è nascosto in una riga. */}
-        <dl class="gdr-campi gdr-insieme gdr-solo-suoi">
-          {campi
-            .filter((c) => c.per.includes(testo(nota.fm.genere)) && scrivibile(c))
-            .map((c) => (
-              <div key={c.chiave}>
-                <dt>{c.etichetta}</dt>
-                <dd>
-                  <CampoNota p={p} campo={c} valore={dati[c.chiave]} scrivi={(v) => scrivi(c.chiave, v)} />
-                </dd>
-              </div>
-            ))}
-        </dl>
+        {sua}
         {provenienza}
         <Statblock key={path} p={p} nota={nota} img={img} />
       </div>
@@ -143,6 +147,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           {apri ? "Fatto" : "Modifica"}
         </button>
       </div>
+      {!apri && sua}
       {provenienza}
       {apri ? (
         // I valori che stanno insieme (le sei caratteristiche) restano insieme, in una riga loro.
@@ -239,7 +244,7 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
             ).open()
           }
         >
-          Riparti dal mondo
+          Togli i valori scritti a mano
         </button>
       )}
     </div>

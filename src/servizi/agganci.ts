@@ -183,7 +183,7 @@ export class Agganci {
     );
     if (v)
       new Notice(
-        `In ${m.nome}, «${n.nome}» è come ${v.nome}.${restano ? " Quello che avevi scritto a mano è rimasto." : ""}`,
+        `«${n.nome}» ha i numeri di ${v.nome}.${restano ? " Quello che avevi scritto a mano è rimasto." : ""}`,
       );
   }
   /** Toglie quello che è scritto a mano: resta solo quello che arriva dal mondo e dal catalogo. */

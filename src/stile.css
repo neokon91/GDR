@@ -1745,11 +1745,53 @@ button.gdr-dado {
 .gdr-voci-nota :is(input, textarea) {
   width: 100%;
 }
-.gdr-solo-suoi:empty {
-  display: none;
+/* La scheda di chi gioca: tre righe di caselle, le caratteristiche in riquadri col modificatore sotto. */
+.gdr-giocante {
+  display: grid;
+  gap: var(--size-4-3);
 }
-.gdr dl.gdr-solo-suoi {
-  grid-template-columns: 1fr 2fr 2fr;
+.gdr .gdr-giocante > dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--size-4-2);
+  margin: 0;
+}
+.gdr-giocante dt {
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: normal;
+  white-space: nowrap;
+}
+.gdr-giocante dd {
+  margin: 0;
+}
+.gdr-giocante > .gdr-caratteristiche > div {
+  padding: var(--size-4-2) var(--size-4-1);
+  text-align: center;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-giocante > dl.gdr-caratteristiche {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.gdr-caratteristiche dt {
+  font-weight: var(--font-semibold);
+}
+.gdr-caratteristiche :is(input, textarea) {
+  text-align: center;
+}
+.gdr-caratteristiche small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+@container (max-width: 26rem) {
+  .gdr-giocante > dl.gdr-caratteristiche {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 /* Chi si ha davanti, aperto dentro la sessione. */
 .gdr-persona {
@@ -1787,4 +1829,94 @@ button.gdr-dado {
   margin: 0 0 var(--size-4-1);
   font-size: var(--font-ui-small);
   color: var(--text-muted);
+}
+.gdr ul.gdr-campo-battaglia {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-giocante :is(dd, input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.gdr .gdr-ripresa {
+  margin: 0;
+  padding-left: var(--size-4-5);
+}
+/* L'albero di famiglia: una generazione per riga, unite da un filo. */
+.gdr-generazione {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-generazione > span {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-generazione > div {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0 var(--size-4-1) var(--size-4-3);
+  border-left: 2px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+}
+.gdr-generazione > div > * {
+  padding: 2px var(--size-4-2);
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-s);
+}
+.gdr-generazione b {
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-periodo > summary {
+  padding-block: var(--size-4-1);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+}
+.gdr-periodo > ol {
+  margin: var(--size-4-1) 0 var(--size-4-3);
+}
+/* Nella testata i comandi stanno insieme, a destra. */
+.gdr-comandi-testa {
+  gap: var(--size-4-1) var(--size-4-3);
+  margin-left: auto;
+}
+/* Una sessione è lunga: un filo fra una sezione e l'altra aiuta a trovare quella che serve senza leggere. */
+.gdr-pannello > .gdr-sezione + .gdr-sezione,
+.gdr-pannello > .gdr-sezione + :is(.gdr-campi, dl) {
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr-pannello > .gdr-sezione > :is(.gdr-proposta, .gdr-nota):last-child {
+  border-bottom: 0;
+}
+.gdr summary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+.gdr-periodo > summary,
+.gdr-regia summary {
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+}
+.gdr :is(button, summary, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--gdr-accento);
+  outline-offset: 1px;
+}
+.gdr .gdr-campo-battaglia li {
+  margin: 0;
+  padding: 0;
+}
+@container (max-width: 26rem) {
+  .gdr-testata .gdr-quando-sessione {
+    flex-wrap: nowrap;
+  }
+  .gdr-comandi-testa {
+    margin-left: 0;
+  }
 }

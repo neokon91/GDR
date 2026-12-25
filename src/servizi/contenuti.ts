@@ -62,8 +62,8 @@ export class Contenuti {
   /** Chiede a quale voce somiglia una nota, e le dà i suoi numeri. */
   chiediCome(n: Nota) {
     this.consulta(null, {
-      titolo: `In ${this.p.config.modulo?.nome}, «${n.nome}» è come…`,
-      si: "È come questo",
+      titolo: `Da chi prende i numeri «${n.nome}»?`,
+      si: "Usa questi numeri",
       buona: (v) => this.scambiaNumeri(v, n.tipo),
       fatto: (v) => void this.p.agganci.collega(n, v),
     });
@@ -84,7 +84,7 @@ export class Contenuti {
         c.replaceWith(nome);
         continue;
       }
-      const b = createEl("button", { cls: "gdr-dado", text: nome, attr: { "aria-label": `Consulta ${v.nome}` } });
+      const b = createEl("button", { cls: "gdr-dado", text: nome, attr: { "aria-label": `Leggi ${v.nome}` } });
       b.onclick = () => this.consulta(v);
       c.replaceWith(b);
     }

@@ -3,7 +3,7 @@ import { Notice, type TFile } from "obsidian";
 import { leggiData } from "../cuore/calendario";
 import { DAL_MONDO, DEL_GRUPPO, scriviDelGruppo, type DelGruppo } from "../cuore/campagne";
 import { destinazione, type Tipo } from "../cuore/modello";
-import { lista, testo, type Dati } from "../cuore/valori";
+import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -15,7 +15,7 @@ export class Campagne {
   constructor(private p: Nucleo) {}
 
   tutte(): Nota[] {
-    return this.p.indice.diTipo("campagna").sort((a, b) => a.nome.localeCompare(b.nome));
+    return this.p.indice.diTipo("campagna").sort(perNome);
   }
   attiva(): Nota | null {
     return this.p.indice.campagna();

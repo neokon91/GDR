@@ -60,12 +60,12 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
         </button>
         {p.contenuti.voci().length > 0 && (
           <button onClick={() => p.contenuti.consulta()}>
-            <Icona nome="book-open" /> Consulta
+            <Icona nome="book-open" /> Catalogo
           </button>
         )}
         {p.atlas.api && gruppo.length > 0 && (
           <button onClick={() => void p.atlas.gruppo(gruppo)}>
-            <Icona nome="users" /> Token del gruppo
+            <Icona nome="users" /> Gruppo in Atlas
           </button>
         )}
       </div>

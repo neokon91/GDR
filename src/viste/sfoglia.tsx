@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { leggiData } from "../cuore/calendario";
 import { nomeDa, senzaLink, type Tipo } from "../cuore/modello";
 import { albero, gruppi, type Ramo } from "../cuore/sfoglia";
-import { testo } from "../cuore/valori";
+import { testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { LinkNota } from "./comuni";
@@ -66,7 +66,7 @@ export function Sfoglia({ p, tipo }: { p: Nucleo; tipo: Tipo }) {
     const el = qui.current;
     if (el && el.getBoundingClientRect().top > el.win.innerHeight * 0.6) el.scrollIntoView({ block: "start" });
   }, []);
-  const note = p.indice.diTipo(tipo.id).sort((a, b) => a.nome.localeCompare(b.nome));
+  const note = p.indice.diTipo(tipo.id).sort(perNome);
   const possibili = modi(p, tipo, note);
   const [scelto, setScelto] = useState("");
   const modo = possibili.find((m) => m.id === scelto) ?? possibili[0]!;

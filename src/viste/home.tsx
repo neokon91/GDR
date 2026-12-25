@@ -74,13 +74,20 @@ function DaCompletare({ p, lacune }: { p: Nucleo; lacune: ReturnType<Nucleo["ind
   );
 }
 
+const TROVATE = 12;
 function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
     [genere, setGenere] = useState(""),
     [vista, setVista] = useState<"" | "tempo" | "manca" | "rete">(""),
+    [tutte, setTutte] = useState(false),
     [aperto, setAperto] = useState<string[]>([]);
-  const mostra = (v: typeof vista) => (setVista(vista === v ? "" : v), setGenere(""));
+  const mostra = (v: typeof vista) => (
+    setVista(vista === v && !cerca ? "" : v),
+    setGenere(""),
+    setCerca(""),
+    setTutte(false)
+  );
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
   useEffect(() => {
@@ -107,7 +114,7 @@ function Home({ p }: { p: Nucleo }) {
   const q = cerca.trim();
   const trovate = q ? p.indice.cerca(q) : [];
   const daSfogliare = genere ? p.config.tipo(genere) : undefined;
-  const visti = trovate.slice(0, 60);
+  const visti = trovate.slice(0, tutte ? 200 : TROVATE);
   const premessa = testo(p.indice.mondo()?.fm.in_breve);
   const conMappa = p.indice.mondo();
   const figura = p.note.figura(conMappa);
@@ -147,7 +154,7 @@ function Home({ p }: { p: Nucleo }) {
           </button>
           {p.contenuti.voci().length > 0 && (
             <button onClick={() => p.contenuti.consulta()}>
-              <Icona nome="book-open" /> Consulta
+              <Icona nome="book-open" /> Catalogo
             </button>
           )}
           <ScegliCampagna p={p} />
@@ -170,7 +177,7 @@ function Home({ p }: { p: Nucleo }) {
         aria-label="Cerca nel mondo"
         placeholder="Cerca un nome o una parola del testo, o scrivi un nome nuovo"
         value={cerca}
-        onInput={(e) => setCerca(e.currentTarget.value)}
+        onInput={(e) => (setCerca(e.currentTarget.value), setTutte(false))}
         onKeyDown={(e) => {
           if (e.key !== "Enter" || !q) return;
           const prima = trovate[0];
@@ -182,14 +189,14 @@ function Home({ p }: { p: Nucleo }) {
       {!q && <Famiglie p={p} genere={genere} scegli={(id) => (setGenere(id), setVista(""))} />}
       {quante > 1 && (
         <div class="gdr-riga gdr-filtri">
-          <button class="gdr-piccolo" aria-pressed={vista === "tempo"} onClick={() => mostra("tempo")}>
+          <button class="gdr-piccolo" aria-pressed={!q && vista === "tempo"} onClick={() => mostra("tempo")}>
             <Icona nome="calendar-range" /> Cronologia
           </button>
-          <button class="gdr-piccolo" aria-pressed={vista === "rete"} onClick={() => mostra("rete")}>
-            <Icona nome="waypoints" /> Relazioni
+          <button class="gdr-piccolo" aria-pressed={!q && vista === "rete"} onClick={() => mostra("rete")}>
+            <Icona nome="waypoints" /> Rapporti
           </button>
           {quanteLacune > 0 && (
-            <button class="gdr-piccolo" aria-pressed={vista === "manca"} onClick={() => mostra("manca")}>
+            <button class="gdr-piccolo" aria-pressed={!q && vista === "manca"} onClick={() => mostra("manca")}>
               <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
             </button>
           )}
@@ -204,7 +211,11 @@ function Home({ p }: { p: Nucleo }) {
             <Riga key={x.file.path} p={p} nota={x} />
           ))}
           {trovate.length > visti.length && (
-            <p class="gdr-piano">E altre {trovate.length - visti.length}: scrivi qualche lettera.</p>
+            <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setTutte(true)}>
+              {tutte
+                ? `E altre ${trovate.length - visti.length}: scrivi qualche lettera`
+                : `Mostra le altre ${trovate.length - visti.length}`}
+            </button>
           )}
           <NelTesto p={p} q={q} tranne={new Set(trovate.map((x) => x.file.path))} />
           {nomeFile(cerca) && (

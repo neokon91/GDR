@@ -1,5 +1,6 @@
 // PROPOSTE: che cosa il mondo mette in tavola per la prossima sessione. Qui si sceglie e si ordina; niente si scrive.
 
+import { perNome } from "./valori";
 export type Proposta<T> = {
   nota: T;
   /** Perché proprio adesso. */
@@ -18,7 +19,7 @@ export function scegliProposte<T extends { nome: string }>(
   const viste = new Set<T>();
   return tutte
     .filter((x) => (x.scena ? !gia.scene.includes(x.scena) : !gia.note.has(x.nota)))
-    .sort((a, b) => b.peso - a.peso || a.nota.nome.localeCompare(b.nota.nome))
+    .sort((a, b) => b.peso - a.peso || perNome(a.nota, b.nota))
     .filter((x) => !viste.has(x.nota) && viste.add(x.nota))
     .slice(0, QUANTE);
 }

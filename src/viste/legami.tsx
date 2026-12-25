@@ -80,13 +80,13 @@ export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
   if (!citate.length) return null;
   return (
     <div class="gdr-citate">
-      <p class="gdr-piano">Citati nel testo: scegli la relazione</p>
+      <p class="gdr-piano">Citati nel testo: scegli il legame</p>
       {citate.map(({ nota: c, versi }) => (
         <div key={c.file.path} class="gdr-riga">
           <LinkNota p={p} nota={c} da={path} />
           {versi.length > MOLTI && (
             <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
-              Scegli il rapporto…
+              Scegli il legame…
             </button>
           )}
           {(versi.length > MOLTI ? [] : versi).map((r) => (

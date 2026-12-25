@@ -1,4 +1,5 @@
 // SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
+import { perNome } from "../cuore/valori";
 import { MarkdownView, Notice, type TFile } from "obsidian";
 import { leggiBlocco } from "../cuore/blocchi";
 import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
@@ -42,7 +43,7 @@ export class Sito {
 
   async genera(apri = true): Promise<string | null> {
     const { app, dati, config } = this.p;
-    const note = this.svelate().sort((a, b) => a.nome.localeCompare(b.nome));
+    const note = this.svelate().sort(perNome);
     if (!note.length) {
       new Notice("Nessuna nota è ancora svelata: spunta «Pubblica nel sito dei giocatori» in una nota.");
       return null;

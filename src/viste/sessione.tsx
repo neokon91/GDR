@@ -1,7 +1,8 @@
-import { Notice } from "obsidian";
+import { Notice, Platform } from "obsidian";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
+import { nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
 import { lista, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -11,6 +12,7 @@ import {
   Aggiungi,
   BloccoRotto,
   BottoneAnnulla,
+  ConLink,
   Icona,
   LinkNota,
   Md,
@@ -102,24 +104,35 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
           <span class="gdr-tipo-nota">
             <Icona nome="dices" /> Sessione
           </span>
-          <BottoneAnnulla p={p} path={path} />
-          <button
-            class="gdr-lieve gdr-piccolo"
-            title="Una pagina da stampare, con i segreti"
-            onClick={() => void p.riepiloghi.genera(nota)}
-          >
-            <Icona nome="printer" /> Riepilogo
-          </button>
-          {p.contenuti.voci().length > 0 && (
-            <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.consulta()}>
-              <Icona nome="book-open" /> Consulta
+          <span class="gdr-riga gdr-comandi-testa">
+            <BottoneAnnulla p={p} path={path} />
+            <button
+              class="gdr-lieve gdr-piccolo"
+              title="Una pagina da stampare per chi conduce, coi segreti"
+              onClick={() => void p.riepiloghi.genera(nota)}
+            >
+              <Icona nome="printer" /> Stampa
             </button>
-          )}
-          {p.atlas.api && (
-            <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
-              <Icona nome="map" /> Apri sulla mappa
-            </button>
-          )}
+            {!Platform.isPhone && !p.note.affiancata() && (
+              <button
+                class="gdr-lieve gdr-piccolo"
+                title="La sessione da una parte, dall'altra le note che apri"
+                onClick={() => void p.note.affianca(nota.file, p.qui.luogo()?.file ?? null)}
+              >
+                <Icona nome="columns-2" /> Affianca
+              </button>
+            )}
+            {p.contenuti.voci().length > 0 && (
+              <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.consulta()}>
+                <Icona nome="book-open" /> Catalogo
+              </button>
+            )}
+            {p.atlas.api && (
+              <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
+                <Icona nome="map" /> Apri sulla mappa
+              </button>
+            )}
+          </span>
         </div>
         <Data p={p} nota={nota} />
       </header>
@@ -162,8 +175,13 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     nota,
     scene.map((s) => s.testo),
   );
+  const prendi = (x: (typeof proposte)[number]) =>
+    x.scena
+      ? p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }))
+      : relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
   return (
     <>
+      <Ripresa p={p} nota={nota} inizio={testo(dati.apertura) ? null : apertura} />
       <Sezione titolo="Proposte dal mondo">
         {!proposte.length && (
           <p class="gdr-piano">
@@ -177,17 +195,23 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
               <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
               {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
             </div>
-            <button
-              class="gdr-piccolo"
-              onClick={() => {
-                if (x.scena) scena(x.scena);
-                else if (relazione) void p.legami.lega(nota, x.nota, { relazione, inversa: false });
-              }}
-            >
+            <button class="gdr-piccolo" onClick={() => void prendi(x)}>
               <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
             </button>
           </div>
         ))}
+        {proposte.length > 1 && (
+          <button
+            class="gdr-lieve gdr-piccolo gdr-inizio"
+            onClick={() =>
+              void p.annulla.insieme(async () => {
+                for (const x of proposte) await prendi(x);
+              })
+            }
+          >
+            <Icona nome="list-plus" /> Aggiungi tutte
+          </button>
+        )}
       </Sezione>
       <Rapporti p={p} path={path} scene={scene.map((s) => s.testo)} scena={scena} />
       <Sezione titolo="Scena iniziale">
@@ -196,7 +220,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Elenco
         p={p}
         path={path}
-        titolo="Scene previste"
+        titolo="Scene"
         chiave="scene"
         spunta="fatta"
         tutte={scene}
@@ -282,7 +306,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
-  const annota = (t: string) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
+  const annota = (t: string) => void p.sessioni.annota(nota, t);
   const persone = p.sessioni.presenti(presenti, path, [apertura, ...scene.map((s) => s.testo)]),
     altro = presenti.filter((n) => !persone.includes(n));
   return (
@@ -304,7 +328,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />
-      <Elenco p={p} path={path} titolo="Informazioni rivelate" chiave="segreti" spunta="svelato" tutte={segreti}>
+      <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>
         {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
       </Elenco>
       {minacce.length > 0 && (
@@ -323,13 +347,68 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
   );
 }
 
+/** Come era finita: si rilegge prima di preparare, e un clic ne fa l'inizio di questa. */
+function Ripresa({ p, nota, inizio }: { p: Nucleo; nota: Nota; inizio: ((t: string) => void) | null }) {
+  const prima = p.sessioni.precedente(nota);
+  const [righe, setRighe] = useState<string[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    if (prima) void p.sessioni.successo(prima).then((x) => vivo && setRighe(x.slice(-RIPRESA)));
+    return () => {
+      vivo = false;
+    };
+  }, [prima?.file.path]);
+  if (!prima || !righe.length) return null;
+  return (
+    <Sezione titolo="Come era finita">
+      <ul class="gdr-ripresa">
+        {righe.map((r, i) => (
+          <li key={i}>
+            <ConLink p={p} testo={r} da={prima.file.path} />
+          </li>
+        ))}
+      </ul>
+      <div class="gdr-riga">
+        <LinkNota p={p} nota={prima} da={nota.file.path} />
+        {inizio && (
+          <button class="gdr-lieve gdr-piccolo" onClick={() => inizio(`L'ultima volta: ${righe.join("; ")}.`)}>
+            Usala come scena iniziale
+          </button>
+        )}
+      </div>
+    </Sezione>
+  );
+}
+const RIPRESA = 5;
+
+const NASCONO = ["personaggio", "luogo", "fazione", "oggetto"];
+/** Chi è stato nominato e non ha una nota: si dice che cos'è, e nasce già collegato. */
+function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] }) {
+  const nuovi = nomiPropri(righe).filter((n) => !p.indice.cerca(n).length);
+  if (!nuovi.length) return null;
+  return (
+    <Sezione titolo="Nomi nuovi">
+      {nuovi.map((n) => (
+        <div key={n} class="gdr-riga">
+          <b>{n}</b> <span class="gdr-piano">crea come</span>
+          {NASCONO.flatMap((id) => p.config.tipo(id) ?? []).map((t) => (
+            <button key={t.id} class="gdr-piccolo" onClick={() => void p.sessioni.nasce(nota, n, t.id)}>
+              <Icona nome={t.icona} /> {t.nome.toLowerCase()}
+            </button>
+          ))}
+        </div>
+      ))}
+    </Sezione>
+  );
+}
+
 /** Al tavolo si scrive di continuo e in fretta: la casella sta in cima, con le ultime righe per ritrovare il filo. */
 function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: string) => void }) {
   const { p, path, note, annota } = props;
   const riga = (n: string, i: number) => <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />;
   const prima = Math.max(0, note.length - ULTIME);
   return (
-    <Sezione titolo="Note rapide">
+    <Sezione titolo="Appunti">
       <Aggiungi p={p} id={path + "note"} etichetta="Annota un evento" fatto={annota} />
       {note.slice(prima).reverse().map(riga)}
       {prima > 0 && (
@@ -382,9 +461,10 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
         )}
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
+      <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       {appunti.length > 0 && (
-        <Sezione titolo="Note rapide">
+        <Sezione titolo="Appunti">
           <p class="gdr-piano">
             Le vedi solo tu. Chi è nominato con un link le ritrova nella sua nota, sotto «Al tavolo».
           </p>
@@ -398,7 +478,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
           ))}
         </Sezione>
       )}
-      <Sezione titolo="Avanzamento degli orologi">
+      <Sezione titolo="Orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Fai passare il tempo
         </button>

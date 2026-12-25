@@ -229,7 +229,7 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   assert.equal(await dentro((n) => n.reputazione.di(n.indice.nota("Personaggi/Berto.md")).valore), "diffidente");
   await nota("Berto");
   await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
-  await qui("button", { hasText: "Tratta" }).click();
+  await qui("button", { hasText: "Comincia una trattativa" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /la fretta[\s\S]*CD 15/);
   for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Dice la cosa sbagliata" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /Finisce così: rifiuta/);
@@ -538,7 +538,7 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
   await attendi(700);
   await qui(".gdr-sessione button", { hasText: "Berta" }).click();
   assert.match(await qui(".gdr-persona").innerText(), /Si convince con[\s\S]*Il sale/);
-  await qui(".gdr-persona button", { hasText: "Tratta" }).click();
+  await qui(".gdr-persona button", { hasText: "Comincia una trattativa" }).click();
   await qui(".gdr-trattativa button", { hasText: "Tocca il punto giusto" }).click();
   await qui(".gdr-trattativa button", { hasText: "Chiudi e scrivilo" }).click();
   await attendi(900);
@@ -559,6 +559,65 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
   assert.ok((await dentro((n) => n.scontri.simili("capitano dei banditi x2"))).includes("Capo dei Banditi x2"));
   await dentro((n) => app.vault.delete(n.note.file("Sessioni/Tavolo 1.md")));
   await attendi(500);
+});
+
+prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascere note", async () => {
+  const { dentro, pagina, qui, leggi, attendi } = o;
+  await dentro(async (n) => {
+    const gioco = n.dati.gioco;
+    n.schermo.prima = gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    await n.note.apri(await n.note.crea("personaggio", "Tosca Brandi", { genere: "giocante" }));
+  });
+  await attendi(1500);
+  await qui('[role="tab"]', { hasText: "Gioco" }).click();
+  await attendi(700);
+  await qui(".gdr-giocante textarea").first().click();
+  for (const x of ["guerriero", "3", "soldato", "16", "14", "13", "10", "12", "8"]) {
+    await pagina.keyboard.type(x);
+    await pagina.keyboard.press("Tab");
+    await attendi(150);
+  }
+  await attendi(1200);
+  await qui(".gdr-giocante button", { hasText: "Calcola" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Personaggi/Tosca Brandi.md"), /destrezza: 14[\s\S]*pf_max: 25[\s\S]*iniziativa: 2/);
+  // Un appunto scritto in fretta: chi c'è già si collega da sé, chi è nuovo diventa una nota.
+  await dentro(async (n) => {
+    const f = await n.note.crea("sessione", "Appunti 1", { numero: 92 });
+    n.sessioni.ricordaFase(f.path, "gioca");
+    await n.note.apri(f, true);
+  });
+  await attendi(1200);
+  await qui('input[placeholder="Annota un evento"]').click();
+  await pagina.keyboard.type("Tosca cerca il fabbro Gualtiero");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Sessioni/Appunti 1.md"), /\[\[Tosca Brandi\|Tosca\]\] cerca il fabbro Gualtiero/);
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
+  await attendi(500);
+  await qui(".gdr-riga", { hasText: "Gualtiero" }).locator("button", { hasText: "personaggio" }).last().click();
+  await attendi(1200);
+  assert.match(await leggi("Sessioni/Appunti 1.md"), /fabbro \[\[Gualtiero\]\]/);
+  assert.match(await leggi("Personaggi/Gualtiero.md"), /genere: "?comparsa/);
+  // Dalla ricerca si passa a una vista senza cancellarla a mano.
+  await dentro((n) => n.apriHome());
+  await attendi(600);
+  const home = pagina.locator(".gdr-home");
+  await home.locator('input[type="search"]').fill("Gualtiero");
+  await home.locator("button", { hasText: "Cronologia" }).click();
+  await attendi(400);
+  assert.equal(await home.locator('input[type="search"]').inputValue(), "");
+  assert.ok(await home.locator(".gdr-cronologia").count());
+  await home.locator("button", { hasText: "Cronologia" }).click();
+  await dentro(async (n) => {
+    for (const x of ["Sessioni/Appunti 1", "Personaggi/Tosca Brandi", "Personaggi/Gualtiero"])
+      await app.vault.delete(n.note.file(`${x}.md`));
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+  await attendi(700);
 });
 
 prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce il resto", async () => {
@@ -667,7 +726,7 @@ prova("la mappa delle relazioni si usa anche da tastiera, e lo storico ricorda l
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   await dentro((n) => n.apriHome());
   await attendi(800);
-  await pagina.locator(".gdr-home button", { hasText: "Relazioni" }).click();
+  await pagina.locator(".gdr-home button", { hasText: "Rapporti" }).click();
   const nodo = pagina.locator('.gdr-nodo[aria-label="Casa Tarsi"]');
   await nodo.focus();
   await pagina.keyboard.press("Enter");
@@ -675,7 +734,7 @@ prova("la mappa delle relazioni si usa anche da tastiera, e lo storico ricorda l
   assert.equal(await nodo.getAttribute("aria-pressed"), "true");
   assert.match(await pagina.locator(".gdr-rete").innerText(), /Bruna · nemico di · Casa Tarsi/);
   assert.ok(await pagina.locator(".gdr-rete line.gdr-ostile").count());
-  await pagina.locator(".gdr-home button", { hasText: "Relazioni" }).click();
+  await pagina.locator(".gdr-home button", { hasText: "Rapporti" }).click();
   await dentro((n) =>
     n.note.cambiaFm(n.note.file("Fazioni/Casa Tarsi.md"), (fm) => void (fm.progetti = ["[1/2] Comprare il porto"])),
   );

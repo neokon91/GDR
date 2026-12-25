@@ -14,3 +14,7 @@ export const numero = (v: unknown): number | undefined => {
 };
 /** Se un valore c'è: `false` e `0` contano, il vuoto no. */
 export const pieno = (v: unknown): boolean => v !== undefined && v !== null && v !== "";
+
+const ALFABETO = new Intl.Collator("it", { numeric: true, sensitivity: "base" });
+/** In ordine alfabetico, coi numeri in ordine di numero: la sessione 3 viene prima della 29. */
+export const perNome = (a: { nome: string }, b: { nome: string }): number => ALFABETO.compare(a.nome, b.nome);

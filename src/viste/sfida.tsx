@@ -1,6 +1,7 @@
 // ATTORNO AL COMBATTIMENTO: quanto è duro prima, quanto fa un colpo durante, chi resta dopo. Turni, punti ferita e
 // condizioni li tiene Atlas sulla mappa: qui non c'è una seconda lista di turni.
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
+import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";
 import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
@@ -114,15 +115,74 @@ export function Colpo({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
+/** Le pedine come stanno adesso. Atlas salva la mappa mentre si gioca: si rilegge ogni volta che cambia. */
+function usePedine(p: Nucleo, path: string, mappa: string): Pedina[] {
+  const [pedine, setPedine] = useState<Pedina[]>([]);
+  useEffect(() => {
+    if (!mappa) return;
+    let vivo = true;
+    const leggi = () => void p.atlas.pedine(path).then((x) => vivo && setPedine(x));
+    leggi();
+    const quando = p.app.vault.on("modify", (f) => f.path.endsWith(".atlasmap") && leggi());
+    return () => {
+      vivo = false;
+      p.app.vault.offref(quando);
+    };
+  }, [path, mappa]);
+  return pedine;
+}
+function Campo({ pedine }: { pedine: Pedina[] }) {
+  if (!pedine.some((x) => x.caduta || (x.pf ?? 0) < (x.max ?? 0))) return null;
+  return (
+    <ul class="gdr-campo-battaglia">
+      {conta(pedine).map((x) => (
+        <li key={x.nome}>
+          <b>{x.nome}</b>:{" "}
+          {x.quanti === 1
+            ? x.caduti
+              ? "a terra"
+              : x.ferito || "illeso"
+            : `${x.caduti === x.quanti ? "tutti" : x.caduti || "nessuno"} a terra su ${x.quanti}`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** I PF dei giocanti restano sulla pedina: un clic li porta nella scheda, da dove riparte la sessione dopo. */
+function Feriti({ p, pedine }: { p: Nucleo; pedine: Pedina[] }) {
+  const pg = p.indice.gruppo().flatMap((n) => {
+    const x = pedine.find((x) => x.path === n.file.path);
+    if (!x || x.pf === null) return [];
+    const ora = numero(p.qui.numeri(n).pf) ?? x.max;
+    return ora === x.pf ? [] : [{ n, pf: x.pf, max: x.max }];
+  });
+  if (!pg.length) return null;
+  const riporta = () =>
+    void p.annulla.insieme(async () => {
+      for (const { n, pf } of pg) await p.agganci.aMano(n, "pf", pf);
+    });
+  return (
+    <div class="gdr-riga">
+      <span>{pg.map(({ n, pf, max }) => `${n.nome} è a ${pf}${max === null ? "" : ` PF su ${max}`}`).join(", ")}.</span>
+      <button type="button" class="gdr-piccolo" onClick={riporta}>
+        Scrivi i PF nelle schede
+      </button>
+    </div>
+  );
+}
 const FINI = { personaggio: ["morto", "prigioniero"], creatura: ["morta", "prigioniera"] } as Record<string, string[]>;
 /** Dopo: chi non c'è più. Solo per chi ha una storia sua; di tre goblin basta sapere che sono finiti. */
 export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati: Dati }) {
   const nota = p.indice.nota(path),
     m = p.config.modulo;
   const [aperto, setAperto] = useState(false);
+  const sulCampo = usePedine(p, path, aperto || !!testo(nota?.fm.esito) ? testo(nota?.fm.mappa) || "?" : "");
   if (!nota) return null;
   const cc = combattenti(dati),
-    chi = avversari(p, path, cc);
+    chi = avversari(p, path, cc),
+    // Chi viene dal catalogo si riconosce dal nome: la sua nota l'ha creata Atlas dopo.
+    nemici = new Set(chi.flatMap((x) => [x.c.nome, ...(x.nota ? [x.nota.file.path] : [])])),
+    aTerra = new Set(sulCampo.filter((x) => x.caduta).map((x) => x.path));
   const loro = chi.flatMap((x) =>
     x.nota && (x.nota.tipo === "personaggio" || x.nota.fm.unica === true) ? [x.nota] : [],
   );
@@ -143,6 +203,8 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
           {conPunti(pe)} PE, {conPunti(Math.floor(pe / quanti))} a testa.
         </p>
       )}
+      <Campo pedine={sulCampo.filter((x) => nemici.has(x.path) || nemici.has(x.nome))} />
+      <Feriti p={p} pedine={sulCampo} />
       {loro.map((n) => {
         const c = p.config.tipo(n.tipo)!.campi.find((c) => c.chiave === "stato")!;
         return (
@@ -158,6 +220,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
                 {s}
               </button>
             ))}
+            {aTerra.has(n.file.path) && !testo(n.fm.stato) && <small>è a terra sulla mappa</small>}
             {FINI[n.tipo]!.includes(testo(n.fm.stato)) && <small>apri la nota per vedere che cosa ne segue</small>}
           </div>
         );

@@ -205,7 +205,7 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
       class={subito ? "gdr-piccolo" : "gdr-lieve gdr-piccolo gdr-inizio"}
       onClick={() => metti(comincia(pensa, numero(nota.fm.fiducia)))}
     >
-      <Icona nome="handshake" /> Tratta
+      <Icona nome="handshake" /> Comincia una trattativa
     </button>
   );
   if (!t) return parti;

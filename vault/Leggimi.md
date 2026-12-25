@@ -4,6 +4,14 @@
 
 La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note e prepari le sessioni.
 
+## La prima serata
+
+1. **Crea** un luogo, chi ci vive e un guaio. Bastano i nomi: ogni nota ti fa qualche domanda, e rispondi a quelle che vuoi.
+2. **Aggiungi il gruppo** dalla Home. Nella nota di ogni giocante, linguetta «Gioco», scrivi classe, livello e caratteristiche: «Calcola» ricava PF, iniziativa, CA e competenza.
+3. **Prepara la sessione.** In cima c'è come era finita la volta prima, poi le proposte dal mondo: prendine qualcuna.
+4. **Gioca.** Scrivi appunti in cima alla pagina, apri chi avete davanti sotto «Chi c'è», inventa al volo con «Improvvisa». «Affianca» mette la sessione da una parte e le note dall'altra.
+5. **Chiudi.** Scegli che cosa entra nel riassunto per i giocatori, trasforma in note i nomi nuovi, fai passare il tempo.
+
 ## Le note
 
 - **Creare:** premi «Crea» e scegli il tipo, oppure clicca un `[[nome]]` che non esiste ancora.
@@ -20,17 +28,17 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Annullare:** la freccia accanto a «Compila», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.
 - **Incorporare:** `![[Nome]]` mostra in un'altra nota una scheda breve, da leggere.
 - **Campi riservati:** l'occhio barrato indica i campi visibili solo al master.
-- **Relazioni:** cita un'altra nota nel testo con `[[`, poi scegli la relazione in fondo alla nota. La relazione inversa si aggiorna da sola. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
+- **Legami:** cita un'altra nota nel testo con `[[`, poi scegli il legame in fondo alla nota. Quello inverso si aggiorna da solo. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Linguette:** «Panoramica» raccoglie l'essenziale; le altre linguette dividono il resto per argomento, per esempio «Carattere», «Rapporti», «Trama» e «Gioco». Il numero accanto al nome conta i campi e i legami già scritti. Con le frecce si passa da una all'altra.
 - **Meccaniche:** valgono con qualunque sistema e sono tutte facoltative; finché non le usi vedi solo un «+».
   - *Personaggi e creature:* tiro di reazione, morale, influenza del gruppo con i suoi favori.
   - *Fazioni:* obiettivi che avanzano a mano, col dado di fine sessione o ogni tot giorni, ritorsioni dalla più lieve alla più grave, posizione che sale o scende, con il suo storico.
   - *Missioni:* dieci caselle di avanzamento, rivelazioni con i loro indizi, soluzione decisa giocando.
   - *Oggetti e risorse:* una scorta che cala con l'uso. *Luoghi:* il rifugio del gruppo, con strutture e mantenimento a scadenza.
-  - *Sessione:* «Prepara» dice chi si fa vivo, «Chiudi» fa muovere fazioni, missioni e rifugio. «Riepilogo» prepara una pagina da stampare per il master, segreti compresi: la trovi nella cartella `Riepiloghi`.
-- **Mappa delle relazioni:** nella Home, «Relazioni» mostra fazioni e personaggi con alleati e nemici. Clicca un nome per vedere solo i suoi rapporti.
+  - *Sessione:* «Prepara» dice chi si fa vivo, «Chiudi» fa muovere fazioni, missioni e rifugio. «Stampa» prepara una pagina da stampare per il master, segreti compresi: la trovi nella cartella `Riepiloghi`.
+- **Mappa dei rapporti:** nella Home, «Rapporti» mostra fazioni e personaggi con alleati e nemici. Clicca un nome per vedere solo i suoi. Chi ha genitori o figli ha anche un albero di famiglia, nella linguetta «Rapporti».
 - **Sezioni:** i campi e i legami di ogni nota sono divisi per tema, per esempio «Personalità», «Piani» e «Storia» in un personaggio. Il «+» accanto a un tema aggiunge un campo.
-- **Assi:** scale da 1 a 5 fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
+- **Com'è, da 1 a 5:** scale fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
 - **Mondo:** «Apri la nota del mondo», nella Home, per descrivere premessa, tono, cosmologia e argomenti da escludere.
 - **Creature:** spunta «Creatura unica» per aggiungere tana, piano e atteggiamento.
 - **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota.
@@ -41,7 +49,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 
 ## Tempo e missioni
 
-- **Data:** impostala nella Home. La Cronologia ordina eventi, missioni e sessioni.
+- **Data:** impostala nella Home. La Cronologia ordina eventi, missioni e sessioni; con molte date le divide per periodi.
 - **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
 - **Fai passare il tempo:** mostra in anteprima orologi, scadenze e festività, poi applica le modifiche.
 - **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato.
@@ -49,17 +57,19 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## Al tavolo
 
 - **Sessioni:** ogni sessione ha tre schede: Prepara, Gioca, Chiudi.
-- **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione.
+- **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione, «Aggiungi tutte» le prende insieme.
+- **Chi c'è:** in Gioca, le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta. Da lì tratti e prendi appunti su di lei.
+- **Appunti:** chi ha già una nota diventa un link mentre scrivi, anche solo col nome. Nella sua pagina, sotto «Al tavolo», ritrovi tutto quello che gli è successo.
 - **Apri sulla mappa:** porta la sessione sopra la mappa di Atlas. La vede solo il master.
-- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» apre la mappa e prepara tutte le pedine: premi Invio, poi clicca dove metterle. Iniziativa e punti ferita si gestiscono in Atlas.
-- **Difficoltà:** con D&D 5.5e lo scontro dice se è facile, moderato o difficile per i livelli del gruppo. Sulla mappa, accanto a ogni presente, «Danni» calcola quanto toglie un colpo a chi ha resistenze o vulnerabilità e la CD di concentrazione: il numero si scrive poi sul token. «Lo scontro è finito» segna chi è caduto e i punti esperienza.
+- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» apre la mappa e prepara tutte le pedine: premi Invio, poi clicca dove metterle. Se non hai una mappa, scegli il foglio a quadretti. «Gruppo in Atlas» porta tutti i giocanti insieme. Iniziativa e punti ferita si gestiscono in Atlas.
+- **Difficoltà:** con D&D 5.5e lo scontro dice se è facile, moderato o difficile per i livelli del gruppo. Sulla mappa, accanto a ogni presente, «Danni» calcola quanto toglie un colpo a chi ha resistenze o vulnerabilità e la CD di concentrazione: il numero si scrive poi sul token. «Lo scontro è finito» legge dalla mappa chi è a terra, dà i punti esperienza e riporta i PF rimasti nelle schede dei giocanti.
 - **Gruppo:** aggiungi i personaggi dei giocatori nella Home. Lì compaiono anche PNG e fazioni ostili o alleati.
-- **Consulta:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai i numeri a una nota» copia le statistiche di un mostro su una tua creatura. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
-- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo. Collegata a un luogo, una tabella compare per prima quando siete lì. «Tieni» fa del risultato una nota.
-- **Improvvisa:** in Gioca, una persona, una locanda, una bottega, una diceria, un incontro o una complicazione. «Tieni» la mette nel mondo, nel posto in cui siete; una persona può prendere i numeri dal catalogo.
+- **Catalogo:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai questi numeri a una nota» dà a una tua creatura le statistiche di un mostro. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
+- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo. Collegata a un luogo, una tabella compare per prima quando siete lì. «Fanne una nota» lo mette nel mondo.
+- **Improvvisa:** in Gioca, una persona, una locanda, una bottega, una diceria, un incontro o una complicazione. «Fanne una nota» la mette nel mondo, nel posto in cui siete; una persona può prendere i numeri dal catalogo.
 - **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo.
 - **Reputazione:** fazioni, insediamenti, culture e popoli hanno un'opinione del gruppo, e chi ne fa parte parte da lì finché non ne ha una sua. «Migliora» e «Peggiora» chiedono che cosa avete fatto; chi è alleato o nemico viene proposto, mai cambiato da solo.
-- **Trattativa:** nella scheda di un personaggio, «Tratta» tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira un dado sui suoi assi.
+- **Trattativa:** «Comincia una trattativa», nella sessione o nella nota di un personaggio, tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira un dado sulle sue scale.
 - **Segreti:** un segreto è una nota: chi lo sa, di chi parla, quali indizi ci portano, che cosa succede quando viene fuori.
 - **Conseguenze:** quando qualcuno muore, un posto cade o una fazione si scioglie, la nota elenca a chi importa e perché.
 - **Una stagione:** se passano mesi, arrivano notizie da insediamenti e casate. Le accetti, ne fai un evento, o le lasci perdere.
@@ -72,8 +82,8 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
 - **Dal mondo alla scheda:** il mondo si scrive senza pensare a un gioco. La scheda prende da sola quello che le serve: dal popolo velocità, sensi e tratti, dalle lingue che parla, dalle armi e armature che possiede, dalla magia che usa, dalla creatura di cui è una variante. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
-- **«È come… nel catalogo»:** una nota prende i numeri di una voce e resta quella che è. Il tuo popolo può essere come un Nano, la tua spada come una Spada lunga.
-- **Tipi, campi, relazioni e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
+- **«Prendi i numeri dal catalogo»:** una nota prende i numeri di una voce e resta quella che è. Il tuo popolo può avere quelli dei Nani, la tua spada quelli di una Spada lunga.
+- **Tipi, campi, legami e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
 - **Calendario:** mesi, settimana e feste si modificano nelle impostazioni, senza toccare file.
 - **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.
 - Dopo ogni modifica a mano: *Impostazioni → GDR Nucleo → Rileggi*.

@@ -63,8 +63,8 @@ export class Note {
   private davanti: WorkspaceLeaf | null = null;
   /**
    * Obsidian e Atlas aprono nella scheda che hai davanti, o ne aggiungono una. Due casi disturbano: una mappa che prende
-   * il posto della nota su cui lavoravi (la nota torna, in una scheda accanto), e dalla Home una seconda copia di una nota
-   * già aperta (si passa a quella).
+   * il posto della nota su cui lavoravi (la nota torna, in una scheda accanto), e una scheda nuova per una nota già aperta (si passa
+   * a quella).
    */
   async riordina(f: TFile | null) {
     const { workspace } = this.app;
@@ -74,8 +74,9 @@ export class Note {
     this.prima = new Map(foglie.map((l) => [l, mostra(l)]));
     this.davanti = attiva;
     if (!f || !attiva || mostra(attiva) !== f.path) return;
-    const altrove = foglie.find((l) => l !== attiva && mostra(l) === f.path);
-    if (altrove && !prima.has(attiva) && davanti?.view.getViewType() === VISTA_HOME) {
+    // Fianco a fianco la stessa nota può servire due volte; in fila nella stessa barra è solo un doppione.
+    const altrove = foglie.find((l) => l !== attiva && mostra(l) === f.path && l.parent === attiva.parent);
+    if (altrove && !prima.has(attiva) && (davanti?.view.getViewType() === VISTA_HOME || this.p.indice.nota(f.path))) {
       attiva.detach();
       workspace.setActiveLeaf(altrove, { focus: true });
       return;
@@ -106,12 +107,33 @@ export class Note {
         !pinned && (type === "empty" || (type === "markdown" && this.p.indice.nota(mostra(l))?.tipo !== "sessione"))
       );
     };
+    // Con la vista da tavolo le note si aprono dall'altra parte: di qua resta la sessione.
+    const di_la = this.altroLato();
     const usata = (l: WorkspaceLeaf) => (l as unknown as { activeTime?: number }).activeTime ?? 0;
     return (
-      this.foglie()
-        .filter(libera)
-        .sort((a, b) => usata(b) - usata(a))[0] ?? workspace.getLeaf("tab")
+      (di_la.length ? di_la : this.foglie()).filter(libera).sort((a, b) => usata(b) - usata(a))[0] ??
+      (di_la[0] ? workspace.createLeafInParent(di_la[0].parent, -1) : workspace.getLeaf("tab"))
     );
+  }
+
+  /** Le schede che stanno dall'altra parte rispetto alla sessione aperta; nessuna se lo schermo non è diviso. */
+  private altroLato(): WorkspaceLeaf[] {
+    const foglie = this.foglie(),
+      sessione = foglie.find((l) => this.p.indice.nota(mostra(l))?.tipo === "sessione");
+    return sessione ? foglie.filter((l) => l.parent !== sessione.parent) : [];
+  }
+  affiancata(): boolean {
+    return this.altroLato().length > 0;
+  }
+  /** La vista da tavolo: la sessione da una parte, dall'altra le note che si aprono da lei. */
+  async affianca(sessione: TFile, accanto: TFile | null) {
+    const { workspace } = this.app;
+    const sua = this.foglie().find((l) => mostra(l) === sessione.path);
+    if (!sua || this.affiancata()) return;
+    const altra = workspace.createLeafBySplit(sua, "vertical");
+    if (accanto) await altra.openFile(accanto, { active: false });
+    workspace.setActiveLeaf(sua, { focus: true });
+    this.p.avvisa();
   }
 
   /** Una modifica fatta da chi usa il vault: si può annullare. */

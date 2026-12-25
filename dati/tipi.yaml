@@ -859,7 +859,7 @@ tipi:
     pannelli: [conseguenze]
     linguette:
       Carattere: [Identità, Personalità, assi, carattere]
-      Rapporti: [Famiglia e affetti, Potere e appartenenza, Alleati e rivali, trattativa, influenza]
+      Rapporti: [famiglia, Famiglia e affetti, Potere e appartenenza, Alleati e rivali, trattativa, influenza]
       Trama: [Piani, Storia, Nella campagna]
       Gioco: [Combattimento, incontro, gioco]
     sezioni:

@@ -41,3 +41,7 @@ agganci:
       somma: { in: armatura, valore: "+{{da.armatura}}", senza: "0", massimo: 3 }
   creatura:
     - { via: specie_di, tutto: true }
+regole:
+  giocante:
+    righe: [[for, des, vol], [pf, pf_max, armatura, danno]]
+    sigle: { pf: PF adesso }

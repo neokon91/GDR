@@ -71,13 +71,13 @@ export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Ti
   if (!visti.length)
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperti(true)}>
-        <Icona nome="sliders-horizontal" /> Assi: {suoi.map((c) => c.poli[1]!.toLowerCase()).join(", ")}
+        <Icona nome="sliders-horizontal" /> Da 1 a 5: {suoi.map((c) => c.poli[1]!.toLowerCase()).join(", ")}
       </button>
     );
   return (
     <section class="gdr-tema gdr-assi">
       <h3>
-        Assi
+        Com'è, da 1 a 5
         {vuoti.length > 0 && !tutti && (
           <button class="gdr-x clickable-icon" aria-label="Mostra tutti gli assi" onClick={() => setAperti(!aperti)}>
             <Icona nome={aperti ? "chevron-up" : "plus"} />

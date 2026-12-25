@@ -8,7 +8,7 @@ import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import TIPI from "../../dati/tipi.yaml";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
 import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
-import { oggetto, testo } from "../cuore/valori";
+import { oggetto, testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 
 const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
@@ -89,7 +89,7 @@ export class Configurazione {
       moduli.set(m.id, m);
       dellUtente.add(m.id);
     }
-    return [...moduli.values()].sort((a, b) => a.nome.localeCompare(b.nome));
+    return [...moduli.values()].sort(perNome);
   }
 
   /** Una copia da modificare del gioco attuale (o del primo): non sovrascrive mai. */

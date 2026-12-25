@@ -151,7 +151,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => annota(s)}>
-                Nelle note
+                Negli appunti
               </button>
             )}
             <button class="gdr-lieve gdr-piccolo" onClick={() => metti(null)}>

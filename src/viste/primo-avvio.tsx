@@ -44,7 +44,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           ))}
         </select>
         {p.contenuti.raccolte.some((r) => r.gioco === gioco) && (
-          <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Consulta», nella Home.</small>
+          <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Catalogo», nella Home.</small>
         )}
       </label>
       <h2>Da dove vuoi cominciare?</h2>

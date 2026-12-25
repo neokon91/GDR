@@ -198,9 +198,9 @@ export default class Nucleo extends Plugin {
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
     comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
-    comando("consulta", "Consulta il catalogo", () => this.contenuti.consulta());
+    comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
-    comando("riepilogo", "Prepara il riepilogo da stampare dell'ultima sessione", () => this.riepiloghi.genera());
+    comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
     this.addCommand({

@@ -228,6 +228,40 @@ generatori:
       becchino: Popolano
 # Le regole in numeri (SRD 5.2.1, CC-BY-4.0). Cambiarle qui, o in un file `modifica: dnd55`, cambia il gioco.
 regole:
+  # La scheda di chi gioca: che cosa si scrive, in che ordine, e come si abbrevia.
+  giocante:
+    righe:
+      - [classe, livello, background]
+      - [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
+      - [pf, pf_max, ca, iniziativa, bc, velocita]
+    sigle:
+      {
+        forza: FOR,
+        destrezza: DES,
+        costituzione: COS,
+        intelligenza: INT,
+        saggezza: SAG,
+        carisma: CAR,
+        pf: PF adesso,
+        iniziativa: Iniziativa,
+        bc: Competenza,
+      }
+    modificatori: [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
+    dado_vita:
+      {
+        barbaro: 12,
+        bardo: 8,
+        chierico: 8,
+        druido: 8,
+        guerriero: 10,
+        ladro: 8,
+        mago: 6,
+        monaco: 8,
+        paladino: 10,
+        ranger: 10,
+        stregone: 6,
+        warlock: 8,
+      }
   # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.
   sfida:
     nomi: [bassa, moderata, alta]

@@ -1,6 +1,6 @@
 // CATALOGO: contenuti pronti (mostri, incantesimi, oggetti) che stanno fuori dal mondo finché non servono.
 // Un file di contenuti è JSON, dichiara licenza e attribuzione, e non contiene codice.
-import { oggetto, lista, testo, type Dati } from "./valori";
+import { oggetto, lista, testo, type Dati, perNome } from "./valori";
 
 export type Voce = {
   id: string;
@@ -92,7 +92,7 @@ export function cerca(voci: Voce[], q: string, genere = "", quante = 50): Voce[]
     out.push([nome === tutto ? 0 : nome.startsWith(tutto) ? 1 : parole.every((p) => nome.includes(p)) ? 2 : 3, v]);
   }
   return out
-    .sort((a, b) => a[0] - b[0] || a[1].nome.localeCompare(b[1].nome))
+    .sort((a, b) => a[0] - b[0] || perNome(a[1], b[1]))
     .slice(0, quante)
     .map(([, v]) => v);
 }

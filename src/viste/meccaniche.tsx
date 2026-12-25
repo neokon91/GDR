@@ -25,6 +25,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
 import { Conseguenze } from "./conseguenze";
+import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
 import { Icona, LinkNota, Segreto } from "./comuni";
@@ -510,6 +511,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   trattativa: PannelloTrattativa,
   carattere: Carattere,
   conseguenze: Conseguenze,
+  famiglia: Famiglia,
 };
 export const Pannelli = ({ nomi, ...props }: Props & { nomi: string[] }) => (
   <>

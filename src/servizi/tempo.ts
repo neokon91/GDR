@@ -137,7 +137,7 @@ export class Tempo {
     await this.p.note.aggiornaBlocco(s.file.path, "sessione", (d) =>
       aggiungi(d, "note", [testa, ...righe].join("\n\n")),
     );
-    new Notice(`Scritto nelle note di «${s.nome}».`);
+    new Notice(`Scritto negli appunti di «${s.nome}».`);
   }
 
   /** I rifugi col mantenimento a scadenza, e il giorno del prossimo pagamento. */

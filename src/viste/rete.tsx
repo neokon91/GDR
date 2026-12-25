@@ -110,7 +110,7 @@ export function Rete({ p }: { p: Nucleo }) {
         </span>
       </div>
       {archi.length ? (
-        <svg viewBox={`0 0 ${foglio.w} ${foglio.h}`} role="group" aria-label="Mappa delle relazioni">
+        <svg viewBox={`0 0 ${foglio.w} ${foglio.h}`} role="group" aria-label="Mappa dei rapporti">
           {archi.map((x) => {
             const a = posti.get(x.a)!,
               b = posti.get(x.b)!;

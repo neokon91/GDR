@@ -74,7 +74,7 @@ export const REGOLE: Regola[] = [
       (["creatura", "pericolo"].includes(n.tipo) || ["antagonista", "giocante"].includes(genere(n))),
   ],
   [
-    "Note senza relazioni",
+    "Note senza legami",
     (n) =>
       !["mondo", "sessione", "scontro", "tabella", "indizio"].includes(n.tipo) &&
       !n.legami.length &&

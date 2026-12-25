@@ -27,7 +27,7 @@ export function Tieni(props: { p: Nucleo; tipo: string; genere?: string; nome: s
   if (!aperto)
     return (
       <button class="gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="bookmark-plus" /> Tieni
+        <Icona nome="bookmark-plus" /> Fanne una nota
       </button>
     );
   const voce = numeri && p.contenuti.voci().some((v) => v.nome === numeri);
@@ -125,7 +125,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => prendi(inRiga!)}>
-                Nelle note
+                Negli appunti
               </button>
             )}
           </div>

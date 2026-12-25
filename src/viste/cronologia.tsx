@@ -4,20 +4,29 @@ import type Nucleo from "../main";
 import type { NotaDatata } from "../servizi/tempo";
 import { LinkNota, Sezione } from "./comuni";
 
-const PRIME = 150;
+/** Con poche date basta un elenco; con molte si divide per anni, o per secoli. */
+const FILA = 25;
 /** Tutto quello che ha una data, in fila, con «oggi» al suo posto. */
 export function Cronologia({ p }: { p: Nucleo }) {
   const [tipo, setTipo] = useState("");
-  const [tutte, setTutte] = useState(false);
   const note = p.indice.nelTempo();
   const tipi = [...new Set(note.map((n) => n.tipo))].flatMap((id) => p.config.tipo(id) ?? []);
   const { datate, senza } = cronologia(p.config.calendario, tipo ? note.filter((n) => n.tipo === tipo) : note);
   const oggi = p.tempo.oggi();
-  // Con molte date si parte da quelle attorno a oggi: il resto è a un tocco.
-  const qui = oggi === null ? datate.length : datate.findIndex((x) => x.data.giorno > oggi);
-  const centro = qui < 0 ? datate.length : qui;
-  const da = tutte ? 0 : Math.max(0, Math.min(centro - PRIME / 2, datate.length - PRIME));
-  const viste = tutte ? datate : datate.slice(da, da + PRIME);
+  const anno = (g: number) => Math.floor(g / p.config.calendario.anno),
+    primo = datate[0] ? anno(datate[0].data.giorno) : 0,
+    ultimo = datate.at(-1) ? anno(datate.at(-1)!.data.giorno) : 0,
+    ogni = ultimo - primo > 300 ? 100 : ultimo - primo > 30 ? 10 : 1;
+  const periodo = (g: number) => Math.floor(anno(g) / ogni) * ogni;
+  const nomePeriodo = (x: number) => (ogni === 1 ? `Anno ${x}` : `Dal ${x} al ${x + ogni - 1}`);
+  const divisa = datate.length > FILA && ultimo > primo;
+  const periodi = new Map<number, typeof datate>();
+  for (const x of datate) {
+    const k = divisa ? periodo(x.data.giorno) : 0;
+    periodi.set(k, [...(periodi.get(k) ?? []), x]);
+  }
+  const adessoIn = oggi === null ? null : divisa ? periodo(oggi) : 0;
+  if (adessoIn !== null && !periodi.has(adessoIn)) periodi.set(adessoIn, []);
   if (!note.length)
     return (
       <p class="gdr-piano">
@@ -54,16 +63,30 @@ export function Cronologia({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
-      <ol class="gdr-cronologia">
-        {viste.filter((x) => oggi === null || x.data.giorno <= oggi).map((x) => riga(x.nota, x.nota.data))}
-        {adesso}
-        {oggi !== null && viste.filter((x) => x.data.giorno > oggi).map((x) => riga(x.nota, x.nota.data))}
-      </ol>
-      {viste.length < datate.length && (
-        <button class="gdr-inizio" onClick={() => setTutte(true)}>
-          Mostra tutte e {datate.length}
-        </button>
-      )}
+      {[...periodi]
+        .sort((a, b) => a[0] - b[0])
+        .map(([k, voci]) => {
+          const prima = voci.filter((x) => oggi === null || x.data.giorno <= oggi),
+            dopo = oggi === null ? [] : voci.filter((x) => x.data.giorno > oggi);
+          const elenco = (
+            <ol class="gdr-cronologia">
+              {prima.map((x) => riga(x.nota, x.nota.data))}
+              {k === adessoIn && adesso}
+              {dopo.map((x) => riga(x.nota, x.nota.data))}
+            </ol>
+          );
+          // Aperto è il periodo di oggi: il passato lontano resta a un tocco.
+          return divisa ? (
+            <details key={k} class="gdr-periodo" open={k === adessoIn || (adessoIn === null && k === primo)}>
+              <summary>
+                {nomePeriodo(k)} <small>{voci.length}</small>
+              </summary>
+              {elenco}
+            </details>
+          ) : (
+            <div key={k}>{elenco}</div>
+          );
+        })}
       {senza.length > 0 && (
         <Sezione titolo="Senza una data">
           <ul class="gdr-cronologia">{senza.map((n) => riga(n, n.data))}</ul>

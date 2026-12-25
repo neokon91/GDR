@@ -1,7 +1,7 @@
 // TEMPO: orologi che avanzano e che cosa succede quando i giorni passano. Decide, non scrive.
 import { festa, leggiData, scriviData, type Calendario, type Data } from "./calendario";
 import { inCorsoOra, leggiRighe, scriviRiga } from "./meccaniche";
-import { lista, numero, testo, type Dati } from "./valori";
+import { lista, numero, testo, type Dati, perNome } from "./valori";
 
 /** Un orologio sta nelle proprietà di una nota: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
 export type Orologio = {
@@ -156,7 +156,7 @@ export function cronologia<T extends Voce>(
     else senza.push(nota);
   }
   return {
-    datate: datate.sort((a, b) => a.data.giorno - b.data.giorno || a.nota.nome.localeCompare(b.nota.nome)),
+    datate: datate.sort((a, b) => a.data.giorno - b.data.giorno || perNome(a.nota, b.nota)),
     senza,
   };
 }

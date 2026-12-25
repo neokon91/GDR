@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { senzaLink } from "../cuore/modello";
-import { testo } from "../cuore/valori";
+import { testo, perNome } from "../cuore/valori";
 import { Md, Sezione } from "./comuni";
 import { Tieni } from "./generatori";
 
@@ -11,7 +11,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
   // Prima quelle che valgono dove sta il gruppo.
   const qui = p.qui.intorno("tabella"),
     di = (n: Nota) => Number(qui.some((x) => x.file === n.file));
-  const tt = p.indice.diTipo("tabella").sort((a, b) => di(b) - di(a) || a.nome.localeCompare(b.nome)),
+  const tt = p.indice.diTipo("tabella").sort((a, b) => di(b) - di(a) || perNome(a, b)),
     [ultima, setUltima] = useState("");
   if (!tt.length) return null;
   const e = p.tabelle.esiti.get(ultima);
@@ -33,7 +33,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
           <Md p={p} testo={e.testo} path={ultima} classe="gdr-esito" />
           {prendi && (
             <button class="gdr-piccolo" onClick={() => prendi(e.testo)}>
-              Nelle note
+              Negli appunti
             </button>
           )}
           <Tieni

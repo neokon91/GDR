@@ -11,7 +11,7 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 
 1. Scarica `gdr-vault` dai rilasci. Finché non ce n'è uno, costruisci il vault (sotto) o prendilo da _Actions → vault_.
 2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su `vault/`, e accetta i plugin.
-3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e usa «Consulta».
+3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e apri «Catalogo».
 
 **Aggiornare:** scarica `gdr-aggiornamento` e scompattalo sopra il tuo vault, poi riavvia Obsidian. Contiene il plugin e il catalogo: note
 e impostazioni restano. Con [BRAT](https://github.com/TfTHacker/obsidian42-brat) basta aggiungere `neokon91/GDR`. Atlas si

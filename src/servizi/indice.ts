@@ -19,7 +19,7 @@ import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
 import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
-import { lista, numero, testo, type Dati } from "../cuore/valori";
+import { lista, numero, testo, type Dati, perNome } from "../cuore/valori";
 
 export type Nota = {
   file: TFile;
@@ -86,7 +86,7 @@ export class Indice {
   private sovrapponi(note: Map<string, Nota>): Nota | null {
     const { campagna, oggi } = this.gioco();
     const tutte = [...note.values()].filter((n) => n.tipo === "campagna");
-    const scelta = tutte.find((n) => n.file.path === campagna) ?? tutte.sort((a, b) => a.nome.localeCompare(b.nome))[0];
+    const scelta = tutte.find((n) => n.file.path === campagna) ?? tutte.sort(perNome)[0];
     const trova = (link: string, da: string) =>
       (link && this.app.metadataCache.getFirstLinkpathDest(link, da)?.path) || null;
     const scala =
@@ -225,9 +225,11 @@ export class Indice {
       if (tipi && !tipi.has(n.tipo)) continue;
       const nomi = [n.nome, ...lista(n.fm.aliases).map(testo)].map(piano);
       const i = nomi.findIndex((x) => parole.every((p) => x.includes(p)));
-      if (i >= 0) out.push([nomi.some((x) => x === c) ? 0 : nomi.some((x) => x.startsWith(c)) ? 1 : 2, n]);
+      // Le sessioni portano il nome della campagna: in fondo, o coprirebbero tutto il resto.
+      const dopo = n.tipo === "sessione" || n.tipo === "scontro" ? 3 : 0;
+      if (i >= 0) out.push([nomi.some((x) => x === c) ? 0 : dopo + (nomi.some((x) => x.startsWith(c)) ? 1 : 2), n]);
     }
-    return out.sort((a, b) => a[0] - b[0] || a[1].nome.localeCompare(b[1].nome)).map(([, n]) => n);
+    return out.sort((a, b) => a[0] - b[0] || perNome(a[1], b[1])).map(([, n]) => n);
   }
   /** Chi s'intende con un nome scritto a metà: «Tullia» è Tullia Ferro, se è l'unica. Si va a parole intere. */
   intesa(q: string, tipi: Set<string>): Nota | undefined {
@@ -311,9 +313,7 @@ export class Indice {
         if (nome && !conta.has(nome) && !this.app.metadataCache.getFirstLinkpathDest(nome, n.file.path))
           conta.set(nome, 1);
       }
-    return [...conta]
-      .map(([nome, volte]) => ({ nome, volte }))
-      .sort((a, b) => b.volte - a.volte || a.nome.localeCompare(b.nome));
+    return [...conta].map(([nome, volte]) => ({ nome, volte })).sort((a, b) => b.volte - a.volte || perNome(a, b));
   }
 
   /** Le note con un orologio, prima quelle più vicine alla fine. */

@@ -20,7 +20,7 @@ export class Consulta extends Modal {
   }
   onOpen() {
     this.modalEl.addClass("gdr-consulta");
-    this.setTitle(this.per?.titolo ?? "Consulta");
+    this.setTitle(this.per?.titolo ?? "Catalogo");
     render(<Catalogo p={this.p} prima={this.voce} per={this.per} chiudi={() => this.close()} />, this.contentEl);
   }
   onClose() {
@@ -71,7 +71,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                   scegliChi(v);
                 }}
               >
-                <Icona nome="copy" /> Una nota è come questo
+                <Icona nome="copy" /> Dai questi numeri a una nota
               </button>
             )}
             {!per && p.config.tipo(v.tipo) && (
