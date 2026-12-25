@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aggiungi, aggiungiRiga, leggiBlocco, scriviBlocco } from "../src/cuore/blocchi";
+import { aggiungi, aggiungiRiga, leggiBlocco, scriviBlocco, bloccoSano, proprietaRotte } from "../src/cuore/blocchi";
 
 const NOTA =
   "---\ntipo: sessione\n---\nprima\n\n```gdr-sessione\n# mio commento\nscene:\n  - testo: Il molo # qui\n    fatta: false\n```\n\ndopo ``` strano\n";
@@ -36,4 +36,18 @@ test("una riga in fondo a una tabella, senza chiudere il blocco per sbaglio", ()
   assert.equal(aggiungiRiga(t, "tabella", "```Nebbia"), "```gdr-tabella\nPioggia\nNebbia\n```\ndopo\n");
   assert.equal(aggiungiRiga("```gdr-tabella\n```", "tabella", "a $& b"), "```gdr-tabella\na $& b\n```");
   assert.equal(aggiungiRiga("ciao", "tabella", "a"), "ciao");
+});
+
+test("un blocco rotto dice la riga, e a chi raccoglie da molte note non dice niente", () => {
+  const nota = "```gdr-sessione\nscene: [aperta\n  x: : y\n```\n";
+  assert.throws(() => leggiBlocco(nota, "sessione"), /controlla la riga \d/);
+  assert.deepEqual(bloccoSano(nota, "sessione"), {});
+  assert.deepEqual(bloccoSano("niente", "sessione"), {});
+});
+
+test("si sa a quale riga le proprietà di una nota sono scritte male", () => {
+  assert.equal(proprietaRotte("---\ntipo: personaggio\nin_breve: uno: due\n---\nTesto"), 3);
+  assert.equal(proprietaRotte('---\ntipo: personaggio\nin_breve: "uno: due"\n---\n'), 0);
+  assert.equal(proprietaRotte("Testo\n---\na: b: c\n---\n"), 0);
+  assert.equal(proprietaRotte(""), 0);
 });

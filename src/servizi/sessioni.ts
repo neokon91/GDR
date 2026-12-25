@@ -1,6 +1,6 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
-import { aggiungi, leggiBlocco } from "../cuore/blocchi";
+import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
@@ -31,7 +31,7 @@ export class Sessioni {
   }
   /** Che cosa è successo in una sessione: scene fatte, segreti usciti, appunti. */
   async successo(s: Nota): Promise<string[]> {
-    const dati = leggiBlocco(await this.p.app.vault.cachedRead(s.file), "sessione") ?? {};
+    const dati = bloccoSano(await this.p.app.vault.cachedRead(s.file), "sessione");
     const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
     return [...new Set([...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)])].filter(Boolean);
   }

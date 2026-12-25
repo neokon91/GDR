@@ -2,7 +2,7 @@ import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { leggiBlocco } from "../cuore/blocchi";
+import { bloccoSano } from "../cuore/blocchi";
 import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
@@ -94,15 +94,12 @@ function Home({ p }: { p: Nucleo }) {
     let vivo = true;
     void (async () => {
       let out: string[] = [];
-      if (ultima)
-        try {
-          const d = leggiBlocco(await p.app.vault.cachedRead(ultima.file), "sessione") ?? {};
-          out = [...voci(d.scene, "fatta"), ...voci(d.segreti, "svelato")]
-            .filter((v) => !v.si)
-            .map((v) => senzaLink(v.testo));
-        } catch {
-          /* il blocco lo dice da sé, nella sua nota */
-        }
+      if (ultima) {
+        const d = bloccoSano(await p.app.vault.cachedRead(ultima.file), "sessione");
+        out = [...voci(d.scene, "fatta"), ...voci(d.segreti, "svelato")]
+          .filter((v) => !v.si)
+          .map((v) => senzaLink(v.testo));
+      }
       if (vivo) setAperto(out);
     })();
     return () => {

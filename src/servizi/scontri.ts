@@ -1,5 +1,5 @@
 // SCONTRI: si preparano qui, chi c'è e quanti sono; si giocano in Atlas VTT.
-import { aggiungi, leggiBlocco } from "../cuore/blocchi";
+import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { piano, type Voce } from "../cuore/catalogo";
 import { combattenti, leggiQuanti } from "../cuore/scontro";
 import { lista, testo, type Dati } from "../cuore/valori";
@@ -52,7 +52,7 @@ export class Scontri {
   }
   /** Porta in Atlas uno scontro senza aprirne la nota. */
   async inAtlas(n: Nota) {
-    const dati = leggiBlocco(await this.p.app.vault.cachedRead(n.file), "scontro") ?? {};
+    const dati = bloccoSano(await this.p.app.vault.cachedRead(n.file), "scontro");
     const cc = combattenti(dati);
     if (cc.length) await this.p.atlas.scontro(n.file.path, cc);
     else await this.p.note.apri(n.file);

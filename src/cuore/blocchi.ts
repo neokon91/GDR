@@ -14,13 +14,30 @@ export const corpoBlocco = (nota: string, tipo: string): string | null => fence(
 export function leggiCorpo(corpo: string): Dati {
   const doc = parseDocument(corpo);
   const primo = doc.errors[0];
-  if (primo) throw new Error(primo.message.split("\n")[0]);
+  if (primo) throw new Error(`controlla la riga ${primo.linePos?.[0].line ?? 1}`);
   return oggetto(doc.toJS());
+}
+
+/** La riga della nota dove le proprietà sono scritte male; 0 se vanno bene, o se non ce ne sono. */
+export function proprietaRotte(nota: string): number {
+  const m = /^---\r?\n([\s\S]*?)^---[ \t]*$/m.exec(nota);
+  if (!m || m.index) return 0;
+  const primo = parseDocument(m[1] ?? "").errors[0];
+  return primo ? (primo.linePos?.[0].line ?? 1) + 1 : 0;
 }
 
 export function leggiBlocco(nota: string, tipo: string): Dati | null {
   const corpo = corpoBlocco(nota, tipo);
   return corpo === null ? null : leggiCorpo(corpo);
+}
+
+/** Lo stesso, per chi raccoglie da molte note: un blocco rotto o che manca non ha niente da dire. Che è rotto lo dice lui, nella sua nota. */
+export function bloccoSano(nota: string, tipo: string): Dati {
+  try {
+    return leggiBlocco(nota, tipo) ?? {};
+  } catch {
+    return {};
+  }
 }
 
 /** Cambia il blocco `tipo` con `fn`. Se manca, o se il suo YAML è rotto, la nota torna identica. */

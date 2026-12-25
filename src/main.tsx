@@ -1,6 +1,6 @@
 // GDR NUCLEO: mondo, relazioni e sessioni. Nessun regolamento: il gioco è un modulo YAML.
 // Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
-import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, TFile } from "obsidian";
+import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, TFile, TFolder } from "obsidian";
 import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
@@ -42,6 +42,8 @@ type DatiPlugin = {
   tabelle: number;
   /** Le impronte dei modelli di scheda messi in Atlas: uno cambiato da chi gioca non si tocca più. */
   modelli: Record<string, number>;
+  /** Dove nascono le note di un tipo, quando la sua cartella ha cambiato nome o posto. */
+  cartelle: Record<string, string>;
   /** L'ultimo catalogo di cui si è già detto che è vecchio. */
   avvisato: string;
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
@@ -68,6 +70,7 @@ export default class Nucleo extends Plugin {
     modello: 0,
     tabelle: 0,
     modelli: {},
+    cartelle: {},
     avvisato: "",
     raccolta: "",
     oggi: "",
@@ -101,13 +104,15 @@ export default class Nucleo extends Plugin {
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
 
-  /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
+  /** Cose che valgono solo a schermo: le note col gioco in modifica, il campo a cui ridare il cursore, le righe a metà. */
   schermo = {
     aperte: new Set<string>(),
     compila: new Set<string>(),
     linguette: new Map<string, string>(),
     vivi: new Map<string, unknown>(),
     fuoco: "",
+    /** Le righe cominciate e non ancora mandate, per casella. */
+    bozze: new Map<string, string>(),
   };
   /** Lo chiede l'anteprima dei link di Obsidian. */
   hoverPopover = null;
@@ -135,6 +140,7 @@ export default class Nucleo extends Plugin {
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
     this.registerEvent(
       this.app.vault.on("rename", (f, prima) => {
+        if (f instanceof TFolder) this.spostata(f.path, prima);
         if (f instanceof TFile) {
           this.manutenzione.rinominata(f, prima);
           void this.atlas.rinominata(f, prima);
@@ -244,6 +250,14 @@ export default class Nucleo extends Plugin {
     );
     ctx.addChild(figlio);
     disegna(path);
+  }
+
+  /** La cartella di un tipo ha cambiato nome o posto: le note nuove nascono lì, e quella di prima non si ricrea. */
+  private spostata(path: string, prima: string) {
+    const suoi = this.config.modello.tipi.filter((t) => t.cartella === prima);
+    if (!suoi.length) return;
+    for (const t of suoi) this.dati.cartelle[t.id] = t.cartella = path;
+    void this.salva();
   }
 
   // --- Avvisare chi disegna ---
