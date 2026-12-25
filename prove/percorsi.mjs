@@ -1052,6 +1052,112 @@ prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo
   });
 });
 
+prova(
+  "quello che si trova finisce in cassa o in mano a qualcuno, coi PE si sale, gli indizi vicini si vedono",
+  async () => {
+    const { qui, dentro, leggi, attendi, nota, pagina } = o;
+    const chi = await dentro(async (n) => {
+      const link = (f) => n.note.link(f, "");
+      const cripta = await n.note.crea("luogo", "Cripta allagata", { genere: "dungeon", bottino: "40 mo e un calice" });
+      await app.vault.process(cripta, (t) =>
+        t.replace(
+          /```gdr-scheda\n[\s\S]*?```/,
+          (x) => `${x}\n\n\`\`\`gdr-stanze\nstanze:\n  - nome: Atrio\n    tesoro: 25 ma, una torcia eterna\n\`\`\``,
+        ),
+      );
+      await n.note.crea("indizio", "Impronte bagnate", { si_trova_in: [link(cripta)] });
+      await n.note.crea("luogo", "Covo del gruppo", {
+        genere: "rifugio",
+        mantenimento: "30 mo al mese",
+        ...n.campagne.allaNascita("luogo", "rifugio"),
+      });
+      await n.note.crea("creatura", "Verme della cripta");
+      const s = await n.note.crea("scontro", "Nella cripta");
+      await n.note.crea("sessione", "In cripta", { in_gioco: [link(cripta)] });
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const v = n.indice.tutte().find((x) => x.nome === "Verme della cripta");
+      await n.agganci.aMano(v, "pe", "20000");
+      await n.scontri.schieraScritto(s.path, "Verme della cripta");
+      return n.indice.gruppo().map((x) => x.nome);
+    });
+    const cassa = () =>
+      dentro((n) =>
+        n.cassa
+          .resta()
+          .map((x) => `${x.quante} ${x.che}`)
+          .join(", "),
+      );
+    await nota("Cripta allagata");
+    await qui('button[aria-label="40 mo in cassa"]').click();
+    await attendi(1200);
+    assert.equal(await cassa(), "40 mo");
+    assert.equal(await qui('button[aria-label="25 ma in cassa"]').count(), 0, "una stanza non ancora vista");
+    await qui('input[aria-label="Atrio: visitata"]').click();
+    await attendi(1000);
+    await qui('button[aria-label="25 ma in cassa"]').click();
+    await attendi(1000);
+    await qui(`button[aria-label="Torcia eterna a ${chi[0]}"]`).click();
+    await attendi(1200);
+    assert.ok(await leggi("Oggetti/Torcia eterna.md"));
+    // Un altro clic la toglie: non era stata presa.
+    await qui('button[aria-label="25 ma in cassa"]').click();
+    await attendi(1000);
+    assert.equal(await cassa(), "40 mo");
+
+    await nota("Cripta allagata");
+    await qui('button[aria-label="Atrio: fanne una nota"]').click();
+    await attendi(1500);
+    const atrio = await dentro((n) => {
+      const x = n.indice.tutte().find((x) => x.nome.startsWith("Atrio") && x.fm.bottino);
+      return x && { path: x.file.path, bottino: x.fm.bottino };
+    });
+    assert.equal(atrio?.bottino, "25 ma, una torcia eterna");
+    await dentro((n, path) => app.vault.delete(n.note.file(path)), atrio.path);
+
+    await nota("Covo del gruppo");
+    await qui("button", { hasText: "Paga 30 mo dalla cassa" }).click();
+    await attendi(1200);
+    assert.equal(await cassa(), "10 mo");
+    assert.match(await leggi("Luoghi/Covo del gruppo.md"), /pagato_il:/);
+
+    await nota("Nella cripta");
+    await qui("button", { hasText: "Lo scontro è finito" }).click();
+    await qui("button", { hasText: "Aggiungi alle schede" }).click();
+    await attendi(2000);
+    assert.ok(await qui("button", { hasText: "Già nelle schede" }).isDisabled());
+    const prima = await dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+    await dentro((n) => n.apriHome());
+    await attendi(1000);
+    await qui(".gdr-livello button", { hasText: /^Salgono$/ }).click();
+    await attendi(2000);
+    const dopo = await dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+    assert.ok(
+      dopo.every((x, i) => x > prima[i]),
+      `${prima} → ${dopo}`,
+    );
+    await qui(".gdr-cassa > button").click();
+    await pagina.keyboard.type("4 mo per una corda");
+    await qui(".gdr-cassa button", { hasText: "Spesa" }).click();
+    await attendi(1000);
+    assert.equal(await cassa(), "6 mo");
+
+    await nota("In cripta");
+    await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+    await qui('input[aria-label="Impronte bagnate"]').click();
+    await attendi(1200);
+    assert.match(await leggi("Sessioni/In cripta.md"), /in_gioco:[\s\S]*Impronte bagnate/);
+    await dentro(async () => {
+      for (const x of [
+        "Sessioni/In cripta",
+        "Scontri/Nella cripta",
+        "Luoghi/Covo del gruppo",
+        "Luoghi/Cripta allagata",
+      ])
+        await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
+    });
+  },
+);
+
 prova("una nota scritta male si dice, e non ferma il resto", async () => {
   const { qui, dentro, leggi, attendi, nota } = o;
   const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";

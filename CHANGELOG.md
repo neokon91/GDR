@@ -1,12 +1,16 @@
 # Novità
 
-## 0.1.1
+## 0.2.0
 
 **Novità**
 
 - **Bottino:** a fine scontro si scrive come si parla («200 mo, una spada d'argento») e un clic lo dà a un personaggio. Le monete si dividono, quello che c'è nel catalogo arriva coi suoi numeri.
 - **Livello del gruppo:** si scrive una volta per tutti, dalla Home o dallo scontro; «Tutti salgono di uno» se i livelli sono diversi.
 - **Missioni al tavolo:** mentre giochi un clic le segna accettate, completate o fallite, e la sessione se lo ricorda. Da una missione si aggiungono subito chi la affida, il luogo, un indizio, un segreto.
+- **Cassa del gruppo:** nella Home, quanto avete e da dove viene. Ci finiscono con un clic le monete di scontri, luoghi e missioni, e da lì si paga il mantenimento del rifugio.
+- **Tesori ovunque:** il clic per dire chi prende che cosa vale anche per le stanze visitate, i luoghi e la ricompensa di una missione.
+- **Punti esperienza:** dopo uno scontro si sommano alle schede, e la Home dice chi può salire. Se salite a tappe, ignorateli.
+- **Indizi vicini:** in «Gioca» compaiono da soli quelli del posto in cui siete e delle missioni accettate.
 - **Date senza anno:** «20 aprile» prende l'anno in corso; una scadenza, il prossimo 20 aprile.
 
 **Correzioni**
@@ -22,7 +26,7 @@
 - **Giocanti:** «Calcola» scrive anche i PF attuali; niente più «Tattica» e «Punto debole». Il gruppo è in ordine alfabetico.
 - **Persone improvvisate:** i mestieri vanno bene per uomini e donne.
 
-**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.1.1.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.1.1.zip`.
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.2.0.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.2.0.zip`.
 
 ## 0.1.0
 

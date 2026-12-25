@@ -1322,6 +1322,23 @@ button.gdr-dado {
 .gdr-bottino .gdr-riga {
   margin: var(--size-4-1) 0;
 }
+.gdr-cassa {
+  margin: var(--size-4-1) 0;
+}
+.gdr-cassa .gdr-movimenti {
+  margin: var(--size-4-1) 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-movimenti li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-1);
+  align-items: center;
+}
+.gdr-movimenti li > button {
+  margin-left: auto;
+}
 .gdr-livello input[type="number"] {
   width: 4.5rem;
 }

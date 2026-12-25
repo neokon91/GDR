@@ -2,6 +2,7 @@ import { leggibile } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { Spartisci } from "./bottino";
 import { LinkNota, Quando, Sezione } from "./comuni";
 
 /** Da qui a dove può andare una missione al tavolo, e la riga che resta nella sessione. */
@@ -57,16 +58,22 @@ export function Incarichi(props: { p: Nucleo; path: string; inGioco: Nota[]; ann
   return (
     <Sezione titolo="Missioni">
       {missioni.map((n) => (
-        <div key={n.file.path} class="gdr-riga gdr-fila">
-          <LinkNota p={p} nota={n} da={path} />
-          {n.fm.status === "active" && p.tempo.riconosce(testo(n.fm.entro)) && (
-            <span>
-              <small>{p.tempo.passata(testo(n.fm.entro)) ? "scaduta" : "scade"}</small>{" "}
-              <Quando p={p} data={testo(n.fm.entro)} />
-            </span>
+        <div key={n.file.path} class="gdr-fila">
+          <div class="gdr-riga">
+            <LinkNota p={p} nota={n} da={path} />
+            {n.fm.status === "active" && p.tempo.riconosce(testo(n.fm.entro)) && (
+              <span>
+                <small>{p.tempo.passata(testo(n.fm.entro)) ? "scaduta" : "scade"}</small>{" "}
+                <Quando p={p} data={testo(n.fm.entro)} />
+              </span>
+            )}
+            <StatoMissione p={p} nota={n} annota={annota} />
+          </div>
+          {n.fm.status === "done" && testo(n.fm.rewards) && (
+            <div class="gdr-bottino">
+              <Spartisci p={p} da={n} scritto={testo(n.fm.rewards)} motivo="ricompensa" />
+            </div>
           )}
-          <StatoMissione p={p} nota={n} annota={annota} />
-          {!!testo(n.fm.rewards) && n.fm.status === "done" && <small>Ricompensa: {testo(n.fm.rewards)}</small>}
         </div>
       ))}
     </Sezione>

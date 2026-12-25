@@ -21,9 +21,12 @@ import {
 } from "../cuore/meccaniche";
 import { cheCose, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { numero, testo, type Dati } from "../cuore/valori";
+import { conMigliaia, leggiMovimento } from "../cuore/cassa";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
+import { Spartisci } from "./bottino";
+import { CassaDelGruppo } from "./cassa";
 import { Conseguenze } from "./conseguenze";
 import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
@@ -448,6 +451,8 @@ export function Rifugio(props: Props) {
   const integrita = numero(nota.fm.integrita) ?? 5,
     grado = props.tipo.campi.find((c) => c.chiave === "integrita")?.opzioni[integrita - 1]?.nome,
     oggi = p.tempo.oggi(),
+    somma = leggiMovimento(nota.fm.mantenimento),
+    costo = somma && somma.quante > 0 ? somma : null,
     conto = p.tempo.daPagare().find((x) => x.nota.file.path === nota.file.path);
   const metti = (n: number, paga: boolean) =>
     cambia(p, nota, (fm) => {
@@ -475,6 +480,19 @@ export function Rifugio(props: Props) {
             Pagato
           </button>
         )}
+        {oggi !== null && costo && p.cassa.righe().length > 0 && (
+          <button
+            class="gdr-piccolo"
+            onClick={() =>
+              void p.annulla.insieme(async () => {
+                await p.note.cambiaFm(nota.file, (fm) => void (fm.pagato_il = p.dati.oggi));
+                await p.cassa.segna({ ...costo, quante: -costo.quante, per: p.cassa.motivo("mantenimento", nota) });
+              })
+            }
+          >
+            <Icona nome="coins" /> Paga {conMigliaia(costo.quante)} {costo.che} dalla cassa
+          </button>
+        )}
         <button class="gdr-piccolo" disabled={integrita <= 1} onClick={() => metti(integrita - 1, oggi !== null)}>
           Trascurato
         </button>
@@ -496,6 +514,20 @@ export function Rifugio(props: Props) {
   );
 }
 
+/** Il bottino scritto in un luogo, da dare a chi lo trova. */
+function Tesoro({ p, nota }: Props) {
+  const scritto = testo(nota.fm.bottino);
+  if (!scritto || !p.indice.gruppo().length) return null;
+  return (
+    <section class="gdr-meccanica gdr-bottino">
+      <h3>
+        Chi lo prende <Segreto />
+      </h3>
+      <Spartisci p={p} da={nota} scritto={scritto} motivo="tesoro" />
+    </section>
+  );
+}
+
 const PANNELLI: Record<string, FunctionComponent<Props>> = {
   campagna: PannelloCampagna,
   incontro: Incontro,
@@ -507,6 +539,8 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   scorta: Scorta,
   effetti: Effetti,
   rifugio: Rifugio,
+  tesoro: Tesoro,
+  cassa: ({ p, nota }) => (p.cassa.dove()?.file === nota.file ? <CassaDelGruppo p={p} /> : null),
   reputazione: Reputazione,
   trattativa: PannelloTrattativa,
   carattere: Carattere,

@@ -1,3 +1,4 @@
+import type { TFile } from "obsidian";
 import { aTesta, pezziDiBottino } from "../cuore/bottino";
 import { piano } from "../cuore/catalogo";
 import { testo } from "../cuore/valori";
@@ -5,20 +6,27 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, LinkNota } from "./comuni";
 
-/** Che cosa resta sul campo, e chi lo prende: un clic fa la nota dell'oggetto, se non c'è, e gliela mette in mano. */
-export function Bottino({ p, scontro, nemici }: { p: Nucleo; scontro: Nota; nemici: Nota[] }) {
+type Che = {
+  p: Nucleo;
+  /** La nota da cui viene: uno scontro, un luogo, una missione. */
+  da: Nota;
+  /** Scritto come si parla. */
+  scritto: string;
+  /** Come si chiama nella cassa del gruppo. */
+  motivo: string;
+  /** Chi lo aveva: gli oggetti suoi passano di mano. */
+  nemici?: Nota[];
+  /** Un oggetto che era addosso a qualcuno, e non era scritto. */
+  preso?: (file: TFile) => Promise<unknown>;
+};
+/** Un pezzo per riga, e un clic per dire chi lo prende: la nota dell'oggetto nasce lì, se non c'è. */
+export function Spartisci({ p, da, scritto, motivo, nemici = [], preso }: Che) {
   const gruppo = p.indice.gruppo(),
     possiede = p.config.modello.relazioni.find((r) => r.id === "possiede");
-  if (!possiede || !p.config.tipo("oggetto")) return null;
+  if (!possiede || !p.config.tipo("oggetto") || !gruppo.length) return null;
   const diChi = (o: Nota) =>
     p.indice.legami(o).filter((l) => l.relazione.id === "possiede" && l.inversa && !l.finito && l.altra);
-  // Quello che avevano addosso resta in elenco anche dopo che è passato di mano: era scritto nel loro bottino o da loro.
-  const scritti = pezziDiBottino(
-    [scontro, ...nemici]
-      .map((n) => testo(n.fm.bottino))
-      .filter(Boolean)
-      .join("\n"),
-  );
+  const scritti = pezziDiBottino(scritto);
   const addosso = nemici.flatMap((n) =>
     p.indice.legami(n).flatMap((l) => (l.relazione.id === "possiede" && !l.inversa && l.altra ? [l.altra] : [])),
   );
@@ -44,10 +52,58 @@ export function Bottino({ p, scontro, nemici }: { p: Nucleo; scontro: Nota; nemi
         { file, nome: file.basename, tipo: "oggetto", fm: {} },
         { relazione: possiede, inversa: false },
       );
-      // Era addosso a un nemico: resta scritto qui che viene da questo scontro.
       if (addosso.some((x) => x.file === file) && !scritti.some((x) => piano(x.nome) === piano(nome)))
-        await aggiungi(p.note.link(file, scontro.file.path));
+        await preso?.(file);
     });
+  return (
+    <>
+      {righe.map(({ nome, o, monete }) => {
+        const riga = monete && p.cassa.da(da, monete);
+        return (
+          <div key={nome} class="gdr-riga">
+            {o ? <LinkNota p={p} nota={o} da={da.file.path} /> : <span>{nome}</span>}
+            {monete ? (
+              <>
+                <small>{aTesta(monete.quante, gruppo.length)}</small>
+                {p.cassa.dove() && (
+                  <button
+                    class="gdr-piccolo"
+                    aria-pressed={!!riga}
+                    aria-label={`${nome} in cassa`}
+                    title="Le segna nella cassa del gruppo, nella Home"
+                    onClick={() =>
+                      void p.annulla.insieme(() =>
+                        riga ? p.cassa.togli(riga) : p.cassa.segna({ ...monete, per: p.cassa.motivo(motivo, da) }),
+                      )
+                    }
+                  >
+                    In cassa
+                  </button>
+                )}
+              </>
+            ) : (
+              gruppo.map((g) => (
+                <button
+                  key={g.file.path}
+                  class="gdr-piccolo"
+                  aria-pressed={!!o && diChi(o).some((l) => l.altra!.file === g.file)}
+                  aria-label={`${nome} a ${g.nome}`}
+                  onClick={() => prende(nome, o, g)}
+                >
+                  {g.nome}
+                </button>
+              ))
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** A fine scontro: che cosa resta sul campo, e chi lo prende. */
+export function Bottino({ p, scontro, nemici }: { p: Nucleo; scontro: Nota; nemici: Nota[] }) {
+  if (!p.indice.gruppo().length) return null;
   const aggiungi = (t: string) =>
     p.note.cambiaFm(scontro.file, (fm) => {
       fm.bottino = [testo(fm.bottino).replace(/[,.;\s]+$/, ""), t].filter(Boolean).join(", ");
@@ -55,26 +111,18 @@ export function Bottino({ p, scontro, nemici }: { p: Nucleo; scontro: Nota; nemi
   return (
     <div class="gdr-bottino">
       <h4>Bottino</h4>
-      {righe.map(({ nome, o, monete }) => (
-        <div key={nome} class="gdr-riga">
-          {o ? <LinkNota p={p} nota={o} da={scontro.file.path} /> : <span>{nome}</span>}
-          {monete ? (
-            <small>{aTesta(monete[0], gruppo.length)}</small>
-          ) : (
-            gruppo.map((g) => (
-              <button
-                key={g.file.path}
-                class="gdr-piccolo"
-                aria-pressed={!!o && diChi(o).some((l) => l.altra!.file === g.file)}
-                aria-label={`${nome} a ${g.nome}`}
-                onClick={() => prende(nome, o, g)}
-              >
-                {g.nome}
-              </button>
-            ))
-          )}
-        </div>
-      ))}
+      <Spartisci
+        p={p}
+        da={scontro}
+        scritto={[scontro, ...nemici]
+          .map((n) => testo(n.fm.bottino))
+          .filter(Boolean)
+          .join("\n")}
+        motivo="bottino"
+        nemici={nemici}
+        // Resta scritto qui che viene da questo scontro.
+        preso={(file) => aggiungi(p.note.link(file, scontro.file.path))}
+      />
       <Aggiungi
         p={p}
         id={scontro.file.path + "bottino"}

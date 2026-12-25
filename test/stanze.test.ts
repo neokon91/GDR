@@ -6,8 +6,8 @@ import { conStanze, stanze } from "../src/cuore/stanze";
 
 test("stanze: anche scritte a mano, solo col nome", () => {
   const s = stanze({ stanze: ["Atrio", { nome: "Cripta", vista: "gelo", nasconde: "un varco", visitata: true }, {}] });
-  assert.deepEqual(s[0], { i: 0, nome: "Atrio", vista: "", nasconde: "", visitata: false });
-  assert.deepEqual(s[1], { i: 1, nome: "Cripta", vista: "gelo", nasconde: "un varco", visitata: true });
+  assert.deepEqual(s[0], { i: 0, nome: "Atrio", vista: "", nasconde: "", tesoro: "", visitata: false });
+  assert.deepEqual(s[1], { i: 1, nome: "Cripta", vista: "gelo", nasconde: "un varco", tesoro: "", visitata: true });
   assert.equal(s[2]!.nome, "Senza nome");
   assert.deepEqual(stanze({}), []);
 });

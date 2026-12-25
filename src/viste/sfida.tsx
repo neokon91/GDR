@@ -3,6 +3,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";
+import { haCrescita, peDi } from "../cuore/livelli";
 import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -189,7 +190,8 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
     x.nota && (x.nota.tipo === "personaggio" || x.nota.fm.unica === true) ? [x.nota] : [],
   );
   const pe = m ? chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0) : 0,
-    quanti = p.indice.gruppo().length;
+    quanti = p.indice.gruppo().length,
+    aTesta = quanti ? Math.floor(pe / quanti) : 0;
   if (!cc.length) return null;
   if (!aperto && !testo(nota.fm.esito))
     return (
@@ -201,9 +203,27 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
     <section class="gdr-meccanica">
       <h3>Dopo lo scontro</h3>
       {pe > 0 && quanti > 0 && (
-        <p>
-          {conPunti(pe)} PE, {conPunti(Math.floor(pe / quanti))} a testa.
-        </p>
+        <div class="gdr-riga">
+          <span>
+            {conPunti(pe)} PE, {conPunti(aTesta)} a testa.
+          </span>
+          {m && haCrescita(m.regole) && aTesta > 0 && (
+            <button
+              class="gdr-piccolo"
+              disabled={!!nota.fm.pe_dati}
+              title="Si sommano a quelli di ogni giocante; la Home dice chi può salire di livello"
+              onClick={() =>
+                void p.annulla.insieme(async () => {
+                  for (const n of p.indice.gruppo())
+                    await p.agganci.aMano(n, "pe", peDi(m.regole, p.qui.numeri(n)) + aTesta);
+                  await p.note.cambiaFm(nota.file, (fm) => void (fm.pe_dati = aTesta));
+                })
+              }
+            >
+              {nota.fm.pe_dati ? "Già nelle schede" : "Aggiungi alle schede"}
+            </button>
+          )}
+        </div>
       )}
       <Campo pedine={sulCampo.filter((x) => nemici.has(x.path) || nemici.has(x.nome))} />
       <Feriti p={p} pedine={sulCampo} />

@@ -9,6 +9,7 @@ import { pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo, useNome, ridaiFuoco } from "./comuni";
+import { Spartisci } from "./bottino";
 import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;
@@ -52,8 +53,9 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
       else d.deleteIn([...dove, chiave]);
     });
   const file = destinazione(s.nome) && /^\[\[/.test(s.nome) ? p.note.risolvi(s.nome, path) : null;
-  const nota = file && p.indice.nota(file.path);
-  const campo = (chiave: "vista" | "nasconde", etichetta: string, aiuto: string) => (
+  const nota = file && p.indice.nota(file.path),
+    qui = p.indice.nota(path);
+  const campo = (chiave: "vista" | "nasconde" | "tesoro", etichetta: string, aiuto: string) => (
     <Riga
       p={p}
       id={`${path}|${s.i}|${chiave}`}
@@ -109,7 +111,14 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           <Icona nome="eye" />
           {campo("vista", "che cosa si vede", "Che cosa si vede entrando")}
           <Icona nome="eye-off" />
-          {campo("nasconde", "contenuto nascosto", "Segreti, trappole, tesori")}
+          {campo("nasconde", "contenuto nascosto", "Segreti, trappole")}
+          <Icona nome="gem" />
+          {campo("tesoro", "tesoro", "Che cosa trovano: es. 40 mo, una pozione")}
+        </div>
+      )}
+      {!nota && s.visitata && s.tesoro && qui && (
+        <div class="gdr-bottino">
+          <Spartisci p={p} da={qui} scritto={s.tesoro} motivo={`${senzaLink(s.nome)}, tesoro`} />
         </div>
       )}
       <Insidie p={p} path={path} s={s} />

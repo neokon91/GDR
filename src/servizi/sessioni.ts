@@ -144,6 +144,24 @@ export class Sessioni {
     );
   }
 
+  /** Gli indizi che si possono trovare adesso: nel posto in cui si è, o su una missione accettata. */
+  indiziVicini(s: Nota): { nota: Nota; perche: string }[] {
+    const { indice, qui } = this.p,
+      gia = new Set(qui.verso(s, "in_gioco")),
+      posti = new Set([...gia].filter((n) => n.tipo === "luogo"));
+    const luogo = qui.luogo();
+    if (luogo) posti.add(luogo);
+    return indice.diTipo("indizio").flatMap((nota) => {
+      if (nota.fm.svelato === true || gia.has(nota)) return [];
+      const dove = qui.verso(nota, "si_trova_in").find((n) => posti.has(n));
+      if (dove) return [{ nota, perche: `a ${dove.nome}` }];
+      // Se si sa che è altrove, qui non si trova.
+      if (qui.verso(nota, "si_trova_in").length) return [];
+      const su = qui.verso(nota, "porta_a").find((n) => n.tipo === "missione" && n.fm.status === "active" && !n.altrui);
+      return su ? [{ nota, perche: `per ${su.nome}` }] : [];
+    });
+  }
+
   /** Chi i giocatori possono avere davanti: chi è fra le note utili, chi è nominato nelle scene, chi sta dove sono loro. */
   presenti(utili: Nota[], path: string, testi: string[]): Nota[] {
     const nominati = testi

@@ -264,7 +264,7 @@ regole:
     righe:
       - [classe, livello, background]
       - [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
-      - [pf, pf_max, ca, iniziativa, bc, velocita]
+      - [pf, pf_max, ca, iniziativa, bc, velocita, pe]
     sigle:
       {
         forza: FOR,
@@ -293,6 +293,32 @@ regole:
         stregone: 6,
         warlock: 8,
       }
+  # Quanto vale ogni moneta, in rame.
+  monete: { mp: 1000, mo: 100, me: 50, ma: 10, mr: 1 }
+  # Punti esperienza per arrivare a ogni livello, dal primo.
+  crescita:
+    [
+      0,
+      300,
+      900,
+      2700,
+      6500,
+      14000,
+      23000,
+      34000,
+      48000,
+      64000,
+      85000,
+      100000,
+      120000,
+      140000,
+      165000,
+      195000,
+      225000,
+      265000,
+      305000,
+      355000,
+    ]
   # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.
   sfida:
     nomi: [bassa, moderata, alta]

@@ -392,6 +392,7 @@ campi:
   complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
   scorta:
     { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  cassa: { etichetta: Cassa del gruppo, tipo: lista, segreto: true, pannello: cassa, aiuto: "Es. +200 mo, bottino" }
   pagare_ogni: { etichetta: Ogni quanti giorni, tipo: numero, segreto: true, pannello: rifugio }
   turno_ogni: { etichetta: Avanza ogni, tipo: numero, segreto: true, pannello: obiettivi }
   turno_il: { etichetta: Ultimo turno, segreto: true, pannello: obiettivi, aiuto: "Es. 12 marzo 1021" }
@@ -581,6 +582,7 @@ tipi:
         "Una fazione": { tipo: fazione }
         "Una divinità": { tipo: divinita }
         "Un'epoca": { tipo: epoca }
+    pannelli: [cassa]
     linguette:
       Ambientazione: [Ambientazione, Magia e tecnica, mappa]
       Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
@@ -602,6 +604,7 @@ tipi:
       tono: { base: true }
       temi: { base: true }
       gruppo: { base: true }
+      cassa: {}
       diverso: { base: true }
       tutti_sanno: { base: true }
       cambia: { base: true }
@@ -665,7 +668,7 @@ tipi:
         La sua cultura: { tipo: cultura, relazione: appartiene_a }
         Un segreto: { tipo: segreto, relazione: -riguarda }
         Una tabella: { tipo: tabella, relazione: -si_trova_in }
-    pannelli: [rifugio, conseguenze]
+    pannelli: [rifugio, tesoro, conseguenze]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
       Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
@@ -1667,7 +1670,7 @@ tipi:
       aggiungi:
         "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
         "Una missione": { tipo: missione, relazione: -campagna }
-    pannelli: [campagna]
+    pannelli: [campagna, cassa]
     linguette:
       Storia: [Storia]
       Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
@@ -1684,6 +1687,7 @@ tipi:
       stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }
       oggi: {}
       gruppo: { base: true }
+      cassa: {}
       gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
       cambia: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
       domande: {}

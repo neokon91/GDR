@@ -65,9 +65,22 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
 }
 
 /** Un indizio è una nota: la spunta sta nelle sue proprietà, così vale anche nelle altre sessioni. */
-export function Indizio({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
+export function Indizio(props: {
+  p: Nucleo;
+  path: string;
+  nota: Nota;
+  perche?: string;
+  /** Se non è ancora fra le sue note, trovarlo ce lo mette: resta scritto quando l'hanno trovato. */
+  sessione?: Nota;
+}) {
+  const { p, path, nota, perche, sessione } = props;
   const svelato = nota.fm.svelato === true;
-  const segna = (si: boolean) => void p.campagne.segna(nota, "svelato", si);
+  const segna = (si: boolean) =>
+    void p.annulla.insieme(async () => {
+      const relazione = p.config.modello.relazioni.find((r) => r.id === "in_gioco");
+      if (si && sessione && relazione) await p.legami.lega(sessione, nota, { relazione, inversa: false });
+      await p.campagne.segna(nota, "svelato", si);
+    });
   return (
     <div class={`gdr-voce ${svelato ? "gdr-fatta" : ""}`}>
       <input
@@ -77,7 +90,7 @@ export function Indizio({ p, path, nota }: { p: Nucleo; path: string; nota: Nota
         onChange={(e) => segna(e.currentTarget.checked)}
       />
       <div>
-        <LinkNota p={p} nota={nota} da={path} />
+        <LinkNota p={p} nota={nota} da={path} /> {perche && <small>{perche}</small>}
       </div>
     </div>
   );

@@ -50,6 +50,8 @@ type Props = {
   segreti: VoceSessione[];
   inGioco: Legame[];
   indizi: Nota[];
+  /** Da scoprire qui, anche se nessuno li ha messi fra le note utili. */
+  vicini: { nota: Nota; perche: string }[];
 };
 
 /** Quello che serve alle tre fasi: le voci del blocco e le note collegate. */
@@ -64,6 +66,7 @@ export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
     scene: voci(dati.scene, "fatta"),
     segreti: voci(dati.segreti, "svelato"),
     indizi: inGioco.flatMap((l) => (["indizio", "segreto"].includes(l.altra?.tipo ?? "") ? [l.altra!] : [])),
+    vicini: p.sessioni.indiziVicini(nota),
   };
 }
 /** I dati di un blocco letti dalla nota, per chi li mostra fuori dalla nota; null finché non si leggono, o se sono rotti. */
@@ -304,7 +307,7 @@ function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota 
 }
 
 export function Gioca(props: Props & { davanti?: Nota[] }) {
-  const { p, path, nota, dati, scene, segreti, inGioco, indizi, davanti = [] } = props;
+  const { p, path, nota, dati, scene, segreti, inGioco, indizi, vicini, davanti = [] } = props;
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
@@ -331,9 +334,18 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Incarichi p={p} path={path} inGioco={presenti} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
-      {segreti.length + indizi.length > 0 && (
+      {segreti.length + indizi.length + vicini.length > 0 && (
         <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>
-          {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
+          {indizi.length + vicini.length > 0 && (
+            <>
+              {indizi.map((n) => (
+                <Indizio key={n.file.path} p={p} path={path} nota={n} />
+              ))}
+              {vicini.map((x) => (
+                <Indizio key={x.nota.file.path} p={p} path={path} nota={x.nota} perche={x.perche} sessione={nota} />
+              ))}
+            </>
+          )}
         </Elenco>
       )}
       {minacce.length > 0 && (
