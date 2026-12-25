@@ -28,7 +28,7 @@ import { Conseguenze } from "./conseguenze";
 import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
-import { Icona, LinkNota, Segreto } from "./comuni";
+import { Icona, LinkNota, prontoDentro, Segreto } from "./comuni";
 import { Righe } from "./righe";
 
 type Props = { p: Nucleo; nota: Nota; tipo: Tipo };
@@ -58,7 +58,7 @@ function Pannello(props: { titolo: string; segreto?: boolean; vuoto?: boolean; c
       </button>
     );
   return (
-    <section class="gdr-meccanica">
+    <section class="gdr-meccanica" ref={aperto ? prontoDentro : null}>
       <h3>
         {titolo} {segreto && <Segreto />}
       </h3>

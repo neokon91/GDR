@@ -20,7 +20,6 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
     tipo = nota && p.config.tipo(nota.tipo);
   const luogo = nota && p.indice.legami(nota).find((l) => l.relazione.id === "si_trova_in" && !l.inversa)?.altra;
   const interi = cc.map((c) => Number(c.quanti)),
-    manca = p.atlas.sistemaMancante(),
     totale = interi.reduce((a, b) => a + b, 0);
   const quanti = totale > 0 ? `${totale} ${totale === 1 ? "partecipante" : "partecipanti"}` : "";
   const cambia = (fn: Cambia) => void p.note.cambiaBlocco(path, "scontro", fn);
@@ -70,14 +69,6 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </div>
-      {manca && cc.length > 0 && (
-        <details class="gdr-piano">
-          <summary>Sui token mancano le condizioni</summary>
-          Si scelgono in Atlas, una volta sola: <b>Gestione risorse</b>, il menu <b>⋯</b> accanto al nome della
-          collezione, <b>Impostazioni della collezione</b>, <b>Sistema di gioco</b>, <b>{manca}</b>, <b>Salva</b>. Poi
-          tasto destro su un token.
-        </details>
-      )}
       <Difficolta p={p} path={path} cc={cc} />
       <DopoLoScontro p={p} path={path} dati={dati} />
       {nota && tipo && (

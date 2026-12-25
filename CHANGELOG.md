@@ -19,5 +19,5 @@ Gli altri tre file (`main.js`, `manifest.json`, `styles.css`) sono il solo plugi
 **Da sapere**
 
 - Non è ancora stato provato su un telefono vero, su carta e giocando online.
-- Le condizioni sui token vanno accese una volta in Atlas (il `Leggimi` dice dove) e hanno i nomi in inglese.
+- L'interfaccia di Atlas è in inglese; le condizioni e le schede dei token sono in italiano.
 - Fai ogni tanto una copia della cartella: è una prima versione.

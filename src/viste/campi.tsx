@@ -18,7 +18,7 @@ import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { RigheDi } from "./rivelazioni";
-import { Icona, Quando, Segreto } from "./comuni";
+import { Icona, prontoDentro, Quando, Segreto } from "./comuni";
 
 const VUOTO: Record<Campo["tipo"], unknown> = {
   testo: "",
@@ -116,14 +116,23 @@ export function Campi({
   // Un campo di base vuoto si vede comunque: nella nota non serve.
   const fisso = (c: Campo) => (parte ? consueti.has(c) : base(c));
   const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !fisso(c));
-  const aggiungi = (c: Campo) => scrivi(c, VUOTO[c.tipo]);
+  const aggiungi = (c: Campo) => {
+    p.schermo.fuoco = file.path + c.chiave;
+    scrivi(c, VUOTO[c.tipo]);
+  };
+  /** Il campo appena aggiunto aspetta di essere scritto: il cursore è già lì. */
+  const appenaNato = (c: Campo) => (el: HTMLElement | null) => {
+    if (!el?.isShown() || p.schermo.fuoco !== file.path + c.chiave) return;
+    p.schermo.fuoco = "";
+    prontoDentro(el);
+  };
   const riga = (c: Campo) => (
     <div key={c.chiave}>
       <dt>
         {c.etichetta}
         {c.segreto && <Segreto />}
       </dt>
-      <dd>
+      <dd ref={appenaNato(c)}>
         {c.tipo === "righe" ? (
           <RigheDi p={p} nota={nota} campo={c} />
         ) : (

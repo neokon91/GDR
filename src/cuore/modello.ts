@@ -142,6 +142,8 @@ export type Modulo = {
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
+  /** Le impostazioni della raccolta di Atlas per questo gioco: sistema, condizioni, griglia. */
+  atlas: Dati;
   /** Che cosa la scheda di ogni tipo prende dal mondo, seguendo le relazioni. */
   agganci: Record<string, Aggancio[]>;
   /** I campi di testo che raccolgono da più parti, separati da virgole. */
@@ -641,6 +643,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     ),
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
     statblock: perTipo(g.statblock, testo),
+    atlas: oggetto(g.atlas),
     regole: oggetto(g.regole),
   };
 }

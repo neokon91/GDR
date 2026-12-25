@@ -145,6 +145,7 @@
 .gdr-campi dd {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--size-4-1);
   min-height: var(--input-height);
@@ -159,8 +160,11 @@
 /* Il campo cresce col testo: una copia invisibile dà l'altezza, senza misurare da script. */
 .gdr-cresce {
   display: grid;
-  flex: 1;
+  flex: 1 1 10rem;
   min-width: 0;
+}
+.gdr-campi dd > .gdr-errore {
+  flex-basis: 100%;
 }
 .gdr-cresce::after {
   content: attr(data-testo) " ";

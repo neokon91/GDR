@@ -125,6 +125,9 @@ export const pronta = (el: HTMLInputElement | null) => {
     el.focus();
   }
 };
+/** Lo stesso per quello che la contiene: il cursore va alla sua prima casella. */
+export const prontoDentro = (el: HTMLElement | null) =>
+  pronta(el?.querySelector<HTMLInputElement>("input:not([type=checkbox]), textarea, select") ?? null);
 
 /** Ridà il cursore a chi lo aveva prima che la nota si ridisegnasse. La stessa nota può essere aperta anche in una scheda nascosta: a quella non spetta. */
 export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
