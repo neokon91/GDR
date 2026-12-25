@@ -19,7 +19,7 @@ import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
 import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
-import { lista, numero, testo, type Dati, perNome } from "../cuore/valori";
+import { lista, numero, perNome, pieno, testo, type Dati } from "../cuore/valori";
 
 export type Nota = {
   file: TFile;
@@ -137,6 +137,18 @@ export class Indice {
         });
       }
     return out;
+  }
+
+  private usatiDi: { per: unknown; campi: Map<string, Set<string>> } = { per: null, campi: new Map() };
+  /** I campi che almeno una nota di questo tipo ha scritto: sono quelli che a questo mondo servono. */
+  usati(tipo: string): ReadonlySet<string> {
+    const per = this.leggi();
+    if (this.usatiDi.per !== per) this.usatiDi = { per, campi: new Map() };
+    const gia = this.usatiDi.campi.get(tipo);
+    if (gia) return gia;
+    const ora = new Set(this.diTipo(tipo).flatMap((n) => Object.keys(n.fm).filter((k) => pieno(n.fm[k]))));
+    this.usatiDi.campi.set(tipo, ora);
+    return ora;
   }
 
   /** Quante lettere ha il testo di una nota, senza proprietà né blocchi: Obsidian lo sa già, non si rilegge il file. */

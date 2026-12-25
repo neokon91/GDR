@@ -60,14 +60,7 @@ export class Impostazioni extends PluginSettingTab {
       new Setting(el)
         .setName(k.nome)
         .setDesc(k.descrizione + " Spegnerlo non cancella le note.")
-        .addToggle((t) =>
-          t.setValue(p.dati.pacchetti.includes(k.id)).onChange(async (v) => {
-            p.dati.pacchetti = v ? [...p.dati.pacchetti, k.id] : p.dati.pacchetti.filter((x) => x !== k.id);
-            await p.salva();
-            await p.config.carica();
-            await p.manutenzione.aggiornaTabelle();
-          }),
-        );
+        .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
     const raccolte = p.atlas.raccolte();
     if (raccolte.length > 1)
       new Setting(el)

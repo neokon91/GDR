@@ -8,6 +8,7 @@ import {
   diBase,
   leggibile,
   perSezione,
+  inVista,
   riguarda,
   senzaLink,
   type Campo,
@@ -296,6 +297,8 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
             const suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []);
             const scritti = suoi.filter(visto),
               vuoti = suoi.filter((c) => !visto(c) && riguarda(c, che)),
+              consueti = inVista(vuoti, che, p.indice.usati(tipo.id)),
+              altri = vuoti.filter((c) => !consueti.includes(c)),
               note = collegate(sua.relazioni, true);
             if (!scritti.length && !vuoti.length && !note.length) return null;
             return (
@@ -311,11 +314,20 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
                 )}
                 {vuoti.length > 0 && (
                   <div class="gdr-riga gdr-mancano">
-                    {vuoti.map((c) => (
+                    {consueti.map((c) => (
                       <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
                         <Icona nome="plus" /> {c.etichetta}
                       </button>
                     ))}
+                    {altri.length > 0 && (
+                      <button
+                        class="gdr-lieve gdr-piccolo"
+                        title={altri.map((c) => c.etichetta).join(", ")}
+                        onClick={() => scegliCampo(p, tipo, altri, comincia)}
+                      >
+                        <Icona nome="search" /> Altri {altri.length}
+                      </button>
+                    )}
                   </div>
                 )}
               </section>

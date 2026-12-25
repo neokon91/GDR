@@ -316,6 +316,13 @@ export default class Nucleo extends Plugin {
     }
     await this.salva();
   }
+  /** Accende o spegne un pacchetto di tipi. Le note restano come sono. */
+  async accendi(id: string, si: boolean) {
+    this.dati.pacchetti = [...this.dati.pacchetti.filter((x) => x !== id), ...(si ? [id] : [])];
+    await this.salva();
+    await this.config.carica();
+    await this.manutenzione.aggiornaTabelle();
+  }
   /** Dal primo avvio: tre note già collegate fra loro. Quello che è vuoto non si crea. */
   async comincia(r: PrimoMondo) {
     // Prima il nome del mondo: ci sono note che nascono portandolo con sé.

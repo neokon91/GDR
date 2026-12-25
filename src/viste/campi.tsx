@@ -5,6 +5,7 @@ import {
   aParte,
   cheCose,
   diBase,
+  inVista,
   leggibile,
   perSezione,
   riguarda,
@@ -86,13 +87,26 @@ export function Campi({
   // In Panoramica solo l'essenziale; in una linguetta tutto quello che riguarda il suo tema, anche vuoto.
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
+  // Delle sezioni di una linguetta, i campi che qui si usano: quelli mai usati si cercano da «Aggiungi campo».
+  const consueti = new Set(
+    tipo.sezioni.flatMap((x) =>
+      parte?.sezioni.includes(x.titolo)
+        ? inVista(
+            tipo.campi.filter((c) => x.campi.includes(c.chiave) && riguarda(c, che)),
+            che,
+            p.indice.usati(tipo.id),
+          )
+        : [],
+    ),
+  );
   const visti = tipo.campi.filter((c) => {
     if (aParte(c)) return false;
     const suo = Object.hasOwn(fm, c.chiave);
-    if (parte) return dentro.has(c.chiave) && (suo || riguarda(c, che));
+    if (parte) return dentro.has(c.chiave) && (suo || consueti.has(c));
     return base(c) || (suo && (parte === undefined || !nominati.includes(c.chiave)));
   });
-  const assenti = tipo.campi.filter((c) => parte === undefined && !aParte(c) && riguarda(c, che) && !visti.includes(c));
+  const cercabile = (c: Campo) => (parte ? dentro.has(c.chiave) : parte === undefined);
+  const assenti = tipo.campi.filter((c) => cercabile(c) && !aParte(c) && riguarda(c, che) && !visti.includes(c));
   const testa = visti.filter((c) => IN_TESTA.includes(c.chiave));
   const sezioni = perSezione(
     tipo,
@@ -100,7 +114,8 @@ export function Campi({
     tipo.sezioni.length ? "Altri dettagli" : "",
   );
   // Un campo di base vuoto si vede comunque: nella nota non serve.
-  const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !parte && !base(c));
+  const fisso = (c: Campo) => (parte ? consueti.has(c) : base(c));
+  const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !fisso(c));
   const aggiungi = (c: Campo) => scrivi(c, VUOTO[c.tipo]);
   const riga = (c: Campo) => (
     <div key={c.chiave}>
@@ -116,7 +131,7 @@ export function Campi({
         )}
         {c.chiave === tipo.data && <Quando p={p} data={testo(fm[c.chiave])} />}
         {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
-        {!parte && !base(c) && !leggibile(c, fm[c.chiave]) && (
+        {!fisso(c) && !leggibile(c, fm[c.chiave]) && (
           <button
             class="gdr-x clickable-icon"
             aria-label={`Togli ${c.etichetta}`}

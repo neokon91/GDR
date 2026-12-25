@@ -340,6 +340,16 @@ export const cheCose = (campi: Campo[], fm: Dati): string[] =>
 /** Se un campo si vede anche vuoto. Finché il genere non c'è, solo quelli di base per tutti: il resto dipende da lui. */
 export const diBase = (c: Campo, che: string[]): boolean =>
   riguarda(c, che) && (Array.isArray(c.base) ? c.base.some((x) => che.includes(x)) : c.base);
+const POCHI = 3;
+/**
+ * Fra i campi vuoti di una sezione, quelli da tenere in vista: di base, o già usati in un'altra nota di questo tipo. Gli
+ * altri si cercano. Se da cercare sarebbero pochi, si vedono tutti; se di consueti non ce n'è, si vedono i primi.
+ */
+export function inVista(campi: Campo[], che: string[], usati: ReadonlySet<string>): Campo[] {
+  const consueti = campi.filter((c) => diBase(c, che) || usati.has(c.chiave));
+  if (campi.length - consueti.length < POCHI) return campi;
+  return consueti.length ? consueti : campi.slice(0, 2);
+}
 
 const COLORI = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
 const IMMAGINI = ["ritratto", "stemma", "fascia"] as const;

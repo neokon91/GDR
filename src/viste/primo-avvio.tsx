@@ -10,17 +10,22 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     [chi, setChi] = useState(""),
     [guaio, setGuaio] = useState(""),
     [gente, setGente] = useState(""),
+    [profondo, setProfondo] = useState(p.dati.pacchetti.includes("profondo")),
     [via, setVia] = useState(false);
   const parti = async (e: Event) => {
     e.preventDefault();
     if (!mondo.trim() || via) return;
     setVia(true);
     try {
-      await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio, gente });
+      await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio, gente: profondo ? gente : "" });
       document.querySelector(".gdr-home")?.scrollIntoView();
     } finally {
       setVia(false);
     }
+  };
+  const scegliProfondo = async (v: boolean) => {
+    setProfondo(v);
+    await p.accendi("profondo", v);
   };
   const riga = (id: string, etichetta: string, aiuto: string, v: string, set: (t: string) => void) => (
     <label htmlFor={id}>
@@ -46,6 +51,21 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
         {p.contenuti.raccolte.some((r) => r.gioco === gioco) && (
           <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Catalogo», nella Home.</small>
         )}
+      </label>
+      <label class="gdr-spunta" htmlFor="gdr-profondo">
+        <input
+          id="gdr-profondo"
+          type="checkbox"
+          checked={profondo}
+          onChange={(e) => void scegliProfondo(e.currentTarget.checked)}
+        />
+        <span>
+          <b>Worldbuilding profondo</b>
+          <small class="gdr-piano">
+            Popoli, culture, divinità, lingue, epoche, leggende, leggi, risorse e magia. Si accende e si spegne quando
+            vuoi, dalle impostazioni.
+          </small>
+        </span>
       </label>
       <h2>Da dove vuoi cominciare?</h2>
       <p class="gdr-piano">

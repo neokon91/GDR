@@ -86,6 +86,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Tipi, campi, legami e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
 - **Calendario:** mesi, settimana e feste si modificano nelle impostazioni, senza toccare file.
 - **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.
+- **Aggiornare:** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento` sopra questo vault e riapri. Cambiano solo il plugin e il catalogo: note e impostazioni restano. Non usare il pacchetto del vault intero, che è per chi comincia.
 - Dopo ogni modifica a mano: *Impostazioni → GDR Nucleo → Rileggi*.
 
 Le note sono file Markdown, leggibili anche senza il plugin.

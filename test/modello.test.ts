@@ -9,6 +9,7 @@ import {
   chiaveLegame,
   conMotivo,
   diBase,
+  inVista,
   leggiModello,
   nomeFile,
   titolo,
@@ -299,4 +300,14 @@ test("le linguette coprono tutte le sezioni, una volta ciascuna", () => {
     assert.ok(pezzi.includes("assi"), t.id);
     assert.ok(t.linguette.length <= 4, `${t.id}: troppe linguette`);
   }
+});
+
+test("in vista i campi di base e quelli già usati; gli altri si cercano", () => {
+  const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;
+  const liberi = t.campi.filter((c) => !diBase(c, []) && !c.asse).slice(0, 6);
+  const usato = new Set([liberi[4]!.chiave]);
+  assert.deepEqual(inVista(liberi, [], usato), [liberi[4]]);
+  assert.deepEqual(inVista(liberi, [], new Set()), liberi.slice(0, 2));
+  // Per cercarne due non vale la pena di nasconderli.
+  assert.deepEqual(inVista(liberi.slice(0, 2), [], new Set()), liberi.slice(0, 2));
 });

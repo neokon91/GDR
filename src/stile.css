@@ -846,6 +846,13 @@ button.gdr-dado {
   width: 100%;
   height: 2.5rem;
 }
+.gdr-avvio .gdr-spunta {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+.gdr-avvio .gdr-spunta small {
+  display: block;
+}
 .gdr-avvio button {
   justify-self: start;
 }

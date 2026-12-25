@@ -17,7 +17,9 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 /** I modelli delle prime versioni, che non tenevano il conto di quelli messi. */
-const VECCHI: Record<string, number[]> = { "Creatura 5.5e.atlastemplate": [2743788300, 3357776971, 3231548933] };
+const VECCHI: Record<string, number[]> = {
+  "Creatura 5.5e.atlastemplate": [223409976, 2743788300, 3357776971, 3231548933],
+};
 
 type Token = TokenAtlas;
 /** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
