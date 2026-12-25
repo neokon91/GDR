@@ -392,6 +392,14 @@ campi:
   complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
   scorta:
     { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  merce:
+    {
+      etichetta: In vendita,
+      tipo: lista,
+      pannello: bottega,
+      segreto: true,
+      aiuto: "Es. 3 × Pozione di guarigione, 50 mo",
+    }
   cassa: { etichetta: Cassa del gruppo, tipo: lista, segreto: true, pannello: cassa, aiuto: "Es. +200 mo, bottino" }
   pagare_ogni: { etichetta: Ogni quanti giorni, tipo: numero, segreto: true, pannello: rifugio }
   turno_ogni: { etichetta: Avanza ogni, tipo: numero, segreto: true, pannello: obiettivi }
@@ -668,7 +676,7 @@ tipi:
         La sua cultura: { tipo: cultura, relazione: appartiene_a }
         Un segreto: { tipo: segreto, relazione: -riguarda }
         Una tabella: { tipo: tabella, relazione: -si_trova_in }
-    pannelli: [rifugio, tesoro, conseguenze]
+    pannelli: [bottega, rifugio, tesoro, conseguenze]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
       Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
@@ -775,6 +783,7 @@ tipi:
       comanda: { per: [insediamento] }
       abitanti: { per: [quartiere], base: true }
       servizi: { per: [insediamento, quartiere, edificio], base: true }
+      merce: { per: [insediamento, quartiere, edificio] }
       popolazione: { per: [regione, insediamento, quartiere] }
       ricchezza: { per: [insediamento, quartiere] }
       economia: { per: [regione, insediamento, quartiere] }

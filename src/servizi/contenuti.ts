@@ -1,6 +1,6 @@
 // CONTENUTI: le raccolte in `_gdr/contenuti`, da consultare e da portare nel mondo.
 import { Notice, type TFile } from "obsidian";
-import { leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
+import { alPlurale, leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
 import { scriviGioco } from "../cuore/gioco";
 import { rendi } from "../cuore/modelli";
 import type { Dati } from "../cuore/valori";
@@ -16,8 +16,20 @@ export class Contenuti {
   raccolte: Raccolta[] = [];
   constructor(private p: Nucleo) {}
 
+  /** Gli oggetti per nome: una bottega ne cerca tanti, tutti insieme. */
+  private oggetti: { gioco: string; voci: Voce[]; nomi: Map<string, Voce> } | null = null;
+  private diNome() {
+    const { gioco } = this.p.dati;
+    if (this.oggetti?.gioco !== gioco) {
+      const voci = this.voci().filter((v) => v.tipo === "oggetto");
+      this.oggetti = { gioco, voci, nomi: new Map(voci.map((v) => [piano(v.nome), v])) };
+    }
+    return this.oggetti!;
+  }
+
   async carica(guai: string[]) {
     this.raccolte = [];
+    this.oggetti = null;
     for (const f of await this.p.config.elenca(CARTELLA, /\.json$/)) {
       try {
         const r = leggiRaccolta(await this.p.app.vault.adapter.read(f), f);
@@ -27,6 +39,7 @@ export class Contenuti {
         guai.push(`${f}: ${(e as Error).message}`);
       }
     }
+    this.oggetti = null;
   }
   /** Se questa raccolta è uscita con una versione precedente del plugin. */
   vecchia(r: Raccolta): boolean {
@@ -126,6 +139,26 @@ export class Contenuti {
     const scheda = this.p.config.modulo?.schede[v.tipo];
     const valori = scheda && Object.keys(v.gioco).length ? rendi(scheda, v.gioco) : "";
     return [valori, v.testo].filter(Boolean).join("\n\n");
+  }
+  /** L'oggetto che si chiama così: la nota del mondo se c'è, o la voce del catalogo. Con «2 pozioni» si cerca la pozione. */
+  oggetto(nome: string, quanti = 1): { nome: string; o: Nota | null; voce: Voce | null } {
+    const cerca = <T extends { nome: string }>(tra: T[], uguale: T | undefined): T | null => {
+      // Il catalogo ha anche voci al plurale, che parlano di tutta la famiglia.
+      return (quanti > 1 && tra.find((x) => x !== uguale && alPlurale(x.nome, nome))) || uguale || null;
+    };
+    const suo = piano(nome),
+      note = this.p.indice.diTipo("oggetto"),
+      { voci, nomi } = this.diNome();
+    const o = cerca(
+        note,
+        note.find((x) => piano(x.nome) === suo),
+      ),
+      voce = cerca(voci, nomi.get(suo));
+    return { nome: o?.nome ?? voce?.nome ?? nome, o, voce };
+  }
+  /** La sua nota; se non c'è ancora nasce adesso, coi numeri del catalogo. */
+  async notaOggetto(x: { nome: string; o: Nota | null; voce: Voce | null }): Promise<TFile | null> {
+    return x.o?.file ?? (x.voce ? this.crea(x.voce) : this.p.note.crea("oggetto", x.nome));
   }
   /** Una voce diventa una nota del mondo, coi suoi numeri: da lì in poi è tua. */
   async crea(v: Voce): Promise<TFile | null> {

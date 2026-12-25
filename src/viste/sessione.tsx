@@ -360,7 +360,28 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       <MosseDelPosto p={p} prendi={annota} />
       <TabelleRapide p={p} prendi={annota} />
       <Generatori p={p} prendi={annota} />
+      <Limiti p={p} />
     </>
+  );
+}
+
+/** Quello di cui a questo tavolo non si parla: a portata d'occhio quando si improvvisa. */
+function Limiti({ p }: { p: Nucleo }) {
+  const n = p.campagne.attiva() ?? p.indice.mondo(),
+    tipo = n && p.config.tipo(n.tipo);
+  const righe = ["fuori", "velati"].flatMap((k) => {
+    const c = tipo?.campi.find((c) => c.chiave === k),
+      cose = lista(n?.fm[k]).map(testo).filter(Boolean);
+    return c && cose.length ? [`${c.etichetta}: ${cose.join(", ")}`] : [];
+  });
+  if (!n || !righe.length) return null;
+  return (
+    <Sezione titolo="Al vostro tavolo">
+      {righe.map((r) => (
+        <p key={r}>{r}.</p>
+      ))}
+      <LinkNota p={p} nota={n} da="" />
+    </Sezione>
   );
 }
 

@@ -388,6 +388,7 @@ const PANNELLI = [
   "scorta",
   "effetti",
   "rifugio",
+  "bottega",
   "tesoro",
   "cassa",
   "reputazione",

@@ -11,6 +11,9 @@
 - **Tesori ovunque:** il clic per dire chi prende che cosa vale anche per le stanze visitate, i luoghi e la ricompensa di una missione.
 - **Quantità:** «2 pozioni di guarigione» si danno una alla volta, e nella scheda si legge quante ne ha ciascuno. Anche «scheletri x4» trova lo Scheletro del catalogo.
 - **Avversari inventati:** chi non è nel catalogo diventa una creatura da riempire, direttamente dallo scontro.
+- **Botteghe:** gli scaffali si riempiono dal catalogo, coi prezzi. Un clic compra e paga la cassa; si contratta, e il gruppo può rivendere quello che ha trovato.
+- **Chi potrebbe esserci?** Uno scontro propone avversari adatti al terreno, al livello del gruppo e alla difficoltà che vuoi. Le creature del tuo mondo che vivono lì vengono prima.
+- **Al vostro tavolo:** gli argomenti da evitare, scritti nel mondo o nella campagna, si leggono anche mentre giochi.
 - **Punti esperienza:** dopo uno scontro si sommano alle schede, e la Home dice chi può salire. Se salite a tappe, ignorateli.
 - **Indizi vicini:** in «Gioca» compaiono da soli quelli del posto in cui siete e delle missioni accettate.
 - **Date senza anno:** «20 aprile» prende l'anno in corso; una scadenza, il prossimo 20 aprile.

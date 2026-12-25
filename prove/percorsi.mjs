@@ -1184,6 +1184,56 @@ prova(
   },
 );
 
+prova("in bottega si compra e si vende con la cassa, e uno scontro si propone dal posto", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  const chi = await dentro(async (n) => {
+    await n.cassa.segna({ quante: 1000, che: "mo", per: "prova" });
+    await n.note.crea("luogo", "Spezieria di Nilde", { genere: "edificio", merce: ["Amuleto di osso, 7 mo"] });
+    await n.note.crea("luogo", "Bosco cedro", { genere: "natura", terreno: "foresta" });
+    await n.note.crea("scontro", "Nel cedro", { si_trova_in: ["[[Bosco cedro]]"] });
+    return n.indice.gruppo().map((x) => x.nome);
+  });
+  await attendi(1200);
+  const cassa = () => dentro((n) => n.cassa.resta().find((x) => x.che === "mo").quante);
+  const partenza = await cassa();
+  await nota("Spezieria di Nilde");
+  await qui(".gdr-bottega button", { hasText: "Merce nuova" }).click();
+  await attendi(1500);
+  const merce = await dentro((n) => n.indice.tutte().find((x) => x.nome === "Spezieria di Nilde").fm.merce);
+  assert.ok(merce.length > 6 && merce[0] === "Amuleto di osso, 7 mo", merce.join("; "));
+  const campo = qui(".gdr-bottega input[type=text]");
+  await campo.fill("3 scudi");
+  await campo.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /3 × Scudo, 10 mo/);
+  await qui(`button[aria-label="${chi[0]} compra Scudo"]`).click();
+  await attendi(1500);
+  assert.equal(await cassa(), partenza - 10);
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /2 × Scudo, 10 mo/);
+  await qui(".gdr-bottega summary").click();
+  await qui(`button[aria-label="${chi[0]} vende Scudo"]`).click();
+  await attendi(1500);
+  assert.equal(await cassa(), partenza - 5);
+  assert.doesNotMatch(
+    await dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede ?? []), chi[0]),
+    /Scudo/,
+  );
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /3 × Scudo, 10 mo/);
+
+  await nota("Nel cedro");
+  await qui("button", { hasText: "Chi potrebbe esserci" }).click();
+  assert.equal(await qui('select[aria-label="Terreno"]').inputValue(), "foresta");
+  await qui("button", { hasText: "Proponi" }).click();
+  await attendi(500);
+  await qui(".gdr-chi-arriva button", { hasText: "Schiera" }).first().click();
+  await attendi(1200);
+  assert.match(await leggi("Scontri/Nel cedro.md"), /voce: dnd\.mostro\./);
+  await dentro(async () => {
+    for (const x of ["Scontri/Nel cedro", "Luoghi/Bosco cedro", "Luoghi/Spezieria di Nilde"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
+  });
+});
+
 prova("una nota scritta male si dice, e non ferma il resto", async () => {
   const { qui, dentro, leggi, attendi, nota } = o;
   const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";

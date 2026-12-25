@@ -20,6 +20,7 @@ import { Note } from "./servizi/note";
 import { Qui } from "./servizi/qui";
 import { Reputazioni } from "./servizi/reputazione";
 import { Riepiloghi } from "./servizi/riepilogo";
+import { Botteghe } from "./servizi/botteghe";
 import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
@@ -94,6 +95,7 @@ export default class Nucleo extends Plugin {
   eredita = new Eredita(this);
   campagne = new Campagne(this);
   cassa = new Cassa(this);
+  botteghe = new Botteghe(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);

@@ -20,11 +20,12 @@ import {
   type Posizione,
 } from "../cuore/meccaniche";
 import { cheCose, riguarda, type Campo, type Tipo } from "../cuore/modello";
-import { numero, testo, type Dati } from "../cuore/valori";
+import { lista, numero, testo, type Dati } from "../cuore/valori";
 import { conMigliaia, leggiMovimento } from "../cuore/cassa";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
+import { BancoVendita } from "./bottega";
 import { Spartisci } from "./bottino";
 import { CassaDelGruppo } from "./cassa";
 import { Conseguenze } from "./conseguenze";
@@ -514,6 +515,15 @@ export function Rifugio(props: Props) {
   );
 }
 
+const NEGOZI = ["edificio", "quartiere", "insediamento"];
+function InVendita({ p, nota }: Props) {
+  if (!NEGOZI.includes(testo(nota.fm.genere)) && !lista(nota.fm.merce).length) return null;
+  return (
+    <Pannello titolo="In vendita" segreto vuoto={!lista(nota.fm.merce).length}>
+      <BancoVendita p={p} nota={nota} />
+    </Pannello>
+  );
+}
 /** Il bottino scritto in un luogo, da dare a chi lo trova. */
 function Tesoro({ p, nota }: Props) {
   const scritto = testo(nota.fm.bottino);
@@ -540,6 +550,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   effetti: Effetti,
   rifugio: Rifugio,
   tesoro: Tesoro,
+  bottega: InVendita,
   cassa: ({ p, nota }) => (p.cassa.dove()?.file === nota.file ? <CassaDelGruppo p={p} /> : null),
   reputazione: Reputazione,
   trattativa: PannelloTrattativa,

@@ -105,6 +105,9 @@ export class Qui {
     const nota: Nota = { file, nome: file.basename, tipo, fm: {} };
     const voce = numeri && p.contenuti.voci().find((v) => v.nome === numeri && p.contenuti.scambiaNumeri(v, tipo));
     if (voce) await p.agganci.collega(nota, voce);
+    // Una bottega apre con gli scaffali pieni.
+    const bottega = tipo === "luogo" && genere === "edificio" && p.botteghe.diSolito({ ...nota, fm: suoi });
+    if (bottega) await p.botteghe.rifornisci(nota, bottega);
     return nota;
   }
 

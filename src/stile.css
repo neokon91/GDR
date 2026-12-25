@@ -1322,6 +1322,20 @@ button.gdr-dado {
 .gdr-bottino .gdr-riga {
   margin: var(--size-4-1) 0;
 }
+.gdr-bottega > .gdr-riga {
+  margin: var(--size-4-1) 0;
+}
+.gdr-bottega > .gdr-merce {
+  margin: 0;
+}
+.gdr-merce {
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+}
+.gdr-chi-arriva .gdr-riga-testo,
+.gdr-merce .gdr-riga-testo {
+  flex: 1 1 10rem;
+}
 .gdr-cassa {
   margin: var(--size-4-1) 0;
 }

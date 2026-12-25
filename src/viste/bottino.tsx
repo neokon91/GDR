@@ -1,6 +1,6 @@
 import type { TFile } from "obsidian";
 import { aTesta, leggiParte, perVolta, pezziDiBottino, scriviParte } from "../cuore/bottino";
-import { alPlurale, piano } from "../cuore/catalogo";
+import { piano } from "../cuore/catalogo";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -29,29 +29,11 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
   const addosso = nemici.flatMap((n) =>
     p.indice.legami(n).flatMap((l) => (l.relazione.id === "possiede" && !l.inversa && l.altra ? [l.altra] : [])),
   );
-  /** Con «2 pozioni» si cerca la pozione. */
-  const cerca = <T extends { nome: string }>(tra: T[], nome: string, quanti: number) => {
-    const uguale = tra.find((x) => piano(x.nome) === piano(nome));
-    // Il catalogo ha anche voci al plurale, che parlano di tutta la famiglia.
-    const uno = quanti > 1 ? tra.find((x) => x !== uguale && alPlurale(x.nome, nome)) : undefined;
-    return uno ?? uguale ?? null;
-  };
   const righe = [
     ...addosso.map((o) => ({ nome: o.nome, quanti: 1, o, voce: null, monete: undefined })),
     ...scritti
       .filter((x) => !addosso.some((o) => piano(o.nome) === piano(x.nome)))
-      .map((x) => {
-        const o = x.monete ? null : cerca(p.indice.diTipo("oggetto"), x.nome, x.quanti);
-        const voce =
-          o || x.monete
-            ? null
-            : cerca(
-                p.contenuti.voci().filter((v) => v.tipo === "oggetto"),
-                x.nome,
-                x.quanti,
-              );
-        return { ...x, nome: o?.nome ?? voce?.nome ?? x.nome, o, voce };
-      }),
+      .map((x) => ({ ...x, ...(x.monete ? { o: null, voce: null } : p.contenuti.oggetto(x.nome, x.quanti)) })),
   ];
   type Riga = (typeof righe)[number];
   const parti = lista(da.fm.spartito).flatMap((v) => leggiParte(v) ?? []);
@@ -76,7 +58,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
   };
   const prende = ({ nome, quanti, o, voce }: Riga, g: Nota) =>
     void p.annulla.insieme(async () => {
-      const file = o?.file ?? (voce ? await p.contenuti.crea(voce) : await p.note.crea("oggetto", nome));
+      const file = await p.contenuti.notaOggetto({ nome, o, voce });
       if (!file) return;
       const suoi = ha(nome, g),
         presi = gruppo.reduce((n, x) => n + ha(nome, x), 0);

@@ -18,6 +18,15 @@ const QUANTI = new RegExp(`^(\\d{1,3}|${NUMERI.join("|")})\\s+(?=\\p{L})`, "iu")
 const DOPO_LE_MONETE = /(\d\s+(?:m[oaerp]|monet[ae](?:\s+(?:d['’]\s*|di\s+)\p{L}+)?))\s+e(?=\s)/giu;
 const ARTICOLO = /^(?:un['’]\s*|un[oa]?\s+|il\s+|l['’]\s*|l[oae]\s+|i\s+|gli\s+)/iu;
 
+export const togliArticolo = (t: string): string => t.replace(ARTICOLO, "").trim();
+/** «due pozioni», «2 pozioni»: quante, e di che cosa. */
+export function conta(t: string): { quanti: number; nome: string } {
+  const n = QUANTI.exec(t);
+  return n
+    ? { quanti: Number(n[1]) || NUMERI.indexOf(n[1]!.toLowerCase()) + 2, nome: t.slice(n[0].length) }
+    : { quanti: 1, nome: t };
+}
+
 export function pezziDiBottino(t: string): Pezzo[] {
   const cose = new Map<string, Pezzo>(),
     monete = new Map<string, number>();
@@ -27,7 +36,7 @@ export function pezziDiBottino(t: string): Pezzo[] {
     .split(/[,;\n](?![^[]*\]\])|\.(?=\s|$)|\s+e\s+(?=\d|un[oa]?\s|(?:un|l)['’]|(?:il|lo|la|i|gli|le)\s|\[\[)/iu)) {
     const scritto = x.trim().replace(/^e\s+/i, "");
     const link = /^[^[]*(\[\[[^\]]+\]\])/.exec(scritto)?.[1];
-    const nome = link ? destinazione(link).split("/").pop()! : scritto.replace(ARTICOLO, "").trim();
+    const nome = link ? destinazione(link).split("/").pop()! : togliArticolo(scritto);
     if (!nome) continue;
     const m = MONETE.exec(nome);
     if (m) {
@@ -36,9 +45,7 @@ export function pezziDiBottino(t: string): Pezzo[] {
       monete.set(che, (monete.get(che) ?? 0) + Number(m[1]!.replaceAll(".", "")));
       continue;
     }
-    const n = link ? null : QUANTI.exec(nome),
-      cosa = n ? nome.slice(n[0].length) : nome,
-      quanti = n ? Number(n[1]) || NUMERI.indexOf(n[1]!.toLowerCase()) + 2 : 1;
+    const { nome: cosa, quanti } = link ? { nome, quanti: 1 } : conta(nome);
     if (!cose.has(cosa.toLowerCase()))
       cose.set(cosa.toLowerCase(), { nome: cosa.charAt(0).toUpperCase() + cosa.slice(1), quanti });
   }
