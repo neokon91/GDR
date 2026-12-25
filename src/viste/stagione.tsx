@@ -25,7 +25,7 @@ function guai(p: Nucleo, n: Nota): Nota[] {
       (x.tipo === "pericolo" && x.fm.stato === "attivo"),
   );
 }
-export function notizie(p: Nucleo): Notizia[] {
+function notizie(p: Nucleo): Notizia[] {
   const vicini = new Set([...p.qui.giro(), ...p.qui.intorno("luogo", "fazione")]);
   const prima = (nn: Nota[]) => [...nn].sort((a, b) => Number(vicini.has(b)) - Number(vicini.has(a))).slice(0, QUANTI);
   const posti = prima(p.indice.diTipo("luogo").filter((n) => n.fm.genere === "insediamento")).map((nota): Notizia => {

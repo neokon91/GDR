@@ -1,5 +1,5 @@
 // STAGIONE: fra un'avventura e l'altra passano mesi. Un dado per ogni insediamento, casata e rifugio; niente si scrive da sé.
-export type Annata = { detto: string; verso: 1 | 0 | -1 };
+type Annata = { detto: string; verso: 1 | 0 | -1 };
 /** Come è andata un'annata in un insediamento, con 2d6. Chi ha carestie o pericoli in corso tira peggio. */
 export function annata(totale: number): Annata {
   if (totale <= 3) return { detto: "un anno da dimenticare: raccolti persi, gente che parte", verso: -1 };

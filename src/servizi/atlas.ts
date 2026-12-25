@@ -16,11 +16,6 @@ import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** I modelli delle prime versioni, che non tenevano il conto di quelli messi. */
-const VECCHI: Record<string, number[]> = {
-  "Creatura 5.5e.atlastemplate": [223409976, 2743788300, 3357776971, 3231548933],
-};
-
 /** Il sistema di Atlas che corrisponde a un nostro gioco: porta con sé condizioni e misure. */
 const SISTEMI: Record<string, string> = { dnd55: "D&D 5e", cairn: "Cairn" };
 
@@ -110,8 +105,7 @@ export class Atlas {
         nostro = impronta(json);
       if (ora !== null && ora !== json) {
         // Diverso da quello di adesso: se è uno dei nostri di prima si aggiorna, se l'ha cambiato qualcuno è suo.
-        const messi = [this.p.dati.modelli[nome], ...(VECCHI[nome] ?? [])];
-        if (!messi.includes(impronta(ora))) continue;
+        if (this.p.dati.modelli[nome] !== impronta(ora)) continue;
       }
       if (ora !== json) {
         await this.p.note.cartella(CARTELLA);

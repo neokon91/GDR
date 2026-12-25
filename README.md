@@ -9,17 +9,16 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 
 ## Usarlo
 
-1. Scarica `gdr-vault` dai rilasci. Finché non ce n'è uno, costruisci il vault (sotto) o prendilo da _Actions → vault_.
-2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su `vault/`, e accetta i plugin.
+1. Scarica `gdr-vault` dalla [pagina dei rilasci](https://github.com/neokon91/GDR/releases/latest) e scompattalo in una cartella nuova.
+2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su quella cartella, e accetta i plugin.
 3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e apri «Catalogo».
 
-**Aggiornare:** scarica `gdr-aggiornamento` e scompattalo sopra il tuo vault, poi riavvia Obsidian. Contiene il plugin e il catalogo: note
-e impostazioni restano. Con [BRAT](https://github.com/TfTHacker/obsidian42-brat) basta aggiungere `neokon91/GDR`. Atlas si
-aggiorna da sé fra i plugin della community.
+**Aggiornare:** la 0.1.0 è la prima versione. Dalle prossime ci sarà un file apposta, da scompattare sopra il vault senza toccare le note.
+Le novità sono in [CHANGELOG.md](CHANGELOG.md).
 
 **Rete:** il plugin si collega solo a GitHub, e solo quando premi «Cerca aggiornamenti» nelle impostazioni.
 
-Il resto è nel `Leggimi` dentro il vault. Chi ha un vault GDR precedente può importarne le note.
+Il resto è nel `Leggimi` dentro il vault.
 
 ## Costruirlo
 
@@ -30,15 +29,15 @@ npm ci
 npm run check      # tipi, test, contenuti e vault, in dist/
 ```
 
-| Comando             | Cosa fa                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)                               |
-| `npm run tipi`      | Controlla i tipi                                                                                 |
-| `npm test`          | Prova `src/cuore`, senza Obsidian                                                                |
-| `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`)                          |
-| `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`                                       |
-| `npm run rilascio`  | I file di un rilascio, in `dist/rilascio/`. Si pubblica col tag `x.y.z` uguale a `manifest.json` |
-| `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano                          |
+| Comando             | Cosa fa                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)                                                                  |
+| `npm run tipi`      | Controlla i tipi                                                                                                                    |
+| `npm test`          | Prova `src/cuore`, senza Obsidian                                                                                                   |
+| `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`)                                                             |
+| `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`                                                                          |
+| `npm run rilascio`  | I file di un rilascio, in `dist/rilascio/`. Si pubblica col tag `x.y.z` uguale a `manifest.json`, con la sua voce in `CHANGELOG.md` |
+| `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano                                                             |
 
 ## Com'è fatto
 
@@ -50,14 +49,14 @@ src/
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
 dati/
-  tipi.yaml       il modello dati: vocabolario dei campi, 13 tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
+  tipi.yaml       il modello dati: vocabolario dei campi, i tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
   pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
 strumenti/        build, test, e in `srd/` come l'SRD diventa un catalogo
-prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito, importazione
-test/             un file per modulo del cuore; `vecchie/` sono note del vault precedente, da importare
+prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito
+test/             un file per modulo del cuore
 vault/            i file con cui nasce il vault
 ```
 

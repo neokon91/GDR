@@ -1,9 +1,8 @@
 // Prepara i file di un rilascio in `dist/rilascio/`, dopo `npm run check`:
 // - main.js, manifest.json, styles.css: quelli che cercano Obsidian e BRAT;
-// - il vault intero, per chi comincia;
-// - l'aggiornamento, da scompattare sopra un vault che c'è già: plugin e catalogo, nessuna nota e nessuna impostazione.
+// - il vault intero, per chi comincia.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,9 +19,10 @@ mkdirSync(A, { recursive: true });
 for (const f of ["main.js", "manifest.json", "styles.css"]) copyFileSync(join(VAULT, PLUGIN, f), join(A, f));
 const zip = (nome, ...cosa) => execFileSync("zip", ["-qr", join(A, nome), ...cosa], { cwd: VAULT, stdio: "inherit" });
 zip(`gdr-vault-${version}.zip`, ".");
-zip(
-  `gdr-aggiornamento-${version}.zip`,
-  ...["main.js", "manifest.json", "styles.css", "LICENZE.txt"].map((f) => join(PLUGIN, f)),
-  join("_gdr", "contenuti"),
-);
+// Che cosa c'è di nuovo, per la pagina del rilascio: la voce di questa versione in CHANGELOG.md.
+const voce = readFileSync("CHANGELOG.md", "utf8")
+  .split(/^## /m)
+  .find((x) => x.startsWith(version));
+if (!voce) throw new Error(`In CHANGELOG.md manca la voce ${version}`);
+writeFileSync(join("dist", "novita.md"), voce.split("\n").slice(1).join("\n").trim() + "\n");
 console.log(`Rilascio ${version} pronto in dist/rilascio`);

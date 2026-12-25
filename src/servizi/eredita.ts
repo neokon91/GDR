@@ -3,7 +3,7 @@ import { leggibile } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-export type Dono = { nota: Nota; via: Nota | null; righe: { etichetta: string; testo: string }[] };
+type Dono = { nota: Nota; via: Nota | null; righe: { etichetta: string; testo: string }[] };
 /** Di chi si raccoglie che cosa. Un tipo che non c'è, perché il suo pacchetto è spento, si salta. */
 const DA: Record<string, string[]> = {
   cultura: ["usanza", "tabu", "nomi", "valori"],

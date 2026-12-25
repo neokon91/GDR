@@ -8,7 +8,7 @@ import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 
 /** Una nota o una voce del catalogo da cui si prende: `chi` la ritrova chi la mostra. */
 export type Fonte<T> = { nome: string; gioco: Dati; chi: T };
-export type Pezzo<T> = { valore: unknown; da: T };
+type Pezzo<T> = { valore: unknown; da: T };
 /** Per ogni campo, i pezzi arrivati: uno solo, o tutti quelli che si uniscono. */
 export type Ereditati<T> = Map<string, Pezzo<T>[]>;
 

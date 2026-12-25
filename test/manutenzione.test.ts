@@ -28,15 +28,20 @@ test("nei blocchi il nome nuovo non rompe lo YAML, e la prosa resta a Obsidian",
   assert.ok(x.includes("```js\n[[Aster]]\n"));
 });
 
-test("una nota vecchia si aggiorna, una nuova resta com'è", () => {
-  assert.ok(MODELLO >= 2);
-  assert.deepEqual(migra({ tipo: "personaggio", giocante: true, eta: 3 }, 1), {
-    tipo: "personaggio",
-    genere: "giocante",
-    eta: 3,
-  });
-  assert.equal(migra({ tipo: "personaggio", genere: "comparsa" }, 1), null);
-  assert.equal(migra({ tipo: "personaggio", giocante: true }, MODELLO), null);
+test("una nota passa solo dai passi che le mancano, e l'originale non si tocca", () => {
+  const passi = [
+    (fm: Record<string, unknown>) => {
+      if ("mossa" in fm) fm.progetti = [fm.mossa];
+      delete fm.mossa;
+    },
+    (fm: Record<string, unknown>) => void (fm.visto = true),
+  ];
+  const fm = { tipo: "fazione", mossa: "prende il porto" };
+  assert.deepEqual(migra(fm, 6, passi), { tipo: "fazione", progetti: ["prende il porto"], visto: true });
+  assert.deepEqual(migra(fm, 7, passi), { ...fm, visto: true });
+  assert.equal(migra(fm, 8, passi), null);
+  assert.equal(migra(fm, MODELLO), null);
+  assert.ok("mossa" in fm);
 });
 
 test("un legame finito si riconosce da come è scritto", () => {

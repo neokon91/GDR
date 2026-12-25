@@ -1,7 +1,7 @@
 // GRAFO: dove stanno le note nella mappa delle relazioni. Sempre lo stesso disegno per lo stesso mondo: niente è a caso.
 export type Tono = "ostile" | "amico" | "";
 export type Arco = { a: string; b: string; tono: Tono; nomi: string[] };
-export type Punto = { x: number; y: number };
+type Punto = { x: number; y: number };
 
 /** I legami scritti due volte, o più d'uno fra le stesse note, diventano una linea sola: l'ostilità si vede sempre. */
 export function unisci(legami: Arco[]): Arco[] {

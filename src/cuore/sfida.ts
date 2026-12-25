@@ -19,7 +19,7 @@ export function inMedia(quanti: string): number {
     massimo = tira(quanti, () => 0.999999)?.totale ?? 1;
   return (minimo + massimo) / 2;
 }
-export type Sfida = { nome: string; punti: number; soglie: { nome: string; punti: number }[] };
+type Sfida = { nome: string; punti: number; soglie: { nome: string; punti: number }[] };
 /** La difficoltà: le soglie di ogni giocante sommate, e il nome di quella in cui si sta. */
 export function sfida(regole: Dati, livelli: number[], totale: number): Sfida | null {
   const { nomi, livelli: tabella, oltre } = oggetto(regole.sfida),
@@ -35,7 +35,7 @@ export function sfida(regole: Dati, livelli: number[], totale: number): Sfida | 
 }
 
 const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-export type Colpo = { danni: number; perche: string; concentrazione: number };
+type Colpo = { danni: number; perche: string; concentrazione: number };
 /** Quanto toglie un colpo a chi ha resistenze, vulnerabilità o immunità, e la CD per non perdere la concentrazione. */
 export function colpisci(regole: Dati, gioco: Dati, quanti: number, tipo: string): Colpo {
   const ha = (k: string) => tipo !== "" && piano(testo(gioco[k])).includes(piano(tipo));

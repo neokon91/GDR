@@ -62,7 +62,7 @@ export type Obiettivo<T extends Voce> = {
   turno_il: string;
 };
 /** I passi di `quanti` turni, su un obiettivo alla volta: finito uno, si passa al seguente. */
-export function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" | "mossi"> {
+function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" | "mossi"> {
   const tutte = leggiRighe(righe, PASSI_OBIETTIVO),
     mossi: Obiettivo<Voce>["mossi"] = [];
   for (const r of tutte) {
@@ -74,7 +74,7 @@ export function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "r
   }
   return { righe: tutte.map(scriviRiga), mossi };
 }
-export const PASSI_OBIETTIVO = 6;
+const PASSI_OBIETTIVO = 6;
 
 /** Che cosa succede dal giorno `da` (escluso) al giorno `a` (compreso). Tornare indietro non disfa niente. */
 export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number, a: number): Passaggio<T> {

@@ -21,6 +21,6 @@ jobs:
       - run: npm run check
       - run: npm run prove
       - run: npm run rilascio -- "$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" dist/rilascio/* --title "$GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" dist/rilascio/* --title "GDR $GITHUB_REF_NAME" --notes-file dist/novita.md
         env:
           GH_TOKEN: ${{ github.token }}

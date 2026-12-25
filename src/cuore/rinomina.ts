@@ -3,7 +3,7 @@
 import { parseDocument, visit } from "yaml";
 
 /** Dove porta adesso un link; null se va lasciato com'è. */
-export type Cambia = (destinazione: string) => string | null;
+type Cambia = (destinazione: string) => string | null;
 
 export const cambiaLink = (t: string, cambia: Cambia): string =>
   t.replace(/\[\[([^\]|#]+)([^\]]*)\]\]/g, (tutto, dove: string, resto: string) => {

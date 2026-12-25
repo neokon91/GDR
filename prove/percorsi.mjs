@@ -1,6 +1,5 @@
 // I percorsi di chi usa il vault, dall'inizio alla fine, in un Obsidian vero: `npm run prove`.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { apri } from "./obsidian.mjs";
 
@@ -778,20 +777,6 @@ prova("il sito dei giocatori non contiene segreti", async () => {
   const pagina = await leggi(await dentro((n) => n.sito.genera(false)));
   assert.match(pagina, /Capo dei Corsari/);
   assert.doesNotMatch(pagina, /Affondare la flotta|Corrompe/);
-});
-
-prova("il vecchio vault si importa intero", async () => {
-  const { dentro, pagina, attendi, leggi } = o;
-  const vecchie = readdirSync("test/vecchie").map((f) => [f, readFileSync(`test/vecchie/${f}`, "utf8")]);
-  await dentro(async (n, note) => {
-    await n.app.vault.createFolder("Mondi");
-    for (const [nome, testo] of note) await n.app.vault.create(`Mondi/${nome}`, testo);
-  }, vecchie);
-  await attendi(2500);
-  await dentro((n) => void n.importazione.chiedi());
-  await pagina.locator(".modal button", { hasText: "Importa" }).click();
-  await attendi(5000);
-  assert.match(await leggi("Fazioni/Corsari dell'Ombra.md"), /territorio: /);
 });
 
 prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e quello che sa", async () => {

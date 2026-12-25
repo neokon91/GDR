@@ -13,7 +13,6 @@ import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
 import { Contenuti } from "./servizi/contenuti";
 import { Dadi } from "./servizi/dadi";
-import { Importazione } from "./servizi/importazione";
 import { Indice } from "./servizi/indice";
 import { Legami } from "./servizi/legami";
 import { Manutenzione, TABELLE } from "./servizi/manutenzione";
@@ -100,7 +99,6 @@ export default class Nucleo extends Plugin {
   riepiloghi = new Riepiloghi(this);
   stanze = new Stanze(this);
   atlas = new Atlas(this);
-  importazione = new Importazione(this);
   manutenzione = new Manutenzione(this);
 
   /** Cose che valgono solo a schermo: le note col gioco in modifica, e il campo a cui ridare il cursore. */
@@ -202,7 +200,6 @@ export default class Nucleo extends Plugin {
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
-    comando("importa", "Importa dal vault GDR precedente", () => this.importazione.chiedi());
     this.addCommand({
       id: "tipo",
       name: "Dai un tipo a questa nota",

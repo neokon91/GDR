@@ -12,7 +12,7 @@ const LISTE = { svelata: "svelate", svelato: "scoperti" } as const;
 /** Quello che nel mondo riguarda in realtà la campagna: passa alla prima che nasce. */
 export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati"];
 
-export type Rapporto = { verso_di_voi: string; confidenza: number; altro: string[] };
+type Rapporto = { verso_di_voi: string; confidenza: number; altro: string[] };
 /** Il dettaglio di un legame «[[Ilda|ostile, influenza 3, da quando ha bruciato il mulino]]». */
 export function leggiRapporto(detto: string, scala: string[]): Rapporto {
   const r: Rapporto = { verso_di_voi: "", confidenza: 0, altro: [] };

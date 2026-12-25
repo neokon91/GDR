@@ -183,7 +183,6 @@ const RISERVATE = new Set([
   "numero",
   "svelata",
   "mappa",
-  "vecchio_gdr",
   "fonte",
   "statblock",
   "atlas-template",
@@ -372,7 +371,7 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   };
 }
 
-export const PANNELLI = [
+const PANNELLI = [
   "campagna",
   "incontro",
   "influenza",

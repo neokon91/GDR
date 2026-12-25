@@ -20,7 +20,6 @@ import {
   soglia,
   sposta,
 } from "../src/cuore/meccaniche";
-import { migra } from "../src/cuore/migrazioni";
 import { aParte, leggiModello, leggibile } from "../src/cuore/modello";
 
 const BASE = readFileSync("dati/tipi.yaml", "utf8"),
@@ -123,10 +122,7 @@ test("a una rivelazione servono tre indizi; se la soluzione si decide giocando, 
   );
 });
 
-test("la mossa di una fazione diventa il suo primo obiettivo, e non va persa", () => {
-  const prima = { tipo: "fazione", mossa: "Comprano il porto", progetti: ["[1/4] Un matrimonio"] };
-  assert.deepEqual(migra(prima, 2), { tipo: "fazione", progetti: ["Comprano il porto", "[1/4] Un matrimonio"] });
-  assert.equal(migra({ tipo: "personaggio", mossa: "fugge" }, 2), null);
+test("quello che una fazione fa ora è il primo obiettivo non finito", () => {
   assert.equal(inCorsoOra({ progetti: ["[4/4] Fatto", "[1/4] Un matrimonio"] }), "Un matrimonio");
   assert.equal(inCorsoOra({ progetti: ["Comprano il porto"] }), "Comprano il porto");
 });

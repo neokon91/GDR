@@ -95,10 +95,6 @@ export class Impostazioni extends PluginSettingTab {
             this.display();
           }),
         );
-    new Setting(el)
-      .setName("Importa dal vault GDR precedente")
-      .setDesc("Copia prima la sua cartella Mondi dentro questo vault.")
-      .addButton((b) => b.setButtonText("Importa…").onClick(() => void p.importazione.chiedi()));
     const versione = new Setting(el)
       .setName(`Versione ${p.manifest.version}`)
       .setDesc("Il controllo chiede a GitHub l'ultima versione, e solo quando premi il pulsante.")

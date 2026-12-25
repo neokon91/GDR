@@ -81,7 +81,7 @@ export const avanza = (dado: number, salda: boolean): number => {
 };
 
 // --- Missioni ---
-export const CASELLE = 10;
+const CASELLE = 10;
 const QUARTI = 4;
 /** Da due tappe per una missione di routine a dieci per una quasi impossibile. */
 const PER_TAPPA = [20, 12, 8, 6, 4];

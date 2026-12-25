@@ -24,7 +24,7 @@ const ha = (n: Guardata, id: string, inversa = false, tipi?: string[]) =>
   n.legami.some((l) => l.id === id && l.inversa === inversa && (!tipi || tipi.includes(l.tipo)));
 const aperta = (n: Guardata) => n.tipo === "missione" && !CHIUSE.includes(testo(n.fm.status));
 
-export const REGOLE: Regola[] = [
+const REGOLE: Regola[] = [
   ["Orologi senza prossimo passo", (n) => !!n.orologio && inCorso(n.orologio) && !prossimo(n.orologio, n.fm)],
   [
     "Antagonisti senza piano",

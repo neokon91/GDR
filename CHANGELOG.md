@@ -1,0 +1,23 @@
+# Novità
+
+## 0.1.0
+
+Prima versione pubblica: un vault Obsidian vuoto e in italiano, per costruire un mondo e giocarci.
+
+**Per cominciare** scarica `gdr-vault-0.1.0.zip` e scompattalo in una cartella nuova. In Obsidian (1.13.1 o successivo) scegli «Apri cartella come vault», poi «Trust author and enable plugins»: senza, i plugin restano spenti. Il resto è nel `Leggimi` del vault.
+
+Gli altri tre file (`main.js`, `manifest.json`, `styles.css`) sono il solo plugin: se cominci da zero non ti servono.
+
+**Che cosa c'è**
+
+- Il mondo: luoghi, personaggi, creature, fazioni, eventi, oggetti, missioni e, se li vuoi, popoli, culture, divinità, lingue, epoche, leggende, leggi, risorse e magia. Ogni nota ha una scheda con i suoi campi e i suoi legami.
+- Il tempo: calendario, orologi, fazioni che avanzano, cronologia. Più campagne nello stesso mondo, ognuna con la sua data.
+- Il tavolo: prepara, gioca e chiudi la sessione, scontri, tabelle e generatori, stampa per il master, sito per i giocatori senza i segreti.
+- D&D 5.5e e Cairn come moduli, che il mondo non è obbligato a usare. Per D&D c'è il catalogo SRD 5.2.1 in italiano.
+- Atlas VTT già dentro, per mappe, token, iniziativa e turni.
+
+**Da sapere**
+
+- Non è ancora stato provato su un telefono vero, su carta e giocando online.
+- Le condizioni sui token vanno accese una volta in Atlas (il `Leggimi` dice dove) e hanno i nomi in inglese.
+- Fai ogni tanto una copia della cartella: è una prima versione.

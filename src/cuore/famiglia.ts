@@ -1,11 +1,11 @@
 // FAMIGLIA: chi viene prima, chi sta accanto e chi viene dopo, letto da «Genitore di», «Ama» e «Parente di».
 
-export type Parentela<T> = {
+type Parentela<T> = {
   genitori(x: T): T[];
   figli(x: T): T[];
   amati(x: T): T[];
 };
-export type Albero<T> = { nonni: T[]; genitori: T[]; fratelli: T[]; compagni: T[]; figli: T[]; nipoti: T[] };
+type Albero<T> = { nonni: T[]; genitori: T[]; fratelli: T[]; compagni: T[]; figli: T[]; nipoti: T[] };
 
 /** Tre generazioni sopra e sotto. Ognuno compare una volta, nel posto più vicino. Vuoto se non c'è né sopra né sotto. */
 export function albero<T>(chi: T, di: Parentela<T>): Albero<T> | null {

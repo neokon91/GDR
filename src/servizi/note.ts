@@ -1,4 +1,4 @@
-// NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui (e dall'importazione, che accade una volta).
+// NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui.
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
 import { scriviBlocco } from "../cuore/blocchi";

@@ -2,7 +2,7 @@
 // Che cosa mostrare lo dice il modulo di gioco, sotto `regole.giocante`; senza, la scheda resta quella di tutti.
 import { numero, lista, oggetto, pieno, testo, type Dati } from "./valori";
 
-export type Righe = { chiave: string; sigla: string; mod: boolean }[][];
+type Righe = { chiave: string; sigla: string; mod: boolean }[][];
 
 /** Le righe della scheda di un giocante. `modificatori`: i valori che si leggono anche come +2. */
 export function righeGiocante(regole: Dati): Righe {
