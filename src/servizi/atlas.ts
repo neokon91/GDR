@@ -75,6 +75,8 @@ const INDICE = "atlas-vtt/.atlas-data/assets-metadata.json";
 const VISTA_MAPPA = "atlas-vtt";
 const LATO = 512;
 
+const chiEra = (nota: Nota) => ({ nome: nota.nome, nota });
+
 export class Atlas {
   constructor(private p: Nucleo) {}
 
@@ -135,13 +137,20 @@ export class Atlas {
 
   /** I token di queste note: chi ne ha già uno lo tiene, agli altri si fa dal ritratto (o dalle iniziali). */
   async token(note: Nota[]) {
-    await this.con((api, collezione) =>
-      this.porta(
-        api,
-        collezione,
-        note.map((nota) => ({ nome: nota.nome, nota })),
-      ),
-    );
+    await this.con((api, collezione) => this.porta(api, collezione, note.map(chiEra)));
+  }
+  /** Il gruppo dei giocanti. Di più pedine scelte Atlas posa solo la prima; di un incontro le posa tutte, in un clic. */
+  async gruppo(note: Nota[]) {
+    await this.con(async (api, collezione) => {
+      const chi = note.map(chiEra),
+        ids = await this.prepara(api, collezione, chi);
+      const tutti = await api.libraryTokens.list(collezione);
+      const pedine = ids.flatMap((id) => tutti.find((t) => t.id === id) ?? []).map((token) => ({ token, quanti: 1 }));
+      const campagna = this.p.campagne.attiva();
+      const nome = campagna ? `Gruppo di ${campagna.nome}` : "Il gruppo";
+      const id = await this.scriviIncontro(collezione, `gruppo:${campagna?.file.path ?? ""}`, nome, pedine);
+      api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
+    });
   }
   /** Se in Atlas c'è già il suo token, gli dà il nome e il ritratto di adesso: le mappe che lo usano si aggiornano da sole. */
   async aggiornaToken(nota: Nota) {
@@ -181,7 +190,7 @@ export class Atlas {
         const token = tutti.find((t) => t.id === ids[i]);
         return token ? [{ token, quanti: contaQuanti(c.quanti) }] : [];
       });
-      const id = await this.scriviIncontro(collezione, path, pedine);
+      const id = await this.scriviIncontro(collezione, path, this.p.note.file(path)?.basename ?? "Scontro", pedine);
       api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
     });
   }
@@ -222,15 +231,19 @@ export class Atlas {
     await new Promise((r) => window.setTimeout(r, 300));
   }
   /** Scrive l'incontro fra i file della raccolta, dove Atlas lo trova da sé. Vuoto se la raccolta non è dove dovrebbe. */
-  private async scriviIncontro(collezione: string, path: string, pedine: { token: Token; quanti: number }[]) {
+  private async scriviIncontro(
+    collezione: string,
+    chiave: string,
+    nome: string,
+    pedine: { token: Token; quanti: number }[],
+  ) {
     const { adapter } = this.p.app.vault;
-    const nota = this.p.note.file(path);
-    if (!nota || !(await adapter.exists(`${RACCOLTE}/${collezione}`))) return "";
-    const id = idIncontro(path);
+    if (!(await adapter.exists(`${RACCOLTE}/${collezione}`))) return "";
+    const id = idIncontro(chiave);
     await this.p.note.cartella(`${RACCOLTE}/${collezione}/encounters`);
     await adapter.write(
       `${RACCOLTE}/${collezione}/encounters/${id}.json`,
-      JSON.stringify(incontro(id, nota.basename, pedine), null, 2),
+      JSON.stringify(incontro(id, nome, pedine), null, 2),
     );
     // Atlas lo registra da sé quando il file compare. Prima di allora la libreria si aprirebbe senza averlo scelto.
     const quante = pedine.reduce((n, x) => n + x.quanti, 0);

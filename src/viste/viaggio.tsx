@@ -101,7 +101,10 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
           <span class="gdr-piano">Non si sa dove siete.</span>
         )}
         {p.indice.gruppo().length > 0 && (
-          <button class="gdr-lieve gdr-piccolo" onClick={() => p.qui.spostatevi()}>
+          <button
+            class="gdr-lieve gdr-piccolo"
+            onClick={() => p.qui.spostatevi((n) => prendi?.(`Vi spostate: [[${n.nome}]]`))}
+          >
             <Icona nome="map-pin" /> {luogo ? "Spostatevi" : "Dove siete?"}
           </button>
         )}

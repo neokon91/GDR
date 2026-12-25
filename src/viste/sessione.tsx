@@ -26,6 +26,7 @@ import { Campi } from "./campi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
+import { Presenti } from "./presenti";
 import { Generatori } from "./generatori";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -109,6 +110,11 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
           >
             <Icona nome="printer" /> Riepilogo
           </button>
+          {p.contenuti.voci().length > 0 && (
+            <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.consulta()}>
+              <Icona nome="book-open" /> Consulta
+            </button>
+          )}
           {p.atlas.api && (
             <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
               <Icona nome="map" /> Apri sulla mappa
@@ -118,7 +124,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
         <Data p={p} nota={nota} />
       </header>
       <Linguette voci={FASI.map(([chiave, nome]) => ({ chiave, nome }))} aperta={fase} apri={(k) => apri(k as Fase)} />
-      <div class="gdr-pannello" role="tabpanel" aria-label={FASI.find(([k]) => k === fase)![1]}>
+      <div class="gdr-pannello" role="tabpanel">
         {fase === "prepara" && <Prepara {...props} />}
         {fase === "gioca" && <Gioca {...props} />}
         {fase === "chiudi" && <Chiudi {...props} />}
@@ -271,11 +277,14 @@ function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota 
   );
 }
 
-export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: Props) {
+export function Gioca(props: Props & { davanti?: Nota[] }) {
+  const { p, path, nota, dati, scene, segreti, inGioco, indizi, davanti = [] } = props;
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
   const annota = (t: string) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
+  const persone = p.sessioni.presenti(presenti, path, [apertura, ...scene.map((s) => s.testo)]),
+    altro = presenti.filter((n) => !persone.includes(n));
   return (
     <>
       {apertura && (
@@ -283,15 +292,17 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
           <Md p={p} testo={apertura} path={path} />
         </blockquote>
       )}
-      {inGioco.length > 0 && (
+      {altro.length > 0 && (
         <div class="gdr-riga">
-          {presenti.map((n) => (
+          {altro.map((n) => (
             <span key={n.file.path} class="gdr-pastiglia">
               <LinkNota p={p} nota={n} da={path} />
             </span>
           ))}
         </div>
       )}
+      <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
+      <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />
       <Elenco p={p} path={path} titolo="Informazioni rivelate" chiave="segreti" spunta="svelato" tutte={segreti}>
         {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
@@ -308,17 +319,29 @@ export function Gioca({ p, path, nota, dati, scene, segreti, inGioco, indizi }: 
       <MosseDelPosto p={p} prendi={annota} />
       <TabelleRapide p={p} prendi={annota} />
       <Generatori p={p} prendi={annota} />
-      <Sezione titolo="Note rapide">
-        {lista(dati.note)
-          .map(testo)
-          .map((n, i) => (
-            <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />
-          ))}
-        <Aggiungi p={p} id={path + "note"} etichetta="Annota un evento" fatto={annota} />
-      </Sezione>
     </>
   );
 }
+
+/** Al tavolo si scrive di continuo e in fretta: la casella sta in cima, con le ultime righe per ritrovare il filo. */
+function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: string) => void }) {
+  const { p, path, note, annota } = props;
+  const riga = (n: string, i: number) => <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />;
+  const prima = Math.max(0, note.length - ULTIME);
+  return (
+    <Sezione titolo="Note rapide">
+      <Aggiungi p={p} id={path + "note"} etichetta="Annota un evento" fatto={annota} />
+      {note.slice(prima).reverse().map(riga)}
+      {prima > 0 && (
+        <details>
+          <summary>Quelle di prima ({prima})</summary>
+          {note.slice(0, prima).reverse().map(riga)}
+        </details>
+      )}
+    </Sezione>
+  );
+}
+const ULTIME = 3;
 
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props) {
   const annota = (t: string) => void p.note.aggiornaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
@@ -327,6 +350,13 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
   const appunti = lista(dati.note).map(testo).filter(Boolean);
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
+  /** Quello che è successo senza essere previsto diventa una scena già fatta: entra nel riassunto, ed esce dagli appunti. */
+  const racconta = (t: string) =>
+    void p.note.cambiaBlocco(path, "sessione", (d) => {
+      const i = lista(dati.note).map(testo).indexOf(t);
+      if (i >= 0) d.deleteIn(["note", i]);
+      aggiungi(d, "scene", { testo: t, fatta: true });
+    });
   const riassunto = riassumi(nota.nome, dati, trovati);
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };
   const restano = [...aperte.scene, ...aperte.segreti];
@@ -355,9 +385,16 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       {appunti.length > 0 && (
         <Sezione titolo="Note rapide">
-          <p class="gdr-piano">Le vedi solo tu. Quello che conta riportalo nelle note di chi riguarda.</p>
+          <p class="gdr-piano">
+            Le vedi solo tu. Chi è nominato con un link le ritrova nella sua nota, sotto «Al tavolo».
+          </p>
           {appunti.map((n, i) => (
-            <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />
+            <div key={i + n} class="gdr-voce gdr-nota">
+              <Md p={p} testo={n} path={path} />
+              <button class="gdr-lieve gdr-piccolo" onClick={() => racconta(n)}>
+                Nel riassunto
+              </button>
+            </div>
           ))}
         </Sezione>
       )}

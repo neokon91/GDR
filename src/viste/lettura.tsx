@@ -183,11 +183,12 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         )}
       </Valore>
     );
+  // Premere il nome del campo che si sta scrivendo non lo chiude.
   const elenco = (campi: Campo[]) => (
     <dl class="gdr-letti">
       {campi.map((c) => (
         <div key={c.chiave} class={c.segreto ? "gdr-riservato" : ""}>
-          <dt>
+          <dt onMouseDown={(e) => scrive === c.chiave && e.preventDefault()}>
             {c.etichetta} {c.segreto && <Segreto />}
           </dt>
           <dd>{pezzo(c)}</dd>

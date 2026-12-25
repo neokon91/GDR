@@ -1,14 +1,17 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
-import { aggiungi } from "../cuore/blocchi";
+import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
-import { numero, testo, type Dati } from "../cuore/valori";
+import { voci } from "../cuore/sessione";
+import { lista, numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
+export type Ricordo = { sessione: Nota; righe: string[] };
+const LINK = /\[\[[^\]]+\]\]/g;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
 
@@ -126,6 +129,17 @@ export class Sessioni {
     );
   }
 
+  /** Chi i giocatori possono avere davanti: chi è fra le note utili, chi è nominato nelle scene, chi sta dove sono loro. */
+  presenti(utili: Nota[], path: string, testi: string[]): Nota[] {
+    const nominati = testi
+      .flatMap((t) => t.match(LINK) ?? [])
+      .flatMap((l) => this.p.indice.nota(this.p.note.risolvi(l, path)?.path ?? "") ?? []);
+    const tutti = new Set([...utili, ...nominati, ...this.p.qui.intorno("personaggio")]);
+    return [...tutti]
+      .filter((n) => n.tipo === "personaggio" && n.fm.genere !== "giocante" && !nonCePiu(n.fm.stato))
+      .slice(0, 8);
+  }
+
   /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
   contro(n: Nota): boolean {
     if (nonCePiu(n.fm.stato)) return false;
@@ -181,6 +195,31 @@ export class Sessioni {
         return [{ ...r, scena: `[[${r.altra.nome}]] ${cosa} ([[${r.pg.nome}]])` }];
       })
       .slice(0, 3);
+  }
+
+  /** Che cosa è successo con questa nota: gli appunti, le scene fatte e i segreti svelati che la nominano. */
+  async ricordi(n: Nota, tranne = ""): Promise<Ricordo[]> {
+    const sessioni = this.p.indice
+      .alTavolo("sessione")
+      .filter((s) => s.file.path !== tranne && s.file !== n.file)
+      .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0));
+    const out: Ricordo[] = [];
+    for (const sessione of sessioni) {
+      const dati = leggiBlocco(await this.p.app.vault.cachedRead(sessione.file), "sessione") ?? {};
+      const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
+      const righe = [...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)]
+        .filter((r) =>
+          (r.match(LINK) ?? []).some((l) => this.p.note.risolvi(l, sessione.file.path)?.path === n.file.path),
+        )
+        // «[[Agnese]]: chiede di tacere», letto nella nota di Agnese, è «chiede di tacere».
+        .map((r) =>
+          r.replace(/^\[\[([^\]|]+)[^\]]*\]\]: /, (x) =>
+            this.p.note.risolvi(x, sessione.file.path)?.path === n.file.path ? "" : x,
+          ),
+        );
+      if (righe.length) out.push({ sessione, righe });
+    }
+    return out;
   }
 
   /** Una riga nelle note rapide di una sessione. */

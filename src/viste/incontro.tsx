@@ -183,7 +183,14 @@ const Pallini = ({ nome, n }: { nome: string; n: number }) => (
   </span>
 );
 /** Una trattativa resta aperta finché Obsidian è acceso; quello che ne esce va nelle note della sessione. */
-export function PannelloTrattativa({ p, nota, subito }: { p: Nucleo; nota: Nota; subito?: boolean }) {
+type PropsTrattativa = {
+  p: Nucleo;
+  nota: Nota;
+  subito?: boolean;
+  /** Chi la mostra ha già scritto sopra che cosa vuole e che cosa lo irrita. */
+  letto?: boolean;
+};
+export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) {
   const path = nota.file.path;
   const [t, setT] = useState(aperte.get(path) ?? null);
   if (nota.fm.genere === "giocante" || (nota.tipo === "creatura" && nota.fm.unica !== true)) return null;
@@ -222,7 +229,7 @@ export function PannelloTrattativa({ p, nota, subito }: { p: Nucleo; nota: Nota;
       </div>
       {!chiusa && (
         <>
-          <dl class="gdr-letti">
+          <dl class="gdr-letti" hidden={letto}>
             {DICE.filter(([k]) => testo(nota.fm[k])).map(([k, nome]) => (
               <div key={k}>
                 <dt>{nome}</dt>
@@ -247,8 +254,8 @@ export function PannelloTrattativa({ p, nota, subito }: { p: Nucleo; nota: Nota;
           {prova && (
             <p class="gdr-piano">
               {m!.nome}: CD {prova.cd}
-              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Il punto giusto non chiede una prova; non farebbe mai,
-              nemmeno.
+              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Il punto giusto non chiede una prova. Quello che non
+              farebbe mai non si ottiene con nessuna prova.
             </p>
           )}
         </>

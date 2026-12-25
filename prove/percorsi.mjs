@@ -514,6 +514,53 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
   await attendi(500);
 });
 
+prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo", async () => {
+  const { dentro, pagina, qui, leggi, attendi } = o;
+  const doc = "```gdr-sessione\napertura: Davanti a [[Berta]].\n```";
+  await dentro(
+    async (n, doc) => {
+      const dove = [n.note.link(n.qui.luogo()?.file ?? n.indice.diTipo("luogo")[0].file, "")];
+      await n.note.crea("personaggio", "Berta", { genere: "comparsa", convince: "Il sale", si_trova_in: dove });
+      const una = await n.note.crea("sessione", "Tavolo 1", { numero: 91 });
+      await app.vault.process(una, (t) => t.replace(/```gdr-sessione[\s\S]*?```/, doc));
+      n.sessioni.ricordaFase(una.path, "gioca");
+      await n.note.apri(una, true);
+    },
+    doc.replaceAll("\n", "\n"),
+  );
+  await attendi(1500);
+  // Un link nella scena apre la nota accanto: la sessione resta dov'è.
+  await qui(".gdr-sessione blockquote a", { hasText: "Berta" }).click();
+  await attendi(1000);
+  const aperte = await dentro(() => app.workspace.getLeavesOfType("markdown").map((l) => l.getViewState().state.file));
+  assert.ok(aperte.includes("Sessioni/Tavolo 1.md"));
+  await dentro((n) => n.note.apri(n.note.file("Sessioni/Tavolo 1.md")));
+  await attendi(700);
+  await qui(".gdr-sessione button", { hasText: "Berta" }).click();
+  assert.match(await qui(".gdr-persona").innerText(), /Si convince con[\s\S]*Il sale/);
+  await qui(".gdr-persona button", { hasText: "Tratta" }).click();
+  await qui(".gdr-trattativa button", { hasText: "Tocca il punto giusto" }).click();
+  await qui(".gdr-trattativa button", { hasText: "Chiudi e scrivilo" }).click();
+  await attendi(900);
+  await qui(".gdr-persona input").click();
+  await pagina.keyboard.type("nasconde una chiave");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Sessioni/Tavolo 1.md"), /\[\[Berta\]\]: nasconde una chiave/);
+  // Quello che è successo per caso entra nel riassunto; chi è nominato lo ritrova nella sua nota.
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
+  await qui(".gdr-nota", { hasText: "nasconde una chiave" }).locator("button").click();
+  await attendi(900);
+  assert.match(await qui(".gdr-riassunto").innerText(), /nasconde una chiave/);
+  await dentro((n) => n.note.apri(n.note.file("Personaggi/Berta.md")));
+  await attendi(1200);
+  assert.match(await qui(".gdr-ricordi").innerText(), /Tavolo 1[\s\S]*nasconde una chiave/);
+  // «capitano dei banditi» non è nel catalogo, ma si capisce chi è.
+  assert.ok((await dentro((n) => n.scontri.simili("capitano dei banditi x2"))).includes("Capo dei Banditi x2"));
+  await dentro((n) => app.vault.delete(n.note.file("Sessioni/Tavolo 1.md")));
+  await attendi(500);
+});
+
 prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce il resto", async () => {
   const { dentro, pagina, qui, leggi, attendi } = o;
   await dentro((n) => n.apriMondo());

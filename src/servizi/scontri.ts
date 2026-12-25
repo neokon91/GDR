@@ -58,6 +58,25 @@ export class Scontri {
     else await this.p.note.apri(n.file);
   }
 
+  /** Chi potrebbe essere, mentre si scrive: «capitano dei banditi» trova «Capo dei Banditi». Il mondo viene prima. */
+  simili(scritto: string): string[] {
+    const { nome, quanti } = leggiQuanti(scritto);
+    // Bastano le radici delle parole: plurali e preposizioni non contano.
+    const radici = piano(nome)
+      .split(/[^\p{L}]+/u)
+      .filter((x) => x.length > 2 && !/^(del|dei|degli|dell|della|delle|con|per|uno|una|gli)$/.test(x))
+      .map((x) => (x.length > 4 ? x.slice(0, -1) : x));
+    if (!radici.length) return [];
+    const nomi = [
+      ...[...CHI].flatMap((t) => this.p.indice.diTipo(t)).filter((n) => n.fm.genere !== "giocante" && !n.altrui),
+      ...this.p.contenuti.voci().filter((v) => CHI.has(v.tipo)),
+    ].map((x) => x.nome);
+    const quante = (n: string) => radici.filter((r) => piano(n).includes(r)).length;
+    const dista = (n: string) => Math.abs(n.length - nome.length);
+    const giusti = [...new Set(nomi)].filter(quante).sort((a, b) => quante(b) - quante(a) || dista(a) - dista(b));
+    if (giusti.some((n) => piano(n) === piano(nome))) return [];
+    return giusti.slice(0, 5).map((n) => (quanti === "1" ? n : `${n} x${quanti}`));
+  }
   /** Un nome scritto a mano: se il mondo o il catalogo ce l'hanno, porta con sé i suoi numeri. */
   async schieraScritto(path: string, scritto: string) {
     const { nome, quanti } = leggiQuanti(scritto);

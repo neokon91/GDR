@@ -156,3 +156,9 @@ test("solo una fine vera ha conseguenze, e ognuna si legge", () => {
     assert.ok(relazioni.some((r) => r.id === id) && (frase(id, false) || frase(id, true)), id);
   assert.equal(frase("alleato_di", true, true), frase("alleato_di", false));
 });
+test("chi esce da un generatore non si contraddice: una nota è nominata una volta sola", () => {
+  const g = leggiGeneratori(
+    `persona: { titolo: X, campi: { a: "{vuole}", b: "{irrita}" }, colonne: { vuole: ["piacere a {fazione}"], irrita: ["{fazione}", "chi ha fretta"] } }`,
+  )[0]!;
+  for (let i = 0; i < 20; i++) assert.equal(genera(g, () => "[[Gilda]]").campi.b, "Chi ha fretta");
+});

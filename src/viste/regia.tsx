@@ -2,10 +2,10 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { salienti } from "../cuore/assi";
 import { senzaLink } from "../cuore/modello";
-import { testo } from "../cuore/valori";
+import { lista, oggetto, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
 import { Farebbe, Pensa, PannelloTrattativa } from "./incontro";
 import { TiriIncontro } from "./meccaniche";
 import { Colpo } from "./sfida";
@@ -30,6 +30,16 @@ const PRESENTA = [
 function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
   const tratti = salienti(p.config.tipo(nota.tipo)?.campi ?? [], nota.fm);
   return tratti.length ? <p class="gdr-tratti">{tratti.join(", ")}</p> : null;
+}
+
+/** Quello che si guarda a ogni turno: quanto è difficile da colpire, e con che cosa colpisce. */
+function Turno({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const g = p.qui.numeri(nota);
+  if (g.ca === undefined) return null;
+  const capi = [`**CA** ${testo(g.ca)}`, testo(g.velocita) && `**Velocità** ${testo(g.velocita)}`].filter(Boolean);
+  const mosse = [...lista(g.azioni), ...lista(g.azioni_bonus), ...lista(g.reazioni)].map(oggetto);
+  const righe = mosse.filter((x) => testo(x.nome)).map((x) => `- **${testo(x.nome)}** ${testo(x.testo)}`);
+  return <Md p={p} path={nota.file.path} classe="gdr-turno" testo={[capi.join(", "), "", ...righe].join("\n")} />;
 }
 
 /** La sessione aperta sopra la mappa di Atlas: si spuntano scene e segreti senza lasciare il tavolo. */
@@ -71,6 +81,7 @@ function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => voi
                       <Farebbe p={p} nota={n} />
                     </>
                   )}
+                  {n.fm.genere !== "giocante" && <Turno p={p} nota={n} />}
                   <Colpo p={p} nota={n} />
                   <dl class="gdr-letti">
                     {p.config
@@ -87,7 +98,7 @@ function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => voi
               ))}
             </Sezione>
           )}
-          {dati && <Gioca {...leggiSessione(p, nota, dati)} />}
+          {dati && <Gioca {...leggiSessione(p, nota, dati)} davanti={presenti} />}
         </div>
       )}
     </div>

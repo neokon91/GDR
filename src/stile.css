@@ -582,10 +582,11 @@
 /* La regia sta sopra la mappa, e lascia libera la barra di Atlas in basso. */
 .gdr-regia {
   position: absolute;
-  right: var(--size-4-4);
-  top: var(--size-4-4);
-  width: min(24rem, calc(100% - 2 * var(--size-4-4)));
-  max-height: calc(100% - 6.5rem);
+  /* A destra Atlas mette i dadi e l'iniziativa, in alto a sinistra i nomi delle scene. */
+  left: var(--size-4-2);
+  top: 3.75rem;
+  width: min(23rem, calc(100% - 2 * var(--size-4-4)));
+  max-height: calc(100% - 9.25rem);
   display: flex;
   flex-direction: column;
   pointer-events: auto;
@@ -1749,4 +1750,41 @@ button.gdr-dado {
 }
 .gdr dl.gdr-solo-suoi {
   grid-template-columns: 1fr 2fr 2fr;
+}
+/* Chi si ha davanti, aperto dentro la sessione. */
+.gdr-persona {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+  margin-top: var(--size-4-2);
+  padding-left: var(--size-4-3);
+  border-left: 2px solid var(--gdr-bordo);
+}
+.gdr-persona > * {
+  width: 100%;
+}
+.gdr-persona > button {
+  width: auto;
+}
+.gdr-persona p {
+  margin: 0;
+}
+.gdr-simili {
+  flex-basis: 100%;
+}
+.gdr-turno ul {
+  margin: var(--size-4-1) 0;
+  padding-left: var(--size-4-4);
+}
+.gdr-turno {
+  font-size: var(--font-ui-small);
+}
+.gdr-ricordi ul {
+  margin: 0;
+  padding-left: var(--size-4-5);
+}
+.gdr .gdr-ricordi h3 {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
 }

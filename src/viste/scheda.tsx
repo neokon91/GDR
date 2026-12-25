@@ -11,6 +11,7 @@ import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
 import { Linguette } from "./linguette";
 import { AggiungiQui, DaQuesteParti } from "./voce";
+import { Ricordi } from "./ricordi";
 import { Pannelli } from "./meccaniche";
 import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
@@ -191,6 +192,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       )}
       <Riparo>
         <Pannelli p={p} nota={nota} tipo={tipo} nomi={tipo.pannelli} />
+        <Ricordi p={p} nota={nota} titolo="Al tavolo" />
       </Riparo>
       {orologio && (
         <Riparo>

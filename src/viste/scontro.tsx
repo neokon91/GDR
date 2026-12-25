@@ -52,6 +52,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
         id={path + "combattenti"}
         etichetta="Aggiungi: es. Goblin x3"
         fatto={(t) => void p.scontri.schieraScritto(path, t)}
+        simili={(t) => p.scontri.simili(t)}
       />
       <div class="gdr-riga">
         <button onClick={() => p.scontri.scegliChi(path)}>
@@ -63,7 +64,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
         {p.atlas.api && gruppo.length > 0 && (
-          <button onClick={() => void p.atlas.token(gruppo)}>
+          <button onClick={() => void p.atlas.gruppo(gruppo)}>
             <Icona nome="users" /> Token del gruppo
           </button>
         )}

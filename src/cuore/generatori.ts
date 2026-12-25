@@ -40,6 +40,7 @@ export function leggiGeneratori(yaml: string): Generatore[] {
     };
   });
 }
+const link = (t: string): string[] => t.match(/\[\[[^\]]+\]\]/g) ?? [];
 /** Mette in un modello `{colonna}` quello che è uscito; quello che nessuno conosce lo si chiede al mondo. */
 const riempi = (modello: string, usciti: Record<string, string>, dal: (k: string) => string) =>
   modello.replace(/\{([^{}]+)\}/g, (_, k: string) => usciti[k] ?? dal(k)).trim();
@@ -47,8 +48,14 @@ const riempi = (modello: string, usciti: Record<string, string>, dal: (k: string
 export function genera(g: Generatore, dal: (chiave: string) => string, caso: () => number = Math.random): Generato {
   const usciti: Record<string, string> = {};
   // Una voce può citare a sua volta il mondo: «deve dei soldi a {personaggio}».
-  for (const [k, v] of Object.entries(g.colonne))
-    usciti[k] = riempi(v[Math.floor(caso() * v.length)] ?? "", usciti, dal);
+  for (const [k, v] of Object.entries(g.colonne)) {
+    const pesca = () => riempi(v[Math.floor(caso() * v.length)] ?? "", usciti, dal);
+    // Chi vuole entrare nelle grazie di una fazione non si irrita a sentirla nominare: una nota esce una volta sola.
+    const gia = link(Object.values(usciti).join(" "));
+    let x = pesca();
+    for (let i = 0; i < 20 && link(x).some((l) => gia.includes(l)); i++) x = pesca();
+    usciti[k] = x;
+  }
   const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return {
     di: g,

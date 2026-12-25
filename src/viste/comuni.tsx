@@ -1,4 +1,4 @@
-import { Component, MarkdownRenderer, setIcon } from "obsidian";
+import { Component, getLinkpath, MarkdownRenderer, setIcon } from "obsidian";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
@@ -56,7 +56,24 @@ export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; pa
       c.unload();
     };
   }, [t, path]);
-  return <div ref={r} class={classe} />;
+  // I link di Obsidian aprono sopra la nota che si ha davanti: al tavolo farebbero sparire la sessione.
+  const apre = (e: MouseEvent) => {
+    // Atlas segna i tiri dappertutto, ma li ascolta solo nelle sue viste: qui ci pensiamo noi.
+    const dado = (e.target as HTMLElement).closest<HTMLElement>(".atlas-dice-link")?.dataset.formula;
+    if (dado) {
+      e.preventDefault();
+      e.stopPropagation();
+      p.dadi.tira(/^[+\-−]/.test(dado) ? `1d20${dado.replace("−", "-")}` : dado);
+      return;
+    }
+    const link = (e.target as HTMLElement).closest<HTMLElement>("a.internal-link"),
+      f = link && p.app.metadataCache.getFirstLinkpathDest(getLinkpath(link.dataset.href ?? ""), path);
+    if (!f) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void p.note.apri(f, e.ctrlKey || e.metaKey);
+  };
+  return <div ref={r} class={classe} onClickCapture={apre} />;
 }
 
 export function LinkNota({ p, nota, da, nome }: { p: Nucleo; nota: Nota; da?: string; nome?: string }) {
@@ -122,11 +139,14 @@ export function Aggiungi({
   id,
   etichetta,
   fatto,
+  simili,
 }: {
   p: Nucleo;
   id: string;
   etichetta: string;
   fatto: (t: string) => void;
+  /** Nomi che esistono già e somigliano a quello che si sta scrivendo. */
+  simili?: (t: string) => string[];
 }) {
   const [t, setT] = useState(""),
     r = useRef<HTMLInputElement>(null);
@@ -134,15 +154,19 @@ export function Aggiungi({
   useLink(p, r);
   // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova il cursore qui.
   useEffect(() => ridaiFuoco(p, id, r.current), []);
+  const manda = (x: string) => {
+    if (!x) return;
+    p.schermo.fuoco = id;
+    setT("");
+    fatto(x);
+  };
+  const proposti = simili?.(t.trim()) ?? [];
   return (
     <form
       class="gdr-riga"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!t.trim()) return;
-        p.schermo.fuoco = id;
-        setT("");
-        fatto(t.trim());
+        manda(t.trim());
       }}
     >
       {nascosta}
@@ -155,6 +179,15 @@ export function Aggiungi({
         onInput={(e) => setT(e.currentTarget.value)}
       />
       <button type="submit">Aggiungi</button>
+      {proposti.length > 0 && (
+        <span class="gdr-riga gdr-simili">
+          {proposti.map((x) => (
+            <button key={x} type="button" class="gdr-lieve gdr-piccolo" onClick={() => manda(x)}>
+              {x}
+            </button>
+          ))}
+        </span>
+      )}
     </form>
   );
 }
