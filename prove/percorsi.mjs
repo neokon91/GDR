@@ -582,6 +582,16 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
   await qui(".gdr-giocante button", { hasText: "Calcola" }).click();
   await attendi(1200);
   assert.match(await leggi("Personaggi/Tosca Brandi.md"), /destrezza: 14[\s\S]*pf_max: 25[\s\S]*iniziativa: 2/);
+  // Mentre Obsidian rilegge la nota appena scritta dice di non conoscerla: la scheda non deve sparire sotto le dita.
+  const resta = await dentro((n) => {
+    app.metadataCache.getFileCache = () => null;
+    n.indice.scaduto();
+    const nota = n.indice.nota("Personaggi/Tosca Brandi.md");
+    delete app.metadataCache.getFileCache;
+    n.indice.scaduto();
+    return nota?.fm.classe;
+  });
+  assert.equal(resta, "guerriero");
   // Un appunto scritto in fretta: chi c'è già si collega da sé, chi è nuovo diventa una nota.
   await dentro(async (n) => {
     const f = await n.note.crea("sessione", "Appunti 1", { numero: 92 });

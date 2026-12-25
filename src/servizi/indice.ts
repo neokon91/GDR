@@ -61,13 +61,20 @@ export class Indice {
     this.memoria = null;
   }
 
+  /**
+   * L'ultima lettura buona di ogni nota. Appena una nota è scritta, e finché non l'ha riletta, Obsidian risponde che non la
+   * conosce: senza questa la sua scheda sparirebbe per un attimo, portandosi via il cursore di chi sta scrivendo.
+   */
+  private lette = new WeakMap<TFile, Dati | undefined>();
   private leggi() {
     if (this.memoria) return this.memoria;
     const tipi = new Set(this.modello().tipi.map((t) => t.id));
     const note = new Map<string, Nota>();
     for (const file of this.app.vault.getMarkdownFiles()) {
       if (file.path.startsWith("_gdr/")) continue;
-      const fm = this.app.metadataCache.getFileCache(file)?.frontmatter as Dati | undefined;
+      const letta = this.app.metadataCache.getFileCache(file);
+      const fm = letta ? (letta.frontmatter as Dati | undefined) : this.lette.get(file);
+      this.lette.set(file, fm);
       const tipo = testo(fm?.tipo);
       if (fm && tipi.has(tipo)) note.set(file.path, { file, nome: file.basename, tipo, fm });
     }
