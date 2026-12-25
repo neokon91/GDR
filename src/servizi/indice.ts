@@ -15,7 +15,7 @@ import { delleNote } from "../cuore/campagne";
 import { piano } from "../cuore/catalogo";
 import { nonCePiu } from "../cuore/conseguenze";
 import { lacune } from "../cuore/lacune";
-import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import { leggiOrologio, type Orologio, ogniQuantiAnni } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
 import { stadio, type Stadio } from "../cuore/crescita";
 import { citati } from "../cuore/meccaniche";
@@ -402,11 +402,12 @@ export class Indice {
       .filter((x) => x.note.length > 0);
   }
   /** Le note che stanno nel tempo: il loro tipo ha una proprietà che dice quando. */
-  nelTempo(): (Nota & { data: string; scade: boolean })[] {
+  nelTempo(): (Nota & { data: string; scade: boolean; anni: number })[] {
     const quando = new Map(this.modello().tipi.map((t) => [t.id, t.data]));
     return this.tutte().flatMap((n) => {
       const campo = quando.get(n.tipo);
-      return campo ? [{ ...n, data: testo(n.fm[campo]), scade: n.tipo === "missione" }] : [];
+      const anni = n.tipo === "evento" && n.fm.genere === "ricorrenza" ? ogniQuantiAnni(n.fm.ritorno) : 0;
+      return campo ? [{ ...n, data: testo(n.fm[campo]), scade: n.tipo === "missione", anni }] : [];
     });
   }
 

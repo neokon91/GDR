@@ -12,21 +12,28 @@ import { Stagione } from "../viste/stagione";
 
 /** «Fai passare il tempo»: prima si vede che cosa succederebbe, poi si decide. */
 export class FinestraTempo extends Modal {
-  constructor(private p: Nucleo) {
+  constructor(
+    private p: Nucleo,
+    private giorni = 1,
+    private perche = "",
+  ) {
     super(p.app);
   }
   onOpen() {
     this.setTitle("Il tempo passa");
-    render(<Passa p={this.p} chiudi={() => this.close()} />, this.contentEl);
+    render(<Passa p={this.p} inizio={this.giorni} perche={this.perche} chiudi={() => this.close()} />, this.contentEl);
+    // I giorni sono già quelli giusti: resta solo da dire di sì.
+    if (this.perche) window.setTimeout(() => this.contentEl.querySelector<HTMLElement>(".mod-cta")?.focus());
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
 
-function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
+function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () => void }) {
+  const { p, inizio, perche, chiudi } = props;
   const { settimana, mesi, anno } = p.config.calendario;
-  const [giorni, setGiorni] = useState(1);
+  const [giorni, setGiorni] = useState(inizio);
   const [, ridisegna] = useState(0);
   const [dopo, setDopo] = useState(false);
   const oggi = p.tempo.oggi();
@@ -67,6 +74,7 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   ];
   return (
     <div class="gdr gdr-tempo">
+      {perche && <p>{perche}</p>}
       <div class="gdr-riga">
         {scelte.map(([nome, n]) => (
           <button key={nome} aria-pressed={giorni === n} onClick={() => setGiorni(n)}>

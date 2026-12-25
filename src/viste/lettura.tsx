@@ -25,7 +25,7 @@ import { RigheDi } from "./rivelazioni";
 import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
-import { ConLink, Icona, LinkNota, Quando, Segreto } from "./comuni";
+import { ConLink, Icona, LinkNota, prontoDentro, Prova, Quando, Segreto } from "./comuni";
 
 const CARTE = 4;
 export const scritto = (c: Campo, fm: Dati): boolean =>
@@ -149,7 +149,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   };
   const pezzo = (c: Campo, classe = "") =>
     c.tipo === "righe" ? (
-      <RigheDi key={c.chiave} p={p} nota={nota} campo={c} />
+      <div key={c.chiave} ref={scrive === c.chiave ? prontoDentro : null}>
+        <RigheDi p={p} nota={nota} campo={c} />
+      </div>
     ) : scrive === c.chiave ? (
       <Scrive
         key={c.chiave}
@@ -191,6 +193,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
         <div key={c.chiave} class={c.segreto ? "gdr-riservato" : ""}>
           <dt onMouseDown={(e) => scrive === c.chiave && e.preventDefault()}>
             {c.etichetta} {c.segreto && <Segreto />}
+            {c.chiave === "sapere" && <Prova p={p} nota={nota} />}
           </dt>
           <dd>{pezzo(c)}</dd>
         </div>

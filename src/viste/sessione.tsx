@@ -2,6 +2,7 @@ import { Notice, Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
+import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
@@ -163,6 +164,7 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
         scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
       />
       {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
+      {p.avventure.di(nota) && <LinkNota p={p} nota={p.avventure.di(nota)!} da={nota.file.path} />}
     </div>
   );
 }
@@ -181,9 +183,15 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     scene.map((s) => s.testo),
   );
   const prendi = (x: (typeof proposte)[number]) =>
-    x.scena
-      ? p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }))
-      : relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+    p.annulla.insieme(async () => {
+      if (!x.scena) return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+      await p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }));
+      // Presa una volta, dalla nota non si ripropone.
+      if (x.pronta)
+        await p.note.cambiaFm(x.nota.file, (fm) => {
+          fm.scene = leggiRighe(fm.scene).map((r) => scriviRiga({ ...r, fatta: r.fatta || r.testo === x.pronta }));
+        });
+    });
   return (
     <>
       <Ripresa p={p} nota={nota} inizio={testo(dati.apertura) ? null : apertura} />
@@ -195,7 +203,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
           </p>
         )}
         {proposte.map((x) => (
-          <div key={x.nota.file.path} class="gdr-proposta">
+          <div key={x.nota.file.path + (x.pronta ?? "")} class="gdr-proposta">
             <div>
               <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
               {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
@@ -332,7 +340,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
-      <Incarichi p={p} path={path} inGioco={presenti} annota={annota} />
+      <Incarichi p={p} path={path} inGioco={presenti} note={dati.note} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
       {segreti.length + indizi.length + vicini.length > 0 && (
         <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>

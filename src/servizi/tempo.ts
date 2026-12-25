@@ -10,7 +10,7 @@ import { FinestraTempo } from "../finestre/tempo";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string };
+export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; anni?: number };
 
 export class Tempo {
   constructor(private p: Nucleo) {}
@@ -63,8 +63,9 @@ export class Tempo {
   adesso(): string {
     return this.p.dati.oggi || this.p.indice.ultimaSessione()?.nome || "";
   }
-  chiedi() {
-    new FinestraTempo(this.p).open();
+  /** `giorni`: quanti proporne, e `perche`. */
+  chiedi(giorni = 1, perche = "") {
+    new FinestraTempo(this.p, giorni, perche).open();
   }
   /** Che cosa succederebbe: non scrive niente. */
   prova(giorni: number): Passaggio<NotaDatata> | null {

@@ -1274,6 +1274,99 @@ prova("una cartella rinominata resta quella del suo tipo", async () => {
   await attendi(500);
 });
 
+prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclude", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 aprile 812";
+    await n.salva();
+    await n.note.crea("avventura", "La valle di cenere", { finali: ["La valle rifiorisce", "Vince il drago"] });
+    await n.note.crea("personaggio", "Il Cinereo");
+    await n.note.crea("evento", "Festa delle braci", { genere: "ricorrenza", quando: "12 aprile 700" });
+    await n.note.crea("luogo", "Valcenere", { genere: "insediamento" });
+    await n.note.crea("luogo", "Passo del Corno", { vicino_a: ["[[Valcenere|tre giorni di marcia]]"] });
+  });
+  await attendi(1200);
+  await nota("La valle di cenere");
+  // Due di fila, senza aspettare che la prima sia nata: non si perde una lettera.
+  await qui("button", { hasText: "Una missione" }).click();
+  await pagina.keyboard.type("Salvare i carbonai");
+  await pagina.keyboard.press("Enter");
+  await pagina.keyboard.type("Rubare l'uovo");
+  await pagina.keyboard.press("Enter");
+  await qui("button", { hasText: "Una missione" }).click();
+  await pagina.keyboard.type("Parlare al drago");
+  await pagina.keyboard.press("Enter");
+  await attendi(1500);
+  for (const m of ["Salvare i carbonai", "Rubare l'uovo", "Parlare al drago"])
+    assert.match(await leggi(`Missioni/${m}.md`), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/, m);
+  // Un elenco vuoto, appena aperto, ha già il cursore.
+  await qui('[role="tab"]', { hasText: "Al tavolo" }).click();
+  await qui("button", { hasText: "Scene pronte" }).click();
+  await attendi(400);
+  await pagina.keyboard.type("Piove cenere sul mercato");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /scene:\n\s+- Piove cenere sul mercato/);
+  await qui('[role="tab"]', { hasText: "Panoramica" }).click();
+  await qui("button", { hasText: "Comincia l'avventura" }).click();
+  await attendi(900);
+  await qui("button", { hasText: "Nuova sessione" }).click();
+  await attendi(1500);
+  const sessione = await dentro((n) => n.indice.ultimaSessione().file.path);
+  assert.match(await leggi(sessione), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/);
+  await qui(".gdr-proposta", { hasText: "Piove cenere" }).locator("button").click();
+  await attendi(1000);
+  assert.match(await leggi(sessione), /testo: Piove cenere sul mercato/);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /\[x\] Piove cenere sul mercato/);
+  // Una missione completata lascia un segno nel mondo.
+  await dentro(async (n) => {
+    const m = n.indice.tutte().find((x) => x.nome === "Salvare i carbonai");
+    await n.note.cambiaFm(m.file, (fm) =>
+      Object.assign(fm, { status: "active", successo: "I carbonai tornano a casa" }),
+    );
+  });
+  await attendi(900);
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+  await qui('button[aria-label="Salvare i carbonai: Completata"]').click();
+  await attendi(1000);
+  await qui("button", { hasText: "Fanne un evento" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Eventi/I carbonai tornano a casa.md"), /quando: "?10 aprile 812/);
+  assert.match(await leggi("Missioni/Salvare i carbonai.md"), /causa:\n\s+- "\[\[I carbonai tornano a casa\]\]"/);
+  // La festa torna ogni anno, e la strada scritta fra due posti si conta in giorni.
+  const viaggio = await dentro((n) => {
+    const t = (x) => n.indice.tutte().find((y) => y.nome === x);
+    return {
+      feste: n.tempo.prova(5).arrivi.map((x) => x.nota.nome),
+      giorni: n.qui.distanza([t("Valcenere")], t("Passo del Corno")),
+      restare: n.qui.distanza([t("Valcenere")], t("Valcenere")),
+    };
+  });
+  assert.ok(viaggio.feste.includes("Festa delle braci"), viaggio.feste.join());
+  assert.deepEqual([viaggio.giorni, viaggio.restare], [3, 0]);
+  await nota("La valle di cenere");
+  await qui("button", { hasText: "Concludi" }).click();
+  await qui("button", { hasText: "La valle rifiorisce" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /stato: conclusa[\s\S]*esito: La valle rifiorisce/);
+  assert.match(await leggi(sessione), /Si conclude \[\[La valle di cenere\]\]/);
+  await dentro(async (_, s) => {
+    for (const x of [
+      s,
+      "Avventure/La valle di cenere.md",
+      "Missioni/Salvare i carbonai.md",
+      "Missioni/Rubare l'uovo.md",
+      "Missioni/Parlare al drago.md",
+      "Personaggi/Il Cinereo.md",
+      "Eventi/Festa delle braci.md",
+      "Eventi/I carbonai tornano a casa.md",
+      "Luoghi/Valcenere.md",
+      "Luoghi/Passo del Corno.md",
+    ])
+      await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  }, sessione);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

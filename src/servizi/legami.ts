@@ -151,7 +151,8 @@ export class Legami {
     new Domanda(
       this.p.app,
       `${l.da.basename} · ${l.relazione.etichetta} · ${l.link.split("/").pop()}`,
-      "Es. capitano, fino al 1015",
+      // La distanza scritta qui la legge «Spostatevi».
+      ["vicino_a", "collega"].includes(l.relazione.id) ? "Es. due giorni di marcia" : "Es. capitano, fino al 1015",
       "Salva",
       scrivi,
       l.motivo,

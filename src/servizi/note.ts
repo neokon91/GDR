@@ -165,7 +165,7 @@ export class Note {
       return tempo.decidi(testo(v)).then((ok) => {
         if (!ok) new Notice(`«${testo(v)}» non è un giorno di questo calendario.`);
       });
-    const cambiaStato = c.chiave === "stato" && nota.tipo !== "campagna";
+    const cambiaStato = c.chiave === "stato" && !["campagna", "avventura"].includes(nota.tipo);
     if (cambiaStato && nota.futuro) {
       new Notice(
         `«${nota.nome}» ha già uno stato dal ${nota.futuro.dal}: ${nota.futuro.stato}. Per non cancellarlo, quello che succede prima scrivilo nel testo, o cambia lo stato dalla campagna che c'è già arrivata.`,

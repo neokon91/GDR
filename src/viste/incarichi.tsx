@@ -1,7 +1,8 @@
 import { leggibile } from "../cuore/modello";
-import { testo } from "../cuore/valori";
+import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { Effetto } from "./avventura";
 import { Spartisci } from "./bottino";
 import { LinkNota, Quando, Sezione } from "./comuni";
 
@@ -46,11 +47,21 @@ export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; anno
 }
 
 /** Le missioni di questa sessione e quelle già accettate. */
-export function Incarichi(props: { p: Nucleo; path: string; inGioco: Nota[]; annota: (t: string) => void }) {
-  const { p, path, inGioco, annota } = props;
+export function Incarichi(props: {
+  p: Nucleo;
+  path: string;
+  inGioco: Nota[];
+  note: unknown;
+  annota: (t: string) => void;
+}) {
+  const { p, path, inGioco, note, annota } = props;
+  // Quella appena chiusa resta qui: se ne parla negli appunti.
+  const nominate = lista(note)
+    .flatMap((x) => testo(x).match(/\[\[[^\]]+\]\]/g) ?? [])
+    .flatMap((l) => p.indice.nota(p.note.risolvi(l, path)?.path ?? "") ?? []);
   const missioni = [
     ...new Set([
-      ...inGioco.filter((n) => n.tipo === "missione"),
+      ...[...inGioco, ...nominate].filter((n) => n.tipo === "missione" && !n.altrui),
       ...p.indice.alTavolo("missione").filter((n) => n.fm.status === "active"),
     ]),
   ];
@@ -73,6 +84,15 @@ export function Incarichi(props: { p: Nucleo; path: string; inGioco: Nota[]; ann
             <div class="gdr-bottino">
               <Spartisci p={p} da={n} scritto={testo(n.fm.rewards)} motivo="ricompensa" />
             </div>
+          )}
+          {["done", "failed"].includes(testo(n.fm.status)) && (
+            <Effetto
+              p={p}
+              nota={n}
+              frase={testo(n.fm.status === "done" ? n.fm.successo : n.fm.conseguenza)}
+              note={note}
+              annota={annota}
+            />
           )}
         </div>
       ))}

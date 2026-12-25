@@ -2,6 +2,7 @@ import { Component, getLinkpath, MarkdownRenderer, setIcon } from "obsidian";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
+import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
 import { useLink } from "./link";
@@ -270,6 +271,13 @@ export const BloccoRotto = ({ errore }: { errore: string }) => (
     </p>
   </div>
 );
+
+/** Che cosa si tira per saperlo, se il gioco lo dice: «Storia, CD 15». */
+export function Prova({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const s = p.config.modulo?.regole.sapere,
+    prova = s?.prove[`${nota.tipo}.${testo(nota.fm.genere)}`] ?? s?.prove[nota.tipo];
+  return prova ? <small class="gdr-prova">{`${prova}${s?.cd ? `, CD ${s.cd}` : ""}`}</small> : null;
+}
 
 export const Segreto = () => (
   <span class="gdr-segreto" title="Riservato al master: non va nel sito dei giocatori">

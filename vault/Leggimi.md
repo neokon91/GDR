@@ -50,10 +50,14 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Data:** impostala nella Home. La Cronologia ordina eventi, missioni e sessioni; con molte date le divide per periodi.
 - **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
 - **Fai passare il tempo:** mostra in anteprima orologi, scadenze e festività, poi applica le modifiche.
-- **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato.
+- **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato. Quando ne chiudi una, la sessione ti ricorda che cosa avevi scritto in caso di successo o di fallimento: può diventare un evento del mondo.
+
+- **Feste:** un evento di tipo «ricorrenza» torna ogni anno, o al ritmo che scrivi («ogni sette anni»).
 
 ## Al tavolo
 
+- **Avventure:** *Crea → Avventura* per un pezzo di storia con un inizio e una fine. Raccoglie le sue missioni e chi le ostacola; «Nuova sessione» ne comincia una già collegata. Se scrivi due o tre finali possibili, alla fine ne scegli uno. Se giocate una missione alla volta non ti servono.
+- **Scene pronte:** scrivile nella missione o nell'avventura, quando ti vengono in mente. «Prepara» le propone e segna quelle prese.
 - **Sessioni:** ogni sessione ha tre schede: Prepara, Gioca, Chiudi.
 - **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione, «Aggiungi tutte» le prende insieme.
 - **Chi c'è:** in Gioca, le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta. Da lì tratti e prendi appunti su di lei.
@@ -71,10 +75,11 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Catalogo:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai questi numeri a una nota» dà a una tua creatura le statistiche di un mostro. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
 - **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo. Collegata a un luogo, una tabella compare per prima quando siete lì. «Fanne una nota» lo mette nel mondo.
 - **Improvvisa:** in Gioca, una persona, una locanda, una bottega, una diceria, un incontro o una complicazione. «Fanne una nota» la mette nel mondo, nel posto in cui siete; una persona può prendere i numeri dal catalogo.
-- **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo.
+- **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo. Se accanto al legame «Vicino a» hai scritto «due giorni di marcia», propone anche di farli passare.
 - **Reputazione:** fazioni, insediamenti, culture e popoli hanno un'opinione del gruppo, e chi ne fa parte parte da lì finché non ne ha una sua. «Migliora» e «Peggiora» chiedono che cosa avete fatto; chi è alleato o nemico viene proposto, mai cambiato da solo.
 - **Trattativa:** «Comincia una trattativa», nella sessione o nella nota di un personaggio, tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira un dado sulle sue scale.
 - **Segreti:** un segreto è una nota: chi lo sa, di chi parla, quali indizi ci portano, che cosa succede quando viene fuori.
+- **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto, un fatto da dare a chi supera la prova. Con D&D 5.5e accanto c'è quale tirare.
 - **Conseguenze:** quando qualcuno muore, un posto cade o una fazione si scioglie, la nota elenca a chi importa e perché.
 - **Una stagione:** se passano mesi, arrivano notizie da insediamenti e casate. Le accetti, ne fai un evento, o le lasci perdere.
 - **Dadi e catalogo nel testo:** `` `dado: 2d6+3` `` crea un bottone per tirare, `` `voce: palla di fuoco` `` apre la voce del catalogo.

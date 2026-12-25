@@ -4,7 +4,7 @@ import GENERATORI from "../../dati/generatori.yaml";
 import { genera, leggiGeneratori, nomiDa, type Generato, type Generatore } from "../cuore/generatori";
 import { finitoDavvero } from "../cuore/conseguenze";
 import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
-import { pesca } from "../cuore/viaggio";
+import { giorniDi, pesca } from "../cuore/viaggio";
 import { lista, oggetto, pieno, testo, type Dati } from "../cuore/valori";
 import { ScegliNota, eVoce } from "../finestre/scegli";
 import type Nucleo from "../main";
@@ -116,17 +116,50 @@ export class Qui {
     const gruppo = this.p.indice.gruppo();
     const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
     if (!r) return;
+    const da = this.giro();
     const vai = (n: Nota) =>
       void this.p.annulla
         .insieme(async () => {
           for (const pg of gruppo) await this.p.legami.lega(pg, n, { relazione: r, inversa: false });
         })
-        .then(() => fatto?.(n));
+        .then(() => {
+          fatto?.(n);
+          const giorni = da[0]?.file === n.file ? 0 : this.distanza(da, n);
+          if (giorni && this.p.tempo.oggi() !== null)
+            this.p.tempo.chiedi(
+              giorni,
+              `Per arrivare a ${n.nome} ci ${giorni === 1 ? "vuole un giorno" : `vogliono ${giorni} giorni`}.`,
+            );
+        });
     new ScegliNota(this.p, new Set(["luogo"]), "", (v) => {
       if (typeof v === "string")
         void this.p.note.crea("luogo", v).then((f) => f && vai({ file: f, nome: f.basename, tipo: "luogo", fm: {} }));
       else if (!eVoce(v)) vai(v);
     }).open();
+  }
+
+  /** I giorni di strada, se qualcuno li ha scritti: nel motivo di «Vicino a» o «Conduce a», o nella via che unisce i due. */
+  private distanza(da: Nota[], a: Nota): number {
+    const settimana = this.p.config.calendario.settimana.length || 7,
+      r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in"),
+      mete = [this.p.indice.nota(a.file.path) ?? a, ...(r ? this.p.indice.catena(a, r) : [])],
+      strade = (n: Nota) =>
+        this.p.indice.legami(n).filter((l) => ["vicino_a", "collega"].includes(l.relazione.id) && !l.finito && l.altra);
+    // Chi si sposta dentro la stessa città non viaggia.
+    const fuori = da.filter((x) => !mete.some((m) => m.file === x.file)),
+      arrivi = mete.filter((m) => !da.some((x) => x.file === m.file));
+    for (const x of fuori)
+      for (const l of strade(x)) {
+        if (arrivi.some((m) => m.file === l.altra!.file)) {
+          const g = giorniDi(l.motivo, settimana);
+          if (g) return g;
+        }
+        if (l.altra!.fm.genere !== "via" || !strade(l.altra!).some((k) => arrivi.some((m) => m.file === k.altra!.file)))
+          continue;
+        const g = giorniDi(testo(l.altra!.fm.durata), settimana);
+        if (g) return g;
+      }
+    return 0;
   }
 
   /** I presagi che si possono incontrare qui: gli orologi di chi sta da queste parti, o che toccano questo posto. */

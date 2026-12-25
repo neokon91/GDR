@@ -1970,3 +1970,18 @@ button.gdr-dado {
     margin-left: 0;
   }
 }
+
+/* Missioni e sessioni di un'avventura: una accanto all'altra, se ci stanno. */
+.gdr-fianco {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--size-4-4);
+}
+/* La prova da tirare sta sotto il nome del campo, da leggere e non da premere. */
+.gdr-prova {
+  display: block;
+  color: var(--text-faint);
+}
+.gdr-meccanica > .gdr-fianco {
+  margin-bottom: var(--size-4-3);
+}

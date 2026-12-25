@@ -47,6 +47,8 @@ export type Regole = {
   concentrazione: { minimo: number; massimo: number };
   influenza: { cd: number; o_la_sua: string; prove: string; atteggiamento: Record<string, string> } | null;
   viaggio: { fatica: string; terreni: Record<string, Terreno> };
+  /** Che cosa si tira per sapere qualcosa di una nota: per `tipo`, o per `tipo.genere`. */
+  sapere: { cd: number; prove: Record<string, string> };
 };
 
 /** `5.900` e `1/4` si leggono come si scrivono sui manuali. */
@@ -100,6 +102,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
   const r = solo(g, CHIAVI),
     giocante = solo(oggetto(r.giocante), ["righe", "sigle", "modificatori", "dado_vita"], "giocante"),
     concentrazione = solo(oggetto(r.concentrazione), ["minimo", "massimo"], "concentrazione"),
+    sapere = solo(oggetto(r.sapere), ["cd", "prove"], "sapere"),
     viaggio = solo(oggetto(r.viaggio), ["fatica", "terreni"], "viaggio");
 
   const crescita = elenco(r.crescita, "crescita");
@@ -155,6 +158,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
       massimo: conta(concentrazione.massimo, "concentrazione, massimo", Infinity),
     },
     influenza: leggiInfluenza(r.influenza),
+    sapere: { cd: conta(sapere.cd, "sapere, cd", 0), prove: testi(sapere.prove) },
     viaggio: {
       fatica: testo(viaggio.fatica),
       terreni: Object.fromEntries(
@@ -207,6 +211,7 @@ const CHIAVI = [
   "concentrazione",
   "influenza",
   "viaggio",
+  "sapere",
 ] as const satisfies readonly (keyof Regole)[];
 
 /** Quelle di chi gioca senza un modulo: tutte vuote. */

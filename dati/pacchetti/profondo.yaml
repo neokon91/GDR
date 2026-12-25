@@ -65,7 +65,7 @@ tipi:
       Valori: [valori, tabu, venera, usa]
       Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
       Identità: [simbolo, dicerie, verso_di_voi, si_trova_in, -appartiene_a]
-      Nella campagna: [-rapporti, -riguarda, gancio, verita, -coinvolge, legato_a, -in_gioco]
+      Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, legato_a, -in_gioco]
     assi:
       apertura: {}
       tradizione: {}
@@ -90,6 +90,7 @@ tipi:
       dicerie: { etichetta: Fama, aiuto: "Opinione degli altri popoli" }
       verso_di_voi: { etichetta: Reputazione del gruppo }
       gancio: {}
+      sapere: {}
       verita: {}
   popolo:
     nome: Popolo
@@ -124,7 +125,7 @@ tipi:
       Caratteristiche: [aspetto, dote, vita, nomi]
       Diffusione: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
-      Nella campagna: [-rapporti, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       apertura: {}
       intelletto: {}
@@ -141,6 +142,7 @@ tipi:
       verso_di_voi: { etichetta: Reputazione del gruppo }
       origine: { aiuto: "Terra e storia di provenienza" }
       gancio: {}
+      sapere: {}
       verita: {}
   divinita:
     nome: Divinità
@@ -180,7 +182,8 @@ tipi:
     sezioni:
       Natura: [ambito, portata, aspetto, segni, si_trova_in]
       Culto: [chiede, offre, riti, tabu, simbolo, -venera]
-      Nella campagna: [silenzio, -riguarda, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna:
+        [silenzio, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       altruismo:
         {
@@ -207,6 +210,7 @@ tipi:
       portata: {}
       silenzio: {}
       gancio: {}
+      sapere: {}
       verita: {}
   epoca:
     nome: Epoca
@@ -237,7 +241,7 @@ tipi:
     sezioni:
       Tempo: [inizio, fine, segue, -segue, -accade_in]
       Eredità: [valori, resta, dicerie, -racconta_di]
-      Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
+      Nella campagna: [sapere, verita, -riguarda, legato_a, -in_gioco]
     assi:
       speranza: {}
       progresso: {}
@@ -253,6 +257,7 @@ tipi:
       resta: { base: true }
       valori: {}
       dicerie: { etichetta: Memoria storica, aiuto: "Come viene ricordata" }
+      sapere: {}
       verita: {}
   lingua:
     nome: Lingua
@@ -331,7 +336,7 @@ tipi:
     sezioni:
       Racconto: [contenuto, dicerie, diffusione, racconta_di]
       Profezia: [stato, condizioni, segni]
-      Nella campagna: [-riguarda, verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, sapere, verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       veridicita: {}
       notorieta: {}
@@ -339,6 +344,7 @@ tipi:
     campi:
       in_breve: { base: true }
       contenuto: { base: true, etichetta: Testo, aiuto: "Versione più nota" }
+      sapere: {}
       verita: { base: true }
       stato: { per: [profezia], base: true, opzioni: [attesa, si sta compiendo, avverata, sventata], segreto: true }
       condizioni: { per: [profezia], base: true }
@@ -435,7 +441,7 @@ tipi:
     sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
-      Nella campagna: [-riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       rischio: {}
       legalita: { gradi: [vietata ovunque, solo di contrabbando, serve un permesso, tollerata, libera] }
@@ -450,6 +456,7 @@ tipi:
       valore: {}
       prezzo: { per: [magica] }
       gancio: {}
+      sapere: {}
       verita: {}
   magia:
     nome: Magia
@@ -479,7 +486,8 @@ tipi:
     sezioni:
       Natura: [origine, segni, limiti, prezzo, stato]
       Pratica: [accesso, riti, -usa]
-      Nella campagna: [-riguarda, dicerie, gancio, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+      Nella campagna:
+        [-riguarda, dicerie, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       rischio: {}
       legalita: { gradi: [punita con la morte, perseguitata, serve un permesso, tollerata, libera] }
@@ -495,6 +503,7 @@ tipi:
       stato: { opzioni: [diffusa, rara, proibita, dimenticata] }
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
 relazioni:
   si_trova_in: { da: [cultura, popolo, divinita, risorsa] }

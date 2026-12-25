@@ -24,6 +24,7 @@ import { lista, numero, testo, type Dati } from "../cuore/valori";
 import { conMigliaia, leggiMovimento } from "../cuore/cassa";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { PannelloAvventura } from "./avventura";
 import { CampoNota } from "./campo";
 import { BancoVendita } from "./bottega";
 import { Spartisci } from "./bottino";
@@ -540,6 +541,7 @@ function Tesoro({ p, nota }: Props) {
 
 const PANNELLI: Record<string, FunctionComponent<Props>> = {
   campagna: PannelloCampagna,
+  avventura: PannelloAvventura,
   incontro: Incontro,
   influenza: Influenza,
   posizione: PosizioneFazione,

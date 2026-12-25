@@ -7,11 +7,13 @@ export type Proposta<T> = {
   perche: string;
   /** La scena da aggiungere; senza, si aggiunge la nota fra quelle utili. */
   scena: string;
+  /** È una scena preparata nella nota: quando si prende, lì si spunta. */
+  pronta?: string;
   peso: number;
 };
 const QUANTE = 8;
 
-/** Le più urgenti, una per nota, senza quello che nella sessione c'è già. */
+/** Le più urgenti, una per nota più le sue scene pronte, senza quello che nella sessione c'è già. */
 export function scegliProposte<T extends { nome: string }>(
   tutte: Proposta<T>[],
   gia: { note: Set<T>; scene: string[] },
@@ -20,6 +22,6 @@ export function scegliProposte<T extends { nome: string }>(
   return tutte
     .filter((x) => (x.scena ? !gia.scene.includes(x.scena) : !gia.note.has(x.nota)))
     .sort((a, b) => b.peso - a.peso || perNome(a.nota, b.nota))
-    .filter((x) => !viste.has(x.nota) && viste.add(x.nota))
+    .filter((x) => !!x.pronta || (!viste.has(x.nota) && viste.add(x.nota)))
     .slice(0, QUANTE);
 }

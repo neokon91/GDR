@@ -4,6 +4,13 @@
 
 **Novità**
 
+- **Avventure:** una nota raccoglie missioni e sessioni, con quello che c'è in gioco e i finali possibili. Dice a che punto siete, prepara la sessione nuova e, quando le missioni sono chiuse, chiede com'è finita.
+- **Contro:** missioni e avventure dicono chi le ostacola, e «Prepara» lo propone.
+- **Scene pronte:** si scrivono nella missione o nell'avventura; «Prepara» le offre una alla volta e segna quelle già usate.
+- **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto. Con D&D c'è anche la prova da tirare.
+- **Dopo una missione:** compare quello che avevi scritto in caso di successo o di fallimento. Un clic lo mette negli appunti, un altro ne fa un evento del mondo.
+- **Feste:** una ricorrenza torna ogni anno, o ogni quanti anni hai scritto, fra le prossime date e quando passa il tempo.
+- **Viaggi:** se fra due luoghi è scritto «due giorni di marcia», «Spostatevi» propone di farli passare.
 - **Bottino:** a fine scontro si scrive come si parla («200 mo, una spada d'argento») e un clic lo dà a un personaggio. Le monete si dividono, quello che c'è nel catalogo arriva coi suoi numeri.
 - **Livello del gruppo:** si scrive una volta per tutti, dalla Home o dallo scontro; «Tutti salgono di uno» se i livelli sono diversi.
 - **Missioni al tavolo:** mentre giochi un clic le segna accettate, completate o fallite, e la sessione se lo ricorda. Da una missione si aggiungono subito chi la affida, il luogo, un indizio, un segreto.
@@ -20,6 +27,8 @@
 
 **Correzioni**
 
+- **Aggiungere più note di fila:** premere di nuovo «Una missione» chiudeva la casella, e quello che si scriveva andava perso. Ora resta aperta, e si può scrivere la seconda mentre nasce la prima.
+- **Elenchi:** «Scene», «Domande aperte» e simili, appena aperti, hanno già il cursore.
 - **Regole della casa:** una parola scritta male viene detta nelle impostazioni, col suggerimento giusto. Prima si continuava a giocare con le regole di serie senza saperlo.
 - **Prima sessione:** si comincia da dove c'è gente, non dal dungeon.
 - **Difficoltà:** se degli avversari non si sa il GS lo dice, invece di scrivere «bassa».

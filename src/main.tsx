@@ -8,6 +8,7 @@ import { Campagne } from "./servizi/campagne";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
+import { Avventure } from "./servizi/avventure";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
@@ -103,6 +104,7 @@ export default class Nucleo extends Plugin {
   tempo = new Tempo(this);
   agganci = new Agganci(this);
   qui = new Qui(this);
+  avventure = new Avventure(this);
   reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
   sito = new Sito(this);

@@ -8,7 +8,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 /** Le note che sono di una campagna sola. */
-const SUE = ["sessione", "missione", "scontro"];
+const SUE = ["avventura", "sessione", "missione", "scontro"];
 const eSua = (tipo: string, genere: string) => SUE.includes(tipo) || genere === "giocante" || genere === "rifugio";
 
 export class Campagne {

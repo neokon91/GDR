@@ -4,7 +4,7 @@ import { salienti } from "../cuore/assi";
 import { leggibile, type Campo } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import { ConLink, Icona, Segreto, useMondo } from "./comuni";
+import { ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
 
 const PROVE = 60;
 /** La scheda intera nella sua nota; quella breve quando la nota è incorporata in un'altra, o nell'anteprima di un link. */
@@ -47,6 +47,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
     <div key={c.chiave}>
       <dt>
         {c.etichetta} {c.segreto && <Segreto />}
+        {c.chiave === "sapere" && <Prova p={p} nota={nota} />}
       </dt>
       <dd>
         <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} />
@@ -72,7 +73,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
         )}
         {tratti.length > 0 && <p class="gdr-tratti">{tratti.join(", ")}</p>}
         <dl class="gdr-letti">
-          {scritti([...scheda.riga, ...scheda.forte, "progetti"]).map(riga)}
+          {scritti([...scheda.riga, ...scheda.forte, "progetti", "sapere"]).map(riga)}
           {[...new Set(legami.map((l) => l.etichetta))].map((e) => (
             <div key={e}>
               <dt>{e}</dt>

@@ -293,6 +293,40 @@ regole:
         stregone: 6,
         warlock: 8,
       }
+  # Che cosa si tira per sapere qualcosa di una nota: per tipo, o per tipo e genere. Dall'azione Studiare.
+  sapere:
+    cd: 15
+    prove:
+      creatura: Natura
+      creatura.aberrazione: Arcano
+      creatura.costrutto: Arcano
+      creatura.elementale: Arcano
+      creatura.folletto: Arcano
+      creatura.mostruosità: Arcano
+      creatura.celestiale: Religione
+      creatura.immondo: Religione
+      creatura.non morto: Religione
+      creatura.gigante: Storia
+      creatura.umanoide: Storia
+      cultura: Storia
+      divinita: Religione
+      epoca: Storia
+      evento: Storia
+      fazione: Storia
+      fazione.culto: Religione
+      leggenda: Storia
+      luogo: Storia
+      luogo.natura: Natura
+      luogo.piano: Arcano
+      magia: Arcano
+      oggetto: Storia
+      oggetto.sostanza: Natura
+      pericolo: Natura
+      pericolo.malattia: Medicina
+      pericolo.maledizione: Arcano
+      personaggio: Storia
+      popolo: Storia
+      risorsa: Natura
   # Quanto vale ogni moneta, in rame.
   monete: { mp: 1000, mo: 100, me: 50, ma: 10, mr: 1 }
   # Che cosa vende una bottega. `parole`: come la si riconosce; `righe`: le categorie del catalogo; `nomi`: come cominciano.
