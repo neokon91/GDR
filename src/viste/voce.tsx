@@ -91,13 +91,14 @@ export function Domande(props: {
 /** Da una voce ne nasce un'altra, già collegata: un nome, se si vuole una frase, e si resta qui. */
 export function AggiungiQui({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Tipo }) {
   const [che, setChe] = useState<Partenza | null>(null),
-    [fatte, setFatte] = useState<Nota[]>([]);
+    [fatte, setFatte] = useState<Nota[]>([]),
+    casa = useRef<HTMLElement>(null);
   const partenze = (tipo.voce?.aggiungi ?? []).filter(
     (x) => p.config.tipo(x.tipo) && (!x.per.length || x.per.includes(testo(nota.fm.genere))),
   );
   if (!partenze.length) return null;
   return (
-    <section class="gdr-aggiungi-qui">
+    <section class="gdr-aggiungi-qui" ref={casa}>
       <div class="gdr-riga">
         <span class="gdr-piano">Aggiungi</span>
         {partenze.map((x) => (
@@ -105,7 +106,11 @@ export function AggiungiQui({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Ti
             key={x.nome}
             class="gdr-piccolo"
             aria-pressed={che?.nome === x.nome}
-            onClick={() => setChe(che?.nome === x.nome ? null : x)}
+            onClick={() => {
+              // Già aperto: chi preme di nuovo vuole aggiungerne un'altra, e si rimette a scrivere.
+              if (che?.nome === x.nome) casa.current?.querySelector("input")?.focus();
+              else setChe(x);
+            }}
           >
             <Icona nome={p.config.tipo(x.tipo)!.icona} /> {x.nome}
           </button>
@@ -152,12 +157,13 @@ function Nuova(props: {
     .slice(0, 4);
   // «Tullia» è Tullia Ferro, se è l'unica: con Invio si collega lei, e un'altra Tullia bisogna chiederla.
   const lei = props.p.indice.intesa(nome, new Set([props.che.tipo]));
-  const manda = (che: string) =>
-    void props.crea(che, frase.trim()).then(() => {
-      setNome("");
-      setFrase("");
-      r.current?.focus();
-    });
+  const manda = (che: string) => {
+    // Si svuota subito: mentre la nota nasce si può già scrivere la prossima.
+    setNome("");
+    setFrase("");
+    r.current?.focus();
+    void props.crea(che, frase.trim());
+  };
   return (
     <form
       class="gdr-nuova"
@@ -185,6 +191,9 @@ function Nuova(props: {
       />
       <button type="submit" disabled={!nome.trim()}>
         {lei ? `Collega ${lei.nome}` : "Aggiungi"}
+      </button>
+      <button type="button" class="gdr-x clickable-icon" aria-label="Chiudi" onClick={props.chiudi}>
+        <Icona nome="x" />
       </button>
       {lei && lei.nome.toLowerCase() !== nome.trim().toLowerCase() && (
         <button type="button" class="gdr-lieve gdr-piccolo" onClick={() => manda(nome.trim())}>
