@@ -27,7 +27,8 @@ export function Giocante({ p, m, campi, dati, scrivi }: Props) {
   const mancano = ricava(m.regole, dati),
     detti = Object.entries(mancano).flatMap(([k, v]) => {
       const c = campi.find((c) => c.chiave === k);
-      if (!c) return [];
+      // Sono gli stessi dei massimi: a dirli due volte si allunga il pulsante.
+      if (!c || (k === "pf" && "pf_max" in mancano)) return [];
       const quanto = k === "iniziativa" || k === "bc" ? conSegno(v as number) : testo(v);
       return [`${/^\p{Lu}{2}/u.test(c.etichetta) ? c.etichetta : c.etichetta.toLowerCase()} ${quanto}`];
     });

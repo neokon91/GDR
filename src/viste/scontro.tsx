@@ -107,6 +107,8 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
 
 function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente; cambia: (fn: Cambia) => void }) {
   const voce = c.voce ? p.contenuti.voce(c.voce) : null;
+  // Un nome che non è nessuno non ha numeri: si propone chi gli somiglia.
+  const forse = voce || c.nota ? [] : p.scontri.simili(c.quanti === "1" ? c.nome : `${c.nome} x${c.quanti}`);
   const conta = /^\d+$/.test(c.quanti);
   const passo = (di: 1 | -1) => cambia((d) => d.setIn(["combattenti", c.i, "quanti"], cambiaQuanti(c.quanti, di)));
   return (
@@ -140,6 +142,16 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
             testo={!c.nota ? c.nome : c.nota.includes(c.nome) ? c.nota : `[[${destinazione(c.nota)}|${c.nome}]]`}
             path={path}
           />
+        )}
+        {forse.length > 0 && (
+          <span class="gdr-riga gdr-simili">
+            <span class="gdr-piano">Forse</span>
+            {forse.map((x) => (
+              <button key={x} class="gdr-lieve gdr-piccolo" onClick={() => void p.scontri.sostituisci(path, c.i, x)}>
+                {x}
+              </button>
+            ))}
+          </span>
         )}
       </div>
       <button

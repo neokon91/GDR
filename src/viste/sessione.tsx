@@ -1,10 +1,11 @@
 import { Notice, Platform } from "obsidian";
+import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
-import { lista, testo, type Dati } from "../cuore/valori";
+import { lista, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import type { Fase } from "../servizi/sessioni";
@@ -429,16 +430,21 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
   const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
   const appunti = lista(dati.note).map(testo).filter(Boolean);
+  // In grassetto cominciano i turni del mondo e le cose improvvisate, coi loro retroscena: tutti insieme non passano.
+  const giocati = appunti.filter((n) => !n.startsWith("**"));
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
   /** Quello che è successo senza essere previsto diventa una scena già fatta: entra nel riassunto, ed esce dagli appunti. */
-  const racconta = (t: string) =>
+  const racconta = (...righe: string[]) =>
     void p.note.cambiaBlocco(path, "sessione", (d) => {
-      const i = lista(dati.note).map(testo).indexOf(t);
-      if (i >= 0) d.deleteIn(["note", i]);
-      // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
-      aggiungi(d, "scene", { testo: t.replace(/ \(\[\[[^\]]*scontro[^\]]*\]\]\)$/i, ""), fatta: true });
+      for (const t of righe) diventaScena(d, t);
     });
+  const diventaScena = (d: Document, t: string) => {
+    const i = lista(oggetto(d.toJS()).note).map(testo).indexOf(t);
+    if (i >= 0) d.deleteIn(["note", i]);
+    // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
+    aggiungi(d, "scene", { testo: t.replace(/ \(\[\[[^\]]*scontro[^\]]*\]\]\)$/i, ""), fatta: true });
+  };
   const riassunto = riassumi(nota.nome, dati, trovati);
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };
   const restano = [...aperte.scene, ...aperte.segreti];
@@ -469,7 +475,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
       {appunti.length > 0 && (
         <Sezione titolo="Appunti">
           <p class="gdr-piano">
-            Le vedi solo tu. Chi è nominato con un link le ritrova nella sua nota, sotto «Al tavolo».
+            Li vedi solo tu. Chi è nominato con un link li ritrova nella sua nota, sotto «Al tavolo».
           </p>
           {appunti.map((n, i) => (
             <div key={i + n} class="gdr-voce gdr-nota">
@@ -479,6 +485,11 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
               </button>
             </div>
           ))}
+          {giocati.length > 1 && (
+            <button class="gdr-piccolo" onClick={() => racconta(...giocati)}>
+              Tutti nel riassunto
+            </button>
+          )}
         </Sezione>
       )}
       <Sezione titolo="Orologi">

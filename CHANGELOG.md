@@ -8,6 +8,11 @@ Solo correzioni.
 - **Proprietà scritte male:** la scheda dice a quale riga guardare. Prima proponeva di scegliere il tipo, col rischio di rovinare la nota.
 - **Blocchi scritti male:** l'errore è in italiano, e una sessione rotta non ferma più il sito dei giocatori e i ricordi delle altre.
 - **Cartelle rinominate:** se «Personaggi» diventa «PG e PNG», le note nuove nascono lì e la vecchia cartella non si ricrea.
+- **Primo avvio:** il vault si apre sul `Leggimi`, che spiega come accendere i plugin a chi ha scelto «Restricted Mode».
+- **Scontri:** un nome che non è nessuno («squalo») propone chi gli somiglia nel mondo e nel catalogo.
+- **Fine sessione:** «Tutti nel riassunto» prende gli appunti insieme, tranne le cose del master.
+- **Giocanti:** «Calcola» scrive anche i PF attuali; niente più «Tattica» e «Punto debole». Il gruppo è in ordine alfabetico.
+- **Persone improvvisate:** i mestieri vanno bene per uomini e donne.
 
 **Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.1.1.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.1.1.zip`.
 

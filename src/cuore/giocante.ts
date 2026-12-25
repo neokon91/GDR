@@ -39,6 +39,8 @@ export function ricava(regole: Dati, dati: Dati): Dati {
     out.iniziativa = des;
     out.ca = 10 + des;
   }
+  // Chi comincia è in forze.
+  out.pf = numero(dati.pf_max) ?? out.pf_max;
   if (livello) out.bc = 2 + Math.floor((livello - 1) / 4);
-  return Object.fromEntries(Object.entries(out).filter(([k]) => !pieno(dati[k])));
+  return Object.fromEntries(Object.entries(out).filter(([k, v]) => v !== undefined && !pieno(dati[k])));
 }

@@ -1,0 +1,21 @@
+{
+  "main": {
+    "id": "gdr-principale",
+    "type": "split",
+    "children": [
+      {
+        "id": "gdr-schede",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "gdr-leggimi",
+            "type": "leaf",
+            "state": { "type": "markdown", "state": { "file": "Leggimi.md", "mode": "preview", "source": false } }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "active": "gdr-leggimi"
+}

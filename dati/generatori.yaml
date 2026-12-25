@@ -16,23 +16,24 @@ persona:
     convince: "{convince}"
     irrita: "{irrita}"
   colonne:
+    # Vanno bene per un uomo e per una donna: il nome esce a parte.
     mestiere:
       - guardia del posto
-      - soldato in congedo
-      - marinaio senza nave
+      - reduce di guerra
+      - gente di mare rimasta a terra
       - guida
-      - sacerdote di passaggio
+      - predica in viaggio
       - nobile senza più un soldo
-      - ladro di professione
-      - esattore
-      - guaritore
+      - scassina serrature
+      - riscuote le tasse
+      - cura con le erbe
       - copista
-      - fabbro
-      - oste
-      - venditore ambulante
-      - pastore
-      - levatrice
-      - becchino
+      - lavora il ferro
+      - manda avanti la taverna
+      - ambulante
+      - pascola capre
+      - fa nascere i bambini
+      - scava le tombe
     aspetto:
       - mani sporche d'inchiostro, unghie rosicchiate
       - una cicatrice che piega il labbro in un mezzo sorriso
