@@ -28,11 +28,11 @@ async function programma() {
   return eseguibile;
 }
 
-/** Un vault nuovo, aperto: torna le mani con cui lavorarci. */
-export async function apri() {
+/** Un vault aperto: torna le mani con cui lavorarci. Senza dirgli quale, è una copia nuova di quello costruito. */
+export async function apri(esistente = "") {
   const lavoro = mkdtempSync(join(tmpdir(), "gdr-prova-"));
-  const vault = join(lavoro, "vault");
-  cpSync("dist/vault", vault, { recursive: true });
+  const vault = esistente || join(lavoro, "vault");
+  if (!esistente) cpSync("dist/vault", vault, { recursive: true });
   // La visita guidata di Atlas coprirebbe lo schermo alla prima mappa.
   writeFileSync(
     join(vault, ".obsidian", "plugins", "atlas-vtt", "data.json"),

@@ -1,6 +1,6 @@
 {
   "name": "gdr",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Vault Obsidian vuoto per worldbuilding e sessioni, senza un gioco dentro.",
@@ -13,7 +13,7 @@
     "contenuti": "node strumenti/contenuti.mjs",
     "build": "node strumenti/costruisci.mjs",
     "rilascio": "node strumenti/rilascio.mjs",
-    "prove": "node --test prove/percorsi.mjs"
+    "prove": "node --test --test-concurrency=1 prove/percorsi.mjs prove/aggiornamento.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

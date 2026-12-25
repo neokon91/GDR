@@ -1,5 +1,11 @@
 # Novità
 
+## 0.1.1
+
+In lavorazione: solo correzioni.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.1.1.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.1.1.zip`.
+
 ## 0.1.0
 
 Prima versione pubblica: un vault Obsidian vuoto e in italiano, per costruire un mondo e giocarci.

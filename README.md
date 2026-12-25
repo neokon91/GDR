@@ -13,8 +13,8 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 2. In Obsidian (1.13.1 o successivo): «Apri cartella come vault» su quella cartella, e accetta i plugin.
 3. Per D&D 5.5e i contenuti dell'SRD sono già nel vault: scegli il gioco al primo avvio e apri «Catalogo».
 
-**Aggiornare:** la 0.1.0 è la prima versione. Dalle prossime ci sarà un file apposta, da scompattare sopra il vault senza toccare le note.
-Le novità sono in [CHANGELOG.md](CHANGELOG.md).
+**Aggiornare:** scarica `gdr-aggiornamento`, chiudi Obsidian e scompattalo sopra il tuo vault. Contiene il plugin e il catalogo: note e
+impostazioni restano. Le novità sono in [CHANGELOG.md](CHANGELOG.md).
 
 **Rete:** il plugin si collega solo a GitHub, e solo quando premi «Cerca aggiornamenti» nelle impostazioni.
 
@@ -55,7 +55,7 @@ dati/
   pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
 strumenti/        build, test, e in `srd/` come l'SRD diventa un catalogo
-prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito
+prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito, aggiornamento
 test/             un file per modulo del cuore
 vault/            i file con cui nasce il vault
 ```

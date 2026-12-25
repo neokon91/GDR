@@ -26,6 +26,8 @@ jobs:
           path: .obsidian-prova
           key: obsidian-${{ hashFiles('prove/obsidian.mjs') }}
       - run: npm run prove
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Il vault pronto, scaricabile dalla pagina dell'esecuzione.
       - uses: actions/upload-artifact@v4
         with:
