@@ -380,7 +380,9 @@ export class Indice {
   }
   /** I personaggi dei giocatori. */
   gruppo(): Nota[] {
-    return this.alTavolo("personaggio").filter((n) => n.fm.genere === "giocante");
+    return this.alTavolo("personaggio")
+      .filter((n) => n.fm.genere === "giocante")
+      .sort(perNome);
   }
   /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
   versoIlGruppo(): { come: string; note: Nota[] }[] {

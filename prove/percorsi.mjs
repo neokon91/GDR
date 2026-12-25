@@ -898,6 +898,38 @@ prova("appunti presi in fretta: nessuna lettera persa, e una riga a metà resta"
   assert.deepEqual(scritte, righe);
 });
 
+prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti vanno insieme nel riassunto", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("scontro", "In mare");
+    const f = await n.note.crea("sessione", "Da riassumere");
+    await app.vault.process(f, (t) =>
+      t.replace(
+        "```gdr-sessione\n",
+        '```gdr-sessione\nnote:\n  - Prendono la barca\n  - "**Turno delle fazioni** I Corsari si armano"\n  - Rompono un remo\n',
+      ),
+    );
+  });
+  await attendi(1000);
+  await nota("In mare");
+  await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "squalo x2"));
+  await qui(".gdr-combattente button", { hasText: "Squalo gigante x2" }).click();
+  await attendi(1000);
+  assert.match(await leggi("Scontri/In mare.md"), /nome: Squalo gigante\n\s+quanti: "?2"?\n\s+voce:/);
+  assert.doesNotMatch(await leggi("Scontri/In mare.md"), /nome: squalo\n/);
+  await nota("Da riassumere");
+  await qui('[role="tab"]', { hasText: "Chiudi" }).click();
+  await qui("button", { hasText: "Tutti nel riassunto" }).click();
+  await attendi(1000);
+  const riassunto = await qui(".gdr-riassunto").innerText();
+  assert.match(riassunto, /Prendono la barca[\s\S]*Rompono un remo/);
+  assert.doesNotMatch(riassunto, /Corsari/);
+  await dentro(async () => {
+    for (const x of ["Scontri/In mare.md", "Sessioni/Da riassumere.md"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  });
+});
+
 prova("una nota scritta male si dice, e non ferma il resto", async () => {
   const { qui, dentro, leggi, attendi, nota } = o;
   const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";

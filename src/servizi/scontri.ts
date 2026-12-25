@@ -88,6 +88,13 @@ export class Scontri {
     if (nota) await this.schieraNota(path, nota, quanti);
     else await this.entra(path, voce ? { nome: voce.nome, quanti, voce: voce.id } : { nome, quanti });
   }
+  /** Una riga scritta a mano che non è nessuno diventa uno di quelli che ci somigliano. */
+  sostituisci(path: string, i: number, scritto: string) {
+    return this.p.annulla.insieme(async () => {
+      await this.p.note.cambiaBlocco(path, "scontro", (d) => void d.deleteIn(["combattenti", i]));
+      await this.schieraScritto(path, scritto);
+    });
+  }
   /** Chiede chi schierare, dal mondo o dal catalogo. */
   scegliChi(path: string) {
     const schiera = (v: Nota | Voce | string) => {

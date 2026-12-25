@@ -301,7 +301,9 @@ export default class Nucleo extends Plugin {
       workspace.setActiveLeaf(gia, { focus: true });
       return;
     }
-    await workspace.getLeaf(workspace.getActiveFile() ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
+    // Al primo avvio prende il posto del `Leggimi`: in una scheda accanto resterebbe nascosta.
+    const accanto = this.dati.mondo && workspace.getActiveFile();
+    await workspace.getLeaf(accanto ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
   }
   /** Le tabelle del mondo, su una vista. */
   async apriTabelle(vista = "") {

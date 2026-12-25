@@ -1,15 +1,9 @@
-/* La scheda e i legami non hanno testo da modificare: niente bottone «modifica il blocco». */
-.cm-preview-code-block:has(.gdr-scheda, .gdr-legami) .edit-block-button {
+/* Qui si scrive dalle caselle: il bottone «modifica il blocco» mostrerebbe solo il codice. Un blocco rotto lo tiene, per rimediare. */
+.cm-preview-code-block:has(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro) .edit-block-button {
   display: none;
 }
-.cm-preview-code-block :is(.gdr-scontro, .gdr-stanze, .gdr-tabella) > .gdr-testa {
+.cm-preview-code-block :is(.gdr-stanze, .gdr-tabella) > .gdr-testa {
   padding-right: var(--size-4-8);
-}
-.cm-preview-code-block .gdr .gdr-testata {
-  padding-right: calc(var(--size-4-8) + var(--size-4-2));
-}
-.cm-preview-code-block .gdr-scheda .gdr-testata {
-  padding-right: var(--size-4-4);
 }
 
 /* Ogni componente si adatta allo spazio che ha lui, non alla finestra: una nota può stare in un riquadro stretto. */
@@ -92,6 +86,9 @@
 .gdr small {
   color: var(--text-muted);
   font-weight: normal;
+}
+.gdr .mod-cta small {
+  color: inherit;
 }
 .gdr-testa {
   display: flex;

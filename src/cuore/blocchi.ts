@@ -57,7 +57,8 @@ export function scriviBlocco(nota: string, tipo: string, fn: (doc: Document) => 
 
 /** Aggiunge una voce a una lista del blocco, creandola se manca o è vuota. */
 export function aggiungi(doc: Document, chiave: string, valore: unknown): void {
-  if (Array.isArray(oggetto(doc.toJS())[chiave])) doc.addIn([chiave], doc.createNode(valore));
+  const gia = oggetto(doc.toJS())[chiave];
+  if (Array.isArray(gia) && gia.length) doc.addIn([chiave], doc.createNode(valore));
   else doc.set(chiave, doc.createNode([valore]));
 }
 

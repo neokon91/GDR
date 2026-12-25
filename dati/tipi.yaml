@@ -948,7 +948,7 @@ tipi:
       piano: { per: [antagonista], base: true }
       ragione: { per: [antagonista], base: true }
       mossa: { base: [antagonista] }
-      debolezza: { base: [antagonista] }
+      debolezza: { base: [antagonista], per: [-giocante] }
       mezzi: { per: [antagonista] }
       sconfitta: { per: [antagonista] }
       conseguenza: {}
@@ -972,7 +972,7 @@ tipi:
       stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
       verso_di_voi: {}
       offre: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
-      tattica: {}
+      tattica: { per: [-giocante] }
       gancio: {}
       verita: {}
   creatura:
