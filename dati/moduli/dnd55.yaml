@@ -7,6 +7,37 @@ dado: 1d20
 # Le note di questi tipi sono anche statblock di Atlas VTT, disegnati col modello `dati/atlas/` che ha questo id.
 # I valori stanno allora fra le proprietà della nota, una volta sola: li leggono sia questo plugin sia Atlas.
 statblock: { personaggio: creatura-55-it-gdr55e, creatura: creatura-55-it-gdr55e }
+# Come si prepara la raccolta di Atlas la prima volta che ci si porta qualcosa: il suo sistema, le condizioni con i nomi
+# del manuale italiano, un quadretto da un metro e mezzo.
+atlas:
+  systemPresetId: builtin:dnd5e
+  conditions:
+    - { id: dnd5e-blinded, name: Accecato, color: "#475569", icon: blindfold, effect: blinded }
+    - { id: dnd5e-charmed, name: Affascinato, color: "#db2777", icon: heart }
+    - { id: dnd5e-grappled, name: Afferrato, color: "#ea580c", icon: grab }
+    - { id: dnd5e-deafened, name: Assordato, color: "#0891b2", icon: hearing-disabled }
+    - { id: dnd5e-poisoned, name: Avvelenato, color: "#16a34a", icon: poison }
+    - { id: dnd5e-incapacitated, name: Incapacitato, color: "#b91c1c", icon: knockout }
+    - { id: dnd5e-exhaustion, name: Indebolimento, color: "#92400e", icon: tired-eye, valued: true }
+    - { id: dnd5e-invisible, name: Invisibile, color: "#c7d2fe", icon: invisible, effect: invisible }
+    - { id: dnd5e-paralyzed, name: Paralizzato, color: "#38bdf8", icon: frozen-body }
+    - { id: dnd5e-petrified, name: Pietrificato, color: "#78716c", icon: stoned-skull }
+    - { id: dnd5e-unconscious, name: Privo di sensi, color: "#1e3a8a", icon: sleepy }
+    - { id: dnd5e-prone, name: Prono, color: "#d97706", icon: foot-trip }
+    - { id: dnd5e-frightened, name: Spaventato, color: "#7c3aed", icon: terror }
+    - { id: dnd5e-stunned, name: Stordito, color: "#facc15", icon: knocked-out-stars }
+    - { id: dnd5e-restrained, name: Trattenuto, color: "#0d9488", icon: imprisoned }
+  gridDefaults:
+    {
+      unitType: meters,
+      unitDistance: 1.5,
+      measurementMode: metric,
+      diagonalRule: equidistant,
+      difficultTerrain: double,
+      coneAngle: 53.13,
+      areaCellRule: half,
+      abstractRangeBands: [],
+    }
 campi:
   personaggio: &numeri
     livello: { etichetta: Livello, tipo: numero, per: [giocante] }

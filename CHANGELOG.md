@@ -2,7 +2,13 @@
 
 ## 0.1.1
 
-Solo correzioni.
+**Novità**
+
+- **Atlas:** le condizioni sui token sono in italiano e si preparano da sole, con quadretti da un metro e mezzo. Prima Atlas leggeva «9 m» come 9 piedi, meno di due quadretti. Una raccolta che ha già un sistema di gioco non si tocca.
+- **Bottino:** a fine scontro si scrive come si parla («200 mo, una spada d'argento») e un clic lo dà a un personaggio. Le monete si dividono, quello che c'è nel catalogo arriva coi suoi numeri.
+- **Livello del gruppo:** si scrive una volta per tutti, dalla Home o dallo scontro; «Tutti salgono di uno» se i livelli sono diversi.
+
+**Correzioni**
 
 - **Appunti in sessione:** scrivendo in fretta una riga dopo l'altra si perdevano lettere, o righe intere. Ora anche una riga lasciata a metà resta lì.
 - **Proprietà scritte male:** la scheda dice a quale riga guardare. Prima proponeva di scegliere il tipo, col rischio di rovinare la nota.

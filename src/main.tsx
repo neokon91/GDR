@@ -42,6 +42,8 @@ type DatiPlugin = {
   tabelle: number;
   /** Le impronte dei modelli di scheda messi in Atlas: uno cambiato da chi gioca non si tocca più. */
   modelli: Record<string, number>;
+  /** Le raccolte di Atlas già preparate per il gioco scelto. */
+  sistemate: string[];
   /** Dove nascono le note di un tipo, quando la sua cartella ha cambiato nome o posto. */
   cartelle: Record<string, string>;
   /** L'ultimo catalogo di cui si è già detto che è vecchio. */
@@ -71,6 +73,7 @@ export default class Nucleo extends Plugin {
     tabelle: 0,
     modelli: {},
     cartelle: {},
+    sistemate: [],
     avvisato: "",
     raccolta: "",
     oggi: "",

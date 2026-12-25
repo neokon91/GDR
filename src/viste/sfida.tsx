@@ -7,7 +7,9 @@ import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { Bottino } from "./bottino";
 import { Icona, LinkNota, pronta } from "./comuni";
+import { Livello } from "./livello";
 
 const chiE = (p: Nucleo, path: string, c: Combattente): Nota | null => {
   const f = c.nota ? p.note.risolvi(c.nota, path) : null;
@@ -35,7 +37,8 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
     muti = chi.filter((x) => x.vale === undefined),
     totale = chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0),
     gruppo = p.indice.gruppo(),
-    livelli = gruppo.flatMap((n) => numero(p.qui.numeri(n).livello) ?? []);
+    livelli = gruppo.flatMap((n) => numero(p.qui.numeri(n).livello) ?? []),
+    senza = gruppo.filter((n) => numero(p.qui.numeri(n).livello) === undefined);
   if (!chi.length) return null;
   const s = livelli.length ? sfida(m.regole, livelli, totale) : null;
   const alta = s?.soglie.at(-1)?.punti ?? 0;
@@ -58,18 +61,17 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
         </>
       ) : (
         <p class="gdr-piano">
-          {conPunti(totale)} PE. Per sapere se è troppo, scrivi il livello nella scheda dei personaggi giocanti.
+          {conPunti(totale)} PE. Per sapere se è troppo{" "}
+          {gruppo.length ? "manca il livello del gruppo" : "aggiungi i personaggi dei giocatori, dalla Home"}.
         </p>
       )}
-      {livelli.length > 0 && livelli.length < gruppo.length && (
-        <p class="gdr-piano">
-          Manca il livello di{" "}
-          {gruppo
-            .filter((n) => numero(p.qui.numeri(n).livello) === undefined)
-            .map((n) => n.nome)
-            .join(", ")}
-          .
-        </p>
+      {senza.length > 0 && (
+        <div class="gdr-riga">
+          {livelli.length > 0 && (
+            <span class="gdr-piano">Manca il livello di {senza.map((n) => n.nome).join(", ")}.</span>
+          )}
+          <Livello p={p} chi={senza} solo />
+        </div>
       )}
       {muti.length > 0 && (
         <p class="gdr-errore">Non contati, perché senza GS: {muti.map((x) => x.c.nome).join(", ")}.</p>
@@ -225,6 +227,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
           </div>
         );
       })}
+      <Bottino p={p} scontro={nota} nemici={chi.flatMap((x) => x.nota ?? [])} />
       {testo(nota.fm.esito) ? (
         <p>{testo(nota.fm.esito)}</p>
       ) : (

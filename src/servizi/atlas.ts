@@ -10,14 +10,11 @@ import { modelloAtlas } from "../cuore/gioco";
 import { impronta } from "../cuore/impronta";
 import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
-import { leggiScena, type Pedina } from "../cuore/scena";
+import { conGioco, leggiScena, type Pedina } from "../cuore/scena";
 import { testo, type Dati } from "../cuore/valori";
 import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
-
-/** Il sistema di Atlas che corrisponde a un nostro gioco: porta con sé condizioni e misure. */
-const SISTEMI: Record<string, string> = { dnd55: "D&D 5e", cairn: "Cairn" };
 
 type Token = TokenAtlas;
 /** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
@@ -119,11 +116,24 @@ export class Atlas {
     if (nuovi) await this.p.salva();
   }
 
-  /** Il sistema da scegliere in Atlas per avere le condizioni sui token; niente se la raccolta ne ha già uno. */
-  sistemaMancante(): string {
-    const { raccolta, gioco } = this.p.dati;
-    const id = raccolta || this.api?.collections.defaultId();
-    return this.raccolte().find((r) => r.id === id)?.systemId === null ? (SISTEMI[gioco] ?? "") : "";
+  /** Una volta per raccolta: chi poi in Atlas sceglie altro, o niente, non se lo ritrova cambiato. */
+  private async preparaRaccolta(id: string) {
+    const m = this.p.config.modulo,
+      { sistemate } = this.p.dati;
+    if (!m || sistemate.includes(id)) return;
+    const { adapter } = this.p.app.vault,
+      path = `${RACCOLTE}/${id}/collection.json`;
+    if (!(await adapter.exists(path))) return;
+    const nuova = conGioco(await adapter.read(path), m.atlas);
+    if (nuova) {
+      await adapter.write(path, nuova);
+      new Notice(`Atlas è pronto per ${m.nome}: le condizioni sono nel menu di un token, col tasto destro.`, 8000);
+      // Atlas si accorge del file da sé, in un momento: la mappa che sta per nascere deve trovarlo già letto.
+      for (let i = 0; i < 20 && !this.raccolte().find((r) => r.id === id)?.systemId; i++)
+        await new Promise((ok) => window.setTimeout(ok, 100));
+    }
+    this.p.dati.sistemate = [...sistemate, id];
+    await this.p.salva();
   }
 
   /** Il nome dello statblock segue quello della nota, finché nessuno gliene dà uno suo. */
@@ -449,6 +459,7 @@ export class Atlas {
       return;
     }
     try {
+      await this.preparaRaccolta(collezione);
       await fai(api, collezione);
     } catch (e) {
       console.error("GDR, Atlas", e);

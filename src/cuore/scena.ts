@@ -1,5 +1,5 @@
 // SCENA: che cosa dice una mappa di Atlas di chi ci sta sopra. Il file si legge e basta: a scriverlo è Atlas.
-import { numero, oggetto, testo } from "./valori";
+import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Pedina = {
   nome: string;
@@ -52,4 +52,21 @@ export function conta(pedine: Pedina[]): { nome: string; quanti: number; caduti:
     out.set(p.nome, x);
   }
   return [...out.values()];
+}
+
+/**
+ * La raccolta di Atlas con le impostazioni di un gioco. `null` se non c'è niente da fare: ha già un sistema o condizioni
+ * sue, o è scritta in un modo che non conosciamo.
+ */
+export function conGioco(raccolta: string, impostazioni: Dati): string | null {
+  let d: Dati;
+  try {
+    d = oggetto(JSON.parse(raccolta));
+  } catch {
+    return null;
+  }
+  const sue = oggetto(d.settings);
+  if (d.format !== 1 || !Object.keys(impostazioni).length || sue.systemPresetId || lista(sue.conditions).length)
+    return null;
+  return JSON.stringify({ ...d, settings: { ...sue, ...impostazioni } }, null, 2);
 }

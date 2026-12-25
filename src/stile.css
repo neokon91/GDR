@@ -1311,6 +1311,16 @@ button.gdr-dado {
 .gdr-meccanica p {
   margin: var(--size-4-1) 0;
 }
+.gdr .gdr-bottino > h4 {
+  margin: var(--size-4-2) 0 0;
+  font-size: var(--font-ui-small);
+}
+.gdr-bottino .gdr-riga {
+  margin: var(--size-4-1) 0;
+}
+.gdr-livello input[type="number"] {
+  width: 4.5rem;
+}
 .gdr-corto input {
   width: 4.5em;
 }

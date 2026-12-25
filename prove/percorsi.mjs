@@ -930,6 +930,75 @@ prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti van
   });
 });
 
+prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha le condizioni in italiano", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  const SCONTRO = "Scontri/Alla cala.md";
+  const chi = await dentro(async (n) => {
+    for (const x of ["Alba Remi", "Zeno Remi"])
+      await n.note.crea("personaggio", x, { genere: "giocante", ...n.campagne.allaNascita("", "giocante") });
+    await n.note.crea("personaggio", "Capitana Rua", { bottino: "una bussola incrinata", possiede: [] });
+    await n.note.crea("scontro", "Alla cala");
+    await new Promise((ok) => setTimeout(ok, 1000));
+    await n.scontri.schieraScritto("Scontri/Alla cala.md", "Capitana Rua");
+    return n.indice.gruppo().map((x) => x.nome);
+  });
+  assert.ok(chi.length > 1);
+  const livelli = () => dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+  await dentro((n) =>
+    n.annulla.insieme(async () => {
+      for (const [i, x] of n.indice.gruppo().entries()) await n.agganci.aMano(x, "livello", i ? 4 : 3);
+    }),
+  );
+  await attendi(1200);
+  await dentro((n) => n.apriHome());
+  await attendi(1200);
+  await qui(".gdr-livello button", { hasText: "Tutti salgono" }).click();
+  await attendi(1500);
+  assert.deepEqual(
+    await livelli(),
+    chi.map((_, i) => (i ? 5 : 4)),
+  );
+
+  await nota("Alla cala");
+  await qui("button", { hasText: "Lo scontro è finito" }).click();
+  const campo = qui(".gdr-bottino input");
+  await campo.fill("90 mo e una pozione di guarigione");
+  await campo.press("Enter");
+  await attendi(1200);
+  assert.match(
+    await qui(".gdr-bottino").innerText(),
+    /Bussola incrinata[\s\S]*a testa|a testa[\s\S]*Bussola incrinata/,
+  );
+  const da = (oggetto, a) => qui(`.gdr-bottino button[aria-label="${oggetto} a ${a}"]`);
+  await da("Pozione di guarigione", chi[0]).click();
+  await attendi(1500);
+  // Dal catalogo viene coi suoi numeri.
+  assert.match(await leggi("Oggetti/Pozione di guarigione.md"), /costo: 50 mo/);
+  await da("Pozione di guarigione", chi[1]).click();
+  await attendi(1500);
+  const ha = (nome) =>
+    dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede ?? []), nome);
+  assert.doesNotMatch(await ha(chi[0]), /Pozione/);
+  assert.match(await ha(chi[1]), /Pozione di guarigione/);
+
+  // Una raccolta che non ha ancora un sistema lo prende dal gioco del vault, la prima volta che serve.
+  const gioco = await dentro(async (n) => {
+    const { api } = n.atlas,
+      id = api.collections.defaultId(),
+      f = `atlas-vtt/collections/${id}/collection.json`;
+    n.dati.sistemate = [];
+    await n.atlas.gruppo(n.indice.gruppo());
+    const s = JSON.parse(await app.vault.adapter.read(f)).settings;
+    return { sistema: api.collections.list().find((x) => x.id === id).systemId, quali: s.conditions.length, s };
+  });
+  assert.equal(gioco.sistema, "builtin:dnd5e");
+  assert.equal(gioco.quali, 15);
+  assert.equal(gioco.s.conditions[0].name, "Accecato");
+  assert.equal(gioco.s.gridDefaults.unitDistance, 1.5);
+  await o.pagina.keyboard.press("Escape");
+  await dentro(async (n, x) => app.vault.delete(n.note.file(x)), SCONTRO);
+});
+
 prova("una nota scritta male si dice, e non ferma il resto", async () => {
   const { qui, dentro, leggi, attendi, nota } = o;
   const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";
