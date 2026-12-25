@@ -33,7 +33,7 @@ export class Sessioni {
   async successo(s: Nota): Promise<string[]> {
     const dati = leggiBlocco(await this.p.app.vault.cachedRead(s.file), "sessione") ?? {};
     const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
-    return [...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)].filter(Boolean);
+    return [...new Set([...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)])].filter(Boolean);
   }
 
   /** Una sessione col numero seguente; `resto` è quello che la precedente ha lasciato aperto. */

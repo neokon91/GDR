@@ -21,6 +21,9 @@ const VECCHI: Record<string, number[]> = {
   "Creatura 5.5e.atlastemplate": [223409976, 2743788300, 3357776971, 3231548933],
 };
 
+/** Il sistema di Atlas che corrisponde a un nostro gioco: porta con sé condizioni e misure. */
+const SISTEMI: Record<string, string> = { dnd55: "D&D 5e", cairn: "Cairn" };
+
 type Token = TokenAtlas;
 /** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
 export type StatblockAtlas = { update(cosa: CosaDisegna): void; destroy(): void };
@@ -30,7 +33,7 @@ type CosaDisegna = {
   art: { src: string | null; onChoose: () => void };
   onChange: (values: Dati) => void;
 };
-type Raccolta = { id: string; name: string };
+type Raccolta = { id: string; name: string; systemId?: string | null };
 /** Lo strato che Atlas mette sopra una sua mappa per i pannelli degli altri plugin. */
 type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
 /** La parte dell'API che usiamo. */
@@ -120,6 +123,13 @@ export class Atlas {
       }
     }
     if (nuovi) await this.p.salva();
+  }
+
+  /** Il sistema da scegliere in Atlas per avere le condizioni sui token; niente se la raccolta ne ha già uno. */
+  sistemaMancante(): string {
+    const { raccolta, gioco } = this.p.dati;
+    const id = raccolta || this.api?.collections.defaultId();
+    return this.raccolte().find((r) => r.id === id)?.systemId === null ? (SISTEMI[gioco] ?? "") : "";
   }
 
   /** Il nome dello statblock segue quello della nota, finché nessuno gliene dà uno suo. */
