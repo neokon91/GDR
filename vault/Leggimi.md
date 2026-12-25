@@ -82,7 +82,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 
 ## Personalizzazione
 
-- **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda. Il resto continua ad aggiornarsi.
+- **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda, botteghe, chi vive in quale terreno. Se una parola è sbagliata, le impostazioni dicono quale. Il resto continua ad aggiornarsi.
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
 - **Dal mondo alla scheda:** il mondo si scrive senza pensare a un gioco. La scheda prende da sola quello che le serve: dal popolo velocità, sensi e tratti, dalle lingue che parla, dalle armi e armature che possiede, dalla magia che usa, dalla creatura di cui è una variante. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.

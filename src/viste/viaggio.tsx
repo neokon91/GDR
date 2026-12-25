@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { consuma, DADI } from "../cuore/meccaniche";
 import { senzaLink } from "../cuore/modello";
 import { evento, NOMI, pesca, type Evento } from "../cuore/viaggio";
-import { lista, oggetto, testo } from "../cuore/valori";
+import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { ConLink, Icona, LinkNota, Sezione } from "./comuni";
@@ -30,7 +30,7 @@ function succede(p: Nucleo, che: Evento): Succede {
     return { che, testo: qui.genera(qui.generatori.find((g) => g.id === "incontro")!).campi.che! };
   }
   if (che === "fatica")
-    return { che, testo: testo(oggetto(m?.regole.viaggio).fatica) || "Fermatevi a riposare, o andate avanti stanchi." };
+    return { che, testo: m?.regole.viaggio.fatica || "Fermatevi a riposare, o andate avanti stanchi." };
   if (che === "consumo") {
     const scorte = p.indice
       .gruppo()
@@ -64,15 +64,14 @@ function succede(p: Nucleo, che: Evento): Succede {
 
 /** Le CD del terreno, se il gioco le ha. */
 function Terreno({ p, posti }: { p: Nucleo; posti: Nota[] }) {
-  const terreni = oggetto(oggetto(p.config.modulo?.regole.viaggio).terreni),
-    qui = posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? "",
-    t = oggetto(terreni[qui]);
-  if (!testo(t.passo)) return null;
-  const cd = (["foraggiare", "orientarsi", "cercare"] as const).filter((k) => testo(t[k]));
+  const qui = posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? "",
+    t = p.config.modulo?.regole.viaggio.terreni[qui];
+  if (!t?.passo) return null;
+  const cd = (["foraggiare", "orientarsi", "cercare"] as const).filter((k) => t[k] !== undefined);
   return (
     <small class="gdr-piano">
-      {qui.charAt(0).toUpperCase() + qui.slice(1)}, passo {testo(t.passo)}
-      {cd.length > 0 && `. CD per ${cd.map((k) => `${k} ${testo(t[k])}`).join(", ")}`}.
+      {qui.charAt(0).toUpperCase() + qui.slice(1)}, passo {t.passo}
+      {cd.length > 0 && `. CD per ${cd.map((k) => `${k} ${t[k]}`).join(", ")}`}.
     </small>
   );
 }

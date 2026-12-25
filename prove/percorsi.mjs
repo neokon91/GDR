@@ -1072,7 +1072,7 @@ prova(
       await app.vault.process(cripta, (t) =>
         t.replace(
           /```gdr-scheda\n[\s\S]*?```/,
-          (x) => `${x}\n\n\`\`\`gdr-stanze\nstanze:\n  - nome: Atrio\n    tesoro: 25 ma, una torcia eterna\n\`\`\``,
+          (x) => `${x}\n\n\`\`\`gdr-stanze\nstanze:\n  - nome: Atrio\n    bottino: 25 ma, una torcia eterna\n\`\`\``,
         ),
       );
       await n.note.crea("indizio", "Impronte bagnate", { si_trova_in: [link(cripta)] });

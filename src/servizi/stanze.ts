@@ -28,7 +28,7 @@ export class Stanze {
       si_trova_in: [this.p.note.link(qui, path)],
       atmosfera: s.vista,
       verita: s.nasconde,
-      ...(s.tesoro && { bottino: s.tesoro }),
+      ...(s.bottino && { bottino: s.bottino }),
     });
     if (!f) return;
     await this.p.note.cambiaBlocco(path, "stanze", (d) =>

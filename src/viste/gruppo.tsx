@@ -1,5 +1,4 @@
 import { piano } from "../cuore/catalogo";
-import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Aggiungi, LinkNota, Sezione } from "./comuni";
 import { CassaDelGruppo } from "./cassa";

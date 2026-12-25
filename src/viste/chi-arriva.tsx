@@ -1,16 +1,17 @@
 import { useState } from "preact/hooks";
-import { componi, terrenoDi, terreni, vive, type Candidato, type Proposta } from "../cuore/incontri";
+import { componi, terrenoDi, terreni, vive, type Candidato, type Schieramento } from "../cuore/incontri";
 import { sfida, valgono } from "../cuore/sfida";
-import { lista, numero, oggetto, testo } from "../cuore/valori";
+import { SENZA_REGOLE } from "../cuore/regole";
+import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
 /** Chi potrebbe esserci qui: quattro scontri possibili, giusti per questo gruppo. */
 export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: Nota | null }) {
-  const regole = p.config.modulo?.regole ?? {},
+  const regole = p.config.modulo?.regole ?? SENZA_REGOLE,
     noti = terreni(regole),
-    nomi = lista(oggetto(regole.sfida).nomi).map(testo);
+    nomi = regole.sfida?.nomi ?? [];
   const dove = luogo ?? p.qui.luogo(),
     salita = p.config.modello.relazioni.find((r) => r.id === "si_trova_in");
   const posti = dove && salita ? [dove, ...p.indice.catena(dove, salita)] : [];
@@ -24,7 +25,7 @@ export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: 
         (noti[0] ?? ""),
     ),
     [grado, setGrado] = useState(Math.min(1, nomi.length - 1)),
-    [viste, setViste] = useState<Proposta[] | null>(null);
+    [viste, setViste] = useState<Schieramento[] | null>(null);
   const livelli = p.indice.gruppo().flatMap((n) => numero(p.qui.numeri(n).livello) ?? []);
   if (!noti.length || !nomi.length || !p.contenuti.voci().length) return null;
   if (!aperto)
@@ -54,7 +55,7 @@ export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: 
     });
     setViste(componi([...suoi, ...altri], min, max, livelli.length));
   };
-  const schiera = (x: Proposta) =>
+  const schiera = (x: Schieramento) =>
     void p.annulla.insieme(async () => {
       for (const c of x.chi) await p.scontri.schieraScritto(path, c.quanti > 1 ? `${c.nome} x${c.quanti}` : c.nome);
       setViste(null);

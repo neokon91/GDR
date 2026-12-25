@@ -1,6 +1,5 @@
 import { useState } from "preact/hooks";
 import { conMigliaia, leggiMovimento, scriviSomme } from "../cuore/cassa";
-import { oggetto } from "../cuore/valori";
 import type Nucleo from "../main";
 import { ConLink, Icona, prontoDentro } from "./comuni";
 
@@ -25,7 +24,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
     setT("");
     void p.annulla.insieme(() => p.cassa.segna({ ...scritto, quante: verso * Math.abs(scritto.quante) }));
   };
-  const esempio = Object.keys(oggetto(p.config.modulo?.regole.monete)).length ? "mo" : "monete";
+  const esempio = p.config.modulo?.regole.monete.mo ? "mo" : "monete";
   return (
     <section class="gdr-cassa">
       <button class="gdr-lieve gdr-inizio" aria-expanded={aperta} onClick={() => setAperta(!aperta)}>

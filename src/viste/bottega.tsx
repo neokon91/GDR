@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks";
 import { basta, ritocca } from "../cuore/bottega";
 import { conMigliaia, scriviSomme, type Somma } from "../cuore/cassa";
-import { oggetto } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, Icona, LinkNota } from "./comuni";
@@ -19,7 +18,7 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
     [paga, setPaga] = useState(true);
   const merce = botteghe.merce(nota),
     gruppo = p.indice.gruppo(),
-    valori = oggetto(p.config.modulo?.regole.monete),
+    valori = p.config.modulo?.regole.monete ?? {},
     scelta = tutte.find((b) => b.id === quale),
     resta = cassa.resta(),
     vendono = merce.length && gruppo.length ? botteghe.daRivendere() : [];

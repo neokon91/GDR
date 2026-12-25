@@ -1,6 +1,6 @@
 // La cassa del gruppo sta nella campagna che si gioca; finché ce n'è una sola, nella nota del mondo.
 import { leggiMovimento, saldo, scriviMovimento, type Movimento, type Somma } from "../cuore/cassa";
-import { lista, oggetto, testo } from "../cuore/valori";
+import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -14,7 +14,7 @@ export class Cassa {
     return lista(this.dove()?.fm.cassa).map(testo);
   }
   resta(): Somma[] {
-    return saldo(this.righe(), oggetto(this.p.config.modulo?.regole.monete));
+    return saldo(this.righe(), this.p.config.modulo?.regole.monete ?? {});
   }
   async segna(m: Movimento) {
     // Chi non ha ancora descritto il mondo non ha la sua nota: nasce adesso.

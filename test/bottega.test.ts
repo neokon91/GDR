@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import {
   basta,
-  botteghe,
   cheBottega,
   costo,
   dalBanco,
@@ -18,11 +17,12 @@ import {
 import { leggiRaccolta } from "../src/cuore/catalogo";
 import { componi, terrenoDi, terreni, vive } from "../src/cuore/incontri";
 import { valgono } from "../src/cuore/sfida";
-import { oggetto, testo, type Dati } from "../src/cuore/valori";
+import { leggiRegole } from "../src/cuore/regole";
+import { testo, type Dati } from "../src/cuore/valori";
 
-const regole = oggetto((parse(readFileSync("dati/moduli/dnd55.yaml", "utf8")) as Dati).regole);
+const regole = leggiRegole((parse(readFileSync("dati/moduli/dnd55.yaml", "utf8")) as Dati).regole);
 const { voci } = leggiRaccolta(readFileSync("dist/contenuti/SRD 5.2.1 italiano.json", "utf8"), "srd");
-const VALE = oggetto(regole.monete);
+const VALE = regole.monete;
 const cicla = () => {
   let i = 0;
   return () => (i = (i * 7 + 3) % 97) / 97;
@@ -59,7 +59,7 @@ test("i prezzi si dicono nelle monete che si usano, anche contrattando", () => {
   assert.deepEqual(ritocca({ quante: 10, che: "corone" }, 1.1, {}), { quante: 11, che: "corone" });
 });
 test("ogni bottega si riconosce dal nome e ha qualcosa da vendere", () => {
-  const tutte = botteghe(regole);
+  const tutte = regole.botteghe;
   const che = (...d: string[]) => cheBottega(tutte, ...d)?.id;
   assert.equal(che("Fucina di Gaspare"), "fabbro");
   assert.equal(che("Da Gaspare", "Erboristeria"), "erborista");
@@ -74,7 +74,7 @@ test("ogni bottega si riconosce dal nome e ha qualcosa da vendere", () => {
     !rifornisci(
       tutte.find((b) => b.id === "fabbro")!,
       voci,
-      { ...regole, botteghe: {} },
+      { ...regole, botteghe: [] },
     ).some((x) => x.nome === "Pistola"),
   );
   assert.ok(basta([{ quante: 1, che: "mo" }], { quante: 10, che: "ma" }, VALE));
@@ -95,11 +95,11 @@ test("ogni bottega si riconosce dal nome e ha qualcosa da vendere", () => {
 });
 test("ogni nome dell'habitat trova un mostro, e gli scontri proposti stanno nella difficoltà chiesta", () => {
   const mostri = voci.filter((v) => v.tipo === "creatura");
-  const habitat = oggetto(regole.habitat);
+  const { habitat } = regole;
   for (const [t, nomi] of Object.entries(habitat))
-    for (const n of nomi as string[])
+    for (const n of nomi)
       assert.ok(
-        mostri.some((v) => vive({ habitat: { x: [n] } }, "x", v.nome)),
+        mostri.some((v) => vive({ ...regole, habitat: { x: [n] } }, "x", v.nome)),
         `${t}: ${n}`,
       );
   assert.ok(!vive(regole, "foresta", "Orca assassina") && vive(regole, "foresta", "Lupo feroce"));

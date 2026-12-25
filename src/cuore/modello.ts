@@ -2,6 +2,7 @@
 import { parse, stringify } from "yaml";
 import { controlla, rendi } from "./modelli";
 import { leggiRighe } from "./meccaniche";
+import { leggiRegole, type Regole } from "./regole";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
@@ -66,7 +67,8 @@ export type Partenza = {
 /** Il campo che presenta una nota in una frase; niente, se quel tipo non ne ha uno. */
 export const campoFrase = (t: Tipo): string =>
   t.voce?.domande[0]?.campo ?? (t.campi.some((c) => c.chiave === "in_breve") ? "in_breve" : "");
-export type Voce = { domande: Domanda[] };
+/** Una nota che si scrive a domande, col testo al centro. Le voci del catalogo sono un'altra cosa. */
+export type PaginaVoce = { domande: Domanda[] };
 export type Tipo = {
   id: string;
   nome: string;
@@ -88,7 +90,7 @@ export type Tipo = {
   sezioni: Parte[];
   linguette: Linguetta[];
   /** La pagina col testo al centro. Senza, la scheda sta tutta sopra. */
-  voce: Voce | null;
+  voce: PaginaVoce | null;
   /** Che cosa può nascere da qui, già collegato. */
   aggiungi: Partenza[];
   /** I pannelli in Panoramica; gli altri li nominano le linguette. */
@@ -154,8 +156,7 @@ export type Modulo = {
   raccoglie: Record<string, { campo: string; genere: string }>;
   /** Per ogni generatore: a quale voce del catalogo somiglia quello che è uscito in una colonna. */
   generatori: Record<string, { colonna: string; voci: Record<string, string> }>;
-  /** Le regole che non sono di una nota: difficoltà degli scontri, viaggio, influenza. Ogni modulo ha le sue, o nessuna. */
-  regole: Dati;
+  regole: Regole;
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
@@ -199,6 +200,9 @@ const RISERVATE = new Set([
   "mosso_il",
   "pe_dati",
   "spartito",
+  "svelate",
+  "scoperti",
+  "stato_dal",
   "fermato",
   "atlas-type",
   "atlas-id",
@@ -397,7 +401,7 @@ const PANNELLI = [
   "conseguenze",
   "famiglia",
 ];
-function voce(v: Dati, id: string, campi: Campo[], guai: string[]): Voce {
+function voce(v: Dati, id: string, campi: Campo[], guai: string[]): PaginaVoce {
   return {
     domande: Object.entries(oggetto(v.domande)).flatMap(([campo, x]) => {
       if (campi.some((c) => c.chiave === campo)) return [{ campo, domanda: testo(x) }];
@@ -654,7 +658,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
     statblock: perTipo(g.statblock, testo),
     atlas: oggetto(g.atlas),
-    regole: oggetto(g.regole),
+    regole: leggiRegole(g.regole, file, guai),
   };
 }
 

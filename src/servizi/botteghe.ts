@@ -1,6 +1,5 @@
 // BOTTEGHE: comprare e vendere. La merce sta nella nota del posto, i soldi nella cassa, le cose addosso a chi le prende.
 import {
-  botteghe,
   cheBottega,
   costo,
   dalBanco,
@@ -9,13 +8,13 @@ import {
   rifornisci,
   scriviMerce,
   siConsuma,
-  type Bottega,
   type Merce,
 } from "../cuore/bottega";
 import type { Somma } from "../cuore/cassa";
 import { quantiNe } from "../cuore/bottino";
 import { piano } from "../cuore/catalogo";
-import { lista, numero, oggetto, testo } from "../cuore/valori";
+import { SENZA_REGOLE, type Bottega } from "../cuore/regole";
+import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -24,10 +23,10 @@ export class Botteghe {
   constructor(private p: Nucleo) {}
 
   private get regole() {
-    return this.p.config.modulo?.regole ?? {};
+    return this.p.config.modulo?.regole ?? SENZA_REGOLE;
   }
   tutte(): Bottega[] {
-    return botteghe(this.regole);
+    return this.regole.botteghe;
   }
   /** Che bottega sembra questo posto. */
   diSolito(n: Nota): Bottega | undefined {
@@ -90,18 +89,15 @@ export class Botteghe {
 
   /** Quello che il gruppo potrebbe rivendere, e a quanto: solo le cose di cui si sa il prezzo. */
   daRivendere(): { oggetto: Nota; chi: Nota; quanti: number; prezzo: Somma }[] {
-    const parte = numero(this.regole.rivendita),
-      valori = oggetto(this.regole.monete);
+    const { rivendita: parte, monete } = this.regole;
     if (!parte) return [];
     return this.p.indice.gruppo().flatMap((chi) =>
       this.p.indice.legami(chi).flatMap((l) => {
         if (l.relazione.id !== "possiede" || l.inversa || l.finito || !l.altra) return [];
         const { voce } = this.p.contenuti.oggetto(l.altra.nome);
-        const suo = costo(this.regole, { riga: "", ...voce, gioco: this.p.qui.numeri(l.altra) } as Parameters<
-          typeof costo
-        >[1]);
+        const suo = costo(this.regole, { riga: voce?.riga ?? "", gioco: this.p.qui.numeri(l.altra) });
         return suo
-          ? [{ oggetto: l.altra, chi, quanti: quantiNe(l.motivo) ?? 1, prezzo: ritocca(suo, parte, valori) }]
+          ? [{ oggetto: l.altra, chi, quanti: quantiNe(l.motivo) ?? 1, prezzo: ritocca(suo, parte, monete) }]
           : [];
       }),
     );

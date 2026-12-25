@@ -389,11 +389,11 @@ regole:
   a_consumo: [vitto e alloggio, servizi magici, gregari, valuta, Stallaggio al giorno, Nutrimento al giorno]
   # Il valore degli oggetti magici, in mo. Quelli che si usano una volta valgono la metà.
   rarita:
-    comune: { valore: 100 }
-    non comune: { valore: 400 }
-    raro: { valore: 4000 }
-    molto raro: { valore: 40000 }
-    leggendario: { valore: 200000 }
+    comune: 100
+    non comune: 400
+    raro: 4000
+    molto raro: 40000
+    leggendario: 200000
   monouso: [pozione]
   # Chi rivende prende questa parte del prezzo.
   rivendita: 0.5

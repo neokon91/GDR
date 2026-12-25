@@ -1,5 +1,5 @@
 import type { TFile } from "obsidian";
-import { aTesta, leggiParte, perVolta, pezziDiBottino, scriviParte } from "../cuore/bottino";
+import { aTesta, leggiPresa, perVolta, pezziDiBottino, scriviPresa } from "../cuore/bottino";
 import { piano } from "../cuore/catalogo";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -36,7 +36,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
       .map((x) => ({ ...x, ...(x.monete ? { o: null, voce: null } : p.contenuti.oggetto(x.nome, x.quanti)) })),
   ];
   type Riga = (typeof righe)[number];
-  const parti = lista(da.fm.spartito).flatMap((v) => leggiParte(v) ?? []);
+  const parti = lista(da.fm.spartito).flatMap((v) => leggiPresa(v) ?? []);
   const detta = (nome: string) => (dove ? `${nome} (${dove})` : nome);
   const ha = (nome: string, g: Nota) =>
     parti
@@ -47,10 +47,10 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
     await p.note.cambiaFm(da.file, (fm) => {
       const suoi = ha(nome, g) + n,
         altri = lista(fm.spartito).filter((v) => {
-          const x = leggiParte(v);
+          const x = leggiPresa(v);
           return !(x && piano(x.che) === piano(detta(nome)) && p.note.risolvi(x.chi, da.file.path) === g.file);
         });
-      if (suoi > 0) altri.push(scriviParte({ chi: p.note.link(g.file, da.file.path), quanti: suoi, che: detta(nome) }));
+      if (suoi > 0) altri.push(scriviPresa({ chi: p.note.link(g.file, da.file.path), quanti: suoi, che: detta(nome) }));
       if (altri.length) fm.spartito = altri;
       else delete fm.spartito;
     });

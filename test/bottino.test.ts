@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { alPlurale } from "../src/cuore/catalogo";
-import { aTesta, leggiParte, perVolta, pezziDiBottino, quantiNe, scriviParte } from "../src/cuore/bottino";
+import { aTesta, leggiPresa, perVolta, pezziDiBottino, quantiNe, scriviPresa } from "../src/cuore/bottino";
 
 test("il bottino scritto come si parla diventa un pezzo per volta", () => {
   const nomi = (t: string) => pezziDiBottino(t).map((x) => x.nome);
@@ -46,8 +46,8 @@ test("«2 pozioni» sono due pozioni, e si riconoscono al plurale", () => {
 });
 test("chi ha preso che cosa si scrive e si rilegge", () => {
   const riga = "[[Leandro]] 2 × Pozione di guarigione (Ruota rotta)";
-  assert.equal(scriviParte(leggiParte(riga)!), riga);
-  assert.equal(leggiParte("Leandro ha la pozione"), null);
+  assert.equal(scriviPresa(leggiPresa(riga)!), riga);
+  assert.equal(leggiPresa("Leandro ha la pozione"), null);
   assert.deepEqual([quantiNe(""), quantiNe("×3"), quantiNe("eredità del nonno")], [1, 3, null]);
   assert.deepEqual([perVolta(2, 3), perVolta(20, 3)], [1, 7]);
 });

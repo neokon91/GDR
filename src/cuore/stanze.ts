@@ -2,7 +2,7 @@
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 /** `nome` può essere un `[[link]]`: allora quello che si vede e si nasconde sta in quella nota. */
-export type Stanza = { i: number; nome: string; vista: string; nasconde: string; tesoro: string; visitata: boolean };
+export type Stanza = { i: number; nome: string; vista: string; nasconde: string; bottino: string; visitata: boolean };
 
 export function stanze(d: Dati): Stanza[] {
   return lista(d.stanze).map((x, i) => {
@@ -13,7 +13,7 @@ export function stanze(d: Dati): Stanza[] {
       nome: testo(s.nome) || "Senza nome",
       vista: testo(s.vista),
       nasconde: testo(s.nasconde),
-      tesoro: testo(s.tesoro),
+      bottino: testo(s.bottino),
       visitata: s.visitata === true,
     };
   });

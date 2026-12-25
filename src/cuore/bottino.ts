@@ -69,12 +69,12 @@ export function aTesta(quante: number, quanti: number): string {
 }
 
 /** Chi ha preso che cosa, scritto nella nota da cui viene: «[[Leandro]] 1 × Pozione di guarigione (Ruota rotta)». */
-export type Parte = { chi: string; quanti: number; che: string };
-export function leggiParte(v: unknown): Parte | null {
+export type Presa = { chi: string; quanti: number; che: string };
+export function leggiPresa(v: unknown): Presa | null {
   const m = /^(\[\[[^\]]+\]\])\s+(\d+)\s*×\s*(.+)$/u.exec(testo(v));
   return m && { chi: m[1]!, quanti: Number(m[2]), che: m[3]!.trim() };
 }
-export const scriviParte = (x: Parte): string => `${x.chi} ${x.quanti} × ${x.che}`;
+export const scriviPresa = (x: Presa): string => `${x.chi} ${x.quanti} × ${x.che}`;
 
 /** Quanti ne dice il dettaglio di un legame: «×3» sono tre, niente è uno. `null` se dice altro. */
 export function quantiNe(detto: string): number | null {

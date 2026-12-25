@@ -55,7 +55,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
   const file = destinazione(s.nome) && /^\[\[/.test(s.nome) ? p.note.risolvi(s.nome, path) : null;
   const nota = file && p.indice.nota(file.path),
     qui = p.indice.nota(path);
-  const campo = (chiave: "vista" | "nasconde" | "tesoro", etichetta: string, aiuto: string) => (
+  const campo = (chiave: "vista" | "nasconde" | "bottino", etichetta: string, aiuto: string) => (
     <Riga
       p={p}
       id={`${path}|${s.i}|${chiave}`}
@@ -113,15 +113,15 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           <Icona nome="eye-off" />
           {campo("nasconde", "contenuto nascosto", "Segreti, trappole")}
           <Icona nome="gem" />
-          {campo("tesoro", "tesoro", "Es. 40 mo, una pozione")}
+          {campo("bottino", "tesoro", "Es. 40 mo, una pozione")}
         </div>
       )}
-      {!nota && s.visitata && s.tesoro && qui && (
+      {!nota && s.visitata && s.bottino && qui && (
         <div class="gdr-bottino">
           <Spartisci
             p={p}
             da={qui}
-            scritto={s.tesoro}
+            scritto={s.bottino}
             motivo={`${senzaLink(s.nome)}, tesoro`}
             dove={senzaLink(s.nome)}
           />

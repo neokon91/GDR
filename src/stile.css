@@ -1024,10 +1024,6 @@ button.gdr-dado {
 }
 
 /* Sul telefono i filtri stanno su una riga che scorre: sotto c'è quello che serve davvero. */
-/* La barra dei comandi del telefono sta sopra la pagina: in fondo serve spazio per arrivare agli ultimi bottoni. */
-.is-phone .gdr-home {
-  padding-bottom: 6rem;
-}
 .is-phone .gdr-filtri {
   flex-wrap: nowrap;
   overflow-x: auto;

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cerca, conDadi, leggiRaccolta } from "../src/cuore/catalogo";
-import { voci } from "../src/cuore/sessione";
 
 test("catalogo: si legge, si cerca, i dadi si tirano", () => {
   const f = (x: object) =>

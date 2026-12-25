@@ -1,6 +1,6 @@
 // CASSA DEL GRUPPO: entrate e spese, una riga l'una, nella nota della campagna: «+200 mo, bottino ([[Alla cala]])». Il totale
 // non si scrive: si somma, così non può contraddire le righe. Che cosa vale una moneta lo dice il gioco, se ne ha.
-import { numero, oggetto, testo, type Dati } from "./valori";
+import { testo } from "./valori";
 
 export type Somma = { quante: number; che: string };
 export type Movimento = Somma & { per: string };
@@ -36,13 +36,13 @@ export const scriviMovimento = (m: Movimento): string =>
   `${m.quante < 0 ? "-" : "+"}${conMigliaia(Math.abs(m.quante))} ${m.che}${m.per ? `, ${m.per}` : ""}`;
 
 /** Quanto resta, dalla moneta che vale di più. Se una sola va sotto zero si cambiano le altre, quando il gioco dice quanto valgono. */
-export function saldo(righe: unknown[], valori: Dati): Somma[] {
+export function saldo(righe: unknown[], valori: Record<string, number>): Somma[] {
   const conto = new Map<string, number>();
   for (const r of righe) {
     const m = leggiMovimento(r);
     if (m) conto.set(m.che, (conto.get(m.che) ?? 0) + m.quante);
   }
-  const vale = (che: string) => numero(oggetto(valori)[che]) ?? 0;
+  const vale = (che: string) => valori[che] ?? 0;
   const note = [...conto].filter(([che]) => vale(che) > 0);
   if (note.some(([, n]) => n < 0) && note.some(([, n]) => n > 0)) {
     let resto = note.reduce((n, [che, q]) => n + q * vale(che), 0);

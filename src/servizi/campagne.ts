@@ -115,7 +115,7 @@ export class Campagne {
    * nome: sessioni, gruppo, missioni, che cosa sanno, chi ce l'ha con loro. Una copia di ogni nota toccata resta in `_gdr`.
    */
   async nuova(r: { nome: string; frase: string; oggi: string; prima: string }): Promise<TFile | null> {
-    const { note, indice, dati, app } = this.p;
+    const { note, indice, dati } = this.p;
     const esisteva = this.attiva() !== null;
     const orfane = esisteva ? [] : this.daAssegnare();
     const segnate = esisteva ? [] : indice.tutte().filter((n) => DEL_GRUPPO.some((k) => n.fm[k] !== undefined));

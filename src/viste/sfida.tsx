@@ -4,8 +4,9 @@ import { useEffect, useState } from "preact/hooks";
 import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";
 import { haCrescita, peDi } from "../cuore/livelli";
+import { SENZA_REGOLE } from "../cuore/regole";
 import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
-import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
+import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Bottino } from "./bottino";
@@ -22,7 +23,7 @@ const amico = (p: Nucleo, n: Nota | null) =>
 const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
 
 function avversari(p: Nucleo, path: string, cc: Combattente[]) {
-  const regole = p.config.modulo?.regole ?? {};
+  const regole = p.config.modulo?.regole ?? SENZA_REGOLE;
   return cc.flatMap((c) => {
     const nota = chiE(p, path, c),
       gioco: Dati = nota ? p.qui.numeri(nota) : (p.contenuti.voce(c.voce)?.gioco ?? {});
@@ -33,7 +34,7 @@ function avversari(p: Nucleo, path: string, cc: Combattente[]) {
 /** Prima: quanto pesa sul gruppo com'è adesso. */
 export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Combattente[] }) {
   const m = p.config.modulo;
-  if (!m || !oggetto(m.regole.sfida).livelli || !cc.length) return null;
+  if (!m || !m.regole.sfida || !cc.length) return null;
   const chi = avversari(p, path, cc),
     muti = chi.filter((x) => x.vale === undefined),
     totale = chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0),
@@ -92,7 +93,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
 /** Durante: quanto toglie davvero questo colpo. Il numero si scrive poi sul token di Atlas. */
 export function Colpo({ p, nota }: { p: Nucleo; nota: Nota }) {
   const m = p.config.modulo,
-    tipi = lista(m?.regole.danni).map(testo),
+    tipi = m?.regole.danni ?? [],
     gioco = p.qui.numeri(nota);
   const [quanti, setQuanti] = useState(""),
     [tipo, setTipo] = useState("");
