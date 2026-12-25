@@ -1,7 +1,7 @@
 // NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui.
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
-import { scriviBlocco } from "../cuore/blocchi";
+import { proprietaRotte, scriviBlocco } from "../cuore/blocchi";
 import { delGruppo } from "../cuore/campagne";
 import { segueIlMondo } from "../cuore/gioco";
 import {
@@ -252,6 +252,11 @@ export class Note {
     const path = normalizePath(`${t.cartella}/${pulito}.md`);
     if (path !== f.path && this.app.vault.getAbstractFileByPath(path)) {
       new Notice(`«${pulito}» esiste già fra ${t.cartella}: scegli un altro nome.`);
+      return;
+    }
+    const rotta = proprietaRotte(await this.app.vault.read(f));
+    if (rotta) {
+      new Notice(`Le proprietà di «${f.basename}» hanno un errore vicino alla riga ${rotta}: prima correggilo.`);
       return;
     }
     await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));

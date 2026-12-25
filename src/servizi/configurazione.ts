@@ -50,6 +50,8 @@ export class Configurazione {
     const utente = await leggi("_gdr/tipi.yaml");
     const accesi = this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
     this.modello = leggiModello(TIPI, utente, guai, accesi);
+    // Le cartelle che l'utente ha rinominato o spostato.
+    for (const t of this.modello.tipi) t.cartella = this.p.dati.cartelle[t.id] ?? t.cartella;
     this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
     this.moduli = await this.leggiModuli(guai);
     await this.p.contenuti.carica(guai);

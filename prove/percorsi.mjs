@@ -874,6 +874,70 @@ prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e
   assert.equal((await come()).passi, 2);
 });
 
+prova("appunti presi in fretta: nessuna lettera persa, e una riga a metà resta", async () => {
+  const { pagina, qui, dentro, leggi, attendi, nota } = o;
+  await dentro((n) => n.note.crea("sessione", "Di corsa"));
+  await attendi(700);
+  await nota("Di corsa");
+  await qui('[role="tab"]', { hasText: "Gioca" }).click();
+  await attendi(500);
+  const casella = qui('input[placeholder="Annota un evento"]').first();
+  await casella.click();
+  const righe = Array.from({ length: 8 }, (_, i) => `Fatto numero ${i} della serata`);
+  for (const r of righe) {
+    await pagina.keyboard.type(r, { delay: 5 });
+    await pagina.keyboard.press("Enter");
+  }
+  await pagina.keyboard.type("Lasciata a", { delay: 5 });
+  await attendi(1500);
+  // Qualcos'altro riscrive il blocco: la riga cominciata non va persa.
+  await dentro((n) => n.note.aggiornaBlocco("Sessioni/Di corsa.md", "sessione", (d) => d.set("apertura", "Piove")));
+  await attendi(1200);
+  assert.equal(await casella.inputValue(), "Lasciata a");
+  const scritte = [...(await leggi("Sessioni/Di corsa.md")).matchAll(/^ {2}- (Fatto.*)$/gm)].map((m) => m[1]);
+  assert.deepEqual(scritte, righe);
+});
+
+prova("una nota scritta male si dice, e non ferma il resto", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";
+  await dentro(async (n, t) => {
+    await app.vault.create("Personaggi/Rotta.md", t);
+    const f = await n.note.crea("sessione", "Storta", { svelata: true });
+    await app.vault.process(f, (x) => x.replace("```gdr-sessione\n", "```gdr-sessione\nscene: [aperta\n  x: : y\n"));
+  }, rotta);
+  await attendi(1000);
+  await nota("Rotta");
+  await qui(".gdr-errore", { hasText: "riga 3" }).waitFor({ timeout: 5000 });
+  await dentro((n) => n.note.daiTipo(n.note.file("Personaggi/Rotta.md"), "luogo", "Rotta"));
+  assert.equal(await leggi("Personaggi/Rotta.md"), rotta);
+  await nota("Storta");
+  await qui(".gdr-errore", { hasText: "controlla la riga" }).waitFor({ timeout: 5000 });
+  assert.ok(await dentro((n) => n.sito.genera(false)));
+  await dentro(async () => {
+    for (const x of ["Personaggi/Rotta.md", "Sessioni/Storta.md"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  });
+});
+
+prova("una cartella rinominata resta quella del suo tipo", async () => {
+  const { dentro, attendi } = o;
+  const esito = await dentro(async (n) => {
+    const aspetta = () => new Promise((ok) => setTimeout(ok, 1200));
+    await app.fileManager.renameFile(app.vault.getAbstractFileByPath("Personaggi"), "PG e PNG");
+    await aspetta();
+    const nata = (await n.note.crea("personaggio", "Dopo il trasloco")).path;
+    await n.config.carica();
+    const ricorda = n.config.tipo("personaggio").cartella,
+      doppia = !!app.vault.getAbstractFileByPath("Personaggi");
+    await app.fileManager.renameFile(app.vault.getAbstractFileByPath("PG e PNG"), "Personaggi");
+    await aspetta();
+    return { nata, ricorda, doppia };
+  });
+  assert.deepEqual(esito, { nata: "PG e PNG/Dopo il trasloco.md", ricorda: "PG e PNG", doppia: false });
+  await attendi(500);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

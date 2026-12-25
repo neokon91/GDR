@@ -131,6 +131,38 @@ export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
   if (p.schermo.fuoco !== id || !el?.isShown()) return;
   p.schermo.fuoco = "";
   el.focus();
+  if (el instanceof HTMLInputElement) el.setSelectionRange(el.value.length, el.value.length);
+}
+
+const ultimaRiga = (bozza = "") => bozza.slice(bozza.lastIndexOf("\n") + 1);
+const PAZIENZA = 3000;
+/** Smette di raccogliere tasti: lo fa una casella alla volta. */
+let basta = () => {};
+/**
+ * Da quando una riga parte a quando il blocco è ricreato il cursore non è in nessuna casella: i tasti battuti in quel
+ * momento si mettono nella bozza, e la casella nuova li ritrova. Un Invio chiude la riga.
+ */
+function raccogli(p: Nucleo, id: string) {
+  const { schermo } = p;
+  basta();
+  schermo.fuoco = id;
+  const tasto = (e: KeyboardEvent) => {
+    if (schermo.fuoco !== id) return basta();
+    if (document.activeElement !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
+    const prima = schermo.bozze.get(id) ?? "";
+    if (e.key.length === 1) schermo.bozze.set(id, prima + e.key);
+    else if (e.key === "Enter") schermo.bozze.set(id, `${prima}\n`);
+    else if (e.key === "Backspace") schermo.bozze.set(id, prima.slice(0, -1));
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  basta = () => {
+    window.removeEventListener("keydown", tasto, true);
+    window.clearTimeout(scade);
+  };
+  const scade = window.setTimeout(basta, PAZIENZA);
+  window.addEventListener("keydown", tasto, true);
 }
 
 /** Un campo di testo con Invio: aggiunge e resta pronto per la voce dopo. */
@@ -148,18 +180,37 @@ export function Aggiungi({
   /** Nomi che esistono già e somigliano a quello che si sta scrivendo. */
   simili?: (t: string) => string[];
 }) {
-  const [t, setT] = useState(""),
+  const { bozze } = p.schermo;
+  const [t, setT] = useState(() => ultimaRiga(bozze.get(id))),
     r = useRef<HTMLInputElement>(null);
   const [nome, nascosta] = useNome(etichetta);
   useLink(p, r);
-  // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova il cursore qui.
-  useEffect(() => ridaiFuoco(p, id, r.current), []);
+  const scrive = (x: string) => {
+    if (x) bozze.set(id, x);
+    else bozze.delete(id);
+    setT(x);
+  };
   const manda = (x: string) => {
     if (!x) return;
-    p.schermo.fuoco = id;
-    setT("");
+    scrive("");
+    raccogli(p, id);
     fatto(x);
   };
+  // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova qui il cursore e quello che ha battuto intanto.
+  useEffect(() => {
+    const el = r.current,
+      bozza = bozze.get(id) ?? "";
+    if (!el?.isShown()) return;
+    const resto = ultimaRiga(bozza);
+    el.value = resto;
+    scrive(resto);
+    ridaiFuoco(p, id, el);
+    for (const riga of bozza.split("\n").slice(0, -1)) {
+      if (!riga.trim()) continue;
+      raccogli(p, id);
+      fatto(riga.trim());
+    }
+  }, []);
   const proposti = simili?.(t.trim()) ?? [];
   return (
     <form
@@ -176,7 +227,7 @@ export function Aggiungi({
         {...nome}
         placeholder={etichetta}
         value={t}
-        onInput={(e) => setT(e.currentTarget.value)}
+        onInput={(e) => scrive(e.currentTarget.value)}
       />
       <button type="submit">Aggiungi</button>
       {proposti.length > 0 && (
@@ -210,7 +261,10 @@ export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>
 /** Un blocco col YAML rotto lo dice e non scrive. */
 export const BloccoRotto = ({ errore }: { errore: string }) => (
   <div class="gdr">
-    <p class="gdr-errore">Questo blocco ha un errore di scrittura, quindi non lo tocco: {errore}</p>
+    <p class="gdr-errore">
+      Questo blocco ha un errore di scrittura, quindi non lo tocco: {errore} del blocco (spazi a inizio riga, due punti,
+      parentesi).
+    </p>
   </div>
 );
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { proprietaRotte } from "../cuore/blocchi";
 import type Nucleo from "../main";
 import { chiaveLegame, destinazione } from "../cuore/modello";
 import type { Tipo } from "../cuore/modello";
@@ -23,8 +24,22 @@ import { Svela } from "./svela";
 const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 /** Il tipo manca, o è scritto in un modo che non si riconosce: si dice quale dei due, e si rimedia da qui. */
 function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
-  const file = p.note.file(path);
+  const file = p.note.file(path),
+    giro = useMondo(p),
+    [rotta, setRotta] = useState(0);
+  useEffect(() => {
+    if (file) void p.app.vault.cachedRead(file).then((t) => setRotta(proprietaRotte(t)));
+  }, [path, giro]);
   if (!file) return null;
+  if (rotta)
+    return (
+      <div class="gdr">
+        <p class="gdr-errore">
+          Le proprietà in cima a questa nota hanno un errore di scrittura vicino alla riga {rotta}: un valore con i due
+          punti va fra virgolette. Finché non è a posto, la scheda non si vede e non tocco niente.
+        </p>
+      </div>
+    );
   const scritto = testo(p.app.metadataCache.getFileCache(file)?.frontmatter?.tipo),
     simile = scritto && p.config.modello.tipi.find((t) => [t.id, t.nome].some((x) => piano(x) === piano(scritto)));
   return (

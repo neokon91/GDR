@@ -1,7 +1,7 @@
 // SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
 import { perNome } from "../cuore/valori";
 import { MarkdownView, Notice, type TFile } from "obsidian";
-import { leggiBlocco } from "../cuore/blocchi";
+import { bloccoSano } from "../cuore/blocchi";
 import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
 import { nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
@@ -102,10 +102,7 @@ export class Sito {
   /** Quello che è successo e che hanno scoperto, senza il titolo; niente se il blocco è rotto. */
   private riassunto(n: Nota, grezzo: string): string {
     try {
-      return riassumi(n.nome, leggiBlocco(grezzo, "sessione") ?? {})
-        .split("\n")
-        .slice(1)
-        .join("\n");
+      return riassumi(n.nome, bloccoSano(grezzo, "sessione")).split("\n").slice(1).join("\n");
     } catch {
       return "";
     }
