@@ -92,7 +92,7 @@ export function Domande(props: {
 export function AggiungiQui({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Tipo }) {
   const [che, setChe] = useState<Partenza | null>(null),
     [fatte, setFatte] = useState<Nota[]>([]);
-  const partenze = (tipo.voce?.aggiungi ?? []).filter(
+  const partenze = tipo.aggiungi.filter(
     (x) => p.config.tipo(x.tipo) && (!x.per.length || x.per.includes(testo(nota.fm.genere))),
   );
   if (!partenze.length) return null;

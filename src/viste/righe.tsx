@@ -6,7 +6,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
-import { Aggiungi, ConLink, Icona } from "./comuni";
+import { Aggiungi, ConLink, Icona, prontoDentro } from "./comuni";
 
 const TOTALI = 6;
 type Props = {
@@ -79,6 +79,7 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo }: Pr
               )}
               {scrive === i ? (
                 <span
+                  ref={prontoDentro}
                   class="gdr-riga-testo"
                   onFocusOut={(e) => {
                     if (!e.currentTarget.contains(e.relatedTarget as Node)) setScrive(-1);

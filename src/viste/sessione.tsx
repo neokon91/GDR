@@ -26,6 +26,7 @@ import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
+import { Incarichi } from "./incarichi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
@@ -309,7 +310,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
   const annota = (t: string) => void p.sessioni.annota(nota, t);
   const persone = p.sessioni.presenti(presenti, path, [apertura, ...scene.map((s) => s.testo)]),
-    altro = presenti.filter((n) => !persone.includes(n));
+    altro = presenti.filter((n) => !persone.includes(n) && n.tipo !== "missione");
   return (
     <>
       {apertura && (
@@ -328,6 +329,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
+      <Incarichi p={p} path={path} inGioco={presenti} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
       {segreti.length + indizi.length > 0 && (
         <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>

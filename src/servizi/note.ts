@@ -156,8 +156,9 @@ export class Note {
     }
   }
   /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
-  scriviCampo(nota: Nota, c: Campo, v: unknown, tieni = false): Promise<unknown> {
+  scriviCampo(nota: Nota, c: Campo, valore: unknown, tieni = false): Promise<unknown> {
     const { campagne, dati, tempo } = this.p;
+    const v = c.chiave === this.p.config.tipo(nota.tipo)?.data ? tempo.conAnno(testo(valore), c.chiave) : valore;
     if (delGruppo(c.chiave)) return campagne.segna(nota, c.chiave, v);
     // La data della campagna che si gioca è l'oggi di tutto il resto.
     if (c.chiave === "oggi" && nota.file === campagne.attiva()?.file && testo(v))

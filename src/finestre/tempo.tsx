@@ -2,7 +2,9 @@ import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { scriviData } from "../cuore/calendario";
+import { leggiRighe } from "../cuore/meccaniche";
 import { compiuto, leggiOrologio, racconta } from "../cuore/tempo";
+import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Icona, Md } from "../viste/comuni";
 import { Oggi } from "../viste/oggi";
@@ -43,6 +45,11 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const fermi = p.indice
     .orologi()
     .filter(({ nota, orologio }) => !orologio.ogni && !orologio.fermato && !compiuto(leggiOrologio(nota.fm)!));
+  const aTurni = p.indice
+    .diTipo("fazione")
+    .filter(
+      (n) => n.fm.stato !== "sciolta" && !numero(n.fm.turno_ogni) && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta),
+    );
   const mese = mesi[0]?.giorni ?? 30,
     stagione = Math.max(mese + 1, Math.floor(anno / 4));
   const vai = async (annota: boolean) => {
@@ -104,6 +111,12 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         )}
         {fermi.length > 0 && (
           <p class="gdr-piano">Restano da muovere a mano: {fermi.map(({ nota }) => nota.nome).join(", ")}.</p>
+        )}
+        {aTurni.length > 0 && (
+          <p class="gdr-piano">
+            Si muovono col turno delle fazioni, quando chiudi la sessione: {aTurni.map((n) => n.nome).join(", ")}. Se
+            vuoi che avanzino coi giorni, scrivilo sotto i loro obiettivi.
+          </p>
         )}
       </section>
       <div class="gdr-riga">

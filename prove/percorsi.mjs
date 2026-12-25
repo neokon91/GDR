@@ -999,6 +999,59 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   await dentro(async (n, x) => app.vault.delete(n.note.file(x)), SCONTRO);
 });
 
+prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo ci scrive subito", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 aprile 812";
+    await n.salva();
+    const m = await n.note.crea("missione", "Riaccendere la lanterna", { status: "hidden" });
+    await n.note.crea("fazione", "I Palombari", { genere: "gilda" });
+    await n.note.crea("sessione", "La lanterna", { in_gioco: [n.note.link(m, "")] });
+  });
+  await attendi(1000);
+  await nota("I Palombari");
+  await qui("button", { hasText: "Obiettivi in corso" }).click();
+  await attendi(400);
+  await pagina.keyboard.type("Svuotare il relitto");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Fazioni/I Palombari.md"), /Svuotare il relitto/);
+  await nota("Riaccendere la lanterna");
+  await qui(".gdr-legami button", { hasText: "Un indizio" }).click();
+  await pagina.keyboard.type("Olio sul molo");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Indizi/Olio sul molo.md"), /porta_a:\n\s+- "\[\[Riaccendere la lanterna\]\]"/);
+  await dentro((n) => {
+    const m = n.indice.tutte().find((x) => x.nome === "Riaccendere la lanterna");
+    return n.note.scriviCampo(
+      m,
+      n.config.tipo("missione").campi.find((c) => c.chiave === "entro"),
+      "3 marzo",
+    );
+  });
+  await attendi(800);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /entro: 3 marzo 813/);
+  await nota("La lanterna");
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+  await qui("button", { hasText: "La accettano" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: active/);
+  await qui('button[aria-label="Riaccendere la lanterna: Completata"]').click();
+  await attendi(1200);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: done/);
+  assert.match(await leggi("Sessioni/La lanterna.md"), /Accettano la missione[\s\S]*Completano la missione/);
+  await dentro(async () => {
+    for (const x of [
+      "Sessioni/La lanterna",
+      "Missioni/Riaccendere la lanterna",
+      "Fazioni/I Palombari",
+      "Indizi/Olio sul molo",
+    ])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
+  });
+});
+
 prova("una nota scritta male si dice, e non ferma il resto", async () => {
   const { qui, dentro, leggi, attendi, nota } = o;
   const rotta = "---\ntipo: personaggio\nin_breve: uno: due\n---\n\n```gdr-scheda\n```\n";

@@ -80,7 +80,13 @@ export function Fondo({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const nota = p.indice.nota(path),
     tipo = nota && vestito(p, nota.tipo);
-  if (!nota || !tipo?.voce) return <Legami p={p} path={path} />;
+  if (!nota || !tipo) return <Legami p={p} path={path} />;
+  if (!tipo.voce)
+    return (
+      <Legami p={p} path={path}>
+        <AggiungiQui p={p} nota={nota} tipo={tipo} />
+      </Legami>
+    );
   return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove="sotto" />;
 }
 

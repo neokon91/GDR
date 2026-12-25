@@ -1380,6 +1380,12 @@ tipi:
       legami: [affidata_da, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
       vista: [coinvolge, -porta_a]
+    aggiungi:
+      "Chi la affida": { tipo: personaggio, relazione: affidata_da }
+      "Dove si svolge": { tipo: luogo, relazione: si_trova_in }
+      "Chi ci va di mezzo": { tipo: personaggio, relazione: coinvolge }
+      "Un indizio": { tipo: indizio, relazione: -porta_a }
+      "Un segreto": { tipo: segreto, relazione: -riguarda }
     pannelli: [avanzamento, teoria]
     linguette:
       Incarico: [Incarico, Svolgimento, assi]
@@ -1576,6 +1582,10 @@ tipi:
       citazione: contenuto
       forte: [dove, in_breve, verita]
       verso: true
+    aggiungi:
+      "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+      "La missione": { tipo: missione, relazione: porta_a }
+      "Il segreto che svela": { tipo: segreto, relazione: porta_a }
     sezioni:
       Contenuto: [contenuto, simboli]
       Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]

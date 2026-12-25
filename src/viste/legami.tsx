@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { chiaveLegame, postoLegame, relazioniFra } from "../cuore/modello";
@@ -10,11 +11,13 @@ export function Legami({
   path,
   senza = [],
   dentro,
+  children,
 }: {
   p: Nucleo;
   path: string;
   senza?: string[];
   dentro?: boolean;
+  children?: ComponentChildren;
 }) {
   useMondo(p);
   const nota = p.indice.nota(path);
@@ -41,6 +44,7 @@ export function Legami({
           <Icona nome="link" /> Collega
         </button>
       </div>
+      {children}
       {!legami.length && (
         <p class="gdr-piano">
           Ancora nessuno. Cita un'altra nota nel testo con <code>[[</code> e qui ti propongo come collegarle.

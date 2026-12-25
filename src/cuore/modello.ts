@@ -66,7 +66,7 @@ export type Partenza = {
 /** Il campo che presenta una nota in una frase; niente, se quel tipo non ne ha uno. */
 export const campoFrase = (t: Tipo): string =>
   t.voce?.domande[0]?.campo ?? (t.campi.some((c) => c.chiave === "in_breve") ? "in_breve" : "");
-export type Voce = { domande: Domanda[]; aggiungi: Partenza[] };
+export type Voce = { domande: Domanda[] };
 export type Tipo = {
   id: string;
   nome: string;
@@ -89,6 +89,8 @@ export type Tipo = {
   linguette: Linguetta[];
   /** La pagina col testo al centro. Senza, la scheda sta tutta sopra. */
   voce: Voce | null;
+  /** Che cosa può nascere da qui, già collegato. */
+  aggiungi: Partenza[];
   /** I pannelli in Panoramica; gli altri li nominano le linguette. */
   pannelli: string[];
   /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
@@ -397,20 +399,22 @@ function voce(v: Dati, id: string, campi: Campo[], guai: string[]): Voce {
       guai.push(`${id}, voce: il campo «${campo}» non c'è`);
       return [];
     }),
-    aggiungi: Object.entries(oggetto(v.aggiungi)).map(([nome, x]) => {
-      const a = oggetto(x),
-        r = testo(a.relazione);
-      return {
-        nome,
-        tipo: testo(a.tipo),
-        relazione: r.replace(/^-/, ""),
-        inversa: r.startsWith("-"),
-        genere: testo(a.genere),
-        per: lista(a.per).map(testo),
-      };
-    }),
   };
 }
+/** Le note che nascono da questa, coi loro bottoni. Le ha anche chi non è una voce: una missione. */
+const partenze = (v: unknown): Partenza[] =>
+  Object.entries(oggetto(v)).map(([nome, x]) => {
+    const a = oggetto(x),
+      r = testo(a.relazione);
+    return {
+      nome,
+      tipo: testo(a.tipo),
+      relazione: r.replace(/^-/, ""),
+      inversa: r.startsWith("-"),
+      genere: testo(a.genere),
+      per: lista(a.per).map(testo),
+    };
+  });
 const PEZZI = ["assi", "gioco", "mappa", ...PANNELLI];
 function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
   const sezioni = Object.keys(oggetto(t.sezioni));
@@ -474,6 +478,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       })),
       linguette: linguette(t, id, guai),
       voce: t.voce ? voce(oggetto(t.voce), id, suoi, guai) : null,
+      aggiungi: partenze(oggetto(t.voce).aggiungi ?? t.aggiungi),
       pannelli: lista(t.pannelli)
         .map(testo)
         .filter((x) => PANNELLI.includes(x) || (guai.push(`${id}: il pannello «${x}» non c'è`), false)),
@@ -528,14 +533,14 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       (k) => suaRelazione(k) || (guai.push(`${t.id}, scheda, legami: «${k}» non è una sua relazione`), false),
     );
     t.scheda.vista = t.scheda.vista.filter(suaRelazione);
-    for (const a of t.voce?.aggiungi ?? []) {
+    for (const a of t.aggiungi) {
       // Nel mondo c'è già tutto: quello che nasce da lì non ha bisogno di un legame.
       if (t.uno && !a.relazione) continue;
       // Un tipo di un pacchetto spento si salta quando si mostra: qui si controlla solo che la relazione esista per i due.
       const r = relazioni.find((x) => x.id === a.relazione),
         [da, verso] = a.inversa ? [a.tipo, t.id] : [t.id, a.tipo];
       if (noti.has(a.tipo) && !(r?.da.includes(da) && r.a.includes(verso)))
-        guai.push(`${t.id}, voce, «${a.nome}»: «${a.relazione}» non va da ${da} a ${verso}`);
+        guai.push(`${t.id}, aggiungi, «${a.nome}»: «${a.relazione}» non va da ${da} a ${verso}`);
     }
     // Una sezione nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
     for (const a of t.sezioni) {
