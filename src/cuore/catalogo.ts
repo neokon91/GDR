@@ -78,6 +78,19 @@ export const piano = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+/** La parola senza la vocale che fa il plurale: «lunghe» e «lunga», «frecce» e «freccia». */
+const radice = (w: string) => (w.length > 3 ? w.slice(0, -1).replace(/[hi]$/, "") : w);
+/** «pozioni di guarigione» è la «Pozione di guarigione»: gli stessi nomi, a meno del plurale. */
+export function alPlurale(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((t) =>
+    piano(t)
+      .split(/[^\p{L}\d]+/u)
+      .filter(Boolean)
+      .map(radice)
+      .join(" "),
+  );
+  return x === y;
+}
 
 /** Le voci che contengono ogni parola cercata, prima quelle il cui nome comincia così. */
 export function cerca(voci: Voce[], q: string, genere = "", quante = 50): Voce[] {

@@ -318,8 +318,11 @@ export default class Nucleo extends Plugin {
     await workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", gia ? false : "tab");
   }
   /** La nota del mondo; se non c'è ancora, nasce adesso. */
+  async notaMondo(): Promise<TFile | null> {
+    return this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
+  }
   async apriMondo() {
-    const f = this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
+    const f = await this.notaMondo();
     if (f) await this.note.apri(f);
   }
   /** Il mondo cambia nome, e la sua nota con lui. */

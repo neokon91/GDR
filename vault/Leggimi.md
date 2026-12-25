@@ -1,4 +1,4 @@
-> **Al primo avvio** Obsidian chiede se ti fidi dell'autore del vault: premi il pulsante che attiva i plugin («Trust author and enable plugins»), poi chiudi la finestra delle impostazioni. Se hai scelto «Restricted Mode», li accendi da *Settings → Community plugins → Turn on community plugins*, poi attiva *GDR Nucleo* e *Atlas VTT*. L'italiano si sceglie in *Impostazioni → Generale → Lingua*: lo segue anche Atlas.
+> **Al primo avvio** Obsidian chiede se ti fidi dell'autore del vault: premi «Mi fido degli autori, abilita i plugin» («Trust author and enable plugins» se è in inglese), poi chiudi la finestra delle impostazioni. Se hai scelto la modalità limitata, li accendi da *Impostazioni → Plugin di terze parti* (*Settings → Community plugins*), poi attiva *GDR Nucleo* e *Atlas VTT*. L'italiano si sceglie in *Impostazioni → Generale → Lingua*: lo segue anche Atlas.
 
 La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note e prepari le sessioni.
 

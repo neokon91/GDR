@@ -51,6 +51,8 @@ agganci:
   creatura:
     - { via: specie_di, tutto: true }
 regole:
+  # Quanto vale ogni moneta, in rame.
+  monete: { mo: 100, ma: 10, mr: 1 }
   giocante:
     righe: [[for, des, vol], [pf, pf_max, armatura, danno]]
     sigle: { pf: PF adesso }

@@ -198,6 +198,7 @@ const RISERVATE = new Set([
   "ogni",
   "mosso_il",
   "pe_dati",
+  "spartito",
   "fermato",
   "atlas-type",
   "atlas-id",

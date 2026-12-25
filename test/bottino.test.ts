@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aTesta, pezziDiBottino } from "../src/cuore/bottino";
+import { alPlurale } from "../src/cuore/catalogo";
+import { aTesta, leggiParte, perVolta, pezziDiBottino, quantiNe, scriviParte } from "../src/cuore/bottino";
 
 test("il bottino scritto come si parla diventa un pezzo per volta", () => {
   const nomi = (t: string) => pezziDiBottino(t).map((x) => x.nome);
@@ -29,4 +30,24 @@ test("le monete si dividono, e il resto si dice", () => {
   assert.equal(aTesta(200, 3), "66 a testa, ne restano 2");
   assert.equal(aTesta(90, 3), "30 a testa");
   assert.equal(aTesta(90, 1), "");
+});
+test("«2 pozioni» sono due pozioni, e si riconoscono al plurale", () => {
+  const p = (t: string) => pezziDiBottino(t).map((x) => `${x.quanti} ${x.nome}`);
+  assert.deepEqual(p("60 mo e 2 pozioni di guarigione, un anello di ferro, tre torce"), [
+    "1 60 mo",
+    "2 Pozioni di guarigione",
+    "1 Anello di ferro",
+    "3 Torce",
+  ]);
+  assert.ok(alPlurale("Pozione di guarigione", "pozioni di guarigione"));
+  assert.ok(alPlurale("Spada lunga", "Spade lunghe") && alPlurale("Freccia", "frecce") && alPlurale("Arco", "archi"));
+  assert.ok(alPlurale("Scheletro", "scheletri") && !alPlurale("Scheletro", "Scheletro di minotauro"));
+  assert.ok(!alPlurale("Pozione di guarigione", "Pozioni di gittata"));
+});
+test("chi ha preso che cosa si scrive e si rilegge", () => {
+  const riga = "[[Leandro]] 2 × Pozione di guarigione (Ruota rotta)";
+  assert.equal(scriviParte(leggiParte(riga)!), riga);
+  assert.equal(leggiParte("Leandro ha la pozione"), null);
+  assert.deepEqual([quantiNe(""), quantiNe("×3"), quantiNe("eredità del nonno")], [1, 3, null]);
+  assert.deepEqual([perVolta(2, 3), perVolta(20, 3)], [1, 7]);
 });

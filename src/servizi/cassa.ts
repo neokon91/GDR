@@ -17,8 +17,9 @@ export class Cassa {
     return saldo(this.righe(), oggetto(this.p.config.modulo?.regole.monete));
   }
   async segna(m: Movimento) {
-    const n = this.dove();
-    if (n) await this.p.note.cambiaFm(n.file, (fm) => void (fm.cassa = [...lista(fm.cassa), scriviMovimento(m)]));
+    // Chi non ha ancora descritto il mondo non ha la sua nota: nasce adesso.
+    const f = this.dove()?.file ?? (await this.p.notaMondo());
+    if (f) await this.p.note.cambiaFm(f, (fm) => void (fm.cassa = [...lista(fm.cassa), scriviMovimento(m)]));
   }
   async togli(riga: string) {
     const n = this.dove();

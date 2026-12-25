@@ -195,12 +195,16 @@ export class Indice {
         .tipi.filter((t) => t.voce)
         .map((t) => t.id),
     );
-    return this.tutte()
-      .filter((n) => voci.has(n.tipo) && !n.altrui && (n.tipo !== "campagna" || n === this.campagna()))
-      .filter((n) => this.stadio(n) === "abbozzo" && !nonCePiu(n.fm.stato))
-      .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
-      .sort((a, b) => (b.peso === a.peso ? 0 : b.peso - a.peso) || b.n.file.stat.mtime - a.n.file.stat.mtime)
-      .map((x) => x.n);
+    return (
+      this.tutte()
+        .filter((n) => voci.has(n.tipo) && !n.altrui && (n.tipo !== "campagna" || n === this.campagna()))
+        // Chi sono i giocanti lo racconta chi li gioca.
+        .filter((n) => n.fm.genere !== "giocante")
+        .filter((n) => this.stadio(n) === "abbozzo" && !nonCePiu(n.fm.stato))
+        .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
+        .sort((a, b) => (b.peso === a.peso ? 0 : b.peso - a.peso) || b.n.file.stat.mtime - a.n.file.stat.mtime)
+        .map((x) => x.n)
+    );
   }
   /** Le note che hanno tutte queste parole nel testo o nella scheda. */
   async cercaNelTesto(q: string, quante = 30): Promise<Trovata[]> {

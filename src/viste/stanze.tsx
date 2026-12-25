@@ -118,7 +118,13 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
       )}
       {!nota && s.visitata && s.tesoro && qui && (
         <div class="gdr-bottino">
-          <Spartisci p={p} da={qui} scritto={s.tesoro} motivo={`${senzaLink(s.nome)}, tesoro`} />
+          <Spartisci
+            p={p}
+            da={qui}
+            scritto={s.tesoro}
+            motivo={`${senzaLink(s.nome)}, tesoro`}
+            dove={senzaLink(s.nome)}
+          />
         </div>
       )}
       <Insidie p={p} path={path} s={s} />

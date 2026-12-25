@@ -1,8 +1,10 @@
 // SCONTRI: si preparano qui, chi c'è e quanti sono; si giocano in Atlas VTT.
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
-import { piano, type Voce } from "../cuore/catalogo";
+import { alPlurale, piano, type Voce } from "../cuore/catalogo";
+import { nomeFile } from "../cuore/modello";
 import { combattenti, leggiQuanti } from "../cuore/scontro";
 import { lista, testo, type Dati } from "../cuore/valori";
+import { Domanda } from "../finestre/domanda";
 import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -85,6 +87,14 @@ export class Scontri {
     const voce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uguale(v));
     const intesa = this.p.indice.intesa(nome, CHI);
     const nota = intesa && (uguale(intesa) || !voce) ? intesa : null;
+    // «scheletri x4»: sono quattro di uno che si conosce al singolare.
+    if (!nota && !voce && quanti !== "1") {
+      const uno = (x: { nome: string }) => alPlurale(x.nome, nome);
+      const sua = [...CHI].flatMap((t) => this.p.indice.diTipo(t)).find((n) => uno(n) && !n.altrui);
+      if (sua) return this.schieraNota(path, sua, quanti);
+      const suaVoce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uno(v));
+      if (suaVoce) return this.entra(path, { nome: suaVoce.nome, quanti, voce: suaVoce.id });
+    }
     if (nota) await this.schieraNota(path, nota, quanti);
     else await this.entra(path, voce ? { nome: voce.nome, quanti, voce: voce.id } : { nome, quanti });
   }
@@ -94,6 +104,27 @@ export class Scontri {
       await this.p.note.cambiaBlocco(path, "scontro", (d) => void d.deleteIn(["combattenti", i]));
       await this.schieraScritto(path, scritto);
     });
+  }
+  /** Un avversario inventato che il gioco non conosce diventa una creatura, da riempire coi suoi numeri. */
+  nasce(path: string, c: { i: number; nome: string; quanti: string }) {
+    const crea = async (nome: string) => {
+      const pulito = nomeFile(nome);
+      if (!pulito) return;
+      await this.p.annulla.insieme(async () => {
+        const f = await this.p.note.crea("creatura", pulito);
+        if (!f) return;
+        await this.p.note.cambiaBlocco(path, "scontro", (d) => {
+          d.setIn(
+            ["combattenti", c.i],
+            d.createNode({ nome: f.basename, quanti: c.quanti, nota: this.p.note.link(f, path) }),
+          );
+        });
+        await this.p.note.apri(f);
+      });
+    };
+    const nome = c.nome.charAt(0).toUpperCase() + c.nome.slice(1);
+    if (c.quanti === "1") void crea(nome);
+    else new Domanda(this.p.app, "Come si chiama uno solo?", "Es. Lupo", "Crea", (t) => void crea(t), nome).open();
   }
   /** Chiede chi schierare, dal mondo o dal catalogo. */
   scegliChi(path: string) {

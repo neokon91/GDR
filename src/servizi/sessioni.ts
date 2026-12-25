@@ -12,6 +12,8 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export type Ricordo = { sessione: Nota; righe: string[] };
+/** Posti dove non si vive. */
+const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
 const LINK = /\[\[[^\]]+\]\]/g;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
@@ -126,7 +128,17 @@ export class Sessioni {
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
-      for (const nota of indice.diTipo("luogo").slice(0, 2))
+      // Si comincia da dove c'è gente, non da in fondo a un dungeon.
+      for (const nota of indice
+        .diTipo("luogo")
+        .map((n) => ({
+          n,
+          solo: SELVAGGI.includes(testo(n.fm.genere)),
+          abitanti: legate(n, "si_trova_in", true).length,
+        }))
+        .sort((a, b) => Number(a.solo) - Number(b.solo) || b.abitanti - a.abitanti)
+        .slice(0, 2)
+        .map((x) => x.n))
         out.push({ nota, perche: "un posto da cui cominciare", scena: "", peso: 42 });
     for (const nota of indice.diTipo("personaggio"))
       if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });

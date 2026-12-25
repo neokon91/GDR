@@ -134,6 +134,15 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
             path={path}
           />
         )}
+        {!voce && !c.nota && (
+          <button
+            class="gdr-lieve gdr-piccolo gdr-inizio"
+            title="Diventa una nota, coi suoi numeri: Atlas li mette sul token"
+            onClick={() => p.scontri.nasce(path, c)}
+          >
+            <Icona nome="file-plus" /> Fanne una creatura
+          </button>
+        )}
         {forse.length > 0 && (
           <span class="gdr-riga gdr-simili">
             <span class="gdr-piano">Forse</span>

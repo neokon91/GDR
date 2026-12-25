@@ -41,6 +41,14 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
     livelli = gruppo.flatMap((n) => numero(p.qui.numeri(n).livello) ?? []),
     senza = gruppo.filter((n) => numero(p.qui.numeri(n).livello) === undefined);
   if (!chi.length) return null;
+  // Di nessuno si sa quanto vale: una barra vuota direbbe che è facile.
+  if (muti.length === chi.length)
+    return (
+      <section class="gdr-meccanica">
+        <h3>Difficoltà</h3>
+        <p class="gdr-piano">Non si può dire: senza GS {muti.map((x) => x.c.nome).join(", ")}.</p>
+      </section>
+    );
   const s = livelli.length ? sfida(m.regole, livelli, totale) : null;
   const alta = s?.soglie.at(-1)?.punti ?? 0;
   return (

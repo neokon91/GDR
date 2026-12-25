@@ -9,12 +9,16 @@
 - **Missioni al tavolo:** mentre giochi un clic le segna accettate, completate o fallite, e la sessione se lo ricorda. Da una missione si aggiungono subito chi la affida, il luogo, un indizio, un segreto.
 - **Cassa del gruppo:** nella Home, quanto avete e da dove viene. Ci finiscono con un clic le monete di scontri, luoghi e missioni, e da lì si paga il mantenimento del rifugio.
 - **Tesori ovunque:** il clic per dire chi prende che cosa vale anche per le stanze visitate, i luoghi e la ricompensa di una missione.
+- **Quantità:** «2 pozioni di guarigione» si danno una alla volta, e nella scheda si legge quante ne ha ciascuno. Anche «scheletri x4» trova lo Scheletro del catalogo.
+- **Avversari inventati:** chi non è nel catalogo diventa una creatura da riempire, direttamente dallo scontro.
 - **Punti esperienza:** dopo uno scontro si sommano alle schede, e la Home dice chi può salire. Se salite a tappe, ignorateli.
 - **Indizi vicini:** in «Gioca» compaiono da soli quelli del posto in cui siete e delle missioni accettate.
 - **Date senza anno:** «20 aprile» prende l'anno in corso; una scadenza, il prossimo 20 aprile.
 
 **Correzioni**
 
+- **Prima sessione:** si comincia da dove c'è gente, non dal dungeon.
+- **Difficoltà:** se degli avversari non si sa il GS lo dice, invece di scrivere «bassa».
 - **Fazioni:** quella di chi sta nel luogo della sessione non è più «lontana», e quando passa il tempo si dice quali si muovono solo col loro turno.
 - **Appunti in sessione:** scrivendo in fretta una riga dopo l'altra si perdevano lettere, o righe intere. Ora anche una riga lasciata a metà resta lì.
 - **Proprietà scritte male:** la scheda dice a quale riga guardare. Prima proponeva di scegliere il tipo, col rischio di rovinare la nota.
@@ -32,7 +36,7 @@
 
 Prima versione pubblica: un vault Obsidian vuoto e in italiano, per costruire un mondo e giocarci.
 
-**Per cominciare** scarica `gdr-vault-0.1.0.zip` e scompattalo in una cartella nuova. In Obsidian (1.13.1 o successivo) scegli «Apri cartella come vault», poi «Trust author and enable plugins»: senza, i plugin restano spenti. Il resto è nel `Leggimi` del vault.
+**Per cominciare** scarica `gdr-vault-0.1.0.zip` e scompattalo in una cartella nuova. In Obsidian (1.13.1 o successivo) scegli «Apri cartella come vault», poi «Mi fido degli autori, abilita i plugin»: senza, i plugin restano spenti. Il resto è nel `Leggimi` del vault.
 
 Gli altri tre file (`main.js`, `manifest.json`, `styles.css`) sono il solo plugin: se cominci da zero non ti servono.
 
@@ -47,5 +51,4 @@ Gli altri tre file (`main.js`, `manifest.json`, `styles.css`) sono il solo plugi
 **Da sapere**
 
 - Non è ancora stato provato su un telefono vero, su carta e giocando online.
-- L'interfaccia di Atlas è in inglese; le condizioni e le schede dei token sono in italiano.
 - Fai ogni tanto una copia della cartella: è una prima versione.

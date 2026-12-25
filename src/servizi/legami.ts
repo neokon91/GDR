@@ -4,12 +4,14 @@ import {
   campoFrase,
   conMotivo,
   destinazione,
+  motivo,
   nomeDa,
   nomeFile,
   relazioniFra,
   type Partenza,
   type Verso,
 } from "../cuore/modello";
+import { quantiNe } from "../cuore/bottino";
 import { mettiLink } from "../cuore/ricerca";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
@@ -109,6 +111,24 @@ export class Legami {
     await this.p.note.cambiaFm(da.file, (fm) => {
       const ora = r.unico.includes(da.tipo) ? [] : lista(fm[r.id]);
       fm[r.id] = [...ora, this.p.note.link(a.file, da.file.path)];
+    });
+  }
+  /** Dà a qualcuno `n` di questi oggetti, o glieli toglie. Il dettaglio del legame dice quanti: «×3». */
+  async possiede(chi: Nota, oggetto: TFile, n: number) {
+    await this.p.note.cambiaFm(chi.file, (fm) => {
+      const tutti = lista(fm.possiede),
+        i = tutti.findIndex((x) => this.p.note.risolvi(x, chi.file.path)?.path === oggetto.path),
+        detto = i < 0 ? "" : motivo(tutti[i]);
+      const ora = i < 0 ? 0 : quantiNe(detto);
+      // «eredità di famiglia» non è un numero: resta com'è scritto, finché non lo si toglie.
+      const dopo = ora === null ? (n > 0 ? null : 0) : Math.max(0, ora + n);
+      if (dopo === null) return;
+      const link = conMotivo(this.p.note.link(oggetto, chi.file.path), dopo > 1 ? `×${dopo}` : "");
+      if (!dopo) tutti.splice(i, i < 0 ? 0 : 1);
+      else if (i < 0) tutti.push(link);
+      else tutti[i] = link;
+      if (tutti.length) fm.possiede = tutti;
+      else delete fm.possiede;
     });
   }
   private async togli(da: TFile, relazione: string, a: TFile) {

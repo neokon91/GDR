@@ -917,6 +917,16 @@ prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti van
   await attendi(1000);
   assert.match(await leggi("Scontri/In mare.md"), /nome: Squalo gigante\n\s+quanti: "?2"?\n\s+voce:/);
   assert.doesNotMatch(await leggi("Scontri/In mare.md"), /nome: squalo\n/);
+  await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "scheletri x4"));
+  await attendi(800);
+  assert.match(await leggi("Scontri/In mare.md"), /nome: Scheletro\n\s+quanti: "?4"?\n\s+voce:/);
+  await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "Bavosi x2"));
+  await attendi(800);
+  await qui("button", { hasText: "Fanne una creatura" }).click();
+  await o.pagina.locator(".modal input").fill("Bavoso");
+  await o.pagina.keyboard.press("Enter");
+  await attendi(1500);
+  assert.match(await leggi("Scontri/In mare.md"), /nome: Bavoso\n\s+quanti: "?2"?\n\s+nota:/);
   await nota("Da riassumere");
   await qui('[role="tab"]', { hasText: "Chiudi" }).click();
   await qui("button", { hasText: "Tutti nel riassunto" }).click();
@@ -1099,6 +1109,22 @@ prova(
     await qui(`button[aria-label="Torcia eterna a ${chi[0]}"]`).click();
     await attendi(1200);
     assert.ok(await leggi("Oggetti/Torcia eterna.md"));
+    // «2 pozioni»: una a testa, e ognuno ha la sua nel catalogo.
+    await dentro(
+      (n, path) => n.note.cambiaFm(n.note.file(path), (fm) => void (fm.bottino = "40 mo e 2 pozioni di guarigione")),
+      "Luoghi/Cripta allagata.md",
+    );
+    await attendi(1200);
+    for (const x of chi.slice(0, 2)) {
+      await qui(`button[aria-label="Pozione di guarigione a ${x}"]`).click();
+      await attendi(1200);
+    }
+    for (const x of chi.slice(0, 2))
+      assert.match(
+        await dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede), x),
+        /Pozione di guarigione/,
+      );
+    assert.match(await leggi("Luoghi/Cripta allagata.md"), /1 × Pozione di guarigione/);
     // Un altro clic la toglie: non era stata presa.
     await qui('button[aria-label="25 ma in cassa"]').click();
     await attendi(1000);

@@ -10,8 +10,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
   const [aperta, setAperta] = useState(false),
     [tutte, setTutte] = useState(false),
     [t, setT] = useState("");
-  const dove = p.cassa.dove();
-  if (!dove) return null;
+  const dove = p.cassa.dove()?.file.path ?? "";
   const righe = p.cassa.righe(),
     resta = p.cassa.resta(),
     scritto = leggiMovimento(t);
@@ -73,7 +72,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
                           {m.quante < 0 ? "−" : "+"}
                           {conMigliaia(Math.abs(m.quante))} {m.che}
                         </b>{" "}
-                        <ConLink p={p} testo={m.per} da={dove.file.path} />
+                        <ConLink p={p} testo={m.per} da={dove} />
                       </span>
                     ) : (
                       <span class="gdr-errore">{r}: non è una somma, non si conta</span>
