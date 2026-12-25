@@ -3,22 +3,46 @@ nome: Elfo
 tipo: umanoide
 taglia: media
 velocita: {camminata: 9}
-tratti_sintesi: scurovisione, lignaggio elfico, retaggio fatato, sensi acuti e trance
-lignaggi_elfici:
-- id: elfo.lignaggio-elfico.drow
-  nome: Drow
-  livello1: scurovisione 36 m e luci danzanti
-  livello3: dnd.incantesimo.luminescenza
-  livello5: dnd.incantesimo.oscurita
-
-- id: elfo.lignaggio-elfico.elfo-alto
-  nome: Elfo alto
-  livello1: prestidigitazione sostituibile dopo riposo lungo
-  livello3: individuazione del magico
-  livello5: passo velato
-
-- id: elfo.lignaggio-elfico.elfo-dei-boschi
-  nome: Elfo dei Boschi
-  livello1: velocita +1,5 m e artificio druidico
-  livello3: passo veloce
-  livello5: passare senza tracce
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: elfo.scurovisione
+    nome: Scurovisione
+    descrizione: |
+      Possiedi la Scurovisione con una gittata di 18 metri.
+  - id: elfo.lignaggio-elfico
+    nome: Lignaggio Elfico
+    descrizione: |
+      Appartieni a un lignaggio, che ti dà un beneficio al 1º livello. Dal 3º livello e dal 5º livello hai sempre preparato un altro incantesimo: puoi lanciarlo una volta senza spendere uno slot incantesimo, e recuperi questa possibilità al termine di un Riposo Lungo. Puoi anche lanciarlo con gli slot di livello appropriato.
+      Intelligenza, Saggezza o Carisma è la tua caratteristica da incantatore per questi incantesimi: la scegli quando scegli il lignaggio.
+  - id: elfo.retaggio-fatato
+    nome: Retaggio Fatato
+    descrizione: |
+      Hai vantaggio ai tiri salvezza effettuati per evitare o terminare la condizione di affascinato.
+  - id: elfo.sensi-acuti
+    nome: Sensi Acuti
+    descrizione: |
+      Hai competenza in Intuizione, Percezione o Sopravvivenza, a tua scelta.
+  - id: elfo.trance
+    nome: Trance
+    descrizione: |
+      Non hai bisogno di dormire, e la magia non può addormentarti. Puoi completare un Riposo Lungo in 4 ore, se le passi in una meditazione simile alla trance, durante la quale resti cosciente.
+# Chi sceglie una variante ha, al posto del tratto indicato, quello suo.
+tratto_scelto: Lignaggio Elfico
+varianti:
+  - id: dnd.specie.drow
+    nome: Drow
+    breve: scurovisione più ampia, luci e buio
+    scurovisione: 36
+    descrizione: |
+      La tua Scurovisione ha una gittata di 36 metri. Conosci il trucchetto Luci danzanti. Dal 3º livello hai sempre preparato Luminescenza, dal 5º Oscurità: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.
+  - id: dnd.specie.elfo-alto
+    nome: Elfo Alto
+    breve: magia arcana
+    descrizione: |
+      Conosci il trucchetto Prestidigitazione, e al termine di ogni Riposo Lungo puoi sostituirlo con un altro trucchetto da Mago. Dal 3º livello hai sempre preparato Individuazione del magico, dal 5º Passo velato: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.
+  - id: dnd.specie.elfo-dei-boschi
+    nome: Elfo dei Boschi
+    breve: passo più svelto
+    velocita: {camminata: 10.5}
+    descrizione: |
+      La tua velocità diventa 10,5 metri. Conosci il trucchetto Artificio druidico. Dal 3º livello hai sempre preparato Passo veloce, dal 5º Passare senza tracce: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.

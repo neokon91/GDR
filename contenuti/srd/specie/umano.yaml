@@ -1,6 +1,19 @@
 id: dnd.specie.umano
 nome: Umano
 tipo: umanoide
-taglia: [piccola, media]
+taglia: [media, piccola]
 velocita: {camminata: 9}
-tratti_sintesi: intraprendente, pluriabilita e un talento Origini a scelta
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: umano.intraprendente
+    nome: Intraprendente
+    descrizione: |
+      Ottieni Ispirazione Eroica ogni volta che termini un Riposo Lungo.
+  - id: umano.abile
+    nome: Abile
+    descrizione: |
+      Ottieni competenza in un'abilità a tua scelta.
+  - id: umano.versatile
+    nome: Versatile
+    descrizione: |
+      Ottieni un talento Origini a tua scelta.

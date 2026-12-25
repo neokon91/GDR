@@ -153,3 +153,31 @@ test("un altro gioco ha i suoi agganci, e le relazioni che nomina esistono", () 
           );
       }
 });
+
+test("ogni specie dell'SRD ha i suoi tratti scritti per intero, e le varianti cambiano i valori", () => {
+  const { voci } = JSON.parse(readFileSync("dist/contenuti/SRD 5.2.1 italiano.json", "utf8")) as {
+    voci: { nome: string; tipo?: string; genere: string; riga: string; gioco: Dati }[];
+  };
+  const specie = voci.filter((v) => v.tipo === "popolo"),
+    di = (nome: string) => specie.find((v) => v.nome === nome)!.gioco;
+  assert.equal(specie.filter((v) => v.riga === "specie").length, 9);
+  for (const v of specie) {
+    const tratti = v.gioco.tratti as Dati[];
+    assert.ok(tratti.length >= 3, v.nome);
+    for (const t of tratti) assert.ok(String(t.testo).length > 20, `${v.nome}: ${String(t.nome)}`);
+  }
+  assert.deepEqual([di("Drow").sensi, di("Elfo").sensi], ["scurovisione 36 m", "scurovisione 18 m"]);
+  assert.deepEqual([di("Elfo dei Boschi").velocita, di("Goliath").velocita], ["10,5 m", "10,5 m"]);
+  assert.deepEqual([di("Tiefling Infernale").resistenze, di("Tiefling").resistenze], ["fuoco", undefined]);
+  // Gli incantesimi nominati esistono nel catalogo con quel nome.
+  const incantesimi = new Set(voci.filter((v) => v.genere === "Incantesimi").map((v) => v.nome));
+  for (const n of [
+    "Luci danzanti",
+    "Passo veloce",
+    "Parlare con gli animali",
+    "Riparare",
+    "Dardo di Fuoco",
+    "Taumaturgia",
+  ])
+    assert.ok(incantesimi.has(n), n);
+});

@@ -76,59 +76,50 @@ export const sottoclasse = (s) => ({
     .filter(Boolean)
     .join("\n\n"),
 });
-const varianti = (s) =>
-  [
-    s.antenati_draconici?.map((a) => `**${a.nome}** ${parole(a.tipo_danno)}`),
-    [...(s.lignaggi_elfici ?? []), ...(s.retaggi_immondi ?? [])].map(
-      (l) =>
-        `**${l.nome}** ${[1, 3, 5]
-          .map(
-            (n) =>
-              l[`livello${n}`] &&
-              `${n}º: ${/^dnd\./.test(l[`livello${n}`]) ? nome(l[`livello${n}`]).toLowerCase() : l[`livello${n}`]}`,
-          )
-          .filter(Boolean)
-          .join("; ")}`,
-    ),
-  ]
-    .flatMap((x) => x ?? [])
-    .join("\n");
-/** I tratti di una specie come voci, e quello che dicono di sensi e resistenze. */
-function daiTratti(s) {
-  // «a, b e c»: l'ultimo «e» separa come una virgola.
-  const nomi = (s.tratti_sintesi ?? "")
-    .replace(/([a-z])-([a-z])/g, "$1 $2")
-    .replace(/ e (?!.* e )/, ", ")
-    .split(", ")
-    .filter(Boolean)
-    .map((n) => n.charAt(0).toUpperCase() + n.slice(1));
-  const tratti = s.tratti
-    ? s.tratti.map((t) => ({ nome: t.nome, testo: prosa(t.descrizione) }))
-    : nomi.map((n) => ({ nome: n, testo: "" }));
-  const vede = tratti.find((t) => /^scurovisione/i.test(t.nome)),
-    quanto = /gittata di (\d+) metri/.exec(vede?.testo ?? "")?.[1] ?? (/superiore/.test(vede?.nome) ? 36 : 18),
-    resiste = tratti.map((t) => /resistenza ai danni da (\p{L}+)/u.exec(t.testo)?.[1]).filter(Boolean);
+/** Quello che i tratti dicono di sensi e resistenze, e i tratti come voci. */
+function daiTratti(tratti, { scurovisione, resistenze } = {}) {
+  const vede =
+      scurovisione ??
+      /gittata di (\d+) metri/.exec(tratti.find((t) => t.nome === "Scurovisione")?.descrizione ?? "")?.[1],
+    resiste =
+      resistenze ?? tratti.map((t) => /resistenza ai danni da (\p{L}+)/u.exec(t.descrizione)?.[1]).find(Boolean);
   return {
-    ...(vede && { sensi: `scurovisione ${quanto} m` }),
-    ...(resiste.length && { resistenze: resiste.join(", ") }),
-    tratti,
+    ...(vede && { sensi: `scurovisione ${vede} m` }),
+    ...(resiste && { resistenze: resiste }),
+    tratti: tratti.map((t) => ({ nome: t.nome, testo: prosa(t.descrizione) })),
   };
 }
-export const specie = (s) => ({
-  id: s.id,
-  nome: s.nome,
-  genere: "Origini",
-  // Una specie nel mondo è un popolo, coi suoi valori di gioco.
-  tipo: "popolo",
-  riga: "specie",
-  gioco: {
-    creatura: parole(s.tipo),
-    taglia: [s.taglia].flat().map(parole).join(" o "),
-    velocita: metri(s.velocita.camminata),
-    ...daiTratti(s),
-  },
-  testo: [varianti(s)].filter(Boolean).join("\n\n"),
-});
+/** Una specie nel mondo è un popolo, coi suoi valori di gioco. Ogni variante è una voce sua: cambia sensi, passo e resistenze. */
+export const specie = (s) => {
+  const voce = (x, riga, tratti, suo = {}, testo = "") => ({
+    id: x.id,
+    nome: x.nome,
+    genere: "Origini",
+    tipo: "popolo",
+    riga,
+    gioco: {
+      creatura: parole(s.tipo),
+      taglia: [s.taglia].flat().map(parole).join(" o "),
+      velocita: metri((suo.velocita ?? s.velocita).camminata),
+      ...daiTratti(tratti, suo),
+    },
+    testo,
+  });
+  const varianti = s.varianti ?? [];
+  if (varianti.length && !s.tratti.some((t) => t.nome === s.tratto_scelto))
+    throw new Error(`${s.id}: il tratto «${s.tratto_scelto}» non c'è`);
+  return [
+    voce(s, "specie", s.tratti, {}, varianti.map((v) => `**${v.nome}** ${v.breve}`).join("\n")),
+    ...varianti.map((v) =>
+      voce(
+        v,
+        `specie, ${s.nome}`,
+        s.tratti.map((t) => (t.nome === s.tratto_scelto ? { ...t, descrizione: v.descrizione } : t)),
+        v,
+      ),
+    ),
+  ];
+};
 export const background = (b) => ({
   id: b.id,
   nome: b.nome,

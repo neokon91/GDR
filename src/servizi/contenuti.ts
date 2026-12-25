@@ -9,6 +9,8 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 const CARTELLA = "_gdr/contenuti";
+/** Le raccolte uscite con questa versione, e la loro edizione: le scrive chi costruisce il plugin. */
+declare const __CATALOGO__: Record<string, string>;
 
 export class Contenuti {
   raccolte: Raccolta[] = [];
@@ -25,6 +27,22 @@ export class Contenuti {
         guai.push(`${f}: ${(e as Error).message}`);
       }
     }
+  }
+  /** Se questa raccolta è uscita con una versione precedente del plugin. */
+  vecchia(r: Raccolta): boolean {
+    const nostra = __CATALOGO__[r.id];
+    return !!nostra && r.edizione !== nostra;
+  }
+  /** Lo dice una volta sola: il catalogo è un file, e chi aggiorna solo il plugin resta con quello di prima. */
+  async avvisaSeVecchio() {
+    const r = this.raccolte.find((x) => x.gioco === this.p.dati.gioco && this.vecchia(x));
+    if (!r || this.p.dati.avvisato === __CATALOGO__[r.id]) return;
+    this.p.dati.avvisato = __CATALOGO__[r.id]!;
+    await this.p.salva();
+    new Notice(
+      `«${r.nome}» è di una versione precedente. Come aggiornarlo è scritto nelle impostazioni di GDR Nucleo.`,
+      0,
+    );
   }
   /** Le voci del gioco scelto, e quelle che valgono per tutti. */
   voci(): Voce[] {

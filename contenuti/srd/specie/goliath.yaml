@@ -3,4 +3,50 @@ nome: Goliath
 tipo: umanoide
 taglia: media
 velocita: {camminata: 10.5}
-tratti_sintesi: costituzione robusta, discendenza gigantica e forma Grande dal 5º livello
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: goliath.discendenza-gigantica
+    nome: Discendenza Gigantica
+    descrizione: |
+      Discendi dai Giganti: scegli da quali. Ne ricavi un beneficio soprannaturale, che puoi usare un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: goliath.forma-grande
+    nome: Forma Grande
+    descrizione: |
+      Dal 5º livello, come Azione Bonus puoi diventare di taglia Grande, se sei in uno spazio abbastanza ampio. Dura 10 minuti o finché non decidi di smettere (senza spendere un'azione). In quel tempo hai vantaggio alle prove di Forza e la tua velocità aumenta di 3 metri. Puoi rifarlo dopo un Riposo Lungo.
+  - id: goliath.costituzione-robusta
+    nome: Costituzione Robusta
+    descrizione: |
+      Hai vantaggio alle prove di caratteristica effettuate per terminare la condizione di afferrato. Per la capacità di carico conti come se fossi di una taglia più grande.
+# Chi sceglie una variante ha, al posto del tratto indicato, quello suo.
+tratto_scelto: Discendenza Gigantica
+varianti:
+  - id: dnd.specie.goliath-delle-nuvole
+    nome: Goliath delle Nuvole
+    breve: si teletrasporta
+    descrizione: |
+      Come Azione Bonus ti teletrasporti fino a 9 metri in uno spazio non occupato che vedi. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dnd.specie.goliath-del-fuoco
+    nome: Goliath del Fuoco
+    breve: colpi infuocati
+    descrizione: |
+      Quando colpisci un bersaglio con un tiro per colpire e gli infliggi danni, puoi infliggergli anche 1d10 danni da fuoco. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dnd.specie.goliath-del-gelo
+    nome: Goliath del Gelo
+    breve: colpi che rallentano
+    descrizione: |
+      Quando colpisci un bersaglio con un tiro per colpire e gli infliggi danni, puoi infliggergli anche 1d6 danni da freddo e ridurre la sua velocità di 3 metri fino all'inizio del tuo prossimo turno. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dnd.specie.goliath-delle-colline
+    nome: Goliath delle Colline
+    breve: colpi che atterrano
+    descrizione: |
+      Quando colpisci una creatura Grande o più piccola con un tiro per colpire e le infliggi danni, puoi darle la condizione di prono. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dnd.specie.goliath-delle-pietre
+    nome: Goliath delle Pietre
+    breve: resiste ai colpi
+    descrizione: |
+      Quando subisci danni, come Reazione tiri 1d12, aggiungi il tuo modificatore di Costituzione e riduci i danni di quel totale. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dnd.specie.goliath-delle-tempeste
+    nome: Goliath delle Tempeste
+    breve: risponde col tuono
+    descrizione: |
+      Quando subisci danni da una creatura entro 18 metri, come Reazione puoi infliggerle 1d8 danni da tuono. Puoi farlo un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.

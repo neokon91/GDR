@@ -41,6 +41,10 @@ type DatiPlugin = {
   modello: number;
   /** L'impronta delle tabelle scritte dal plugin; 0 se non le ha mai scritte. */
   tabelle: number;
+  /** Le impronte dei modelli di scheda messi in Atlas: uno cambiato da chi gioca non si tocca più. */
+  modelli: Record<string, number>;
+  /** L'ultimo catalogo di cui si è già detto che è vecchio. */
+  avvisato: string;
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
   raccolta: string;
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
@@ -64,6 +68,8 @@ export default class Nucleo extends Plugin {
     pacchetti: ["profondo"],
     modello: 0,
     tabelle: 0,
+    modelli: {},
+    avvisato: "",
     raccolta: "",
     oggi: "",
     campagna: "",
@@ -169,6 +175,7 @@ export default class Nucleo extends Plugin {
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
+      await this.contenuti.avvisaSeVecchio();
       this.pronto = true;
       this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();

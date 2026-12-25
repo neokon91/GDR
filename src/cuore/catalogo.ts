@@ -20,6 +20,8 @@ export type Raccolta = {
   gioco: string;
   licenza: string;
   attribuzione: string;
+  /** Cambia quando cambia il contenuto; vuota per le raccolte che non la dicono. */
+  edizione: string;
   file: string;
   voci: Voce[];
 };
@@ -42,6 +44,7 @@ export function leggiRaccolta(json: string, file: string): Raccolta {
     gioco: testo(g.gioco),
     licenza: testo(g.licenza),
     attribuzione: testo(g.attribuzione),
+    edizione: testo(g.edizione),
     file,
     voci: [],
   };

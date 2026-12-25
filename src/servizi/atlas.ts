@@ -7,12 +7,16 @@ import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
 import { modelloAtlas } from "../cuore/gioco";
+import { impronta } from "../cuore/impronta";
 import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
 import { testo, type Dati } from "../cuore/valori";
 import { disegnaRegia } from "../viste/regia";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
+
+/** I modelli delle prime versioni, che non tenevano il conto di quelli messi. */
+const VECCHI: Record<string, number[]> = { "Creatura 5.5e.atlastemplate": [2743788300, 3357776971, 3231548933] };
 
 type Token = TokenAtlas;
 /** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
@@ -91,11 +95,26 @@ export class Atlas {
   async preparaModelli() {
     if (!this.p.acceso("atlas-vtt")) return;
     const { adapter } = this.p.app.vault;
+    let nuovi = false;
     for (const [nome, json] of Object.entries(MODELLI)) {
-      if (await adapter.exists(`${CARTELLA}/${nome}`)) continue;
-      await this.p.note.cartella(CARTELLA);
-      await adapter.write(`${CARTELLA}/${nome}`, json);
+      const path = `${CARTELLA}/${nome}`,
+        ora = (await adapter.exists(path)) ? await adapter.read(path) : null,
+        nostro = impronta(json);
+      if (ora !== null && ora !== json) {
+        // Diverso da quello di adesso: se è uno dei nostri di prima si aggiorna, se l'ha cambiato qualcuno è suo.
+        const messi = [this.p.dati.modelli[nome], ...(VECCHI[nome] ?? [])];
+        if (!messi.includes(impronta(ora))) continue;
+      }
+      if (ora !== json) {
+        await this.p.note.cartella(CARTELLA);
+        await adapter.write(path, json);
+      }
+      if (this.p.dati.modelli[nome] !== nostro) {
+        this.p.dati.modelli = { ...this.p.dati.modelli, [nome]: nostro };
+        nuovi = true;
+      }
     }
+    if (nuovi) await this.p.salva();
   }
 
   /** Il nome dello statblock segue quello della nota, finché nessuno gliene dà uno suo. */

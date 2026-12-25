@@ -2,6 +2,7 @@
 // link che Obsidian non vede. Il modello dati cambia: si aggiornano le note, con una copia di com'erano.
 import { Notice, type TFile } from "obsidian";
 import { basi } from "../cuore/basi";
+import { impronta } from "../cuore/impronta";
 import { migra, MODELLO } from "../cuore/migrazioni";
 import { cambiaBlocchi, cambiaLink, cambiaValore } from "../cuore/rinomina";
 import type { Dati } from "../cuore/valori";
@@ -9,12 +10,6 @@ import type Nucleo from "../main";
 
 /** Dove stanno le tabelle del mondo. */
 export const TABELLE = "Tutto il mondo.base";
-/** L'impronta di un testo: basta a dire se qualcuno l'ha cambiato. */
-export const impronta = (t: string): number => {
-  let h = 5381;
-  for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0;
-  return h;
-};
 /** Quella del file che le prime versioni mettevano nel vault. */
 const VECCHIE = 4252908924;
 /** Obsidian aggiorna i suoi link, e chi sposta una cartella rinomina molti file insieme: si aspetta che finisca. */

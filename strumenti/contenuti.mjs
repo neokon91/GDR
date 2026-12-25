@@ -1,5 +1,6 @@
 // Il catalogo SRD 5.2.1 in italiano: un file di contenuti A PARTE, che chi vuole aggiunge al vault.
 // Fonte: contenuti/srd (CC-BY-4.0).
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
@@ -37,7 +38,7 @@ const voci = [
   ...tutti("lingue").map(lingue),
   ...tutti("classi").map(classe),
   ...tutti("subclasses").map(sottoclasse),
-  ...tutti("specie").map(specie),
+  ...tutti("specie").flatMap(specie),
   ...tutti("background").map(background),
   ...tutti("talenti").map(talento),
 ]
@@ -72,7 +73,9 @@ writeFileSync(
     gioco: "dnd55",
     licenza: "CC-BY-4.0",
     attribuzione:
-      "Quest'opera include materiale tratto dal System Reference Document 5.2.1 (\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo https://www.dndbeyond.com/srd. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all'indirizzo https://creativecommons.org/licenses/by/4.0/legalcode. Traduzione italiana: massimobarbieri/DND-SRD-IT.",
+      "Quest'opera include materiale tratto dal System Reference Document 5.2.1 (\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo https://www.dndbeyond.com/srd. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all'indirizzo https://creativecommons.org/licenses/by/4.0/legalcode. Traduzione italiana: massimobarbieri/DND-SRD-IT; specie tradotte da questo progetto.",
+    // Cambia quando cambia una voce: il plugin sa così se il catalogo del vault è quello con cui è uscito.
+    edizione: createHash("sha256").update(JSON.stringify(voci)).digest("hex").slice(0, 12),
     voci,
   }),
 );

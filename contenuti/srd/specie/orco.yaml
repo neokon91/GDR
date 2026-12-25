@@ -3,4 +3,18 @@ nome: Orco
 tipo: umanoide
 taglia: media
 velocita: {camminata: 9}
-tratti_sintesi: resistenza implacabile, scarica di adrenalina e scurovisione superiore
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: orco.scarica-di-adrenalina
+    nome: Scarica di Adrenalina
+    descrizione: |
+      Puoi effettuare l'azione di Scatto come Azione Bonus. Quando lo fai, ottieni punti ferita temporanei pari al tuo bonus di competenza.
+      Puoi usare questo tratto un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Breve o Lungo.
+  - id: orco.scurovisione
+    nome: Scurovisione
+    descrizione: |
+      Possiedi la Scurovisione con una gittata di 36 metri.
+  - id: orco.resistenza-implacabile
+    nome: Resistenza Implacabile
+    descrizione: |
+      Quando scendi a 0 punti ferita ma non muori sul colpo, puoi scendere invece a 1. Puoi rifarlo dopo un Riposo Lungo.

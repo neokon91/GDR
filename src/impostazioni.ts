@@ -91,7 +91,11 @@ export class Impostazioni extends PluginSettingTab {
     for (const r of p.contenuti.raccolte)
       new Setting(el)
         .setName(r.nome)
-        .setDesc(`${r.voci.length} voci. ${r.attribuzione || r.licenza}`)
+        .setDesc(
+          (p.contenuti.vecchia(r)
+            ? "È di una versione precedente. Per aggiornarla, scompatta sopra il vault il file «gdr-aggiornamento» della tua versione, poi riapri Obsidian. Le tue note non cambiano. "
+            : "") + `${r.voci.length} voci. ${r.attribuzione || r.licenza}`,
+        )
         .addButton((b) =>
           b.setButtonText("Togli").onClick(async () => {
             await p.contenuti.togli(r);

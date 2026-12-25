@@ -1,24 +1,41 @@
 id: dnd.specie.tiefling
 nome: Tiefling
 tipo: umanoide
-taglia: [piccola, media]
+taglia: [media, piccola]
 velocita: {camminata: 9}
-tratti_sintesi: retaggio immondo, presenza ultraterrena e scurovisione
-retaggi_immondi:
-- id: tiefling.retaggio-immondo.abissale
-  nome: Abissale
-  livello1: resistenza veleno e spruzzo velenoso
-  livello3: raggio di infermita
-  livello5: blocca persone
-
-- id: tiefling.retaggio-immondo.ctonio
-  nome: Ctonio
-  livello1: resistenza necrotico e tocco gelido
-  livello3: vita falsata
-  livello5: raggio di affaticamento
-
-- id: tiefling.retaggio-immondo.infernale
-  nome: Infernale
-  livello1: resistenza fuoco e dardo di fuoco
-  livello3: intimorire infernale
-  livello5: dnd.incantesimo.oscurita
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: tiefling.scurovisione
+    nome: Scurovisione
+    descrizione: |
+      Possiedi la Scurovisione con una gittata di 18 metri.
+  - id: tiefling.retaggio-immondo
+    nome: Retaggio Immondo
+    descrizione: |
+      Porti un retaggio, che ti dà un beneficio al 1º livello. Dal 3º livello e dal 5º livello hai sempre preparato un altro incantesimo: puoi lanciarlo una volta senza spendere uno slot incantesimo, e recuperi questa possibilità al termine di un Riposo Lungo. Puoi anche lanciarlo con gli slot di livello appropriato.
+      Intelligenza, Saggezza o Carisma è la tua caratteristica da incantatore per questi incantesimi: la scegli quando scegli il retaggio.
+  - id: tiefling.presenza-ultraterrena
+    nome: Presenza Ultraterrena
+    descrizione: |
+      Conosci il trucchetto Taumaturgia. Quando lo lanci con questo tratto, usa la stessa caratteristica da incantatore del Retaggio Immondo.
+# Chi sceglie una variante ha, al posto del tratto indicato, quello suo.
+tratto_scelto: Retaggio Immondo
+varianti:
+  - id: dnd.specie.tiefling-abissale
+    nome: Tiefling Abissale
+    breve: veleno
+    resistenze: veleno
+    descrizione: |
+      Possiedi resistenza ai danni da veleno. Conosci il trucchetto Spruzzo velenoso. Dal 3º livello hai sempre preparato Raggio di infermità, dal 5º Blocca persone: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.
+  - id: dnd.specie.tiefling-ctonio
+    nome: Tiefling Ctonio
+    breve: morte
+    resistenze: necrotico
+    descrizione: |
+      Possiedi resistenza ai danni necrotici. Conosci il trucchetto Tocco gelido. Dal 3º livello hai sempre preparato Vita falsata, dal 5º Raggio di affaticamento: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.
+  - id: dnd.specie.tiefling-infernale
+    nome: Tiefling Infernale
+    breve: fuoco
+    resistenze: fuoco
+    descrizione: |
+      Possiedi resistenza ai danni da fuoco. Conosci il trucchetto Dardo di Fuoco. Dal 3º livello hai sempre preparato Intimorire infernale, dal 5º Oscurità: ciascuno si lancia una volta senza slot, e di nuovo dopo un Riposo Lungo.

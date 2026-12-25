@@ -14,6 +14,12 @@ const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.24
 const IMPRONTE = "strumenti/impronte.json";
 
 mkdirSync(PLUGIN, { recursive: true });
+// Il catalogo con cui esce questa versione: chi ne ha uno più vecchio lo viene a sapere.
+const catalogo = {};
+for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : []) {
+  const { id, edizione } = JSON.parse(readFileSync(join("dist", "contenuti", f), "utf8"));
+  catalogo[id] = edizione;
+}
 await build({
   entryPoints: ["src/main.tsx"],
   bundle: true,
@@ -26,6 +32,7 @@ await build({
   logLevel: "warning",
   jsx: "automatic",
   jsxImportSource: "preact",
+  define: { __CATALOGO__: JSON.stringify(catalogo) },
   loader: { ".yaml": "text", ".atlastemplate": "text" },
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });

@@ -3,35 +3,91 @@ nome: Dragonide
 tipo: umanoide
 taglia: media
 velocita: {camminata: 9}
-tratti_sintesi: discendenza-draconica, soffio, resistenza-al-danno-scelto, scurovisione e volo-draconico (dal 5º livello)
-antenati_draconici:
-- id: dragonide.discendenza-draconica.argento
-  nome: Argento
-  tipo_danno: freddo
-- id: dragonide.discendenza-draconica.bianco
-  nome: Bianco
-  tipo_danno: freddo
-- id: dragonide.discendenza-draconica.blu
-  nome: Blu
-  tipo_danno: fulmine
-- id: dragonide.discendenza-draconica.bronzo
-  nome: Bronzo
-  tipo_danno: fulmine
-- id: dragonide.discendenza-draconica.nero
-  nome: Nero
-  tipo_danno: acido
-- id: dragonide.discendenza-draconica.oro
-  nome: Oro
-  tipo_danno: fuoco
-- id: dragonide.discendenza-draconica.ottone
-  nome: Ottone
-  tipo_danno: fuoco
-- id: dragonide.discendenza-draconica.rame
-  nome: Rame
-  tipo_danno: acido
-- id: dragonide.discendenza-draconica.rosso
-  nome: Rosso
-  tipo_danno: fuoco
-- id: dragonide.discendenza-draconica.verde
-  nome: Verde
-  tipo_danno: veleno
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: dragonide.discendenza-draconica
+    nome: Discendenza Draconica
+    descrizione: |
+      Discendi da un drago: scegline il tipo. La scelta decide il tipo di danno del Soffio e della Resistenza ai Danni.
+  - id: dragonide.soffio
+    nome: Soffio
+    descrizione: |
+      Quando effettui l'azione di Attacco nel tuo turno, puoi sostituire uno degli attacchi con un'esalazione di energia magica, in un cono di 4,5 metri o in una linea lunga 9 metri e larga 1,5 metri: scegli la forma ogni volta.
+      Ogni creatura nell'area effettua un tiro salvezza su Destrezza (CD 8 più il tuo modificatore di Costituzione e il tuo bonus di competenza). Se fallisce subisce 1d10 danni del tipo della tua Discendenza Draconica, se riesce la metà. I danni diventano 2d10 al 5º livello, 3d10 all'11º e 4d10 al 17º.
+
+      Puoi usare il Soffio un numero di volte pari al tuo bonus di competenza, e recuperi tutti gli utilizzi al termine di un Riposo Lungo.
+  - id: dragonide.resistenza-ai-danni
+    nome: Resistenza ai Danni
+    descrizione: |
+      Possiedi resistenza al tipo di danno della tua Discendenza Draconica.
+  - id: dragonide.scurovisione
+    nome: Scurovisione
+    descrizione: |
+      Possiedi la Scurovisione con una gittata di 18 metri.
+  - id: dragonide.volo-draconico
+    nome: Volo Draconico
+    descrizione: |
+      Dal 5º livello, come Azione Bonus fai spuntare ali spettrali che durano 10 minuti, finché non le ritrai o non hai la condizione di incapacitato. In quel tempo hai una velocità di volo pari alla tua velocità. Puoi rifarlo dopo un Riposo Lungo.
+# Chi sceglie una variante ha, al posto del tratto indicato, quello suo.
+tratto_scelto: Discendenza Draconica
+varianti:
+  - id: dnd.specie.dragonide-d-argento
+    nome: Dragonide d'argento
+    breve: danni da freddo
+    resistenze: freddo
+    descrizione: |
+      Discendi da un drago d'argento: il tuo Soffio infligge danni da freddo, e possiedi resistenza ai danni da freddo.
+  - id: dnd.specie.dragonide-bianco
+    nome: Dragonide bianco
+    breve: danni da freddo
+    resistenze: freddo
+    descrizione: |
+      Discendi da un drago bianco: il tuo Soffio infligge danni da freddo, e possiedi resistenza ai danni da freddo.
+  - id: dnd.specie.dragonide-blu
+    nome: Dragonide blu
+    breve: danni da fulmine
+    resistenze: fulmine
+    descrizione: |
+      Discendi da un drago blu: il tuo Soffio infligge danni da fulmine, e possiedi resistenza ai danni da fulmine.
+  - id: dnd.specie.dragonide-di-bronzo
+    nome: Dragonide di bronzo
+    breve: danni da fulmine
+    resistenze: fulmine
+    descrizione: |
+      Discendi da un drago di bronzo: il tuo Soffio infligge danni da fulmine, e possiedi resistenza ai danni da fulmine.
+  - id: dnd.specie.dragonide-nero
+    nome: Dragonide nero
+    breve: danni da acido
+    resistenze: acido
+    descrizione: |
+      Discendi da un drago nero: il tuo Soffio infligge danni da acido, e possiedi resistenza ai danni da acido.
+  - id: dnd.specie.dragonide-d-oro
+    nome: Dragonide d'oro
+    breve: danni da fuoco
+    resistenze: fuoco
+    descrizione: |
+      Discendi da un drago d'oro: il tuo Soffio infligge danni da fuoco, e possiedi resistenza ai danni da fuoco.
+  - id: dnd.specie.dragonide-d-ottone
+    nome: Dragonide d'ottone
+    breve: danni da fuoco
+    resistenze: fuoco
+    descrizione: |
+      Discendi da un drago d'ottone: il tuo Soffio infligge danni da fuoco, e possiedi resistenza ai danni da fuoco.
+  - id: dnd.specie.dragonide-di-rame
+    nome: Dragonide di rame
+    breve: danni da acido
+    resistenze: acido
+    descrizione: |
+      Discendi da un drago di rame: il tuo Soffio infligge danni da acido, e possiedi resistenza ai danni da acido.
+  - id: dnd.specie.dragonide-rosso
+    nome: Dragonide rosso
+    breve: danni da fuoco
+    resistenze: fuoco
+    descrizione: |
+      Discendi da un drago rosso: il tuo Soffio infligge danni da fuoco, e possiedi resistenza ai danni da fuoco.
+  - id: dnd.specie.dragonide-verde
+    nome: Dragonide verde
+    breve: danni da veleno
+    resistenze: veleno
+    descrizione: |
+      Discendi da un drago verde: il tuo Soffio infligge danni da veleno, e possiedi resistenza ai danni da veleno.

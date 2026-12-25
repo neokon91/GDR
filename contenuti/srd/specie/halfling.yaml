@@ -3,4 +3,21 @@ nome: Halfling
 tipo: umanoide
 taglia: piccola
 velocita: {camminata: 9}
-tratti_sintesi: agilita halfling, coraggio, fortuna e furtivita innata
+# Testi tradotti per questo progetto dall'SRD 5.2.1 in inglese (CC-BY-4.0).
+tratti:
+  - id: halfling.coraggio
+    nome: Coraggio
+    descrizione: |
+      Hai vantaggio ai tiri salvezza effettuati per evitare o terminare la condizione di spaventato.
+  - id: halfling.agilita-halfling
+    nome: Agilità Halfling
+    descrizione: |
+      Puoi attraversare lo spazio di qualsiasi creatura di una taglia più grande della tua, ma non puoi fermarti nello stesso spazio.
+  - id: halfling.fortuna
+    nome: Fortuna
+    descrizione: |
+      Quando ottieni 1 sul d20 di un Test con il d20, puoi ritirare il dado, e devi usare il nuovo risultato.
+  - id: halfling.furtivita-innata
+    nome: Furtività Innata
+    descrizione: |
+      Puoi effettuare l'azione di Nascondersi anche quando a coprirti è solo una creatura di almeno una taglia più grande della tua.
