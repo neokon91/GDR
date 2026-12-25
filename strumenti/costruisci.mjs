@@ -56,6 +56,15 @@ for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : [
 // I modelli italiani di statblock. Trovando la sua cartella, Atlas non apre la propria pagina iniziale sopra la nostra.
 cpSync("dati/atlas", join(VAULT, "atlas-vtt", "statblock-templates"), { recursive: true });
 
+/** GitHub ogni tanto non risponde: si riprova, aspettando ogni volta di più. */
+async function scarica(url, tentativi = 5) {
+  for (let i = 1; ; i++) {
+    const r = await fetch(url).catch((e) => ({ ok: false, status: e.message }));
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    if (i === tentativi || r.status === 404) throw new Error(`${url}: ${r.status}`);
+    await new Promise((fatto) => setTimeout(fatto, 2000 * i));
+  }
+}
 const impronta = (b) => createHash("sha256").update(b).digest("hex");
 const impronte = existsSync(IMPRONTE) ? JSON.parse(readFileSync(IMPRONTE, "utf8")) : {};
 const nuove = {};
@@ -71,9 +80,7 @@ for (const { id, repo, versione, licenza } of INCLUSI) {
         f === licenza
           ? `https://raw.githubusercontent.com/${repo}/${versione}/${f}`
           : `https://github.com/${repo}/releases/download/${versione}/${f}`;
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`${url}: ${r.status}`);
-      dati = Buffer.from(await r.arrayBuffer());
+      dati = await scarica(url);
     }
     nuove[chiave] = impronta(dati);
     if (impronte[chiave] && nuove[chiave] !== impronte[chiave])
