@@ -434,7 +434,8 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
     void p.note.cambiaBlocco(path, "sessione", (d) => {
       const i = lista(dati.note).map(testo).indexOf(t);
       if (i >= 0) d.deleteIn(["note", i]);
-      aggiungi(d, "scene", { testo: t, fatta: true });
+      // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
+      aggiungi(d, "scene", { testo: t.replace(/ \(\[\[[^\]]*scontro[^\]]*\]\]\)$/i, ""), fatta: true });
     });
   const riassunto = riassumi(nota.nome, dati, trovati);
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };

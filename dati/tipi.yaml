@@ -189,7 +189,7 @@ campi:
       opzioni: [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa, mare, fiume, sotterraneo],
     }
   clima: { etichetta: Clima, aiuto: "Es. temperato, inverni rigidi" }
-  difese: { etichetta: Difese, aiuto: "Mura, guarnigione, protezioni magiche" }
+  difese: { etichetta: Difese, segreto: true, aiuto: "Mura, guarnigione, protezioni magiche" }
   servizi: { etichetta: Servizi, tipo: lista, aiuto: "Es. locanda, fabbro, tempio" }
   livelli: { etichetta: Livelli, tipo: numero }
   era: { etichetta: Funzione originaria, aiuto: "Es. osservatorio, fortezza" }
@@ -202,7 +202,7 @@ campi:
   frase: { etichetta: Frase tipica, segreto: true, aiuto: "Una battuta da usare al tavolo" }
   sa: { etichetta: Informazioni, segreto: true, aiuto: "Che cosa può rivelare al gruppo" }
   abitudini: { etichetta: Abitudini, aiuto: "Dove si trova e quando" }
-  addosso: { etichetta: Oggetti personali, aiuto: "Che cosa porta con sé" }
+  addosso: { etichetta: Oggetti personali, segreto: true, aiuto: "Che cosa porta con sé" }
   giocatore: { etichetta: Giocatore, aiuto: "Nome del giocatore" }
   sospeso: { etichetta: Questioni in sospeso, segreto: true, aiuto: "Legami e debiti da riprendere in gioco" }
   interessi: { etichetta: Preferenze del giocatore, segreto: true, aiuto: "Es. combattimento, indagine, dialogo" }
@@ -313,7 +313,7 @@ campi:
   protezioni: { etichetta: Protezioni, segreto: true, aiuto: "Funzionari corrotti, informatori" }
   avversari: { etichetta: Avversari, aiuto: "Istituzioni o gruppi da contrastare" }
   # Di eventi e missioni
-  testimoni: { etichetta: Testimoni, aiuto: "Chi era presente e che cosa ricorda" }
+  testimoni: { etichetta: Testimoni, segreto: true, aiuto: "Chi era presente e che cosa ricorda" }
   parti: { etichetta: Parti in conflitto, aiuto: "Schieramenti e forze in campo" }
   danni: { etichetta: Vittime e danni, aiuto: "Perdite, distruzioni, sfollati" }
   bersaglio: { etichetta: Bersaglio, segreto: true, aiuto: "Persona, carica o istituzione da colpire" }
@@ -1272,7 +1272,7 @@ tipi:
       iniziati: { per: [culto, accademia] }
       proibito: { per: [accademia], base: true }
       schieramento: { per: [esercito], base: true }
-      manca: { per: [esercito], base: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
+      manca: { per: [esercito], base: true, segreto: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
       territorio: { per: [banda, movimento], base: [banda] }
       colpo: { per: [banda] }
       protezioni: { per: [banda] }
@@ -1418,7 +1418,7 @@ tipi:
       sospetti: { per: [indagine], base: true }
       segni: { per: [caccia], base: true, aiuto: "Orme, avvistamenti, vittime" }
       tappe: { per: [scorta, esplorazione] }
-      difese: { per: [difesa], aiuto: "Fortificazioni, alleati, scorte" }
+      difese: { per: [difesa], segreto: false, aiuto: "Fortificazioni, alleati, scorte" }
       concorrenti: {}
   oggetto:
     nome: Oggetto
@@ -1675,7 +1675,7 @@ tipi:
       oggi: {}
       gruppo: { base: true }
       gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
-      cambia: { base: true, aiuto: "Che cosa succede se nessuno interviene" }
+      cambia: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
       domande: {}
       verita: {}
       fuori: {}

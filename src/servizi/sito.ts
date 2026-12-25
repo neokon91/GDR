@@ -4,7 +4,7 @@ import { MarkdownView, Notice, type TFile } from "obsidian";
 import { leggiBlocco } from "../cuore/blocchi";
 import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
-import { nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import { nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -13,8 +13,12 @@ const LATO_MASSIMO = 900;
 export class Sito {
   constructor(private p: Nucleo) {}
 
+  /** Quello che questi giocatori possono leggere: mai le note di un altro gruppo, né la sua campagna. */
   svelate(): Nota[] {
-    return this.p.indice.tutte().filter((n) => n.fm.svelata === true);
+    const { indice } = this.p;
+    return indice
+      .tutte()
+      .filter((n) => n.fm.svelata === true && !n.altrui && (n.tipo !== "campagna" || n === indice.campagna()));
   }
   haSezione(f: TFile): boolean {
     const titoli = this.p.app.metadataCache.getFileCache(f)?.headings ?? [];
@@ -72,12 +76,16 @@ export class Sito {
       if (!l.relazione.svelabile || !l.altra || !svelate.has(l.altra.file.path)) continue;
       legami.set(l.etichetta, [...(legami.get(l.etichetta) ?? []), l.altra.file.path]);
     }
+    const svelato = (link: string) => svelate.has(this.p.note.risolvi(link, n.file.path)?.path ?? "");
     return {
       id: n.file.path,
       nome: n.nome,
       tipo: t.nome,
       gruppo: t.cartella.split("/").pop()!,
-      testo: n.tipo === "sessione" ? `${this.riassunto(n, grezzo)}\n\n${perIGiocatori(grezzo)}` : perIGiocatori(grezzo),
+      testo:
+        n.tipo === "sessione"
+          ? `${senzaMandanti(this.riassunto(n, grezzo), svelato)}\n\n${perIGiocatori(grezzo)}`
+          : perIGiocatori(grezzo),
       fatti: this.fatti(n, t),
       legami: [...legami],
       immagine: await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),

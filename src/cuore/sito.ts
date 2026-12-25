@@ -48,6 +48,10 @@ export function perIGiocatori(nota: string): string {
     .trim();
 }
 
+/** Le scene proposte dal mondo finiscono con chi c'è dietro, fra parentesi: se non è svelato, i giocatori non lo leggono. */
+export const senzaMandanti = (testo: string, svelata: (link: string) => boolean): string =>
+  testo.replace(/[ \t]*\(\[\[([^\]|#]+)[^\]]*\]\]\)/g, (tutto, link: string) => (svelata(link.trim()) ? tutto : ""));
+
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ancora = (id: string) =>
   `p-${Array.from(id)
