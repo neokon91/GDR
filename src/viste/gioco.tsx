@@ -105,6 +105,20 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           <b>{m.nome}</b>
           {daCatalogo}
         </div>
+        {/* Quello che ha solo questo genere (classe e livello di un giocante) si vede e si scrive qui: nella scheda di
+            Atlas, che è la stessa per tutti, è nascosto in una riga. */}
+        <dl class="gdr-campi gdr-insieme gdr-solo-suoi">
+          {campi
+            .filter((c) => c.per.includes(testo(nota.fm.genere)) && scrivibile(c))
+            .map((c) => (
+              <div key={c.chiave}>
+                <dt>{c.etichetta}</dt>
+                <dd>
+                  <CampoNota p={p} campo={c} valore={dati[c.chiave]} scrivi={(v) => scrivi(c.chiave, v)} />
+                </dd>
+              </div>
+            ))}
+        </dl>
         {provenienza}
         <Statblock key={path} p={p} nota={nota} img={img} />
       </div>

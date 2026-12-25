@@ -13,6 +13,7 @@ import {
 } from "../cuore/modello";
 import { delleNote } from "../cuore/campagne";
 import { piano } from "../cuore/catalogo";
+import { nonCePiu } from "../cuore/conseguenze";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
@@ -177,7 +178,7 @@ export class Indice {
     );
     return this.tutte()
       .filter((n) => voci.has(n.tipo) && !n.altrui && (n.tipo !== "campagna" || n === this.campagna()))
-      .filter((n) => this.stadio(n) === "abbozzo")
+      .filter((n) => this.stadio(n) === "abbozzo" && !nonCePiu(n.fm.stato))
       .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
       .sort((a, b) => (b.peso === a.peso ? 0 : b.peso - a.peso) || b.n.file.stat.mtime - a.n.file.stat.mtime)
       .map((x) => x.n);
@@ -227,6 +228,16 @@ export class Indice {
       if (i >= 0) out.push([nomi.some((x) => x === c) ? 0 : nomi.some((x) => x.startsWith(c)) ? 1 : 2, n]);
     }
     return out.sort((a, b) => a[0] - b[0] || a[1].nome.localeCompare(b[1].nome)).map(([, n]) => n);
+  }
+  /** Chi s'intende con un nome scritto a metà: «Tullia» è Tullia Ferro, se è l'unica. Si va a parole intere. */
+  intesa(q: string, tipi: Set<string>): Nota | undefined {
+    const parole = (t: string) =>
+        piano(t)
+          .split(/[^\p{L}\p{N}]+/u)
+          .filter(Boolean),
+      scritte = parole(q),
+      sue = this.cerca(q, tipi).filter((n) => scritte.length && scritte.every((x) => parole(n.nome).includes(x)));
+    return sue.find((n) => piano(n.nome) === piano(q.trim())) ?? (sue.length === 1 ? sue[0] : undefined);
   }
   /** La nota del mondo, se qualcuno l'ha scritta. */
   mondo(): Nota | null {
@@ -361,9 +372,7 @@ export class Indice {
       .filter((o) => o.valore !== "neutrale")
       .map((o) => ({
         come: o.nome,
-        note: this.tutte().filter(
-          (n) => n.fm.verso_di_voi === o.valore && !["morto", "morta"].includes(testo(n.fm.stato)),
-        ),
+        note: this.tutte().filter((n) => n.fm.verso_di_voi === o.valore && !nonCePiu(n.fm.stato)),
       }))
       .filter((x) => x.note.length > 0);
   }

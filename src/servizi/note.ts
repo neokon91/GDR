@@ -13,6 +13,7 @@ import {
   eMappa,
   leggibile,
   nomeFile,
+  titolo,
   notaNuova,
   type Campo,
 } from "../cuore/modello";
@@ -190,10 +191,10 @@ export class Note {
   /** Crea una nota; se in quella cartella c'è già, torna quella e non tocca niente. */
   async crea(tipo: string, nome: string, props: Dati = {}, corpo = ""): Promise<TFile | null> {
     const t = this.p.config.tipo(tipo);
-    const pulito = nomeFile(nome);
+    const pulito = titolo(nome);
     if (!t || !pulito) return null;
     const path = normalizePath(`${t.cartella}/${pulito}.md`);
-    const gia = this.file(path);
+    const gia = this.file(path) ?? this.file(normalizePath(`${t.cartella}/${nomeFile(nome)}.md`));
     if (gia) {
       new Notice(`«${pulito}» esiste già.`);
       return gia;
@@ -294,23 +295,51 @@ export class Note {
         void this.cambiaFm(file, (fm) => {
           fm.mappa = `[[${f.path}]]`;
         }).then(() => poi?.(f)),
+      // Per giocare subito una mappa disegnata non serve: basta un piano dove mettere le pedine.
+      poi && { nome: "Un foglio a quadretti, per giocare subito", fai: () => this.foglioAQuadretti(file.basename) },
     );
   }
   /** Sceglie un file del vault, o ne porta dentro uno dal computer. */
-  private scegliFile(domanda: string, accetta: string, buono: (f: TFile) => boolean, fatto: (f: TFile) => void) {
+  private scegliFile(
+    domanda: string,
+    accetta: string,
+    buono: (f: TFile) => boolean,
+    fatto: (f: TFile) => void,
+    altro?: { nome: string; fai: () => Promise<TFile> },
+  ) {
     const dentro = this.app.vault
       .getFiles()
       .filter(buono)
       .sort((a, b) => b.stat.mtime - a.stat.mtime);
-    const scegli = (f: TFile | null) => (f ? fatto(f) : this.dalComputer(accetta, fatto));
-    if (!dentro.length) return scegli(null);
-    new Scegli<TFile | null>(
+    const COMPUTER = "Scegli un file dal computer…";
+    const scegli = (f: TFile | string) => {
+      if (f instanceof TFile) fatto(f);
+      else if (f === altro?.nome) void altro.fai().then(fatto);
+      else this.dalComputer(accetta, fatto);
+    };
+    if (!dentro.length && !altro) return scegli(COMPUTER);
+    new Scegli<TFile | string>(
       this.app,
-      [null, ...dentro],
-      (f) => f?.path ?? "Scegli un file dal computer…",
+      [...(altro ? [altro.nome] : []), COMPUTER, ...dentro],
+      (f) => (f instanceof TFile ? f.path : f),
       scegli,
       domanda,
     ).open();
+  }
+  /** Un piano vuoto color carta, 30 quadretti per 20: Atlas trova la griglia da quella disegnata. */
+  private async foglioAQuadretti(nome: string): Promise<TFile> {
+    const c = createEl("canvas");
+    c.width = 2100;
+    c.height = 1400;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#e9e1cf";
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#8d8069";
+    for (let x = 0; x <= c.width; x += 70) g.fillRect(x, 0, 2, c.height);
+    for (let y = 0; y <= c.height; y += 70) g.fillRect(0, y, c.width, 2);
+    const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"));
+    const path = await this.app.fileManager.getAvailablePathForAttachment(`${nome}.png`);
+    return this.app.vault.createBinary(path, await b!.arrayBuffer());
   }
   private dalComputer(accetta: string, fatto: (f: TFile) => void) {
     const i = createEl("input", { type: "file", attr: { accept: accetta } });

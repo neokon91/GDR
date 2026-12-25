@@ -9,8 +9,8 @@ dado: 1d20
 statblock: { personaggio: creatura-55-it-gdr55e, creatura: creatura-55-it-gdr55e }
 campi:
   personaggio: &numeri
-    livello: { etichetta: Livello, tipo: numero }
-    classe: { etichetta: Classe e sottoclasse, tipo: testo, per: [giocante], aiuto: "Es. guerriero (campione)" }
+    livello: { etichetta: Livello, tipo: numero, per: [giocante] }
+    classe: { etichetta: Classe, tipo: testo, per: [giocante], aiuto: "Es. guerriero (campione)" }
     background: { etichetta: Background, tipo: testo, per: [giocante], aiuto: "Es. soldato" }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }

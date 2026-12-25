@@ -1,5 +1,5 @@
 // AGGANCI: la scheda del gioco riempita dal mondo. Il mondo non si tocca mai: cambia solo la scheda, e solo dove è vuota.
-import { Notice } from "obsidian";
+import { MarkdownView, Notice } from "obsidian";
 import {
   aMano,
   eredita,
@@ -113,10 +113,29 @@ export class Agganci {
     if (Object.keys(tutti).length) fm.agganci = tutti;
     else delete fm.agganci;
   }
+  /** Quando una nota diventa uno statblock Atlas la ridisegna, e la pagina salterebbe in cima: la si riporta dov'era. */
+  private async fermo<T>(n: Nota, fai: () => Promise<T>): Promise<T> {
+    const vista = this.p.app.workspace.getActiveViewOfType(MarkdownView);
+    if (n.fm.statblock === true || vista?.file !== n.file) return fai();
+    // Nelle note con lo statblock Atlas fa scorrere un altro riquadro: di volta in volta si prende quello che scorre davvero.
+    const fogli = () => [
+      vista.contentEl,
+      ...vista.contentEl.querySelectorAll<HTMLElement>(".cm-scroller, .markdown-preview-view"),
+    ];
+    const prima = Math.max(...fogli().map((el) => el.scrollTop)),
+      fatto = await fai();
+    for (const dopo of [60, 200, 450])
+      window.setTimeout(() => {
+        if (vista.file !== n.file || fogli().some((el) => el.scrollTop > prima / 2)) return;
+        for (const el of fogli()) if (el.scrollHeight > el.clientHeight) el.scrollTop = prima;
+      }, dopo);
+    return fatto;
+  }
   /** Comincia, o rimette a posto, lo statblock di una nota. */
   async scrivi(n: Nota) {
     const m = this.p.config.modulo;
-    if (m && modelloAtlas(n.fm, m, n.tipo)) await this.p.note.aggiorna(n.file, (fm) => this.riempi(n, fm, m));
+    if (m && modelloAtlas(n.fm, m, n.tipo))
+      await this.fermo(n, () => this.p.note.aggiorna(n.file, (fm) => this.riempi(n, fm, m)));
   }
   /** Se nella nota c'è scritto altro da quello che ora le arriva. */
   private indietro(n: Nota, m: Modulo): boolean {
@@ -154,10 +173,14 @@ export class Agganci {
     const m = this.p.config.modulo;
     if (!m) return;
     const restano = Object.keys(this.di(n).mano).length;
-    await this.p.note.cambiaFm(n.file, (fm) => {
-      this.segna(fm, m, { come: v?.id ?? null });
-      if (modelloAtlas(fm, m, n.tipo)) this.riempi(n, fm, m);
-    });
+    await this.fermo(n, () =>
+      this.p.note.cambiaFm(n.file, (fm) => {
+        this.segna(fm, m, { come: v?.id ?? null });
+        // Chi è come un lupo è una bestia: se non è ancora scritto che cos'è, lo dice la voce.
+        if (v?.tipo === n.tipo && !testo(fm.genere) && testo(v.campi.genere)) fm.genere = v.campi.genere;
+        if (modelloAtlas(fm, m, n.tipo)) this.riempi(n, fm, m);
+      }),
+    );
     if (v)
       new Notice(
         `In ${m.nome}, «${n.nome}» è come ${v.nome}.${restano ? " Quello che avevi scritto a mano è rimasto." : ""}`,

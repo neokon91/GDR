@@ -109,6 +109,13 @@ export const pronta = (el: HTMLInputElement | null) => {
   }
 };
 
+/** Ridà il cursore a chi lo aveva prima che la nota si ridisegnasse. La stessa nota può essere aperta anche in una scheda nascosta: a quella non spetta. */
+export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
+  if (p.schermo.fuoco !== id || !el?.isShown()) return;
+  p.schermo.fuoco = "";
+  el.focus();
+}
+
 /** Un campo di testo con Invio: aggiunge e resta pronto per la voce dopo. */
 export function Aggiungi({
   p,
@@ -126,12 +133,7 @@ export function Aggiungi({
   const [nome, nascosta] = useNome(etichetta);
   useLink(p, r);
   // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova il cursore qui.
-  useEffect(() => {
-    if (p.schermo.fuoco === id) {
-      p.schermo.fuoco = "";
-      r.current?.focus();
-    }
-  }, []);
+  useEffect(() => ridaiFuoco(p, id, r.current), []);
   return (
     <form
       class="gdr-riga"

@@ -347,8 +347,8 @@ campi:
   # testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. Un campo con `pannello` lo mostra quel pannello, e non sta
   # nelle sezioni. I pannelli si mettono in `linguette`, o in `pannelli` per averli in Panoramica.
   istinto: { etichetta: Istinto, segreto: true, aiuto: "Reazione automatica. Es. se sente un corno, scappa" }
-  convince: { etichetta: Lo convince, segreto: true, aiuto: "Argomenti, doni, persone" }
-  irrita: { etichetta: Lo irrita, segreto: true, aiuto: "Che cosa chiude la conversazione" }
+  convince: { etichetta: Si convince con, segreto: true, aiuto: "Argomenti, doni, persone" }
+  irrita: { etichetta: Si irrita con, segreto: true, aiuto: "Che cosa chiude la conversazione" }
   ricercato: { etichetta: Ricercato, aiuto: "Reato, taglia e chi la offre" }
   affetti:
     { etichetta: Affetti, tipo: righe, segno: passi, segreto: true, aiuto: "Una persona cara: cala se la trascura" }
@@ -853,6 +853,7 @@ tipi:
         Un nemico: { tipo: personaggio, relazione: nemico_di }
         Un parente: { tipo: personaggio, relazione: parente_di }
         La sua fazione: { tipo: fazione, relazione: fa_parte_di }
+        Il suo popolo: { tipo: popolo, relazione: appartiene_a }
         Un oggetto suo: { tipo: oggetto, relazione: possiede }
         Un segreto: { tipo: segreto, relazione: -riguarda }
     pannelli: [conseguenze]

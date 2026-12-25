@@ -161,7 +161,8 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Sezione titolo="Proposte dal mondo">
         {!proposte.length && (
           <p class="gdr-piano">
-            Qui compaiono orologi, missioni, scontri pronti e indizi che puoi portare in gioco. Per ora non c'è altro.
+            Qui compaiono i luoghi, i guai, i segreti e le missioni del mondo che puoi portare in gioco. Per ora non c'è
+            altro.
           </p>
         )}
         {proposte.map((x) => (

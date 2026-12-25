@@ -1,4 +1,5 @@
 // LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
+import { nonCePiu } from "./conseguenze";
 import { INDIZI, leggiRighe } from "./meccaniche";
 import { inCorso, prossimo, type Orologio } from "./tempo";
 import { pieno, testo, type Dati } from "./valori";
@@ -85,7 +86,7 @@ export const REGOLE: Regola[] = [
 export function lacune<T extends Guardata>(note: T[]): { titolo: string; note: T[] }[] {
   const viste = new Set<T>();
   return REGOLE.map(([titolo, manca]) => {
-    const sue = note.filter((n) => !viste.has(n) && manca(n));
+    const sue = note.filter((n) => !viste.has(n) && !nonCePiu(n.fm.stato) && manca(n));
     for (const n of sue) viste.add(n);
     return { titolo, note: sue };
   }).filter((x) => x.note.length);

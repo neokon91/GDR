@@ -429,7 +429,7 @@
 }
 .gdr-letti > div {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
+  grid-template-columns: 9.5rem minmax(0, 1fr);
   gap: var(--size-4-2);
   align-items: baseline;
 }
@@ -1529,7 +1529,7 @@ button.gdr-dado {
 }
 .gdr-nuova {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
   gap: var(--size-4-2);
   margin-top: var(--size-4-2);
 }
@@ -1743,4 +1743,10 @@ button.gdr-dado {
 }
 .gdr-voci-nota :is(input, textarea) {
   width: 100%;
+}
+.gdr-solo-suoi:empty {
+  display: none;
+}
+.gdr dl.gdr-solo-suoi {
+  grid-template-columns: 1fr 2fr 2fr;
 }

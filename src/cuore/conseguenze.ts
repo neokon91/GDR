@@ -1,11 +1,11 @@
 // CONSEGUENZE: quando qualcuno muore, un posto cade o una fazione si scioglie, a chi importa e perché. Si legge dai legami.
 import { testo } from "./valori";
 
+/** Non c'è più, e da sola non torna: non ha piani, non si fa viva, non è da finire di scrivere. */
+const SPENTI = new Set(["morto", "morta", "distrutto", "sciolta", "abolita", "sventata", "debellato"]);
+export const nonCePiu = (stato: unknown): boolean => SPENTI.has(testo(stato));
 /** Gli stati dopo i quali il mondo si riassesta. */
-const FINE = new Set([
-  ...["morto", "morta", "scomparso", "scomparsa", "prigioniero", "prigioniera"],
-  ...["distrutto", "perduto", "sciolta", "abolita", "sventata", "debellato"],
-]);
+const FINE = new Set([...SPENTI, "scomparso", "scomparsa", "prigioniero", "prigioniera", "perduto"]);
 export const finitoDavvero = (stato: unknown): boolean => FINE.has(testo(stato));
 
 /** Che cosa ne segue per l'altra nota. `-` davanti: è l'altra che ha scritto il legame. */

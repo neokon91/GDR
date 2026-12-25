@@ -162,13 +162,15 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
           </div>
         );
       })}
-      {!testo(nota.fm.esito) && (
+      {testo(nota.fm.esito) ? (
+        <p>{testo(nota.fm.esito)}</p>
+      ) : (
         <form
           class="gdr-riga"
           onSubmit={(e) => {
             e.preventDefault();
             const t = new FormData(e.currentTarget).get("esito");
-            if (typeof t === "string" && t.trim()) void p.note.cambiaFm(nota.file, (fm) => void (fm.esito = t.trim()));
+            if (typeof t === "string" && t.trim()) void p.scontri.finito(nota, t.trim());
           }}
         >
           <input ref={pronta} name="esito" type="text" aria-label="Com'è finita" placeholder="Com'è finita?" />

@@ -1,6 +1,6 @@
 import { Modal, type TFile } from "obsidian";
 import { render } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
 import { FinestraCampagna } from "./campagna";
@@ -26,11 +26,31 @@ export class FinestraCrea extends Modal {
 function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile | null; chiudi: () => void }) {
   const [n, setN] = useState(nome),
     [frase, setFrase] = useState(""),
+    [scelto, setScelto] = useState(""),
+    campoNome = useRef<HTMLInputElement>(null),
     valido = nomeFile(n) !== "",
     gia = valido && !file ? p.indice.cerca(n).slice(0, 4) : [];
+  const crea = (tipo: string) => {
+    // Si può partire dal tipo: resta scelto, e manca solo il nome.
+    if (!valido) {
+      setScelto(tipo);
+      campoNome.current?.focus();
+      return;
+    }
+    chiudi();
+    if (tipo === "campagna" && !file) return new FinestraCampagna(p, n, frase.trim()).open();
+    void (file ? p.note.daiTipo(file, tipo, n) : p.note.creaEApri(tipo, n, frase.trim()));
+  };
   return (
-    <div class="gdr gdr-crea">
+    <form
+      class="gdr gdr-crea"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (scelto) crea(scelto);
+      }}
+    >
       <input
+        ref={campoNome}
         type="text"
         aria-label="Nome"
         placeholder="Come si chiama?"
@@ -41,11 +61,21 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
       {!file && (
         <input
           type="text"
-          aria-label="Una frase"
           placeholder="Una frase per presentarla, se vuoi"
           value={frase}
           onInput={(e) => setFrase(e.currentTarget.value)}
         />
+      )}
+      {scelto && (
+        <p class="gdr-riga">
+          <button type="submit" class="mod-cta" disabled={!valido}>
+            Crea
+          </button>
+          <span class="gdr-piano">
+            {p.config.tipo(scelto)?.nome}
+            {!valido && ": manca solo il nome"}
+          </span>
+        </p>
       )}
       {gia.length > 0 && (
         <p class="gdr-riga">
@@ -53,6 +83,7 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
           {gia.map((x) => (
             <button
               key={x.file.path}
+              type="button"
               class="gdr-lieve gdr-piccolo"
               onClick={() => {
                 chiudi();
@@ -74,13 +105,10 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
               .map((t) => (
                 <button
                   key={t.id}
-                  class="gdr-tipo"
-                  disabled={!valido}
-                  onClick={() => {
-                    chiudi();
-                    if (t.id === "campagna" && !file) return new FinestraCampagna(p, n, frase.trim()).open();
-                    void (file ? p.note.daiTipo(file, t.id, n) : p.note.creaEApri(t.id, n, frase.trim()));
-                  }}
+                  type="button"
+                  class={scelto === t.id ? "gdr-tipo mod-cta" : "gdr-tipo"}
+                  aria-pressed={scelto === t.id}
+                  onClick={() => crea(t.id)}
                 >
                   <Icona nome={t.icona} /> {t.nome}
                 </button>
@@ -88,6 +116,6 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
           </div>
         </section>
       ))}
-    </div>
+    </form>
   );
 }

@@ -1,6 +1,7 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
 import { stringify } from "yaml";
 import { aggiungi } from "../cuore/blocchi";
+import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
@@ -38,15 +39,19 @@ export class Sessioni {
       indice.legami(n).flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra) || []);
     const inGioco = legate(sessione, "in_gioco");
     for (const { nota, orologio: o } of tempo.daSeguire()) {
-      const passo = prossimo(o, nota.fm);
-      if (passo)
-        out.push({
-          nota,
-          perche: `orologio a ${o.passi} di ${o.totali}`,
-          scena: `${passo} ([[${nota.nome}]])`,
-          // Uno che sta per finire viene prima di tutto; uno appena partito, dopo le missioni.
-          peso: 35 + (65 * o.passi) / o.totali,
-        });
+      // Senza presagi scritti il segno è generico: se di lei c'è già una scena, basta quella.
+      if (!prossimo(o, nota.fm) && scene.some((s) => s.includes(`[[${nota.nome}]]`))) continue;
+      // Un guaio di cui non si sono scritti i presagi resta un guaio: la scena dice solo che si fa sentire.
+      const passo =
+        prossimo(o, nota.fm) ||
+        (o.passi ? "Un altro segno, più grave del precedente" : "Il primo segno che qualcosa non va");
+      out.push({
+        nota,
+        perche: `orologio a ${o.passi} di ${o.totali}`,
+        scena: `${passo} ([[${nota.nome}]])`,
+        // Uno che sta per finire viene prima di tutto; uno appena partito, dopo le missioni.
+        peso: 35 + (65 * o.passi) / o.totali,
+      });
     }
     const contro = (n: Nota) => this.contro(n);
     for (const nota of indice.tutte()) {
@@ -95,17 +100,35 @@ export class Sessioni {
           });
       }
     }
+    // Se nessuno ha scritto dove sta il gruppo: i posti dell'ultima sessione, o all'inizio uno da cui cominciare.
+    const ultima = indice
+      .alTavolo("sessione")
+      .filter((n) => n.file !== sessione.file && (numero(n.fm.numero) ?? 0) < (numero(sessione.fm.numero) ?? Infinity))
+      .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0))[0];
+    const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
+    for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
+    if (!luoghi.size && !lasciati.length)
+      for (const nota of indice.diTipo("luogo").slice(0, 2))
+        out.push({ nota, perche: "un posto da cui cominciare", scena: "", peso: 42 });
+    for (const nota of indice.diTipo("personaggio"))
+      if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });
+    for (const nota of indice.diTipo("segreto"))
+      if (nota.fm.svelato !== true) out.push({ nota, perche: "segreto ancora da scoprire", scena: "", peso: 34 });
     const portano = new Set([...attive, ...daPresentare, ...inGioco]);
     for (const nota of indice.diTipo("indizio")) {
       if (nota.fm.svelato === true) continue;
       const verso = legate(nota, "porta_a").find((x) => portano.has(x));
       if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
     }
-    return scegliProposte(out, { note: new Set(inGioco), scene });
+    return scegliProposte(
+      out.filter((x) => !nonCePiu(x.nota.fm.stato)),
+      { note: new Set(inGioco), scene },
+    );
   }
 
   /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
   contro(n: Nota): boolean {
+    if (nonCePiu(n.fm.stato)) return false;
     return (
       ["ostile", "diffidente"].includes(this.p.reputazione.di(n).valore) ||
       this.p.indice
@@ -122,6 +145,7 @@ export class Sessioni {
       this.p.indice.legami(pg).flatMap((l) =>
         l.altra &&
         !l.finito &&
+        !nonCePiu(l.altra.fm.stato) &&
         CONTANO.includes(l.relazione.id) &&
         (l.altra.tipo === "fazione" || (l.altra.tipo === "personaggio" && l.altra.fm.genere !== "giocante"))
           ? [

@@ -8,7 +8,7 @@ import { stanze, type Stanza } from "../cuore/stanze";
 import { pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo, useNome } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo, useNome, ridaiFuoco } from "./comuni";
 import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;
@@ -173,10 +173,7 @@ function Riga({
   ora.current = t;
   useEffect(() => setT(valore), [valore]);
   useEffect(() => {
-    if (p.schermo.fuoco === id) {
-      p.schermo.fuoco = "";
-      r.current?.focus();
-    }
+    ridaiFuoco(p, id, r.current);
     // Cambiare nota mentre si scrive non deve far perdere niente.
     return () => {
       if (r.current === null && ora.current.trim() !== valoreScritto.current) scriviOra.current(ora.current.trim());

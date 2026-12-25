@@ -39,6 +39,17 @@ export class Scontri {
       .sort((a, b) => Number(vicino(b)) - Number(vicino(a)) || b.file.stat.mtime - a.file.stat.mtime)
       .slice(0, 6);
   }
+  /** Com'è finito resta nello scontro, e una riga lo ricorda nella sessione in cui si è giocato. */
+  async finito(n: Nota, esito: string) {
+    const sessione = this.p.indice
+      .legami(n)
+      .flatMap((l) => (l.relazione.id === "in_gioco" && l.inversa && l.altra?.tipo === "sessione" ? [l.altra] : []))
+      .sort((a, b) => b.file.stat.ctime - a.file.stat.ctime)[0];
+    await this.p.annulla.insieme(async () => {
+      await this.p.note.cambiaFm(n.file, (fm) => void (fm.esito = esito));
+      if (sessione) await this.p.sessioni.annota(sessione, `${esito} ([[${n.nome}]])`);
+    });
+  }
   /** Porta in Atlas uno scontro senza aprirne la nota. */
   async inAtlas(n: Nota) {
     const dati = leggiBlocco(await this.p.app.vault.cachedRead(n.file), "scontro") ?? {};
@@ -47,13 +58,14 @@ export class Scontri {
     else await this.p.note.apri(n.file);
   }
 
-  /** Un nome scritto a mano: se il mondo o il catalogo hanno esattamente quello, porta con sé i suoi numeri. */
+  /** Un nome scritto a mano: se il mondo o il catalogo ce l'hanno, porta con sé i suoi numeri. */
   async schieraScritto(path: string, scritto: string) {
     const { nome, quanti } = leggiQuanti(scritto);
     if (!nome) return;
     const uguale = (x: { nome: string }) => piano(x.nome) === piano(nome);
-    const nota = [...CHI].flatMap((t) => this.p.indice.diTipo(t)).find(uguale);
     const voce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uguale(v));
+    const intesa = this.p.indice.intesa(nome, CHI);
+    const nota = intesa && (uguale(intesa) || !voce) ? intesa : null;
     if (nota) await this.schieraNota(path, nota, quanti);
     else await this.entra(path, voce ? { nome: voce.nome, quanti, voce: voce.id } : { nome, quanti });
   }

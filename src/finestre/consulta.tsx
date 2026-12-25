@@ -27,6 +27,7 @@ export class Consulta extends Modal {
     render(null, this.contentEl);
   }
 }
+const POCHE = 60;
 type Props = { p: Nucleo; prima: Voce | null; per: Scelta | null; chiudi: () => void };
 function Catalogo({ p, prima, per, chiudi }: Props) {
   const prendono = (v: Voce) => p.config.modello.tipi.map((t) => t.id).filter((t) => p.contenuti.scambiaNumeri(v, t));
@@ -101,13 +102,15 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
         Nessun contenuto per questo gioco. Si aggiungono dalle impostazioni di GDR Nucleo, alla voce «Contenuti».
       </p>
     );
-  const trovate = q || genere ? cerca(voci, q, genere) : [];
+  // Quando si sceglie fra poche voci si vedono tutte: chi non sa i nomi non deve indovinarli.
+  const poche = !!per && voci.length <= POCHE;
+  const trovate = q || genere || poche ? cerca(voci, q, genere, POCHE) : [];
   return (
     <div class="gdr">
       <input
         type="search"
         aria-label="Cerca nel catalogo"
-        placeholder="Un mostro, un incantesimo, una condizione"
+        placeholder={per ? "Cerca" : "Un mostro, un incantesimo, una condizione"}
         value={q}
         autoFocus
         onInput={(e) => setQ(e.currentTarget.value)}

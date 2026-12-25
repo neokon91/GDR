@@ -231,7 +231,7 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
   await qui("button", { hasText: "Tratta" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /la fretta[\s\S]*CD 15/);
-  for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Lo irrita" }).click();
+  for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Dice la cosa sbagliata" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /Finisce così: rifiuta/);
   // Il gruppo è alla secca: il viaggio e le tabelle pescano da lì.
   const posto = await dentro((n) => n.qui.giro().map((x) => x.nome));
@@ -469,6 +469,49 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
   await pagina.locator(".gdr-crea button", { hasText: "Legge" }).last().click();
   await attendi(1200);
   assert.match(await leggi("Leggi/Legge del sale.md"), /contenuto: "?Chi versa acqua paga/);
+});
+
+prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è già", async () => {
+  const { dentro, pagina, nota, qui, leggi, attendi } = o;
+  // Prima il tipo, poi il nome e Invio.
+  await dentro((n) => n.finestraCrea());
+  await pagina.locator(".gdr-crea button", { hasText: "Oggetto" }).click();
+  await pagina.keyboard.type("chiave della torre");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  await dentro((n) => n.note.crea("personaggio", "Ottavia Merli", { genere: "antagonista", stato: "morto" }));
+  await attendi(700);
+  await qui(".gdr-generi button", { hasText: "strumento" }).click();
+  await attendi(700);
+  await qui(".gdr-aggiungi-qui button", { hasText: "Chi lo possiede" }).click();
+  await pagina.keyboard.type("ottavia");
+  assert.match(await qui(".gdr-nuova").innerText(), /Collega Ottavia Merli[\s\S]*Crea «ottavia»/);
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.equal(await dentro(() => !!app.vault.getAbstractFileByPath("Personaggi/Ottavia.md")), false);
+  assert.match(
+    (await leggi("Oggetti/Chiave della torre.md")) + (await leggi("Personaggi/Ottavia Merli.md")),
+    /\[\[(Ottavia Merli|Chiave della torre)\]\]/,
+  );
+  // Una sessione aperta anche in una scheda nascosta: due righe di seguito, e il cursore resta dov'era.
+  await dentro(async (n) => {
+    const f = await n.note.crea("sessione", "Prova di scrittura", { numero: 90 });
+    await n.note.apri(f, true);
+    await app.workspace.getLeaf("tab").openFile(f);
+  });
+  await attendi(1200);
+  await qui('input[placeholder^="Una scena"]').click();
+  for (const riga of ["Prima riga", "Seconda riga"]) {
+    await pagina.keyboard.type(riga);
+    await pagina.keyboard.press("Enter");
+    await attendi(500);
+  }
+  assert.match(await leggi("Sessioni/Prova di scrittura.md"), /Prima riga[\s\S]*Seconda riga/);
+  // Chi non c'è più non è un avversario da portare in gioco.
+  assert.equal(await qui(".gdr-proposta", { hasText: "Ottavia Merli" }).count(), 0);
+  assert.ok(await qui(".gdr-proposta").count());
+  await dentro((n) => app.vault.delete(n.note.file("Sessioni/Prova di scrittura.md")));
+  await attendi(500);
 });
 
 prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce il resto", async () => {

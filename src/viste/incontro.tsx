@@ -166,8 +166,8 @@ export function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
 
 const aperte = new Map<string, Trattativa>();
 const DICE = [
-  ["convince", "Lo convince"],
-  ["irrita", "Lo irrita"],
+  ["convince", "Si convince con"],
+  ["irrita", "Si irrita con"],
   ["vuole", "Vuole"],
   ["teme", "Teme"],
   ["limite", "Non farà mai"],
@@ -232,7 +232,7 @@ export function PannelloTrattativa({ p, nota, subito }: { p: Nucleo; nota: Nota;
           </dl>
           <div class="gdr-riga">
             <button class="gdr-piccolo" onClick={() => fai("tocca")}>
-              Tocca ciò che lo convince
+              Tocca il punto giusto
             </button>
             <button class="gdr-piccolo" onClick={() => fai("riesce")}>
               Prova riuscita
@@ -241,14 +241,14 @@ export function PannelloTrattativa({ p, nota, subito }: { p: Nucleo; nota: Nota;
               Prova fallita
             </button>
             <button class="gdr-piccolo" onClick={() => fai("irrita")}>
-              Lo irrita
+              Dice la cosa sbagliata
             </button>
           </div>
           {prova && (
             <p class="gdr-piano">
               {m!.nome}: CD {prova.cd}
-              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Quello che lo convince non chiede una prova; quello che
-              non farebbe mai, nemmeno.
+              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Il punto giusto non chiede una prova; non farebbe mai,
+              nemmeno.
             </p>
           )}
         </>

@@ -8,7 +8,7 @@ import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
-import { DaContinuare, Famiglie, NelTesto } from "./frontespizio";
+import { DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
 import { Riga, Sfoglia } from "./sfoglia";
 import { Dadi } from "./dadi";
@@ -117,7 +117,17 @@ function Home({ p }: { p: Nucleo }) {
     quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),
-    recenti = p.indice.recenti(8);
+    // Quelle da continuare sono già elencate prima.
+    invitate = new Set(
+      p.indice
+        .abbozzi()
+        .slice(0, INVITI)
+        .map((n) => n.file.path),
+    ),
+    recenti = p.indice
+      .recenti(8 + INVITI)
+      .filter((n) => !invitate.has(n.file.path))
+      .slice(0, 8);
   return (
     <div class="gdr gdr-home">
       <header>
@@ -220,17 +230,19 @@ function Home({ p }: { p: Nucleo }) {
       ) : (
         <div class="gdr-colonne">
           <DaContinuare p={p} />
-          <Sezione titolo="Ultime note">
-            {recenti.length ? (
-              <div class="gdr-elenco">
-                {recenti.map((x) => (
-                  <LinkNota key={x.file.path} p={p} nota={x} />
-                ))}
-              </div>
-            ) : (
-              <p class="gdr-piano">Nessuna nota. Crea un luogo per cominciare.</p>
-            )}
-          </Sezione>
+          {(recenti.length > 0 || !invitate.size) && (
+            <Sezione titolo="Ultime note">
+              {recenti.length ? (
+                <div class="gdr-elenco">
+                  {recenti.map((x) => (
+                    <LinkNota key={x.file.path} p={p} nota={x} />
+                  ))}
+                </div>
+              ) : (
+                <p class="gdr-piano">Nessuna nota. Crea un luogo per cominciare.</p>
+              )}
+            </Sezione>
+          )}
           <Sezione titolo="Orologi e questioni aperte">
             {minacce.map(({ nota, orologio }) => (
               <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />

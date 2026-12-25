@@ -11,6 +11,14 @@ import { useLink } from "./link";
 /** Quante domande alla volta: di più sono un modulo. */
 const ALLA_VOLTA = 3;
 
+/** Come si chiede il genere: è la prima domanda, le altre dipendono da quello. */
+const chiedeGenere = (c: Campo) => (c.etichetta === "Tipo" ? "Che cos'è?" : c.etichetta);
+/** La prossima domanda di una nota: la stessa che si trova aprendola. */
+export function prossimaDomanda(tipo: Tipo, fm: Dati): string {
+  const genere = tipo.campi.find((c) => c.chiave === "genere");
+  if (genere && !testo(fm.genere)) return chiedeGenere(genere);
+  return daChiedere(tipo, fm)[0]?.domanda ?? "Racconta con parole tue";
+}
 /** Le domande che riguardano questa nota e non hanno ancora risposta. */
 export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
   const che = cheCose(tipo.campi, fm);
@@ -41,7 +49,7 @@ export function Domande(props: {
   if (genere && !testo(fm.genere))
     return (
       <section class="gdr-domande">
-        <h3>{genere.etichetta === "Tipo" ? "Che cos'è?" : genere.etichetta}</h3>
+        <h3>{chiedeGenere(genere)}</h3>
         <div class="gdr-generi">
           {tipo.generi.map((g) => (
             <button key={g.nome} class="gdr-lieve" onClick={() => void p.note.scriviCampo(nota, genere, g.nome)}>
@@ -142,17 +150,20 @@ function Nuova(props: {
     .cerca(nome, new Set([props.che.tipo]))
     .filter(() => nome.trim().length > 1)
     .slice(0, 4);
+  // «Tullia» è Tullia Ferro, se è l'unica: con Invio si collega lei, e un'altra Tullia bisogna chiederla.
+  const lei = props.p.indice.intesa(nome, new Set([props.che.tipo]));
+  const manda = (che: string) =>
+    void props.crea(che, frase.trim()).then(() => {
+      setNome("");
+      setFrase("");
+      r.current?.focus();
+    });
   return (
     <form
       class="gdr-nuova"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!nome.trim()) return;
-        void props.crea(nome.trim(), frase.trim()).then(() => {
-          setNome("");
-          setFrase("");
-          r.current?.focus();
-        });
+        if (nome.trim()) manda(lei?.nome ?? nome.trim());
       }}
       onKeyDown={(e) => e.key === "Escape" && props.chiudi()}
     >
@@ -173,18 +184,18 @@ function Nuova(props: {
         onInput={(e) => setFrase(e.currentTarget.value)}
       />
       <button type="submit" disabled={!nome.trim()}>
-        Aggiungi
+        {lei ? `Collega ${lei.nome}` : "Aggiungi"}
       </button>
-      {gia.length > 0 && (
+      {lei && lei.nome.toLowerCase() !== nome.trim().toLowerCase() && (
+        <button type="button" class="gdr-lieve gdr-piccolo" onClick={() => manda(nome.trim())}>
+          <Icona nome="plus" /> Crea «{nome.trim()}»
+        </button>
+      )}
+      {gia.length > 0 && !(lei && gia.length === 1) && (
         <p class="gdr-riga">
           <span class="gdr-piano">C'è già:</span>
           {gia.map((n) => (
-            <button
-              key={n.file.path}
-              type="button"
-              class="gdr-lieve gdr-piccolo"
-              onClick={() => void props.crea(n.nome, "")}
-            >
+            <button key={n.file.path} type="button" class="gdr-lieve gdr-piccolo" onClick={() => manda(n.nome)}>
               {n.nome}
             </button>
           ))}

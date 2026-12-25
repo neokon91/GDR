@@ -697,6 +697,8 @@ export function nomeFile(nome: string): string {
     .trim()
     .slice(0, 120);
 }
+/** «la gente dei pozzi» è una descrizione mentre la si scrive, ma il titolo di una nota comincia maiuscolo. */
+export const titolo = (nome: string) => nomeFile(nome).replace(/^\p{Ll}/u, (x) => x.toUpperCase());
 
 /** Il percorso di un link del frontmatter: `[[Aster|la città]]` -> `Aster`. */
 export function destinazione(link: unknown): string {

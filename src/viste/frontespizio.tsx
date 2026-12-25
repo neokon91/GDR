@@ -4,7 +4,7 @@ import { senzaLink } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Trovata } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
-import { daChiedere } from "./voce";
+import { prossimaDomanda } from "./voce";
 
 /** Le famiglie del mondo, coi tipi che hanno già qualche nota. */
 export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; scegli: (id: string) => void }) {
@@ -37,7 +37,7 @@ export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; sce
   );
 }
 
-const INVITI = 5;
+export const INVITI = 5;
 /** Le voci appena abbozzate, a partire da quelle che le altre nominano di più, con la prossima domanda. */
 export function DaContinuare({ p }: { p: Nucleo }) {
   const voci = p.indice.abbozzi().slice(0, INVITI);
@@ -47,7 +47,7 @@ export function DaContinuare({ p }: { p: Nucleo }) {
       <ul class="gdr-voci">
         {voci.map((n) => {
           const tipo = p.config.tipo(n.tipo)!;
-          const domanda = daChiedere(tipo, n.fm)[0]?.domanda ?? "Racconta con parole tue";
+          const domanda = prossimaDomanda(tipo, n.fm);
           return (
             <li key={n.file.path}>
               <span class="gdr-riga-voce">

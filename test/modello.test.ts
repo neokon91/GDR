@@ -11,6 +11,7 @@ import {
   diBase,
   leggiModello,
   nomeFile,
+  titolo,
   notaNuova,
   motivo,
   relazioniFra,
@@ -56,6 +57,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
 test("nomi e note nuove", () => {
   assert.equal(nomeFile('  La "Torre" / di [[Sale]]: #1. '), "La Torre di Sale 1");
   assert.equal(nomeFile("../..//"), "");
+  assert.equal(titolo("la gente dei pozzi"), "La gente dei pozzi");
   assert.equal(destinazione("[[Luoghi/Aster|la città]]"), "Luoghi/Aster");
   const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;
   const n = notaNuova(t, { atmosfera: 'dice "ciao": sì', si_trova_in: ["[[Costa]]"] }, "Testo.");
