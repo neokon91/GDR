@@ -22,6 +22,7 @@
 
 - **Prima sessione:** si comincia da dove c'è gente, non dal dungeon.
 - **Difficoltà:** se degli avversari non si sa il GS lo dice, invece di scrivere «bassa».
+- **Telefono:** gli esempi lunghi nei campi non sono più tagliati, e in fondo alla Home si arriva a tutti i dadi.
 - **Fazioni:** quella di chi sta nel luogo della sessione non è più «lontana», e quando passa il tempo si dice quali si muovono solo col loro turno.
 - **Appunti in sessione:** scrivendo in fretta una riga dopo l'altra si perdevano lettere, o righe intere. Ora anche una riga lasciata a metà resta lì.
 - **Proprietà scritte male:** la scheda dice a quale riga guardare. Prima proponeva di scegliere il tipo, col rischio di rovinare la nota.

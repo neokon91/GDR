@@ -22,7 +22,9 @@ test("un movimento si legge come si scrive, e si riscrive uguale", () => {
 test("il totale tiene separate le monete, e le cambia solo quando servono", () => {
   assert.equal(resta("+200 mo", "+15 ma", "-30 mo"), "170 mo, 15 ma");
   assert.equal(resta("+2 mo", "-5 ma"), "1 mo, 5 ma");
-  assert.equal(resta("+2 mo", "-5 mr"), "1 mo, 9 ma, 5 mr".replace("9 ma, 5 mr", "95 mr"));
+  assert.equal(resta("+2 mo", "-5 mr"), "1 mo, 9 ma, 5 mr");
+  assert.equal(resta("+1 mp", "-3 mo"), "7 mo");
+  assert.equal(resta("+3 mo", "+3 ma", "-1 mo"), "2 mo, 3 ma");
   assert.equal(resta("+10 mo", "-30 mo"), "-20 mo");
   assert.equal(resta("+10 mo", "-10 mo"), "");
   assert.equal(resta("scritta male", "+3 mo"), "3 mo");

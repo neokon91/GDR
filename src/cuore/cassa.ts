@@ -6,6 +6,7 @@ export type Somma = { quante: number; che: string };
 export type Movimento = Somma & { per: string };
 
 const METALLI: Record<string, string> = { oro: "mo", argento: "ma", rame: "mr", electrum: "me", platino: "mp" };
+const CORRENTI = ["mo", "ma", "mr"];
 const SOMMA = /^([-+−]?)\s*(\d[\d.]*)\s+(monet[ae]\s+(?:d['’]\s*|di\s+)\p{L}+|\p{L}+)(?=$|[\s,;:.)])/iu;
 
 /** «monete d'oro» e «mo» sono la stessa moneta. */
@@ -48,11 +49,11 @@ export function saldo(righe: unknown[], valori: Dati): Somma[] {
     const segno = resto < 0 ? -1 : 1;
     resto = Math.abs(resto);
     for (const [che] of note) conto.delete(che);
-    // Non si cambia in monete che il gruppo non ha mai visto, tranne le più piccole che servono a far tornare il conto.
+    // Il resto si dà in oro, argento e rame; platino ed electrum solo se il gruppo ne ha.
     const viste = new Set(note.map(([che]) => che)),
-      minima = Math.min(...note.map(([che]) => vale(che)));
+      massima = Math.max(...note.map(([che]) => vale(che)));
     const tagli = Object.keys(valori)
-      .filter((che) => vale(che) > 0 && (viste.has(che) || vale(che) < minima))
+      .filter((che) => vale(che) > 0 && (viste.has(che) || (CORRENTI.includes(che) && vale(che) < massima)))
       .sort((a, b) => vale(b) - vale(a));
     for (const che of tagli) {
       const n = Math.floor(resto / vale(che));

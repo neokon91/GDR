@@ -99,7 +99,7 @@ function CampoScritto({ p, campo, valore, scrivi }: Props) {
       </>
     );
   return (
-    <div class="gdr-cresce" data-testo={mostrato}>
+    <div class="gdr-cresce" data-testo={mostrato || campo.aiuto}>
       {etichetta}
       <textarea
         ref={casella}

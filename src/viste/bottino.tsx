@@ -107,19 +107,21 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
                 </button>
               </>
             ) : (
-              gruppo.map((g) => (
-                <button
-                  key={g.file.path}
-                  class="gdr-piccolo"
-                  aria-pressed={ha(nome, g) > 0}
-                  aria-label={`${nome} a ${g.nome}`}
-                  disabled={quanti > 1 && restano < 1 && !ha(nome, g)}
-                  onClick={() => prende(x, g)}
-                >
-                  {g.nome}
-                  {ha(nome, g) > 1 && ` ×${ha(nome, g)}`}
-                </button>
-              ))
+              <span class="gdr-chi-prende">
+                {gruppo.map((g) => (
+                  <button
+                    key={g.file.path}
+                    class="gdr-piccolo"
+                    aria-pressed={ha(nome, g) > 0}
+                    aria-label={`${nome} a ${g.nome}`}
+                    disabled={quanti > 1 && restano < 1 && !ha(nome, g)}
+                    onClick={() => prende(x, g)}
+                  >
+                    {g.nome}
+                    {ha(nome, g) > 1 && ` ×${ha(nome, g)}`}
+                  </button>
+                ))}
+              </span>
             )}
           </div>
         );

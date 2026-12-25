@@ -107,13 +107,15 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
               </b>
             )}
             {!finito &&
-              (x.consuma
-                ? prezzo && (
-                    <button class="gdr-piccolo" aria-label={`Pagano ${nome}`} onClick={() => compra(null)}>
-                      Pagano
-                    </button>
-                  )
-                : gruppo.map((g) => (
+              (x.consuma ? (
+                prezzo && (
+                  <button class="gdr-piccolo" aria-label={`Pagano ${nome}`} onClick={() => compra(null)}>
+                    Pagano
+                  </button>
+                )
+              ) : (
+                <span class="gdr-chi-prende">
+                  {gruppo.map((g) => (
                     <button
                       key={g.file.path}
                       class="gdr-piccolo"
@@ -122,7 +124,9 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
                     >
                       {g.nome}
                     </button>
-                  )))}
+                  ))}
+                </span>
+              ))}
             <button
               class="gdr-x clickable-icon"
               aria-label={`Togli dalla vendita: ${nome}`}

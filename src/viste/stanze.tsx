@@ -113,7 +113,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           <Icona nome="eye-off" />
           {campo("nasconde", "contenuto nascosto", "Segreti, trappole")}
           <Icona nome="gem" />
-          {campo("tesoro", "tesoro", "Che cosa trovano: es. 40 mo, una pozione")}
+          {campo("tesoro", "tesoro", "Es. 40 mo, una pozione")}
         </div>
       )}
       {!nota && s.visitata && s.tesoro && qui && (
@@ -198,7 +198,7 @@ function Riga({
   const scriviOra = useRef(scrivi);
   scriviOra.current = scrivi;
   return (
-    <div class="gdr-cresce" data-testo={t}>
+    <div class="gdr-cresce" data-testo={t || aiuto}>
       {nascosta}
       <textarea
         ref={r}
