@@ -1,6 +1,7 @@
 name: rilascio
 
-# Parte solo da un tag uguale alla versione di manifest.json, per esempio 0.1.0.
+# Parte solo da un tag uguale alla versione di manifest.json, per esempio 0.1.0: spinto con git, o creato pubblicando un
+# rilascio dalla pagina di GitHub.
 on:
   push:
     tags: ["[0-9]+.[0-9]+.[0-9]+"]
@@ -21,6 +22,10 @@ jobs:
       - run: npm run check
       - run: npm run prove
       - run: npm run rilascio -- "$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" dist/rilascio/* --title "GDR $GITHUB_REF_NAME" --notes-file dist/novita.md
+      # Chi pubblica dalla pagina di GitHub ha già creato il rilascio: allora ci si aggiungono file e novità.
+      - run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --notes ""
+          gh release upload "$GITHUB_REF_NAME" dist/rilascio/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "GDR $GITHUB_REF_NAME" --notes-file dist/novita.md
         env:
           GH_TOKEN: ${{ github.token }}
