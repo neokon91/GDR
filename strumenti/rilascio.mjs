@@ -14,6 +14,9 @@ if (tag && tag !== version) throw new Error(`Il tag è ${tag}, ma manifest.json 
 const PLUGIN = join(".obsidian", "plugins", "gdr-nucleo"),
   VAULT = join("dist", "vault"),
   A = resolve("dist", "rilascio");
+// Da zero: in `dist/vault` possono restare file di una costruzione di prima, o di chi l'ha aperto.
+rmSync(VAULT, { recursive: true, force: true });
+execFileSync(process.execPath, [join("strumenti", "costruisci.mjs")], { stdio: "inherit" });
 rmSync(A, { recursive: true, force: true });
 mkdirSync(A, { recursive: true });
 for (const f of ["main.js", "manifest.json", "styles.css"]) copyFileSync(join(VAULT, PLUGIN, f), join(A, f));
