@@ -2,13 +2,15 @@ import { useState } from "preact/hooks";
 import { cronologia } from "../cuore/tempo";
 import type Nucleo from "../main";
 import type { NotaDatata } from "../servizi/tempo";
-import { LinkNota, Sezione } from "./comuni";
+import { Icona, LinkNota, Sezione } from "./comuni";
+import { Linea } from "./linea";
 
 /** Con poche date basta un elenco; con molte si divide per anni, o per secoli. */
 const FILA = 25;
 /** Tutto quello che ha una data, in fila, con «oggi» al suo posto. */
 export function Cronologia({ p }: { p: Nucleo }) {
-  const [tipo, setTipo] = useState("");
+  const [tipo, setTipo] = useState(""),
+    [linea, setLinea] = useState(false);
   const note = p.indice.nelTempo();
   const tipi = [...new Set(note.map((n) => n.tipo))].flatMap((id) => p.config.tipo(id) ?? []);
   const { datate, senza } = cronologia(p.config.calendario, tipo ? note.filter((n) => n.tipo === tipo) : note);
@@ -48,6 +50,16 @@ export function Cronologia({ p }: { p: Nucleo }) {
   );
   return (
     <>
+      {datate.length > 1 && (
+        <div class="gdr-riga" role="group" aria-label="Come si vede">
+          <button class="gdr-piccolo" aria-pressed={!linea} onClick={() => setLinea(false)}>
+            <Icona nome="list" /> Elenco
+          </button>
+          <button class="gdr-piccolo" aria-pressed={linea} onClick={() => setLinea(true)}>
+            <Icona nome="chart-gantt" /> Linea del tempo
+          </button>
+        </div>
+      )}
       {tipi.length > 1 && (
         <div class="gdr-riga">
           <span class="gdr-piano">Mostra solo</span>
@@ -63,7 +75,8 @@ export function Cronologia({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
-      {[...periodi]
+      {linea && <Linea p={p} datate={datate} />}
+      {[...(linea ? [] : periodi)]
         .sort((a, b) => a[0] - b[0])
         .map(([k, voci]) => {
           const prima = voci.filter((x) => oggi === null || x.data.giorno <= oggi),

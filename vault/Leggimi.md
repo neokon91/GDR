@@ -11,6 +11,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - [[#Preparare]]
 - [[#Giocare]]
 - [[#Chiudere la serata]]
+- [[#Documenti e carte]]
 - [[#Quello che vedono i giocatori]]
 - [[#Più campagne nello stesso mondo]]
 - [[#Il gioco e le regole]]
@@ -75,7 +76,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 ## Il tempo
 
-- **La data** si imposta nella Home. La Cronologia ordina eventi, missioni e sessioni.
+- **La data** si imposta nella Home. La Cronologia ordina eventi, missioni, sessioni ed epoche: come elenco o come linea del tempo.
 - **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
 - **Avanza il tempo** mostra prima che cosa succederebbe: orologi, scadenze, feste, che tempo ha fatto. Se passano mesi, arrivano notizie da insediamenti e casate: le accetti, ne fai un evento, o le lasci perdere.
 - **Feste:** un evento di tipo «ricorrenza» torna ogni anno, o al ritmo che scrivi («ogni sette anni»).
@@ -114,10 +115,17 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 - **Cassa del gruppo:** nella Home. Scrivi «30 mo per la barca» e scegli Entrata o Spesa.
 - **Progetti dei personaggi:** imparare una lingua, aprire una bottega. Sei passi; un clic sul testo ne cambia il numero.
 
+## Documenti e carte
+
+- **Documenti:** crea un oggetto di tipo «documento» e scrivi il testo sotto «Per i giocatori». Scegli il formato: lettera, bando, avviso di taglia, diario o libro. Se dici chi l'ha creato, compaiono il suo stemma o il suo sigillo. Da lì lo mostri ai giocatori o lo stampi. La prima riga, se è un titolo (`### Ricercato`), va in grande; l'immagine della nota diventa il ritratto.
+- **Carte da stampare:** «Aggiungi alle carte», nel catalogo e nelle schede di oggetti, personaggi, creature, luoghi e fazioni. Dalla Home, «Carte da stampare» le mette nove per foglio, nella misura delle carte da gioco. I campi riservati restano fuori.
+- I file da stampare vanno nella cartella `Documenti`.
+
 ## Quello che vedono i giocatori
 
 - **Lo schermo:** in «Gioca», o con «Mostra ai giocatori» in una scheda. È una finestra da portare sulla TV o sul secondo monitor; su telefono e tablet è una scheda, e giri lo schermo verso di loro. Ci vanno un'immagine, la mappa del mondo, di una regione o di una città, e accanto orologi e torce. Nome e testo si vedono solo se la nota è pubblicata.
-- **Il sito:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». «Anche la mappa» aggiunge quella della nota: la mappa del mondo sta in prima pagina, senza segnaposti ma coi nomi che ha scritti sopra. Il file si crea dalla Home e si manda a chi gioca. I campi riservati non ci vanno mai. L'aspetto si sceglie nelle impostazioni.
+- **La mappa si riempie giocando:** sullo schermo e nel sito compaiono i luoghi che hai pubblicato, la strada fatta con «Sposta il gruppo» e dove siete adesso. Gli altri luoghi restano segreti.
+- **Il sito:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». «Anche la mappa» aggiunge quella della nota: la mappa del mondo sta in prima pagina, coi nomi che ha scritti sopra. Il file si crea dalla Home e si manda a chi gioca. I campi riservati non ci vanno mai. L'aspetto si sceglie nelle impostazioni.
 - **La mappa di uno scontro o di un dungeon** la mostra Atlas, con la sua nebbia: «Mostra la mappa attuale nella finestra giocatori».
 
 ## Più campagne nello stesso mondo

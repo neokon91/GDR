@@ -15,7 +15,7 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 - **Un mondo che si muove:** orologi, fazioni, feste, viaggi e conseguenze. Più campagne possono dividersi lo stesso mondo, ognuna con la sua data.
 - **Il tavolo virtuale:** Atlas VTT è già dentro. Scontri, statblock, dungeon generati e luoghi sulla mappa passano da una parte all'altra.
 - **Da una mappa già fatta:** una mappa di [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) diventa regni, città, culture e fedi già legati, e le modifiche passano nei due versi.
-- **Quello che vedono i giocatori:** uno schermo per la TV e un sito in un file solo. Di una nota non pubblicata non esce mai il nome.
+- **Quello che vedono i giocatori:** uno schermo per la TV e un sito in un file solo, con la mappa che si riempie giocando. Lettere, bandi e carte da stampare. Di una nota non pubblicata non esce mai il nome.
 - **D&D 5.5e, se vuoi:** catalogo SRD in italiano, difficoltà degli scontri, creature su misura, botteghe e tesori. C'è anche Cairn; il mondo resta lo stesso.
 
 ## Usarlo
@@ -85,7 +85,7 @@ fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs
 3. **Una relazione si scrive una volta.** L'inversa si ricava.
 4. **Mai codice grezzo, mai una nota muta.** Con uno YAML rotto il blocco lo dice e non scrive; se un componente si rompe gli altri restano; un modello sbagliato si spiega nelle impostazioni, non mentre si gioca.
 5. **Una funzione resta visibile solo se serve a preparare, giocare o ricordare una sessione.**
-6. **Un segreto non esce per sbaglio.** Nel sito entra solo una nota con `svelata: true`, e di lei solo la sezione «Per i giocatori», i campi senza `segreto` e i legami `svelabile` fra note svelate.
+6. **Un segreto non esce per sbaglio.** Un documento mostrato ai giocatori porta solo quello che è scritto per loro. Nel sito entra solo una nota con `svelata: true`, e di lei solo la sezione «Per i giocatori», i campi senza `segreto` e i legami `svelabile` fra note svelate.
 7. **I plugin consigliati possono mancare.** Maps, Excalidraw e Atlas VTT arricchiscono una mappa; senza, la nota lo dice.
 
 ## Con Atlas VTT
@@ -246,4 +246,4 @@ i suoi valori, e una `creatura` o un `personaggio` entrano negli scontri coi suo
 
 Codice MIT. SRD 5.2.1 CC-BY-4.0. Le piante delle città usano il generatore di [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith), MIT, in
 `src/esterni/mapsmith`, con nomi e frasi nostri. Le figure degli stemmi vengono da
-[game-icons.net](https://game-icons.net), CC BY 3.0, di Lorc, Delapouite e Caro Asercion, in `src/esterni/game-icons`. Le mappe di [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator) si leggono rifacendo il suo conto delle celle, MIT, licenza in `src/esterni/azgaar`; usa [Delaunator](https://github.com/mapbox/delaunator), ISC. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).
+[game-icons.net](https://game-icons.net), CC BY 3.0, di Lorc, Delapouite e Caro Asercion, in `src/esterni/game-icons`. Le mappe di [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator) si leggono rifacendo il suo conto delle celle, MIT, licenza in `src/esterni/azgaar`; usa [Delaunator](https://github.com/mapbox/delaunator), ISC. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. I caratteri dei documenti sono IM Fell English, La Belle Aurore e Pirata One, OFL 1.1, in `src/esterni/caratteri`. Dettagli in [LICENSE](LICENSE).

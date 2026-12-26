@@ -9,6 +9,7 @@ In preparazione.
 - **La mappa che i giocatori riempiono:** sul loro schermo e nel sito, la mappa mostra i luoghi che hai pubblicato, la strada fatta sessione dopo sessione e dove si trova il gruppo. Nel sito un tocco sul nome apre la pagina.
 - **Documenti da consegnare:** un oggetto o un indizio di tipo «documento» diventa una lettera con il sigillo di chi la manda, un bando, un avviso di taglia, una pagina di diario o di libro. Lo mostri ai giocatori, lo stampi o lo pubblichi nel sito.
 - **Carte da stampare:** oggetti, incantesimi, personaggi e creature diventano carte da ritagliare, nove per foglio. «Aggiungi alle carte» è nel catalogo e nelle schede; i campi riservati restano fuori.
+- **Linea del tempo:** la Cronologia si può vedere come una riga che scorre, con le epoche in alto, gli eventi al loro posto e «Oggi» nel mezzo. I secoli vuoti si accorciano.
 - **Termini più chiari:** pulsanti e titoli dicono che cosa fanno. Per esempio «Crea la nota» al posto di «Fanne una nota», «Suggerisci avversari» al posto di «Chi potrebbe esserci?», «Ricompense della sessione» al posto di «Che cosa si portano via».
 
 ## 0.4.0

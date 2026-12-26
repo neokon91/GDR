@@ -1683,7 +1683,7 @@ prova("una prova lunga finisce nel riassunto, e una torcia va avanti anche a not
     await qui('[aria-label="Rituale, successi: più"]').click();
     await attendi(900);
   }
-  await qui("button", { hasText: "Nel riassunto" }).first().click();
+  await qui("button", { hasText: "al riassunto" }).first().click();
   await attendi(1200);
   const scritto = await leggi("Sessioni/Serata lunga.md");
   assert.match(scritto, /Rituale: ci riescono senza un intoppo/);
@@ -1814,7 +1814,7 @@ prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli 
   await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
   await qui("[aria-label='Una domanda da sì o no']").fill("La porta è chiusa?");
   await qui(".gdr-al-caso button", { hasText: "Probabile" }).click();
-  await qui(".gdr-al-caso button", { hasText: "Negli appunti" }).click();
+  await qui(".gdr-al-caso button", { hasText: "agli appunti" }).click();
   await attendi(1200);
   assert.match(await leggi("Sessioni/Sessione dei progetti.md"), /La porta è chiusa\? (Sì|No)/);
   await qui(".gdr-sessione [role=tab]", { hasText: "Chiudi" }).click();
@@ -2028,13 +2028,97 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await finestra();
 
   // Si può tornare indietro: resta quello che è stato toccato.
-  await pagina.getByRole("button", { name: /Rimuovi quello che viene/ }).click();
+  await pagina.getByRole("button", { name: /Rimuovi l.importazione/ }).click();
   await pagina.getByRole("button", { name: "Rimuovi", exact: true }).click();
   await attendi(4000);
   const restano = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
   assert.ok(restano.includes("Luoghi/Guado.md") && restano.includes("Luoghi/Karrun.md"));
   assert.ok(!restano.includes("Fazioni/Regno di Karrath.md") && !restano.includes("Culture/Karrak.md"));
   assert.doesNotMatch(await leggi("Luoghi/Guado.md"), /azgaar:/);
+});
+
+prova("un documento diventa un foglio, si stampa e si mostra senza dire di chi è la nota", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    app.openWithDefaultApp = () => {};
+    const corpo = "Testo mio, riservato.\n\n## Per i giocatori\n\n### Avviso\n\nIl ponte è **chiuso**.\n";
+    await n.note.crea("oggetto", "Avviso sul ponte", { genere: "documento", foglio: "bando", verita: "Falso" }, corpo);
+  });
+  await attendi(1500);
+  await nota("Avviso sul ponte");
+  await qui(".gdr-documento .foglio.bando h2", { hasText: "Avviso" }).waitFor();
+  await qui(".gdr-documento select").selectOption("taglia");
+  await qui(".gdr-documento .foglio.taglia").waitFor();
+  assert.match(await leggi("Oggetti/Avviso sul ponte.md"), /foglio: "?taglia/);
+  const nuova = pagina.context().waitForEvent("page");
+  await qui(".gdr-documento button", { hasText: "Mostra ai giocatori" }).click();
+  const schermo = await nuova;
+  await schermo.locator(".gdr-davanti .foglio").waitFor();
+  const vede = await schermo.locator(".gdr-scena").innerText();
+  assert.match(vede, /Il ponte è chiuso/);
+  assert.doesNotMatch(vede, /riservato|Falso|Avviso sul ponte/);
+  await dentro((n) => n.platea.chiudi());
+  await qui(".gdr-documento button", { hasText: "Stampa" }).click();
+  await attendi(1500);
+  const pagina2 = await dentro(() => app.vault.adapter.read("Documenti/Avviso sul ponte.html"));
+  assert.match(pagina2, /Il ponte è <strong>chiuso/);
+  assert.doesNotMatch(pagina2, /riservato|Falso/);
+});
+
+prova("le carte da stampare si raccolgono dalle schede, senza i campi riservati", async () => {
+  const { qui, dentro, attendi, nota, pagina } = o;
+  await dentro((n) =>
+    n.note.crea("oggetto", "Chiave d'osso", {
+      genere: "strumento",
+      in_breve: "Apre una porta sola",
+      verita: "È una trappola",
+    }),
+  );
+  await attendi(1500);
+  await nota("Chiave d'osso");
+  await qui("button", { hasText: "Aggiungi alle carte" }).click();
+  await qui("button", { hasText: "Fra le carte da stampare" }).waitFor();
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:carte"));
+  await pagina.locator(".modal li", { hasText: "Chiave d'osso" }).waitFor();
+  await pagina.locator(".modal button", { hasText: "Stampa" }).click();
+  await attendi(1500);
+  const h = await dentro(() => app.vault.adapter.read("Documenti/Carte da stampare.html"));
+  assert.match(h, /Apre una porta sola/);
+  assert.doesNotMatch(h, /trappola/);
+});
+
+prova("sulla mappa dei giocatori ci sono solo i luoghi pubblicati e la strada fatta", async () => {
+  const { dentro, attendi, pagina } = o;
+  await dentro(async (n) => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="teal"/></svg>';
+    await app.vault.create("Terra di prova.svg", svg);
+    await n.note.crea("luogo", "Terra di prova", { genere: "regione", mappa: "[[Terra di prova.svg]]" });
+    for (const x of ["Approdo", "Vetta"]) await n.note.crea("luogo", x, { si_trova_in: ["[[Terra di prova]]"] });
+  });
+  await attendi(1500);
+  const h = await dentro(async (n) => {
+    const di = (x) => n.indice.tutte().find((y) => y.nome === x);
+    await n.campagne.segna(di("Approdo"), "svelata", true);
+    await new Promise((ok) => setTimeout(ok, 800));
+    // I segnaposti li mette Atlas: qui si provano le posizioni che dà.
+    n.carte.posti = async () =>
+      new Map([
+        [di("Approdo").file.path, { x: 0.2, y: 0.5 }],
+        [di("Vetta").file.path, { x: 0.8, y: 0.3 }],
+      ]);
+    n.carte.viaggio = async () => [di("Approdo"), di("Vetta")];
+    await n.platea.mostra(di("Terra di prova"), "mappa");
+    const v = await n.platea.vetrina();
+    n.platea.chiudi();
+    delete n.carte.posti;
+    delete n.carte.viaggio;
+    return v.carta;
+  });
+  assert.match(h, /Approdo/);
+  assert.doesNotMatch(h, /Vetta/);
+  assert.match(h, /polyline points="20,50 80,30"/);
+  await pagina.bringToFront();
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {
