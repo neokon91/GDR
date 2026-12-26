@@ -45,18 +45,53 @@ const link = (t: string): string[] => t.match(/\[\[[^\]]+\]\]/g) ?? [];
 const riempi = (modello: string, usciti: Record<string, string>, dal: (k: string) => string) =>
   modello.replace(/\{([^{}]+)\}/g, (_, k: string) => usciti[k] ?? dal(k)).trim();
 
+const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Una voce da una colonna, diversa da quella di prima. Può citare a sua volta il mondo: «deve dei soldi a {personaggio}». */
+function esce(
+  g: Generatore,
+  k: string,
+  usciti: Record<string, string>,
+  dal: (chiave: string) => string,
+  caso: () => number,
+): string {
+  const { [k]: prima, ...altri } = usciti,
+    v = g.colonne[k]!,
+    pesca = () => riempi(v[Math.floor(caso() * v.length)] ?? "", altri, dal);
+  // Chi vuole entrare nelle grazie di una fazione non si irrita a sentirla nominare: una nota esce una volta sola.
+  const gia = link(Object.values(altri).join(" "));
+  let x = pesca();
+  for (let i = 0; i < 20 && (x === prima || link(x).some((l) => gia.includes(l))); i++) x = pesca();
+  return x;
+}
+
+/** Ritira un pezzo solo, `titolo` o un campo, e lascia il resto com'era. */
+export function ritira(
+  g: Generato,
+  quale: string,
+  dal: (chiave: string) => string,
+  caso: () => number = Math.random,
+): Generato {
+  const { di } = g,
+    modello = quale === "titolo" ? di.titolo : (di.campi[quale] ?? ""),
+    cita = (m: string, k: string) => m.includes(`{${k}}`),
+    nuove = Object.keys(di.colonne).filter((k) => cita(modello, k)),
+    usciti = { ...g.usciti };
+  for (const k of nuove) usciti[k] = esce(di, k, usciti, dal, caso);
+  // Due campi possono dire la stessa cosa con parole diverse: cambiano insieme.
+  const cambia = (chi: string, m: string) => chi === quale || nuove.some((k) => cita(m, k));
+  return {
+    di,
+    usciti,
+    titolo: cambia("titolo", di.titolo) ? maiuscola(riempi(di.titolo, usciti, dal)) : g.titolo,
+    campi: Object.fromEntries(
+      Object.entries(di.campi).map(([k, m]) => [k, cambia(k, m) ? maiuscola(riempi(m, usciti, dal)) : g.campi[k]!]),
+    ),
+  };
+}
+
 export function genera(g: Generatore, dal: (chiave: string) => string, caso: () => number = Math.random): Generato {
   const usciti: Record<string, string> = {};
-  // Una voce può citare a sua volta il mondo: «deve dei soldi a {personaggio}».
-  for (const [k, v] of Object.entries(g.colonne)) {
-    const pesca = () => riempi(v[Math.floor(caso() * v.length)] ?? "", usciti, dal);
-    // Chi vuole entrare nelle grazie di una fazione non si irrita a sentirla nominare: una nota esce una volta sola.
-    const gia = link(Object.values(usciti).join(" "));
-    let x = pesca();
-    for (let i = 0; i < 20 && link(x).some((l) => gia.includes(l)); i++) x = pesca();
-    usciti[k] = x;
-  }
-  const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  for (const k of Object.keys(g.colonne)) usciti[k] = esce(g, k, usciti, dal, caso);
   return {
     di: g,
     titolo: maiuscola(riempi(g.titolo, usciti, dal)),

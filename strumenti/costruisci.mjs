@@ -11,6 +11,9 @@ const VAULT = join("dist", "vault"),
   PLUGIN = join(VAULT, ".obsidian", "plugins", "gdr-nucleo");
 /** Plugin di altri, inclusi così come li pubblicano gli autori. `licenza` è il file nel loro repository. */
 const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.24.0", licenza: "LICENSE" }];
+/** `ATLAS_PROVA=0.25.0`: costruisce con un'altra versione, solo per provarla. Non ne fissa l'impronta e non si pubblica. */
+const { ATLAS_PROVA } = process.env;
+if (ATLAS_PROVA) INCLUSI[0].versione = ATLAS_PROVA;
 const IMPRONTE = "strumenti/impronte.json";
 
 mkdirSync(PLUGIN, { recursive: true });
@@ -41,7 +44,11 @@ cpSync("src/stile.css", join(PLUGIN, "styles.css"));
 // Le librerie dentro main.js chiedono di portarsi dietro la loro licenza.
 writeFileSync(
   join(PLUGIN, "LICENZE.txt"),
-  [["GDR Nucleo", "LICENSE"], ...["preact", "handlebars", "yaml"].map((l) => [l, join("node_modules", l, "LICENSE")])]
+  [
+    ["GDR Nucleo", "LICENSE"],
+    ["Mapsmith", "src/esterni/mapsmith/LICENSE"],
+    ...["preact", "handlebars", "yaml"].map((l) => [l, join("node_modules", l, "LICENSE")]),
+  ]
     .map(([n, f]) => `=== ${n} ===\n\n${readFileSync(f, "utf8").trim()}\n`)
     .join("\n"),
 );
@@ -75,7 +82,7 @@ for (const { id, repo, versione, licenza } of INCLUSI) {
     const chiave = `${id}@${versione}/${f}`;
     const dove = join(cartella, f === licenza ? "LICENSE.txt" : f);
     let dati = existsSync(dove) ? readFileSync(dove) : null;
-    if (!dati || impronta(dati) !== impronte[chiave]) {
+    if (ATLAS_PROVA || !dati || impronta(dati) !== impronte[chiave]) {
       const url =
         f === licenza
           ? `https://raw.githubusercontent.com/${repo}/${versione}/${f}`
@@ -88,5 +95,5 @@ for (const { id, repo, versione, licenza } of INCLUSI) {
     writeFileSync(dove, dati);
   }
 }
-writeFileSync(IMPRONTE, JSON.stringify(nuove, null, 2) + "\n");
+if (!ATLAS_PROVA) writeFileSync(IMPRONTE, JSON.stringify(nuove, null, 2) + "\n");
 console.log(`Vault pronto: dist/vault (plugin ${Math.round(readFileSync(join(PLUGIN, "main.js")).length / 1024)} KB)`);

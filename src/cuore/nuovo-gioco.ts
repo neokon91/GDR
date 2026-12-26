@@ -109,11 +109,18 @@ function compatto(modulo: Dati): string {
   return doc.toString({ lineWidth: 0 });
 }
 
-/** Il modulo scritto per intero. `presi` sono gli id dei giochi che ci sono già. */
-export function scriviGioco(b: BozzaGioco, presi: ReadonlySet<string>): { id: string; yaml: string } {
+/**
+ * Il modulo scritto per intero. `presi` sono gli id dei giochi che ci sono già, `delMondo` i nomi che le note usano per altro:
+ * nello statblock i valori stanno accanto a quelli.
+ */
+export function scriviGioco(
+  b: BozzaGioco,
+  presi: ReadonlySet<string>,
+  delMondo: Iterable<string> = [],
+): { id: string; yaml: string } {
   const id = chiaveDi(b.nome, presi),
     dado = b.dado.trim() || DADO[b.modo],
-    chiavi = new Set<string>(["danno"]),
+    chiavi = new Set<string>(["danno", "name", "image", ...delMondo]),
     nuova = (nome: string) => {
       const k = chiaveDi(nome, chiavi);
       chiavi.add(k);
@@ -170,6 +177,8 @@ export function scriviGioco(b: BozzaGioco, presi: ReadonlySet<string>): { id: st
     id,
     nome: b.nome.trim(),
     dado,
+    // I segnalini di Atlas hanno una scheda ricavata da questi campi.
+    statblock: true,
     campi: {
       personaggio: campi,
       creatura: campi,

@@ -1543,7 +1543,7 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
 });
 
 prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia senza uscire da Obsidian", async () => {
-  const { qui, dentro, attendi, nota, pagina } = o;
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
   const prima = await dentro((n) => n.dati.gioco);
   await dentro(() => app.setting.open());
   await attendi(2500);
@@ -1589,6 +1589,9 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   await nota("Cosa nel pozzo");
   await qui("[role=tab]", { hasText: "Gioco" }).click();
   await qui(".gdr-gioco button", { hasText: "Mente" }).waitFor({ timeout: 10000 });
+  const modello = "atlas-vtt/statblock-templates/Creatura Prove d'orrore.atlastemplate";
+  assert.ok(await dentro((n, x) => app.vault.adapter.exists(x), modello));
+  assert.match(await leggi("Creature/Cosa nel pozzo.md"), /atlas-template: creatura-prove-d-orrore-it-gdr/);
 
   // Cestinato il file, il gioco non è più scelto; quello che è scritto nella nota resta.
   await finestra.locator('[aria-label^="Cestina prove_d_orrore"]').last().click();
@@ -1697,6 +1700,41 @@ prova("una prova lunga finisce nel riassunto, e una torcia va avanti anche a not
     return [r.length, ms];
   });
   assert.ok(quanti === 1 && resta < 60 * 60000 && resta > 59 * 60000, String(resta));
+});
+
+prova("la pianta di una città: un numero diventa una nota, e in Atlas arriva coi segnaposti", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  await dentro((n) =>
+    n.note.crea("luogo", "Porto Livido", {
+      genere: "insediamento",
+      dimensione: "cittadina",
+      in_breve: "Un porto di mare",
+    }),
+  );
+  await attendi(1500);
+  await nota("Porto Livido");
+  await qui("[role=tab]", { hasText: "Ambiente" }).click();
+  await qui("button", { hasText: "Disegna la pianta" }).click();
+  await attendi(1500);
+  assert.match(await leggi("Luoghi/Porto Livido.md"), /acqua: costa/);
+  await qui('.gdr-citta-disegno .mapsmith-badge[data-place="1"]').click({ force: true });
+  await qui(".gdr-citta button", { hasText: "Fanne una nota" }).click();
+  await attendi(1800);
+  const nata = await dentro((n) => {
+    const x = n.indice.tutte().find((y) => y.fm.numero === 2);
+    return x && [x.fm.genere, n.qui.verso(x, "si_trova_in").map((y) => y.nome), !!x.fm.gancio];
+  });
+  assert.deepEqual(nata, ["edificio", ["Porto Livido"], true]);
+  await qui(".gdr-citta button", { hasText: "Porta in Atlas" }).click();
+  await attendi(6000);
+  const pins = await dentro(async (n) => {
+    const x = n.indice.tutte().find((y) => y.nome === "Porto Livido"),
+      f = n.note.risolvi(x.fm.mappa, x.file.path),
+      d = JSON.parse(await app.vault.read(f));
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    return Object.values(d.state.objects.pins).map((q) => q.x > 0 && q.y > 0 && q.notePath.startsWith("Luoghi/"));
+  });
+  assert.deepEqual(pins, [true]);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

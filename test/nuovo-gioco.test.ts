@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { tira } from "../src/cuore/dadi";
 import { rendi, rendiCompleto } from "../src/cuore/modelli";
 import { leggiModulo } from "../src/cuore/modello";
+import { scriviStatblock } from "../src/cuore/statblock";
 import { BOZZA, chiaveDi, scriviGioco, type BozzaGioco } from "../src/cuore/nuovo-gioco";
 
 const fai = (b: Partial<BozzaGioco>, presi: string[] = []) => {
@@ -50,4 +51,31 @@ test("una parola sbagliata in un modulo si dice, e lo YAML rotto dice la riga", 
   assert.equal(leggiModulo("id: x\nnome: [a\ndado: 1d6\n", "x.yaml", guai), null);
   assert.equal(guai[0], "x.yaml: «campo» non si riconosce. Forse «campi»?");
   assert.match(guai[1]!, /^x\.yaml: controlla la riga \d+$/);
+});
+
+test("lo statblock di Atlas si ricava dal gioco: punti col loro massimo, danno coi dadi, niente nomi del mondo", () => {
+  const guai: string[] = [],
+    { yaml } = scriviGioco(
+      { ...BOZZA, nome: "Marea nera", valori: "Forza, Ruolo", punti: "Fiato", altro: "Rango" },
+      new Set(),
+      ["ruolo"],
+    ),
+    m = leggiModulo(yaml, "x", guai)!,
+    t = JSON.parse(scriviStatblock(m)) as {
+      id: string;
+      fields: { key: string; label: string; type: string; meaning?: string }[];
+    };
+  assert.deepEqual(guai, []);
+  assert.match(t.id, /^creatura-marea-nera-it-gdr[a-z0-9]{3}$/);
+  assert.deepEqual([m.statblock.creatura, m.statblock.personaggio], [t.id, t.id]);
+  assert.deepEqual(
+    t.fields.slice(2).map((f) => [f.key, f.label, f.type, f.meaning]),
+    [
+      ["forza", "Forza", "number", undefined],
+      ["ruolo_2", "Ruolo", "number", undefined],
+      ["fiato_max", "Fiato", "number", "hit-points"],
+      ["rango", "Rango", "text", undefined],
+      ["danno", "Danno", "dice", undefined],
+    ],
+  );
 });

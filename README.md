@@ -224,4 +224,5 @@ i suoi valori, e una `creatura` o un `personaggio` entrano negli scontri coi suo
 
 ## Licenze
 
-Codice MIT. SRD 5.2.1 CC-BY-4.0. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).
+Codice MIT. SRD 5.2.1 CC-BY-4.0. Le piante delle città usano il generatore di [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith), MIT, in
+`src/esterni/mapsmith`, con nomi e frasi nostri. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).

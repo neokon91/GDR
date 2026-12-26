@@ -1,0 +1,39 @@
+name: atlas
+
+# Ogni lunedì prova il vault con l'ultima versione di Atlas, se non è quella inclusa. Se qualcosa si rompe GitHub avvisa
+# chi segue il repo: così si sa prima di aggiornare. Non cambia e non pubblica niente.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: "Versione di Atlas, per esempio 0.25.0. Vuoto: l'ultima, anche beta"
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: atlas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHIESTA: ${{ inputs.versione }}
+        run: |
+          inclusa=$(sed -n 's/.*repo: "atlas-vtt\/atlas-vtt", versione: "\([^"]*\)".*/\1/p' strumenti/costruisci.mjs)
+          ultima=${CHIESTA:-$(gh api repos/atlas-vtt/atlas-vtt/releases --jq '[.[] | select(.draft | not)][0].tag_name')}
+          echo "Inclusa $inclusa, da provare $ultima" >> "$GITHUB_STEP_SUMMARY"
+          [ "$ultima" = "$inclusa" ] || echo "versione=$ultima" >> "$GITHUB_OUTPUT"
+      - if: steps.atlas.outputs.versione
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - if: steps.atlas.outputs.versione
+        run: npm ci && npm run build && npm run prove
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATLAS_PROVA: ${{ steps.atlas.outputs.versione }}

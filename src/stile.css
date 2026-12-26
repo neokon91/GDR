@@ -2182,3 +2182,51 @@ button.gdr-segnaposto::after {
   min-width: 3.5rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* La pianta di una città: numeri ed edifici si toccano. */
+.gdr-citta {
+  display: grid;
+  gap: var(--size-4-2);
+  margin-block: var(--size-4-3);
+}
+.gdr-citta-disegno {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+}
+.gdr-citta-disegno svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gdr-citta-disegno [data-place] {
+  cursor: pointer;
+}
+.gdr-citta-disegno .gdr-scelto .mapsmith-ring {
+  visibility: visible;
+}
+.gdr-citta-disegno .mapsmith-badge text {
+  font: 600 12px var(--font-interface);
+  text-anchor: middle;
+}
+.gdr-citta-scelte {
+  align-items: end;
+}
+.gdr-citta-scelte label {
+  display: grid;
+}
+.gdr-citta-luoghi {
+  columns: 14rem;
+  margin: 0;
+}
+/* Sul telefono la pianta è piccola: i numeri si ingrandiscono. */
+@container (max-width: 30rem) {
+  .gdr-citta-disegno .mapsmith-badge {
+    transform: scale(1.9);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+.gdr-generato dd .gdr-x {
+  display: inline-flex;
+  vertical-align: middle;
+}

@@ -165,6 +165,7 @@ export class Configurazione {
     await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
     await this.p.app.vault.adapter.write(path, scritto);
     await this.carica();
+    await this.p.atlas.preparaModelli();
     await this.p.manutenzione.aggiornaTabelle();
   }
   /** Nel cestino di Obsidian. I valori di quel gioco restano nelle note, e tornano se il file torna. */
@@ -178,7 +179,10 @@ export class Configurazione {
   }
   /** Scrive un gioco nuovo e ne torna l'id. */
   async nuovoGioco(b: BozzaGioco): Promise<string> {
-    const { id, yaml } = scriviGioco(b, new Set(this.moduli.map((m) => m.id)));
+    const { id, yaml } = scriviGioco(b, new Set(this.moduli.map((m) => m.id)), [
+      ...this.modello.tipi.flatMap((t) => t.campi.map((c) => c.chiave)),
+      ...this.modello.relazioni.map((r) => r.id),
+    ]);
     await this.scrivi(await this.libero(id), yaml);
     return id;
   }

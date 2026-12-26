@@ -2,6 +2,7 @@
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
 import { leggiGradi, type Gradi } from "./gradi";
+import { idStatblock } from "./statblock";
 import { controlla, rendi } from "./modelli";
 import { leggiRighe } from "./meccaniche";
 import { forse, leggiRegole, type Regole } from "./regole";
@@ -150,6 +151,8 @@ export type Modulo = {
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
+  /** `statblock: true`: il modello di Atlas non è disegnato a mano, si ricava dai campi. */
+  statblockRicavato: boolean;
   /** Le impostazioni della raccolta di Atlas per questo gioco: sistema, condizioni, griglia. */
   atlas: Dati;
   /** Che cosa la scheda di ogni tipo prende dal mondo, seguendo le relazioni. */
@@ -193,6 +196,7 @@ export const RISERVATE = new Set([
   "svelata",
   "tracce",
   "aggiunte",
+  "citta",
   "mappa",
   "fonte",
   "statblock",
@@ -663,6 +667,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
       .map(oggetto)
       .map((a) => aggancio(a, t, campiPerTipo[t] ?? [], tuttiICampi, file, guai)),
   );
+  const daSe = g.statblock === true;
   return {
     id,
     nome: testo(g.nome) || id,
@@ -691,7 +696,12 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     ),
     gradi: leggiGradi(g.gradi, file, guai),
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
-    statblock: perTipo(g.statblock, testo),
+    statblock: daSe
+      ? Object.fromEntries(
+          ["personaggio", "creatura"].filter((t) => t in oggetto(g.campi)).map((t) => [t, idStatblock(id)]),
+        )
+      : perTipo(g.statblock, testo),
+    statblockRicavato: daSe,
     atlas: oggetto(g.atlas),
     regole: leggiRegole(g.regole, file, guai),
   };

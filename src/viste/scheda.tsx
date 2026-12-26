@@ -9,6 +9,7 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { BottoneAnnulla, Icona, useMondo } from "./comuni";
 import { Tracce } from "./aggiunte";
+import { PiantaCitta } from "./citta";
 import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
 import { Linguette } from "./linguette";
@@ -244,9 +245,14 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     </>
   );
   const mappa = qui("mappa") && (
-    <Riparo>
-      <Mappa p={p} path={path} />
-    </Riparo>
+    <>
+      <Riparo>
+        <PiantaCitta p={p} nota={nota} />
+      </Riparo>
+      <Riparo>
+        <Mappa p={p} path={path} />
+      </Riparo>
+    </>
   );
   const { colore } = tipo.scheda;
   const comando = (

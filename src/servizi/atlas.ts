@@ -6,10 +6,11 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { conSegnaposti, iconaDi, leggiSegnaposti } from "../cuore/segnaposti";
+import { conSegnaposti, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
 import { FinestraSegnaposti } from "../finestre/segnaposti";
 import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
+import { nomeStatblock, scriviStatblock } from "../cuore/statblock";
 import { impronta } from "../cuore/impronta";
 import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
@@ -101,7 +102,10 @@ export class Atlas {
     if (!this.p.acceso("atlas-vtt")) return;
     const { adapter } = this.p.app.vault;
     let nuovi = false;
-    for (const [nome, json] of Object.entries(MODELLI)) {
+    const ricavati = this.p.config.moduli
+      .filter((m) => m.statblockRicavato)
+      .map((m) => [nomeStatblock(m), scriviStatblock(m)]);
+    for (const [nome, json] of [...Object.entries(MODELLI), ...ricavati] as [string, string][]) {
       const path = `${CARTELLA}/${nome}`,
         ora = (await adapter.exists(path)) ? await adapter.read(path) : null,
         nostro = impronta(json);
@@ -387,6 +391,20 @@ export class Atlas {
       if (nata && apri) await this.p.note.apri(nata, true);
     });
     return nata;
+  }
+
+  /** Un disegno nostro diventa la mappa di questa nota, coi segnaposti già messi. */
+  async daDisegno(n: Nota, image: ArrayBuffer, posati: Posato[], lato: number) {
+    await this.con(async (api, collectionId) => {
+      const { scenePath } = await api.libraryMaps.create({ collectionId, name: n.nome, image, createScene: true }),
+        scena = scenePath ? await this.attendi(scenePath) : null;
+      if (!scena) return;
+      if (posati.length) await this.riscrivi(scena, (json) => conSegnaposti(json, posati, [], lato, lato));
+      await this.p.note.aggiorna(n.file, (fm) => {
+        fm.mappa = `[[${scenePath}]]`;
+      });
+      await this.p.note.apri(scena, true);
+    });
   }
 
   // --- I luoghi sulla mappa ---

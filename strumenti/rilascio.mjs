@@ -7,6 +7,8 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+if (process.env.ATLAS_PROVA) throw new Error("ATLAS_PROVA serve a provare, non a pubblicare");
+
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const { version } = JSON.parse(readFileSync("manifest.json", "utf8"));
 const tag = process.argv[2];

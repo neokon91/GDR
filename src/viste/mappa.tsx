@@ -1,6 +1,7 @@
 import type { TFile } from "obsidian";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
+import { leggiCitta } from "../cuore/citta";
 import { destinazione, eImmagine } from "../cuore/modello";
 import { leggiSegnaposti, type Segnaposto } from "../cuore/segnaposti";
 import { Icona, Md } from "./comuni";
@@ -77,7 +78,8 @@ export function Mappa({ p, path }: { p: Nucleo; path: string }) {
     f = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null,
     come = f && comeMappa(p, f),
     ferma = useScena(p, come && "scena" in come ? come.scena : null);
-  if (!nota || !dove) return null;
+  // Della pianta di una città si vede il disegno, che si può toccare; la sua scena si apre in Atlas.
+  if (!nota || !dove || (f?.extension === "atlasmap" && leggiCitta(nota.fm))) return null;
   // Senza Atlas la scena non si apre: si apre la sua immagine, dove si può ingrandire.
   const daAprire = come && "scena" in come ? ferma?.sfondo : f;
   return (

@@ -71,6 +71,12 @@ export function Tieni(props: { p: Nucleo; tipo: string; genere?: string; nome: s
   );
 }
 
+const Ritira = ({ che, fai }: { che: string; fai: () => void }) => (
+  <button class="gdr-x clickable-icon" aria-label={`Ritira ${che}`} onClick={fai}>
+    <Icona nome="dices" />
+  </button>
+);
+
 /** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
 export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
   const [g, setG] = useState<Generato | null>(null),
@@ -79,8 +85,13 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
   const righe = g
     ? Object.entries(g.campi)
         .filter(([, v], i, tutte) => v && tutte.findIndex((x) => x[1] === v) === i)
-        .map(([k, v]) => ({ nome: tipo?.campi.find((c) => c.chiave === k)?.etichetta ?? "", testo: v }))
+        .map(([k, v]) => ({ k, nome: tipo?.campi.find((c) => c.chiave === k)?.etichetta ?? "", testo: v }))
     : [];
+  const cambia = (quale: string) => {
+    if (!g) return;
+    setG(p.qui.ritira(g, quale));
+    setVolta(volta + 1);
+  };
   const inRiga = g && `**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`;
   return (
     <Sezione titolo="Improvvisa">
@@ -101,13 +112,17 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
       </div>
       {g && (
         <div class="gdr-generato" key={volta}>
-          <b>{senzaLink(g.titolo)}</b>
+          <div class="gdr-riga">
+            <b>{senzaLink(g.titolo)}</b>
+            <Ritira che="il nome" fai={() => cambia("titolo")} />
+          </div>
           <dl class="gdr-letti">
             {righe.map((r, i) => (
               <div key={i}>
                 {r.nome && <dt>{r.nome}</dt>}
                 <dd>
                   <ConLink p={p} testo={r.testo} da="" />
+                  <Ritira che={r.nome || r.testo} fai={() => cambia(r.k)} />
                 </dd>
               </div>
             ))}

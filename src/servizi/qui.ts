@@ -1,7 +1,7 @@
 // QUI: dove sta il gruppo e che cosa ha intorno. Tabelle, generatori, viaggio e proposte pescano da qui.
 import { parse } from "yaml";
 import GENERATORI from "../../dati/generatori.yaml";
-import { genera, leggiGeneratori, nomiDa, type Generato, type Generatore } from "../cuore/generatori";
+import { genera, leggiGeneratori, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
 import { finitoDavvero } from "../cuore/conseguenze";
 import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
 import { giorniDi, pesca } from "../cuore/viaggio";
@@ -77,6 +77,9 @@ export class Qui {
 
   genera(g: Generatore): Generato {
     return genera(g, this.dal);
+  }
+  ritira(g: Generato, quale: string): Generato {
+    return ritira(g, quale, this.dal);
   }
   /** La voce del catalogo a cui somiglia quello che è uscito, se il gioco ne ha una. */
   somiglia(g: Generato): string {

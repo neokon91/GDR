@@ -7,6 +7,9 @@ In preparazione.
 **Novità**
 
 - **Il tuo gioco:** «Un altro gioco», nelle impostazioni o al primo avvio, chiede come si tira e quali valori ha un personaggio. Ne vengono scheda, tiri e statistiche delle creature, per giochi come Pathfinder, Il richiamo di Cthulhu o uno inventato da voi. Un gioco scritto da altri si aggiunge aprendo il suo file.
+- **La pianta di una città:** nella scheda di un insediamento, «Disegna la pianta». Grandezza, acqua, rilievi e mura si scelgono; i luoghi numerati hanno già un nome, chi li gestisce e un aggancio, e con un tocco diventano note. «Porta in Atlas» ne fa una scena coi segnaposti al loro posto.
+- **Il tuo gioco anche in Atlas:** i segnalini dei giochi creati con «Un altro gioco» hanno punti e statblock.
+- **Ritirare un pezzo solo:** in «Improvvisa», il dado accanto a una riga cambia quella e lascia il resto.
 - **Quanto bene riesce un tiro:** un gioco può avere i suoi gradi, e il risultato li dice: successo arduo ed estremo, critico a 10 dalla difficoltà, «riesce, ma a un prezzo», quanti successi su tanti dadi.
 - **Regole aggiuntive:** nella Home, sotto il gruppo, o nella nota della campagna. Stress, sanità, corruzione, punti destino, slancio di gruppo e domande di fine sessione si accendono sopra qualunque gioco, solo per quel gruppo. In «Gioca» si segnano con un tocco, e a certe soglie dicono che cosa succede. «Una vostra» ne crea un'altra.
 - **Prove lunghe:** in «Gioca», per inseguimenti, rituali e fughe. «Fuga sui tetti 4/2» vuol dire quattro successi prima di due fallimenti; alla fine passa nel riassunto.
@@ -16,6 +19,7 @@ In preparazione.
 
 **Correzioni**
 
+- **Tiri salvezza di Cairn:** con Atlas acceso sparivano dalla scheda delle creature.
 - **File scritti male:** gli errori sono tutti in italiano. Una parola sbagliata in un gioco, come «campo» per «campi», prima passava in silenzio.
 
 ## 0.2.0
