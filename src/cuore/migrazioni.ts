@@ -3,9 +3,9 @@
 import type { Dati } from "./valori";
 
 type Passo = (fm: Dati) => void;
-/** Il modello della prima versione pubblicata, la 0.2.0. Da qui in poi si conta. */
+/** Il modello della 0.1.0, la prima versione pubblicata. Da qui in poi si conta. */
 const PRIMO = 6;
-/** `PASSI[0]` porta da quello al seguente, e così via: non si toglie e non si riordina mai niente. */
+/** `PASSI[0]` porta dal modello della 0.1.0 al seguente, e così via: non si toglie e non si riordina mai niente. */
 const PASSI: Passo[] = [];
 /** La versione del modello di questo plugin. */
 export const MODELLO = PRIMO + PASSI.length;
