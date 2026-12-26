@@ -147,7 +147,8 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
     <form class="gdr gdr-crea" onSubmit={(e) => void importa(e)}>
       <p>
         <b>{m.nome || a!.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
-        {quante(m.citta.length, "città", "città")}. Prendi quello che ti serve per cominciare.
+        {quante(m.citta.length, "città", "città")}.{" "}
+        {gia ? "Quello che hai già resta com'è." : "Prendi quello che ti serve per cominciare."}
       </p>
       {m.regni.length > 0 &&
         numero("Regni", "regni", m.regni.length, "Dai più popolosi: ognuno è una terra, e chi la governa")}
