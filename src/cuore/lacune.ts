@@ -86,11 +86,15 @@ const REGOLE: Regola[] = [
   ],
 ];
 
+/** Un regno venuto dalla mappa e ancora lontano dal gioco non ha niente che manchi: ci si pensa quando ci si arriva. */
+const IN_GIOCO = ["personaggio", "creatura", "missione", "avventura", "evento", "segreto", "sessione"];
+const lontana = (n: Guardata) => pieno(n.fm.azgaar) && !n.legami.some((l) => IN_GIOCO.includes(l.tipo));
+
 /** Per ogni regola, le note a cui manca qualcosa. Una nota compare una volta sola, sotto la mancanza più urgente. */
 export function lacune<T extends Guardata>(note: T[]): { titolo: string; note: T[] }[] {
   const viste = new Set<T>();
   return REGOLE.map(([titolo, manca]) => {
-    const sue = note.filter((n) => !viste.has(n) && !nonCePiu(n.fm.stato) && manca(n));
+    const sue = note.filter((n) => !viste.has(n) && !lontana(n) && !nonCePiu(n.fm.stato) && manca(n));
     for (const n of sue) viste.add(n);
     return { titolo, note: sue };
   }).filter((x) => x.note.length);

@@ -327,7 +327,11 @@ export class Note {
   /** La mappa di una nota. `poi` riceve quella scelta. */
   scegliMappa(file: TFile, poi?: (f: TFile) => void, domanda = "Quale mappa?") {
     const buona = (f: TFile) =>
-      eMappa(f.path) && !f.path.startsWith("_gdr/") && !f.path.startsWith("atlas-vtt/assets/");
+      eMappa(f.path) &&
+      !f.path.startsWith("_gdr/") &&
+      !f.path.startsWith("atlas-vtt/assets/") &&
+      // Gli stemmi li disegniamo noi: non sono mappe.
+      !/(^|\/)Stemma - [^/]*\.svg$/.test(f.path);
     this.scegliFile(
       domanda,
       IMMAGINI,

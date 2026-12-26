@@ -217,7 +217,7 @@ function Home({ p }: { p: Nucleo }) {
             </button>
           )}
           <NelTesto p={p} q={q} tranne={new Set(trovate.map((x) => x.file.path))} />
-          {nomeFile(cerca) && (
+          {nomeFile(cerca) && !trovate.some((x) => x.nome.toLowerCase() === q.toLowerCase()) && (
             <button
               class="gdr-lieve"
               onClick={() => {

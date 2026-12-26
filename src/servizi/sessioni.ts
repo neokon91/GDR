@@ -165,15 +165,15 @@ export class Sessioni {
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
-      // Si comincia da dove c'è gente, non da in fondo a un dungeon.
+      // Si comincia da dove c'è gente: un paese, non un regno intero né il fondo di un dungeon.
       for (const nota of indice
         .diTipo("luogo")
         .map((n) => ({
           n,
-          solo: SELVAGGI.includes(testo(n.fm.genere)),
+          lontano: SELVAGGI.includes(testo(n.fm.genere)) ? 2 : testo(n.fm.genere) === "regione" ? 1 : 0,
           abitanti: legate(n, "si_trova_in", true).length,
         }))
-        .sort((a, b) => Number(a.solo) - Number(b.solo) || b.abitanti - a.abitanti)
+        .sort((a, b) => a.lontano - b.lontano || b.abitanti - a.abitanti)
         .slice(0, 2)
         .map((x) => x.n))
         out.push({ nota, perche: "un posto da cui cominciare", scena: "", peso: 42 });

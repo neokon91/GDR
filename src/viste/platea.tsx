@@ -139,11 +139,12 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
         <Icona nome="monitor" /> Schermo dei giocatori: immagini, orologi, torce
       </button>
     );
-  const posto = p.qui.luogo(),
-    tutte = [...new Set([...(posto ? [posto] : []), ...note])],
+  const mondo = p.indice.mondo(),
+    // Dove siete, quello che lo contiene fino al mondo intero, e chi c'è.
+    tutte = [...new Set([...p.qui.giro(), ...(mondo ? [mondo] : []), ...note])],
     ora = platea.nota;
   const pronte = tutte.flatMap((nota) => [
-    ...(platea.puo(nota) ? [{ nota, cosa: "nota" as const }] : []),
+    ...(platea.puo(nota) && nota !== mondo ? [{ nota, cosa: "nota" as const }] : []),
     ...(platea.puo(nota, "mappa") ? [{ nota, cosa: "mappa" as const }] : []),
   ]);
   const orologi = p.tempo.daSeguire(),

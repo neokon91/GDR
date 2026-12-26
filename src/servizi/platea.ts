@@ -3,6 +3,7 @@
 import { Notice, Platform } from "obsidian";
 import { destinazione, eImmagine, leggibile } from "../cuore/modello";
 import { perIGiocatori } from "../cuore/sito";
+import { testo } from "../cuore/valori";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import type { Rovescia } from "../cuore/conto-alla-rovescia";
 import type Nucleo from "../main";
@@ -12,6 +13,7 @@ export const VISTA_PLATEA = "gdr-platea";
 export type Cosa = "nota" | "mappa";
 export type Vetrina = { nome: string; sotto: string; frase: string; testo: string; immagine: string };
 
+const APERTE = ["regione", "insediamento", "quartiere"];
 const svelata = (n: Nota) => n.fm.svelata === true;
 
 export class Platea {
@@ -52,7 +54,18 @@ export class Platea {
   private file(n: Nota, cosa: Cosa) {
     const dove = cosa === "mappa" ? n.fm.mappa : destinazione(n.fm.immagine) || destinazione(n.fm.image),
       f = this.p.note.risolvi(dove, n.file.path);
+    // Di una terra o di una città si fa vedere tutto; una stanza alla volta la scopre Atlas, con la sua nebbia.
+    const aperta = n.tipo === "mondo" || APERTE.includes(testo(n.fm.genere));
+    if (cosa === "mappa" && f?.extension === "atlasmap") return aperta ? this.p.atlas.sfondoDi(f) : null;
     return f && eImmagine(f.path) ? f : null;
+  }
+  /** La mappa di una nota, com'è da far vedere: senza segnaposti. */
+  mappa = (n: Nota) => this.file(n, "mappa");
+  /** Lo stesso, per chi può aspettare: appena aperto Obsidian la scena non è ancora stata letta. */
+  async mappaLetta(n: Nota) {
+    const f = this.p.note.risolvi(n.fm.mappa, n.file.path);
+    if (f?.extension === "atlasmap") await this.p.atlas.leggiSfondo(f);
+    return this.mappa(n);
   }
   /** Se c'è qualcosa da far vedere: un'immagine, o una nota pubblicata. */
   puo = (n: Nota, cosa: Cosa = "nota"): boolean => !!this.file(n, cosa) || (cosa === "nota" && svelata(n));

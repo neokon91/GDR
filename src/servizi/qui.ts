@@ -129,11 +129,14 @@ export class Qui {
         })
         .then(() => {
           fatto?.(n);
-          const giorni = da[0]?.file === n.file ? 0 : this.distanza(da, n);
+          const scritta = da[0]?.file === n.file ? 0 : this.distanza(da, n),
+            // Se nessuno ha scritto quanto dista, lo dice la mappa di Azgaar.
+            mappa = scritta || da[0]?.file === n.file ? null : this.p.azgaar.strada(da, n),
+            giorni = scritta || (mappa?.giorni ?? 0);
           if (giorni && this.p.tempo.oggi() !== null)
             this.p.tempo.chiedi(
               giorni,
-              `Per arrivare a ${n.nome} ci ${giorni === 1 ? "vuole un giorno" : `vogliono ${giorni} giorni`}.`,
+              `Per arrivare a ${n.nome} ci ${giorni === 1 ? "vuole un giorno" : `vogliono ${giorni} giorni`}${mappa ? ` a piedi: sulla mappa sono circa ${mappa.km} km` : ""}.`,
             );
         });
     new ScegliNota(this.p, new Set(["luogo"]), "", (v) => {

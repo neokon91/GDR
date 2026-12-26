@@ -18,6 +18,16 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
         />{" "}
         Pubblica nel sito dei giocatori{piu && ` di «${piu.nome}»`}
       </label>
+      {svelata && p.platea.mappa(nota) && (
+        <label title="Si vede tutta, coi nomi che ci sono scritti sopra. I segnaposti no.">
+          <input
+            type="checkbox"
+            checked={nota.fm.mappa_svelata === true}
+            onChange={(e) => void p.campagne.segna(nota, "mappa_svelata", e.currentTarget.checked)}
+          />{" "}
+          Anche la mappa
+        </label>
+      )}
       {svelata && !senzaTesto && !p.sito.haSezione(nota.file) && (
         <button class="gdr-piccolo" onClick={() => void p.sito.scriviSezione(nota.file)}>
           Aggiungi il testo per i giocatori

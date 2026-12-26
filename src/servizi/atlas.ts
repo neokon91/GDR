@@ -441,6 +441,23 @@ export class Atlas {
     return true;
   }
 
+  /** L'immagine sotto una scena, letta dal file. */
+  private sfondi = new Map<string, { quando: number; dove: string }>();
+  async leggiSfondo(scena: TFile): Promise<TFile | null> {
+    const dove = leggiSegnaposti(await this.p.app.vault.cachedRead(scena))?.sfondo ?? "";
+    this.sfondi.set(scena.path, { quando: scena.stat.mtime, dove });
+    return dove ? this.p.note.file(dove) : null;
+  }
+  /** Quella che si sa già; se non si sa o è cambiata la va a leggere, e poi ridisegna. */
+  sfondoDi(scena: TFile): TFile | null {
+    const sa = this.sfondi.get(scena.path);
+    if (sa?.quando !== scena.stat.mtime) {
+      this.sfondi.set(scena.path, { quando: scena.stat.mtime, dove: sa?.dove ?? "" });
+      void this.leggiSfondo(scena).then((f) => (f?.path ?? "") !== (sa?.dove ?? "") && this.p.avvisa());
+    }
+    return sa?.dove ? this.p.note.file(sa.dove) : null;
+  }
+
   // --- I luoghi sulla mappa ---
   /** I luoghi che stanno in questo, da mettere sulla sua mappa. Le stanze hanno già i loro numeri. */
   suoiLuoghi = (n: Nota): Nota[] =>

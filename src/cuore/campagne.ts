@@ -4,11 +4,12 @@ import { destinazione, motivo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 
 /** I campi che cambiano da un gruppo all'altro. */
-export const DEL_GRUPPO = ["verso_di_voi", "confidenza", "svelata", "svelato"] as const;
+export const DEL_GRUPPO = ["verso_di_voi", "confidenza", "svelata", "mappa_svelata", "svelato"] as const;
 export type DelGruppo = (typeof DEL_GRUPPO)[number];
 export const delGruppo = (k: string): k is DelGruppo => (DEL_GRUPPO as readonly string[]).includes(k);
-/** Le due liste di link: chi è pubblicato per questi giocatori, e quali indizi hanno trovato. */
-const LISTE = { svelata: "svelate", svelato: "scoperti" } as const;
+/** Le liste di link: chi è pubblicato per questi giocatori, di chi vedono anche la mappa, quali indizi hanno trovato. */
+export const LISTE = { svelata: "svelate", mappa_svelata: "mappe_svelate", svelato: "scoperti" } as const;
+export const inLista = (k: DelGruppo): k is keyof typeof LISTE => k in LISTE;
 /** Quello che nel mondo riguarda in realtà la campagna: passa alla prima che nasce. */
 export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati", "cassa", "aggiunte", "tracce"];
 
@@ -54,7 +55,7 @@ export function scriviDelGruppo(
   e: (v: unknown) => boolean,
   link: (detto: string) => string,
 ) {
-  if (k === "svelata" || k === "svelato") {
+  if (inLista(k)) {
     const senza = lista(fm[LISTE[k]]).filter((v) => !e(v));
     if (valore === true) senza.push(link(""));
     if (senza.length) fm[LISTE[k]] = senza;

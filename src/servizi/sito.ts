@@ -10,6 +10,8 @@ import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
 
 const LATO_MASSIMO = 900;
+/** Su una mappa si leggono i nomi. */
+const LATO_MAPPA = 1600;
 
 export class Sito {
   constructor(private p: Nucleo) {}
@@ -69,6 +71,7 @@ export class Sito {
       sito(dati.mondo, pagine, trova, {
         aspetto: dati.aspettoSito,
         premessa: senzaLink(this.premessa()),
+        mondoId: this.p.indice.mondo()?.file.path ?? "",
       }),
     );
     const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
@@ -99,6 +102,8 @@ export class Sito {
         sessione: { numero: numero(n.fm.numero) ?? 0, quando: testo(n.fm.quando) },
       }),
       ...(n.fm.citta ? { pianta: await this.p.piante.immagine(n) } : {}),
+      ...(n.fm.mappa_svelata === true && { mappa: await this.figura(await this.p.platea.mappaLetta(n), LATO_MAPPA) }),
+      ...(n.fm.stemma ? { stemma: true } : {}),
       immagine: await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
     };
   }
@@ -126,10 +131,10 @@ export class Sito {
     }
   }
   /** L'immagine dentro la pagina, ridotta: il sito resta un file solo. */
-  private async figura(f: TFile | null): Promise<string> {
+  private async figura(f: TFile | null, lato = LATO_MASSIMO): Promise<string> {
     if (!f || !eImmagine(f.path)) return "";
     try {
-      return (await suFoglio(this.p.app, f, LATO_MASSIMO)).toDataURL("image/webp", 0.8);
+      return (await suFoglio(this.p.app, f, lato)).toDataURL("image/webp", 0.8);
     } catch {
       return "";
     }

@@ -17,7 +17,10 @@ import type { Nota } from "./indice";
 export const SITO = "https://azgaar.github.io/Fantasy-Map-Generator/";
 const REGISTRO = "_gdr/azgaar.json",
   CARTELLA = "Mappe",
-  LARGA = 2200;
+  LARGA = 2200,
+  /** Chilometri in un giorno a piedi, a passo normale, e quanto una strada è più lunga della linea dritta. */
+  A_PIEDI = 36,
+  TORTUOSA = 1.25;
 
 type Presa = {
   /** Come si chiama nella mappa, e come si chiama qui. */
@@ -40,6 +43,8 @@ type Registro = {
   impronta: number;
   scelte: Scelte;
   immagine: string;
+  /** Quanto è larga e alta la mappa, in chilometri. */
+  misura?: [number, number];
   cose: Record<string, Presa>;
 };
 type Fatte = (n: number, di: number) => void;
@@ -442,12 +447,31 @@ export class Azgaar {
     if (f && Platform.isDesktop) app.showInFolder?.(f.path);
   }
 
+  /** Quanto c'è da camminare fra due posti della mappa: la linea dritta, più quello che ci aggiungono le strade. */
+  strada(da: Nota[], a: Nota): { km: number; giorni: number } | null {
+    const { misura, cose } = this.registro ?? {},
+      dove = (n: Nota | undefined) => {
+        const id = testo(n?.fm.azgaar);
+        return id.startsWith("terra:") ? undefined : cose?.[id]?.dove;
+      },
+      qui = dove(da.find((n) => dove(n))),
+      la = dove(a);
+    if (!misura || !qui || !la) return null;
+    const km = Math.hypot((la.x - qui.x) * misura[0], (la.y - qui.y) * misura[1]) * TORTUOSA;
+    return { km: Number(km.toPrecision(2)), giorni: Math.max(1, Math.round(km / A_PIEDI)) };
+  }
+
   // --- Il disegno ---
+  private misura(m: Mappa): [number, number] {
+    const km = m.passo.quanto * (/^mi/i.test(m.passo.unita) ? 1.61 : 1);
+    return [m.larga * km, m.alta * km];
+  }
   /** La mappa del mondo, coi luoghi al loro posto: una scena di Atlas, o un'immagine se Atlas non c'è. */
   private async disegna(m: Mappa, nn: Nascita[]) {
     const { p } = this,
       r = this.registro!,
       file = await p.notaMondo();
+    r.misura = this.misura(m);
     if (!file || !m.terra) return;
     const atlas = !!p.atlas.api,
       immagine = await dipingi(m, nn, !atlas);

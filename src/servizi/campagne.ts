@@ -1,7 +1,7 @@
 // CAMPAGNE: quale si gioca, che giorno è per ognuna, e dove si scrive quello che vale per un gruppo solo.
 import { Notice, type TFile } from "obsidian";
 import { leggiData } from "../cuore/calendario";
-import { DAL_MONDO, DEL_GRUPPO, scriviDelGruppo, type DelGruppo } from "../cuore/campagne";
+import { DAL_MONDO, DEL_GRUPPO, inLista, LISTE, scriviDelGruppo, type DelGruppo } from "../cuore/campagne";
 import { destinazione, type Tipo } from "../cuore/modello";
 import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -100,7 +100,7 @@ export class Campagne {
       return detto ? nudo.replace("]]", `|${detto}]]`) : nudo;
     };
     await this.p.note.cambiaFm(campagna, (fm) => {
-      const gia = k === "svelata" ? fm.svelate : k === "svelato" ? fm.scoperti : fm.rapporti;
+      const gia = inLista(k) ? fm[LISTE[k]] : fm.rapporti;
       if (seManca && lista(gia).some(e) && k !== "confidenza") return;
       scriviDelGruppo(fm, k, valore, this.scala(), e, link);
     });
