@@ -1717,7 +1717,11 @@ prova("la pianta di una città: un numero diventa una nota, e in Atlas arriva co
   await qui("button", { hasText: "Disegna la pianta" }).click();
   await attendi(1500);
   assert.match(await leggi("Luoghi/Porto Livido.md"), /acqua: costa/);
-  await qui('.gdr-citta-disegno .mapsmith-badge[data-place="1"]').click({ force: true });
+  // Il disegno cambia ogni volta: al centro della finestra, il numero non finisce sotto la barra di stato.
+  const numero = qui('.gdr-citta-disegno .mapsmith-badge[data-place="1"]');
+  await numero.evaluate((x) => x.scrollIntoView({ block: "center" }));
+  await attendi(300);
+  await numero.click();
   await qui(".gdr-citta button", { hasText: "Fanne una nota" }).click();
   await attendi(1800);
   const nata = await dentro((n) => {

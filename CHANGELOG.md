@@ -2,8 +2,6 @@
 
 ## 0.3.0
 
-In preparazione.
-
 **Novità**
 
 - **Il tuo gioco:** «Un altro gioco», nelle impostazioni o al primo avvio, chiede come si tira e quali valori ha un personaggio. Ne vengono scheda, tiri e statistiche delle creature, per giochi come Pathfinder, Il richiamo di Cthulhu o uno inventato da voi. Un gioco scritto da altri si aggiunge aprendo il suo file.
@@ -20,7 +18,6 @@ In preparazione.
 - **Aiuti e ostacoli:** accanto ai tiri di una scheda, un numero che vale per il prossimo: dadi in più, un valore più alto o un bonus, secondo il gioco.
 - **Regole e giochi dentro Obsidian:** i file si cambiano da una finestra, anche dal telefono, e mentre scrivi dice che cosa non va e a quale riga. Prima serviva un editor di testo.
 - **Sessione sul telefono:** in «Gioca», i titoli delle parti restano in alto e un tocco ci porta: per scrivere un appunto non si risale più tutta la nota.
-
 - **Parole più chiare:** ogni campo dice che cosa ci va, e in una scheda non ci sono più due voci con lo stesso nome. «Segreto» è «Retroscena», «Informazioni» è «Che cosa sa», «Interpretazione» è «Voce e modi». Fra i bottoni, «Compila» è «Modifica», e i collegamenti stanno in «Collegamenti». Le note già scritte non cambiano.
 - **Schede in tre righe:** note da creare, campi vuoti e strumenti come orologio e immagine non sono più mescolati.
 
@@ -28,6 +25,8 @@ In preparazione.
 
 - **Tiri salvezza di Cairn:** con Atlas acceso sparivano dalla scheda delle creature.
 - **File scritti male:** gli errori sono tutti in italiano. Una parola sbagliata in un gioco, come «campo» per «campi», prima passava in silenzio.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.3.0.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.3.0.zip`.
 
 ## 0.2.0
 
