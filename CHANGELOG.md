@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-In preparazione.
+Parti da una mappa di Azgaar, fai vedere le cose ai giocatori, e chiudi la serata in un clic.
 
 **Novità**
 
@@ -24,6 +24,8 @@ In preparazione.
 - «Prepara», la prima volta, propone un paese da cui cominciare e non un regno intero.
 - La ricerca non offre più di creare una nota che c'è già, e fra le mappe per uno scontro non compaiono gli stemmi.
 - Uno stemma nell'elenco del sito si vede intero.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.4.0.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano, e anche il tuo Leggimi: quello nuovo è nel pacchetto intero. Per cominciare da zero scarica invece `gdr-vault-0.4.0.zip`.
 
 ## 0.3.1
 
