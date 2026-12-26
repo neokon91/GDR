@@ -8,6 +8,7 @@ In preparazione.
 
 - **Il tuo gioco:** «Un altro gioco», nelle impostazioni o al primo avvio, chiede come si tira e quali valori ha un personaggio. Ne vengono scheda, tiri e statistiche delle creature, per giochi come Pathfinder, Il richiamo di Cthulhu o uno inventato da voi. Un gioco scritto da altri si aggiunge aprendo il suo file.
 - **La pianta di una città:** nella scheda di un insediamento, «Disegna la pianta». Grandezza, acqua, rilievi e mura si scelgono; i luoghi numerati hanno già un nome, chi li gestisce e un aggancio, e con un tocco diventano note. «Porta in Atlas» ne fa una scena coi segnaposti al loro posto.
+- **Stemmi:** in una casata, un regno o una gilda, il quadrato accanto al nome disegna lo stemma. Parte da quello che la nota dice già: «sole nero su campo bianco» esce così. Figura, colori, campo e scudo si cambiano, e il disegno si vede nella scheda, nel sito e sui segnalini di Atlas.
 - **Il tuo gioco anche in Atlas:** i segnalini dei giochi creati con «Un altro gioco» hanno punti e statblock.
 - **Ritirare un pezzo solo:** in «Improvvisa», il dado accanto a una riga cambia quella e lascia il resto.
 - **Quanto bene riesce un tiro:** un gioco può avere i suoi gradi, e il risultato li dice: successo arduo ed estremo, critico a 10 dalla difficoltà, «riesce, ma a un prezzo», quanti successi su tanti dadi.

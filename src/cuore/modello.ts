@@ -197,6 +197,7 @@ export const RISERVATE = new Set([
   "tracce",
   "aggiunte",
   "citta",
+  "stemma",
   "mappa",
   "fonte",
   "statblock",

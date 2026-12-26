@@ -47,6 +47,7 @@ writeFileSync(
   [
     ["GDR Nucleo", "LICENSE"],
     ["Mapsmith", "src/esterni/mapsmith/LICENSE"],
+    ["Figure degli stemmi (game-icons.net)", "src/esterni/game-icons/LICENSE"],
     ...["preact", "handlebars", "yaml"].map((l) => [l, join("node_modules", l, "LICENSE")]),
   ]
     .map(([n, f]) => `=== ${n} ===\n\n${readFileSync(f, "utf8").trim()}\n`)

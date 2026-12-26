@@ -1737,6 +1737,40 @@ prova("la pianta di una città: un numero diventa una nota, e in Atlas arriva co
   assert.deepEqual(pins, [true]);
 });
 
+prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso file", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro((n) =>
+    n.note.crea("fazione", "Casa Merlana", { genere: "famiglia", simbolo: "sole nero su campo bianco" }),
+  );
+  await attendi(1500);
+  await nota("Casa Merlana");
+  await qui("button[aria-label='Disegna lo stemma']").click();
+  const finestra = pagina.locator(".gdr-componi-stemma");
+  assert.match(
+    await finestra.locator("figcaption").innerText(),
+    /^D'argento.*al sole di nero|^D'argento.*soli di nero/,
+  );
+  await finestra.locator("button", { hasText: "Usa questo stemma" }).click();
+  await attendi(1500);
+  let testo = await leggi("Fazioni/Casa Merlana.md");
+  assert.match(testo, /simbolo: sole nero su campo bianco/);
+  assert.match(testo, /immagine: .*Stemma - Casa Merlana\.svg/);
+  await qui(".gdr-testata img").click();
+  await finestra.locator("[aria-label='Colore della figura'] [aria-label='rosso']").click();
+  await finestra.locator("button", { hasText: "Usa questo stemma" }).click();
+  await attendi(1500);
+  testo = await leggi("Fazioni/Casa Merlana.md");
+  assert.match(testo, /colore_figura: rosso/);
+  const file = await dentro(() =>
+    app.vault
+      .getFiles()
+      .filter((f) => f.name.startsWith("Stemma - Casa Merlana"))
+      .map((f) => f.name),
+  );
+  assert.deepEqual(file, ["Stemma - Casa Merlana.svg"]);
+  assert.ok(await qui(".gdr-testata img").evaluate((i) => i.naturalWidth > 0));
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

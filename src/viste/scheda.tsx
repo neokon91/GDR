@@ -9,6 +9,7 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { BottoneAnnulla, Icona, useMondo } from "./comuni";
 import { Tracce } from "./aggiunte";
+import { FinestraStemma } from "../finestre/stemma";
 import { PiantaCitta } from "./citta";
 import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
@@ -157,6 +158,16 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             titolo: "Orologio",
             sotto: "Conto alla rovescia: a ogni passo succede qualcosa",
             fai: () => void p.tempo.passi(nota, 6),
+          },
+        ]
+      : []),
+    ...(tipo.scheda.immagine === "stemma" && (!img || fm.stemma)
+      ? [
+          {
+            icona: "shield",
+            titolo: "Stemma",
+            sotto: fm.stemma ? "Cambia colori e figura" : "Disegnato qui, da quello che la nota già dice",
+            fai: () => new FinestraStemma(p, nota).open(),
           },
         ]
       : []),

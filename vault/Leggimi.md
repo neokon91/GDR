@@ -90,6 +90,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## Personalizzazione
 
 - **Un altro gioco:** *Impostazioni → GDR Nucleo → Un altro gioco* crea quello che ti manca: dici come si tira, le caratteristiche e i punti, e ne vengono scheda e tiri per personaggi e creature. In Atlas i segnalini hanno i loro punti.
+- **Stemma:** in una fazione, tocca il quadrato accanto al nome. Se il campo «Simbolo» è vuoto lo riempie; se c'è già, il disegno lo segue. Un avviso dice quando i colori scelti da lontano non si distinguono.
 - **Pianta di una città:** in un luogo di tipo «insediamento», linguetta «Ambiente», «Disegna la pianta». Tocca un numero per sapere che cos'è e farne una nota. Se cambi disegno, i numeri vanno ad altri luoghi: fallo prima di creare le note.
 - **Prove lunghe e tempo vero:** in «Gioca». «Fuga sui tetti 4/2» conta quattro successi prima di due fallimenti; «Torcia 60» conta un'ora d'orologio. A Obsidian chiuso il tempo passa lo stesso, ma l'avviso arriva solo se è aperto.
 - **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, e solo per la campagna che state giocando. Si segnano in «Gioca» e nella scheda di ogni giocante. «Una vostra» ne crea un'altra: un nome, un massimo, che cosa succede a certe soglie. Spegnerne una non cancella quello che avete segnato.

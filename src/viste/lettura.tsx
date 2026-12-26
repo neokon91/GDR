@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { FinestraStemma } from "../finestre/stemma";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import {
@@ -207,7 +208,9 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   const lette = risposte.filter((c) => !risponde(c));
   const risposteLette = lette.length > 0 && <div class="gdr-risposte">{elenco(lette)}</div>;
   const chieste = new Set(inVoce ? daChiedere(tipo, fm).map((d) => d.campo) : []);
-  const ritratto = scheda.immagine === "ritratto";
+  const conStemma = scheda.immagine === "stemma",
+    ritratto = scheda.immagine === "ritratto" || conStemma,
+    componi = () => new FinestraStemma(p, nota).open();
   const conTesto = sezioni.length > 0;
   return (
     <>
@@ -229,13 +232,19 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
               {comando}
             </div>
             {img ? (
-              <img src={img} alt={nota.nome} />
+              <img
+                src={img}
+                alt={nota.nome}
+                {...(conStemma && fm.stemma
+                  ? { class: "gdr-si-preme", title: "Cambia lo stemma", onClick: componi }
+                  : {})}
+              />
             ) : (
               ritratto && (
                 <button
                   class="gdr-senza-ritratto"
-                  aria-label="Scegli un'immagine"
-                  onClick={() => p.note.scegliImmagine(nota.file)}
+                  aria-label={conStemma ? "Disegna lo stemma" : "Scegli un'immagine"}
+                  onClick={() => (conStemma ? componi() : p.note.scegliImmagine(nota.file))}
                 >
                   <Icona nome={tipo.icona} />
                 </button>

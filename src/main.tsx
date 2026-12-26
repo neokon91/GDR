@@ -29,6 +29,7 @@ import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
 import { Piante } from "./servizi/citta";
+import { Stemmi } from "./servizi/stemmi";
 import type { Rovescia } from "./cuore/conto-alla-rovescia";
 import { Tempo } from "./servizi/tempo";
 import { TempoReale } from "./servizi/tempo-reale";
@@ -111,6 +112,7 @@ export default class Nucleo extends Plugin {
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
   piante = new Piante(this);
+  stemmi = new Stemmi(this);
   tempoReale = new TempoReale(this);
   agganci = new Agganci(this);
   qui = new Qui(this);
