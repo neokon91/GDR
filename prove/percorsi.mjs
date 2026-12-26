@@ -1773,6 +1773,33 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
   );
   assert.deepEqual(file, ["Stemma - Casa Merlana.svg"]);
   assert.ok(await qui(".gdr-testata img").evaluate((i) => i.naturalWidth > 0));
+  // Nel sito lo stemma c'è, e con lui il segnalino di Atlas.
+  await dentro((n) => n.note.cambiaFm(n.note.file("Fazioni/Casa Merlana.md"), (fm) => void (fm.svelata = true)));
+  await attendi(1000);
+  assert.match(
+    await leggi(await dentro((n) => n.sito.genera(false))),
+    /<h2>Casa Merlana<\/h2><img src="data:image\/webp;base64,/,
+  );
+  await dentro((n) => n.atlas.aggiornaToken(n.indice.nota("Fazioni/Casa Merlana.md")));
+  await attendi(1500);
+  assert.ok(
+    await dentro(async (n) => {
+      const { api } = n.atlas,
+        c = api.collections.list().map((x) => x.id),
+        tutti = await Promise.all(c.map((x) => api.libraryTokens.list(x)));
+      return tutti.flat().some((t) => t.name === "Casa Merlana");
+    }),
+  );
+  // Atlas apre la sua libreria sopra tutto: si chiude, o copre le prove che seguono.
+  for (let i = 0; i < 4 && (await pagina.locator(".atlas-asset-grid-virtual").count()); i++) {
+    await pagina
+      .locator(".atlas-portal-host button[aria-label*='lose' i], .atlas-portal-host button[aria-label*='hiudi' i]")
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => pagina.keyboard.press("Escape"));
+    await attendi(500);
+  }
+  assert.equal(await pagina.locator(".atlas-asset-grid-virtual").count(), 0);
 });
 
 prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli appunti", async () => {

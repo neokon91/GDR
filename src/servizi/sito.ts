@@ -6,6 +6,7 @@ import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
 import { nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
 import type Nucleo from "../main";
+import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
 
 const LATO_MASSIMO = 900;
@@ -111,17 +112,7 @@ export class Sito {
   private async figura(f: TFile | null): Promise<string> {
     if (!f || !eImmagine(f.path)) return "";
     try {
-      const img = new Image();
-      img.src = this.p.app.vault.getResourcePath(f);
-      await img.decode();
-      const larga = img.naturalWidth || LATO_MASSIMO;
-      const alta = img.naturalHeight || LATO_MASSIMO;
-      const k = Math.min(1, LATO_MASSIMO / Math.max(larga, alta));
-      const c = createEl("canvas");
-      c.width = Math.max(1, Math.round(larga * k));
-      c.height = Math.max(1, Math.round(alta * k));
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL("image/webp", 0.8);
+      return (await suFoglio(this.p.app, f, LATO_MASSIMO)).toDataURL("image/webp", 0.8);
     } catch {
       return "";
     }

@@ -1,5 +1,13 @@
 # Novità
 
+## 0.3.1
+
+**Correzioni**
+
+- **Immagini nel sito e in Atlas:** ritratti e stemmi mancavano dal sito dei giocatori, e un segnalino con un'immagine non arrivava in Atlas. Ora ci sono.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.3.1.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.3.1.zip`.
+
 ## 0.3.0
 
 **Novità**
