@@ -1,5 +1,9 @@
 # Novità
 
+## 0.3.0
+
+In preparazione.
+
 ## 0.2.0
 
 **Novità**
