@@ -100,7 +100,7 @@ function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: st
       {gruppo.filter(aperti).map(uno)}
       {senza.length > 0 && (
         <details>
-          <summary>{senza.length === gruppo.length ? "Cominciane uno" : "Chi non ne ha uno"}</summary>
+          <summary>{senza.length === gruppo.length ? "Nuovo progetto" : "Chi non ne ha uno"}</summary>
           {senza.map(uno)}
         </details>
       )}

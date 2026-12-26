@@ -469,7 +469,7 @@ function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: s
       {note.slice(prima).reverse().map(riga)}
       {prima > 0 && (
         <details>
-          <summary>Quelle di prima ({prima})</summary>
+          <summary>Precedenti ({prima})</summary>
           {note.slice(0, prima).reverse().map(riga)}
         </details>
       )}
