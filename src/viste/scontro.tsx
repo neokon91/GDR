@@ -57,16 +57,16 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
       />
       <div class="gdr-riga">
         <button onClick={() => p.scontri.scegliChi(path)}>
-          <Icona nome="user-plus" /> Dal mondo
+          <Icona nome="user-plus" /> Aggiungi dal mondo
         </button>
         {p.contenuti.voci().length > 0 && (
           <button onClick={() => p.contenuti.consulta()}>
-            <Icona nome="book-open" /> Catalogo
+            <Icona nome="book-open" /> Aggiungi dal catalogo
           </button>
         )}
         {p.atlas.api && gruppo.length > 0 && (
           <button onClick={() => void p.atlas.gruppo(gruppo)}>
-            <Icona nome="users" /> Gruppo in Atlas
+            <Icona nome="users" /> Porta il gruppo in Atlas
           </button>
         )}
       </div>

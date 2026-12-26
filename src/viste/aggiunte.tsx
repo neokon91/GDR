@@ -43,7 +43,7 @@ export function RegoleAlTavolo({ p }: { p: Nucleo }) {
             class="gdr-piccolo"
             onClick={() => new FinestraRegola(p, (id) => void p.aggiunte.accendi(id, true)).open()}
           >
-            <Icona nome="plus" /> Una vostra
+            <Icona nome="plus" /> Crea una regola
           </button>
         </>
       )}

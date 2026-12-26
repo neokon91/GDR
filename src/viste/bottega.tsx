@@ -61,7 +61,7 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
             >
               <Icona nome="minus" />
             </button>
-            <b>{ritocco ? `Prezzi ${ritocco > 0 ? "+" : "−"}${Math.abs(ritocco)}%` : "Prezzi giusti"}</b>
+            <b>{ritocco ? `Prezzi ${ritocco > 0 ? "+" : "−"}${Math.abs(ritocco)}%` : "Prezzi normali"}</b>
             <button
               class="gdr-x clickable-icon"
               aria-label="Prezzi più alti"
@@ -76,6 +76,9 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
             {resta.length ? scriviSomme(resta) : "vuota"})
           </label>
         </div>
+      )}
+      {gruppo.length > 0 && merce.some((x) => !x.consuma && x.merce.quanti !== 0) && (
+        <p class="gdr-piano">Accanto al prezzo, scegli chi compra.</p>
       )}
       {merce.map((x) => {
         const { nome, quanti } = x.merce,

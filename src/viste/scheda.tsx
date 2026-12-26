@@ -104,9 +104,9 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
   );
 }
 
-const LEGAMI = "Legami";
+const LEGAMI = "Collegamenti";
 /**
- * La scheda si legge; «Compila» mostra tutti i campi del suo genere in fila, per chi sta costruendo. Una nota appena
+ * La scheda si legge; «Modifica» mostra tutti i campi del suo genere in fila, per chi sta costruendo. Una nota appena
  * nata si apre già così, e ci resta finché non si dice «Leggi»: non cambia forma sotto le dita.
  */
 function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?: "sopra" | "sotto" }) {
@@ -270,7 +270,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     <span class="gdr-comandi">
       <BottoneAnnulla p={p} path={path} />
       <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
-        <Icona nome={compila ? "eye" : "list-checks"} /> {compila ? "Leggi" : "Compila"}
+        <Icona nome={compila ? "check" : "pencil"} /> {compila ? "Fatto" : "Modifica"}
       </button>
     </span>
   );

@@ -1,4 +1,5 @@
 // SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
+import type { IdTipo } from "../cuore/entita";
 import { stringify } from "yaml";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
@@ -341,7 +342,7 @@ export class Sessioni {
     return out;
   }
   /** Un nome scritto in fretta diventa una nota, già collegata a ogni riga che lo dice. Chi è una persona sta dove siete. */
-  async nasce(s: Nota, nome: string, tipo: string) {
+  async nasce(s: Nota, nome: string, tipo: IdTipo) {
     const qui = tipo === "personaggio" ? this.p.qui.luogo() : null;
     await this.p.annulla.insieme(async () => {
       const f = await this.p.note.crea(tipo, nome, {

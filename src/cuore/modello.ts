@@ -1,6 +1,7 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
+import type { IdRelazione, IdTipo } from "./entita";
 import { leggiGradi, type Gradi } from "./gradi";
 import { idStatblock } from "./statblock";
 import { controlla, rendi } from "./modelli";
@@ -61,7 +62,7 @@ export type Domanda = { campo: string; domanda: string };
 /** Una nota che può nascere da questa, già collegata; `per`, solo da questi generi. */
 export type Partenza = {
   nome: string;
-  tipo: string;
+  tipo: IdTipo;
   relazione: string;
   inversa: boolean;
   genere: string;
@@ -73,7 +74,7 @@ export const campoFrase = (t: Tipo): string =>
 /** Una nota che si scrive a domande, col testo al centro. Le voci del catalogo sono un'altra cosa. */
 export type PaginaVoce = { domande: Domanda[] };
 export type Tipo = {
-  id: string;
+  id: IdTipo;
   nome: string;
   icona: string;
   cartella: string;
@@ -104,7 +105,7 @@ export type Tipo = {
   nasce: Dati;
 };
 export type Relazione = {
-  id: string;
+  id: IdRelazione;
   etichetta: string;
   inversa: string;
   da: string[];
@@ -430,7 +431,7 @@ const partenze = (v: unknown): Partenza[] =>
       r = testo(a.relazione);
     return {
       nome,
-      tipo: testo(a.tipo),
+      tipo: testo(a.tipo) as IdTipo,
       relazione: r.replace(/^-/, ""),
       inversa: r.startsWith("-"),
       genere: testo(a.genere),
@@ -481,7 +482,8 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
           guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
     if (generi.length) suoi.unshift(campoGenere(generi, testo(t.genere)));
     tipi.push({
-      id,
+      // Anche i tipi del vault: il codice non li nomina, e per lui sono come gli altri.
+      id: id as IdTipo,
       nome,
       icona: testo(t.icona) || "file",
       cartella,
@@ -508,7 +510,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       nasce: oggetto(t.nasce),
     });
   }
-  const noti = new Set(tipi.map((t) => t.id));
+  const noti = new Set<string>(tipi.map((t) => t.id));
   const relazioni: Relazione[] = [];
   for (const [id, x] of Object.entries(oggetto(grezzo.relazioni))) {
     const r = oggetto(x),
@@ -522,7 +524,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     }
     const etichetta = testo(r.etichetta) || id;
     relazioni.push({
-      id,
+      id: id as IdRelazione,
       etichetta,
       inversa: testo(r.inversa) || etichetta,
       da: capi(r.da),

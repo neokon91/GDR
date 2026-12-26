@@ -1,4 +1,5 @@
 // NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui.
+import type { IdTipo } from "../cuore/entita";
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
 import { proprietaRotte, scriviBlocco } from "../cuore/blocchi";
@@ -224,7 +225,7 @@ export class Note {
     }
   }
   /** Crea una nota; se in quella cartella c'è già, torna quella e non tocca niente. */
-  async crea(tipo: string, nome: string, props: Dati = {}, corpo = ""): Promise<TFile | null> {
+  async crea(tipo: IdTipo, nome: string, props: Dati = {}, corpo = ""): Promise<TFile | null> {
     const t = this.p.config.tipo(tipo);
     const pulito = titolo(nome);
     if (!t || !pulito) return null;
@@ -279,7 +280,7 @@ export class Note {
     this.cursoreNelTesto();
   }
   /** Crea e apre col cursore nello spazio per scrivere, fra la scheda e i legami. */
-  async creaEApri(tipo: string, nome: string, frase = "") {
+  async creaEApri(tipo: IdTipo, nome: string, frase = "") {
     const t = this.p.config.tipo(tipo),
       campo = t ? campoFrase(t) : "";
     // Un tipo senza una frase sua la tiene come prima riga del testo.

@@ -181,7 +181,7 @@ prova("nei campi si citano le note, i numeri stanno in una scheda sola, le note 
   await pagina.keyboard.press("Tab");
   await attendi(1200);
   assert.match(await leggi("Creature/Granchio Re.md"), /aspetto: .*sotto \[\[Moli Vecchi\]\]/);
-  await qui(".gdr-schede button", { hasText: "Gioco" }).click();
+  await qui(".gdr-schede button", { hasText: "Statistiche" }).click();
   await qui("button", { hasText: "Dati di D&D 5.5e" }).click();
   await qui(".gdr-statblock .atlas-statblock").waitFor();
   assert.equal(await qui(".atlas-sb-note-panel:not(.atlas-sb-values-sheet):visible").count(), 0);
@@ -265,7 +265,7 @@ prova("la scheda del gioco si riempie dal mondo, segue chi la riempie e rispetta
   // Il mondo resta suo: il popolo non sa di essere un nano, se non nella riga del gioco.
   assert.doesNotMatch(await leggi("Popoli/Genti della pietra.md"), /scurovisione|velocita/);
   await nota("Orsa");
-  await qui(".gdr-schede button", { hasText: "Gioco" }).click();
+  await qui(".gdr-schede button", { hasText: "Statistiche" }).click();
   assert.match(await qui(".gdr-da-dove").innerText(), /Genti della pietra: [\s\S]*velocità[\s\S]*Carsico: lingue/);
   await qui("button", { hasText: "Dati di D&D 5.5e" }).click();
   await attendi(2000);
@@ -328,7 +328,7 @@ prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce 
 prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   await nota("Mara");
-  const compila = qui(".gdr-scheda button", { hasText: "Compila" });
+  const compila = qui(".gdr-scheda button", { hasText: "Modifica" });
   if (await compila.count()) await compila.first().click();
   await qui(".gdr-schede button", { hasText: "Panoramica" }).focus();
   await pagina.keyboard.press("ArrowRight");
@@ -570,7 +570,7 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
     await n.note.apri(await n.note.crea("personaggio", "Tosca Brandi", { genere: "giocante" }));
   });
   await attendi(1500);
-  await qui('[role="tab"]', { hasText: "Gioco" }).click();
+  await qui('[role="tab"]', { hasText: "Statistiche" }).click();
   await attendi(700);
   await qui(".gdr-giocante textarea").first().click();
   for (const x of ["guerriero", "3", "soldato", "16", "14", "13", "10", "12", "8"]) {
@@ -644,7 +644,7 @@ prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce
     n.note.cambiaTesto("Mondo/Astaria.md", (t) => t.replace(/\n{2,}```gdr-legami/, "\n```gdr-legami")),
   );
   await attendi(900);
-  await qui(".gdr-domande button", { hasText: "Racconta con parole tue" }).click();
+  await qui(".gdr-domande button", { hasText: "Scrivi il testo" }).click();
   await pagina.keyboard.type("Nessuna mappa dura un anno.");
   await attendi(2600);
   assert.match(await leggi("Mondo/Astaria.md"), /\nNessuna mappa dura un anno\.\n+```gdr-legami/);
@@ -1355,7 +1355,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await dentro((n) => n.note.crea("creatura", "Verme di brace"));
   await attendi(900);
   await nota("Verme di brace");
-  await qui('[role="tab"]', { hasText: "Gioco" }).click();
+  await qui('[role="tab"]', { hasText: "Statistiche" }).click();
   await qui("button", { hasText: "Numeri per grado di sfida" }).click();
   await qui(".gdr-misura select").first().selectOption("2");
   await qui("button", { hasText: "Scrivi i numeri" }).click();
@@ -1587,7 +1587,7 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   });
   await attendi(1500);
   await nota("Cosa nel pozzo");
-  await qui("[role=tab]", { hasText: "Gioco" }).click();
+  await qui("[role=tab]", { hasText: "Statistiche" }).click();
   await qui(".gdr-gioco button", { hasText: "Mente" }).waitFor({ timeout: 10000 });
   const modello = "atlas-vtt/statblock-templates/Creatura Prove d'orrore.atlastemplate";
   assert.ok(await dentro((n, x) => app.vault.adapter.exists(x), modello));
@@ -1628,7 +1628,7 @@ prova(
     }
     assert.match(await leggi(dove), /aggiunte:\n\s+- stress\n\s+- bilancio/);
 
-    await qui("button", { hasText: "Una vostra" }).first().click();
+    await qui("button", { hasText: "Crea una regola" }).first().click();
     await pagina.locator("#gdr-regola-nome").fill("Sospetto");
     await pagina.locator("#gdr-regola-del").selectOption("gruppo");
     await pagina.locator("#gdr-regola-massimo").fill("3");

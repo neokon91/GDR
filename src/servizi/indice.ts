@@ -11,6 +11,7 @@ import {
   type Modello,
   type Relazione,
 } from "../cuore/modello";
+import type { IdTipo } from "../cuore/entita";
 import { delleNote } from "../cuore/campagne";
 import { piano } from "../cuore/catalogo";
 import { nonCePiu } from "../cuore/conseguenze";
@@ -24,7 +25,7 @@ import { lista, numero, perNome, pieno, testo, type Dati } from "../cuore/valori
 export type Nota = {
   file: TFile;
   nome: string;
-  tipo: string;
+  tipo: IdTipo;
   /** Le proprietà come le vede la campagna che si gioca: quello che riguarda il gruppo viene dalla sua nota. */
   fm: Dati;
   /** È di un'altra campagna: al tavolo non c'entra. */
@@ -68,15 +69,15 @@ export class Indice {
   private lette = new WeakMap<TFile, Dati | undefined>();
   private leggi() {
     if (this.memoria) return this.memoria;
-    const tipi = new Set(this.modello().tipi.map((t) => t.id));
+    const tipi = new Map(this.modello().tipi.map((t): [string, IdTipo] => [t.id, t.id]));
     const note = new Map<string, Nota>();
     for (const file of this.app.vault.getMarkdownFiles()) {
       if (file.path.startsWith("_gdr/")) continue;
       const letta = this.app.metadataCache.getFileCache(file);
       const fm = letta ? (letta.frontmatter as Dati | undefined) : this.lette.get(file);
       this.lette.set(file, fm);
-      const tipo = testo(fm?.tipo);
-      if (fm && tipi.has(tipo)) note.set(file.path, { file, nome: file.basename, tipo, fm });
+      const tipo = tipi.get(testo(fm?.tipo));
+      if (fm && tipo) note.set(file.path, { file, nome: file.basename, tipo, fm });
     }
     const campagna = this.sovrapponi(note);
     const entranti = new Map<string, Legame[]>();
@@ -148,7 +149,7 @@ export class Indice {
 
   private usatiDi: { per: unknown; campi: Map<string, Set<string>> } = { per: null, campi: new Map() };
   /** I campi che almeno una nota di questo tipo ha scritto: sono quelli che a questo mondo servono. */
-  usati(tipo: string): ReadonlySet<string> {
+  usati(tipo: IdTipo): ReadonlySet<string> {
     const per = this.leggi();
     if (this.usatiDi.per !== per) this.usatiDi = { per, campi: new Map() };
     const gia = this.usatiDi.campi.get(tipo);
@@ -255,7 +256,7 @@ export class Indice {
     return out.sort((a, b) => a[0] - b[0] || perNome(a[1], b[1])).map(([, n]) => n);
   }
   /** Chi s'intende con un nome scritto a metà: «Tullia» è Tullia Ferro, se è l'unica. Si va a parole intere. */
-  intesa(q: string, tipi: Set<string>): Nota | undefined {
+  intesa(q: string, tipi: Set<IdTipo>): Nota | undefined {
     const parole = (t: string) =>
         piano(t)
           .split(/[^\p{L}\p{N}]+/u)
@@ -269,10 +270,10 @@ export class Indice {
     return this.diTipo("mondo")[0] ?? null;
   }
   /** Come `diTipo`, senza quello che è di altre campagne. */
-  alTavolo(tipo: string): Nota[] {
+  alTavolo(tipo: IdTipo): Nota[] {
     return this.diTipo(tipo).filter((n) => !n.altrui);
   }
-  diTipo(tipo: string): Nota[] {
+  diTipo(tipo: IdTipo): Nota[] {
     return this.tutte().filter((n) => n.tipo === tipo);
   }
   recenti(quante: number): Nota[] {

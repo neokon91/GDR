@@ -1,4 +1,5 @@
 // RIEPILOGO DEL MASTER: raccoglie quello che serve a una sessione e scrive la pagina da stampare.
+import type { IdRelazione } from "../cuore/entita";
 import { Notice } from "obsidian";
 import { salienti } from "../cuore/assi";
 import { leggiBlocco } from "../cuore/blocchi";
@@ -110,7 +111,7 @@ export class Riepiloghi {
     const { avventure, qui, dati, config } = this.p,
       missioni = avventure.missioni(a),
       tutte = [a, ...missioni];
-    const legate = (id: string, inversa = false) => [...new Set(tutte.flatMap((n) => qui.verso(n, id, inversa)))];
+    const legate = (id: IdRelazione, inversa = false) => [...new Set(tutte.flatMap((n) => qui.verso(n, id, inversa)))];
     const campo = (n: Nota, k: string): [string, string][] => {
       const c = config.tipo(n.tipo)?.campi.find((c) => c.chiave === k),
         v = c && leggibile(c, n.fm[k]);

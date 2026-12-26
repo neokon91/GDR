@@ -1,4 +1,5 @@
 // Quello che si muove fra una sessione e l'altra: chi si fa vivo, le fazioni, le missioni, la casa del gruppo.
+import type { ChiaveCampo } from "../cuore/entita";
 import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
 import { avanza, leggiRighe, ricorda, scriviRiga } from "../cuore/meccaniche";
@@ -12,7 +13,7 @@ import { StatoMissione } from "./incarichi";
 import { Righe } from "./righe";
 import { Affetti } from "./stagione";
 
-const campoDi = (p: Nucleo, n: Nota, chiave: string): Campo | undefined =>
+const campoDi = (p: Nucleo, n: Nota, chiave: ChiaveCampo): Campo | undefined =>
   p.config.tipo(n.tipo)?.campi.find((c) => c.chiave === chiave);
 
 type Trovato = ReturnType<Nucleo["sessioni"]["siFannoVivi"]>[number];

@@ -17,7 +17,7 @@ const chiedeGenere = (c: Campo) => (c.etichetta === "Tipo" ? "Che cos'è?" : c.e
 export function prossimaDomanda(tipo: Tipo, fm: Dati): string {
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   if (genere && !testo(fm.genere)) return chiedeGenere(genere);
-  return daChiedere(tipo, fm)[0]?.domanda ?? "Racconta con parole tue";
+  return daChiedere(tipo, fm)[0]?.domanda ?? "Scrivi il testo";
 }
 /** Le domande che riguardano questa nota e non hanno ancora risposta. */
 export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
@@ -43,7 +43,7 @@ export function Domande(props: {
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const racconta = senzaTesto && (
     <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
-      <Icona nome="pen-line" /> Racconta con parole tue
+      <Icona nome="pen-line" /> Scrivi il testo
     </button>
   );
   if (genere && !testo(fm.genere))
@@ -100,7 +100,7 @@ export function AggiungiQui({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Ti
   return (
     <section class="gdr-aggiungi-qui" ref={casa}>
       <div class="gdr-riga">
-        <span class="gdr-piano">Aggiungi</span>
+        <span class="gdr-piano">Crea o collega</span>
         {partenze.map((x) => (
           <button
             key={x.nome}

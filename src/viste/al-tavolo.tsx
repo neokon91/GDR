@@ -86,7 +86,7 @@ function UnaProva({ p, path, x }: { p: Nucleo; path: string; x: ProvaLunga }) {
         <div class="gdr-riga">
           <b>{fine ? "Riuscita." : "Fallita."}</b>
           <button class="gdr-piccolo" onClick={() => togli(true)}>
-            Nel riassunto
+            Metti nel riassunto
           </button>
         </div>
       )}

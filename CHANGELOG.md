@@ -14,12 +14,15 @@ In preparazione.
 - **Progetti dei personaggi:** imparare una lingua, aprire una bottega. Avanzano a passi in «Chiudi», e quando finiscono lo dice la sessione.
 - **Ritirare un pezzo solo:** in «Improvvisa», il dado accanto a una riga cambia quella e lascia il resto.
 - **Quanto bene riesce un tiro:** un gioco può avere i suoi gradi, e il risultato li dice: successo arduo ed estremo, critico a 10 dalla difficoltà, «riesce, ma a un prezzo», quanti successi su tanti dadi.
-- **Regole aggiuntive:** nella Home, sotto il gruppo, o nella nota della campagna. Stress, sanità, corruzione, punti destino, slancio di gruppo e domande di fine sessione si accendono sopra qualunque gioco, solo per quel gruppo. In «Gioca» si segnano con un tocco, e a certe soglie dicono che cosa succede. «Una vostra» ne crea un'altra.
+- **Regole aggiuntive:** nella Home, sotto il gruppo, o nella nota della campagna. Stress, sanità, corruzione, punti destino, slancio di gruppo e domande di fine sessione si accendono sopra qualunque gioco, solo per quel gruppo. In «Gioca» si segnano con un tocco, e a certe soglie dicono che cosa succede. «Crea una regola» ne aggiunge un'altra.
 - **Prove lunghe:** in «Gioca», per inseguimenti, rituali e fughe. «Fuga sui tetti 4/2» vuol dire quattro successi prima di due fallimenti; alla fine passa nel riassunto.
 - **Tempo vero:** «Torcia 60» conta sessanta minuti d'orologio, si mette in pausa e avvisa quando sta per finire. Va avanti anche se chiudi la nota o si spegne lo schermo.
 - **Aiuti e ostacoli:** accanto ai tiri di una scheda, un numero che vale per il prossimo: dadi in più, un valore più alto o un bonus, secondo il gioco.
 - **Regole e giochi dentro Obsidian:** i file si cambiano da una finestra, anche dal telefono, e mentre scrivi dice che cosa non va e a quale riga. Prima serviva un editor di testo.
 - **Sessione sul telefono:** in «Gioca», i titoli delle parti restano in alto e un tocco ci porta: per scrivere un appunto non si risale più tutta la nota.
+
+- **Parole più chiare:** ogni campo dice che cosa ci va, e in una scheda non ci sono più due voci con lo stesso nome. «Segreto» è «Retroscena», «Informazioni» è «Che cosa sa», «Interpretazione» è «Voce e modi». Fra i bottoni, «Compila» è «Modifica», e i collegamenti stanno in «Collegamenti». Le note già scritte non cambiano.
+- **Schede in tre righe:** note da creare, campi vuoti e strumenti come orologio e immagine non sono più mescolati.
 
 **Correzioni**
 

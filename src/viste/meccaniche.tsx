@@ -1,4 +1,5 @@
 // I pannelli delle meccaniche. Ognuno si mostra solo dove ha senso, e scrive soltanto nella nota.
+import type { ChiaveCampo } from "../cuore/entita";
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import {
@@ -42,14 +43,14 @@ const segno = (n: number) => (n > 0 ? `+${n}` : n < 0 ? String(n) : "");
 const limita = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 /** I campi di un pannello che riguardano questa nota, per chiave. */
-function suoi({ nota, tipo }: Props, ...chiavi: string[]): Record<string, Campo | undefined> {
+function suoi<K extends ChiaveCampo>({ nota, tipo }: Props, ...chiavi: K[]): Partial<Record<K, Campo>> {
   const che = cheCose(tipo.campi, nota.fm);
   return Object.fromEntries(
     chiavi.map((k) => [
       k,
       tipo.campi.find((c) => c.chiave === k && (riguarda(c, che) || testo(nota.fm[k]) || Array.isArray(nota.fm[k]))),
     ]),
-  );
+  ) as Partial<Record<K, Campo>>;
 }
 const cambia = (p: Nucleo, nota: Nota, fn: (fm: Dati) => void) => void p.note.cambiaFm(nota.file, fn);
 
@@ -158,9 +159,9 @@ function Influenza(props: Props) {
     soglie = leggiRighe(nota.fm.favori).flatMap((r) => soglia(r.testo) ?? []);
   const prossima = soglie.map((s) => s.punti).filter((n) => n > ora);
   return (
-    <Pannello titolo="Influenza del gruppo" segreto vuoto={!ora && !leggiRighe(nota.fm.favori).length}>
+    <Pannello titolo="Fiducia nel gruppo" segreto vuoto={!ora && !leggiRighe(nota.fm.favori).length}>
       <div class="gdr-riga">
-        <Conta nome="Influenza" ora={ora} metti={(n) => void p.note.scriviCampo(nota, confidenza, n || null)} />
+        <Conta nome="Fiducia" ora={ora} metti={(n) => void p.note.scriviCampo(nota, confidenza, n || null)} />
         {prossima.length > 0 && <small>prossimo favore a {Math.min(...prossima)}</small>}
       </div>
       <Righe
@@ -209,7 +210,7 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
     return d ? `più ${d > 0 ? "potente" : "debole"} di ${Math.abs(d)}` : "alla pari";
   };
   return (
-    <Pannello titolo="Posizione" segreto vuoto={!io && !passato.length}>
+    <Pannello titolo="Potere della fazione" segreto vuoto={!io && !passato.length}>
       {io ? (
         <p>
           <b>{asse.opzioni[io.influenza - 1]?.nome}</b>, posizione {io.tenuta}
@@ -284,7 +285,7 @@ export function Avanzamento(props: Props) {
             <Icona nome="plus" /> Segna una tappa
           </button>
           <button class="gdr-lieve gdr-piccolo" disabled={!ora} onClick={() => metti(ora - vale)}>
-            Indietro
+            Togli una tappa
           </button>
           <button class="gdr-lieve gdr-piccolo" disabled={!ora} onClick={fine}>
             <Icona nome="dices" /> Tira la conclusione

@@ -42,6 +42,7 @@ npm run check      # tipi, test, contenuti e vault, in dist/
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run riordina`  | Formatta tutto con Prettier (`check` rifiuta un file in disordine)                                                                  |
 | `npm run tipi`      | Controlla i tipi                                                                                                                    |
+| `npm run entita`    | Dopo aver toccato `dati/tipi.yaml`: riscrive `src/cuore/entita.ts`, coi nomi di tipi, relazioni e campi per TypeScript              |
 | `npm test`          | Prova `src/cuore`, senza Obsidian                                                                                                   |
 | `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`)                                                             |
 | `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`                                                                          |
@@ -92,7 +93,7 @@ contatto. Usa la sua API pubblica, e scrive nei suoi file solo quello che l'API 
 
 | Che cosa                        | Dove                                            | Quando                                                        |
 | ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------- |
-| Un incontro                     | `encounters/` della raccolta                    | «Porta in Atlas», «Gruppo in Atlas»                           |
+| Un incontro                     | `encounters/` della raccolta                    | «Porta in Atlas», «Porta il gruppo in Atlas»                  |
 | Condizioni e quadretti          | `collection.json`                               | Una volta sola, se la raccolta non ha già un sistema          |
 | I segnaposti dei luoghi         | i `pins` della scena, e nient'altro             | «Metti i luoghi sulla mappa»; se è aperta, si chiude e riapre |
 | Che cosa contengono le stanze   | la nota di un dungeon generato, fra `%%gdr:…%%` | A ogni modifica delle stanze                                  |
@@ -159,7 +160,7 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   scritti senza link. Missioni, indizi e scontri non hanno `voce`: al tavolo si consultano.
 - **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, dati brevi, legami in cima, citazione, carte in
   vista e se le carte sono passi; il resto va diviso per sezione, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
-  «Compila» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.
+  «Modifica» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.
 - **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde, il tesoro. Quelle di un
   dungeon generato hanno anche `numero`, lo stesso del segnaposto, e `pianta`, uscite e arredi. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.

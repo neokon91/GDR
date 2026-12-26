@@ -1,5 +1,6 @@
 // GENERATORI: una cosa nuova pronta da giocare, coi campi della sua scheda già riempiti. Le colonne sono in
 // `dati/generatori.yaml`; quello che pescano dal mondo lo dà chi li chiama.
+import type { IdTipo } from "./entita";
 import { parse } from "yaml";
 import { lista, oggetto, testo } from "./valori";
 
@@ -8,7 +9,7 @@ export type Generatore = {
   nome: string;
   icona: string;
   /** Che nota nasce, se la tieni. Vuoto, resta un appunto. */
-  tipo: string;
+  tipo: IdTipo | "";
   genere: string;
   /** Come si chiama: un modello coi nomi delle colonne. */
   titolo: string;
@@ -32,7 +33,7 @@ export function leggiGeneratori(yaml: string): Generatore[] {
       id,
       nome: testo(g.nome),
       icona: testo(g.icona),
-      tipo: testo(g.tipo),
+      tipo: testo(g.tipo) as IdTipo | "",
       genere: testo(g.genere),
       titolo: testo(g.titolo),
       campi: testi(g.campi),

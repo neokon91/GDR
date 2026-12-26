@@ -1,5 +1,6 @@
 // REPUTAZIONE: che cosa pensano del gruppo una fazione, un posto o un popolo, e chi ne fa parte. Niente cambia da solo:
 // il plugin propone, chi conduce conferma, e il perché resta scritto.
+import type { IdRelazione } from "../cuore/entita";
 import { ricorda } from "../cuore/meccaniche";
 import { atteggiamento, muovi, riflesso, type Appartenenza, type Atteggiamento } from "../cuore/reputazione";
 import { testo } from "../cuore/valori";
@@ -13,7 +14,7 @@ const VIE = [
   { id: "serve", peso: 3, come: "serve" },
   { id: "appartiene_a", peso: 2, come: "appartiene a" },
   { id: "si_trova_in", peso: 1, come: "vive a" },
-];
+] satisfies { id: IdRelazione; peso: number; come: string }[];
 export type Proposta = { nota: Nota; da: string; a: string; perche: string };
 
 export class Reputazioni {

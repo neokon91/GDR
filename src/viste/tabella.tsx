@@ -31,7 +31,7 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
         <Tieni
           key={ultimo.numero + ultimo.testo}
           p={p}
-          tipo={testo(nota?.fm.esce)}
+          tipo={p.config.tipo(testo(nota?.fm.esce))?.id ?? ""}
           nome=""
           campi={{ in_breve: senzaLink(ultimo.testo) }}
         />

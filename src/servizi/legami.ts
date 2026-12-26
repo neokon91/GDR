@@ -1,4 +1,5 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
+import type { IdTipo } from "../cuore/entita";
 import { Notice, type TFile } from "obsidian";
 import {
   campoFrase,
@@ -31,7 +32,7 @@ export class Legami {
         if (!eVoce(v)) this.scegliRelazione(n, v);
         return;
       }
-      const crea = async (tipo: string) => {
+      const crea = async (tipo: IdTipo) => {
         const f = await this.p.note.crea(tipo, v);
         if (f) this.scegliRelazione(n, { file: f, nome: f.basename, tipo, fm: {} });
       };

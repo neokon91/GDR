@@ -22,7 +22,7 @@ export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: un
       <div class="gdr-riga">
         {frase && annota && !giaDetto(note, frase) && (
           <button class="gdr-piccolo" onClick={() => annota(frase)}>
-            <Icona nome="pencil-line" /> Negli appunti
+            <Icona nome="pencil-line" /> Metti negli appunti
           </button>
         )}
         {nati.length ? (

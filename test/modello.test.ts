@@ -35,7 +35,7 @@ test("il modello del nucleo è integro e l'utente lo estende", () => {
     guai,
   );
   assert.equal(u.tipi.length, 17);
-  assert.equal(u.tipi.find((t) => t.id === "nave")!.cartella, "Navi");
+  assert.equal(u.tipi.find((t) => (t.id as string) === "nave")!.cartella, "Navi");
   assert.ok(u.tipi.find((t) => t.id === "luogo")!.campi.some((c) => c.chiave === "tensione"));
   assert.equal(guai.length, 1);
   assert.equal(leggiModello(BASE, "tipi: [", []).tipi.length, 16);
@@ -125,7 +125,7 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
   // Nel vocabolario non resta niente che nessuno usa, e un pacchetto non ridefinisce un campo del nucleo.
   for (const k of Object.keys(vocabolario)) assert.ok(usati.has(k), k);
   for (const k of Object.keys(parse(profondo).campi)) assert.ok(!(k in parse(BASE).campi), k);
-  const relazioni = new Set(m.relazioni.map((r) => r.id));
+  const relazioni = new Set<string>(m.relazioni.map((r) => r.id));
   for (const t of m.tipi) {
     for (const c of t.campi) {
       assert.ok(c.chiave === "genere" || c.chiave in vocabolario, `${t.id}.${c.chiave}`);

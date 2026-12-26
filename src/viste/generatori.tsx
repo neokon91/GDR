@@ -1,4 +1,5 @@
 // GENERATORI E «TIENI»: quello che esce da un dado diventa una nota del mondo, già al suo posto.
+import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import type { Generato } from "../cuore/generatori";
 import { nomeFile, senzaLink } from "../cuore/modello";
@@ -9,13 +10,20 @@ import type { Nota } from "../servizi/indice";
 import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
 
 /** I tipi che possono nascere da un risultato di tabella. */
-const NASCONO = ["personaggio", "luogo", "creatura", "oggetto", "pericolo", "evento", "missione", "indizio"];
+const NASCONO: IdTipo[] = ["personaggio", "luogo", "creatura", "oggetto", "pericolo", "evento", "missione", "indizio"];
 
 /** Dà un nome a quello che è uscito e ne fa una nota. */
-export function Tieni(props: { p: Nucleo; tipo: string; genere?: string; nome: string; campi: Dati; numeri?: string }) {
+export function Tieni(props: {
+  p: Nucleo;
+  tipo: IdTipo | "";
+  genere?: string;
+  nome: string;
+  campi: Dati;
+  numeri?: string;
+}) {
   const { p, genere, campi, numeri } = props;
   const [aperto, setAperto] = useState(false),
-    [tipo, setTipo] = useState(props.tipo || "personaggio"),
+    [tipo, setTipo] = useState<IdTipo>(props.tipo || "personaggio"),
     [nome, setNome] = useState(props.nome),
     [conNumeri, setConNumeri] = useState(true),
     [fatta, setFatta] = useState<Nota | null>(null);
@@ -43,7 +51,12 @@ export function Tieni(props: { p: Nucleo; tipo: string; genere?: string; nome: s
       }}
     >
       {!props.tipo && (
-        <select class="dropdown" aria-label="Che cos'è" value={tipo} onChange={(e) => setTipo(e.currentTarget.value)}>
+        <select
+          class="dropdown"
+          aria-label="Che cos'è"
+          value={tipo}
+          onChange={(e) => setTipo(e.currentTarget.value as IdTipo)}
+        >
           {NASCONO.map((t) => (
             <option key={t} value={t}>
               {p.config.tipo(t)?.nome}
@@ -124,7 +137,7 @@ function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
                   setEsito(null);
                 }}
               >
-                Negli appunti
+                Metti negli appunti
               </button>
             )}
           </div>
@@ -198,7 +211,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => prendi(inRiga!)}>
-                Negli appunti
+                Metti negli appunti
               </button>
             )}
           </div>

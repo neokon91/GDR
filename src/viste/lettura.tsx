@@ -38,7 +38,7 @@ type Props = {
   tipo: Tipo;
   img: string | null;
   altro: Azione[];
-  /** Il bottone che passa a «Compila». */
+  /** Il bottone che passa a «Modifica». */
   comando: ComponentChildren;
   /** L'orologio: sta fra le carte e le sezioni. */
   children: ComponentChildren;
@@ -208,6 +208,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   const lette = risposte.filter((c) => !risponde(c));
   const risposteLette = lette.length > 0 && <div class="gdr-risposte">{elenco(lette)}</div>;
   const chieste = new Set(inVoce ? daChiedere(tipo, fm).map((d) => d.campo) : []);
+  const daRiempire = mancano.filter((c) => !(abbozzo && (chieste.has(c.chiave) || c.chiave === "in_breve")));
   const conStemma = scheda.immagine === "stemma",
     ritratto = scheda.immagine === "ritratto" || conStemma,
     componi = () => new FinestraStemma(p, nota).open();
@@ -364,7 +365,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
                     <button
                       class="gdr-lieve"
                       title={c.aiuto}
-                      aria-label={`Compila: ${c.etichetta}`}
+                      aria-label={`Scrivi: ${c.etichetta}`}
                       onClick={() => comincia(c)}
                     >
                       <Icona nome="plus" /> da scrivere
@@ -398,21 +399,22 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
             </div>
           )}
           {mappa}
-          <div class="gdr-riga gdr-mancano">
-            {mancano
-              .filter((c) => !(abbozzo && (chieste.has(c.chiave) || c.chiave === "in_breve")))
-              .map((c) => (
+          {(daRiempire.length > 0 || (parte === undefined && liberi.length > 0)) && (
+            <div class="gdr-riga gdr-mancano">
+              {daRiempire.length > 0 && <span class="gdr-piano">Da scrivere</span>}
+              {daRiempire.map((c) => (
                 <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
                   <Icona nome="plus" /> {c.etichetta}
                 </button>
               ))}
-            {parte === undefined && liberi.length > 0 && (
-              <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
-                <Icona nome="plus" /> Aggiungi campo
-              </button>
-            )}
-            <Altro altro={altro} />
-          </div>
+              {parte === undefined && liberi.length > 0 && (
+                <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
+                  <Icona nome="plus" /> Altri campi
+                </button>
+              )}
+            </div>
+          )}
+          <Altro altro={altro} />
         </>
       )}
     </>

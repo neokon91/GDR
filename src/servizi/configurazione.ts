@@ -133,7 +133,7 @@ export class Configurazione {
     const m = leggiModulo(diSerie ?? scritto, file, guai, diSerie ? scritto : "");
     // Anche un tipo di un pacchetto spento va bene: qui interessa solo se il nome esiste.
     const tipi = [...leggiModello(TIPI, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
-      (t) => t.id,
+      (t): string => t.id,
     );
     for (const t of new Set([m?.campi, m?.tiri, m?.schede].flatMap((x) => Object.keys(x ?? {}))))
       if (!tipi.includes(t)) {

@@ -52,17 +52,22 @@ export function scegliCampo(p: Nucleo, tipo: Tipo, campi: Campo[], fai: (c: Camp
 /** Quello che una nota può avere e non è un campo: un'immagine, una mappa, un orologio. */
 export const Altro = ({ altro }: { altro: Azione[] }) => (
   <>
-    {altro.map((a) => (
-      <button key={a.titolo} class="gdr-lieve gdr-piccolo" title={a.sotto} onClick={a.fai}>
-        <Icona nome={a.icona ?? "plus"} /> {a.titolo}
-      </button>
-    ))}
+    {altro.length > 0 && (
+      <div class="gdr-riga gdr-mancano">
+        <span class="gdr-piano">Aggiungi</span>
+        {altro.map((a) => (
+          <button key={a.titolo} class="gdr-lieve gdr-piccolo" title={a.sotto} onClick={a.fai}>
+            <Icona nome={a.icona ?? "plus"} /> {a.titolo}
+          </button>
+        ))}
+      </div>
+    )}
   </>
 );
 
 /**
  * I campi di una nota, divisi per sezione: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
- * stanno dietro il «+» della loro sezione, o tutti insieme sotto «Aggiungi campo». Un campo scritto resta in vista anche se
+ * stanno dietro il «+» della loro sezione, o tutti insieme sotto «Altri campi». Un campo scritto resta in vista anche se
  * il genere cambia: non si perde niente di nascosto.
  */
 export function Campi({
@@ -87,7 +92,7 @@ export function Campi({
   // In Panoramica solo l'essenziale; in una linguetta tutto quello che riguarda il suo tema, anche vuoto.
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
-  // Delle sezioni di una linguetta, i campi che qui si usano: quelli mai usati si cercano da «Aggiungi campo».
+  // Delle sezioni di una linguetta, i campi che qui si usano: quelli mai usati si cercano da «Altri campi».
   const consueti = new Set(
     tipo.sezioni.flatMap((x) =>
       parte?.sezioni.includes(x.titolo)
@@ -183,16 +188,14 @@ export function Campi({
       })}
       {(parte === undefined || parte?.pezzi.includes("assi")) && <Assi p={p} nota={nota} tipo={tipo} tutti />}
       {children}
-      {(assenti.length > 0 || (altro.length > 0 && !parte)) && (
+      {assenti.length > 0 && (
         <div class="gdr-riga gdr-mancano">
-          {assenti.length > 0 && (
-            <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, assenti, aggiungi)}>
-              <Icona nome="plus" /> Aggiungi campo
-            </button>
-          )}
-          <Altro altro={altro} />
+          <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, assenti, aggiungi)}>
+            <Icona nome="plus" /> Altri campi
+          </button>
         </div>
       )}
+      {!parte && <Altro altro={altro} />}
     </>
   );
 }

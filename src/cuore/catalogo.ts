@@ -1,12 +1,13 @@
 // CATALOGO: contenuti pronti (mostri, incantesimi, oggetti) che stanno fuori dal mondo finché non servono.
 // Un file di contenuti è JSON, dichiara licenza e attribuzione, e non contiene codice.
+import type { IdTipo } from "./entita";
 import { oggetto, lista, testo, type Dati, perNome } from "./valori";
 
 export type Voce = {
   id: string;
   nome: string;
   genere: string;
-  tipo: string;
+  tipo: IdTipo;
   riga: string;
   /** Campi del mondo che la nota avrà già scritti. */
   campi: Dati;
@@ -59,7 +60,7 @@ export function leggiRaccolta(json: string, file: string): Raccolta {
       id: vid,
       nome,
       genere: testo(v.genere) || "Altro",
-      tipo: testo(v.tipo),
+      tipo: testo(v.tipo) as IdTipo,
       riga: testo(v.riga),
       campi: oggetto(v.campi),
       gioco: oggetto(v.gioco),

@@ -10,6 +10,7 @@
     "riordina": "prettier --write --log-level warn .",
     "tipi": "tsc --noEmit",
     "test": "node strumenti/prova.mjs",
+    "entita": "node strumenti/entita.mjs",
     "contenuti": "node strumenti/contenuti.mjs",
     "build": "node strumenti/costruisci.mjs",
     "rilascio": "node strumenti/rilascio.mjs",

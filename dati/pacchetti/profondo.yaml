@@ -58,11 +58,11 @@ tipi:
         "La loro lingua": { tipo: lingua, relazione: parla }
         "Una fazione": { tipo: fazione, relazione: -appartiene_a }
     linguette:
-      Costumi: [Valori, Vita quotidiana]
+      Costumi: [Valori e divieti, Vita quotidiana]
       Identità: [Identità, reputazione, assi]
       Trama: [Nella campagna]
     sezioni:
-      Valori: [valori, tabu, venera, usa]
+      Valori e divieti: [valori, tabu, venera, usa]
       Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
       Identità: [simbolo, dicerie, verso_di_voi, si_trova_in, -appartiene_a]
       Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, legato_a, -in_gioco]
@@ -119,11 +119,11 @@ tipi:
         "La loro lingua": { tipo: lingua, relazione: parla }
     linguette:
       Natura: [Caratteristiche, assi, gioco]
-      Diffusione: [Diffusione, reputazione]
+      Diffusione: [Dove vive, reputazione]
       Trama: [Storia, Nella campagna]
     sezioni:
       Caratteristiche: [aspetto, dote, vita, nomi]
-      Diffusione: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
+      Dove vive: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
       Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
@@ -285,7 +285,7 @@ tipi:
         "Chi la conosce": { tipo: personaggio, relazione: -parla }
     sezioni:
       Forma: [suono, scrittura, parole, nomi]
-      Diffusione: [diffusione, -parla]
+      Chi la parla: [diffusione, -parla]
       Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
     assi:
       chiarezza:
@@ -509,7 +509,7 @@ relazioni:
   si_trova_in: { da: [cultura, popolo, divinita, risorsa] }
   appartiene_a:
     {
-      etichetta: Appartiene a,
+      etichetta: Popolo e cultura,
       inversa: Ne fanno parte,
       da: [personaggio, fazione, popolo, luogo],
       a: [cultura, popolo],
@@ -525,7 +525,7 @@ relazioni:
       svelabile: true,
     }
   usa: { etichetta: Usa, inversa: Usata da, da: [personaggio, creatura, fazione, cultura, oggetto], a: [magia] }
-  accade_in: { etichetta: Accade in, inversa: Vi accade, da: [evento], a: [epoca], svelabile: true, unico: [evento] }
+  accade_in: { etichetta: Nell'epoca, inversa: Eventi, da: [evento], a: [epoca], svelabile: true, unico: [evento] }
   segue:
     {
       etichetta: Viene dopo,
@@ -547,8 +547,8 @@ relazioni:
   emana: { etichetta: Ha emanato, inversa: Emanata da, da: [personaggio, fazione], a: [legge], svelabile: true }
   vale_in: { etichetta: Vale in, inversa: Leggi, da: [legge], a: [luogo, fazione], svelabile: true }
   produce: { etichetta: Produce, inversa: Prodotta da, da: [luogo, fazione], a: [risorsa], svelabile: true }
-  dipende_da: { etichetta: Dipende da, inversa: Serve a, da: [luogo, fazione], a: [risorsa] }
-  fatto_di: { etichetta: Fatto di, inversa: Se ne fanno, da: [oggetto], a: [risorsa], svelabile: true }
+  dipende_da: { etichetta: Dipende da, inversa: Indispensabile a, da: [luogo, fazione], a: [risorsa] }
+  fatto_di: { etichetta: Fatto di, inversa: Usata per fare, da: [oggetto], a: [risorsa], svelabile: true }
   controlla: { a: [risorsa] }
   coinvolge: { a: [cultura, popolo, divinita, leggenda, legge, risorsa, magia] }
   legato_a:

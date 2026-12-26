@@ -5,9 +5,9 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## La prima serata
 
 1. **Crea** un luogo, chi ci vive e un guaio. Bastano i nomi: ogni nota ti fa qualche domanda, e rispondi a quelle che vuoi.
-2. **Aggiungi il gruppo** dalla Home. Nella nota di ogni giocante, linguetta «Gioco», scrivi classe, livello e caratteristiche: «Calcola» ricava PF, iniziativa, CA e competenza.
+2. **Aggiungi il gruppo** dalla Home. Nella nota di ogni giocante, linguetta «Statistiche», scrivi classe, livello e caratteristiche: «Calcola» ricava PF, iniziativa, CA e competenza.
 3. **Prepara la sessione.** In cima c'è come era finita la volta prima, poi le proposte dal mondo: prendine qualcuna.
-4. **Gioca.** Scrivi appunti in cima alla pagina, apri chi avete davanti sotto «Chi c'è», inventa al volo con «Improvvisa». «Affianca» mette la sessione da una parte e le note dall'altra.
+4. **Gioca.** Scrivi appunti in cima alla pagina, apri chi avete davanti sotto «Chi c'è», inventa al volo con «Improvvisa». «Dividi lo schermo» mette la sessione da una parte e le note dall'altra.
 5. **Chiudi.** Scegli che cosa entra nel riassunto per i giocatori, trasforma in note i nomi nuovi, fai passare il tempo.
 
 ## Le note
@@ -22,12 +22,12 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
   - Orologi e fazioni avanzano una volta sola: dove una campagna è già passata, per le altre il mondo si è già mosso.
   - Un mondo diverso, dove nessuno può viaggiare da questo, sta meglio in un altro vault.
 - **Aggiungere da una voce:** «Aggiungi», sotto il testo, crea una nota già collegata: chi vive in un luogo, un membro di una fazione, un nemico. Bastano un nome e, se vuoi, una frase.
-- **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Compila» apre i campi della linguetta in cui ti trovi. Le schede più brevi non hanno linguette: lì «Aggiungi campo» cerca un campo per nome.
-- **Annullare:** la freccia accanto a «Compila», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.
+- **Schede:** ogni nota ha una scheda con i campi del suo tipo. Clicca un valore per modificarlo. «Modifica» apre i campi della linguetta in cui ti trovi. Le schede più brevi non hanno linguette: lì «Altri campi» cerca un campo per nome.
+- **Annullare:** la freccia accanto a «Modifica», oppure Ctrl+Z dentro la scheda, annulla l'ultima modifica. Il tempo che passa non si annulla.
 - **Incorporare:** `![[Nome]]` mostra in un'altra nota una scheda breve, da leggere.
 - **Campi riservati:** l'occhio barrato indica i campi visibili solo al master.
-- **Legami:** cita un'altra nota nel testo con `[[`, poi scegli il legame in fondo alla nota. Quello inverso si aggiorna da solo. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
-- **Linguette:** «Panoramica» raccoglie l'essenziale; le altre linguette dividono il resto per argomento, per esempio «Carattere», «Rapporti», «Trama» e «Gioco». Il numero accanto al nome conta i campi e i legami già scritti. Con le frecce si passa da una all'altra.
+- **Collegamenti:** cita un'altra nota nel testo con `[[`, poi scegli come sono collegate in fondo alla nota. Quello inverso si aggiorna da solo. Con la matita aggiungi ruolo, motivo o durata, per esempio «capitano, fino al 1015».
+- **Linguette:** «Panoramica» raccoglie l'essenziale; le altre linguette dividono il resto per argomento, per esempio «Carattere», «Rapporti», «Trama» e «Statistiche». Il numero accanto al nome conta i campi e i collegamenti già scritti. Con le frecce si passa da una all'altra.
 - **Meccaniche:** valgono con qualunque sistema e sono tutte facoltative; finché non le usi vedi solo un «+».
   - *Personaggi e creature:* tiro di reazione, morale, influenza del gruppo con i suoi favori.
   - *Fazioni:* obiettivi che avanzano a mano, col dado di fine sessione o ogni tot giorni, ritorsioni dalla più lieve alla più grave, posizione che sale o scende, con il suo storico.
@@ -64,14 +64,14 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Chi c'è:** in Gioca, le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta. Da lì tratti e prendi appunti su di lei.
 - **Appunti:** chi ha già una nota diventa un link mentre scrivi, anche solo col nome. Nella sua pagina, sotto «Al tavolo», ritrovi tutto quello che gli è successo.
 - **Apri sulla mappa:** porta la sessione sopra la mappa di Atlas. La vede solo il master.
-- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» apre la mappa e prepara tutte le pedine: premi Invio, poi clicca dove metterle. Se non hai una mappa, scegli il foglio a quadretti. «Gruppo in Atlas» porta tutti i giocanti insieme. Iniziativa e punti ferita si gestiscono in Atlas: clicca un token, poi la barra, e scrivi `-7` per un danno o `+5` per una cura. Chi arriva a 0 esce dai turni.
+- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Porta in Atlas» apre la mappa e prepara tutte le pedine: premi Invio, poi clicca dove metterle. Se non hai una mappa, scegli il foglio a quadretti. «Porta il gruppo in Atlas» porta tutti i giocanti insieme. Iniziativa e punti ferita si gestiscono in Atlas: clicca un token, poi la barra, e scrivi `-7` per un danno o `+5` per una cura. Chi arriva a 0 esce dai turni.
 - **Condizioni:** col tasto destro su un token, in italiano. Si preparano da sole la prima volta che porti qualcosa in Atlas, insieme ai quadretti da un metro e mezzo. Se la tua raccolta aveva già un sistema di gioco, resta com'è.
 - **Difficoltà:** con D&D 5.5e lo scontro dice se è facile, moderato o difficile per i livelli del gruppo. Sulla mappa, accanto a ogni presente, «Danni» calcola quanto toglie un colpo a chi ha resistenze o vulnerabilità e la CD di concentrazione: il numero si scrive poi sul token. «Lo scontro è finito» legge dalla mappa chi è a terra, dà i punti esperienza e riporta i PF rimasti nelle schede dei giocanti.
 - **Gruppo:** aggiungi i personaggi dei giocatori nella Home. Lì compaiono anche PNG e fazioni ostili o alleati.
 - **Cassa del gruppo:** nella Home, sotto il gruppo. Scrivi «30 mo per la barca» e scegli Entrata o Spesa. «In cassa», accanto alle monete di uno scontro, di una stanza o di una ricompensa, le segna da sé.
 - **Tesori:** scrivi «200 mo, una spada d'argento» nel bottino di uno scontro o di un luogo, o nel tesoro di una stanza. Quando lo trovano, un clic lo dà a un personaggio e ne fa una nota. Il tesoro di una stanza si spartisce dopo averla segnata come visitata.
 - **Botteghe:** nella nota di un edificio, di un quartiere o di un insediamento, «In vendita» riempie gli scaffali dal catalogo, coi prezzi, e lascia quello che scrivi tu («una mappa della costa, 5 mo»). Il clic sul nome di un personaggio compra; se contrattano, alza o abbassa i prezzi. «Il gruppo vende» compare quando hanno qualcosa di cui si sa il prezzo. Una bottega nata da «Improvvisa» apre già piena.
-- **Creature su misura:** con D&D 5.5e, nella linguetta «Gioco», «Numeri per grado di sfida» scrive uno statblock di partenza. «Più forte o più debole» porta un mostro a un altro grado: le mosse restano le sue, cambiano PF, CA, tiri e danni. Sono i valori di mezzo dei mostri dell'SRD: rileggili prima di giocarci.
+- **Creature su misura:** con D&D 5.5e, nella linguetta «Statistiche», «Numeri per grado di sfida» scrive uno statblock di partenza. «Più forte o più debole» porta un mostro a un altro grado: le mosse restano le sue, cambiano PF, CA, tiri e danni. Sono i valori di mezzo dei mostri dell'SRD: rileggili prima di giocarci.
 - **Avversari adatti:** in uno scontro, «Chi potrebbe esserci?» propone gruppi giusti per il terreno, il livello e la difficoltà. Per avere anche le tue creature, scrivi dove vivono.
 - **Punti esperienza:** con D&D 5.5e, «Aggiungi alle schede» li somma dopo uno scontro; la Home dice chi può salire di livello.
 - **Catalogo:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai questi numeri a una nota» dà a una tua creatura le statistiche di un mostro. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
@@ -95,7 +95,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Stemma:** in una fazione, tocca il quadrato accanto al nome. Se il campo «Simbolo» è vuoto lo riempie; se c'è già, il disegno lo segue. Un avviso dice quando i colori scelti da lontano non si distinguono.
 - **Pianta di una città:** in un luogo di tipo «insediamento», linguetta «Ambiente», «Disegna la pianta». Tocca un numero per sapere che cos'è e farne una nota. Se cambi disegno, i numeri vanno ad altri luoghi: fallo prima di creare le note.
 - **Prove lunghe e tempo vero:** in «Gioca». «Fuga sui tetti 4/2» conta quattro successi prima di due fallimenti; «Torcia 60» conta un'ora d'orologio. A Obsidian chiuso il tempo passa lo stesso, ma l'avviso arriva solo se è aperto.
-- **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, e solo per la campagna che state giocando. Si segnano in «Gioca» e nella scheda di ogni giocante. «Una vostra» ne crea un'altra: un nome, un massimo, che cosa succede a certe soglie. Spegnerne una non cancella quello che avete segnato.
+- **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, e solo per la campagna che state giocando. Si segnano in «Gioca» e nella scheda di ogni giocante. «Crea una regola» ne crea un'altra: un nome, un massimo, che cosa succede a certe soglie. Spegnerne una non cancella quello che avete segnato.
 - **Regole della casa:** se giocate a D&D 5.5e o a Cairn con modifiche, nelle stesse impostazioni «Regole della casa» apre un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda, botteghe, chi vive in quale terreno. Se qualcosa è sbagliato lo dice mentre scrivi. Il resto continua ad aggiornarsi.
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo.

@@ -41,7 +41,7 @@ function Bottoni({ p, nota, o }: Props) {
             Avanza
           </button>
           <button disabled={!o.passi} onClick={() => void p.tempo.muovi(nota, -1)}>
-            Indietro
+            Un passo indietro
           </button>
         </>
       )}

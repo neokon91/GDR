@@ -1,4 +1,5 @@
 // QUI: dove sta il gruppo e che cosa ha intorno. Tabelle, generatori, viaggio e proposte pescano da qui.
+import type { IdRelazione, IdTipo } from "../cuore/entita";
 import { parse } from "yaml";
 import GENERATORI from "../../dati/generatori.yaml";
 import { genera, leggiGeneratori, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
@@ -26,7 +27,7 @@ export class Qui {
     const s = indice.ultimaSessione();
     return (s && this.verso(s, "in_gioco").find((n) => n.tipo === "luogo")) ?? null;
   }
-  verso(n: Nota, id: string, inversa = false): Nota[] {
+  verso(n: Nota, id: IdRelazione, inversa = false): Nota[] {
     return this.p.indice
       .legami(n)
       .flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra ? [l.altra] : []));
@@ -38,12 +39,12 @@ export class Qui {
     return qui && r ? [qui, ...this.p.indice.catena(qui, r)] : [];
   }
   /** Le note di questi tipi che stanno da queste parti, dalle più vicine. */
-  intorno(...tipi: string[]): Nota[] {
+  intorno(...tipi: IdTipo[]): Nota[] {
     const out = new Set<Nota>();
     for (const l of this.giro()) {
       if (tipi.includes("luogo"))
         for (const x of [...this.verso(l, "vicino_a"), ...this.verso(l, "collega")]) out.add(x);
-      for (const id of ["si_trova_in", "ha_sede_in", "vale_in"])
+      for (const id of ["si_trova_in", "ha_sede_in", "vale_in"] as const)
         for (const x of this.verso(l, id, true)) if (tipi.includes(x.tipo)) out.add(x);
     }
     return [...out].filter((n) => this.inGioco(n));
@@ -61,10 +62,11 @@ export class Qui {
         .filter(Boolean);
       return pesca(voci) ?? "nessuno ha voglia di parlare";
     }
-    if (!this.p.config.tipo(chiave)) return "";
-    const vicine = this.intorno(chiave),
-      n = pesca(vicine.length ? vicine : this.p.indice.diTipo(chiave).filter((x) => this.inGioco(x)));
-    return n ? this.p.note.link(n.file, "") : (MANCA[chiave] ?? this.p.config.tipo(chiave)!.nome.toLowerCase());
+    const tipo = this.p.config.tipo(chiave);
+    if (!tipo) return "";
+    const vicine = this.intorno(tipo.id),
+      n = pesca(vicine.length ? vicine : this.p.indice.diTipo(tipo.id).filter((x) => this.inGioco(x)));
+    return n ? this.p.note.link(n.file, "") : (MANCA[chiave] ?? tipo.nome.toLowerCase());
   };
   /** Un nome della gente di qui, se una cultura o un popolo ne ha scritti; altrimenti uno qualsiasi. */
   private nome(): string {
@@ -87,7 +89,7 @@ export class Qui {
     return x?.voci[g.usciti[x.colonna] ?? ""] ?? "";
   }
   /** Quello che è uscito diventa una nota, dove sta il gruppo, coi suoi campi e i numeri del gioco. */
-  async tieni(tipo: string, nome: string, campi: Dati, numeri = "", genere = ""): Promise<Nota | null> {
+  async tieni(tipo: IdTipo, nome: string, campi: Dati, numeri = "", genere = ""): Promise<Nota | null> {
     const { p } = this,
       t = p.config.tipo(tipo),
       qui = this.luogo(),

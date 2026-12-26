@@ -128,7 +128,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
                 title="La sessione da una parte, dall'altra le note che apri"
                 onClick={() => void p.note.affianca(nota.file, p.qui.luogo()?.file ?? null)}
               >
-                <Icona nome="columns-2" /> Affianca
+                <Icona nome="columns-2" /> Dividi lo schermo
               </button>
             )}
             {p.contenuti.voci().length > 0 && (
@@ -532,13 +532,13 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
             <div key={i + n} class="gdr-voce gdr-nota">
               <Md p={p} testo={n} path={path} />
               <button class="gdr-lieve gdr-piccolo" onClick={() => racconta(n)}>
-                Nel riassunto
+                Metti nel riassunto
               </button>
             </div>
           ))}
           {giocati.length > 1 && (
             <button class="gdr-piccolo" onClick={() => racconta(...giocati)}>
-              Tutti nel riassunto
+              Mettili tutti nel riassunto
             </button>
           )}
         </Sezione>

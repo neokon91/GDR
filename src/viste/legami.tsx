@@ -39,7 +39,7 @@ export function Legami({
   return (
     <div class={dentro ? "gdr-legami-dentro" : "gdr gdr-legami"}>
       <div class="gdr-testa">
-        {dentro ? <span /> : <h2 class="gdr-titolo">Legami</h2>}
+        {dentro ? <span /> : <h2 class="gdr-titolo">Collegamenti</h2>}
         <button onClick={() => p.legami.collega(nota)}>
           <Icona nome="link" /> Collega
         </button>
@@ -90,7 +90,7 @@ export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
           <LinkNota p={p} nota={c} da={path} />
           {versi.length > MOLTI && (
             <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
-              Scegli il legame…
+              Come sono collegate?
             </button>
           )}
           {(versi.length > MOLTI ? [] : versi).map((r) => (

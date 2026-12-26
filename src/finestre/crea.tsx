@@ -1,3 +1,4 @@
+import type { IdTipo } from "../cuore/entita";
 import { Modal, type TFile } from "obsidian";
 import { render } from "preact";
 import { useRef, useState } from "preact/hooks";
@@ -26,11 +27,11 @@ export class FinestraCrea extends Modal {
 function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile | null; chiudi: () => void }) {
   const [n, setN] = useState(nome),
     [frase, setFrase] = useState(""),
-    [scelto, setScelto] = useState(""),
+    [scelto, setScelto] = useState<IdTipo | "">(""),
     campoNome = useRef<HTMLInputElement>(null),
     valido = nomeFile(n) !== "",
     gia = valido && !file ? p.indice.cerca(n).slice(0, 4) : [];
-  const crea = (tipo: string) => {
+  const crea = (tipo: IdTipo) => {
     // Si può partire dal tipo: resta scelto, e manca solo il nome.
     if (!valido) {
       setScelto(tipo);

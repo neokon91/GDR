@@ -16,7 +16,7 @@ export function RigheDi({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: Camp
         if (!file) return;
         cita(p.note.link(file, nota.file.path));
         const relazione = p.config.modello.relazioni.find((r) => r.id === "porta_a");
-        const n = { file, nome: file.basename, tipo: "indizio", fm: {} };
+        const n: Nota = { file, nome: file.basename, tipo: "indizio", fm: {} };
         if (relazione) await p.legami.lega(n, nota, { relazione, inversa: false });
       })();
     }).open();

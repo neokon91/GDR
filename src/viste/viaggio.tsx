@@ -1,4 +1,5 @@
 // VIAGGIO ED ESPLORAZIONE: un dado, e quello che succede lo dicono le note del posto in cui siete.
+import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import { consuma, DADI } from "../cuore/meccaniche";
 import { senzaLink } from "../cuore/modello";
@@ -15,7 +16,7 @@ function succede(p: Nucleo, che: Evento): Succede {
   const { qui } = p,
     posti = qui.giro(),
     m = p.config.modulo;
-  const uno = (...n: string[]) => pesca(qui.intorno(...n));
+  const uno = (...n: IdTipo[]) => pesca(qui.intorno(...n));
   if (che === "incontro") {
     const nota = uno("creatura", "personaggio", "pericolo");
     if (nota) {
@@ -150,7 +151,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => annota(s)}>
-                Negli appunti
+                Metti negli appunti
               </button>
             )}
             <button class="gdr-lieve gdr-piccolo" onClick={() => metti(null)}>

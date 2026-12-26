@@ -1,4 +1,5 @@
 // SCONTRI: si preparano qui, chi c'è e quanti sono; si giocano in Atlas VTT.
+import type { IdTipo } from "../cuore/entita";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { alPlurale, piano, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";
@@ -10,7 +11,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 /** Chi può stare in uno scontro coi suoi numeri. */
-const CHI = new Set(["creatura", "personaggio"]);
+const CHI = new Set<IdTipo>(["creatura", "personaggio"]);
 
 export class Scontri {
   constructor(private p: Nucleo) {}

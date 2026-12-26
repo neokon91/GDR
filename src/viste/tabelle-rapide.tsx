@@ -33,13 +33,13 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
           <Md p={p} testo={e.testo} path={ultima} classe="gdr-esito" />
           {prendi && (
             <button class="gdr-piccolo" onClick={() => prendi(e.testo)}>
-              Negli appunti
+              Metti negli appunti
             </button>
           )}
           <Tieni
             key={`${ultima}${e.numero}${e.testo}`}
             p={p}
-            tipo={testo(p.indice.nota(ultima)?.fm.esce)}
+            tipo={p.config.tipo(testo(p.indice.nota(ultima)?.fm.esce))?.id ?? ""}
             nome=""
             campi={{ in_breve: senzaLink(e.testo) }}
           />
