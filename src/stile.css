@@ -2166,3 +2166,19 @@ button.gdr-segnaposto::after {
 .gdr-suo-stato {
   margin-block: var(--size-4-2);
 }
+
+.gdr-no .gdr-piena {
+  border-color: var(--color-red);
+  background: var(--color-red);
+}
+.gdr-si .gdr-piena {
+  border-color: var(--color-green);
+  background: var(--color-green);
+}
+.gdr-prova {
+  margin-block: var(--size-4-2);
+}
+.gdr-rovescia b {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+}

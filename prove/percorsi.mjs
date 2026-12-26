@@ -1661,6 +1661,44 @@ prova(
   },
 );
 
+prova("una prova lunga finisce nel riassunto, e una torcia va avanti anche a nota chiusa", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  await dentro((n) => n.note.crea("sessione", "Serata lunga", {}));
+  await attendi(1500);
+  await nota("Serata lunga");
+  await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
+  await qui("button", { hasText: "Prova lunga" }).click();
+  const scrivi = async (aiuto, t) => {
+    const c = qui(`[placeholder="${aiuto}"]`).first();
+    await c.fill(t);
+    await c.press("Enter");
+    await attendi(1200);
+  };
+  await scrivi("Es. Fuga sui tetti 4/2", "Rituale 2/1");
+  for (let i = 0; i < 2; i++) {
+    await qui('[aria-label="Rituale, successi: più"]').click();
+    await attendi(900);
+  }
+  await qui("button", { hasText: "Nel riassunto" }).first().click();
+  await attendi(1200);
+  const scritto = await leggi("Sessioni/Serata lunga.md");
+  assert.match(scritto, /Rituale: ci riescono senza un intoppo/);
+  assert.doesNotMatch(scritto, /servono/);
+
+  await qui("button", { hasText: "Tempo vero" }).click();
+  await scrivi("Es. Torcia 60", "Torcia 60");
+  await nota("Leggimi");
+  await attendi(1500);
+  const [quanti, resta] = await dentro(async (n) => {
+    const r = n.tempoReale.tutti(),
+      ms = r[0].fino - Date.now();
+    await n.tempoReale.togli(r[0].id);
+    await app.vault.delete(app.vault.getAbstractFileByPath("Sessioni/Serata lunga.md"));
+    return [r.length, ms];
+  });
+  assert.ok(quanti === 1 && resta < 60 * 60000 && resta > 59 * 60000, String(resta));
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

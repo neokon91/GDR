@@ -71,3 +71,16 @@ export const conta = (formula: string): boolean => /d[\d%]+s\d/i.test(formula);
 export const racconta = (t: Tiro): string =>
   t.dadi.map((d) => (d.tenuto ? String(d.valore) : `(${d.valore})`)).join(" + ") +
   (t.bonus ? ` ${t.bonus > 0 ? "+" : "-"} ${Math.abs(t.bonus)}` : "");
+
+/**
+ * Lo stesso tiro con un aiuto o un ostacolo: dadi in più se si contano i successi, un valore più alto se bisogna starci sotto,
+ * altrimenti un numero in più sul totale.
+ */
+export function aggiusta(formula: string, condizione: string, n: number): { formula: string; condizione: string } {
+  if (!n) return { formula, condizione };
+  if (conta(formula))
+    return { formula: formula.replace(/^\d+/, (x) => String(Math.max(1, Math.min(100, Number(x) + n)))), condizione };
+  if (/^<=?/.test(condizione))
+    return { formula, condizione: condizione.replace(/-?\d+$/, (x) => String(Number(x) + n)) };
+  return { formula: `${formula}${n > 0 ? "+" : ""}${n}`, condizione };
+}

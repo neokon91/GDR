@@ -28,7 +28,9 @@ import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import type { Rovescia } from "./cuore/conto-alla-rovescia";
 import { Tempo } from "./servizi/tempo";
+import { TempoReale } from "./servizi/tempo-reale";
 import { Tabelle } from "./servizi/tabelle";
 import { nomeFile } from "./cuore/modello";
 import { BLOCCHI } from "./viste/blocchi";
@@ -40,6 +42,8 @@ type DatiPlugin = {
   gioco: string;
   homeAllAvvio: boolean;
   pacchetti: string[];
+  /** I conti alla rovescia in corso, in minuti veri. */
+  rovescia: Rovescia[];
   /** La versione del modello dati con cui sono scritte le note; 0 se nessuno l'ha mai segnata. */
   modello: number;
   /** L'impronta delle tabelle scritte dal plugin; 0 se non le ha mai scritte. */
@@ -73,6 +77,7 @@ export default class Nucleo extends Plugin {
     gioco: "",
     homeAllAvvio: true,
     pacchetti: ["profondo"],
+    rovescia: [],
     modello: 0,
     tabelle: 0,
     modelli: {},
@@ -104,6 +109,7 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  tempoReale = new TempoReale(this);
   agganci = new Agganci(this);
   qui = new Qui(this);
   avventure = new Avventure(this);
@@ -135,6 +141,8 @@ export default class Nucleo extends Plugin {
   async onload() {
     this.dati = { ...this.dati, ...((await this.loadData()) as Partial<DatiPlugin> | null) };
     this.addSettingTab(new Impostazioni(this));
+    this.tempoReale.riprendi();
+    this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
     this.comandi();

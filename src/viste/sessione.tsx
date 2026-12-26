@@ -28,6 +28,7 @@ import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
+import { ProveLunghe, TempoVero } from "./al-tavolo";
 import { Incarichi } from "./incarichi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
@@ -365,6 +366,8 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
           ))}
         </Sezione>
       )}
+      <ProveLunghe p={p} path={path} dati={dati} />
+      <TempoVero p={p} />
       <ScontriPronti p={p} path={path} nota={nota} />
       <Viaggio p={p} prendi={annota} />
       <MosseDelPosto p={p} prendi={annota} />

@@ -1,7 +1,7 @@
 import type { TFile } from "obsidian";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { conDadi } from "../cuore/catalogo";
-import { conta, tira } from "../cuore/dadi";
+import { aggiusta, conta, tira } from "../cuore/dadi";
 import { leggiGioco, modelloAtlas } from "../cuore/gioco";
 import { rendi, rendiCompleto } from "../cuore/modelli";
 import { oggetto, pieno, testo, type Dati } from "../cuore/valori";
@@ -23,7 +23,8 @@ const scrivibile = (c: Campo) => c.tipo !== "coppie";
 
 /** La parte del gioco: la scheda del modulo, i tiri, e i campi quando si modifica. */
 export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | null }) {
-  const [apri, setApri] = useState(p.schermo.aperte.has(path));
+  const [apri, setApri] = useState(p.schermo.aperte.has(path)),
+    [aiuto, setAiuto] = useState(0);
   const nota = p.indice.nota(path)!,
     m = p.config.modulo,
     dalMondo = p.agganci.di(nota),
@@ -141,7 +142,9 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     // Un valore che non è un dado («tagliente») non diventa un bottone che non funziona.
     // Nello statblock di Atlas i dadi si tirano già; qui restano solo i tiri che riescono o falliscono.
     if (daAtlas && !r && !t.gradi) return [];
-    return f && r !== null && tira(f) ? [{ nome: t.nome, f, r, gradi: t.gradi }] : [];
+    return f && r !== null && tira(f)
+      ? [{ nome: t.nome, f, r, gradi: t.gradi, prova: t.gradi || !!r || f.startsWith(m.dado) }]
+      : [];
   });
   return (
     <div class="gdr-gioco">
@@ -198,7 +201,12 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           {tiri.map((t) => (
             <button
               key={t.nome}
-              onClick={() => p.dadi[t.gradi ? "prova" : "tira"](t.f, `${nota.nome}: ${t.nome}`, t.r)}
+              onClick={() => {
+                // L'aiuto vale per le prove, non per il danno; e solo per il prossimo tiro.
+                const x = aggiusta(t.f, t.r, t.f && t.prova ? aiuto : 0);
+                p.dadi[t.gradi ? "prova" : "tira"](x.formula, `${nota.nome}: ${t.nome}`, x.condizione);
+                if (t.prova) setAiuto(0);
+              }}
             >
               {t.nome}{" "}
               <small>
@@ -207,6 +215,24 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
               </small>
             </button>
           ))}
+          {tiri.some((t) => t.prova) && (
+            <span class="gdr-passo" title="Vale per il prossimo tiro, danno escluso">
+              <button class="gdr-x clickable-icon" aria-label="Prossimo tiro: meno" onClick={() => setAiuto(aiuto - 1)}>
+                <Icona nome="minus" />
+              </button>
+              <input
+                class="gdr-numerino"
+                type="number"
+                aria-label="Aiuto o ostacolo al prossimo tiro"
+                value={aiuto}
+                onChange={(e) => setAiuto(Math.trunc(Number(e.currentTarget.value)) || 0)}
+              />
+              <button class="gdr-x clickable-icon" aria-label="Prossimo tiro: più" onClick={() => setAiuto(aiuto + 1)}>
+                <Icona nome="plus" />
+              </button>
+              <small class="gdr-piano">{tiri.some((t) => conta(t.f)) ? "dadi in più" : "al prossimo tiro"}</small>
+            </span>
+          )}
         </div>
       )}
     </div>

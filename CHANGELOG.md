@@ -9,6 +9,9 @@ In preparazione.
 - **Il tuo gioco:** «Un altro gioco», nelle impostazioni o al primo avvio, chiede come si tira e quali valori ha un personaggio. Ne vengono scheda, tiri e statistiche delle creature, per giochi come Pathfinder, Il richiamo di Cthulhu o uno inventato da voi. Un gioco scritto da altri si aggiunge aprendo il suo file.
 - **Quanto bene riesce un tiro:** un gioco può avere i suoi gradi, e il risultato li dice: successo arduo ed estremo, critico a 10 dalla difficoltà, «riesce, ma a un prezzo», quanti successi su tanti dadi.
 - **Regole aggiuntive:** nella Home, sotto il gruppo, o nella nota della campagna. Stress, sanità, corruzione, punti destino, slancio di gruppo e domande di fine sessione si accendono sopra qualunque gioco, solo per quel gruppo. In «Gioca» si segnano con un tocco, e a certe soglie dicono che cosa succede. «Una vostra» ne crea un'altra.
+- **Prove lunghe:** in «Gioca», per inseguimenti, rituali e fughe. «Fuga sui tetti 4/2» vuol dire quattro successi prima di due fallimenti; alla fine passa nel riassunto.
+- **Tempo vero:** «Torcia 60» conta sessanta minuti d'orologio, si mette in pausa e avvisa quando sta per finire. Va avanti anche se chiudi la nota o si spegne lo schermo.
+- **Aiuti e ostacoli:** accanto ai tiri di una scheda, un numero che vale per il prossimo: dadi in più, un valore più alto o un bonus, secondo il gioco.
 - **Regole e giochi dentro Obsidian:** i file si cambiano da una finestra, anche dal telefono, e mentre scrivi dice che cosa non va e a quale riga. Prima serviva un editor di testo.
 
 **Correzioni**
