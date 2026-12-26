@@ -6,7 +6,7 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { conSegnaposti, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
+import { conSegnaposti, inScala, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
 import { FinestraSegnaposti } from "../finestre/segnaposti";
 import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
@@ -394,18 +394,51 @@ export class Atlas {
     return nata;
   }
 
-  /** Un disegno nostro diventa la mappa di questa nota, coi segnaposti già messi. */
-  async daDisegno(n: Nota, image: ArrayBuffer, posati: Posato[], lato: number) {
+  /** Un disegno nostro diventa la mappa di questa nota, coi segnaposti già messi. Torna dove Atlas ha messo l'immagine. */
+  async daDisegno(
+    n: Nota,
+    image: ArrayBuffer,
+    posati: Posato[],
+    larga: number,
+    alta: number,
+    altro?: { lungo: number; unita: string },
+  ): Promise<string | null> {
+    let sfondo: string | null = null;
     await this.con(async (api, collectionId) => {
       const { scenePath } = await api.libraryMaps.create({ collectionId, name: n.nome, image, createScene: true }),
         scena = scenePath ? await this.attendi(scenePath) : null;
       if (!scena) return;
-      if (posati.length) await this.riscrivi(scena, (json) => conSegnaposti(json, posati, [], lato, lato));
+      if (posati.length) await this.riscrivi(scena, (json) => conSegnaposti(json, posati, [], larga, alta));
+      if (altro) await this.riscrivi(scena, (json) => inScala(json, altro.lungo, altro.unita, larga));
+      sfondo = leggiSegnaposti(await this.p.app.vault.read(scena))?.sfondo ?? null;
       await this.p.note.aggiorna(n.file, (fm) => {
         fm.mappa = `[[${scenePath}]]`;
       });
-      await this.p.note.apri(scena, true);
+      // Un mondo intero si guarda dalla sua nota; una città, dalla mappa.
+      if (!altro) await this.p.note.apri(scena, true);
     });
+    return sfondo;
+  }
+  /** Cambia l'immagine sotto una mappa che c'è già. Falso se la mappa non è più quella. */
+  async ridisegna(
+    mappa: TFile,
+    sfondo: string,
+    image: ArrayBuffer,
+    posati: Posato[],
+    larga: number,
+    alta: number,
+  ): Promise<boolean> {
+    const { vault } = this.p.app,
+      f = this.p.note.file(sfondo);
+    if (!f) return false;
+    if (mappa.path === sfondo) {
+      await vault.modifyBinary(f, image);
+      return true;
+    }
+    if (mappa.extension !== "atlasmap" || leggiSegnaposti(await vault.read(mappa))?.sfondo !== sfondo) return false;
+    await vault.modifyBinary(f, image);
+    await this.riscrivi(mappa, (json) => conSegnaposti(json, posati, [], larga, alta));
+    return true;
   }
 
   // --- I luoghi sulla mappa ---

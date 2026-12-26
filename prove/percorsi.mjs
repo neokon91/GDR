@@ -1,6 +1,7 @@
 // I percorsi di chi usa il vault, dall'inizio alla fine, in un Obsidian vero: `npm run prove`.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { mappaAzgaar } from "./mappa-azgaar.mjs";
 import { apri } from "./obsidian.mjs";
 
 let o;
@@ -1934,6 +1935,87 @@ prova("nello stesso giorno fa lo stesso tempo, si può cambiare, e sotto terra n
   assert.ok(esito.a && esito.a === esito.b && esito.c !== esito.a, JSON.stringify(esito));
   assert.deepEqual(esito.sotto, []);
   await attendi(500);
+});
+
+prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano non si perde", async () => {
+  const { dentro, leggi, attendi, pagina } = o;
+  const file = (contenuto) => ({ name: "isola.map", mimeType: "text/plain", buffer: Buffer.from(contenuto) });
+  const finestra = () => dentro(() => app.commands.executeCommandById("gdr-nucleo:azgaar"));
+  const messaggi = () =>
+    pagina.evaluate(() => [...document.querySelectorAll(".notice")].map((x) => x.innerText).join(" "));
+  // Questa c'era già: è quella della mappa, non un'altra.
+  await dentro((n) => n.note.crea("luogo", "Guado", { in_breve: "Ci si passa a piedi" }, "Una riga mia."));
+  await attendi(1200);
+  await finestra();
+  await pagina.locator(".modal input[type=file]").setInputFiles(file("non è una mappa"));
+  await pagina.locator(".modal .gdr-errore", { hasText: "non è una mappa di Azgaar" }).waitFor();
+  await pagina.locator(".modal input[type=file]").setInputFiles(file(mappaAzgaar()));
+  await pagina.locator(".modal", { hasText: "2 regni, 3 città" }).waitFor();
+  await pagina.locator(".modal label", { hasText: "Luoghi notevoli" }).click();
+  await pagina.getByRole("button", { name: "Importa", exact: true }).click();
+  await pagina.locator(".modal").waitFor({ state: "detached", timeout: 60000 });
+  await attendi(1500);
+  const ducato = await leggi("Fazioni/Ducato di Salaria.md");
+  assert.match(ducato, /ha_sede_in:\n\s+- "\[\[Portoscuro\]\]"/);
+  assert.match(ducato, /\[\[Regno di Karrath\|in guerra\]\]/);
+  assert.match(ducato, /immagine:/);
+  const guado = await leggi("Luoghi/Guado.md");
+  assert.match(guado, /in_breve: "?Ci si passa a piedi/);
+  assert.match(guado, /azgaar: "?citta:3/);
+  assert.match(guado, /si_trova_in:\n\s+- "\[\[Salaria\]\]"[^]*Una riga mia/);
+  assert.match(await leggi("Luoghi/Vulcano vicino a Guado.md"), /genere: "?natura/);
+
+  // Dalle note alla mappa.
+  await dentro(async (n) => {
+    const f = app.vault.getAbstractFileByPath("Luoghi/Karr.md");
+    await n.note.cambiaFm(f, (fm) => void (fm.in_breve = "Scavata nel sale"));
+    await app.fileManager.renameFile(f, "Luoghi/Karrun.md");
+  });
+  await attendi(1500);
+  await finestra();
+  await pagina.locator(".modal li", { hasText: "Karr diventa Karrun" }).waitFor();
+  await pagina.getByRole("button", { name: "Riporta nella mappa" }).click();
+  await pagina.locator(".modal", { hasText: "da qui li riporti" }).waitFor();
+  const dove = await dentro((n) => n.azgaar.registro.file);
+  assert.match(await leggi(dove), /"name":"Karrun"[^]*/);
+  assert.match(await leggi(dove), /Scavata nel sale/);
+  await pagina.keyboard.press("Escape");
+  await attendi(1800);
+
+  // Dalla mappa alle note: da Azgaar torna un salvataggio aperto da prima, con altre novità.
+  await dentro(async (n) => {
+    await n.note.cambiaFm(
+      app.vault.getAbstractFileByPath("Luoghi/Guado.md"),
+      (fm) => void (fm.popolazione = "nessuno"),
+    );
+  });
+  const nuova = mappaAzgaar({ capitale: "Portochiaro", nota: "<p>Qui il fiume è basso.</p>", aggiunta: true });
+  await pagina.evaluate(([d, t]) => app.vault.adapter.write(d, t), [dove, nuova]);
+  await attendi(2500);
+  assert.match(await messaggi(), /La mappa di Azgaar è cambiata/);
+  await finestra();
+  await pagina.getByRole("button", { name: /aggiorna le note/ }).click();
+  await pagina.locator(".modal input[type=file]").waitFor({ state: "attached", timeout: 30000 });
+  await attendi(1500);
+  const dopo = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
+  assert.ok(dopo.includes("Luoghi/Portochiaro.md") && !dopo.includes("Luoghi/Portoscuro.md"));
+  assert.ok(dopo.includes("Luoghi/Torrenera.md"));
+  // Il nome nuovo scritto qui non torna indietro perché là era aperta la mappa vecchia.
+  assert.ok(dopo.includes("Luoghi/Karrun.md"));
+  assert.match(await leggi("Fazioni/Ducato di Salaria.md"), /\[\[Portochiaro\]\]/);
+  const poi = await leggi("Luoghi/Guado.md");
+  assert.match(poi, /popolazione: "?nessuno/);
+  assert.match(poi, /Una riga mia\.[^]*Qui il fiume è basso\./);
+  assert.ok((await dentro((n) => [...n.azgaar.daRiportare().keys()])).includes("citta:2"));
+
+  // Si può tornare indietro: resta quello che è stato toccato.
+  await pagina.getByRole("button", { name: /Togli quello che viene/ }).click();
+  await pagina.getByRole("button", { name: "Togli", exact: true }).click();
+  await attendi(4000);
+  const restano = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
+  assert.ok(restano.includes("Luoghi/Guado.md") && restano.includes("Luoghi/Karrun.md"));
+  assert.ok(!restano.includes("Fazioni/Regno di Karrath.md") && !restano.includes("Culture/Karrak.md"));
+  assert.doesNotMatch(await leggi("Luoghi/Guado.md"), /azgaar:/);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

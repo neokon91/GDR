@@ -227,4 +227,4 @@ i suoi valori, e una `creatura` o un `personaggio` entrano negli scontri coi suo
 
 Codice MIT. SRD 5.2.1 CC-BY-4.0. Le piante delle città usano il generatore di [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith), MIT, in
 `src/esterni/mapsmith`, con nomi e frasi nostri. Le figure degli stemmi vengono da
-[game-icons.net](https://game-icons.net), CC BY 3.0, di Lorc, Delapouite e Caro Asercion, in `src/esterni/game-icons`. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).
+[game-icons.net](https://game-icons.net), CC BY 3.0, di Lorc, Delapouite e Caro Asercion, in `src/esterni/game-icons`. Le mappe di [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator) si leggono rifacendo il suo conto delle celle, MIT, licenza in `src/esterni/azgaar`; usa [Delaunator](https://github.com/mapbox/delaunator), ISC. Atlas VTT AGPL-3.0, scaricato dalla build e non modificato. Dettagli in [LICENSE](LICENSE).

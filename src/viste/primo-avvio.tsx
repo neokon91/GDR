@@ -14,6 +14,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     [guaio, setGuaio] = useState(""),
     [gente, setGente] = useState(""),
     [profondo, setProfondo] = useState(p.dati.pacchetti.includes("profondo")),
+    [mappa, setMappa] = useState(false),
     [via, setVia] = useState(false);
   const parti = async (e: Event) => {
     e.preventDefault();
@@ -22,6 +23,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     try {
       await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio, gente: profondo ? gente : "" });
       document.querySelector(".gdr-home")?.scrollIntoView();
+      if (mappa) p.finestraAzgaar();
     } finally {
       setVia(false);
     }
@@ -85,6 +87,15 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
       <p class="gdr-piano">
         Ne basta uno, o nessuno. Quello che scrivi nasce già collegato, e il resto viene scrivendo.
       </p>
+      <label class="gdr-spunta" htmlFor="gdr-azgaar">
+        <input id="gdr-azgaar" type="checkbox" checked={mappa} onChange={(e) => setMappa(e.currentTarget.checked)} />
+        <span>
+          <b>Una mappa fatta con Azgaar</b>
+          <small class="gdr-piano">
+            Regni, città, culture e fedi diventano note. Il file te lo chiedo appena il mondo è nato.
+          </small>
+        </span>
+      </label>
       {riga("gdr-luogo", "Un luogo", "Es. un villaggio senza acqua", luogo, setLuogo)}
       {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
       {riga("gdr-guaio", "Un conflitto", "Es. la scomparsa del guardiano", guaio, setGuaio)}

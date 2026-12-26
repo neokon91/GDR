@@ -5,6 +5,7 @@ import { render, type ComponentChild } from "preact";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
 import { Campagne } from "./servizi/campagne";
+import { FinestraAzgaar } from "./finestre/azgaar";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
@@ -29,6 +30,7 @@ import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import { Azgaar } from "./servizi/azgaar";
 import { Meteo } from "./servizi/meteo";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
 import { VistaPlatea } from "./viste/platea";
@@ -122,6 +124,7 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  azgaar = new Azgaar(this);
   meteo = new Meteo(this);
   platea = new Platea(this);
   piante = new Piante(this);
@@ -183,6 +186,7 @@ export default class Nucleo extends Plugin {
           void this.atlas.rinominata(f, prima);
           this.campagne.rinominata(prima, f.path);
           this.platea.rinominata(prima, f.path);
+          this.azgaar.rinominato(f, prima);
         }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
@@ -205,6 +209,11 @@ export default class Nucleo extends Plugin {
     for (const e of ["layout-change", "file-open", "atlas-vtt:statblock-panel-changed"])
       this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
     this.registerEvent(this.app.workspace.on("layout-change", () => this.atlas.smetteDiAspettare()));
+    this.registerEvent(
+      this.app.vault.on("modify", (f) => {
+        if (f instanceof TFile) void this.azgaar.cambiato(f);
+      }),
+    );
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
       this.registerEvent(
@@ -224,6 +233,7 @@ export default class Nucleo extends Plugin {
       await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
       await this.contenuti.avvisaSeVecchio();
+      await this.azgaar.carica();
       this.pronto = true;
       this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
@@ -257,6 +267,7 @@ export default class Nucleo extends Plugin {
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
+    comando("azgaar", "Mappa di Azgaar: importa o aggiorna", () => this.finestraAzgaar());
     comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     this.addCommand({
@@ -319,6 +330,9 @@ export default class Nucleo extends Plugin {
     return () => void this.ascoltatori.delete(f);
   }
   /** Ridisegna subito. */
+  finestraAzgaar() {
+    new FinestraAzgaar(this).open();
+  }
   avvisa() {
     for (const f of [...this.ascoltatori]) f();
     this.atlas.togliDoppioni();

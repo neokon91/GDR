@@ -53,6 +53,24 @@ export function conSegnaposti(json: string, posati: Posato[], tolti: string[], l
   return JSON.stringify({ ...tutto, state: { ...stato, objects: { ...oggetti, pins: nuovi } } }, null, 2);
 }
 
+/** Una mappa del mondo non ha quadretti: si misura in chilometri. `lungo` è quanto è larga tutta. */
+export function inScala(json: string, lungo: number, unita: string, larga: number): string {
+  const { tutto, stato } = parti(json),
+    grid = {
+      ...oggetto(stato.grid),
+      enabled: false,
+      visible: false,
+      snapToGrid: false,
+      autoDetect: false,
+      unitType: "custom",
+      unitName: unita,
+      unitDistance: Number(((lungo / larga) * QUADRETTO).toPrecision(3)),
+      size: QUADRETTO,
+    };
+  return JSON.stringify({ ...tutto, state: { ...stato, grid } }, null, 2);
+}
+const QUADRETTO = 70;
+
 /** Dal nome, l'icona di Atlas che gli somiglia. L'ordine conta: «Torre del tempio» è una torre. */
 const DAL_NOME: [RegExp, string][] = [
   [/\b(locanda|taverna|osteria)/, "inn"],

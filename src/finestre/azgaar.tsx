@@ -1,0 +1,330 @@
+import { Modal, Notice, Platform } from "obsidian";
+import { render } from "preact";
+import { useMemo, useState } from "preact/hooks";
+import { nascite, type Scelte } from "../cuore/azgaar/nascite";
+import type Nucleo from "../main";
+import { SITO, type Aperta, type Esito } from "../servizi/azgaar";
+import { Conferma } from "./conferma";
+
+/** Una mappa di Azgaar: la prima volta la si importa, poi la si tiene al passo col mondo. */
+export class FinestraAzgaar extends Modal {
+  constructor(private p: Nucleo) {
+    super(p.app);
+  }
+  onOpen() {
+    this.setTitle("Mappa di Azgaar");
+    const chiudi = () => this.close();
+    render(
+      this.p.azgaar.registro ? <AlPasso p={this.p} chiudi={chiudi} /> : <Importa p={this.p} chiudi={chiudi} />,
+      this.contentEl,
+    );
+    // Aperta, non deve già avere un bottone acceso.
+    window.setTimeout(() => (document.activeElement as HTMLElement | null)?.blur());
+  }
+  onClose() {
+    render(null, this.contentEl);
+  }
+}
+
+/** Sceglie un file dal computer o dal telefono, e lo legge. */
+function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: Aperta) => void }) {
+  const [male, setMale] = useState(""),
+    [via, setVia] = useState(false);
+  return (
+    <>
+      <label class="gdr-scegli-file" data-spento={via || undefined}>
+        {via ? "Leggo la mappa…" : nome}
+        <input
+          type="file"
+          // Sul telefono un'estensione sconosciuta resterebbe grigia.
+          accept={Platform.isMobile ? undefined : ".map,.json,.gz"}
+          disabled={via}
+          onChange={async (e) => {
+            const f = e.currentTarget.files?.[0];
+            if (!f) return;
+            setVia(true);
+            const a = await p.azgaar.leggi(f.name, await f.arrayBuffer());
+            setVia(false);
+            if (typeof a === "string") return setMale(a);
+            setMale("");
+            fatto(a);
+          }}
+        />
+      </label>
+      {male && <p class="gdr-errore">{male}</p>}
+    </>
+  );
+}
+
+const quante = (n: number, una: string, tante: string) => `${n} ${n === 1 ? una : tante}`;
+
+function Importa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
+  const [a, setA] = useState<Aperta | null>(null),
+    [s, setS] = useState<Scelte | null>(null),
+    [conto, setConto] = useState("");
+  const m = a?.mappa,
+    profondo = p.azgaar.puo("cultura");
+  const nn = useMemo(() => (m && s ? nascite(m, s) : []), [m, s]);
+  const quanti = (...che: string[]) => nn.filter((x) => che.includes(x.id.split(":")[0]!)).length;
+  if (!m || !s)
+    return (
+      <div class="gdr gdr-crea">
+        <p>
+          Una mappa fatta con{" "}
+          <a class="external-link" href={SITO}>
+            Fantasy Map Generator di Azgaar
+          </a>{" "}
+          diventa il tuo mondo: i regni, le città e chi è in guerra con chi, ognuno con la sua nota già legata alle
+          altre.
+        </p>
+        <p class="gdr-piano">
+          Sul sito: «Save», poi «machine». Il file che scarica finisce con <code>.map</code>.
+        </p>
+        <ScegliMappa
+          p={p}
+          nome="Scegli il file della mappa"
+          fatto={(x) => {
+            const { regni, citta } = x.mappa;
+            setA(x);
+            setS({
+              regni: Math.min(8, regni.length),
+              citta: Math.min(24, citta.length),
+              province: false,
+              culture: profondo,
+              fedi: p.azgaar.puo("divinita"),
+              segni: false,
+            });
+          }}
+        />
+      </div>
+    );
+  const numero = (nome: string, k: "regni" | "citta", max: number, aiuto: string) => (
+    <label class="gdr-quanti">
+      <b>{nome}</b>
+      <input
+        type="range"
+        min={k === "regni" ? 1 : 0}
+        max={Math.min(max, 300)}
+        value={s[k]}
+        onInput={(e) => setS({ ...s, [k]: Number(e.currentTarget.value) })}
+      />
+      <span>
+        {s[k]} su {max}
+      </span>
+      <small>{aiuto}</small>
+    </label>
+  );
+  const anche = (nome: string, k: "province" | "culture" | "fedi" | "segni", aiuto: string) => (
+    <label>
+      <input type="checkbox" checked={s[k]} onChange={(e) => setS({ ...s, [k]: e.currentTarget.checked })} /> {nome}{" "}
+      <small>{aiuto}</small>
+    </label>
+  );
+  const importa = async (e: Event) => {
+    e.preventDefault();
+    if (conto || !a) return;
+    setConto("Comincio…");
+    try {
+      const esito = await p.azgaar.importa(a, s, (n, di) => setConto(`${n} note su ${di}…`));
+      new Notice(racconta(esito), 8000);
+      chiudi();
+      const mondo = await p.notaMondo();
+      if (mondo) await p.note.apri(mondo);
+    } catch (x) {
+      console.error("GDR, Azgaar", x);
+      p.azgaar.registro = null;
+      setConto("");
+      new Notice("L'importazione si è fermata. Le note già nate restano: riprova, e continua da lì.");
+    }
+  };
+  return (
+    <form class="gdr gdr-crea" onSubmit={(e) => void importa(e)}>
+      <p>
+        <b>{m.nome || a!.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
+        {quante(m.citta.length, "città", "città")}. Prendi quello che ti serve per cominciare.
+      </p>
+      {m.regni.length > 0 &&
+        numero("Regni", "regni", m.regni.length, "Dai più popolosi: ognuno è una terra, e chi la governa")}
+      {numero("Città", "citta", m.citta.length, "Prima le capitali di quei regni, poi le più grandi")}
+      <fieldset>
+        <legend>
+          <b>E poi</b>
+        </legend>
+        {profondo && m.culture.length > 0 && anche("Culture", "culture", "I popoli di quelle terre")}
+        {p.azgaar.puo("divinita") && m.fedi.length > 0 && anche("Fedi", "fedi", "Gli dèi, e i culti che li servono")}
+        {m.province.length > 0 && anche("Province", "province", "Le contee e le marche dentro ogni regno")}
+        {m.segni.length > 0 && anche("Luoghi notevoli", "segni", "Rovine, vulcani, locande, miniere")}
+      </fieldset>
+      <p class="gdr-piano">
+        Nascono {quante(nn.length, "nota", "note")}
+        {quanti("segno") > 0 && `, ${quanti("segno")} per i luoghi notevoli`}
+        {quanti("provincia") > 0 && `, ${quanti("provincia")} per le province`}. I nomi restano quelli della mappa. Se
+        una nota con lo stesso nome c'è già, si usa quella.
+      </p>
+      <div class="modal-button-container">
+        <button type="submit" class="mod-cta" disabled={!!conto || !nn.length}>
+          {conto || "Importa"}
+        </button>
+        <button type="button" disabled={!!conto} onClick={chiudi}>
+          Annulla
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const elenca = (nn: string[]) =>
+  nn.length > 6 ? `${nn.slice(0, 6).join(", ")} e altre ${nn.length - 6}` : nn.join(", ");
+function racconta({ nate, trovate, cambiate, sparite }: Esito): string {
+  const righe = [
+    ...(nate ? [`${quante(nate, "nota nuova", "note nuove")}.`] : []),
+    ...(trovate.length ? [`C'erano già, e ora sono sulla mappa: ${elenca(trovate)}.`] : []),
+    ...(cambiate.length ? [`Aggiornate: ${elenca(cambiate)}.`] : []),
+    ...(sparite.length ? [`Sulla mappa non ci sono più, ma le note restano: ${elenca(sparite)}.`] : []),
+  ];
+  return righe.join(" ") || "Le note erano già al passo con la mappa.";
+}
+
+function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
+  const az = p.azgaar,
+    file = az.file(),
+    note = az.note();
+  const [lavoro, setLavoro] = useState(""),
+    [, ridisegna] = useState(0);
+  const cambi = [...az.daRiportare()];
+  const fai = async (che: string, fn: () => Promise<string>) => {
+    setLavoro(che);
+    try {
+      new Notice(await fn(), 10000);
+    } catch (e) {
+      console.error("GDR, Azgaar", e);
+      new Notice(`Non ci sono riuscito: ${(e as Error).message}`);
+    }
+    setLavoro("");
+    ridisegna((n) => n + 1);
+  };
+  const aggiorna = () =>
+    fai("Aggiorno le note…", async () => {
+      const e = await az.aggiorna((n, di) => setLavoro(`${n} note su ${di}…`));
+      return typeof e === "string" ? e : racconta(e);
+    });
+  return (
+    <div class="gdr gdr-crea gdr-al-passo">
+      {file ? (
+        <p>
+          La mappa è in <code>{file.path}</code>, e {quante(note.size, "nota viene", "note vengono")} da lì.
+          {Platform.isDesktop && (
+            <>
+              {" "}
+              <button type="button" class="gdr-quieto" onClick={() => az.mostraFile()}>
+                Mostra il file
+              </button>
+            </>
+          )}
+        </p>
+      ) : (
+        <p class="gdr-errore">Il file della mappa non è più nel vault.</p>
+      )}
+      <section>
+        <h3>Dalla mappa alle note</h3>
+        <p class="gdr-piano">
+          Hai cambiato la mappa su{" "}
+          <a class="external-link" href={SITO}>
+            Azgaar
+          </a>
+          ? Salvala sopra quel file, o sceglila qui. Quello che hai scritto tu nelle note non si tocca.
+        </p>
+        {az.diversa ? (
+          <button type="button" class="mod-cta" disabled={!!lavoro} onClick={() => void aggiorna()}>
+            {lavoro || "La mappa è cambiata: aggiorna le note"}
+          </button>
+        ) : (
+          file && (
+            <ScegliMappa
+              p={p}
+              nome="Scegli il file nuovo"
+              fatto={(a) =>
+                void az.sostituisci(a).then((male) => {
+                  if (male) new Notice(male);
+                  else if (!az.diversa) new Notice("È uguale a quella che hai già.");
+                  else return aggiorna();
+                })
+              }
+            />
+          )
+        )}
+      </section>
+      <section>
+        <h3>Dalle note alla mappa</h3>
+        {cambi.length === 0 ? (
+          <p class="gdr-piano">
+            Quando cambi il nome di una nota o la sua frase «In breve», da qui li riporti nella mappa. Confini, strade e
+            terreno si cambiano su Azgaar.
+          </p>
+        ) : (
+          <>
+            <ul>
+              {cambi.slice(0, 8).map(([id, c]) => (
+                <li key={id}>
+                  {c.nome ? (
+                    <>
+                      {az.registro?.cose[id]?.scritto} diventa <b>{c.nome}</b>
+                    </>
+                  ) : (
+                    <>
+                      <b>{note.get(id)?.nome}</b>: la frase
+                    </>
+                  )}
+                </li>
+              ))}
+              {cambi.length > 8 && <li>e altre {cambi.length - 8}</li>}
+            </ul>
+            <button
+              type="button"
+              class={az.diversa ? "" : "mod-cta"}
+              disabled={!!lavoro || !file}
+              onClick={() =>
+                void fai("Scrivo nella mappa…", async () => {
+                  const n = await az.riporta();
+                  return typeof n === "string"
+                    ? n
+                    : `${quante(n, "cambiamento è", "cambiamenti sono")} nella mappa. Su Azgaar aprila con «Load», poi «machine». Quella di prima è in _gdr/copie.`;
+                })
+              }
+            >
+              {lavoro || "Riporta nella mappa"}
+            </button>
+          </>
+        )}
+      </section>
+      <section>
+        <button
+          type="button"
+          class="gdr-quieto"
+          disabled={!!lavoro}
+          onClick={() =>
+            new Conferma(
+              p.app,
+              "Togliere quello che viene dalla mappa?",
+              [
+                "Le note che non hai mai toccato vanno nel cestino, col file della mappa. Quelle che hai cambiato restano.",
+                "Serve a ricominciare, con un'altra mappa o altre scelte.",
+              ],
+              "Togli",
+              () =>
+                void az.togli().then(({ tolte, rimaste }) => {
+                  new Notice(
+                    `${quante(tolte, "nota è", "note sono")} nel cestino.${rimaste.length ? ` Restano: ${elenca(rimaste)}.` : ""}`,
+                    8000,
+                  );
+                  chiudi();
+                }),
+            ).open()
+          }
+        >
+          Togli quello che viene dalla mappa…
+        </button>
+      </section>
+    </div>
+  );
+}

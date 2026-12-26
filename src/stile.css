@@ -1726,6 +1726,73 @@ button.gdr-dado {
   vertical-align: middle;
 }
 
+.gdr-crea input[type="checkbox"] {
+  width: var(--checkbox-size);
+  vertical-align: middle;
+}
+.gdr-crea fieldset small,
+.gdr-quanti small {
+  color: var(--text-muted);
+}
+.gdr-quanti {
+  display: grid;
+  grid-template-columns: 5rem 1fr auto;
+  gap: var(--size-4-1) var(--size-4-3);
+  align-items: center;
+}
+.gdr-quanti span {
+  min-width: 5.5rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.gdr-quanti small {
+  grid-column: 2 / -1;
+}
+/* Il bottone è l'etichetta: quello del browser parlerebbe la lingua del computer. */
+.gdr-crea .gdr-scegli-file {
+  position: relative;
+  justify-self: start;
+  padding: var(--size-4-2) var(--size-4-4);
+  border-radius: var(--button-radius);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-medium);
+}
+.gdr-scegli-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gdr-scegli-file:focus-within {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 2px;
+}
+.gdr-scegli-file[data-spento] {
+  opacity: 0.6;
+}
+.gdr-al-passo > section {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.gdr-al-passo p,
+.gdr-al-passo ul {
+  margin: 0;
+}
+.gdr-al-passo .gdr-quieto {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* L'incontro, il viaggio, quello che esce dai dadi. */
 .gdr-generato,
 .gdr-trattativa {

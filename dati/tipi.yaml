@@ -605,7 +605,7 @@ tipi:
         "Un'epoca": { tipo: epoca }
     pannelli: [cassa, aggiunte]
     linguette:
-      Ambientazione: [Ambientazione, Magia e tecnica, mappa]
+      Ambientazione: [Ambientazione, Magia e tecnica]
       Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
       Trama: [Campagna]
     sezioni:

@@ -139,6 +139,20 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   const inVista = fm.genere === tipo.stanze[0],
     daGenerare = !p.note.risolvi(fm.mappa, path) && p.atlas.generatore;
   const altro = [
+    ...(tipo.uno
+      ? [
+          {
+            icona: "map",
+            titolo: p.azgaar.registro ? "Aggiorna la mappa di Azgaar" : "Mappa di Azgaar",
+            sotto: p.azgaar.diversa
+              ? "È cambiata: aggiorna le note"
+              : p.azgaar.registro
+                ? "Aggiorna le note, o riporta i cambiamenti nella mappa"
+                : "Regni, città, culture e fedi diventano note",
+            fai: () => p.finestraAzgaar(),
+          },
+        ]
+      : []),
     ...(senzaStanze && !inVista
       ? [{ icona: "door-open", titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }]
       : []),

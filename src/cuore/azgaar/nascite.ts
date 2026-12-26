@@ -1,0 +1,581 @@
+// CHE COSA DIVENTA OGNI COSA della mappa: un regno è una terra e chi la governa, una città è un luogo, una fede ha un dio e un
+// culto. Qui si decide e basta: niente si scrive. I nomi restano quelli della mappa; le parole nostre sono in italiano.
+import { conMigliaia } from "../cassa";
+import { nomeFile } from "../modello";
+import type { IdRelazione, IdTipo } from "../entita";
+import { COLORI, proponiStemma, type Stemma } from "../stemma";
+import { lista, oggetto, testo, type Dati } from "../valori";
+import type { Citta, Mappa, Regno } from "./mappa";
+
+export type Scelte = {
+  /** Quanti: dai più popolosi. */
+  regni: number;
+  citta: number;
+  province: boolean;
+  culture: boolean;
+  fedi: boolean;
+  segni: boolean;
+};
+export type Nascita = {
+  /** «citta:12»: resta scritto nella nota, e da lì si riconosce quando la mappa cambia. */
+  id: string;
+  tipo: IdTipo;
+  nome: string;
+  campi: Dati;
+  corpo: string;
+  /** I legami con altre nascite. */
+  lega: { relazione: IdRelazione; a: string; motivo?: string }[];
+  stemma?: Stemma;
+  /** Dove sta sulla mappa, da 0 a 1. */
+  dove?: { x: number; y: number };
+};
+
+const FORME: Record<string, string> = {
+  Duchy: "Ducato",
+  "Grand Duchy": "Granducato",
+  Principality: "Principato",
+  Kingdom: "Regno",
+  Empire: "Impero",
+  Marches: "Marca",
+  Dominion: "Dominio",
+  Protectorate: "Protettorato",
+  Khanate: "Khanato",
+  Khaganate: "Khaganato",
+  Ulus: "Ulus",
+  Horde: "Orda",
+  Beylik: "Beilicato",
+  Emirate: "Emirato",
+  Sultanate: "Sultanato",
+  Caliphate: "Califfato",
+  Shogunate: "Shogunato",
+  Tsardom: "Zarato",
+  Satrapy: "Satrapia",
+  Despotate: "Despotato",
+  Republic: "Repubblica",
+  "Most Serene Republic": "Serenissima Repubblica",
+  "United Republic": "Repubblica Unita",
+  Federation: "Federazione",
+  Confederation: "Confederazione",
+  "Trade Company": "Compagnia",
+  Oligarchy: "Oligarchia",
+  Tetrarchy: "Tetrarchia",
+  Triumvirate: "Triumvirato",
+  Diarchy: "Diarchia",
+  Heptarchy: "Eptarchia",
+  Junta: "Giunta",
+  Union: "Unione",
+  League: "Lega",
+  "United Kingdom": "Regno Unito",
+  "United Provinces": "Province Unite",
+  Commonwealth: "Confederazione",
+  Heirs: "Eredi",
+  "Free City": "Città libera",
+  "City-state": "Città stato",
+  Commune: "Comune",
+  Community: "Comunità",
+  Theocracy: "Teocrazia",
+  Thearchy: "Tearchia",
+  Brotherhood: "Fratellanza",
+  See: "Santa Sede",
+  "Holy State": "Stato Sacro",
+  "Holy See": "Santa Sede",
+  "Divine Duchy": "Ducato Divino",
+  "Divine Principality": "Principato Divino",
+  Bishopric: "Vescovado",
+  Diocese: "Diocesi",
+  Eparchy: "Eparchia",
+  Exarchate: "Esarcato",
+  Patriarchate: "Patriarcato",
+  Imamah: "Imamato",
+  "Free Territory": "Territorio libero",
+  Council: "Consiglio",
+};
+const DI_PROVINCIA: Record<string, string> = {
+  County: "Contea",
+  Earldom: "Contea",
+  Shire: "Contea",
+  Landgrave: "Langraviato",
+  Margrave: "Margraviato",
+  Barony: "Baronia",
+  Captaincy: "Capitanato",
+  Seneschalty: "Siniscalcato",
+  Province: "Provincia",
+  Department: "Dipartimento",
+  Governorate: "Governatorato",
+  District: "Distretto",
+  Canton: "Cantone",
+  Prefecture: "Prefettura",
+  Parish: "Parrocchia",
+  Deanery: "Decanato",
+  State: "Stato",
+  Council: "Consiglio",
+  Commune: "Comune",
+  Region: "Regione",
+  Territory: "Territorio",
+  Land: "Terra",
+  Clan: "Clan",
+  Colony: "Colonia",
+  Island: "Isola",
+  Islands: "Isole",
+};
+const FEDI: Record<string, string> = {
+  "nature worship": "culto della natura",
+  shamanism: "sciamanesimo",
+  animism: "animismo",
+  "ancestor worship": "culto degli antenati",
+  totemism: "totemismo",
+  polytheism: "politeismo",
+  dualism: "dualismo",
+  monotheism: "monoteismo",
+  pantheism: "panteismo",
+  "non-theism": "fede senza dèi",
+  cult: "culto",
+  "dark cult": "culto oscuro",
+  heresy: "eresia",
+};
+const POPOLI: Record<string, string> = {
+  Naval: "Gente di mare",
+  River: "Gente di fiume",
+  Lake: "Gente di lago",
+  Highland: "Gente di montagna",
+  Nomadic: "Nomadi",
+  Hunting: "Cacciatori dei boschi",
+};
+/** Fra parentesi, nel nome di una cultura, c'è la sua gente. */
+const GENTI: Record<string, string> = {
+  human: "umani",
+  "human generic": "umani",
+  elven: "elfi",
+  elfish: "elfi",
+  "dark elven": "elfi scuri",
+  "dark elfish": "elfi scuri",
+  dwarven: "nani",
+  orkish: "orchi",
+  orc: "orchi",
+  goblin: "goblin",
+  giant: "giganti",
+  giants: "giganti",
+  draconic: "draghi",
+  drakonic: "draghi",
+  arachnid: "ragni",
+  serpents: "serpenti",
+  trolls: "troll",
+  hobbit: "mezzuomini",
+  "half-elven": "mezzelfi",
+  levantine: "umani",
+};
+const senzaGente = (t: string): string => t.replace(/ \([^)]*\)/, "");
+
+/** Terreno e clima di ogni bioma di serie: il clima serve a sapere che tempo fa. */
+const BIOMI: Record<number, { terreno: string; clima: string }> = {
+  1: { terreno: "deserto", clima: "desertico, torrido" },
+  2: { terreno: "deserto", clima: "freddo e arido" },
+  3: { terreno: "pianura", clima: "caldo, con una stagione secca" },
+  4: { terreno: "pianura", clima: "temperato" },
+  5: { terreno: "foresta", clima: "tropicale, con una stagione secca" },
+  6: { terreno: "foresta", clima: "temperato" },
+  7: { terreno: "foresta", clima: "tropicale, piovoso" },
+  8: { terreno: "foresta", clima: "temperato, piovoso" },
+  9: { terreno: "foresta", clima: "freddo, inverni rigidi" },
+  10: { terreno: "pianura", clima: "subartico" },
+  11: { terreno: "ghiacci", clima: "artico" },
+  12: { terreno: "palude", clima: "umido" },
+};
+/** Che luogo è un segno sulla mappa, e come si chiama se non ha un nome suo. Fiere, briganti e migrazioni passano: non sono luoghi. */
+const SEGNI: Record<string, [genere: string, nome: string]> = {
+  volcanoes: ["natura", "Vulcano"],
+  "hot-springs": ["natura", "Sorgenti calde"],
+  "water-sources": ["natura", "Fonte"],
+  waterfalls: ["natura", "Cascata"],
+  "sacred-forests": ["natura", "Bosco sacro"],
+  "sacred-pineries": ["natura", "Pineta sacra"],
+  "sacred-palm-groves": ["natura", "Palmeto sacro"],
+  rifts: ["natura", "Faglia"],
+  portals: ["natura", "Portale"],
+  mines: ["edificio", "Miniera"],
+  bridges: ["edificio", "Ponte"],
+  inns: ["edificio", "Locanda"],
+  lighthouses: ["edificio", "Faro"],
+  libraries: ["edificio", "Biblioteca"],
+  statues: ["edificio", "Statua"],
+  ruins: ["rovina", "Rovine"],
+  battlefields: ["rovina", "Campo di battaglia"],
+  necropolises: ["rovina", "Necropoli"],
+  "disturbed-burials": ["rovina", "Tombe profanate"],
+  dungeons: ["dungeon", "Sotterraneo"],
+  caves: ["dungeon", "Grotta"],
+  custom: ["", ""],
+};
+export const eLuogo = (tipo: string): boolean => tipo in SEGNI;
+
+/** «The Yellow Goat» sta dopo il nome del dio. */
+const dio = (t: string): { nome: string; detto: string } => {
+  const [nome = "", ...resto] = t.split(", ");
+  return { nome: nome.trim(), detto: resto.join(", ").trim() };
+};
+/** «Ducato di Crystormia»; una forma che non conosciamo lascia il nome com'è. */
+export const intero = (nome: string, forma: string, scritto: string, forme = FORME): string =>
+  // «Duchy of Crystormia» si traduce; un nome intero scritto da qualcuno resta il suo.
+  forme[forma] && (!scritto || scritto === nome || scritto.includes(forma))
+    ? `${forme[forma]} di ${nome}`
+    : scritto || nome;
+const abitanti = (n: number) => `${conMigliaia(n < 100 ? n : Number(n.toPrecision(2)))} abitanti`;
+/** Da quanta gente ci vive. Una capitale non è mai un villaggio. */
+export function dimensione(n: number, capitale = false): string {
+  const d = n < 400 ? "borgo" : n < 2500 ? "villaggio" : n < 10000 ? "cittadina" : n < 45000 ? "città" : "metropoli";
+  return capitale && (d === "borgo" || d === "villaggio") ? "cittadina" : d;
+}
+/** Il più frequente. */
+const moda = (v: number[]): number => {
+  const conta = new Map<number, number>();
+  for (const x of v) conta.set(x, (conta.get(x) ?? 0) + 1);
+  return [...conta].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+};
+
+const SMALTI: Record<string, string> = {
+  or: "oro",
+  argent: "argento",
+  gules: "rosso",
+  azure: "azzurro",
+  sable: "nero",
+  vert: "verde",
+  purpure: "porpora",
+  murrey: "porpora",
+  sanguine: "rosso",
+  tenne: "oro",
+};
+const DIVISI: Record<string, string> = {
+  perPale: "partito",
+  perFess: "troncato",
+  perBend: "trinciato",
+  perBendSinister: "tagliato",
+  perCross: "inquartato",
+  quarterly: "inquartato",
+  perSaltire: "decussato",
+  chequy: "scaccato",
+  barry: "fasciato",
+  paly: "palato",
+};
+const PEZZE: Record<string, string> = {
+  chief: "capo",
+  fess: "fascia",
+  pale: "palo",
+  bend: "banda",
+  bendSinister: "sbarra",
+  chevron: "scaglione",
+  cross: "croce",
+  saltire: "croce di sant'Andrea",
+};
+const FIGURE: [RegExp, string][] = [
+  [/^lion/i, "testa di leone"],
+  [/eagle/i, "aquila"],
+  [/griffin/i, "grifone"],
+  [/dragon|wyvern/i, "testa di drago"],
+  [/wolf/i, "testa di lupo"],
+  [/bear/i, "testa d'orso"],
+  [/stag|deer|elk/i, "testa di cervo"],
+  [/horse|pegasus|unicorn/i, "testa di cavallo"],
+  [/boar/i, "cinghiale"],
+  [/fox/i, "testa di volpe"],
+  [/bull|cow|ram(?!p)|bison/i, "testa di toro"],
+  [/raven|crow|bird|dove|owl|swan/i, "corvo"],
+  [/snake|serpent|naja/i, "serpente"],
+  [/castle/i, "castello"],
+  [/tower/i, "torre"],
+  [/anchor/i, "ancora"],
+  [/ship|lymphad|boat|caravel/i, "nave"],
+  [/crown/i, "corona"],
+  [/^sun/i, "sole"],
+  [/rose/i, "rosa"],
+  [/oak|leaf|tree/i, "foglia di quercia"],
+  [/lyre|harp/i, "arpa"],
+  [/axe/i, "ascia"],
+  [/hammer/i, "martello"],
+  [/trident/i, "tridente"],
+  [/sword|sabre|rapier/i, "spada"],
+  [/fleurdelis/i, "giglio"],
+  [/mullet|star/i, "stella"],
+  [/crescent|moon|decrescent|increscent/i, "luna"],
+  [/annulet|ring/i, "anello"],
+  [/roundel|bezant|plate|hurt/i, "cerchio"],
+  [/key/i, "chiave"],
+  [/book/i, "libro"],
+  [/flame|fire/i, "fiamma"],
+  [/eye/i, "occhio"],
+  [/hand/i, "mano"],
+];
+/** Lo stemma di Azgaar coi pezzi che abbiamo: colori, divisione e figura, quando ce n'è una che le somiglia. */
+export function daStemma(coa: Dati): Stemma | undefined {
+  if (!testo(coa.t1)) return undefined;
+  // «bendy-or-azure»: un disegno e i suoi due colori.
+  const tinte = (t: string) => t.split("-").flatMap((x) => SMALTI[x] ?? []),
+    t1 = testo(coa.t1),
+    [campo = "argento", altro] = tinte(t1),
+    div = oggetto(coa.division),
+    pezza = oggetto(lista(coa.ordinaries)[0]),
+    figura = oggetto(lista(coa.charges)[0]);
+  // Là si disegna anche oro su oro, col contorno: qui una figura del colore del fondo sparirebbe.
+  const colore = (v: unknown, se: string) => {
+      const c = tinte(testo(v))[0];
+      return c && c !== campo ? c : se;
+    },
+    vista = (su: string) => (COLORI[su]!.metallo ? "rosso" : "oro");
+  const nome = FIGURE.find(([r]) => r.test(testo(figura.charge)))?.[1] ?? "",
+    diviso = DIVISI[testo(div.division)] ?? DIVISI[t1.split("-")[0]!] ?? "pieno";
+  // Una figura che non abbiamo non lascia uno scudo spoglio: ce n'è una da casata.
+  const spoglio = !nome && diviso === "pieno" && !PEZZE[testo(pezza.ordinary)];
+  return {
+    scudo: "gotico",
+    campo: diviso,
+    colori: [campo, DIVISI[testo(div.division)] ? colore(div.t, vista(campo)) : (altro ?? vista(campo))],
+    pezza: PEZZE[testo(pezza.ordinary).replace(/(Cotissed|Engrailed|Voided)$/, "")] ?? "",
+    colore_pezza: colore(pezza.t, vista(campo)),
+    figura: spoglio ? proponiStemma({ genere: "regno" }, testo(figura.charge)).figura : nome,
+    colore_figura: colore(figura.t, vista(campo)),
+    quante: nome ? Math.max(1, Math.min(3, testo(figura.p).length)) : 1,
+  };
+}
+
+/** I regni e le città che entrano: dai più popolosi, e le capitali sempre prima. */
+export function scelti(m: Mappa, s: Scelte): { regni: Regno[]; citta: Citta[] } {
+  const regni = [...m.regni].sort((a, b) => b.gente - a.gente || b.celle - a.celle).slice(0, s.regni),
+    loro = new Set(regni.map((r) => r.i));
+  const citta = m.citta
+    .filter((c) => c.nome && (loro.has(c.regno) || !m.regni.length))
+    .sort((a, b) => Number(b.capitale) - Number(a.capitale) || b.gente - a.gente)
+    .slice(0, s.citta);
+  return { regni, citta };
+}
+
+/**
+ * Le note che nascono, coi loro legami. `ancora` sono quelle già importate, che restano anche se adesso non sarebbero fra le
+ * scelte: un regno che ha perso gente non sparisce dal mondo.
+ */
+export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new Set()): Nascita[] {
+  const base = scelti(m, s),
+    gia = (che: string, i: number) => ancora.has(`${che}:${i}`);
+  const regni = m.regni.filter((r) => base.regni.includes(r) || gia("terra", r.i) || gia("regno", r.i)),
+    citta = m.citta.filter((c) => base.citta.includes(c) || gia("citta", c.i));
+  const t = m.terra,
+    quali = (di: (i: number) => boolean): number[] => t?.p.flatMap((_, i) => (di(i) ? [i] : [])) ?? [];
+  const cittaDi = new Map(m.citta.map((c) => [c.i, c]));
+  const out: Nascita[] = [];
+  const posto = (x: number, y: number) => ({ dove: { x: x / m.larga, y: y / m.alta } });
+  const suolo = (i: number[]): Dati => {
+    if (!t || !i.length) return {};
+    const b = BIOMI[moda(i.map((k) => t.bioma[k]!))],
+      alta = i.reduce((n, k) => n + t.altezza[k]!, 0) / i.length;
+    return b ? { terreno: alta > 58 ? "montagna" : b.terreno, clima: b.clima } : {};
+  };
+  const haRegno = new Set(regni.map((r) => r.i));
+  const cultureUsate = new Set([...regni, ...citta].map((x) => x.cultura)),
+    culture = s.culture ? m.culture.filter((c) => cultureUsate.has(c.i) || gia("cultura", c.i)) : [],
+    haCultura = new Set(culture.map((c) => c.i));
+  const diCultura = (i: number): Nascita["lega"] =>
+    haCultura.has(i) ? [{ relazione: "appartiene_a", a: `cultura:${i}` }] : [];
+
+  for (const r of regni) {
+    const nome = r.nome || r.intero,
+      forma = FORME[r.forma] ?? r.forma,
+      sue = m.citta.filter((c) => c.regno === r.i),
+      capitale = cittaDi.get(r.capitale),
+      popolazione = r.gente ? { popolazione: abitanti(r.gente) } : {};
+    out.push({
+      id: `terra:${r.i}`,
+      tipo: "luogo",
+      nome,
+      campi: {
+        genere: "regione",
+        ...(capitale && { in_breve: `La capitale è ${capitale.nome}` }),
+        ...popolazione,
+        ...suolo(quali((i) => t!.regno[i] === r.i && t!.altezza[i]! >= 20)),
+      },
+      corpo: "",
+      lega: diCultura(r.cultura),
+      ...(r.centro && posto(...r.centro)),
+    });
+    out.push({
+      id: `regno:${r.i}`,
+      tipo: "fazione",
+      nome: intero(nome, r.forma, r.intero),
+      campi: {
+        genere: "regno",
+        ...(forma && { governo: forma }),
+        ...popolazione,
+        ...(sue.length && { territorio: `${sue.length} ${sue.length === 1 ? "città" : "fra città e villaggi"}` }),
+      },
+      corpo: r.nota,
+      lega: [
+        { relazione: "controlla", a: `terra:${r.i}` },
+        ...(capitale && citta.includes(capitale)
+          ? [{ relazione: "ha_sede_in" as const, a: `citta:${capitale.i}` }]
+          : []),
+        ...diCultura(r.cultura),
+        ...regni.flatMap((x): Nascita["lega"] => {
+          const pensa = r.verso[x.i];
+          if (x === r || !pensa) return [];
+          if (pensa === "Vassal") return [{ relazione: "serve", a: `regno:${x.i}`, motivo: "vassallo" }];
+          // Un'alleanza vale per tutti e due: si scrive una volta.
+          if (x.i < r.i) return [];
+          if (pensa === "Ally") return [{ relazione: "alleato_di", a: `regno:${x.i}` }];
+          if (pensa === "Enemy") return [{ relazione: "nemico_di", a: `regno:${x.i}`, motivo: "in guerra" }];
+          if (pensa === "Rival") return [{ relazione: "nemico_di", a: `regno:${x.i}`, motivo: "rivali" }];
+          return [];
+        }),
+      ],
+      stemma: daStemma(r.stemma),
+    });
+  }
+  const province = s.province ? m.province.filter((x) => haRegno.has(x.regno) || gia("provincia", x.i)) : [],
+    haProvincia = new Set(province.map((x) => x.i));
+  for (const x of province)
+    out.push({
+      id: `provincia:${x.i}`,
+      tipo: "luogo",
+      nome: intero(x.nome, x.forma, x.intero, DI_PROVINCIA),
+      campi: { genere: "regione" },
+      corpo: x.nota,
+      lega: haRegno.has(x.regno) ? [{ relazione: "si_trova_in", a: `terra:${x.regno}` }] : [],
+      ...(x.centro && posto(...x.centro)),
+    });
+  const provinciaDi = new Map(province.map((x) => [x.citta, x.i]));
+  for (const c of citta) {
+    const r = m.regni.find((x) => x.i === c.regno),
+      grande = dimensione(c.gente, c.capitale),
+      prov = provinciaDi.get(c.i);
+    const che =
+        c.capitale && r ? `Capitale di ${r.nome || r.intero}` : grande.charAt(0).toUpperCase() + grande.slice(1),
+      difese = [...(c.mura ? ["mura"] : []), ...(c.cittadella ? ["una cittadella"] : [])].join(" e "),
+      servizi = [...(c.porto ? ["porto"] : []), ...(c.mercato ? ["mercato"] : []), ...(c.tempio ? ["tempio"] : [])];
+    out.push({
+      id: `citta:${c.i}`,
+      tipo: "luogo",
+      nome: c.nome,
+      campi: {
+        genere: "insediamento",
+        in_breve: `${che}${c.porto ? ", con un porto sul mare" : ""}`,
+        dimensione: grande,
+        ...(c.gente && { popolazione: abitanti(c.gente) }),
+        ...(difese && { difese: difese.charAt(0).toUpperCase() + difese.slice(1) }),
+        ...(servizi.length && { servizi }),
+        ...(t && c.cella < t.p.length && { clima: suolo([c.cella]).clima }),
+      },
+      corpo: c.nota,
+      lega: [
+        ...(prov !== undefined && haProvincia.has(prov)
+          ? [{ relazione: "si_trova_in" as const, a: `provincia:${prov}` }]
+          : haRegno.has(c.regno)
+            ? [{ relazione: "si_trova_in" as const, a: `terra:${c.regno}` }]
+            : []),
+        ...(c.capitale && haRegno.has(c.regno) ? [{ relazione: "capoluogo_di" as const, a: `terra:${c.regno}` }] : []),
+        ...(r?.cultura === c.cultura ? [] : diCultura(c.cultura)),
+      ],
+      ...posto(c.x, c.y),
+    });
+  }
+  // Le fedi che si praticano qui; senza celle non si sa dove, e valgono tutte.
+  const viste = t && new Set(quali((i) => haRegno.has(t.regno[i]!)).map((i) => t.fede[i]!)),
+    fedi = s.fedi ? m.fedi.filter((f) => !viste || viste.has(f.i) || gia("culto", f.i) || gia("dio", f.i)) : [];
+  const dei = new Map<string, string>();
+  const venerate = new Map<number, Nascita["lega"]>();
+  for (const f of fedi) {
+    const d = dio(f.dio),
+      forma = FEDI[f.forma.toLowerCase()] ?? f.forma.toLowerCase();
+    if (d.nome && !dei.has(d.nome)) {
+      dei.set(d.nome, `dio:${f.i}`);
+      out.push({
+        id: `dio:${f.i}`,
+        tipo: "divinita",
+        nome: d.nome,
+        campi: {
+          genere: /ancestor/i.test(f.forma) ? "antenato" : f.tipo === "Organized" ? "maggiore" : "minore",
+          ...(d.detto && { in_breve: d.detto }),
+        },
+        corpo: "",
+        lega: [],
+      });
+    }
+    const venera: Nascita["lega"] = d.nome ? [{ relazione: "venera", a: dei.get(d.nome)! }] : [];
+    // Una fede di popolo è della sua gente; le altre hanno chi le governa.
+    if (f.tipo === "Folk") venerate.set(f.cultura, [...(venerate.get(f.cultura) ?? []), ...venera]);
+    else
+      out.push({
+        id: `culto:${f.i}`,
+        tipo: "fazione",
+        nome: senzaGente(f.nome),
+        campi: {
+          genere: "culto",
+          in_breve: `${f.tipo === "Heresy" ? "Eresia" : f.tipo === "Cult" ? "Setta" : "Fede organizzata"}${forma && !/^(heresy|cult)$/i.test(f.forma) ? `: ${forma}` : ""}`,
+        },
+        corpo: f.nota,
+        lega: venera,
+      });
+  }
+  for (const c of culture) {
+    const dice = /\(([^)]*)\)/.exec(c.nome)?.[1] ?? "",
+      gente = dice && (GENTI[dice.toLowerCase()] ?? dice.toLowerCase()),
+      vive = POPOLI[c.tipo] ?? "",
+      frase = gente ? gente.charAt(0).toUpperCase() + gente.slice(1) + (vive && `, ${vive.toLowerCase()}`) : vive;
+    out.push({
+      id: `cultura:${c.i}`,
+      tipo: "cultura",
+      nome: senzaGente(c.nome),
+      campi: frase ? { in_breve: frase } : {},
+      corpo: c.nota,
+      lega: [
+        ...(venerate.get(c.i) ?? []),
+        ...regni
+          .filter((r) => r.cultura === c.i)
+          .map((r) => ({ relazione: "si_trova_in" as const, a: `terra:${r.i}` })),
+      ],
+    });
+  }
+  if (s.segni)
+    for (const x of m.segni) {
+      const [genere = "", chiamato = ""] = SEGNI[x.tipo] ?? [];
+      // «Hot springs» è il nome del tipo: allora si dice che cos'è, e vicino a che cosa.
+      const suo = x.nome.toLowerCase().replace(/[^a-z]/g, "") !== x.tipo.replace(/[^a-z]/g, "") ? x.nome : "",
+        accanto = [...m.citta].sort(
+          (a, b) => (a.x - x.x) ** 2 + (a.y - x.y) ** 2 - (b.x - x.x) ** 2 - (b.y - x.y) ** 2,
+        )[0],
+        nome = suo || (chiamato && accanto ? `${chiamato} vicino a ${accanto.nome}` : chiamato);
+      if ((!eLuogo(x.tipo) || !nome) && !gia("segno", x.i)) continue;
+      const regno = t?.regno[x.cella] ?? 0;
+      out.push({
+        id: `segno:${x.i}`,
+        tipo: "luogo",
+        nome: nome || `Luogo ${x.i}`,
+        campi: { ...(genere && { genere }) },
+        corpo: x.nota,
+        lega: haRegno.has(regno) ? [{ relazione: "si_trova_in", a: `terra:${regno}` }] : [],
+        ...posto(x.x, x.y),
+      });
+    }
+  // Un legame con chi non è nato non porta da nessuna parte.
+  const nati = new Set(out.map((x) => x.id));
+  return out.map((x) => ({ ...x, lega: x.lega.filter((l) => nati.has(l.a)) }));
+}
+
+/** Un nome che nessuno ha: due note con lo stesso nome si confonderebbero in ogni link. */
+export function nomiUnici(nn: Nascita[], occupati: ReadonlySet<string>): Map<string, string> {
+  const usati = new Set([...occupati].map((x) => x.toLowerCase())),
+    out = new Map<string, string>();
+  // Le città tengono il loro nome: è la terra, di solito, a chiamarsi come la capitale.
+  const ordine = ["citta", "regno", "terra", "cultura", "culto", "dio", "provincia", "segno"],
+    peso = (x: Nascita) => ordine.indexOf(x.id.split(":")[0]!);
+  for (const x of [...nn].sort((a, b) => peso(a) - peso(b))) {
+    const base = nomeFile(x.nome) || x.id.replace(":", " "),
+      che = x.id.split(":")[0]!;
+    const prove = [
+      base,
+      che === "terra"
+        ? `Terre di ${base}`
+        : `${base} (${{ citta: "città", cultura: "cultura", culto: "culto", dio: "divinità", segno: "luogo" }[che] ?? "regione"})`,
+    ];
+    let nome = prove.find((p) => !usati.has(p.toLowerCase())) ?? "";
+    for (let i = 2; !nome; i++) if (!usati.has(`${base} ${i}`.toLowerCase())) nome = `${base} ${i}`;
+    usati.add(nome.toLowerCase());
+    out.set(x.id, nome);
+  }
+  return out;
+}
