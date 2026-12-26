@@ -2,7 +2,9 @@ import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { scriviData } from "../cuore/calendario";
+import { leggiRighe } from "../cuore/meccaniche";
 import { compiuto, leggiOrologio, racconta } from "../cuore/tempo";
+import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Icona, Md } from "../viste/comuni";
 import { Oggi } from "../viste/oggi";
@@ -10,21 +12,28 @@ import { Stagione } from "../viste/stagione";
 
 /** «Fai passare il tempo»: prima si vede che cosa succederebbe, poi si decide. */
 export class FinestraTempo extends Modal {
-  constructor(private p: Nucleo) {
+  constructor(
+    private p: Nucleo,
+    private giorni = 1,
+    private perche = "",
+  ) {
     super(p.app);
   }
   onOpen() {
     this.setTitle("Il tempo passa");
-    render(<Passa p={this.p} chiudi={() => this.close()} />, this.contentEl);
+    render(<Passa p={this.p} inizio={this.giorni} perche={this.perche} chiudi={() => this.close()} />, this.contentEl);
+    // I giorni sono già quelli giusti: resta solo da dire di sì.
+    if (this.perche) window.setTimeout(() => this.contentEl.querySelector<HTMLElement>(".mod-cta")?.focus());
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
 
-function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
+function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () => void }) {
+  const { p, inizio, perche, chiudi } = props;
   const { settimana, mesi, anno } = p.config.calendario;
-  const [giorni, setGiorni] = useState(1);
+  const [giorni, setGiorni] = useState(inizio);
   const [, ridisegna] = useState(0);
   const [dopo, setDopo] = useState(false);
   const oggi = p.tempo.oggi();
@@ -43,6 +52,11 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const fermi = p.indice
     .orologi()
     .filter(({ nota, orologio }) => !orologio.ogni && !orologio.fermato && !compiuto(leggiOrologio(nota.fm)!));
+  const aTurni = p.indice
+    .diTipo("fazione")
+    .filter(
+      (n) => n.fm.stato !== "sciolta" && !numero(n.fm.turno_ogni) && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta),
+    );
   const mese = mesi[0]?.giorni ?? 30,
     stagione = Math.max(mese + 1, Math.floor(anno / 4));
   const vai = async (annota: boolean) => {
@@ -60,6 +74,7 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   ];
   return (
     <div class="gdr gdr-tempo">
+      {perche && <p>{perche}</p>}
       <div class="gdr-riga">
         {scelte.map(([nome, n]) => (
           <button key={nome} aria-pressed={giorni === n} onClick={() => setGiorni(n)}>
@@ -104,6 +119,12 @@ function Passa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         )}
         {fermi.length > 0 && (
           <p class="gdr-piano">Restano da muovere a mano: {fermi.map(({ nota }) => nota.nome).join(", ")}.</p>
+        )}
+        {aTurni.length > 0 && (
+          <p class="gdr-piano">
+            Si muovono col turno delle fazioni, quando chiudi la sessione: {aTurni.map((n) => n.nome).join(", ")}. Se
+            vuoi che avanzino coi giorni, scrivilo sotto i loro obiettivi.
+          </p>
         )}
       </section>
       <div class="gdr-riga">

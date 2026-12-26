@@ -363,6 +363,17 @@ campi:
       segreto: true,
       aiuto: "Una domanda a cui risponde il gioco",
     }
+  scene:
+    { etichetta: Scene pronte, tipo: righe, segno: spunta, segreto: true, aiuto: "Una scena che potrebbe succedere" }
+  finali:
+    {
+      etichetta: Finali possibili,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Es. il faro torna acceso, ma il guardiano fugge",
+    }
+  sapere: { etichetta: Che cosa sa chi ha studiato, segreto: true, aiuto: "Un fatto utile, che non è il segreto" }
   rivelazioni:
     {
       etichetta: Rivelazioni,
@@ -392,6 +403,15 @@ campi:
   complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
   scorta:
     { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  merce:
+    {
+      etichetta: In vendita,
+      tipo: lista,
+      pannello: bottega,
+      segreto: true,
+      aiuto: "Es. 3 × Pozione di guarigione, 50 mo",
+    }
+  cassa: { etichetta: Cassa del gruppo, tipo: lista, segreto: true, pannello: cassa, aiuto: "Es. +200 mo, bottino" }
   pagare_ogni: { etichetta: Ogni quanti giorni, tipo: numero, segreto: true, pannello: rifugio }
   turno_ogni: { etichetta: Avanza ogni, tipo: numero, segreto: true, pannello: obiettivi }
   turno_il: { etichetta: Ultimo turno, segreto: true, pannello: obiettivi, aiuto: "Es. 12 marzo 1021" }
@@ -581,6 +601,7 @@ tipi:
         "Una fazione": { tipo: fazione }
         "Una divinità": { tipo: divinita }
         "Un'epoca": { tipo: epoca }
+    pannelli: [cassa]
     linguette:
       Ambientazione: [Ambientazione, Magia e tecnica, mappa]
       Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
@@ -602,6 +623,7 @@ tipi:
       tono: { base: true }
       temi: { base: true }
       gruppo: { base: true }
+      cassa: {}
       diverso: { base: true }
       tutti_sanno: { base: true }
       cambia: { base: true }
@@ -665,7 +687,7 @@ tipi:
         La sua cultura: { tipo: cultura, relazione: appartiene_a }
         Un segreto: { tipo: segreto, relazione: -riguarda }
         Una tabella: { tipo: tabella, relazione: -si_trova_in }
-    pannelli: [rifugio, conseguenze]
+    pannelli: [bottega, rifugio, tesoro, conseguenze]
     linguette:
       Ambiente: [Ambiente, Posizione e accessi, mappa]
       Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
@@ -727,6 +749,7 @@ tipi:
           -rapporti,
           -riguarda,
           gancio,
+          sapere,
           verita,
           conseguenza,
           -coinvolge,
@@ -772,6 +795,7 @@ tipi:
       comanda: { per: [insediamento] }
       abitanti: { per: [quartiere], base: true }
       servizi: { per: [insediamento, quartiere, edificio], base: true }
+      merce: { per: [insediamento, quartiere, edificio] }
       popolazione: { per: [regione, insediamento, quartiere] }
       ricchezza: { per: [insediamento, quartiere] }
       economia: { per: [regione, insediamento, quartiere] }
@@ -817,6 +841,7 @@ tipi:
       conseguenza: { etichetta: Evoluzione prevista, aiuto: "Che cosa accade se il gruppo non interviene" }
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
   personaggio:
     nome: Personaggio
@@ -908,8 +933,10 @@ tipi:
           -riguarda,
           ricercato,
           gancio,
+          sapere,
           verita,
           -affidata_da,
+          -contro,
           -coinvolge,
           causa,
           -colpisce,
@@ -974,6 +1001,7 @@ tipi:
       offre: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
       tattica: { per: [-giocante] }
       gancio: {}
+      sapere: {}
       verita: {}
   creatura:
     nome: Creatura
@@ -1040,7 +1068,9 @@ tipi:
           ricercato,
           dicerie,
           gancio,
+          sapere,
           verita,
+          -contro,
           -coinvolge,
           causa,
           -colpisce,
@@ -1107,6 +1137,7 @@ tipi:
       conseguenza: { etichetta: Se non viene fermata }
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
   fazione:
     nome: Fazione
@@ -1202,8 +1233,10 @@ tipi:
           conosce,
           -riguarda,
           gancio,
+          sapere,
           verita,
           -affidata_da,
+          -contro,
           -coinvolge,
           causa,
           -colpisce,
@@ -1256,6 +1289,7 @@ tipi:
       conseguenza: {}
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
       gradi: { per: [gilda, ordine, culto, accademia, esercito, banda], base: [ordine, esercito, culto] }
       divisione: {}
@@ -1323,7 +1357,7 @@ tipi:
       Svolgimento: [segni, attivita, riti, testimoni, mossa]
       Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
       Nella campagna:
-        [domande, -riguarda, scoperta, dicerie, gancio, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+        [domande, -riguarda, scoperta, dicerie, gancio, sapere, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       gravita: {}
       notorieta: {}
@@ -1348,6 +1382,7 @@ tipi:
       resta: {}
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
       testimoni: { per: [fatto], base: true }
       parti: { per: [conflitto], base: true }
@@ -1356,6 +1391,55 @@ tipi:
       scoperta: { per: [intrigo], base: true }
       attivita: { per: [ricorrenza], base: true }
       origine: { per: [ricorrenza], aiuto: "Avvenimento commemorato" }
+  # Un pezzo di campagna con un inizio e una fine: raccoglie le sue missioni e le sessioni in cui si è giocata.
+  avventura:
+    nome: Avventura
+    icona: milestone
+    cartella: Avventure
+    famiglia: Al tavolo
+    scheda:
+      colore: purple
+      riga: [stato]
+      legami: [contro, si_trova_in]
+      forte: [posta, gancio, conseguenza]
+      vista: []
+    voce:
+      domande:
+        in_breve: "In una frase, di che cosa parla?"
+        gancio: "Come ci finisce dentro il gruppo?"
+        posta: "Che cosa c'è in gioco?"
+        conseguenza: "Che cosa succede se nessuno fa niente?"
+        verita: "Che cosa c'è sotto, davvero?"
+      aggiungi:
+        "Una missione": { tipo: missione, relazione: -avventura }
+        "Chi la ostacola": { tipo: personaggio, relazione: contro }
+        "Una fazione contro": { tipo: fazione, relazione: contro }
+        "Dove si svolge": { tipo: luogo, relazione: si_trova_in }
+        "Un indizio": { tipo: indizio, relazione: -porta_a }
+        "Un segreto": { tipo: segreto, relazione: -riguarda }
+    pannelli: [avventura]
+    linguette:
+      Al tavolo: [Al tavolo, assi]
+      Trama: [Trama, Conclusione]
+    sezioni:
+      Al tavolo: [stato, scene, -avventura, contro, si_trova_in, coinvolge]
+      Trama: [gancio, posta, domande, verita, -riguarda, -porta_a, campagna, legato_a, -causa]
+      Conclusione: [conseguenza, finali, esito, causa]
+    assi:
+      difficolta: {}
+      urgenza: {}
+      approccio: {}
+    campi:
+      in_breve: { base: true, etichetta: Premessa, aiuto: "L'avventura in una riga" }
+      stato: { opzioni: [in preparazione, in corso, conclusa, abbandonata] }
+      gancio: { base: true, etichetta: Come comincia }
+      posta: { base: true, aiuto: "Es. la valle, prima che la nebbia la prenda" }
+      conseguenza: { base: true, etichetta: Se il gruppo non fa niente, aiuto: "Che cosa succede lo stesso" }
+      scene: {}
+      finali: {}
+      domande: {}
+      verita: { etichetta: Che cosa c'è sotto }
+      esito: {}
   # Una missione è anche una missione di Atlas VTT, della campagna che si chiama come il mondo: `status`, `kind` e
   # `rewards` sono le sue parole. Nasce nascosta: i giocatori non la vedono finché non lo dici tu.
   missione:
@@ -1377,18 +1461,25 @@ tipi:
     scheda:
       colore: yellow
       riga: [status, kind, entro, durata]
-      legami: [affidata_da, si_trova_in]
+      legami: [avventura, affidata_da, contro, si_trova_in]
       forte: [obiettivo, rewards, complicazione, minaccia]
       vista: [coinvolge, -porta_a]
+    aggiungi:
+      "Chi la affida": { tipo: personaggio, relazione: affidata_da }
+      "Chi la ostacola": { tipo: personaggio, relazione: contro }
+      "Dove si svolge": { tipo: luogo, relazione: si_trova_in }
+      "Chi ci va di mezzo": { tipo: personaggio, relazione: coinvolge }
+      "Un indizio": { tipo: indizio, relazione: -porta_a }
+      "Un segreto": { tipo: segreto, relazione: -riguarda }
     pannelli: [avanzamento, teoria]
     linguette:
       Incarico: [Incarico, Svolgimento, assi]
       Sviluppi: [Ostacoli, Conclusione]
       Trama: [Nella campagna]
     sezioni:
-      Incarico: [affidata_da, obiettivo, status, kind, entro, durata, rewards]
-      Svolgimento: [rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
-      Ostacoli: [minaccia, complicazione, sospetti, concorrenti]
+      Incarico: [avventura, affidata_da, obiettivo, status, kind, entro, durata, rewards]
+      Svolgimento: [scene, rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
+      Ostacoli: [contro, minaccia, complicazione, sospetti, concorrenti]
       Conclusione: [successo, conseguenza, esito, causa]
       Nella campagna: [campagna, -riguarda, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
     assi:
@@ -1403,6 +1494,7 @@ tipi:
       avanzamento: {}
       complessita: { per: [aperto] }
       aperto: { per: [indagine] }
+      scene: {}
       rivelazioni: { per: [-aperto], base: [indagine] }
       domande: {}
       entro: { base: true }
@@ -1413,7 +1505,7 @@ tipi:
       durata: { per: [scorta, esplorazione], aiuto: "Es. quattro giorni di viaggio" }
       verita: { per: [indagine, -aperto], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
       successo: {}
-      conseguenza: { etichetta: In caso di fallimento }
+      conseguenza: { etichetta: In caso di fallimento, aiuto: "Es. la lanterna passa ai contrabbandieri" }
       esito: {}
       sospetti: { per: [indagine], base: true }
       segni: { per: [caccia], base: true, aiuto: "Orme, avvistamenti, vittime" }
@@ -1466,7 +1558,7 @@ tipi:
       Rischi: [prezzo, rimedio, autenticita, -colpisce]
       Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
       Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
-      Nella campagna: [-riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       eccezionalita: {}
       rischio: {}
@@ -1489,6 +1581,7 @@ tipi:
       origine: {}
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
       attivazione: { per: [arma, protezione, strumento, reliquia] }
       requisiti: { per: [arma, protezione, strumento, reliquia] }
@@ -1535,7 +1628,7 @@ tipi:
       Come agisce: [innesco, effetto, contagio, decorso, durata, colpisce]
       Contrasto: [rimedio, disattivazione, ripristino]
       Storia: [origine, dicerie, -ha_creato, -causa]
-      Nella campagna: [-riguarda, gancio, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, gancio, sapere, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       evidenza: {}
       rapidita: {}
@@ -1557,6 +1650,7 @@ tipi:
       origine: {}
       dicerie: {}
       gancio: {}
+      sapere: {}
       verita: {}
   indizio:
     nome: Indizio
@@ -1576,6 +1670,10 @@ tipi:
       citazione: contenuto
       forte: [dove, in_breve, verita]
       verso: true
+    aggiungi:
+      "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+      "La missione": { tipo: missione, relazione: porta_a }
+      "Il segreto che svela": { tipo: segreto, relazione: porta_a }
     sezioni:
       Contenuto: [contenuto, simboli]
       Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
@@ -1657,7 +1755,7 @@ tipi:
       aggiungi:
         "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
         "Una missione": { tipo: missione, relazione: -campagna }
-    pannelli: [campagna]
+    pannelli: [campagna, cassa]
     linguette:
       Storia: [Storia]
       Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
@@ -1674,6 +1772,7 @@ tipi:
       stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }
       oggi: {}
       gruppo: { base: true }
+      cassa: {}
       gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
       cambia: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
       domande: {}
@@ -1731,11 +1830,12 @@ relazioni:
     {
       etichetta: Campagna,
       inversa: Ne fanno parte,
-      da: [sessione, missione, personaggio, scontro, luogo],
+      da: [avventura, sessione, missione, personaggio, scontro, luogo],
       a: [campagna],
-      unico: [sessione, missione, personaggio, scontro, luogo],
+      unico: [avventura, sessione, missione, personaggio, scontro, luogo],
       per:
         {
+          avventura: { inversa: Avventure },
           sessione: { inversa: Sessioni },
           missione: { inversa: Missioni },
           personaggio: { inversa: Personaggi giocanti },
@@ -1743,6 +1843,16 @@ relazioni:
           luogo: { inversa: Rifugi },
         },
     }
+  avventura:
+    {
+      etichetta: Avventura,
+      inversa: Ne fanno parte,
+      da: [missione, sessione],
+      a: [avventura],
+      unico: [missione],
+      per: { missione: { inversa: Missioni }, sessione: { inversa: Sessioni } },
+    }
+  contro: { etichetta: Contro, inversa: Ostacola, da: [missione, avventura], a: [personaggio, creatura, fazione] }
   # Il dettaglio dice come guardano il gruppo: «ostile, influenza 3».
   rapporti:
     {
@@ -1761,6 +1871,7 @@ relazioni:
           creatura: { etichetta: Vive in, inversa: Creature },
           fazione: { etichetta: Attiva in, inversa: Fazioni attive },
           evento: { etichetta: Si svolge a, inversa: Eventi },
+          avventura: { etichetta: Si svolge a, inversa: Avventure },
           missione: { etichetta: Si svolge a, inversa: Missioni },
           oggetto: { inversa: Oggetti },
           scontro: { etichetta: Si svolge a, inversa: Scontri },
@@ -1769,7 +1880,21 @@ relazioni:
         },
       etichetta: Si trova in,
       inversa: Contiene,
-      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, scontro, indizio, tabella],
+      da:
+        [
+          pericolo,
+          luogo,
+          personaggio,
+          creatura,
+          fazione,
+          evento,
+          avventura,
+          missione,
+          oggetto,
+          scontro,
+          indizio,
+          tabella,
+        ],
       a: [luogo],
       unico: [luogo, personaggio, oggetto, scontro],
       catena: true,
@@ -1855,7 +1980,7 @@ relazioni:
     {
       etichetta: Coinvolge,
       inversa: Coinvolto in,
-      da: [evento, missione],
+      da: [evento, avventura, missione],
       a: [pericolo, luogo, personaggio, creatura, fazione, oggetto],
     }
   affidata_da: { etichetta: Affidata da, inversa: Affida, da: [missione], a: [personaggio, fazione], svelabile: true }
@@ -1863,8 +1988,8 @@ relazioni:
     {
       etichetta: Causa,
       inversa: Causato da,
-      da: [pericolo, evento, missione, fazione, personaggio, creatura, luogo],
-      a: [pericolo, evento, missione],
+      da: [pericolo, evento, avventura, missione, fazione, personaggio, creatura, luogo],
+      a: [pericolo, evento, avventura, missione],
       svelabile: true,
     }
   colpisce:
@@ -1902,14 +2027,14 @@ relazioni:
       etichetta: Indizio su,
       inversa: Indizi,
       da: [indizio],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, indizio, segreto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, indizio, segreto],
     }
   riguarda:
     {
       etichetta: Riguarda,
       inversa: Segreti,
       da: [segreto],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna, segreto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna, segreto],
     }
   conosce: { etichetta: Conosce, inversa: Lo sanno, da: [personaggio, fazione], a: [segreto] }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
@@ -1918,6 +2043,6 @@ relazioni:
     {
       etichetta: Legato a,
       inversa: Legato a,
-      da: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna],
-      a: [pericolo, luogo, personaggio, creatura, fazione, evento, missione, oggetto, campagna],
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna],
     }

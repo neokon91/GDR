@@ -1,16 +1,12 @@
 // SFIDA: quanto è duro uno scontro, e quanto fa davvero un colpo. I numeri li dà il modulo di gioco, sotto `regole`:
 // cambiandoli lì cambia il gioco, non il codice. I turni, i punti ferita e le condizioni sono di Atlas.
 import { tira } from "./dadi";
-import { lista, numero, oggetto, testo, type Dati } from "./valori";
+import { punti, type Regole } from "./regole";
+import { numero, testo, type Dati } from "./valori";
 
-/** `5.900` e `1/4` si leggono come si scrivono sui manuali. */
-export function punti(v: unknown): number | undefined {
-  const s = testo(v).trim();
-  return /^\d{1,3}(\.\d{3})+$/.test(s) ? Number(s.replace(/\./g, "")) : numero(s);
-}
 /** I punti esperienza di un avversario: quelli scritti, o quelli del suo grado. */
-export function valgono(regole: Dati, gioco: Dati): number | undefined {
-  return punti(gioco.pe) ?? punti(oggetto(oggetto(regole.sfida).gradi)[testo(gioco.gs)]);
+export function valgono(regole: Regole, gioco: Dati): number | undefined {
+  return punti(gioco.pe) ?? regole.sfida?.gradi[testo(gioco.gs)];
 }
 /** Quanti sono in media: coi dadi si sa solo dopo averli tirati. */
 export function inMedia(quanti: string): number {
@@ -21,14 +17,14 @@ export function inMedia(quanti: string): number {
 }
 type Sfida = { nome: string; punti: number; soglie: { nome: string; punti: number }[] };
 /** La difficoltà: le soglie di ogni giocante sommate, e il nome di quella in cui si sta. */
-export function sfida(regole: Dati, livelli: number[], totale: number): Sfida | null {
-  const { nomi, livelli: tabella, oltre } = oggetto(regole.sfida),
-    detti = lista(nomi).map(testo);
-  const righe = livelli.map((l) => lista(oggetto(tabella)[String(l)]).map((x) => punti(x) ?? 0));
-  if (!detti.length || !righe.length || righe.some((r) => r.length < detti.length)) return null;
-  const soglie = detti.map((nome, i) => ({ nome, punti: righe.reduce((n, r) => n + r[i]!, 0) }));
+export function sfida(regole: Regole, livelli: number[], totale: number): Sfida | null {
+  if (!regole.sfida || !livelli.length) return null;
+  const { nomi, livelli: tabella, oltre } = regole.sfida,
+    righe = livelli.map((l) => tabella[String(l)] ?? []);
+  if (!nomi.length || righe.some((r) => r.length < nomi.length)) return null;
+  const soglie = nomi.map((nome, i) => ({ nome, punti: righe.reduce((n, r) => n + r[i]!, 0) }));
   return {
-    nome: soglie.find((s) => totale <= s.punti)?.nome ?? (testo(oltre) || "oltre ogni soglia"),
+    nome: soglie.find((s) => totale <= s.punti)?.nome ?? oltre,
     punti: totale,
     soglie,
   };
@@ -37,9 +33,9 @@ export function sfida(regole: Dati, livelli: number[], totale: number): Sfida | 
 const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 type Colpo = { danni: number; perche: string; concentrazione: number };
 /** Quanto toglie un colpo a chi ha resistenze, vulnerabilità o immunità, e la CD per non perdere la concentrazione. */
-export function colpisci(regole: Dati, gioco: Dati, quanti: number, tipo: string): Colpo {
+export function colpisci(regole: Regole, gioco: Dati, quanti: number, tipo: string): Colpo {
   const ha = (k: string) => tipo !== "" && piano(testo(gioco[k])).includes(piano(tipo));
-  const { minimo, massimo } = oggetto(regole.concentrazione);
+  const { minimo, massimo } = regole.concentrazione;
   const perche = ha("immunita")
     ? "immunità"
     : [ha("resistenze") && "resistenza", ha("vulnerabilita") && "vulnerabilità"];
@@ -50,25 +46,24 @@ export function colpisci(regole: Dati, gioco: Dati, quanti: number, tipo: string
     if (ha("resistenze")) danni = Math.floor(danni / 2);
     if (ha("vulnerabilita")) danni *= 2;
   }
-  const cd = Math.max(numero(minimo) ?? 10, Math.floor(danni / 2));
+  const cd = Math.max(minimo, Math.floor(danni / 2));
   return {
     danni,
     perche: typeof perche === "string" ? perche : perche.filter(Boolean).join(" e "),
-    concentrazione: danni ? Math.min(numero(massimo) ?? Infinity, cd) : 0,
+    concentrazione: danni ? Math.min(massimo, cd) : 0,
   };
 }
 /** La CD per influenzare qualcuno: quella del gioco, o la sua caratteristica se è più alta. E se l'atteggiamento aiuta. */
 export function influenza(
-  regole: Dati,
+  regole: Regole,
   gioco: Dati,
   atteggiamento: string,
 ): { cd: number; nota: string; prove: string } | null {
-  const r = oggetto(regole.influenza),
-    cd = numero(r.cd);
-  if (cd === undefined) return null;
+  const r = regole.influenza;
+  if (!r) return null;
   return {
-    cd: Math.max(cd, numero(gioco[testo(r.o_la_sua)]) ?? 0),
-    nota: testo(oggetto(r.atteggiamento)[atteggiamento]),
-    prove: testo(r.prove),
+    cd: Math.max(r.cd, numero(gioco[r.o_la_sua]) ?? 0),
+    nota: r.atteggiamento[atteggiamento] ?? "",
+    prove: r.prove,
   };
 }

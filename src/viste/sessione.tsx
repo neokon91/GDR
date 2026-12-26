@@ -2,6 +2,7 @@ import { Notice, Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
+import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
@@ -26,6 +27,7 @@ import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
+import { Incarichi } from "./incarichi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
@@ -49,6 +51,8 @@ type Props = {
   segreti: VoceSessione[];
   inGioco: Legame[];
   indizi: Nota[];
+  /** Da scoprire qui, anche se nessuno li ha messi fra le note utili. */
+  vicini: { nota: Nota; perche: string }[];
 };
 
 /** Quello che serve alle tre fasi: le voci del blocco e le note collegate. */
@@ -63,6 +67,7 @@ export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
     scene: voci(dati.scene, "fatta"),
     segreti: voci(dati.segreti, "svelato"),
     indizi: inGioco.flatMap((l) => (["indizio", "segreto"].includes(l.altra?.tipo ?? "") ? [l.altra!] : [])),
+    vicini: p.sessioni.indiziVicini(nota),
   };
 }
 /** I dati di un blocco letti dalla nota, per chi li mostra fuori dalla nota; null finché non si leggono, o se sono rotti. */
@@ -159,6 +164,7 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
         scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
       />
       {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
+      {p.avventure.di(nota) && <LinkNota p={p} nota={p.avventure.di(nota)!} da={nota.file.path} />}
     </div>
   );
 }
@@ -177,9 +183,15 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     scene.map((s) => s.testo),
   );
   const prendi = (x: (typeof proposte)[number]) =>
-    x.scena
-      ? p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }))
-      : relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+    p.annulla.insieme(async () => {
+      if (!x.scena) return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+      await p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }));
+      // Presa una volta, dalla nota non si ripropone.
+      if (x.pronta)
+        await p.note.cambiaFm(x.nota.file, (fm) => {
+          fm.scene = leggiRighe(fm.scene).map((r) => scriviRiga({ ...r, fatta: r.fatta || r.testo === x.pronta }));
+        });
+    });
   return (
     <>
       <Ripresa p={p} nota={nota} inizio={testo(dati.apertura) ? null : apertura} />
@@ -191,7 +203,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
           </p>
         )}
         {proposte.map((x) => (
-          <div key={x.nota.file.path} class="gdr-proposta">
+          <div key={x.nota.file.path + (x.pronta ?? "")} class="gdr-proposta">
             <div>
               <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
               {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
@@ -303,13 +315,13 @@ function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota 
 }
 
 export function Gioca(props: Props & { davanti?: Nota[] }) {
-  const { p, path, nota, dati, scene, segreti, inGioco, indizi, davanti = [] } = props;
+  const { p, path, nota, dati, scene, segreti, inGioco, indizi, vicini, davanti = [] } = props;
   const minacce = p.tempo.daSeguire();
   const apertura = testo(dati.apertura);
   const presenti = inGioco.flatMap((l) => (l.altra ? [l.altra] : []));
   const annota = (t: string) => void p.sessioni.annota(nota, t);
   const persone = p.sessioni.presenti(presenti, path, [apertura, ...scene.map((s) => s.testo)]),
-    altro = presenti.filter((n) => !persone.includes(n));
+    altro = presenti.filter((n) => !persone.includes(n) && n.tipo !== "missione");
   return (
     <>
       {apertura && (
@@ -328,10 +340,20 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
+      <Incarichi p={p} path={path} inGioco={presenti} note={dati.note} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
-      {segreti.length + indizi.length > 0 && (
+      {segreti.length + indizi.length + vicini.length > 0 && (
         <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>
-          {indizi.length > 0 && indizi.map((n) => <Indizio key={n.file.path} p={p} path={path} nota={n} />)}
+          {indizi.length + vicini.length > 0 && (
+            <>
+              {indizi.map((n) => (
+                <Indizio key={n.file.path} p={p} path={path} nota={n} />
+              ))}
+              {vicini.map((x) => (
+                <Indizio key={x.nota.file.path} p={p} path={path} nota={x.nota} perche={x.perche} sessione={nota} />
+              ))}
+            </>
+          )}
         </Elenco>
       )}
       {minacce.length > 0 && (
@@ -346,7 +368,28 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       <MosseDelPosto p={p} prendi={annota} />
       <TabelleRapide p={p} prendi={annota} />
       <Generatori p={p} prendi={annota} />
+      <Limiti p={p} />
     </>
+  );
+}
+
+/** Quello di cui a questo tavolo non si parla: a portata d'occhio quando si improvvisa. */
+function Limiti({ p }: { p: Nucleo }) {
+  const n = p.campagne.attiva() ?? p.indice.mondo(),
+    tipo = n && p.config.tipo(n.tipo);
+  const righe = ["fuori", "velati"].flatMap((k) => {
+    const c = tipo?.campi.find((c) => c.chiave === k),
+      cose = lista(n?.fm[k]).map(testo).filter(Boolean);
+    return c && cose.length ? [`${c.etichetta}: ${cose.join(", ")}`] : [];
+  });
+  if (!n || !righe.length) return null;
+  return (
+    <Sezione titolo="Al vostro tavolo">
+      {righe.map((r) => (
+        <p key={r}>{r}.</p>
+      ))}
+      <LinkNota p={p} nota={n} da="" />
+    </Sezione>
   );
 }
 

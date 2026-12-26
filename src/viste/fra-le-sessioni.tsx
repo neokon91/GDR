@@ -8,6 +8,7 @@ import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
 import { Avanzamento, Rifugio } from "./meccaniche";
+import { StatoMissione } from "./incarichi";
 import { Righe } from "./righe";
 import { Affetti } from "./stagione";
 
@@ -90,8 +91,12 @@ export function FraLeSessioni(props: {
     .diTipo("fazione")
     .filter((n) => n.fm.stato !== "sciolta" && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta));
   // In vista solo le fazioni che toccano la sessione o il gruppo; le altre si muovono lo stesso.
+  const intorno = (nn: Iterable<Nota>) =>
+    new Set([...nn].flatMap((n) => [n, ...p.indice.legami(n).flatMap((l) => l.altra ?? [])]));
+  const primi = intorno(usate);
+  // Chi sta nel posto della sessione porta con sé la sua fazione.
   const vicine = new Set(
-    [...usate].flatMap((n) => [n, ...p.indice.legami(n).flatMap((l) => l.altra ?? [])]).map((n) => n.file.path),
+    [...primi, ...intorno([...primi].filter((n) => n.tipo === "personaggio"))].map((n) => n.file.path),
   );
   const [coinvolte, altre] = [true, false].map((si) => fazioni.filter((n) => vicine.has(n.file.path) === si)) as [
     Nota[],
@@ -133,7 +138,10 @@ export function FraLeSessioni(props: {
         <Sezione titolo="Missioni attive">
           {attive.map((n) => (
             <div key={n.file.path} class="gdr-fila">
-              <LinkNota p={p} nota={n} da={path} />
+              <div class="gdr-riga">
+                <LinkNota p={p} nota={n} da={path} />
+                <StatoMissione p={p} nota={n} annota={annota} />
+              </div>
               <Avanzamento p={p} nota={n} tipo={p.config.tipo(n.tipo)!} />
             </div>
           ))}
@@ -161,7 +169,7 @@ export function FraLeSessioni(props: {
           {altre.length > 0 && (
             <details>
               <summary>
-                {altre.length === 1 ? "Un'altra fazione, lontana" : `Altre ${altre.length} fazioni, lontane`} dal gruppo
+                {altre.length === 1 ? "Una fazione lontana" : `${altre.length} fazioni lontane`} dal gruppo
               </summary>
               {altre.map(una)}
             </details>

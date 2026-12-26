@@ -2,7 +2,18 @@
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 /** `nome` può essere un `[[link]]`: allora quello che si vede e si nasconde sta in quella nota. */
-export type Stanza = { i: number; nome: string; vista: string; nasconde: string; visitata: boolean };
+export type Stanza = {
+  i: number;
+  /** Quello del segnaposto sulla mappa: «3», o «B3» se i piani sono più d'uno. */
+  numero: string;
+  nome: string;
+  /** Uscite e arredi, come li ha disegnati Atlas. */
+  pianta: string;
+  vista: string;
+  nasconde: string;
+  bottino: string;
+  visitata: boolean;
+};
 
 export function stanze(d: Dati): Stanza[] {
   return lista(d.stanze).map((x, i) => {
@@ -10,9 +21,12 @@ export function stanze(d: Dati): Stanza[] {
     const s = x && typeof x === "object" ? oggetto(x) : { nome: x };
     return {
       i,
+      numero: testo(s.numero),
       nome: testo(s.nome) || "Senza nome",
+      pianta: testo(s.pianta),
       vista: testo(s.vista),
       nasconde: testo(s.nasconde),
+      bottino: testo(s.bottino),
       visitata: s.visitata === true,
     };
   });

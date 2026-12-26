@@ -9,7 +9,16 @@ import type { Nota } from "../servizi/indice";
 import { LinkNota } from "./comuni";
 
 /** Le relazioni per cui vale la pena dividere: dicono dove sta una cosa, o a chi appartiene. */
-const DIVIDONO = ["campagna", "si_trova_in", "fa_parte_di", "ha_sede_in", "accade_in", "specie_di", "appartiene_a"];
+const DIVIDONO = [
+  "campagna",
+  "avventura",
+  "si_trova_in",
+  "fa_parte_di",
+  "ha_sede_in",
+  "accade_in",
+  "specie_di",
+  "appartiene_a",
+];
 const TANTE = 40;
 
 type Modo = { id: string; nome: string };

@@ -1,4 +1,5 @@
 // LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
+import { CHIUSE, FINITE } from "./avventure";
 import { nonCePiu } from "./conseguenze";
 import { INDIZI, leggiRighe } from "./meccaniche";
 import { inCorso, prossimo, type Orologio } from "./tempo";
@@ -16,7 +17,6 @@ export type Guardata = {
   senzaNumeri?: boolean;
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
-const CHIUSE = ["done", "failed"];
 
 type Regola = [titolo: string, manca: (n: Guardata) => boolean];
 const genere = (n: Guardata) => testo(n.fm.genere);
@@ -31,6 +31,10 @@ const REGOLE: Regola[] = [
     (n) => n.tipo === "personaggio" && genere(n) === "antagonista" && !pieno(n.fm.piano) && !pieno(n.fm.mossa),
   ],
   ["Fazioni senza obiettivo", (n) => n.tipo === "fazione" && !pieno(n.fm.obiettivo)],
+  [
+    "Avventure senza missioni",
+    (n) => n.tipo === "avventura" && !FINITE.includes(testo(n.fm.stato)) && !ha(n, "avventura", true, ["missione"]),
+  ],
   ["Missioni senza committente", (n) => aperta(n) && !ha(n, "affidata_da")],
   [
     "Rivelazioni con meno di tre indizi",

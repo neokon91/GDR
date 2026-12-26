@@ -23,7 +23,7 @@ test("domande e note da aggiungere si leggono, e quelle sbagliate si segnalano",
   assert.deepEqual(guai, []);
   for (const id of ["luogo", "personaggio", "fazione"]) {
     const t = modello.tipi.find((t) => t.id === id)!;
-    assert.ok(t.voce && t.voce.domande[0]?.campo === "in_breve" && t.voce.aggiungi.length > 2, id);
+    assert.ok(t.voce && t.voce.domande[0]?.campo === "in_breve" && t.aggiungi.length > 2, id);
   }
   const altri: string[] = [];
   leggiModello(

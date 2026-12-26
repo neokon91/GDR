@@ -8,7 +8,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 /** Le note che sono di una campagna sola. */
-const SUE = ["sessione", "missione", "scontro"];
+const SUE = ["avventura", "sessione", "missione", "scontro"];
 const eSua = (tipo: string, genere: string) => SUE.includes(tipo) || genere === "giocante" || genere === "rifugio";
 
 export class Campagne {
@@ -115,7 +115,7 @@ export class Campagne {
    * nome: sessioni, gruppo, missioni, che cosa sanno, chi ce l'ha con loro. Una copia di ogni nota toccata resta in `_gdr`.
    */
   async nuova(r: { nome: string; frase: string; oggi: string; prima: string }): Promise<TFile | null> {
-    const { note, indice, dati, app } = this.p;
+    const { note, indice, dati } = this.p;
     const esisteva = this.attiva() !== null;
     const orfane = esisteva ? [] : this.daAssegnare();
     const segnate = esisteva ? [] : indice.tutte().filter((n) => DEL_GRUPPO.some((k) => n.fm[k] !== undefined));

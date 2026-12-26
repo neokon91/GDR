@@ -57,7 +57,9 @@ export class Configurazione {
     await this.p.contenuti.carica(guai);
     this.guai = guai;
     if (guai.length)
-      new Notice(`GDR: ${guai.length} cose da correggere nella cartella _gdr. Le trovi nelle impostazioni del plugin.`);
+      new Notice(
+        `GDR: ${guai.length === 1 ? "una cosa" : `${guai.length} cose`} da correggere nella cartella _gdr. Le istruzioni sono nelle impostazioni del plugin.`,
+      );
     this.p.cambiato();
   }
   /** I file con questa estensione in una cartella di `_gdr`, in ordine; nessuno se la cartella non c'è. */
@@ -118,6 +120,12 @@ regole:
   # influenza: { cd: 13 }
   # concentrazione: { minimo: 12 }
   # sfida: { livelli: { "1": [40, 60, 90] } }
+  # rivendita: 0.3
+  # mai_in_vendita: []
+  # botteghe:
+  #   pescheria: { nome: Pescheria, parole: [pesc], nomi: [rete, razione] }
+  # habitat:
+  #   vulcano: [salamandra, magmin, mephit del magma]
 # Un valore in più nella scheda di chi gioca:
 # campi:
 #   personaggio:

@@ -917,6 +917,16 @@ prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti van
   await attendi(1000);
   assert.match(await leggi("Scontri/In mare.md"), /nome: Squalo gigante\n\s+quanti: "?2"?\n\s+voce:/);
   assert.doesNotMatch(await leggi("Scontri/In mare.md"), /nome: squalo\n/);
+  await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "scheletri x4"));
+  await attendi(800);
+  assert.match(await leggi("Scontri/In mare.md"), /nome: Scheletro\n\s+quanti: "?4"?\n\s+voce:/);
+  await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "Bavosi x2"));
+  await attendi(800);
+  await qui("button", { hasText: "Fanne una creatura" }).click();
+  await o.pagina.locator(".modal input").fill("Bavoso");
+  await o.pagina.keyboard.press("Enter");
+  await attendi(1500);
+  assert.match(await leggi("Scontri/In mare.md"), /nome: Bavoso\n\s+quanti: "?2"?\n\s+nota:/);
   await nota("Da riassumere");
   await qui('[role="tab"]', { hasText: "Chiudi" }).click();
   await qui("button", { hasText: "Tutti nel riassunto" }).click();
@@ -927,6 +937,307 @@ prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti van
   await dentro(async () => {
     for (const x of ["Scontri/In mare.md", "Sessioni/Da riassumere.md"])
       await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  });
+});
+
+prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha le condizioni in italiano", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  const SCONTRO = "Scontri/Alla cala.md";
+  const chi = await dentro(async (n) => {
+    for (const x of ["Alba Remi", "Zeno Remi"])
+      await n.note.crea("personaggio", x, { genere: "giocante", ...n.campagne.allaNascita("", "giocante") });
+    await n.note.crea("personaggio", "Capitana Rua", { bottino: "una bussola incrinata", possiede: [] });
+    await n.note.crea("scontro", "Alla cala");
+    await new Promise((ok) => setTimeout(ok, 1000));
+    await n.scontri.schieraScritto("Scontri/Alla cala.md", "Capitana Rua");
+    return n.indice.gruppo().map((x) => x.nome);
+  });
+  assert.ok(chi.length > 1);
+  const livelli = () => dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+  await dentro((n) =>
+    n.annulla.insieme(async () => {
+      for (const [i, x] of n.indice.gruppo().entries()) await n.agganci.aMano(x, "livello", i ? 4 : 3);
+    }),
+  );
+  await attendi(1200);
+  await dentro((n) => n.apriHome());
+  await attendi(1200);
+  await qui(".gdr-livello button", { hasText: "Tutti salgono" }).click();
+  await attendi(1500);
+  assert.deepEqual(
+    await livelli(),
+    chi.map((_, i) => (i ? 5 : 4)),
+  );
+
+  await nota("Alla cala");
+  await qui("button", { hasText: "Lo scontro è finito" }).click();
+  const campo = qui(".gdr-bottino input");
+  await campo.fill("90 mo e una pozione di guarigione");
+  await campo.press("Enter");
+  await attendi(1200);
+  assert.match(
+    await qui(".gdr-bottino").innerText(),
+    /Bussola incrinata[\s\S]*a testa|a testa[\s\S]*Bussola incrinata/,
+  );
+  const da = (oggetto, a) => qui(`.gdr-bottino button[aria-label="${oggetto} a ${a}"]`);
+  await da("Pozione di guarigione", chi[0]).click();
+  await attendi(1500);
+  // Dal catalogo viene coi suoi numeri.
+  assert.match(await leggi("Oggetti/Pozione di guarigione.md"), /costo: 50 mo/);
+  await da("Pozione di guarigione", chi[1]).click();
+  await attendi(1500);
+  const ha = (nome) =>
+    dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede ?? []), nome);
+  assert.doesNotMatch(await ha(chi[0]), /Pozione/);
+  assert.match(await ha(chi[1]), /Pozione di guarigione/);
+
+  // Una raccolta che non ha ancora un sistema lo prende dal gioco del vault, la prima volta che serve.
+  const gioco = await dentro(async (n) => {
+    const { api } = n.atlas,
+      id = api.collections.defaultId(),
+      f = `atlas-vtt/collections/${id}/collection.json`;
+    n.dati.sistemate = [];
+    await n.atlas.gruppo(n.indice.gruppo());
+    const s = JSON.parse(await app.vault.adapter.read(f)).settings;
+    return { sistema: api.collections.list().find((x) => x.id === id).systemId, quali: s.conditions.length, s };
+  });
+  assert.equal(gioco.sistema, "builtin:dnd5e");
+  assert.equal(gioco.quali, 15);
+  assert.equal(gioco.s.conditions[0].name, "Accecato");
+  assert.equal(gioco.s.gridDefaults.unitDistance, 1.5);
+  // La libreria di Atlas può comparire con calma: si aspetta, e si chiude davvero prima di passare ad altro.
+  const libreria = o.pagina.locator(".atlas-asset-manager-content").first();
+  await libreria.waitFor({ state: "visible" });
+  for (let i = 0; i < 10 && (await libreria.isVisible()); i++) {
+    await o.pagina.keyboard.press("Escape");
+    await attendi(500);
+  }
+  await libreria.waitFor({ state: "hidden", timeout: 2000 });
+  await dentro(async (n, x) => app.vault.delete(n.note.file(x)), SCONTRO);
+});
+
+prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo ci scrive subito", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 aprile 812";
+    await n.salva();
+    const m = await n.note.crea("missione", "Riaccendere la lanterna", { status: "hidden" });
+    await n.note.crea("fazione", "I Palombari", { genere: "gilda" });
+    await n.note.crea("sessione", "La lanterna", { in_gioco: [n.note.link(m, "")] });
+  });
+  await attendi(1000);
+  await nota("I Palombari");
+  await qui("button", { hasText: "Obiettivi in corso" }).click();
+  await attendi(400);
+  await pagina.keyboard.type("Svuotare il relitto");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Fazioni/I Palombari.md"), /Svuotare il relitto/);
+  await nota("Riaccendere la lanterna");
+  await qui(".gdr-legami button", { hasText: "Un indizio" }).click();
+  await pagina.keyboard.type("Olio sul molo");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Indizi/Olio sul molo.md"), /porta_a:\n\s+- "\[\[Riaccendere la lanterna\]\]"/);
+  await dentro((n) => {
+    const m = n.indice.tutte().find((x) => x.nome === "Riaccendere la lanterna");
+    return n.note.scriviCampo(
+      m,
+      n.config.tipo("missione").campi.find((c) => c.chiave === "entro"),
+      "3 marzo",
+    );
+  });
+  await attendi(800);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /entro: 3 marzo 813/);
+  await nota("La lanterna");
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+  await qui("button", { hasText: "La accettano" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: active/);
+  await qui('button[aria-label="Riaccendere la lanterna: Completata"]').click();
+  await attendi(1200);
+  assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: done/);
+  assert.match(await leggi("Sessioni/La lanterna.md"), /Accettano la missione[\s\S]*Completano la missione/);
+  await dentro(async () => {
+    for (const x of [
+      "Sessioni/La lanterna",
+      "Missioni/Riaccendere la lanterna",
+      "Fazioni/I Palombari",
+      "Indizi/Olio sul molo",
+    ])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
+  });
+});
+
+prova(
+  "quello che si trova finisce in cassa o in mano a qualcuno, coi PE si sale, gli indizi vicini si vedono",
+  async () => {
+    const { qui, dentro, leggi, attendi, nota, pagina } = o;
+    const chi = await dentro(async (n) => {
+      const link = (f) => n.note.link(f, "");
+      const cripta = await n.note.crea("luogo", "Cripta allagata", { genere: "dungeon", bottino: "40 mo e un calice" });
+      await app.vault.process(cripta, (t) =>
+        t.replace(
+          /```gdr-scheda\n[\s\S]*?```/,
+          (x) => `${x}\n\n\`\`\`gdr-stanze\nstanze:\n  - nome: Atrio\n    bottino: 25 ma, una torcia eterna\n\`\`\``,
+        ),
+      );
+      await n.note.crea("indizio", "Impronte bagnate", { si_trova_in: [link(cripta)] });
+      await n.note.crea("luogo", "Covo del gruppo", {
+        genere: "rifugio",
+        mantenimento: "30 mo al mese",
+        ...n.campagne.allaNascita("luogo", "rifugio"),
+      });
+      await n.note.crea("creatura", "Verme della cripta");
+      const s = await n.note.crea("scontro", "Nella cripta");
+      await n.note.crea("sessione", "In cripta", { in_gioco: [link(cripta)] });
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const v = n.indice.tutte().find((x) => x.nome === "Verme della cripta");
+      await n.agganci.aMano(v, "pe", "20000");
+      await n.scontri.schieraScritto(s.path, "Verme della cripta");
+      return n.indice.gruppo().map((x) => x.nome);
+    });
+    const cassa = () =>
+      dentro((n) =>
+        n.cassa
+          .resta()
+          .map((x) => `${x.quante} ${x.che}`)
+          .join(", "),
+      );
+    await nota("Cripta allagata");
+    await qui('button[aria-label="40 mo in cassa"]').click();
+    await attendi(1200);
+    assert.equal(await cassa(), "40 mo");
+    assert.equal(await qui('button[aria-label="25 ma in cassa"]').count(), 0, "una stanza non ancora vista");
+    await qui('input[aria-label="Atrio: visitata"]').click();
+    await attendi(1000);
+    await qui('button[aria-label="25 ma in cassa"]').click();
+    await attendi(1000);
+    await qui(`button[aria-label="Torcia eterna a ${chi[0]}"]`).click();
+    await attendi(1200);
+    assert.ok(await leggi("Oggetti/Torcia eterna.md"));
+    // «2 pozioni»: una a testa, e ognuno ha la sua nel catalogo.
+    await dentro(
+      (n, path) => n.note.cambiaFm(n.note.file(path), (fm) => void (fm.bottino = "40 mo e 2 pozioni di guarigione")),
+      "Luoghi/Cripta allagata.md",
+    );
+    await attendi(1200);
+    for (const x of chi.slice(0, 2)) {
+      await qui(`button[aria-label="Pozione di guarigione a ${x}"]`).click();
+      await attendi(1200);
+    }
+    for (const x of chi.slice(0, 2))
+      assert.match(
+        await dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede), x),
+        /Pozione di guarigione/,
+      );
+    assert.match(await leggi("Luoghi/Cripta allagata.md"), /1 × Pozione di guarigione/);
+    // Un altro clic la toglie: non era stata presa.
+    await qui('button[aria-label="25 ma in cassa"]').click();
+    await attendi(1000);
+    assert.equal(await cassa(), "40 mo");
+
+    await nota("Cripta allagata");
+    await qui('button[aria-label="Atrio: fanne una nota"]').click();
+    await attendi(1500);
+    const atrio = await dentro((n) => {
+      const x = n.indice.tutte().find((x) => x.nome.startsWith("Atrio") && x.fm.bottino);
+      return x && { path: x.file.path, bottino: x.fm.bottino };
+    });
+    assert.equal(atrio?.bottino, "25 ma, una torcia eterna");
+    await dentro((n, path) => app.vault.delete(n.note.file(path)), atrio.path);
+
+    await nota("Covo del gruppo");
+    await qui("button", { hasText: "Paga 30 mo dalla cassa" }).click();
+    await attendi(1200);
+    assert.equal(await cassa(), "10 mo");
+    assert.match(await leggi("Luoghi/Covo del gruppo.md"), /pagato_il:/);
+
+    await nota("Nella cripta");
+    await qui("button", { hasText: "Lo scontro è finito" }).click();
+    await qui("button", { hasText: "Aggiungi alle schede" }).click();
+    await attendi(2000);
+    assert.ok(await qui("button", { hasText: "Già nelle schede" }).isDisabled());
+    const prima = await dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+    await dentro((n) => n.apriHome());
+    await attendi(1000);
+    await qui(".gdr-livello button", { hasText: /^Salgono$/ }).click();
+    await attendi(2000);
+    const dopo = await dentro((n) => n.indice.gruppo().map((x) => n.qui.numeri(x).livello));
+    assert.ok(
+      dopo.every((x, i) => x > prima[i]),
+      `${prima} → ${dopo}`,
+    );
+    await qui(".gdr-cassa > button").click();
+    await pagina.keyboard.type("4 mo per una corda");
+    await qui(".gdr-cassa button", { hasText: "Spesa" }).click();
+    await attendi(1000);
+    assert.equal(await cassa(), "6 mo");
+
+    await nota("In cripta");
+    await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+    await qui('input[aria-label="Impronte bagnate"]').click();
+    await attendi(1200);
+    assert.match(await leggi("Sessioni/In cripta.md"), /in_gioco:[\s\S]*Impronte bagnate/);
+    await dentro(async () => {
+      for (const x of [
+        "Sessioni/In cripta",
+        "Scontri/Nella cripta",
+        "Luoghi/Covo del gruppo",
+        "Luoghi/Cripta allagata",
+      ])
+        await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
+    });
+  },
+);
+
+prova("in bottega si compra e si vende con la cassa, e uno scontro si propone dal posto", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  const chi = await dentro(async (n) => {
+    await n.cassa.segna({ quante: 1000, che: "mo", per: "prova" });
+    await n.note.crea("luogo", "Spezieria di Nilde", { genere: "edificio", merce: ["Amuleto di osso, 7 mo"] });
+    await n.note.crea("luogo", "Bosco cedro", { genere: "natura", terreno: "foresta" });
+    await n.note.crea("scontro", "Nel cedro", { si_trova_in: ["[[Bosco cedro]]"] });
+    return n.indice.gruppo().map((x) => x.nome);
+  });
+  await attendi(1200);
+  const cassa = () => dentro((n) => n.cassa.resta().find((x) => x.che === "mo").quante);
+  const partenza = await cassa();
+  await nota("Spezieria di Nilde");
+  await qui(".gdr-bottega button", { hasText: "Merce nuova" }).click();
+  await attendi(1500);
+  const merce = await dentro((n) => n.indice.tutte().find((x) => x.nome === "Spezieria di Nilde").fm.merce);
+  assert.ok(merce.length > 6 && merce[0] === "Amuleto di osso, 7 mo", merce.join("; "));
+  const campo = qui(".gdr-bottega input[type=text]");
+  await campo.fill("3 scudi");
+  await campo.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /3 × Scudo, 10 mo/);
+  await qui(`button[aria-label="${chi[0]} compra Scudo"]`).click();
+  await attendi(1500);
+  assert.equal(await cassa(), partenza - 10);
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /2 × Scudo, 10 mo/);
+  await qui(".gdr-bottega summary").click();
+  await qui(`button[aria-label="${chi[0]} vende Scudo"]`).click();
+  await attendi(1500);
+  assert.equal(await cassa(), partenza - 5);
+  assert.doesNotMatch(
+    await dentro((n, x) => JSON.stringify(n.indice.tutte().find((y) => y.nome === x).fm.possiede ?? []), chi[0]),
+    /Scudo/,
+  );
+  assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /3 × Scudo, 10 mo/);
+
+  await nota("Nel cedro");
+  await qui("button", { hasText: "Chi potrebbe esserci" }).click();
+  assert.equal(await qui('select[aria-label="Terreno"]').inputValue(), "foresta");
+  await qui("button", { hasText: "Proponi" }).click();
+  await attendi(500);
+  await qui(".gdr-chi-arriva button", { hasText: "Schiera" }).first().click();
+  await attendi(1200);
+  assert.match(await leggi("Scontri/Nel cedro.md"), /voce: dnd\.mostro\./);
+  await dentro(async () => {
+    for (const x of ["Scontri/Nel cedro", "Luoghi/Bosco cedro", "Luoghi/Spezieria di Nilde"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`${x}.md`));
   });
 });
 
@@ -968,6 +1279,267 @@ prova("una cartella rinominata resta quella del suo tipo", async () => {
   });
   assert.deepEqual(esito, { nata: "PG e PNG/Dopo il trasloco.md", ricorda: "PG e PNG", doppia: false });
   await attendi(500);
+});
+
+prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclude", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 aprile 812";
+    await n.salva();
+    await n.note.crea("avventura", "La valle di cenere", { finali: ["La valle rifiorisce", "Vince il drago"] });
+    await n.note.crea("personaggio", "Il Cinereo");
+    await n.note.crea("evento", "Festa delle braci", { genere: "ricorrenza", quando: "12 aprile 700" });
+    await n.note.crea("luogo", "Valcenere", { genere: "insediamento" });
+    await n.note.crea("luogo", "Passo del Corno", { vicino_a: ["[[Valcenere|tre giorni di marcia]]"] });
+  });
+  await attendi(1200);
+  await nota("La valle di cenere");
+  // Due di fila, senza aspettare che la prima sia nata: non si perde una lettera.
+  await qui("button", { hasText: "Una missione" }).click();
+  await pagina.keyboard.type("Salvare i carbonai");
+  await pagina.keyboard.press("Enter");
+  await pagina.keyboard.type("Rubare l'uovo");
+  await pagina.keyboard.press("Enter");
+  await qui("button", { hasText: "Una missione" }).click();
+  await pagina.keyboard.type("Parlare al drago");
+  await pagina.keyboard.press("Enter");
+  await attendi(1500);
+  for (const m of ["Salvare i carbonai", "Rubare l'uovo", "Parlare al drago"])
+    assert.match(await leggi(`Missioni/${m}.md`), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/, m);
+  // Un elenco vuoto, appena aperto, ha già il cursore.
+  await qui('[role="tab"]', { hasText: "Al tavolo" }).click();
+  await qui("button", { hasText: "Scene pronte" }).click();
+  await attendi(400);
+  await pagina.keyboard.type("Piove cenere sul mercato");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /scene:\n\s+- Piove cenere sul mercato/);
+  await qui('[role="tab"]', { hasText: "Panoramica" }).click();
+  await qui("button", { hasText: "Comincia l'avventura" }).click();
+  await attendi(900);
+  await qui("button", { hasText: "Nuova sessione" }).click();
+  await attendi(1500);
+  const sessione = await dentro((n) => n.indice.ultimaSessione().file.path);
+  assert.match(await leggi(sessione), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/);
+  await qui(".gdr-proposta", { hasText: "Piove cenere" }).locator("button").click();
+  await attendi(1000);
+  assert.match(await leggi(sessione), /testo: Piove cenere sul mercato/);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /\[x\] Piove cenere sul mercato/);
+  // Una missione completata lascia un segno nel mondo.
+  await dentro(async (n) => {
+    const m = n.indice.tutte().find((x) => x.nome === "Salvare i carbonai");
+    await n.note.cambiaFm(m.file, (fm) =>
+      Object.assign(fm, { status: "active", successo: "I carbonai tornano a casa" }),
+    );
+  });
+  await attendi(900);
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
+  await qui('button[aria-label="Salvare i carbonai: Completata"]').click();
+  await attendi(1000);
+  await qui("button", { hasText: "Fanne un evento" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Eventi/I carbonai tornano a casa.md"), /quando: "?10 aprile 812/);
+  assert.match(await leggi("Missioni/Salvare i carbonai.md"), /causa:\n\s+- "\[\[I carbonai tornano a casa\]\]"/);
+  // La festa torna ogni anno, e la strada scritta fra due posti si conta in giorni.
+  const viaggio = await dentro((n) => {
+    const t = (x) => n.indice.tutte().find((y) => y.nome === x);
+    return {
+      feste: n.tempo.prova(5).arrivi.map((x) => x.nota.nome),
+      giorni: n.qui.distanza([t("Valcenere")], t("Passo del Corno")),
+      restare: n.qui.distanza([t("Valcenere")], t("Valcenere")),
+    };
+  });
+  assert.ok(viaggio.feste.includes("Festa delle braci"), viaggio.feste.join());
+  assert.deepEqual([viaggio.giorni, viaggio.restare], [3, 0]);
+  // Una creatura prende i numeri dal grado di sfida, sale di grado, e finisce nella stampa dell'avventura.
+  await dentro((n) => n.note.crea("creatura", "Verme di brace"));
+  await attendi(900);
+  await nota("Verme di brace");
+  await qui('[role="tab"]', { hasText: "Gioco" }).click();
+  await qui("button", { hasText: "Numeri per grado di sfida" }).click();
+  await qui(".gdr-misura select").first().selectOption("2");
+  await qui("button", { hasText: "Scrivi i numeri" }).click();
+  await attendi(1500);
+  assert.match(
+    await leggi("Creature/Verme di brace.md"),
+    /gs: "2"[\s\S]*ca: 13[\s\S]*Tiro per colpire in mischia:\* \+5/,
+  );
+  await qui("button", { hasText: "Più forte o più debole" }).click();
+  await qui(".gdr-misura select").first().selectOption("5");
+  await qui("button", { hasText: "Portala a GS 5" }).click();
+  await attendi(1500);
+  assert.match(
+    await leggi("Creature/Verme di brace.md"),
+    /gs: "5"[\s\S]*ca: 15[\s\S]*Tiro per colpire in mischia:\* \+7/,
+  );
+  const stampa = await dentro(async (n) => {
+    const t = (x) => n.indice.tutte().find((y) => y.nome === x);
+    const contro = n.config.modello.relazioni.find((r) => r.id === "contro");
+    await n.legami.lega(t("La valle di cenere"), t("Verme di brace"), { relazione: contro, inversa: false });
+    await new Promise((ok) => setTimeout(ok, 900));
+    return n.riepiloghi.avventura(t("La valle di cenere"), false);
+  });
+  const carta = (await leggi(stampa)).split("<main>")[1];
+  for (const x of ["Rubare l'uovo", "Verme di brace", "Vince il drago", "Tiro per colpire"])
+    assert.ok(carta.includes(x) || carta.includes(x.replace("'", "&#39;")), x);
+  assert.ok(!/\[\[|\{\{|undefined/.test(carta));
+  await nota("La valle di cenere");
+  await qui("button", { hasText: "Concludi" }).click();
+  await qui("button", { hasText: "La valle rifiorisce" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /stato: conclusa[\s\S]*esito: La valle rifiorisce/);
+  assert.match(await leggi(sessione), /Si conclude \[\[La valle di cenere\]\]/);
+  await dentro(async (_, s) => {
+    for (const x of [
+      s,
+      "Avventure/La valle di cenere.md",
+      "Missioni/Salvare i carbonai.md",
+      "Missioni/Rubare l'uovo.md",
+      "Missioni/Parlare al drago.md",
+      "Personaggi/Il Cinereo.md",
+      "Creature/Verme di brace.md",
+      "Eventi/Festa delle braci.md",
+      "Eventi/I carbonai tornano a casa.md",
+      "Luoghi/Valcenere.md",
+      "Luoghi/Passo del Corno.md",
+    ])
+      await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  }, sessione);
+});
+
+prova(
+  "un dungeon generato da Atlas porta mappa e stanze nella nota, e quello che si scrive torna sulla mappa",
+  async () => {
+    const { qui, dentro, leggi, attendi, nota } = o;
+    const DOVE = "atlas-vtt/collections/prova",
+      SCENA = `${DOVE}/scenes/Cripta sommersa.atlasmap`,
+      SUA = `${DOVE}/notes/Cripta sommersa.md`;
+    await dentro(async (n) => {
+      await n.note.crea("luogo", "Cripta sommersa", { genere: "dungeon" });
+    });
+    await attendi(900);
+    await nota("Cripta sommersa");
+    // Il bottone c'è solo se Atlas ha ancora il suo generatore: se gli cambia nome, lo si sa da qui.
+    await qui("button", { hasText: "Genera la mappa in Atlas" }).click();
+    await attendi(2500);
+    assert.ok(await dentro(() => app.workspace.getLeavesOfType("atlas-dungeon-generator").length));
+    // Disegnarla davvero dura troppo per una prova: si scrivono i due file come li scrive lui.
+    await dentro(
+      async (n, { SCENA, SUA, DOVE }) => {
+        await n.note.cartella(`${DOVE}/scenes`);
+        await n.note.cartella(`${DOVE}/notes`);
+        await app.vault.create(
+          SUA,
+          "# Cripta sommersa\n\n## 1\n\nUscite: una porta a nord.\n\n## 2 · Stanza del boss\n\nTerreno: Piattaforma, 10 ft di altezza.\n",
+        );
+        const pins = { a: { id: "pin_dungeon_1", kind: "pin", notePath: `${SUA}#1` } };
+        await app.vault.create(SCENA, JSON.stringify({ state: { objects: { pins } } }));
+      },
+      { SCENA, SUA, DOVE },
+    );
+    await attendi(2000);
+    const luogo = "Luoghi/Cripta sommersa.md";
+    assert.match(
+      await leggi(luogo),
+      /mappa: "\[\[atlas-vtt\/collections\/prova\/scenes\/Cripta sommersa\.atlasmap\]\]"/,
+    );
+    assert.match(await leggi(luogo), /numero: "2"\n\s+nome: Stanza del boss\n\s+pianta: .*3 m di altezza/);
+    await nota("Cripta sommersa");
+    await qui('button[aria-label="Stanza 1: scrivi che cosa c\'è"]').click();
+    await attendi(400);
+    await o.pagina.keyboard.type("Acqua nera fino alle ginocchia");
+    await o.pagina.keyboard.press("Enter");
+    await attendi(1200);
+    assert.match(await leggi(luogo), /vista: Acqua nera fino alle ginocchia/);
+    assert.match(await leggi(SUA), /## 1\n\nUscite: una porta a nord\.\n\n%%gdr:[^%]*%%\nAcqua nera/);
+    await dentro(
+      async (_, tutti) => {
+        for (const l of app.workspace.getLeavesOfType("atlas-dungeon-generator")) l.detach();
+        for (const x of tutti) await app.vault.delete(app.vault.getAbstractFileByPath(x), true);
+      },
+      [luogo, DOVE],
+    );
+  },
+);
+
+prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta in Atlas", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    const tela = document.createElement("canvas");
+    Object.assign(tela, { width: 800, height: 400 });
+    tela.getContext("2d").fillRect(0, 0, 800, 400);
+    const png = await new Promise((ok) => tela.toBlob(ok, "image/png"));
+    await app.vault.createBinary("Costa alta.png", await png.arrayBuffer());
+    await n.note.crea("luogo", "Costa alta", { genere: "regione", mappa: "[[Costa alta.png]]" });
+    for (const [x, genere] of [
+      ["Borgo Salso", "insediamento"],
+      ["Grotta del Tonno", "natura"],
+    ])
+      await n.note.crea("luogo", x, { genere, si_trova_in: ["[[Costa alta]]"] });
+  });
+  await attendi(1200);
+  const posa = async (x, y) => {
+    const r = await pagina.locator(".gdr-pianta img").boundingBox();
+    await pagina.mouse.click(r.x + r.width * x, r.y + r.height * y);
+    await attendi(200);
+  };
+  const apri = async () => {
+    await nota("Costa alta");
+    await qui("button", { hasText: "Metti i luoghi sulla mappa" }).click();
+    await pagina.locator(".gdr-pianta img").waitFor({ timeout: 30000 });
+    await attendi(800);
+  };
+  await apri();
+  await posa(0.25, 0.5);
+  await posa(0.75, 0.25);
+  await pagina.locator("button", { hasText: "Salva sulla mappa" }).click();
+  await attendi(1500);
+  const scena = await dentro(
+    (n) => n.note.risolvi(n.indice.tutte().find((x) => x.nome === "Costa alta").fm.mappa, "").path,
+  );
+  const segni = async () => Object.values(JSON.parse(await leggi(scena)).state.objects.pins);
+  const [borgo, grotta] = await segni();
+  assert.deepEqual([borgo.notePath, borgo.icon, borgo.gmOnly], ["Luoghi/Borgo Salso.md", "village", true]);
+  assert.deepEqual([grotta.notePath, grotta.icon], ["Luoghi/Grotta del Tonno.md", "cave"]);
+  assert.ok(Math.abs(borgo.x - 200) < 6 && Math.abs(borgo.y - 200) < 6, `${borgo.x}, ${borgo.y}`);
+  // Aperta in Atlas, che alla chiusura salva la sua copia: la modifica deve restare.
+  await nota("Costa alta");
+  await qui("button", { hasText: "Apri la mappa in Atlas" }).click();
+  await attendi(5000);
+  await apri();
+  await pagina.locator(".gdr-posa button", { hasText: "Borgo Salso" }).first().click();
+  await posa(0.5, 0.75);
+  await pagina.locator('button[aria-label="Togli Grotta del Tonno dalla mappa"]').click();
+  await pagina.locator("button", { hasText: "Salva sulla mappa" }).click();
+  await attendi(5000);
+  const dopo = await segni();
+  assert.equal(dopo.length, 1);
+  assert.ok(Math.abs(dopo[0].x - 400) < 6 && Math.abs(dopo[0].y - 300) < 6, `${dopo[0].x}, ${dopo[0].y}`);
+  // Senza Atlas, come sul telefono: l'immagine si vede lo stesso, e un segnaposto apre il suo luogo.
+  await dentro(async () => {
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    await new Promise((ok) => setTimeout(ok, 800));
+    await app.plugins.disablePlugin("atlas-vtt");
+  });
+  try {
+    await nota("Borgo Salso");
+    await nota("Costa alta");
+    await qui("[role=tab]", { hasText: "Ambiente" }).click();
+    await qui(".gdr-pianta button", { hasText: "Borgo Salso" }).click({ timeout: 15000 });
+    await attendi(1000);
+    assert.equal(await dentro(() => app.workspace.getActiveFile().basename), "Borgo Salso");
+    assert.ok(await dentro(() => !app.commands.listCommands().some((c) => c.id === "gdr-nucleo:regia")));
+  } finally {
+    await dentro(() => app.plugins.enablePlugin("atlas-vtt"));
+    await attendi(3000);
+  }
+  await dentro(async (_, scena) => {
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    await new Promise((ok) => setTimeout(ok, 800));
+    for (const x of ["Costa alta", "Borgo Salso", "Grotta del Tonno"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`Luoghi/${x}.md`));
+    for (const x of [scena, "Costa alta.png"]) await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  }, scena);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

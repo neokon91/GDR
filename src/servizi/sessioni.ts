@@ -12,6 +12,8 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export type Ricordo = { sessione: Nota; righe: string[] };
+/** Posti dove non si vive. */
+const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
 const LINK = /\[\[[^\]]+\]\]/g;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
@@ -37,7 +39,7 @@ export class Sessioni {
   }
 
   /** Una sessione col numero seguente; `resto` è quello che la precedente ha lasciato aperto. */
-  async nuova(resto: Resto = { scene: [], segreti: [] }) {
+  async nuova(resto: Resto = { scene: [], segreti: [] }, avventura?: Nota) {
     const n = Math.max(0, ...this.p.indice.alTavolo("sessione").map((s) => numero(s.fm.numero) ?? 0)) + 1;
     const d: Dati = {};
     if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: v.testo, fatta: false }));
@@ -46,7 +48,15 @@ export class Sessioni {
     // Con più campagne i numeri si ripetono: la nota porta anche il nome della sua.
     const campagna = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
     const nome = campagna ? `${campagna.nome}, sessione ${n}` : `Sessione ${n}`;
-    const f = await this.p.note.crea("sessione", nome, { numero: n, quando: this.p.dati.oggi }, corpo);
+    // Se si sta giocando una sola avventura, la sessione è sua.
+    const inCorso = this.p.avventure.inCorso(),
+      sua = avventura ?? (inCorso.length === 1 ? inCorso[0] : undefined);
+    const props = {
+      numero: n,
+      quando: this.p.dati.oggi,
+      ...(sua && { avventura: [this.p.note.link(sua.file, "")] }),
+    };
+    const f = await this.p.note.crea("sessione", nome, props, corpo);
     if (!f) return;
     this.ricordaFase(f.path, "prepara");
     await this.p.note.apri(f);
@@ -91,20 +101,48 @@ export class Sessioni {
       if (quasi)
         out.push({ nota, perche: "obiettivo quasi raggiunto", scena: `${quasi.testo} ([[${nota.nome}]])`, peso: 48 });
     }
-    const attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
+    const { avventure } = this.p,
+      attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
+    const pronte = (nota: Nota, peso: number) => {
+      const libere = leggiRighe(nota.fm.scene).filter((r) => !r.fatta);
+      for (const r of libere.slice(0, 2))
+        out.push({
+          nota,
+          perche: "scena pronta",
+          scena: r.testo.includes(`[[${nota.nome}`) ? r.testo : `${r.testo} ([[${nota.nome}]])`,
+          pronta: r.testo,
+          peso,
+        });
+    };
+    const ostacola = (nota: Nota, peso: number) => {
+      for (const chi of legate(nota, "contro")) out.push({ nota: chi, perche: `contro ${nota.nome}`, scena: "", peso });
+    };
+    for (const nota of avventure.inCorso()) {
+      pronte(nota, 72);
+      ostacola(nota, 54);
+    }
     for (const nota of attive) {
       const quando = tempo.quanto(testo(nota.fm.entro));
       out.push({ nota, perche: `missione attiva${quando && `, scade ${quando}`}`, scena: "", peso: 70 });
+      pronte(nota, 68);
+      ostacola(nota, 56);
     }
     // Prima di essere attiva una missione va presentata: anche questo è un modo di cominciare una sessione.
-    const daPresentare = indice.alTavolo("missione").filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)));
-    for (const nota of daPresentare)
+    const daPresentare = indice
+      .alTavolo("missione")
+      .filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)) && !avventure.finita(avventure.di(n)));
+    for (const nota of daPresentare) {
+      const sua = avventure.di(nota),
+        // Quelle dell'avventura che si gioca prima delle altre.
+        spinta = sua?.fm.stato === "in corso" ? 14 : 0;
       out.push({
         nota,
         perche: "missione da presentare al gruppo",
         scena: "",
-        peso: nota.fm.status === "open" ? 50 : 38,
+        peso: (nota.fm.status === "open" ? 50 : 38) + spinta,
       });
+      pronte(nota, 37 + spinta);
+    }
     for (const nota of this.p.scontri.pronti(sessione))
       out.push({ nota, perche: "scontro pronto, ancora da giocare", scena: "", peso: 36 });
     // Dove sta il gruppo, e chi si trova lì.
@@ -126,13 +164,31 @@ export class Sessioni {
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
-      for (const nota of indice.diTipo("luogo").slice(0, 2))
+      // Si comincia da dove c'è gente, non da in fondo a un dungeon.
+      for (const nota of indice
+        .diTipo("luogo")
+        .map((n) => ({
+          n,
+          solo: SELVAGGI.includes(testo(n.fm.genere)),
+          abitanti: legate(n, "si_trova_in", true).length,
+        }))
+        .sort((a, b) => Number(a.solo) - Number(b.solo) || b.abitanti - a.abitanti)
+        .slice(0, 2)
+        .map((x) => x.n))
         out.push({ nota, perche: "un posto da cui cominciare", scena: "", peso: 42 });
     for (const nota of indice.diTipo("personaggio"))
       if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });
-    for (const nota of indice.diTipo("segreto"))
-      if (nota.fm.svelato !== true) out.push({ nota, perche: "segreto ancora da scoprire", scena: "", peso: 34 });
-    const portano = new Set([...attive, ...daPresentare, ...inGioco]);
+    const portano = new Set([...avventure.inCorso(), ...attive, ...daPresentare, ...inGioco]);
+    for (const nota of indice.diTipo("segreto")) {
+      if (nota.fm.svelato === true) continue;
+      const di = legate(nota, "riguarda").find((x) => portano.has(x));
+      out.push({
+        nota,
+        perche: di ? `segreto su ${di.nome}` : "segreto ancora da scoprire",
+        scena: "",
+        peso: di ? 46 : 34,
+      });
+    }
     for (const nota of indice.diTipo("indizio")) {
       if (nota.fm.svelato === true) continue;
       const verso = legate(nota, "porta_a").find((x) => portano.has(x));
@@ -142,6 +198,24 @@ export class Sessioni {
       out.filter((x) => !nonCePiu(x.nota.fm.stato)),
       { note: new Set(inGioco), scene },
     );
+  }
+
+  /** Gli indizi che si possono trovare adesso: nel posto in cui si è, o su una missione accettata. */
+  indiziVicini(s: Nota): { nota: Nota; perche: string }[] {
+    const { indice, qui } = this.p,
+      gia = new Set(qui.verso(s, "in_gioco")),
+      posti = new Set([...gia].filter((n) => n.tipo === "luogo"));
+    const luogo = qui.luogo();
+    if (luogo) posti.add(luogo);
+    return indice.diTipo("indizio").flatMap((nota) => {
+      if (nota.fm.svelato === true || gia.has(nota)) return [];
+      const dove = qui.verso(nota, "si_trova_in").find((n) => posti.has(n));
+      if (dove) return [{ nota, perche: `a ${dove.nome}` }];
+      // Se si sa che è altrove, qui non si trova.
+      if (qui.verso(nota, "si_trova_in").length) return [];
+      const su = qui.verso(nota, "porta_a").find((n) => n.tipo === "missione" && n.fm.status === "active" && !n.altrui);
+      return su ? [{ nota, perche: `per ${su.nome}` }] : [];
+    });
   }
 
   /** Chi i giocatori possono avere davanti: chi è fra le note utili, chi è nominato nelle scene, chi sta dove sono loro. */

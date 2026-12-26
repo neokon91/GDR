@@ -3,6 +3,7 @@ import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
 import type { Dati } from "../cuore/valori";
 import { Campi } from "./campi";
+import { ChiArriva } from "./chi-arriva";
 import { Legami } from "./legami";
 import { Mappa } from "./mappa";
 import { Difficolta, DopoLoScontro } from "./sfida";
@@ -69,6 +70,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </div>
+      <ChiArriva p={p} path={path} luogo={luogo ?? null} />
       <Difficolta p={p} path={path} cc={cc} />
       <DopoLoScontro p={p} path={path} dati={dati} />
       {nota && tipo && (
@@ -133,6 +135,15 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
             testo={!c.nota ? c.nome : c.nota.includes(c.nome) ? c.nota : `[[${destinazione(c.nota)}|${c.nome}]]`}
             path={path}
           />
+        )}
+        {!voce && !c.nota && (
+          <button
+            class="gdr-lieve gdr-piccolo gdr-inizio"
+            title="Diventa una nota, coi suoi numeri: Atlas li mette sul token"
+            onClick={() => p.scontri.nasce(path, c)}
+          >
+            <Icona nome="file-plus" /> Fanne una creatura
+          </button>
         )}
         {forse.length > 0 && (
           <span class="gdr-riga gdr-simili">

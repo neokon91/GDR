@@ -1,7 +1,8 @@
 import { piano } from "../cuore/catalogo";
-import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Aggiungi, LinkNota, Sezione } from "./comuni";
+import { CassaDelGruppo } from "./cassa";
+import { Livello } from "./livello";
 
 /** I personaggi dei giocatori, e chi nel mondo ha un'opinione su di loro: prima di giocare servono insieme. */
 export function Gruppo({ p }: { p: Nucleo }) {
@@ -24,6 +25,8 @@ export function Gruppo({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
+      <Livello p={p} chi={gruppo} />
+      {gruppo.length > 0 && <CassaDelGruppo p={p} />}
       <Aggiungi p={p} id="gruppo" etichetta="Nome del personaggio" fatto={(t) => void entra(t)} />
       {p.indice.versoIlGruppo().map(({ come, note }) => (
         <div key={come} class="gdr-riga">

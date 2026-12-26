@@ -6,7 +6,8 @@ import { finitoDavvero, frase } from "../src/cuore/conseguenze";
 import { genera, leggiGeneratori, nomiDa } from "../src/cuore/generatori";
 import { chiModifica, leggiModello, leggiModulo } from "../src/cuore/modello";
 import { atteggiamento, muovi, riflesso } from "../src/cuore/reputazione";
-import { colpisci, inMedia, influenza, punti, sfida, valgono } from "../src/cuore/sfida";
+import { colpisci, inMedia, influenza, sfida, valgono } from "../src/cuore/sfida";
+import { punti, SENZA_REGOLE } from "../src/cuore/regole";
 import { annata, inFamiglia } from "../src/cuore/stagione";
 import { tiraTabella } from "../src/cuore/tabelle";
 import { argomenta, comincia, esito, finita } from "../src/cuore/trattativa";
@@ -55,7 +56,7 @@ test("la difficoltà di D&D 5.5 torna con gli esempi del manuale", () => {
   assert.deepEqual([s.nome, s.soglie[1]!.punti], ["moderata", 3750]);
   assert.equal(sfida(dnd.regole, [5, 5, 5, 5, 5], 3751)!.nome, "alta");
   assert.equal(sfida(dnd.regole, [15, 15, 15, 15, 15, 15], 46801)!.nome, "più che alta");
-  assert.equal(sfida({}, [5], 100), null);
+  assert.equal(sfida(SENZA_REGOLE, [5], 100), null);
   assert.deepEqual([punti("5.900"), punti("1/4"), punti("200")], [5900, undefined, 200]);
   assert.deepEqual([valgono(dnd.regole, { gs: "1/4" }), valgono(dnd.regole, { pe: "1.100", gs: "1" })], [50, 1100]);
   assert.equal(valgono(dnd.regole, {}), undefined);

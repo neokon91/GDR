@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  conAnno,
   daBozza,
   distanza,
   festa,
@@ -45,6 +46,16 @@ test("un calendario inventato, con mesi di due parole e feste", () => {
   assert.equal(leggiCalendario(SERIE, "mesi: [{nome: A, giorni: 0}]", guai).anno, 365);
 });
 
+test("una data senza anno prende quello in corso, e una scadenza il prossimo", () => {
+  const c = leggiCalendario(SERIE, "", []);
+  const oggi = leggiData(c, "10 aprile 812")!.giorno;
+  assert.equal(conAnno(c, "20 aprile", oggi), "20 aprile 812");
+  assert.equal(conAnno(c, "3 marzo", oggi), "3 marzo 812");
+  assert.equal(conAnno(c, "3 marzo", oggi, true), "3 marzo 813");
+  assert.equal(conAnno(c, "20 aprile 900", oggi, true), "20 aprile 900");
+  assert.equal(conAnno(c, "presto", oggi), "presto");
+  assert.equal(conAnno(c, "20 aprile", null), "20 aprile");
+});
 test("quanto manca", () => {
   const oggi = g("10 marzo 1021");
   const d = (t: string) => distanza(c, leggiData(c, t)!, oggi);

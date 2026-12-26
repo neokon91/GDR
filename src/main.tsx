@@ -8,6 +8,7 @@ import { Campagne } from "./servizi/campagne";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
+import { Avventure } from "./servizi/avventure";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
 import { Configurazione } from "./servizi/configurazione";
@@ -20,6 +21,8 @@ import { Note } from "./servizi/note";
 import { Qui } from "./servizi/qui";
 import { Reputazioni } from "./servizi/reputazione";
 import { Riepiloghi } from "./servizi/riepilogo";
+import { Botteghe } from "./servizi/botteghe";
+import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
@@ -92,6 +95,8 @@ export default class Nucleo extends Plugin {
   annulla = new Annulla(this);
   eredita = new Eredita(this);
   campagne = new Campagne(this);
+  cassa = new Cassa(this);
+  botteghe = new Botteghe(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   scontri = new Scontri(this);
@@ -99,6 +104,7 @@ export default class Nucleo extends Plugin {
   tempo = new Tempo(this);
   agganci = new Agganci(this);
   qui = new Qui(this);
+  avventure = new Avventure(this);
   reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
@@ -169,8 +175,14 @@ export default class Nucleo extends Plugin {
     // Atlas mette il suo pannello quando si apre una nota o cambia la disposizione.
     for (const e of ["layout-change", "file-open", "atlas-vtt:statblock-panel-changed"])
       this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.atlas.smetteDiAspettare()));
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
+      this.registerEvent(
+        this.app.vault.on("create", (f) => {
+          if (f instanceof TFile) void this.atlas.nata(f);
+        }),
+      );
       this.registerEvent(
         this.app.workspace.on("file-open", (f) => {
           if (f) this.note.accogli(f);
@@ -204,7 +216,15 @@ export default class Nucleo extends Plugin {
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
-    comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
+    this.addCommand({
+      id: "regia",
+      name: "Apri la sessione sulla mappa di Atlas",
+      checkCallback: (prova) => {
+        if (!this.atlas.api) return false;
+        if (!prova) void this.atlas.regia();
+        return true;
+      },
+    });
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
@@ -316,8 +336,11 @@ export default class Nucleo extends Plugin {
     await workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", gia ? false : "tab");
   }
   /** La nota del mondo; se non c'è ancora, nasce adesso. */
+  async notaMondo(): Promise<TFile | null> {
+    return this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
+  }
   async apriMondo() {
-    const f = this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
+    const f = await this.notaMondo();
     if (f) await this.note.apri(f);
   }
   /** Il mondo cambia nome, e la sua nota con lui. */

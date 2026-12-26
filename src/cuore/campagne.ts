@@ -10,7 +10,7 @@ export const delGruppo = (k: string): k is DelGruppo => (DEL_GRUPPO as readonly 
 /** Le due liste di link: chi è pubblicato per questi giocatori, e quali indizi hanno trovato. */
 const LISTE = { svelata: "svelate", svelato: "scoperti" } as const;
 /** Quello che nel mondo riguarda in realtà la campagna: passa alla prima che nasce. */
-export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati"];
+export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati", "cassa"];
 
 type Rapporto = { verso_di_voi: string; confidenza: number; altro: string[] };
 /** Il dettaglio di un legame «[[Ilda|ostile, influenza 3, da quando ha bruciato il mulino]]». */

@@ -57,6 +57,18 @@ export class Note {
     const foglia = nuova ? workspace.getLeaf("tab") : this.diLavoro();
     await foglia.openFile(file);
     workspace.setActiveLeaf(foglia, { focus: true });
+    if (file.extension === "atlasmap") await this.insisti(file);
+  }
+  /** Appena aperto Obsidian, Atlas rimette la scena dell'ultima volta nella sua scheda, e può coprire quella chiesta adesso. */
+  private async insisti(file: TFile) {
+    const { workspace } = this.app;
+    for (let i = 0; i < 6; i++) {
+      await new Promise((ok) => window.setTimeout(ok, 400));
+      const atlas = workspace.getLeavesOfType("atlas-vtt");
+      if (!atlas.length || atlas.some((l) => mostra(l) === file.path)) continue;
+      await atlas[0]!.openFile(file);
+      workspace.setActiveLeaf(atlas[0]!, { focus: true });
+    }
   }
   /** Che cosa mostrava ogni scheda, e quale era davanti: serve a capire che cosa ha preso il posto di che cosa. */
   private prima = new Map<WorkspaceLeaf, string>();
@@ -156,15 +168,16 @@ export class Note {
     }
   }
   /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
-  scriviCampo(nota: Nota, c: Campo, v: unknown, tieni = false): Promise<unknown> {
+  scriviCampo(nota: Nota, c: Campo, valore: unknown, tieni = false): Promise<unknown> {
     const { campagne, dati, tempo } = this.p;
+    const v = c.chiave === this.p.config.tipo(nota.tipo)?.data ? tempo.conAnno(testo(valore), c.chiave) : valore;
     if (delGruppo(c.chiave)) return campagne.segna(nota, c.chiave, v);
     // La data della campagna che si gioca è l'oggi di tutto il resto.
     if (c.chiave === "oggi" && nota.file === campagne.attiva()?.file && testo(v))
       return tempo.decidi(testo(v)).then((ok) => {
         if (!ok) new Notice(`«${testo(v)}» non è un giorno di questo calendario.`);
       });
-    const cambiaStato = c.chiave === "stato" && nota.tipo !== "campagna";
+    const cambiaStato = c.chiave === "stato" && !["campagna", "avventura"].includes(nota.tipo);
     if (cambiaStato && nota.futuro) {
       new Notice(
         `«${nota.nome}» ha già uno stato dal ${nota.futuro.dal}: ${nota.futuro.stato}. Per non cancellarlo, quello che succede prima scrivilo nel testo, o cambia lo stato dalla campagna che c'è già arrivata.`,

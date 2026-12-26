@@ -35,7 +35,8 @@ export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] ||
 
 /** `scade`: la sua data non è quando accade, ma entro quando va fatta. */
 /** `cosa`: che cosa succede quel giorno, se non è la nota stessa ad accadere. */
-type Voce = { nome: string; fm: Dati; data: string; scade?: boolean; cosa?: string };
+/** `anni`: ogni quanti anni ritorna; 0 o niente, accade una volta sola. */
+type Voce = { nome: string; fm: Dati; data: string; scade?: boolean; cosa?: string; anni?: number };
 export type Mossa<T extends Voce> = {
   nota: T;
   da: number;
@@ -76,6 +77,21 @@ function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" |
 }
 const PASSI_OBIETTIVO = 6;
 
+const PAROLE = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
+/** «ogni sette anni» → 7. Una festa torna ogni anno, se non è scritto un altro ritmo. */
+export function ogniQuantiAnni(ritorno: unknown): number {
+  const t = testo(ritorno).toLowerCase(),
+    n = /(\S+)\s+anni\b/.exec(t)?.[1];
+  if (n) return Number(n) || Math.max(0, PAROLE.indexOf(n)) || 1;
+  return /\b(giorn|settiman|mes|mens|lun[ae]|secol|generazion)/.test(t) ? 0 : 1;
+}
+/** Il primo giorno, da `dopo` in poi, in cui torna quello che è accaduto il giorno `g`. */
+export function prossimaVolta(c: Calendario, g: number, anni: number, dopo: number): number {
+  if (!anni || g >= dopo) return g;
+  const giro = anni * c.anno;
+  return g + Math.ceil((dopo - g) / giro) * giro;
+}
+
 /** Che cosa succede dal giorno `da` (escluso) al giorno `a` (compreso). Tornare indietro non disfa niente. */
 export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number, a: number): Passaggio<T> {
   const mosse: Mossa<T>[] = [];
@@ -112,7 +128,9 @@ export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number,
         obiettivi.push({ nota, ...lavora(nota.fm.progetti, turni), turno_il: scriviData(c, ultimo + turni * ogni) });
     }
     const d = leggiData(c, nota.data);
-    if (d?.precisione === "giorno" && d.giorno > da && d.giorno <= a) arrivi.push({ nota, giorno: d.giorno });
+    if (d?.precisione !== "giorno") continue;
+    const giorno = prossimaVolta(c, d.giorno, nota.anni ?? 0, da + 1);
+    if (giorno > da && giorno <= a) arrivi.push({ nota, giorno });
   }
   const feste: { giorno: number; nome: string }[] = [];
   for (let g = da + 1; g <= Math.min(a, da + c.anno); g++)

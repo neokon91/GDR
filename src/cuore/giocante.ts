@@ -1,18 +1,15 @@
 // IL PERSONAGGIO DI UN GIOCATORE: quali valori servono al tavolo, e quelli che si ricavano dagli altri.
 // Che cosa mostrare lo dice il modulo di gioco, sotto `regole.giocante`; senza, la scheda resta quella di tutti.
-import { numero, lista, oggetto, pieno, testo, type Dati } from "./valori";
+import type { Regole } from "./regole";
+import { numero, pieno, testo, type Dati } from "./valori";
 
 type Righe = { chiave: string; sigla: string; mod: boolean }[][];
 
 /** Le righe della scheda di un giocante. `modificatori`: i valori che si leggono anche come +2. */
-export function righeGiocante(regole: Dati): Righe {
-  const g = oggetto(regole.giocante),
-    sigle = oggetto(g.sigle),
-    mod = lista(g.modificatori).map(testo);
-  return lista(g.righe).map((r) =>
-    lista(r)
-      .map(testo)
-      .map((chiave) => ({ chiave, sigla: testo(sigle[chiave]), mod: mod.includes(chiave) })),
+export function righeGiocante(regole: Regole): Righe {
+  const { righe, sigle, modificatori } = regole.giocante;
+  return righe.map((r) =>
+    r.map((chiave) => ({ chiave, sigla: sigle[chiave] ?? "", mod: modificatori.includes(chiave) })),
   );
 }
 export const modificatore = (v: unknown): number | undefined => {
@@ -22,15 +19,15 @@ export const modificatore = (v: unknown): number | undefined => {
 export const conSegno = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 
 /** I valori che mancano e che gli altri bastano a dire: PF, iniziativa, CA senza armatura, competenza. */
-export function ricava(regole: Dati, dati: Dati): Dati {
-  const dadi = oggetto(oggetto(regole.giocante).dado_vita);
+export function ricava(regole: Regole, dati: Dati): Dati {
+  const dadi = regole.giocante.dado_vita;
   if (!Object.keys(dadi).length) return {};
   const out: Dati = {},
     livello = numero(dati.livello),
     des = modificatore(dati.destrezza),
     cos = modificatore(dati.costituzione),
     classe = testo(dati.classe).toLowerCase(),
-    dado = numero(Object.entries(dadi).find(([nome]) => classe.includes(nome))?.[1]);
+    dado = Object.entries(dadi).find(([nome]) => classe.includes(nome))?.[1];
   // Con due classi scritte insieme i dadi vita sono diversi: meglio non indovinare.
   const una = Object.keys(dadi).filter((n) => classe.includes(n)).length === 1;
   if (una && dado && livello && cos !== undefined)

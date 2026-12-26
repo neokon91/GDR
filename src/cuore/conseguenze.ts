@@ -27,6 +27,7 @@ const FRASI: Record<string, string> = {
   "-deve_a": "si trova libero da un debito",
   alleato_di: "perde un alleato",
   nemico_di: "ha un nemico in meno",
+  "-contro": "resta senza chi la ostacolava",
   "-caccia": "vede finire la sua caccia",
   controlla: "resta senza chi lo controlla",
   "-controlla": "perde quello che controllava",

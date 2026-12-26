@@ -1,7 +1,9 @@
-import { leggiData } from "../cuore/calendario";
+import { leggiData, scriviData } from "../cuore/calendario";
+import { prossimaVolta } from "../cuore/tempo";
 import { leggibile } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
+import { InCorso } from "./avventura";
 import { LinkNota, Sezione } from "./comuni";
 
 const VICINO = 60;
@@ -24,8 +26,9 @@ export function InArrivo({ p }: { p: Nucleo }) {
     .filter((n) => n.tipo !== "missione" && n.tipo !== "sessione")
     .flatMap((n) => {
       const d = leggiData(p.config.calendario, n.data);
-      const presto = d && oggi !== null && d.giorno >= oggi && d.giorno <= oggi + VICINO;
-      return presto ? [{ n, giorno: d.giorno }] : [];
+      if (!d || oggi === null) return [];
+      const giorno = prossimaVolta(p.config.calendario, d.giorno, n.anni ?? 0, oggi);
+      return giorno >= oggi && giorno <= oggi + VICINO ? [{ n, giorno }] : [];
     })
     .sort((a, b) => a.giorno - b.giorno)
     .slice(0, 8);
@@ -34,6 +37,11 @@ export function InArrivo({ p }: { p: Nucleo }) {
   const stato = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
   return (
     <>
+      {p.avventure.inCorso().length > 0 && (
+        <Sezione titolo="Avventura in corso">
+          <InCorso p={p} />
+        </Sezione>
+      )}
       {missioni.length > 0 && (
         <Sezione titolo="Missioni">
           <ul class="gdr-cronologia">
@@ -63,10 +71,10 @@ export function InArrivo({ p }: { p: Nucleo }) {
                 <small class={giorno <= oggi! ? "gdr-errore" : ""}>{detto}</small>
               </li>
             ))}
-            {eventi.map(({ n }) => (
+            {eventi.map(({ n, giorno }) => (
               <li key={n.file.path}>
                 <LinkNota p={p} nota={n} />
-                <small>{p.tempo.quanto(n.data)}</small>
+                <small>{p.tempo.quanto(scriviData(p.config.calendario, giorno))}</small>
               </li>
             ))}
           </ul>

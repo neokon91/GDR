@@ -1,6 +1,6 @@
 // TEMPO: che giorno è nel mondo, gli orologi, e che cosa si muove quando i giorni passano.
 import { Notice } from "obsidian";
-import { distanza, leggiData, scriviData } from "../cuore/calendario";
+import { conAnno, distanza, leggiData, scriviData } from "../cuore/calendario";
 import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
 import { ricorda } from "../cuore/meccaniche";
 import { aggiungi } from "../cuore/blocchi";
@@ -10,7 +10,7 @@ import { FinestraTempo } from "../finestre/tempo";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string };
+export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; anni?: number };
 
 export class Tempo {
   constructor(private p: Nucleo) {}
@@ -25,12 +25,16 @@ export class Tempo {
   }
   /** Dice che giorno è. False se la data non è di questo calendario. */
   async decidi(scritta: string): Promise<boolean> {
-    const d = leggiData(this.c, scritta);
+    const d = leggiData(this.c, conAnno(this.c, scritta, this.oggi()));
     if (d?.precisione !== "giorno") return false;
     this.p.dati.oggi = scriviData(this.c, d.giorno);
     await this.p.campagne.segnaOggi();
     await this.p.salva();
     return true;
+  }
+  /** La data di una nota, con l'anno se non l'ha scritto. */
+  conAnno(scritta: string, campo: string): string {
+    return conAnno(this.c, scritta, this.oggi(), campo === "entro");
   }
   /** Se è una data di questo calendario. */
   riconosce(scritta: string): boolean {
@@ -59,8 +63,9 @@ export class Tempo {
   adesso(): string {
     return this.p.dati.oggi || this.p.indice.ultimaSessione()?.nome || "";
   }
-  chiedi() {
-    new FinestraTempo(this.p).open();
+  /** `giorni`: quanti proporne, e `perche`. */
+  chiedi(giorni = 1, perche = "") {
+    new FinestraTempo(this.p, giorni, perche).open();
   }
   /** Che cosa succederebbe: non scrive niente. */
   prova(giorni: number): Passaggio<NotaDatata> | null {

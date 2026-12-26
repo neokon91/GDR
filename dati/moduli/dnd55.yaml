@@ -264,7 +264,7 @@ regole:
     righe:
       - [classe, livello, background]
       - [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
-      - [pf, pf_max, ca, iniziativa, bc, velocita]
+      - [pf, pf_max, ca, iniziativa, bc, velocita, pe]
     sigle:
       {
         forza: FOR,
@@ -293,6 +293,538 @@ regole:
         stregone: 6,
         warlock: 8,
       }
+  # Che cosa si tira per sapere qualcosa di una nota: per tipo, o per tipo e genere. Dall'azione Studiare.
+  sapere:
+    cd: 15
+    prove:
+      creatura: Natura
+      creatura.aberrazione: Arcano
+      creatura.costrutto: Arcano
+      creatura.elementale: Arcano
+      creatura.folletto: Arcano
+      creatura.mostruosità: Arcano
+      creatura.celestiale: Religione
+      creatura.immondo: Religione
+      creatura.non morto: Religione
+      creatura.gigante: Storia
+      creatura.umanoide: Storia
+      cultura: Storia
+      divinita: Religione
+      epoca: Storia
+      evento: Storia
+      fazione: Storia
+      fazione.culto: Religione
+      leggenda: Storia
+      luogo: Storia
+      luogo.natura: Natura
+      luogo.piano: Arcano
+      magia: Arcano
+      oggetto: Storia
+      oggetto.sostanza: Natura
+      pericolo: Natura
+      pericolo.malattia: Medicina
+      pericolo.maledizione: Arcano
+      personaggio: Storia
+      popolo: Storia
+      risorsa: Natura
+  # Quanto vale ogni moneta, in rame.
+  monete: { mp: 1000, mo: 100, me: 50, ma: 10, mr: 1 }
+  # Che cosa vende una bottega. `parole`: come la si riconosce; `righe`: le categorie del catalogo; `nomi`: come cominciano.
+  botteghe:
+    fabbro:
+      nome: Fabbro o armeria
+      parole: [fucin, fabbr, armer, armaio, spad, fonder]
+      righe:
+        [
+          arma semplice da mischia,
+          arma semplice a distanza,
+          arma da guerra da mischia,
+          arma da guerra a distanza,
+          armatura leggera,
+          armatura media,
+          armatura pesante,
+          scudo,
+        ]
+      quante: 9
+    erborista:
+      nome: Erborista o alchimista
+      parole: [erb, alchim, spezi, pozion, guarit, farmac]
+      nomi:
+        [
+          pozione di guarigione,
+          antitossina,
+          acido,
+          acqua santa,
+          fuoco dell'alchimista,
+          olio,
+          kit del guaritore,
+          kit da erborista,
+          attrezzatura da alchimista,
+          veleno base,
+          fiala,
+          profumo,
+        ]
+      quante: 8
+      magici: { righe: [pozione], rarita: [comune, non comune], quanti: 2 }
+    locanda:
+      nome: Locanda o taverna
+      parole: [locand, tavern, osteri, ostell, birrer, bettol]
+      righe: [vitto e alloggio]
+      quante: 12
+    stalla:
+      nome: Stalla o maniscalco
+      parole: [stall, maniscal, scuderi, carr]
+      righe: [cavalcatura, finimenti e veicoli, veicolo da tiro]
+      quante: 9
+    cantiere:
+      nome: Cantiere navale
+      parole: [cantier, barc, naval, darsen]
+      righe: [veicolo]
+      quante: 4
+    cartoleria:
+      nome: Libri, carte e candele
+      parole: [cart, libr, scrib, candel, copist]
+      nomi:
+        [
+          carta,
+          pergamena,
+          inchiostro,
+          pennino,
+          libro,
+          mappa,
+          custodia per mappe,
+          grimorio,
+          candela,
+          lente,
+          lanterna,
+          lampada,
+          attrezzatura da calligrafo,
+        ]
+      quante: 9
+    sartoria:
+      nome: Sarto o conciatore
+      parole: [sart, conc, tess, pell, calzol]
+      nomi: [abiti, costume, veste, coperta, zaino, borsa, sacco, otre, giaciglio, tenda, armatura di cuoio, faretra]
+      quante: 9
+    tempio:
+      nome: Tempio
+      parole: [templ, tempi, santuar, chies, cappell]
+      righe: [servizi magici]
+      nomi: [acqua santa, pozione di guarigione, kit del guaritore]
+      quante: 7
+    emporio:
+      nome: Emporio
+      parole: [empor, rigatt, mercat, mercan, bazar, botteg, negoz]
+      righe: [equipaggiamento avventura, strumenti]
+      quante: 12
+  # Si paga e si consuma lì: non finisce nello zaino di nessuno.
+  # Solo se nel tuo mondo ci sono: allora togli il nome da qui.
+  mai_in_vendita: [Pistola, Moschetto, Proiettili]
+  a_consumo: [vitto e alloggio, servizi magici, gregari, valuta, Stallaggio al giorno, Nutrimento al giorno]
+  # Il valore degli oggetti magici, in mo. Quelli che si usano una volta valgono la metà.
+  rarita:
+    comune: 100
+    non comune: 400
+    raro: 4000
+    molto raro: 40000
+    leggendario: 200000
+  monouso: [pozione]
+  # Chi rivende prende questa parte del prezzo.
+  rivendita: 0.5
+  # Chi si può incontrare, per terreno: come cominciano i nomi del catalogo.
+  habitat:
+    pianura:
+      [
+        ankheg,
+        alce,
+        avvoltoio gigante,
+        bandito,
+        berserker,
+        bruto,
+        bulette,
+        capo dei banditi,
+        centauro combattente,
+        chimera,
+        cinghiale,
+        coccatrice,
+        elefante,
+        esploratore,
+        gigante delle colline,
+        gnoll guerriero,
+        goblin,
+        grifone,
+        hobgoblin,
+        iena,
+        ippogrifo,
+        leone,
+        lupo,
+        manticora,
+        ogre,
+        pegaso,
+        rinoceronte,
+        tirannosauro,
+        triceratopo,
+        vespa gigante,
+        worg,
+      ]
+    colline:
+      [
+        aquila gigante,
+        arpia,
+        bandito,
+        berserker,
+        bugbear,
+        capo dei banditi,
+        capra gigante,
+        cinghiale,
+        coboldo guerriero,
+        ettin,
+        gigante delle colline,
+        gigante delle pietre,
+        gnoll guerriero,
+        goblin,
+        hobgoblin,
+        lupo,
+        manticora,
+        ogre,
+        orso bruno,
+        orsogufo,
+        tasso gigante,
+        troll,
+        viverna,
+        worg,
+      ]
+    montagna:
+      [
+        aquila gigante,
+        arpia,
+        basilisco,
+        berserker,
+        capra gigante,
+        chimera,
+        coboldo guerriero,
+        drago d'argento,
+        drago rosso,
+        elementale della terra,
+        ettin,
+        gargoyle,
+        gigante del fuoco,
+        gigante delle nuvole,
+        gigante delle pietre,
+        grifone,
+        ippogrifo,
+        manticora,
+        mezzodrago,
+        ogre,
+        orso bruno,
+        pteranodonte,
+        roc,
+        troll,
+        viverna,
+      ]
+    foresta:
+      [
+        albero risvegliato,
+        bandito,
+        bugbear,
+        cane intermittente,
+        capo dei banditi,
+        centauro combattente,
+        cespuglio risvegliato,
+        cinghiale,
+        coboldo guerriero,
+        drago verde,
+        driade,
+        druido,
+        esploratore,
+        ettercap,
+        gnoll guerriero,
+        goblin,
+        gorilla,
+        gufo gigante,
+        hobgoblin,
+        lupo,
+        megera verde,
+        ogre,
+        orso bruno,
+        orso mannaro,
+        orso nero,
+        orsogufo,
+        pantera,
+        pseudodrago,
+        ragno gigante,
+        ragno lupo gigante,
+        ragno-fase,
+        satiro,
+        serpente stritolatore,
+        spiritello,
+        tigre,
+        treant,
+        uccello stigeo,
+        unicorno,
+        worg,
+      ]
+    palude:
+      [
+        coccodrillo,
+        cumulo strisciante,
+        cultista,
+        drago nero,
+        fuoco fatuo,
+        ghast,
+        ghoul,
+        idra,
+        lucertola gigante,
+        megera verde,
+        melma grigia,
+        ombra,
+        otyugh,
+        rana gigante,
+        rospo gigante,
+        sciame di insetti,
+        serpente velenoso,
+        serpente stritolatore,
+        colonia di serpenti velenosi,
+        troll,
+        uccello stigeo,
+        viverna,
+        zombi,
+      ]
+    deserto:
+      [
+        avvoltoio gigante,
+        bandito,
+        basilisco,
+        cane della morte,
+        capo dei banditi,
+        djinni,
+        drago blu,
+        drago d'ottone,
+        efreeti,
+        elementale dell'aria,
+        elementale del fuoco,
+        gnoll guerriero,
+        iena,
+        lamia,
+        leone,
+        manticora,
+        medusa,
+        mephit della polvere,
+        mummia,
+        naga spirituale,
+        salamandra,
+        scheletro,
+        scorpione gigante,
+        serpente velenoso,
+        serpente volante,
+        sfinge,
+        signore delle mummie,
+        verme purpureo,
+      ]
+    ghiacci:
+      [
+        berserker,
+        drago bianco,
+        elementale dell'aria,
+        gigante del gelo,
+        lupo,
+        lupo feroce,
+        lupo invernale,
+        mammut,
+        mephit del ghiaccio,
+        ogre,
+        orso polare,
+        orsogufo,
+        remorhaz,
+        tigre dai denti a sciabola,
+        troll,
+        wight,
+        zombi,
+      ]
+    costa:
+      [
+        aquila gigante,
+        arpia,
+        bandito,
+        capitano dei pirati,
+        drago di bronzo,
+        granchio gigante,
+        grifone,
+        manticora,
+        marinide schermagliatore,
+        megera marina,
+        merrow,
+        pirata,
+        plesiosauro,
+        pteranodonte,
+        sahuagin guerriero,
+        zombi,
+      ]
+    mare:
+      [
+        archelon,
+        capitano dei pirati,
+        cavalluccio marino gigante,
+        drago di bronzo,
+        elementale dell'acqua,
+        gigante delle tempeste,
+        kraken,
+        marinide schermagliatore,
+        megera marina,
+        merrow,
+        orca assassina,
+        piovra gigante,
+        pirata,
+        plesiosauro,
+        sahuagin guerriero,
+        squalo,
+        testuggine dragona,
+      ]
+    fiume:
+      [
+        banco di piranha,
+        bandito,
+        coccodrillo,
+        elementale dell'acqua,
+        ippopotamo,
+        lucertola gigante,
+        lupo,
+        megera verde,
+        merrow,
+        orso bruno,
+        rana gigante,
+        rospo gigante,
+        serpente stritolatore,
+        serpente velenoso,
+        troll,
+      ]
+    sotterraneo:
+      [
+        aboleth,
+        ameba paglierina,
+        armatura animata,
+        basilisco,
+        behir,
+        boleto stridente,
+        bugbear,
+        chuul,
+        coboldo guerriero,
+        colonia di topi,
+        cubo gelatinoso,
+        cultista,
+        drider,
+        fauce gorgogliante,
+        fungo viola,
+        fustigatore,
+        gargoyle,
+        ghast,
+        ghoul,
+        goblin,
+        grick,
+        grimlock,
+        hobgoblin,
+        manto assassino,
+        mantoscuro,
+        medusa,
+        melma grigia,
+        millepiedi gigante,
+        mimic,
+        minotauro di baphomet,
+        mummia,
+        ogre,
+        ombra,
+        orda di artigli striscianti,
+        otyugh,
+        pipistrello gigante,
+        progenie vampirica,
+        protoplasma nero,
+        ragno gigante,
+        ragno-fase,
+        rugginofago,
+        scheletro,
+        sciame di pipistrelli,
+        spada volante animata,
+        spettro,
+        tappeto soffocante animato,
+        topo gigante,
+        troll,
+        verme purpureo,
+        wight,
+        wraith,
+        xorn,
+        zombi,
+      ]
+    abitato:
+      [
+        assassino,
+        bandito,
+        berserker,
+        bruto,
+        capitano delle guardie,
+        capo dei banditi,
+        capo dei bruti,
+        cavaliere,
+        colonia di topi,
+        cultista,
+        doppelganger,
+        famiglio del vampiro,
+        gargoyle,
+        ghoul,
+        gladiatore,
+        guardia,
+        guerriero di fanteria,
+        guerriero veterano,
+        imp,
+        lupo mannaro,
+        mago,
+        mastino,
+        mimic,
+        ombra,
+        progenie vampirica,
+        rakshasa,
+        sacerdote accolito,
+        spettro,
+        spia,
+        succube,
+        topo gigante,
+        topo mannaro,
+        vampiro,
+      ]
+  # Quando il terreno non è scritto, quello che si capisce dal genere di un luogo.
+  terreno_di:
+    {
+      dungeon: sotterraneo,
+      stanza: sotterraneo,
+      rovina: sotterraneo,
+      insediamento: abitato,
+      quartiere: abitato,
+      edificio: abitato,
+      rifugio: abitato,
+    }
+  # Punti esperienza per arrivare a ogni livello, dal primo.
+  crescita:
+    [
+      0,
+      300,
+      900,
+      2700,
+      6500,
+      14000,
+      23000,
+      34000,
+      48000,
+      64000,
+      85000,
+      100000,
+      120000,
+      140000,
+      165000,
+      195000,
+      225000,
+      265000,
+      305000,
+      355000,
+    ]
   # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.
   sfida:
     nomi: [bassa, moderata, alta]
@@ -355,6 +887,43 @@ regole:
         "29": 135000,
         "30": 155000,
       }
+    # Com'è di solito un mostro di ogni GS: CA, PF, bonus per colpire, CD, danni a round. Sono i valori di mezzo dei
+    # mostri dell'SRD 5.2.1; dal GS 17 in su ce ne sono pochi, e i numeri sono raccordati fra quelli.
+    tipici:
+      "0": [12, 3, 2, 10, 1]
+      "1/8": [12, 9, 4, 11, 4]
+      "1/4": [12, 13, 4, 11, 6]
+      "1/2": [12, 21, 4, 11, 7]
+      "1": [13, 26, 5, 12, 10]
+      "2": [13, 45, 5, 12, 14]
+      "3": [15, 65, 5, 12, 22]
+      "4": [15, 76, 6, 13, 25]
+      "5": [15, 104, 7, 15, 30]
+      "6": [15, 123, 7, 15, 38]
+      "7": [16, 128, 7, 15, 41]
+      "8": [16, 138, 8, 15, 45]
+      "9": [17, 162, 9, 16, 50]
+      "10": [17, 178, 9, 17, 54]
+      "11": [17, 188, 10, 17, 58]
+      "12": [17, 193, 10, 17, 61]
+      "13": [18, 198, 10, 18, 64]
+      "14": [18, 204, 11, 18, 66]
+      "15": [18, 212, 11, 18, 68]
+      "16": [19, 222, 12, 19, 72]
+      "17": [19, 250, 13, 20, 75]
+      "18": [19, 268, 13, 20, 77]
+      "19": [19, 287, 13, 20, 79]
+      "20": [20, 333, 14, 21, 82]
+      "21": [21, 345, 15, 22, 88]
+      "22": [21, 423, 15, 22, 92]
+      "23": [22, 481, 17, 24, 96]
+      "24": [22, 526, 17, 24, 100]
+      "25": [22, 555, 17, 24, 106]
+      "26": [23, 585, 18, 25, 112]
+      "27": [23, 615, 18, 25, 118]
+      "28": [24, 640, 18, 26, 124]
+      "29": [24, 668, 19, 26, 130]
+      "30": [25, 697, 19, 27, 136]
   danni:
     [
       acido,

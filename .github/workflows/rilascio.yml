@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run prove
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm run rilascio -- "$GITHUB_REF_NAME"
       # Chi pubblica dalla pagina di GitHub ha già creato il rilascio: allora ci si aggiungono file e novità.
       - run: |

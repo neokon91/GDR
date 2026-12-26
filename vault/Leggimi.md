@@ -39,21 +39,26 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Com'è, da 1 a 5:** scale fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
 - **Mondo:** «Apri la nota del mondo», nella Home, per descrivere premessa, tono, cosmologia e argomenti da escludere.
 - **Creature:** spunta «Creatura unica» per aggiungere tana, piano e atteggiamento.
-- **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota.
+- **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota. «Genera la mappa in Atlas» disegna un dungeon, una villa, una caverna o un bosco e riporta qui le stanze, numerate come sulla mappa: scrivi che cosa contengono, e durante il gioco lo leggi con un doppio clic sul segnaposto. Se avevi già delle stanze, «sulla mappa…» dà loro un numero.
 - **Pericoli:** trappole, malattie, maledizioni e pericoli ambientali, con innesco, effetti e rimedio.
 - **Da completare:** nella Home elenca che cosa manca per giocare, come antagonisti senza piano o indagini con pochi indizi.
 - **Archivio:** «Archivio» nella Home apre il mondo in forma di tabella, una vista per tipo.
 - **Immagini e mappe:** i pulsanti «Immagine» e «Mappa» prendono un file dal vault o dal computer. L'immagine di una mappa può diventare una scena di Atlas.
+- **Luoghi sulla mappa:** nella nota di una regione o di una città che ha una mappa, «Metti i luoghi sulla mappa» elenca quelli che contiene: ne scegli uno e clicchi dove sta. In Atlas un doppio clic sul segnaposto apre la sua nota. I giocatori non li vedono finché non glieli mostri da lì. Sul telefono Atlas non c'è, ma la mappa si vede nella scheda e i luoghi si aprono con un tocco.
 
 ## Tempo e missioni
 
 - **Data:** impostala nella Home. La Cronologia ordina eventi, missioni e sessioni; con molte date le divide per periodi.
 - **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
 - **Fai passare il tempo:** mostra in anteprima orologi, scadenze e festività, poi applica le modifiche.
-- **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato.
+- **Missioni:** compaiono anche in Atlas, nella campagna con lo stesso nome del mondo. Sono nascoste ai giocatori finché non cambi lo stato. Quando ne chiudi una, la sessione ti ricorda che cosa avevi scritto in caso di successo o di fallimento: può diventare un evento del mondo.
+
+- **Feste:** un evento di tipo «ricorrenza» torna ogni anno, o al ritmo che scrivi («ogni sette anni»).
 
 ## Al tavolo
 
+- **Avventure:** *Crea → Avventura* per un pezzo di storia con un inizio e una fine. Raccoglie le sue missioni e chi le ostacola; «Nuova sessione» ne comincia una già collegata. Se scrivi due o tre finali possibili, alla fine ne scegli uno. «Stampa l'avventura» ne fa una pagina da tenere davanti, segreti compresi. Se giocate una missione alla volta non ti servono.
+- **Scene pronte:** scrivile nella missione o nell'avventura, quando ti vengono in mente. «Prepara» le propone e segna quelle prese.
 - **Sessioni:** ogni sessione ha tre schede: Prepara, Gioca, Chiudi.
 - **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione, «Aggiungi tutte» le prende insieme.
 - **Chi c'è:** in Gioca, le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta. Da lì tratti e prendi appunti su di lei.
@@ -63,13 +68,20 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Condizioni:** col tasto destro su un token, in italiano. Si preparano da sole la prima volta che porti qualcosa in Atlas, insieme ai quadretti da un metro e mezzo. Se la tua raccolta aveva già un sistema di gioco, resta com'è.
 - **Difficoltà:** con D&D 5.5e lo scontro dice se è facile, moderato o difficile per i livelli del gruppo. Sulla mappa, accanto a ogni presente, «Danni» calcola quanto toglie un colpo a chi ha resistenze o vulnerabilità e la CD di concentrazione: il numero si scrive poi sul token. «Lo scontro è finito» legge dalla mappa chi è a terra, dà i punti esperienza e riporta i PF rimasti nelle schede dei giocanti.
 - **Gruppo:** aggiungi i personaggi dei giocatori nella Home. Lì compaiono anche PNG e fazioni ostili o alleati.
+- **Cassa del gruppo:** nella Home, sotto il gruppo. Scrivi «30 mo per la barca» e scegli Entrata o Spesa. «In cassa», accanto alle monete di uno scontro, di una stanza o di una ricompensa, le segna da sé.
+- **Tesori:** scrivi «200 mo, una spada d'argento» nel bottino di uno scontro o di un luogo, o nel tesoro di una stanza. Quando lo trovano, un clic lo dà a un personaggio e ne fa una nota. Il tesoro di una stanza si spartisce dopo averla segnata come visitata.
+- **Botteghe:** nella nota di un edificio, di un quartiere o di un insediamento, «In vendita» riempie gli scaffali dal catalogo, coi prezzi, e lascia quello che scrivi tu («una mappa della costa, 5 mo»). Il clic sul nome di un personaggio compra; se contrattano, alza o abbassa i prezzi. «Il gruppo vende» compare quando hanno qualcosa di cui si sa il prezzo. Una bottega nata da «Improvvisa» apre già piena.
+- **Creature su misura:** con D&D 5.5e, nella linguetta «Gioco», «Numeri per grado di sfida» scrive uno statblock di partenza. «Più forte o più debole» porta un mostro a un altro grado: le mosse restano le sue, cambiano PF, CA, tiri e danni. Sono i valori di mezzo dei mostri dell'SRD: rileggili prima di giocarci.
+- **Avversari adatti:** in uno scontro, «Chi potrebbe esserci?» propone gruppi giusti per il terreno, il livello e la difficoltà. Per avere anche le tue creature, scrivi dove vivono.
+- **Punti esperienza:** con D&D 5.5e, «Aggiungi alle schede» li somma dopo uno scontro; la Home dice chi può salire di livello.
 - **Catalogo:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai questi numeri a una nota» dà a una tua creatura le statistiche di un mostro. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.
 - **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo. Collegata a un luogo, una tabella compare per prima quando siete lì. «Fanne una nota» lo mette nel mondo.
 - **Improvvisa:** in Gioca, una persona, una locanda, una bottega, una diceria, un incontro o una complicazione. «Fanne una nota» la mette nel mondo, nel posto in cui siete; una persona può prendere i numeri dal catalogo.
-- **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo.
+- **Viaggio ed esplorazione:** «Che cosa succede?» tira un dado e pesca da creature, pericoli, mosse e orologi del posto. «Spostatevi» cambia posto a tutto il gruppo. Se accanto al legame «Vicino a» hai scritto «due giorni di marcia», propone anche di farli passare.
 - **Reputazione:** fazioni, insediamenti, culture e popoli hanno un'opinione del gruppo, e chi ne fa parte parte da lì finché non ne ha una sua. «Migliora» e «Peggiora» chiedono che cosa avete fatto; chi è alleato o nemico viene proposto, mai cambiato da solo.
 - **Trattativa:** «Comincia una trattativa», nella sessione o nella nota di un personaggio, tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira un dado sulle sue scale.
 - **Segreti:** un segreto è una nota: chi lo sa, di chi parla, quali indizi ci portano, che cosa succede quando viene fuori.
+- **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto, un fatto da dare a chi supera la prova. Con D&D 5.5e accanto c'è quale tirare.
 - **Conseguenze:** quando qualcuno muore, un posto cade o una fazione si scioglie, la nota elenca a chi importa e perché.
 - **Una stagione:** se passano mesi, arrivano notizie da insediamenti e casate. Le accetti, ne fai un evento, o le lasci perdere.
 - **Dadi e catalogo nel testo:** `` `dado: 2d6+3` `` crea un bottone per tirare, `` `voce: palla di fuoco` `` apre la voce del catalogo.
@@ -77,7 +89,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 
 ## Personalizzazione
 
-- **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda. Il resto continua ad aggiornarsi.
+- **Regole della casa:** se giocate a D&D 5.5e con modifiche, *Impostazioni → GDR Nucleo → Regole della casa* prepara un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda, botteghe, chi vive in quale terreno. Se una parola è sbagliata, le impostazioni dicono quale. Il resto continua ad aggiornarsi.
 
 - **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
 - **Dal mondo alla scheda:** il mondo si scrive senza pensare a un gioco. La scheda prende da sola quello che le serve: dal popolo velocità, sensi e tratti, dalle lingue che parla, dalle armi e armature che possiede, dalla magia che usa, dalla creatura di cui è una variante. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
@@ -85,7 +97,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Tipi, campi, legami e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.
 - **Calendario:** mesi, settimana e feste si modificano nelle impostazioni, senza toccare file.
 - **Worldbuilding profondo:** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.
-- **Aggiornare:** le versioni nuove escono su github.com/neokon91/GDR/releases, e le trovi anche con *Impostazioni → GDR Nucleo → Cerca aggiornamenti*. Non scompattare il vault intero sopra uno che usi già: coprirebbe le tue impostazioni.
+- **Aggiornare:** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento` sopra questo vault e riapri. Cambiano solo il plugin e il catalogo: note e impostazioni restano. Le versioni nuove si trovano con *Impostazioni → GDR Nucleo → Cerca aggiornamenti*. Non usare il pacchetto del vault intero, che è per chi comincia.
 - Dopo ogni modifica a mano: *Impostazioni → GDR Nucleo → Rileggi*.
 
 Le note sono file Markdown, leggibili anche senza il plugin.

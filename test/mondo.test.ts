@@ -60,4 +60,11 @@ test("le proposte: le più urgenti, senza ripetere quello che c'è già", () => 
     scegliProposte(tutte, { note: new Set([b]), scene: ["Arriva"] }).map((x) => x.peso),
     [1],
   );
+  // Le scene pronte di una missione stanno accanto alla missione, e una già presa non torna.
+  const pronte = [
+    { nota: a, perche: "", scena: "", peso: 7 },
+    { nota: a, perche: "", scena: "Crolla", pronta: "Crolla", peso: 6 },
+    { nota: a, perche: "", scena: "Brucia", pronta: "Brucia", peso: 6 },
+  ];
+  assert.equal(scegliProposte(pronte, { note: new Set(), scene: ["Brucia"] }).length, 2);
 });

@@ -1315,6 +1315,51 @@ button.gdr-dado {
 .gdr-meccanica p {
   margin: var(--size-4-1) 0;
 }
+.gdr .gdr-bottino > h4 {
+  margin: var(--size-4-2) 0 0;
+  font-size: var(--font-ui-small);
+}
+.gdr-bottino .gdr-riga {
+  margin: var(--size-4-1) 0;
+}
+.gdr-bottega > .gdr-riga {
+  margin: var(--size-4-1) 0;
+}
+.gdr-bottega > .gdr-merce {
+  margin: 0;
+}
+.gdr-chi-prende {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+.gdr-merce {
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+}
+.gdr-chi-arriva .gdr-riga-testo,
+.gdr-merce .gdr-riga-testo {
+  flex: 1 1 10rem;
+}
+.gdr-cassa {
+  margin: var(--size-4-1) 0;
+}
+.gdr-cassa .gdr-movimenti {
+  margin: var(--size-4-1) 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-movimenti li {
+  display: flex;
+  gap: 0 var(--size-4-1);
+  align-items: center;
+}
+.gdr-movimenti li > button {
+  margin-left: auto;
+}
+.gdr-livello input[type="number"] {
+  width: 4.5rem;
+}
 .gdr-corto input {
   width: 4.5em;
 }
@@ -1924,4 +1969,105 @@ button.gdr-dado {
   .gdr-comandi-testa {
     margin-left: 0;
   }
+}
+
+/* Missioni e sessioni di un'avventura: una accanto all'altra, se ci stanno. */
+.gdr-fianco {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--size-4-4);
+}
+/* La prova da tirare sta sotto il nome del campo, da leggere e non da premere. */
+.gdr-prova {
+  display: block;
+  color: var(--text-faint);
+}
+.gdr-meccanica > .gdr-fianco {
+  margin-bottom: var(--size-4-3);
+}
+.gdr-misura {
+  display: grid;
+  gap: var(--size-4-1);
+  margin-block: var(--size-4-2);
+}
+/* Lo stesso numero del segnaposto sulla mappa. */
+.gdr-numero {
+  min-width: 1.6em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-modifier-hover);
+  text-align: center;
+}
+.modal.gdr-larga {
+  width: min(1100px, 94vw);
+}
+.gdr-posa {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-posa .gdr-scelto {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}
+/* La mappa intera, senza scorrere: si deve vedere dove si sta mettendo. */
+.gdr-pianta {
+  position: relative;
+  justify-self: center;
+  line-height: 0;
+}
+.gdr-pianta img {
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-s);
+}
+.gdr-pianta.gdr-mira {
+  cursor: crosshair;
+}
+.gdr-segnaposto {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  /* La punta sta sul punto. */
+  transform: translate(-50%, calc(-1 * var(--icon-size, 18px)));
+  pointer-events: none;
+  line-height: 1.2;
+}
+button.gdr-segnaposto {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Sul dito il bersaglio è più largo di quello che si vede. */
+button.gdr-segnaposto::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+/* Il numero di una stanza, sul punto. */
+.gdr-pianta .gdr-segno {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 1.7em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.7;
+  text-align: center;
+}
+.gdr-segnaposto svg {
+  color: var(--text-accent);
+  fill: var(--background-primary);
+}
+.gdr-segnaposto small {
+  padding-inline: 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  white-space: nowrap;
 }

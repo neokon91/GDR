@@ -102,6 +102,16 @@ export function leggiData(c: Calendario, scritta: unknown): Data | null {
   return { giorno: inizio + prima + n - 1, precisione: "giorno" };
 }
 
+/** «20 aprile» è quello di quest'anno; per una scadenza (`avanti`), il primo che deve ancora venire. */
+export function conAnno(c: Calendario, scritta: string, oggi: number | null, avanti = false): string {
+  if (oggi === null || !scritta || leggiData(c, scritta)) return scritta;
+  const anno = Math.floor(oggi / c.anno),
+    questo = leggiData(c, `${scritta} ${anno}`);
+  if (!questo) return scritta;
+  const passato = avanti && questo.precisione === "giorno" && questo.giorno < oggi;
+  return `${scritta} ${passato ? anno + 1 : anno}`;
+}
+
 const resto = (a: number, b: number) => ((a % b) + b) % b;
 /** Un giorno a parole, senza quello della settimana: così com'è si può rileggere. */
 export function scriviData(c: Calendario, giorno: number): string {

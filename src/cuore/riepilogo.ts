@@ -53,17 +53,7 @@ export function riepilogo(r: Riepilogo): string {
     sezione("Si comincia così", r.apertura && html(senzaLink(r.apertura), () => null)),
     sezione("Scene", daSpuntare(r.scene)),
     sezione("Segreti da rivelare", daSpuntare(r.segreti)),
-    sezione(
-      "Indizi",
-      r.indizi.length
-        ? `<ul class="q">${r.indizi
-            .map(
-              (i) =>
-                `<li><b>${t(i.nome)}</b> ${t([i.dice, i.dove && `Dove: ${i.dove}`].filter(Boolean).join(". "))}</li>`,
-            )
-            .join("")}</ul>`
-        : "",
-    ),
+    sezione("Indizi", indizi(r.indizi)),
     sezione("Missioni attive", r.missioni.map((m) => `<h3>${t(m.nome)}</h3>${daSpuntare(m.righe)}`).join("")),
     sezione("Che cosa si muove", elenco(r.muove.map((m) => `<b>${t(m.nome)}</b> ${t(m.cosa)}`))),
     sezione("Scontri pronti", elenco(r.scontri.map((s) => `<b>${t(s.nome)}</b> ${t(s.chi)}`))),
@@ -72,10 +62,83 @@ export function riepilogo(r: Riepilogo): string {
     sezione("Il gruppo", r.gruppo.map(persona).join("")),
     sezione("Tiri utili", TIRI),
   ].join("\n");
+  return foglio(r.titolo, [r.mondo, r.quando], corpo);
+}
+
+/** Un'avventura intera: si legge una volta per prepararsi, e si tiene davanti giocando. */
+export type Copione = {
+  titolo: string;
+  mondo: string;
+  premessa: string;
+  /** Come comincia, che cosa c'è in gioco, che cosa c'è sotto. */
+  trama: [string, string][];
+  scene: string[];
+  domande: string[];
+  missioni: { nome: string; che: string; righe: [string, string][]; daFare: string[] }[];
+  indizi: Riepilogo["indizi"];
+  segreti: { nome: string; dice: string }[];
+  contro: Persona[];
+  altri: Persona[];
+  luoghi: (Persona & { stanze: { nome: string; righe: [string, string][] }[] })[];
+  scontri: Riepilogo["scontri"];
+  finali: string[];
+};
+export function copione(c: Copione): string {
+  const coppie = (rr: [string, string][]) => rr.map(([k, v]) => `<p><b>${t(k)}.</b> ${t(v)}</p>`).join("");
+  const corpo = [
+    sezione("La storia", (c.premessa && `<p><em>${t(c.premessa)}</em></p>`) + coppie(c.trama)),
+    sezione("Scene pronte", daSpuntare(c.scene)),
+    sezione(
+      "Missioni",
+      c.missioni
+        .map(
+          (m) =>
+            `<article><h3>${t(m.nome)} <small>${t(m.che)}</small></h3>${coppie(m.righe)}${daSpuntare(m.daFare)}</article>`,
+        )
+        .join(""),
+    ),
+    sezione("Chi si oppone", c.contro.map(persona).join("")),
+    sezione(
+      "Luoghi",
+      c.luoghi
+        .map(
+          (l) =>
+            persona(l) +
+            (l.stanze.length
+              ? `<ol>${l.stanze.map((s) => `<li><b>${t(s.nome)}</b>${coppie(s.righe)}</li>`).join("")}</ol>`
+              : ""),
+        )
+        .join(""),
+    ),
+    sezione("Scontri", elenco(c.scontri.map((s) => `<b>${t(s.nome)}</b> ${t(s.chi)}`))),
+    sezione("Indizi", indizi(c.indizi)),
+    sezione(
+      "Segreti",
+      c.segreti.length
+        ? `<ul class="q">${c.segreti.map((s) => `<li><b>${t(s.nome)}</b> ${t(s.dice)}</li>`).join("")}</ul>`
+        : "",
+    ),
+    sezione("Altri personaggi", c.altri.map(persona).join("")),
+    sezione("Domande aperte", daSpuntare(c.domande)),
+    sezione("Come può finire", daSpuntare(c.finali)),
+  ].join("\n");
+  return foglio(c.titolo, [c.mondo, "Avventura"], corpo);
+}
+
+const indizi = (ii: Riepilogo["indizi"]) =>
+  ii.length
+    ? `<ul class="q">${ii
+        .map(
+          (i) => `<li><b>${t(i.nome)}</b> ${t([i.dice, i.dove && `Dove: ${i.dove}`].filter(Boolean).join(". "))}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
+
+function foglio(titolo: string, sotto: string[], corpo: string): string {
   return `<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(r.titolo)}, per il master</title>
-<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0 auto;max-width:190mm;padding:1rem;color:#1d1a16;background:#fff;font:11pt/1.4 Georgia,"Iowan Old Style",serif}h1{font-size:20pt;margin:0}header{border-bottom:2px solid;margin-bottom:1rem;padding-bottom:.4rem}header p{margin:.2rem 0;color:#5a5348}main{columns:2;column-gap:9mm}section{margin-bottom:1rem}h2{font-size:13pt;margin:0 0 .3rem;border-bottom:1px solid #b9b0a0;break-after:avoid}h3{font-size:11pt;margin:.5rem 0 .2rem;break-after:avoid}h3 small{font-weight:normal;color:#5a5348}p,ul,dl{margin:.2rem 0}ul{padding-left:1.1rem}li,article,tr{break-inside:avoid}article{margin-bottom:.6rem}.q{list-style:none;padding:0}.q li{padding-left:1.4rem;text-indent:-1.4rem}.q li::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:.6rem;border:1px solid;vertical-align:-.05em}dl div{display:flex;gap:.5rem}dt{flex:0 0 6.5rem;color:#5a5348}dd{margin:0}table{border-collapse:collapse}article th,article td{padding:0 .35rem;border:1px solid #b9b0a0;font-size:9.5pt;text-align:center}.t th{text-align:left;padding-right:.7rem;font-weight:normal;white-space:nowrap;vertical-align:top}.n{margin-top:1rem}.n div{border-bottom:1px solid #b9b0a0;height:8mm}button{font:inherit;padding:.3rem .8rem}@media print{body{padding:0}button{display:none}}@media(max-width:600px){main{columns:1}}</style></head>
-<body><header><h1>${esc(r.titolo)}</h1><p>${t([r.mondo, r.quando].filter(Boolean).join(" · "))} · <b>Riservato al master</b></p><button onclick="print()">Stampa</button></header>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titolo)}, per il master</title>
+<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0 auto;max-width:190mm;padding:1rem;color:#1d1a16;background:#fff;font:11pt/1.4 Georgia,"Iowan Old Style",serif}h1{font-size:20pt;margin:0}header{border-bottom:2px solid;margin-bottom:1rem;padding-bottom:.4rem}header p{margin:.2rem 0;color:#5a5348}main{columns:2;column-gap:9mm}section{margin-bottom:1rem}h2{font-size:13pt;margin:0 0 .3rem;border-bottom:1px solid #b9b0a0;break-after:avoid}h3{font-size:11pt;margin:.5rem 0 .2rem;break-after:avoid}h3 small{font-weight:normal;color:#5a5348}p,ul,dl{margin:.2rem 0}ul,ol{padding-left:1.1rem}li,article,tr{break-inside:avoid}article{margin-bottom:.6rem}.q{list-style:none;padding:0}.q li{padding-left:1.4rem;text-indent:-1.4rem}.q li::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:.6rem;border:1px solid;vertical-align:-.05em}dl div{display:flex;gap:.5rem}dt{flex:0 0 6.5rem;color:#5a5348}dd{margin:0}table{border-collapse:collapse}article th,article td{padding:0 .35rem;border:1px solid #b9b0a0;font-size:9.5pt;text-align:center}.t th{text-align:left;padding-right:.7rem;font-weight:normal;white-space:nowrap;vertical-align:top}.n{margin-top:1rem}.n div{border-bottom:1px solid #b9b0a0;height:8mm}button{font:inherit;padding:.3rem .8rem}@media print{body{padding:0}button{display:none}}@media(max-width:600px){main{columns:1}}</style></head>
+<body><header><h1>${esc(titolo)}</h1><p>${t(sotto.filter(Boolean).join(" · "))} · <b>Riservato al master</b></p><button onclick="print()">Stampa</button></header>
 <main>${corpo}</main>
 <div class="n"><h2>Appunti</h2>${"<div></div>".repeat(8)}</div></body></html>
 `;

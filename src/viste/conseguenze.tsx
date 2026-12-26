@@ -14,7 +14,13 @@ function colpite(p: Nucleo, nota: Nota): Colpita[] {
   const out = new Map<string, Colpita>();
   for (const l of p.indice.legami(nota)) {
     const x = l.altra;
-    if (!x || l.finito || x.altrui || finitoDavvero(x.fm.stato) || ["sessione", "campagna", "scontro"].includes(x.tipo))
+    if (
+      !x ||
+      l.finito ||
+      x.altrui ||
+      finitoDavvero(x.fm.stato) ||
+      ["sessione", "campagna", "avventura", "scontro"].includes(x.tipo)
+    )
       continue;
     const perche = frase(l.relazione.id, l.inversa, l.relazione.etichetta === l.relazione.inversa),
       quanto = peso(l.relazione.id, l.inversa),

@@ -7,7 +7,7 @@ import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
-import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { ConLink, Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
 import { Riga, Sfoglia } from "./sfoglia";
@@ -96,9 +96,7 @@ function Home({ p }: { p: Nucleo }) {
       let out: string[] = [];
       if (ultima) {
         const d = bloccoSano(await p.app.vault.cachedRead(ultima.file), "sessione");
-        out = [...voci(d.scene, "fatta"), ...voci(d.segreti, "svelato")]
-          .filter((v) => !v.si)
-          .map((v) => senzaLink(v.testo));
+        out = [...voci(d.scene, "fatta"), ...voci(d.segreti, "svelato")].filter((v) => !v.si).map((v) => v.testo);
       }
       if (vivo) setAperto(out);
     })();
@@ -258,7 +256,9 @@ function Home({ p }: { p: Nucleo }) {
             {aperto.length > 0 && (
               <ul>
                 {aperto.slice(0, 6).map((t, i) => (
-                  <li key={i}>{t}</li>
+                  <li key={i}>
+                    <ConLink p={p} testo={t} da={ultima?.file.path ?? ""} />
+                  </li>
                 ))}
               </ul>
             )}
