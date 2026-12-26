@@ -1005,7 +1005,14 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   assert.equal(gioco.quali, 15);
   assert.equal(gioco.s.conditions[0].name, "Accecato");
   assert.equal(gioco.s.gridDefaults.unitDistance, 1.5);
-  await o.pagina.keyboard.press("Escape");
+  // La libreria di Atlas può comparire con calma: si aspetta, e si chiude davvero prima di passare ad altro.
+  const libreria = o.pagina.locator(".atlas-asset-manager-content").first();
+  await libreria.waitFor({ state: "visible" });
+  for (let i = 0; i < 10 && (await libreria.isVisible()); i++) {
+    await o.pagina.keyboard.press("Escape");
+    await attendi(500);
+  }
+  await libreria.waitFor({ state: "hidden", timeout: 2000 });
   await dentro(async (n, x) => app.vault.delete(n.note.file(x)), SCONTRO);
 });
 
