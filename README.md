@@ -97,7 +97,7 @@ contatto. Usa la sua API pubblica, e scrive nei suoi file solo quello che l'API 
 | Che cosa contengono le stanze   | la nota di un dungeon generato, fra `%%gdr:…%%` | A ogni modifica delle stanze                                  |
 | I modelli italiani di statblock | `statblock-templates/`                          | All'avvio; uno cambiato dall'utente non si tocca              |
 
-Sono i punti da riprovare quando Atlas cambia versione. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
+Sono i punti da riprovare quando Atlas cambia versione. Atlas è per computer: sul telefono tutto il resto funziona lo stesso, e di una scena si vedono immagine, luoghi e numeri delle stanze.
 
 - **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
   della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.

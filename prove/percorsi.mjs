@@ -1515,6 +1515,24 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
   const dopo = await segni();
   assert.equal(dopo.length, 1);
   assert.ok(Math.abs(dopo[0].x - 400) < 6 && Math.abs(dopo[0].y - 300) < 6, `${dopo[0].x}, ${dopo[0].y}`);
+  // Senza Atlas, come sul telefono: l'immagine si vede lo stesso, e un segnaposto apre il suo luogo.
+  await dentro(async () => {
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    await new Promise((ok) => setTimeout(ok, 800));
+    await app.plugins.disablePlugin("atlas-vtt");
+  });
+  try {
+    await nota("Borgo Salso");
+    await nota("Costa alta");
+    await qui("[role=tab]", { hasText: "Ambiente" }).click();
+    await qui(".gdr-pianta button", { hasText: "Borgo Salso" }).click({ timeout: 15000 });
+    await attendi(1000);
+    assert.equal(await dentro(() => app.workspace.getActiveFile().basename), "Borgo Salso");
+    assert.ok(await dentro(() => !app.commands.listCommands().some((c) => c.id === "gdr-nucleo:regia")));
+  } finally {
+    await dentro(() => app.plugins.enablePlugin("atlas-vtt"));
+    await attendi(3000);
+  }
   await dentro(async (_, scena) => {
     for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
     await new Promise((ok) => setTimeout(ok, 800));

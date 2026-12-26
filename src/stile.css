@@ -2032,6 +2032,34 @@ button.gdr-dado {
   pointer-events: none;
   line-height: 1.2;
 }
+button.gdr-segnaposto {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Sul dito il bersaglio è più largo di quello che si vede. */
+button.gdr-segnaposto::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+/* Il numero di una stanza, sul punto. */
+.gdr-pianta .gdr-segno {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 1.7em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.7;
+  text-align: center;
+}
 .gdr-segnaposto svg {
   color: var(--text-accent);
   fill: var(--background-primary);

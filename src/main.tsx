@@ -216,7 +216,15 @@ export default class Nucleo extends Plugin {
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
-    comando("regia", "Apri la sessione sulla mappa di Atlas", () => this.atlas.regia());
+    this.addCommand({
+      id: "regia",
+      name: "Apri la sessione sulla mappa di Atlas",
+      checkCallback: (prova) => {
+        if (!this.atlas.api) return false;
+        if (!prova) void this.atlas.regia();
+        return true;
+      },
+    });
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());

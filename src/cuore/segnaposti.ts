@@ -2,7 +2,8 @@
 // del file torna com'era. Le misure sono in frazioni della mappa, da 0 a 1: su disco Atlas le vuole in pixel.
 import { oggetto, testo, type Dati } from "./valori";
 
-export type Segnaposto = { id: string; path: string; x: number; y: number };
+/** `numero` è quello di una stanza, nelle mappe generate da Atlas. */
+export type Segnaposto = { id: string; path: string; x: number; y: number; numero?: string };
 export type Scena = { sfondo: string; segnaposti: Segnaposto[] };
 
 const parti = (json: string) => {
@@ -22,7 +23,9 @@ export function leggiSegnaposti(json: string): Scena | null {
       segnaposti: Object.entries(pins).flatMap(([id, v]) => {
         const p = oggetto(v),
           path = testo(p.notePath).split("#")[0]!;
-        return path && typeof p.x === "number" && typeof p.y === "number" ? [{ id, path, x: p.x, y: p.y }] : [];
+        return path && typeof p.x === "number" && typeof p.y === "number"
+          ? [{ id, path, x: p.x, y: p.y, ...(p.icon === "number" && { numero: testo(p.label) }) }]
+          : [];
       }),
     };
   } catch {

@@ -59,3 +59,12 @@ test("l'icona viene da quello che il luogo è, o da come si chiama", () => {
   assert.equal(i("Mulino annegato", "dungeon"), "dungeon");
   assert.equal(i("Senza niente", ""), "location");
 });
+
+test("il numero di una stanza si legge, l'etichetta di un altro segnaposto no", () => {
+  const pin = (icon: string) => ({ x: 1, y: 2, notePath: "N.md#3", icon, label: "3" }),
+    scena = { state: { background: "b.webp", objects: { pins: { a: pin("number"), b: pin("tower") } } } };
+  assert.deepEqual(
+    leggiSegnaposti(JSON.stringify(scena))?.segnaposti.map((s) => s.numero),
+    ["3", undefined],
+  );
+});
