@@ -58,13 +58,17 @@ function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: A
 
 const quante = (n: number, una: string, tante: string) => `${n} ${n === 1 ? una : tante}`;
 
-function Importa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
-  const [a, setA] = useState<Aperta | null>(null),
-    [s, setS] = useState<Scelte | null>(null),
+function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { aperta: Aperta; scelte: Scelte } }) {
+  const [a, setA] = useState<Aperta | null>(gia?.aperta ?? null),
+    [s, setS] = useState<Scelte | null>(gia?.scelte ?? null),
     [conto, setConto] = useState("");
   const m = a?.mappa,
     profondo = p.azgaar.puo("cultura");
-  const nn = useMemo(() => (m && s ? nascite(m, s) : []), [m, s]);
+  const nn = useMemo(
+    // La seconda volta contano solo quelle che mancano.
+    () => (m && s ? nascite(m, s).filter((x) => !p.azgaar.registro?.cose[x.id]) : []),
+    [m, s],
+  );
   const quanti = (...che: string[]) => nn.filter((x) => che.includes(x.id.split(":")[0]!)).length;
   if (!m || !s)
     return (
@@ -125,14 +129,16 @@ function Importa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     if (conto || !a) return;
     setConto("Comincio…");
     try {
-      const esito = await p.azgaar.importa(a, s, (n, di) => setConto(`${n} note su ${di}…`));
-      new Notice(racconta(esito), 8000);
+      const conta = (n: number, di: number) => setConto(`${n} note su ${di}…`),
+        esito = gia ? await p.azgaar.prendi(s, conta) : await p.azgaar.importa(a, s, conta);
+      new Notice(typeof esito === "string" ? esito : racconta(esito), 8000);
       chiudi();
+      if (gia) return;
       const mondo = await p.notaMondo();
       if (mondo) await p.note.apri(mondo);
     } catch (x) {
       console.error("GDR, Azgaar", x);
-      p.azgaar.registro = null;
+      if (!gia) p.azgaar.registro = null;
       setConto("");
       new Notice("L'importazione si è fermata. Le note già nate restano: riprova, e continua da lì.");
     }
@@ -163,7 +169,7 @@ function Importa({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       </p>
       <div class="modal-button-container">
         <button type="submit" class="mod-cta" disabled={!!conto || !nn.length}>
-          {conto || "Importa"}
+          {conto || (gia ? "Prendi" : "Importa")}
         </button>
         <button type="button" disabled={!!conto} onClick={chiudi}>
           Annulla
@@ -190,7 +196,9 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     file = az.file(),
     note = az.note();
   const [lavoro, setLavoro] = useState(""),
-    [, ridisegna] = useState(0);
+    [, ridisegna] = useState(0),
+    [altri, setAltri] = useState<{ aperta: Aperta; scelte: Scelte } | null>(null);
+  if (altri) return <Importa p={p} chiudi={chiudi} gia={altri} />;
   const cambi = [...az.daRiportare()];
   const fai = async (che: string, fn: () => Promise<string>) => {
     setLavoro(che);
@@ -252,6 +260,19 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
               }
             />
           )
+        )}
+        {file && !az.diversa && (
+          <button
+            type="button"
+            disabled={!!lavoro}
+            onClick={async () => {
+              const aperta = await az.aperta();
+              if (typeof aperta === "string") new Notice(aperta);
+              else setAltri({ aperta, scelte: az.registro!.scelte });
+            }}
+          >
+            Prendi altri regni e città…
+          </button>
         )}
       </section>
       <section>

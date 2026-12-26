@@ -1779,7 +1779,7 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
   await attendi(1000);
   assert.match(
     await leggi(await dentro((n) => n.sito.genera(false))),
-    /<h2>Casa Merlana<\/h2><img src="data:image\/webp;base64,/,
+    /<h2>Casa Merlana<\/h2><img class="stemma" src="data:image\/webp;base64,/,
   );
   await dentro((n) => n.atlas.aggiornaToken(n.indice.nota("Fazioni/Casa Merlana.md")));
   await attendi(1500);
@@ -2007,6 +2007,25 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   assert.match(poi, /popolazione: "?nessuno/);
   assert.match(poi, /Una riga mia\.[^]*Qui il fiume è basso\./);
   assert.ok((await dentro((n) => [...n.azgaar.daRiportare().keys()])).includes("citta:2"));
+
+  // Chi non era stato preso si prende dopo; chi è stato cancellato non torna.
+  await dentro(async (n) => {
+    n.azgaar.registro.scelte.fedi = false;
+    await app.vault.delete(app.vault.getAbstractFileByPath("Luoghi/Vulcano vicino a Guado.md"));
+    await app.vault.delete(app.vault.getAbstractFileByPath("Divinità/Olu.md"));
+    delete n.azgaar.registro.cose["dio:1"];
+  });
+  await pagina.keyboard.press("Escape");
+  await attendi(1200);
+  await finestra();
+  await pagina.getByRole("button", { name: /Prendi altri/ }).click();
+  await pagina.locator(".modal label", { hasText: "Fedi" }).click();
+  await pagina.getByRole("button", { name: "Prendi", exact: true }).click();
+  await pagina.locator(".modal").waitFor({ state: "detached", timeout: 30000 });
+  await attendi(1500);
+  const ancora = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
+  assert.ok(ancora.includes("Divinità/Olu.md") && !ancora.includes("Luoghi/Vulcano vicino a Guado.md"));
+  await finestra();
 
   // Si può tornare indietro: resta quello che è stato toccato.
   await pagina.getByRole("button", { name: /Togli quello che viene/ }).click();

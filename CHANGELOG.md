@@ -6,12 +6,24 @@ In preparazione.
 
 **Novità**
 
+- **Mappe di Azgaar:** una mappa fatta con [Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) diventa il tuo mondo. Regni coi loro stemmi, guerre e vassalli, città, culture, dèi e culti nascono come note già legate, e la mappa va in Atlas coi segnaposti. Scegli tu quanti. Si trova al primo avvio o nella nota del mondo.
+- **La mappa e le note si tengono al passo:** se cambi la mappa sul sito, le note si aggiornano senza toccare quello che hai scritto; i nomi e le frasi che cambi qui si riportano nella mappa.
+- **Quanto è lontano:** con una mappa di Azgaar, «Spostatevi» misura la strada e propone i giorni di viaggio.
+- **La mappa ai giocatori:** quella del mondo, di una regione o di una città si mostra sul loro schermo e, con «Anche la mappa», si pubblica nel sito, dove quella del mondo sta in prima pagina.
 - **Schermo dei giocatori:** una finestra da mettere sulla TV o sul secondo monitor, anche senza Atlas. Ci va l'immagine di un personaggio o di un luogo, una mappa, e se volete orologi e torce accanto. Si comanda da «Gioca». Di una nota che non hai pubblicato si vede solo l'immagine, mai il nome.
 - **Fine sessione in un clic:** in «Chiudi», «Che cosa si portano via» somma l'esperienza degli scontri e delle missioni, le monete e i punti delle domande finali, e li scrive nelle schede tutti insieme. Chi non c'era si toglie. Gli oggetti ancora di nessuno restano lì sotto, da dare a qualcuno.
 - **Che tempo fa:** in «Viaggio ed esplorazione», dal clima del posto, dal terreno e dalla stagione. Dice che cosa comporta, con le regole di D&D 5.5e se giocate a quello, e che tempo farà domani. Se non piace, il dado lo cambia. Quando passano dei giorni si legge il tempo lungo la strada.
 - **Stagioni:** nel calendario si sceglie il mese più freddo.
 - **Punti di crescita:** ogni sì alle domande di fine sessione adesso vale un punto nella scheda di ognuno.
 - **Sito dei giocatori:** si apre sull'ultima serata, con le sessioni dalla più recente, stemmi e ritratti nell'elenco e la pianta delle città. L'aspetto si sceglie nelle impostazioni: pergamena, notte o semplice.
+- **Leggimi riscritto:** più corto, con un indice, nell'ordine in cui le cose servono.
+
+**Correzioni**
+
+- La mappa del mondo sta nella «Panoramica» della sua nota, non più in «Ambientazione».
+- «Prepara», la prima volta, propone un paese da cui cominciare e non un regno intero.
+- La ricerca non offre più di creare una nota che c'è già, e fra le mappe per uno scontro non compaiono gli stemmi.
+- Uno stemma nell'elenco del sito si vede intero.
 
 ## 0.3.1
 

@@ -237,6 +237,19 @@ export class Azgaar {
     ...(x.dove && { dove: x.dove }),
   });
 
+  /** La mappa del vault, per sceglierne ancora. */
+  async aperta(): Promise<Aperta | string> {
+    const f = this.file();
+    return f
+      ? this.leggi(f.name, await this.p.app.vault.readBinary(f))
+      : "Non trovo più il file della mappa nel vault.";
+  }
+  /** Altri regni, altre città: quello che c'è resta, e quello che qualcuno ha cancellato non torna. */
+  async prendi(scelte: Scelte, fatte: Fatte): Promise<Esito | string> {
+    if (this.registro) this.registro.scelte = scelte;
+    return this.aggiorna(fatte);
+  }
+
   /** La mappa è cambiata: le note la seguono, tranne dove qualcuno ha già scritto altro. */
   async aggiorna(fatte: Fatte = () => {}): Promise<Esito | string> {
     const { p } = this,

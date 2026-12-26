@@ -3,9 +3,9 @@
 Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
 Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un catalogo da consultare.
 
-| Statblock in Atlas                                               | Sessione                                              | Scontro                                        |
-| ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------- |
-| ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![Uno scontro preparato](immagini/scontro.png) |
+| Sessione                                              | Scontro                                        | Statblock in Atlas                                               | Sito dei giocatori                                            |
+| ----------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| ![La sessione mentre si gioca](immagini/sessione.png) | ![Uno scontro preparato](immagini/scontro.png) | ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![Il sito, con una mappa venuta da Azgaar](immagini/sito.png) |
 
 ## Che cosa ci si fa
 
@@ -14,6 +14,8 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 - **Una sessione:** si prepara con quello che il mondo propone, si gioca con gli appunti che diventano link, si chiude facendo passare il tempo.
 - **Un mondo che si muove:** orologi, fazioni, feste, viaggi e conseguenze. Più campagne possono dividersi lo stesso mondo, ognuna con la sua data.
 - **Il tavolo virtuale:** Atlas VTT è già dentro. Scontri, statblock, dungeon generati e luoghi sulla mappa passano da una parte all'altra.
+- **Da una mappa già fatta:** una mappa di [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) diventa regni, città, culture e fedi già legati, e le modifiche passano nei due versi.
+- **Quello che vedono i giocatori:** uno schermo per la TV e un sito in un file solo. Di una nota non pubblicata non esce mai il nome.
 - **D&D 5.5e, se vuoi:** catalogo SRD in italiano, difficoltà degli scontri, creature su misura, botteghe e tesori. C'è anche Cairn; il mondo resta lo stesso.
 
 ## Usarlo
@@ -58,6 +60,7 @@ src/
   servizi/        chi parla con Obsidian, uno per compito. Le note si cambiano da `note.ts`
   viste/          i componenti Preact; `blocchi.tsx` dice che cosa disegna ogni blocco `gdr-…`
   finestre/       le finestre di dialogo
+  esterni/        codice e figure di altri, ognuno con la sua licenza
 dati/
   tipi.yaml       il modello dati: vocabolario dei campi, i tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
@@ -120,6 +123,22 @@ Sono i punti da riprovare quando Atlas cambia versione. Atlas è per computer: s
 - **I tiri** passano dai dadi 3D di Atlas, anche senza una mappa aperta; senza Atlas, o quando un tiro riesce o fallisce
   (le salvezze di Cairn), li fa il plugin.
 - L'API è ancora alla versione 0: la versione di Atlas è fissata, e si aggiorna dopo aver riprovato.
+
+## Con le mappe di Azgaar
+
+Il file `.map` sta nel vault, in chiaro, e resta di Azgaar: qui si legge, e se ne riscrivono solo nomi e descrizioni.
+
+| Dove                                | Che cosa fa                                                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `cuore/azgaar/mappa.ts`, `celle.ts` | Leggono il file, `.map` di ogni versione o JSON. Le celle non sono salvate: si rifà il conto dell'originale |
+| `cuore/azgaar/nascite.ts`           | Che cosa diventa ogni cosa: tipo, campi, legami, stemma. Non scrive niente                                  |
+| `cuore/azgaar/disegno.ts`           | La carta: terra, rilievi, coste, confini. Fiumi, strade e nomi li aggiunge il servizio                      |
+| `cuore/azgaar/ritorno.ts`           | I ritocchi nel file, riga per riga: senza ritocchi esce identico                                            |
+| `servizi/azgaar.ts`                 | Importa, aggiorna, riporta, toglie                                                                          |
+
+Una nota nata da lì ha `azgaar: citta:12`. In `_gdr/azgaar.json` c'è l'ultimo valore preso dalla mappa: quando il file cambia si aggiorna solo
+un campo che nella nota è ancora quello. Niente viene cancellato. Il giro completo è stato provato col generatore vero (1.164): se il formato cambia, si parte
+da `RIGHE` in `mappa.ts`.
 
 ## Il modello dati
 

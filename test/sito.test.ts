@@ -92,3 +92,22 @@ test("sito: in cima c'è l'ultima serata, e le sessioni vanno dalla più recente
   assert.ok(s.includes("color-scheme:dark;") && !s.includes("<valle>"));
   assert.ok(sito("M", [], () => null, { aspetto: "boh" }).includes("light-dark(#fbf8f2"));
 });
+
+test("la mappa del mondo sta in prima pagina solo se la sua pagina ce l'ha", () => {
+  const mondo = {
+    id: "Mondo/Cortia.md",
+    nome: "Cortia",
+    tipo: "Mondo",
+    gruppo: "Mondo",
+    testo: "",
+    fatti: [] as [string, string][],
+    legami: [] as [string, string[]][],
+    immagine: "",
+  };
+  const con = (mappa?: string) =>
+    sito("Cortia", [{ ...mondo, ...(mappa && { mappa }) }], () => null, { mondoId: mondo.id });
+  assert.ok(con("data:x").includes('<a class="c"'));
+  // Una volta sola: in cima la copia il browser, e il file resta leggero.
+  assert.equal(con("data:x").split("data:x").length, 2);
+  assert.ok(!con().includes('<a class="c"'));
+});
