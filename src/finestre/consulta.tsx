@@ -71,7 +71,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                   scegliChi(v);
                 }}
               >
-                <Icona nome="copy" /> Dai questi numeri a una nota
+                <Icona nome="copy" /> Applica queste statistiche a una nota
               </button>
             )}
             {!per && p.config.tipo(v.tipo) && (
@@ -81,7 +81,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                   void p.contenuti.portaNelMondo(v);
                 }}
               >
-                <Icona nome="copy-plus" /> Porta nel mondo
+                <Icona nome="copy-plus" /> Aggiungi al mondo
               </button>
             )}
             <button onClick={() => setV(null)}>

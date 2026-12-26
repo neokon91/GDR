@@ -55,7 +55,7 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
       )}
       {img && p.atlas.mostrata && (
         <button class="gdr-lieve gdr-piccolo" onClick={() => p.atlas.togliDalloSchermo()}>
-          <Icona nome="monitor-off" /> Togli da sopra la mappa
+          <Icona nome="monitor-off" /> Rimuovi da sopra la mappa
         </button>
       )}
     </div>

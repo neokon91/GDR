@@ -39,7 +39,7 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
           {nuova && (
             <button
               class="gdr-x clickable-icon"
-              aria-label={`Togli: ${v.testo}`}
+              aria-label={`Rimuovi: ${v.testo}`}
               onClick={() =>
                 cambia((d) => {
                   d.deleteIn([chiave, v.i]);

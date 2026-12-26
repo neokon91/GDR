@@ -142,7 +142,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
             title="Diventa una nota, coi suoi numeri: Atlas li mette sul token"
             onClick={() => p.scontri.nasce(path, c)}
           >
-            <Icona nome="file-plus" /> Fanne una creatura
+            <Icona nome="file-plus" /> Crea la creatura
           </button>
         )}
         {forse.length > 0 && (
@@ -158,7 +158,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
       </div>
       <button
         class="gdr-x clickable-icon"
-        aria-label={`Togli ${c.nome}`}
+        aria-label={`Rimuovi ${c.nome}`}
         onClick={() =>
           cambia((d) => {
             d.deleteIn(["combattenti", c.i]);

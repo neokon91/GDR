@@ -22,7 +22,7 @@ export function Presenti({ p, path, persone, prendi }: PropsPresenti) {
   };
   const nota = persone.find((n) => n.file.path === chi);
   return (
-    <Sezione titolo="Chi c'è">
+    <Sezione titolo="Personaggi in scena">
       <div class="gdr-riga">
         {persone.map((n) => (
           <button

@@ -77,7 +77,7 @@ function UnaProva({ p, path, x }: { p: Nucleo; path: string; x: ProvaLunga }) {
     <div class="gdr-traccia gdr-prova">
       <div class="gdr-testa">
         <b>{x.nome}</b>
-        <button class="gdr-x clickable-icon" aria-label={`Togli ${x.nome}`} onClick={() => togli(false)}>
+        <button class="gdr-x clickable-icon" aria-label={`Rimuovi ${x.nome}`} onClick={() => togli(false)}>
           <Icona nome="x" />
         </button>
       </div>
@@ -87,7 +87,7 @@ function UnaProva({ p, path, x }: { p: Nucleo; path: string; x: ProvaLunga }) {
         <div class="gdr-riga">
           <b>{fine ? "Riuscita." : "Fallita."}</b>
           <button class="gdr-piccolo" onClick={() => togli(true)}>
-            Metti nel riassunto
+            Aggiungi al riassunto
           </button>
         </div>
       )}
@@ -123,11 +123,11 @@ export function TempoVero({ p }: { p: Nucleo }) {
               </button>
             )}
             <button class="gdr-lieve gdr-piccolo" onClick={() => void p.tempoReale.daCapo(r.id)}>
-              Da capo
+              Ricomincia
             </button>
             <button
               class="gdr-x clickable-icon"
-              aria-label={`Togli ${r.nome}`}
+              aria-label={`Rimuovi ${r.nome}`}
               onClick={() => void p.tempoReale.togli(r.id)}
             >
               <Icona nome="x" />

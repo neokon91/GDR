@@ -90,7 +90,7 @@ export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
           <LinkNota p={p} nota={c} da={path} />
           {versi.length > MOLTI && (
             <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
-              Come sono collegate?
+              Scegli il tipo di legame
             </button>
           )}
           {(versi.length > MOLTI ? [] : versi).map((r) => (

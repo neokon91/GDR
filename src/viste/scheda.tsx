@@ -21,6 +21,7 @@ import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
+import { Documento } from "./documento";
 import { MostraAiGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
@@ -397,6 +398,11 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <Nominate p={p} nota={nota} />
           <Citate p={p} nota={nota} />
         </>
+      )}
+      {!parte && p.documenti.e(nota) && (
+        <Riparo>
+          <Documento p={p} nota={nota} />
+        </Riparo>
       )}
       {!parte && <MostraAiGiocatori p={p} nota={nota} />}
       {!parte && <Svela p={p} path={path} />}

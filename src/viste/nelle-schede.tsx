@@ -32,7 +32,7 @@ export function NelleSchede({ p, nota, dati }: { p: Nucleo; nota: Nota; dati: Da
   // Un gioco senza punti esperienza, e niente da dare: la sezione non serve.
   if (!conta && !qualcosa && !dato.length && !g.oggetti.length) return null;
   return (
-    <Sezione titolo="Che cosa si portano via">
+    <Sezione titolo="Ricompense della sessione">
       {g.pe.map((x) => (
         <p key={x.nota.file.path}>
           <LinkNota p={p} nota={x.nota} da={nota.file.path} /> {conMigliaia(x.quanti)} PE

@@ -13,7 +13,7 @@ export class FinestraRegola extends Modal {
     super(p.app);
   }
   onOpen() {
-    this.setTitle("Una regola vostra");
+    this.setTitle("Nuova regola");
     render(
       <Regola
         crea={async (b) => {

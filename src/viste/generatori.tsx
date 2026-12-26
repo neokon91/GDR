@@ -36,7 +36,7 @@ export function Tieni(props: {
   if (!aperto)
     return (
       <button class="gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="bookmark-plus" /> Fanne una nota
+        <Icona nome="bookmark-plus" /> Crea la nota
       </button>
     );
   const voce = numeri && p.contenuti.voci().some((v) => v.nome === numeri);
@@ -137,7 +137,7 @@ function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
                   setEsito(null);
                 }}
               >
-                Metti negli appunti
+                Aggiungi agli appunti
               </button>
             )}
           </div>
@@ -211,7 +211,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => prendi(inRiga!)}>
-                Metti negli appunti
+                Aggiungi agli appunti
               </button>
             )}
           </div>

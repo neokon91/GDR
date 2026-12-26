@@ -73,7 +73,7 @@ function Posa({ p, sfondo, luoghi, gia, salva, chiudi }: DaPosare & { p: Nucleo;
               {messo && (
                 <button
                   class="gdr-x clickable-icon"
-                  aria-label={`Togli ${n.nome} dalla mappa`}
+                  aria-label={`Rimuovi ${n.nome} dalla mappa`}
                   onClick={() => metti(path, null)}
                 >
                   <Icona nome="x" />

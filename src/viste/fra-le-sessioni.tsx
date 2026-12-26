@@ -53,7 +53,7 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
             setVivi(nuovi);
           }}
         >
-          <Icona nome="dices" /> Chi si fa vivo?
+          <Icona nome="dices" /> Chi contatta il gruppo?
         </button>
         <small>
           Un d6 per {rapporti.length === 1 ? "il solo rapporto" : `ognuno dei ${rapporti.length} rapporti`}: contano 5 e

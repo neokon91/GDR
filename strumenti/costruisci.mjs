@@ -36,7 +36,7 @@ await build({
   jsx: "automatic",
   jsxImportSource: "preact",
   define: { __CATALOGO__: JSON.stringify(catalogo) },
-  loader: { ".yaml": "text", ".atlastemplate": "text" },
+  loader: { ".yaml": "text", ".atlastemplate": "text", ".woff2": "dataurl" },
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 cpSync("manifest.json", join(PLUGIN, "manifest.json"));
@@ -48,6 +48,7 @@ writeFileSync(
     ["GDR Nucleo", "LICENSE"],
     ["Mapsmith", "src/esterni/mapsmith/LICENSE"],
     ["Figure degli stemmi (game-icons.net)", "src/esterni/game-icons/LICENSE"],
+    ["Caratteri dei documenti", "src/esterni/caratteri/LICENSE"],
     ["Fantasy Map Generator di Azgaar (il conto delle celle)", "src/esterni/azgaar/LICENSE"],
     ...["preact", "handlebars", "yaml", "delaunator"].map((l) => [l, join("node_modules", l, "LICENSE")]),
   ]

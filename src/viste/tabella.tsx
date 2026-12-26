@@ -114,7 +114,7 @@ function Voce({ p, path, r, uscita }: { p: Nucleo; path: string; r: RigaTabella;
         </button>
         <button
           class="gdr-x clickable-icon"
-          aria-label={`Togli: ${r.testo}`}
+          aria-label={`Rimuovi: ${r.testo}`}
           onClick={() => void p.tabelle.cambiaRiga(path, r, "")}
         >
           <Icona nome="x" />

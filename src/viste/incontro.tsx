@@ -239,7 +239,7 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
           </dl>
           <div class="gdr-riga">
             <button class="gdr-piccolo" onClick={() => fai("tocca")}>
-              Tocca il punto giusto
+              Argomento efficace
             </button>
             <button class="gdr-piccolo" onClick={() => fai("riesce")}>
               Prova riuscita
@@ -248,7 +248,7 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
               Prova fallita
             </button>
             <button class="gdr-piccolo" onClick={() => fai("irrita")}>
-              Dice la cosa sbagliata
+              Argomento sbagliato
             </button>
           </div>
           {prova && (
@@ -266,10 +266,10 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
       </p>
       <div class="gdr-riga">
         <button class="gdr-piccolo" onClick={annota}>
-          {p.indice.ultimaSessione() ? "Chiudi e scrivilo nella sessione" : "Chiudi"}
+          {p.indice.ultimaSessione() ? "Concludi e annota nella sessione" : "Chiudi"}
         </button>
         <button class="gdr-lieve gdr-piccolo" onClick={() => metti(null)}>
-          Lascia perdere
+          Annulla la trattativa
         </button>
       </div>
     </section>

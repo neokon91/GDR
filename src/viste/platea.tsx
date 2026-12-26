@@ -1,6 +1,7 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { STILE_CARTA } from "../cuore/carta";
 import { quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
 import { senzaLink } from "../cuore/modello";
 import { html } from "../cuore/sito";
@@ -8,6 +9,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { VISTA_PLATEA, type Vetrina } from "../servizi/platea";
 import { Icona, Sezione, useMondo } from "./comuni";
+import { Foglio } from "./documento";
 import { Spicchi } from "./orologio";
 import { Riparo } from "./riparo";
 
@@ -72,12 +74,19 @@ function Davanti({ p }: { p: Nucleo }) {
   const parole = !!(v?.nome || v?.frase || v?.testo);
   return (
     <div class="gdr-scena" ref={el}>
+      <style>{STILE_CARTA}</style>
       {v ? (
         <div
-          key={v.immagine + v.nome}
+          key={v.immagine + v.nome + v.foglio.length}
           class={`gdr-davanti ${v.immagine && parole ? "gdr-e-parole" : ""} ${v.immagine ? "" : "gdr-solo-parole"}`}
         >
-          {v.immagine && <img src={v.immagine} alt={v.nome} />}
+          {v.foglio ? (
+            <Foglio p={p} html={v.foglio} />
+          ) : v.carta ? (
+            <div class="gdr-carta" dangerouslySetInnerHTML={{ __html: v.carta }} />
+          ) : (
+            v.immagine && <img src={v.immagine} alt={v.nome} />
+          )}
           {parole && (
             <div class="gdr-didascalia">
               {v.sotto && <p class="gdr-sotto">{v.sotto}</p>}
@@ -145,6 +154,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
     ora = platea.nota;
   const pronte = tutte.flatMap((nota) => [
     ...(platea.puo(nota) && nota !== mondo ? [{ nota, cosa: "nota" as const }] : []),
+    ...(p.documenti.e(nota) ? [{ nota, cosa: "documento" as const }] : []),
     ...(platea.puo(nota, "mappa") ? [{ nota, cosa: "mappa" as const }] : []),
   ]);
   const orologi = p.tempo.daSeguire(),
@@ -157,7 +167,9 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
             <>
               Vedono <b>{ora.nota.nome}</b>
               {ora.cosa === "mappa" && ", la mappa"}
-              {platea.soloImmagine(ora.nota) && <small> senza il nome: la nota non è pubblicata</small>}
+              {ora.cosa !== "documento" && platea.soloImmagine(ora.nota) && (
+                <small> senza il nome: la nota non è pubblicata</small>
+              )}
             </>
           ) : (
             "Vedono solo il nome del mondo."
@@ -165,7 +177,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
         </span>
         {ora && (
           <button class="gdr-piccolo" onClick={() => platea.togli()}>
-            Togli
+            Rimuovi
           </button>
         )}
         <button class="gdr-lieve gdr-piccolo" onClick={() => platea.chiudi()}>
@@ -182,7 +194,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
               aria-pressed={platea.mostrata(nota, cosa)}
               onClick={() => void platea.mostra(nota, cosa)}
             >
-              <Icona nome={cosa === "mappa" ? "map" : "image"} /> {nota.nome}
+              <Icona nome={{ mappa: "map", nota: "image", documento: "scroll-text" }[cosa]} /> {nota.nome}
               {cosa === "mappa" && ", mappa"}
             </button>
           ))}
@@ -221,7 +233,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
       {aiGiocatori.map((x) =>
         platea.mostrata(nota, x) ? (
           <button key={x} class="gdr-piccolo" aria-pressed="true" onClick={() => platea.togli()}>
-            <Icona nome="monitor-off" /> Togli dallo schermo
+            <Icona nome="monitor-off" /> Rimuovi dallo schermo
           </button>
         ) : (
           <button

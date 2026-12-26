@@ -22,7 +22,7 @@ export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: un
       <div class="gdr-riga">
         {frase && annota && !giaDetto(note, frase) && (
           <button class="gdr-piccolo" onClick={() => annota(frase)}>
-            <Icona nome="pencil-line" /> Metti negli appunti
+            <Icona nome="pencil-line" /> Aggiungi agli appunti
           </button>
         )}
         {nati.length ? (
@@ -38,7 +38,7 @@ export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: un
             title="Una nota nella storia del mondo, con la data di oggi e legata a questa"
             onClick={() => void p.avventure.neNasce(nota, frase)}
           >
-            <Icona nome="flame" /> Fanne un evento
+            <Icona nome="flame" /> Crea un evento
           </button>
         )}
       </div>
@@ -118,7 +118,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
           />
           <div class="gdr-riga">
             <button class="gdr-lieve gdr-piccolo" onClick={() => setChiude(false)}>
-              Non ancora
+              Annulla
             </button>
             <button
               class="gdr-lieve gdr-piccolo"
@@ -127,7 +127,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
                 void avventure.concludi(nota, "", "abbandonata");
               }}
             >
-              L'hanno lasciata perdere
+              Segna come abbandonata
             </button>
           </div>
         </>

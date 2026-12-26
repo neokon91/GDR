@@ -104,10 +104,13 @@ test("la mappa del mondo sta in prima pagina solo se la sua pagina ce l'ha", () 
     legami: [] as [string, string[]][],
     immagine: "",
   };
+  const carta = { larga: 200, alta: 100, luoghi: [], viaggio: [], qui: null };
   const con = (mappa?: string) =>
-    sito("Cortia", [{ ...mondo, ...(mappa && { mappa }) }], () => null, { mondoId: mondo.id });
-  assert.ok(con("data:x").includes('<a class="c"'));
+    sito("Cortia", [{ ...mondo, ...(mappa && { mappa: { ...carta, immagine: mappa } }) }], () => null, {
+      mondoId: mondo.id,
+    });
+  assert.ok(con("data:x").includes('<div class="c"'));
   // Una volta sola: in cima la copia il browser, e il file resta leggero.
   assert.equal(con("data:x").split("data:x").length, 2);
-  assert.ok(!con().includes('<a class="c"'));
+  assert.ok(!con().includes('<div class="c"'));
 });

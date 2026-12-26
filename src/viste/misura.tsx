@@ -20,7 +20,7 @@ export function Misura({ p, nota, m, dati }: { p: Nucleo; nota: Nota; m: Modulo;
   if (!aperto)
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="scale" /> {haNumeri ? "Più forte o più debole" : "Numeri per grado di sfida"}
+        <Icona nome="scale" /> {haNumeri ? "Cambia grado di sfida" : "Statistiche per grado di sfida"}
       </button>
     );
   const nuovi = haNumeri ? adatta(m.regole, gs, dati) : misura(m.regole, gs, forma, dati),
@@ -57,7 +57,7 @@ export function Misura({ p, nota, m, dati }: { p: Nucleo; nota: Nota; m: Modulo;
           </select>
         )}
         <button class="mod-cta" disabled={!Object.keys(nuovi).length}>
-          {haNumeri ? `Portala a GS ${gs}` : "Scrivi i numeri"}
+          {haNumeri ? `Portala a GS ${gs}` : "Applica le statistiche"}
         </button>
         <button type="button" class="gdr-x clickable-icon" aria-label="Chiudi" onClick={() => setAperto(false)}>
           <Icona nome="x" />

@@ -171,7 +171,7 @@ export class Impostazioni extends PluginSettingTab {
             : "") + `${r.voci.length} voci. ${r.attribuzione || r.licenza}`,
         )
         .addButton((b) =>
-          b.setButtonText("Togli").onClick(async () => {
+          b.setButtonText("Rimuovi").onClick(async () => {
             await p.contenuti.togli(r);
             this.display();
           }),

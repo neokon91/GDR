@@ -110,10 +110,10 @@ export function Stagione({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
           ) : (
             <span class="gdr-riga">
               <button class="gdr-piccolo" onClick={() => void accetta(x, i, false)}>
-                È andata così
+                Conferma
               </button>
               <button class="gdr-lieve gdr-piccolo" onClick={() => (chiudi(), void accetta(x, i, true))}>
-                Fanne un evento
+                Crea un evento
               </button>
             </span>
           )}

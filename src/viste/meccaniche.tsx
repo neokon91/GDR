@@ -285,7 +285,7 @@ export function Avanzamento(props: Props) {
             <Icona nome="plus" /> Segna una tappa
           </button>
           <button class="gdr-lieve gdr-piccolo" disabled={!ora} onClick={() => metti(ora - vale)}>
-            Togli una tappa
+            Rimuovi una tappa
           </button>
           <button class="gdr-lieve gdr-piccolo" disabled={!ora} onClick={fine}>
             <Icona nome="dices" /> Tira la conclusione

@@ -99,7 +99,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, re
                   class="gdr-piccolo"
                   aria-pressed={!!riga}
                   aria-label={`${nome} in cassa`}
-                  title="Le segna nella cassa del gruppo, nella Home"
+                  title="Aggiunge le monete alla cassa del gruppo, nella Home"
                   onClick={() =>
                     void p.annulla.insieme(() =>
                       riga ? p.cassa.togli(riga) : p.cassa.segna({ ...monete, per: p.cassa.motivo(motivo, da) }),

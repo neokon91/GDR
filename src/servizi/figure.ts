@@ -24,3 +24,11 @@ export async function suFoglio(app: App, f: TFile, massimo: number): Promise<HTM
     URL.revokeObjectURL(url);
   }
 }
+
+/** Quanto è grande, senza ridisegnarla. */
+export async function misura(app: App, f: TFile): Promise<{ larga: number; alta: number }> {
+  const img = new Image();
+  img.src = app.vault.getResourcePath(f);
+  await img.decode();
+  return { larga: img.naturalWidth || 1, alta: img.naturalHeight || 1 };
+}

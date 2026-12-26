@@ -205,7 +205,7 @@ tutto il resto è nella nota di cui parla.
 
 - **Un orologio** è una nota con `passi_totali`: può averlo ogni tipo con `orologio: true`. `presagi` dice che cosa si vede a
   ogni passo, `ogni` quanti giorni passano fra uno e l'altro, `mosso_il` da quando contarli.
-- **«Fai passare il tempo»** mostra prima che cosa succederebbe; solo dopo sposta la data e gli orologi, e lo scrive nella
+- **«Avanza il tempo»** mostra prima che cosa succederebbe; solo dopo sposta la data e gli orologi, e lo scrive nella
   sessione se glielo chiedi.
 - **La cronologia** si ricava dai campi che ogni tipo chiama `data`. Una data che non si riconosce non è un errore: finisce
   fra quelle senza data.

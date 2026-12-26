@@ -2423,6 +2423,26 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   min-height: 0;
   object-fit: contain;
 }
+.gdr-davanti > .gdr-foglio {
+  overflow: auto;
+  align-content: center;
+  user-select: text;
+}
+.gdr-davanti .foglio {
+  max-width: min(94vw, 105vh);
+}
+.gdr-documento .foglio {
+  max-width: 26rem;
+}
+.gdr-carta {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.gdr-carta .carta {
+  width: min(100cqw, calc(100cqh * var(--r)));
+}
 .gdr-didascalia {
   align-self: center;
   max-height: 100%;

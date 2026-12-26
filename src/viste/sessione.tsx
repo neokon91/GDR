@@ -261,7 +261,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
               {l.altra ? <LinkNota p={p} nota={l.altra} da={path} /> : l.link}
               <button
                 class="gdr-x clickable-icon"
-                aria-label={`Togli ${l.altra?.nome ?? l.link}`}
+                aria-label={`Rimuovi ${l.altra?.nome ?? l.link}`}
                 onClick={() => void p.legami.scollega(l)}
               >
                 <Icona nome="x" />
@@ -394,7 +394,7 @@ function Limiti({ p }: { p: Nucleo }) {
   });
   if (!n || !righe.length) return null;
   return (
-    <Sezione titolo="Al vostro tavolo">
+    <Sezione titolo="Limiti del tavolo">
       {righe.map((r) => (
         <p key={r}>{r}.</p>
       ))}
@@ -416,7 +416,7 @@ function Ripresa({ p, nota, inizio }: { p: Nucleo; nota: Nota; inizio: ((t: stri
   }, [prima?.file.path]);
   if (!prima || !righe.length) return null;
   return (
-    <Sezione titolo="Come era finita">
+    <Sezione titolo="Dalla sessione precedente">
       <ul class="gdr-ripresa">
         {righe.map((r, i) => (
           <li key={i}>
@@ -536,20 +536,20 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
             <div key={i + n} class="gdr-voce gdr-nota">
               <Md p={p} testo={n} path={path} />
               <button class="gdr-lieve gdr-piccolo" onClick={() => racconta(n)}>
-                Metti nel riassunto
+                Aggiungi al riassunto
               </button>
             </div>
           ))}
           {giocati.length > 1 && (
             <button class="gdr-piccolo" onClick={() => racconta(...giocati)}>
-              Mettili tutti nel riassunto
+              Aggiungi tutti al riassunto
             </button>
           )}
         </Sezione>
       )}
       <Sezione titolo="Orologi">
         <button onClick={() => p.tempo.chiedi()}>
-          <Icona nome="hourglass" /> Fai passare il tempo
+          <Icona nome="hourglass" /> Avanza il tempo
         </button>
         {minacce.map(({ nota: n, orologio }) => (
           <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />

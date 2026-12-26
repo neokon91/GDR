@@ -43,10 +43,10 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
           <button
             class="gdr-piccolo"
             disabled={!scelta}
-            title="Merce nuova dal catalogo. Quello che hai scritto tu resta."
+            title="Rinnova l'assortimento dal catalogo. Quello che hai scritto tu resta."
             onClick={() => scelta && void p.annulla.insieme(() => botteghe.rifornisci(nota, scelta))}
           >
-            <Icona nome="dices" /> {merce.length ? "Merce nuova" : "Riempi gli scaffali"}
+            <Icona nome="dices" /> {merce.length ? "Rinnova l'assortimento" : "Genera l'assortimento"}
           </button>
         </div>
       )}
@@ -111,8 +111,8 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
             {!finito &&
               (x.consuma ? (
                 prezzo && (
-                  <button class="gdr-piccolo" aria-label={`Pagano ${nome}`} onClick={() => compra(null)}>
-                    Pagano
+                  <button class="gdr-piccolo" aria-label={`Acquista ${nome}`} onClick={() => compra(null)}>
+                    Acquista
                   </button>
                 )
               ) : (
@@ -131,7 +131,7 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
               ))}
             <button
               class="gdr-x clickable-icon"
-              aria-label={`Togli dalla vendita: ${nome}`}
+              aria-label={`Rimuovi dalla vendita: ${nome}`}
               onClick={() => void p.annulla.insieme(() => botteghe.togli(nota, x.riga))}
             >
               <Icona nome="x" />

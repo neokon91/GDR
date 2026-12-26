@@ -4,9 +4,11 @@ import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { eImmagine, leggibile, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
-import { nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import { ancora, nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import type { Carta } from "../cuore/carta";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
+import { CARATTERI } from "./documenti";
 import type { Nota } from "./indice";
 
 const LATO_MASSIMO = 900;
@@ -71,6 +73,7 @@ export class Sito {
       sito(dati.mondo, pagine, trova, {
         aspetto: dati.aspettoSito,
         premessa: senzaLink(this.premessa()),
+        caratteri: CARATTERI,
         mondoId: this.p.indice.mondo()?.file.path ?? "",
       }),
     );
@@ -87,6 +90,7 @@ export class Sito {
       legami.set(l.etichetta, [...(legami.get(l.etichetta) ?? []), l.altra.file.path]);
     }
     const svelato = (link: string) => svelate.has(this.p.note.risolvi(link, n.file.path)?.path ?? "");
+    const { foglio } = await this.foglio(n, svelate);
     return {
       id: n.file.path,
       nome: n.nome,
@@ -96,15 +100,17 @@ export class Sito {
         n.tipo === "sessione"
           ? `${senzaMandanti(this.riassunto(n, grezzo), svelato)}\n\n${perIGiocatori(grezzo)}`
           : perIGiocatori(grezzo),
-      fatti: this.fatti(n, t),
+      fatti: foglio ? [] : this.fatti(n, t),
       legami: [...legami],
       ...(n.tipo === "sessione" && {
         sessione: { numero: numero(n.fm.numero) ?? 0, quando: testo(n.fm.quando) },
       }),
       ...(n.fm.citta ? { pianta: await this.p.piante.immagine(n) } : {}),
-      ...(n.fm.mappa_svelata === true && { mappa: await this.figura(await this.p.platea.mappaLetta(n), LATO_MAPPA) }),
+      ...(await this.mappa(n, svelate)),
       ...(n.fm.stemma ? { stemma: true } : {}),
-      immagine: await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
+      // Nel foglio ci sono già il testo e l'immagine.
+      ...(foglio && { foglio }),
+      immagine: foglio ? "" : await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
     };
   }
   /** La frase della nota del mondo, se è pubblicata. */
@@ -129,6 +135,27 @@ export class Sito {
     } catch {
       return "";
     }
+  }
+  private async foglio(n: Nota, svelate: Set<string>): Promise<{ foglio?: string }> {
+    if (!this.p.documenti.e(n)) return {};
+    const foglio = await this.p.documenti.foglio(n, true, (l) => {
+      const f = this.p.note.risolvi(l, n.file.path);
+      return f && svelate.has(f.path) ? f.path : null;
+    });
+    return foglio ? { foglio } : {};
+  }
+  /** La mappa coi luoghi pubblicati: un tocco apre la loro pagina. */
+  private async mappa(n: Nota, svelate: Set<string>): Promise<{ mappa?: Carta }> {
+    const f = n.fm.mappa_svelata === true && (await this.p.platea.mappaLetta(n));
+    if (!f) return {};
+    const mappa = await this.p.carte.fai(
+      n,
+      f,
+      await this.figura(f, LATO_MAPPA),
+      (x) => svelate.has(x.file.path),
+      (x) => `#${ancora(x.file.path)}`,
+    );
+    return mappa?.immagine ? { mappa } : {};
   }
   /** L'immagine dentro la pagina, ridotta: il sito resta un file solo. */
   private async figura(f: TFile | null, lato = LATO_MASSIMO): Promise<string> {

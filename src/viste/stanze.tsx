@@ -48,7 +48,7 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
             class="gdr-lieve gdr-piccolo"
             onClick={() => void p.stanze.prendi(path).then(() => p.stanze.sullaMappa(path))}
           >
-            <Icona nome="map" /> {daPrendere === 1 ? "Prendi una stanza" : `Prendi ${daPrendere} stanze`} dalla mappa
+            <Icona nome="map" /> {daPrendere === 1 ? "Importa una stanza" : `Importa ${daPrendere} stanze`} dalla mappa
           </button>
         )}
       </div>
@@ -152,7 +152,7 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
           <button
             class="gdr-x clickable-icon"
             aria-label={`${s.nome}: fanne una nota`}
-            title="Fanne una nota"
+            title="Crea la nota"
             onClick={() => void p.stanze.promuovi(path, s)}
           >
             <Icona nome="file-plus" />
@@ -160,7 +160,7 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
         )}
         <button
           class="gdr-x clickable-icon"
-          aria-label={`Togli ${s.nome}`}
+          aria-label={`Rimuovi ${s.nome}`}
           onClick={() => cambia((d) => void d.deleteIn(["stanze", s.i]))}
         >
           <Icona nome="x" />

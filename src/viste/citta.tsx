@@ -86,7 +86,7 @@ export function PiantaCitta({ p, nota }: { p: Nucleo; nota: Nota }) {
             <Icona nome="dices" /> Un'altra
           </button>
           <button class="gdr-lieve gdr-piccolo" onClick={() => ridisegna(() => p.piante.togli(nota))}>
-            Togli
+            Rimuovi
           </button>
         </div>
       )}
@@ -165,7 +165,7 @@ function Posto({ p, nota, x, sua }: { p: Nucleo; nota: Nota; x: Place; sua: Nota
           {x.keeper && <p>{x.keeper}.</p>}
           <p class="gdr-piano">{x.hook}</p>
           <button class="gdr-piccolo" onClick={() => void p.piante.nasce(nota, x)}>
-            <Icona nome="file-plus" /> Fanne una nota
+            <Icona nome="file-plus" /> Crea la nota
           </button>
         </>
       )}

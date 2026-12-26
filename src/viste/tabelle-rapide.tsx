@@ -33,7 +33,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
           <Md p={p} testo={e.testo} path={ultima} classe="gdr-esito" />
           {prendi && (
             <button class="gdr-piccolo" onClick={() => prendi(e.testo)}>
-              Metti negli appunti
+              Aggiungi agli appunti
             </button>
           )}
           <Tieni

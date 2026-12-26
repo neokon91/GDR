@@ -95,7 +95,7 @@ function Scoperta({ p, nota }: { p: Nucleo; nota: Nota }) {
           </span>
         )}
         <button class="gdr-piccolo" onClick={() => void p.campagne.segna(nota, "svelato", !si)}>
-          <Icona nome={si ? "eye-off" : "eye"} /> {si ? "Non lo sanno ancora" : "Lo hanno scoperto"}
+          <Icona nome={si ? "eye-off" : "eye"} /> {si ? "Segna come non scoperto" : "Segna come scoperto"}
         </button>
       </div>
       {si && testo(nota.fm.conseguenza) && <p>{testo(nota.fm.conseguenza)}</p>}
@@ -109,7 +109,7 @@ function Scoperta({ p, nota }: { p: Nucleo; nota: Nota }) {
                   class="gdr-piccolo"
                   onClick={() => void p.reputazione.muovi(n, -1, `avete scoperto ${nota.nome}`)}
                 >
-                  Ce l'ha con voi
+                  Diventa ostile al gruppo
                 </button>
               )}
             </li>

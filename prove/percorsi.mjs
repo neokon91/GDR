@@ -231,7 +231,7 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
   await qui("button", { hasText: "Comincia una trattativa" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /la fretta[\s\S]*CD 15/);
-  for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Dice la cosa sbagliata" }).click();
+  for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Argomento sbagliato" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /Finisce così: rifiuta/);
   // Il gruppo è alla secca: il viaggio e le tabelle pescano da lì.
   const posto = await dentro((n) => n.qui.giro().map((x) => x.nome));
@@ -315,7 +315,7 @@ prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce 
   });
   await attendi(1200);
   await nota("Il carico falso");
-  await qui("button", { hasText: "Lo hanno scoperto" }).click();
+  await qui("button", { hasText: "Segna come scoperto" }).click();
   await attendi(1000);
   assert.match(await leggi("Segreti/Il carico falso.md"), /svelato: true/);
   assert.match(await qui(".gdr-fondo").innerText(), /La Dogana chiude il porto/);
@@ -397,7 +397,7 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
     (n) => (n.sessioni.siFannoVivi = () => n.sessioni.rapporti().map((r) => ({ ...r, scena: r.altra.nome }))),
   );
   await linguetta("Prepara");
-  await qui("button", { hasText: "Chi si fa vivo" }).click();
+  await qui("button", { hasText: "Chi contatta" }).click();
   const vivi = qui(".gdr-sezione", { hasText: "Rapporti del gruppo" }).locator(".gdr-proposta");
   assert.equal(await vivi.count(), 2);
   await vivi.first().locator("button").click();
@@ -539,8 +539,8 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
   await qui(".gdr-sessione button", { hasText: "Berta" }).click();
   assert.match(await qui(".gdr-persona").innerText(), /Si convince con[\s\S]*Il sale/);
   await qui(".gdr-persona button", { hasText: "Comincia una trattativa" }).click();
-  await qui(".gdr-trattativa button", { hasText: "Tocca il punto giusto" }).click();
-  await qui(".gdr-trattativa button", { hasText: "Chiudi e scrivilo" }).click();
+  await qui(".gdr-trattativa button", { hasText: "Argomento efficace" }).click();
+  await qui(".gdr-trattativa button", { hasText: "Concludi e annota" }).click();
   await attendi(900);
   await qui(".gdr-persona input").click();
   await pagina.keyboard.type("nasconde una chiave");
@@ -923,14 +923,14 @@ prova("un nome a metà nello scontro propone chi gli somiglia, e gli appunti van
   assert.match(await leggi("Scontri/In mare.md"), /nome: Scheletro\n\s+quanti: "?4"?\n\s+voce:/);
   await dentro((n) => n.scontri.schieraScritto("Scontri/In mare.md", "Bavosi x2"));
   await attendi(800);
-  await qui("button", { hasText: "Fanne una creatura" }).click();
+  await qui("button", { hasText: "Crea la creatura" }).click();
   await o.pagina.locator(".modal input").fill("Bavoso");
   await o.pagina.keyboard.press("Enter");
   await attendi(1500);
   assert.match(await leggi("Scontri/In mare.md"), /nome: Bavoso\n\s+quanti: "?2"?\n\s+nota:/);
   await nota("Da riassumere");
   await qui('[role="tab"]', { hasText: "Chiudi" }).click();
-  await qui("button", { hasText: "Tutti nel riassunto" }).click();
+  await qui("button", { hasText: "Aggiungi tutti al riassunto" }).click();
   await attendi(1000);
   const riassunto = await qui(".gdr-riassunto").innerText();
   assert.match(riassunto, /Prendono la barca[\s\S]*Rompono un remo/);
@@ -963,7 +963,7 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   await attendi(1200);
   await dentro((n) => n.apriHome());
   await attendi(1200);
-  await qui(".gdr-livello button", { hasText: "Tutti salgono" }).click();
+  await qui(".gdr-livello button", { hasText: "Tutti +1" }).click();
   await attendi(1500);
   assert.deepEqual(
     await livelli(),
@@ -1205,7 +1205,7 @@ prova("in bottega si compra e si vende con la cassa, e uno scontro si propone da
   const cassa = () => dentro((n) => n.cassa.resta().find((x) => x.che === "mo").quante);
   const partenza = await cassa();
   await nota("Spezieria di Nilde");
-  await qui(".gdr-bottega button", { hasText: "Merce nuova" }).click();
+  await qui(".gdr-bottega button", { hasText: "Rinnova l'assortimento" }).click();
   await attendi(1500);
   const merce = await dentro((n) => n.indice.tutte().find((x) => x.nome === "Spezieria di Nilde").fm.merce);
   assert.ok(merce.length > 6 && merce[0] === "Amuleto di osso, 7 mo", merce.join("; "));
@@ -1229,7 +1229,7 @@ prova("in bottega si compra e si vende con la cassa, e uno scontro si propone da
   assert.match(await leggi("Luoghi/Spezieria di Nilde.md"), /3 × Scudo, 10 mo/);
 
   await nota("Nel cedro");
-  await qui("button", { hasText: "Chi potrebbe esserci" }).click();
+  await qui("button", { hasText: "Suggerisci avversari" }).click();
   assert.equal(await qui('select[aria-label="Terreno"]').inputValue(), "foresta");
   await qui("button", { hasText: "Proponi" }).click();
   await attendi(500);
@@ -1337,7 +1337,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
   await qui('button[aria-label="Salvare i carbonai: Completata"]').click();
   await attendi(1000);
-  await qui("button", { hasText: "Fanne un evento" }).click();
+  await qui("button", { hasText: "Crea un evento" }).click();
   await attendi(1200);
   assert.match(await leggi("Eventi/I carbonai tornano a casa.md"), /quando: "?10 aprile 812/);
   assert.match(await leggi("Missioni/Salvare i carbonai.md"), /causa:\n\s+- "\[\[I carbonai tornano a casa\]\]"/);
@@ -1357,15 +1357,15 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await attendi(900);
   await nota("Verme di brace");
   await qui('[role="tab"]', { hasText: "Statistiche" }).click();
-  await qui("button", { hasText: "Numeri per grado di sfida" }).click();
+  await qui("button", { hasText: "Statistiche per grado di sfida" }).click();
   await qui(".gdr-misura select").first().selectOption("2");
-  await qui("button", { hasText: "Scrivi i numeri" }).click();
+  await qui("button", { hasText: "Applica le statistiche" }).click();
   await attendi(1500);
   assert.match(
     await leggi("Creature/Verme di brace.md"),
     /gs: "2"[\s\S]*ca: 13[\s\S]*Tiro per colpire in mischia:\* \+5/,
   );
-  await qui("button", { hasText: "Più forte o più debole" }).click();
+  await qui("button", { hasText: "Cambia grado di sfida" }).click();
   await qui(".gdr-misura select").first().selectOption("5");
   await qui("button", { hasText: "Portala a GS 5" }).click();
   await attendi(1500);
@@ -1510,7 +1510,7 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
   await apri();
   await pagina.locator(".gdr-posa button", { hasText: "Borgo Salso" }).first().click();
   await posa(0.5, 0.75);
-  await pagina.locator('button[aria-label="Togli Grotta del Tonno dalla mappa"]').click();
+  await pagina.locator('button[aria-label="Rimuovi Grotta del Tonno dalla mappa"]').click();
   await pagina.locator("button", { hasText: "Salva sulla mappa" }).click();
   await attendi(5000);
   const dopo = await segni();
@@ -1723,7 +1723,7 @@ prova("la pianta di una città: un numero diventa una nota, e in Atlas arriva co
   await numero.evaluate((x) => x.scrollIntoView({ block: "center" }));
   await attendi(300);
   await numero.click();
-  await qui(".gdr-citta button", { hasText: "Fanne una nota" }).click();
+  await qui(".gdr-citta button", { hasText: "Crea la nota" }).click();
   await attendi(1800);
   const nata = await dentro((n) => {
     const x = n.indice.tutte().find((y) => y.fm.numero === 2);
@@ -1860,7 +1860,7 @@ prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è 
   await dentro(() => app.workspace.openLinkText("La Spia Velata", "", false));
   await attendi(800);
   assert.ok(await dentro((n) => n.platea.aperta));
-  await qui("button", { hasText: "Togli dallo schermo" }).click();
+  await qui("button", { hasText: "Rimuovi dallo schermo" }).click();
   await schermo.locator(".gdr-attesa").waitFor();
   await dentro((n) => n.platea.chiudi());
   await attendi(800);
@@ -1974,7 +1974,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await attendi(1500);
   await finestra();
   await pagina.locator(".modal li", { hasText: "Karr diventa Karrun" }).waitFor();
-  await pagina.getByRole("button", { name: "Riporta nella mappa" }).click();
+  await pagina.getByRole("button", { name: "Salva le modifiche nella mappa" }).click();
   await pagina.locator(".modal", { hasText: "da qui li riporti" }).waitFor();
   const dove = await dentro((n) => n.azgaar.registro.file);
   assert.match(await leggi(dove), /"name":"Karrun"[^]*/);
@@ -2018,9 +2018,9 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await pagina.keyboard.press("Escape");
   await attendi(1200);
   await finestra();
-  await pagina.getByRole("button", { name: /Prendi altri/ }).click();
+  await pagina.getByRole("button", { name: /Importa altri/ }).click();
   await pagina.locator(".modal label", { hasText: "Fedi" }).click();
-  await pagina.getByRole("button", { name: "Prendi", exact: true }).click();
+  await pagina.getByRole("button", { name: "Importa", exact: true }).click();
   await pagina.locator(".modal").waitFor({ state: "detached", timeout: 30000 });
   await attendi(1500);
   const ancora = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
@@ -2028,8 +2028,8 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await finestra();
 
   // Si può tornare indietro: resta quello che è stato toccato.
-  await pagina.getByRole("button", { name: /Togli quello che viene/ }).click();
-  await pagina.getByRole("button", { name: "Togli", exact: true }).click();
+  await pagina.getByRole("button", { name: /Rimuovi quello che viene/ }).click();
+  await pagina.getByRole("button", { name: "Rimuovi", exact: true }).click();
   await attendi(4000);
   const restano = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
   assert.ok(restano.includes("Luoghi/Guado.md") && restano.includes("Luoghi/Karrun.md"));

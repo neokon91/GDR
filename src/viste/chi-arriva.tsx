@@ -31,7 +31,7 @@ export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: 
   if (!aperto)
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="binoculars" /> Chi potrebbe esserci?
+        <Icona nome="binoculars" /> Suggerisci avversari
       </button>
     );
   if (!livelli.length)

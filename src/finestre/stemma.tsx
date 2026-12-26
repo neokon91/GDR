@@ -98,7 +98,7 @@ function Componi({ nota, salva, immagine }: Props) {
         <img src={`data:image/svg+xml,${encodeURIComponent(disegnaStemma(s))}`} alt={blasona(s)} />
         <figcaption aria-live="polite">{blasona(s)}</figcaption>
         <button type="button" class="gdr-piccolo" onClick={() => setS(proponiStemma(nota.fm, nota.nome))}>
-          <Icona nome="dices" /> Un altro
+          <Icona nome="dices" /> Genera un altro
         </button>
       </figure>
       <div class="gdr-stemma-scelte">
@@ -132,7 +132,7 @@ function Componi({ nota, salva, immagine }: Props) {
             Usa questo stemma
           </button>
           <button type="button" class="gdr-lieve" onClick={immagine}>
-            Ho già un'immagine
+            Usa un'immagine esistente
           </button>
         </div>
       </div>

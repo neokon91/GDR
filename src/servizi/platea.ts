@@ -1,6 +1,7 @@
 // LO SCHERMO DEI GIOCATORI: una finestra a parte, con quello che scegli di far vedere. Come nel sito, il nome e il testo escono
 // solo da una nota pubblicata; di un'altra si vede l'immagine e basta.
 import { Notice, Platform } from "obsidian";
+import { carta as disegnaCarta } from "../cuore/carta";
 import { destinazione, eImmagine, leggibile } from "../cuore/modello";
 import { perIGiocatori } from "../cuore/sito";
 import { testo } from "../cuore/valori";
@@ -10,8 +11,16 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const VISTA_PLATEA = "gdr-platea";
-export type Cosa = "nota" | "mappa";
-export type Vetrina = { nome: string; sotto: string; frase: string; testo: string; immagine: string };
+export type Cosa = "nota" | "mappa" | "documento";
+export type Vetrina = {
+  nome: string;
+  sotto: string;
+  frase: string;
+  testo: string;
+  immagine: string;
+  carta: string;
+  foglio: string;
+};
 
 const APERTE = ["regione", "insediamento", "quartiere"];
 const svelata = (n: Nota) => n.fm.svelata === true;
@@ -76,7 +85,10 @@ export class Platea {
     this.ora = { path: n.file.path, cosa };
     if (!this.aperta) await this.apri();
     else if (!Platform.isDesktopApp) await this.apri();
-    else new Notice(svelata(n) ? `I giocatori vedono «${n.nome}».` : "I giocatori vedono solo l'immagine.");
+    else
+      new Notice(
+        cosa === "documento" || svelata(n) ? `I giocatori vedono «${n.nome}».` : "I giocatori vedono solo l'immagine.",
+      );
     this.p.avvisa();
   }
   togli() {
@@ -96,13 +108,24 @@ export class Platea {
   async vetrina(): Promise<Vetrina | null> {
     const { nota: n, cosa } = this.nota ?? {};
     if (!n || !cosa) return null;
+    const vuota = { nome: "", sotto: "", frase: "", testo: "", immagine: "", carta: "", foglio: "" };
+    // Di un documento esce il foglio, anche se la nota non è pubblicata: è scritto apposta per loro.
+    if (cosa === "documento") {
+      const foglio = await this.p.documenti.foglio(n);
+      return foglio ? { ...vuota, foglio } : null;
+    }
     const f = this.file(n, cosa),
       immagine = f ? this.p.app.vault.getResourcePath(f) : "";
-    if (!svelata(n)) return immagine ? { nome: "", sotto: "", frase: "", testo: "", immagine } : null;
+    // Sulla mappa ci sono solo i luoghi che hanno già scoperto, la strada fatta e dove sono.
+    const viva = f && cosa === "mappa" && (await this.p.carte.fai(n, f, immagine, (x) => svelata(x) && !x.altrui)),
+      carta = viva ? disegnaCarta(viva) : "";
+    if (!svelata(n)) return immagine ? { ...vuota, immagine, carta } : null;
     const campo = (k: string) => {
       const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === k);
       return c && !c.segreto ? leggibile(c, n.fm[k]) : "";
     };
+    // Una mappa vuole tutto lo schermo: i nomi che servono ci stanno sopra.
+    if (carta) return { ...vuota, immagine, carta };
     const intera = cosa === "nota";
     return {
       nome: n.nome,
@@ -110,6 +133,8 @@ export class Platea {
       frase: intera ? campo("in_breve") : "",
       testo: intera ? perIGiocatori(await this.p.app.vault.cachedRead(n.file)) : "",
       immagine,
+      carta,
+      foglio: "",
     };
   }
 

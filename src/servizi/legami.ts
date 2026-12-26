@@ -152,14 +152,14 @@ export class Legami {
     new Domanda(
       this.p.app,
       `${l.da.basename} · ${l.relazione.etichetta} · ${l.link.split("/").pop()}`,
-      // La distanza scritta qui la legge «Spostatevi».
+      // La distanza scritta qui la legge «Sposta il gruppo».
       ["vicino_a", "collega"].includes(l.relazione.id) ? "Es. due giorni di marcia" : "Es. capitano, fino al 1015",
       "Salva",
       scrivi,
       l.motivo,
     ).open();
   }
-  /** Toglie il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
+  /** Rimuove il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
   scollega(l: Legame) {
     return this.p.annulla.insieme(() => this.stacca(l));
   }

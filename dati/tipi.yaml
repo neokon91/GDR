@@ -102,6 +102,19 @@ campi:
   uso: { etichetta: Funzione, aiuto: "Utilizzo principale" }
   valore: { etichetta: Valore, aiuto: "Es. 300 mo" }
   contenuto: { etichetta: Testo, aiuto: "Passaggio principale" }
+  foglio:
+    {
+      etichetta: Formato del documento,
+      aiuto: "Come lo vedono i giocatori, e come si stampa",
+      opzioni:
+        {
+          lettera: "scritta a mano, col sigillo di chi la manda",
+          bando: "proclama o avviso, con lo stemma",
+          taglia: "avviso di cattura, con il ritratto",
+          diario: "pagina a righe, scritta a mano",
+          libro: "pagina stampata",
+        },
+    }
   accesso: { etichetta: Accesso, aiuto: "Ingressi e requisiti" }
   rimedio: { etichetta: Rimedio, segreto: true, aiuto: "Cura, antidoto o controincantesimo" }
   durata: { etichetta: Durata, aiuto: "Es. tre giorni di marcia" }
@@ -1555,7 +1568,7 @@ tipi:
       Provenienza: [Possesso, Storia]
       Trama: [Nella campagna]
     sezioni:
-      Descrizione: [aspetto, fattura, contenuto, codifica, valore, stato, fatto_di]
+      Descrizione: [aspetto, fattura, contenuto, foglio, codifica, valore, stato, fatto_di]
       Uso: [uso, potere, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
       Rischi: [prezzo, rimedio, autenticita, -colpisce]
       Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
@@ -1571,6 +1584,7 @@ tipi:
       aspetto: { base: true }
       uso: { per: [strumento, sostanza], base: true }
       contenuto: { per: [documento], base: true }
+      foglio: { per: [documento], base: true }
       durata: { per: [sostanza] }
       rimedio: { per: [sostanza] }
       equipaggio: { per: [veicolo], base: true }
@@ -1677,7 +1691,7 @@ tipi:
       "La missione": { tipo: missione, relazione: porta_a }
       "Il segreto che svela": { tipo: segreto, relazione: porta_a }
     sezioni:
-      Contenuto: [contenuto, simboli]
+      Contenuto: [contenuto, foglio, simboli]
       Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
       Significato: [verita, esame, porta_a, -porta_a]
       Fonte: [affidabilita, autenticita, reticenza]
@@ -1690,6 +1704,7 @@ tipi:
       dove: { base: true }
       verita: { base: true, etichetta: Interpretazione, aiuto: "Conclusione corretta da trarre" }
       contenuto: { per: [testimonianza, documento, voce, visione] }
+      foglio: { per: [documento], base: true }
       affidabilita: {}
       altrimenti: { base: true }
       svelato: {}

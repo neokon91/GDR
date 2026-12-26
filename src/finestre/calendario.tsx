@@ -34,7 +34,7 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     setB({ ...b, mesi });
   };
   const togli = (k: "mesi" | "settimana" | "feste", i: number, nome: string) => (
-    <button type="button" class="gdr-x clickable-icon" aria-label={`Togli ${nome}`} onClick={() => voce(k, i, null)}>
+    <button type="button" class="gdr-x clickable-icon" aria-label={`Rimuovi ${nome}`} onClick={() => voce(k, i, null)}>
       <Icona nome="x" />
     </button>
   );

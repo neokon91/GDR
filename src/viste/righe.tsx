@@ -66,7 +66,7 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo, comp
                 <span class="gdr-passo">
                   <button
                     class="gdr-x clickable-icon"
-                    aria-label={`Togli un passo: ${r.testo}`}
+                    aria-label={`Rimuovi un passo: ${r.testo}`}
                     onClick={() => passo(i, -1)}
                   >
                     <Icona nome="minus" />

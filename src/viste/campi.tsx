@@ -148,7 +148,7 @@ export function Campi({
         {!fisso(c) && !leggibile(c, fm[c.chiave]) && (
           <button
             class="gdr-x clickable-icon"
-            aria-label={`Togli ${c.etichetta}`}
+            aria-label={`Rimuovi ${c.etichetta}`}
             onClick={() =>
               void p.note.cambiaFm(file, (x) => {
                 delete x[c.chiave];

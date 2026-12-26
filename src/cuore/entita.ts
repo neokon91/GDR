@@ -125,6 +125,7 @@ export type ChiaveCampo =
   | "uso"
   | "valore"
   | "contenuto"
+  | "foglio"
   | "accesso"
   | "rimedio"
   | "durata"

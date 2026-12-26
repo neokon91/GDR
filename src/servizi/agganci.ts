@@ -186,7 +186,7 @@ export class Agganci {
         `«${n.nome}» ha i numeri di ${v.nome}.${restano ? " Quello che avevi scritto a mano è rimasto." : ""}`,
       );
   }
-  /** Toglie quello che è scritto a mano: resta solo quello che arriva dal mondo e dal catalogo. */
+  /** Rimuove quello che è scritto a mano: resta solo quello che arriva dal mondo e dal catalogo. */
   async soloDalMondo(n: Nota) {
     const m = this.p.config.modulo;
     if (!m) return;

@@ -56,7 +56,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
       </button>
       <button
         class="gdr-x clickable-icon"
-        aria-label={`Togli i numeri di ${come.voce.nome}`}
+        aria-label={`Rimuovi i numeri di ${come.voce.nome}`}
         onClick={() => void p.agganci.collega(nota, null)}
       >
         <Icona nome="x" />
@@ -65,7 +65,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
   ) : (
     p.contenuti.voci().some((v) => p.contenuti.scambiaNumeri(v, nota.tipo)) && (
       <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.chiediCome(nota)}>
-        <Icona nome="link" /> Prendi i numeri dal catalogo
+        <Icona nome="link" /> Usa le statistiche del catalogo
       </button>
     )
   );
@@ -269,19 +269,19 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
           onClick={() =>
             new Conferma(
               p.app,
-              `Togliere i valori scritti a mano di «${nota.nome}»?`,
+              `Rimuovere i valori scritti a mano di «${nota.nome}»?`,
               [
                 `${(m.campi[nota.tipo] ?? [])
                   .filter((c) => c.chiave in mano)
                   .map((c) => c.etichetta)
                   .join(", ")}. Resta quello che arriva dal mondo e dal catalogo.`,
               ],
-              "Togli",
+              "Rimuovi",
               () => void p.agganci.soloDalMondo(nota),
             ).open()
           }
         >
-          Togli i valori scritti a mano
+          Rimuovi i valori scritti a mano
         </button>
       )}
     </div>

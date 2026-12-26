@@ -19,7 +19,7 @@ export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
           {festa(c, oggi) && ` · ${festa(c, oggi)}`}
         </button>
         <button class="gdr-piccolo" onClick={() => p.tempo.chiedi()}>
-          <Icona nome="hourglass" /> Fai passare il tempo
+          <Icona nome="hourglass" /> Avanza il tempo
         </button>
       </div>
     );

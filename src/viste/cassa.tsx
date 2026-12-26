@@ -78,7 +78,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
                     )}
                     <button
                       class="gdr-x clickable-icon"
-                      aria-label={`Togli: ${r}`}
+                      aria-label={`Rimuovi: ${r}`}
                       onClick={() => void p.annulla.insieme(() => p.cassa.togli(r))}
                     >
                       <Icona nome="x" />

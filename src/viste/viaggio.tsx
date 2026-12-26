@@ -90,13 +90,13 @@ function CheTempoFa({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) 
         <span>
           <Icona nome="cloud-sun" /> {p.meteo.alChiuso() ? `Fuori: ${dici(oggi).toLowerCase()}` : dici(oggi)}
         </span>
-        <button class="gdr-x clickable-icon" aria-label="Oggi fa un altro tempo" onClick={() => void p.meteo.cambia()}>
+        <button class="gdr-x clickable-icon" aria-label="Cambia il meteo di oggi" onClick={() => void p.meteo.cambia()}>
           <Icona nome="dices" />
         </button>
         <small class="gdr-piano">domani: {p.meteo.detto(1).toLowerCase()}</small>
         {prendi && (
           <button class="gdr-lieve gdr-piccolo" onClick={() => prendi(`${dici(oggi)}.`)}>
-            Metti negli appunti
+            Aggiungi agli appunti
           </button>
         )}
       </div>
@@ -137,11 +137,11 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
             class="gdr-lieve gdr-piccolo"
             onClick={() => p.qui.spostatevi((n) => prendi?.(`Vi spostate: [[${n.nome}]]`))}
           >
-            <Icona nome="map-pin" /> {luogo ? "Spostatevi" : "Dove siete?"}
+            <Icona nome="map-pin" /> {luogo ? "Sposta il gruppo" : "Imposta la posizione"}
           </button>
         )}
         <button class="gdr-piccolo" onClick={tira}>
-          <Icona nome="dices" /> Che cosa succede?
+          <Icona nome="dices" /> Tira un evento
         </button>
       </div>
       <CheTempoFa p={p} prendi={prendi} />
@@ -162,7 +162,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
                   metti(null);
                 }}
               >
-                <Icona nome="clock" /> Lo vedono: avanza l'orologio
+                <Icona nome="clock" /> Avanza l'orologio
               </button>
             )}
             {s.scorta && (
@@ -184,7 +184,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
             )}
             {prendi && (
               <button class="gdr-piccolo" onClick={() => annota(s)}>
-                Metti negli appunti
+                Aggiungi agli appunti
               </button>
             )}
             <button class="gdr-lieve gdr-piccolo" onClick={() => metti(null)}>

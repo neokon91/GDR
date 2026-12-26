@@ -94,7 +94,7 @@ export function Mappa({ p, path }: { p: Nucleo; path: string }) {
           )}
           <button
             class="gdr-x clickable-icon"
-            aria-label="Togli la mappa"
+            aria-label="Rimuovi la mappa"
             onClick={() =>
               void p.note.cambiaFm(nota.file, (fm) => {
                 delete fm.mappa;

@@ -31,6 +31,8 @@ import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
 import { Azgaar } from "./servizi/azgaar";
+import { Documenti } from "./servizi/documenti";
+import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
 import { VistaPlatea } from "./viste/platea";
@@ -124,6 +126,8 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  documenti = new Documenti(this);
+  carte = new Carte(this);
   azgaar = new Azgaar(this);
   meteo = new Meteo(this);
   platea = new Platea(this);
@@ -254,7 +258,7 @@ export default class Nucleo extends Plugin {
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
-    comando("tempo", "Fai passare il tempo", () => this.tempo.chiedi());
+    comando("tempo", "Avanza il tempo", () => this.tempo.chiedi());
     this.addCommand({
       id: "regia",
       name: "Apri la sessione sulla mappa di Atlas",

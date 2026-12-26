@@ -1,6 +1,8 @@
 // SITO DEI GIOCATORI: una pagina HTML sola, da mandare o pubblicare. Puro: nessuna lettura qui dentro.
 // Regola: si pubblica solo ciò che il DM ha svelato. Una nota entra se ha `svelata: true`; del suo
 // testo entra solo la sezione «Per i giocatori»; i campi segreti e i legami non svelabili mai.
+import { STILE_FOGLIO } from "./foglio";
+import { carta, STILE_CARTA, type Carta } from "./carta";
 import { nomeFile } from "./modello";
 
 export type Pagina = {
@@ -16,7 +18,9 @@ export type Pagina = {
   sessione?: { numero: number; quando: string };
   /** La pianta di una città, disegnata. */
   pianta?: string;
-  mappa?: string;
+  mappa?: Carta;
+  /** Un documento: al posto del testo c'è il suo foglio. */
+  foglio?: string;
   /** L'immagine è uno stemma: si vede intera anche piccola. */
   stemma?: boolean;
 };
@@ -80,7 +84,7 @@ export const senzaMandanti = (testo: string, svelata: (link: string) => boolean)
   testo.replace(/[ \t]*\(\[\[([^\]|#]+)[^\]]*\]\]\)/g, (tutto, link: string) => (svelata(link.trim()) ? tutto : ""));
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const ancora = (id: string) =>
+export const ancora = (id: string) =>
   `p-${Array.from(id)
     .map((c) => (/[a-z0-9]/i.test(c) ? c.toLowerCase() : c.codePointAt(0)!.toString(36)))
     .join("")}`;
@@ -177,7 +181,7 @@ export function sito(
   mondo: string,
   pagine: Pagina[],
   trova: (link: string, da: string) => string | null,
-  { aspetto = "pergamena", premessa = "", mondoId = "" } = {},
+  { aspetto = "pergamena", premessa = "", mondoId = "", caratteri = "" } = {},
 ): string {
   const { colori, carattere } = ASPETTI[aspetto] ?? ASPETTI.pergamena!;
   // Chi torna sul sito cerca l'ultima serata: sta in cima, e le sessioni vanno dalla più recente.
@@ -189,18 +193,18 @@ export function sito(
     ...sessioni.filter((p) => p.gruppo === g),
     ...pagine.filter((p) => p.gruppo === g && !p.sessione),
   ];
-  const carta = pagine.find((p) => p.id === mondoId && p.mappa);
+  const mondoSuo = pagine.find((p) => p.id === mondoId && p.mappa);
   const quando = (p: Pagina) => (p.sessione?.quando ? `, ${p.sessione.quando}` : "");
   const gruppi = [...new Set(pagine.map((p) => p.gruppo))];
   const pagina = (p: Pagina) => {
     const t = (l: string) => trova(l, p.id);
-    return `<article id="${ancora(p.id)}" data-n="${esc(p.nome.toLowerCase())}"><p class="t">${esc(p.tipo + quando(p))}</p><h2>${esc(p.nome)}</h2>${p.immagine ? `<img${p.stemma ? ' class="stemma"' : ""} src="${esc(p.immagine)}" alt="${esc(p.nome)}" loading="lazy">` : ""}${p.pianta ? `<img src="${esc(p.pianta)}" alt="Pianta di ${esc(p.nome)}" loading="lazy">` : ""}${p.mappa ? `<img class="mappa" src="${esc(p.mappa)}" alt="Mappa di ${esc(p.nome)}" loading="lazy">` : ""}${p.fatti.length ? `<dl>${p.fatti.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inLinea(v, t)}</dd></div>`).join("")}</dl>` : ""}
-${html(p.testo, t)}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) => `<div><dt>${esc(k)}</dt><dd>${ids.map((id) => `<a href="#${ancora(id)}">${esc(pagine.find((x) => x.id === id)?.nome ?? "")}</a>`).join(", ")}</dd></div>`).join("")}</dl>` : ""}<a class="su" href="#indice">Torna all'indice</a></article>`;
+    return `<article id="${ancora(p.id)}" data-n="${esc(p.nome.toLowerCase())}"><p class="t">${esc(p.tipo + quando(p))}</p><h2>${esc(p.nome)}</h2>${p.immagine ? `<img${p.stemma ? ' class="stemma"' : ""} src="${esc(p.immagine)}" alt="${esc(p.nome)}" loading="lazy">` : ""}${p.pianta ? `<img src="${esc(p.pianta)}" alt="Pianta di ${esc(p.nome)}" loading="lazy">` : ""}${p.mappa ? `<div class="mappa">${carta(p.mappa, `Mappa di ${p.nome}`)}</div>` : ""}${p.fatti.length ? `<dl>${p.fatti.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inLinea(v, t)}</dd></div>`).join("")}</dl>` : ""}
+${p.foglio ?? html(p.testo, t)}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) => `<div><dt>${esc(k)}</dt><dd>${ids.map((id) => `<a href="#${ancora(id)}">${esc(pagine.find((x) => x.id === id)?.nome ?? "")}</a>`).join(", ")}</dd></div>`).join("")}</dl>` : ""}<a class="su" href="#indice">Torna all'indice</a></article>`;
   };
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(mondo)}</title>
-<style>:root{${colori}}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 ${carattere}}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0;break-inside:avoid}nav a{display:inline-flex;gap:.5rem;align-items:center}nav a img{width:1.9rem;height:1.9rem;object-fit:cover;object-position:top;border-radius:4px}article>img{max-height:70vh}nav img.stemma{object-fit:contain}.mappa{cursor:zoom-in}.mappa:fullscreen{object-fit:contain}.c img{display:block;width:100%;margin:0 0 1.2rem}.p{font-size:1.2rem;margin-top:0}.u{margin:1.5rem 0 2rem;padding:1rem 1.2rem;border:1px solid var(--b);border-radius:6px}.u h2{font-size:1.4rem}.u>:last-child{margin-bottom:0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota .u,.js .nota header,.js .nota .c{display:none}</style></head>
-<body><main id="indice"><header><h1>${esc(mondo)}</h1>${premessa ? `<p class="p">${esc(premessa)}</p>` : ""}${carta ? `<a class="c" href="#${ancora(carta.id)}"></a>` : ""}${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
+<style>:root{${colori}}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 ${carattere}}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0;break-inside:avoid}nav a{display:inline-flex;gap:.5rem;align-items:center}nav a img{width:1.9rem;height:1.9rem;object-fit:cover;object-position:top;border-radius:4px}article>img{max-height:70vh}nav img.stemma{object-fit:contain}.mappa{cursor:zoom-in;margin:0 0 1.2rem}.mappa:fullscreen{display:grid;place-items:center;cursor:zoom-out;background:var(--f)}.mappa:fullscreen .carta{width:min(100vw,calc(100vh*var(--r)))}${STILE_CARTA}${pagine.some((p) => p.foglio) ? caratteri + STILE_FOGLIO : ""}.p{font-size:1.2rem;margin-top:0}.u{margin:1.5rem 0 2rem;padding:1rem 1.2rem;border:1px solid var(--b);border-radius:6px}.u h2{font-size:1.4rem}.u>:last-child{margin-bottom:0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota .u,.js .nota header,.js .nota .c{display:none}</style></head>
+<body><main id="indice"><header><h1>${esc(mondo)}</h1>${premessa ? `<p class="p">${esc(premessa)}</p>` : ""}${mondoSuo ? `<div class="c" data-di="${ancora(mondoSuo.id)}"></div>` : ""}${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
 ${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}</p><h2><a href="#${ancora(ultima.id)}">${esc(ultima.nome)}</a></h2>${html(ultima.testo, (l) => trova(l, ultima.id))}</section>` : ""}<nav>${gruppi
     .map(
       (g) =>
@@ -210,7 +214,7 @@ ${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}
     )
     .join("")}</nav>
 ${pagine.map(pagina).join("\n")}</main>
-<script>{const d=document,m=d.getElementById("indice"),c=d.getElementById("cerca");d.documentElement.classList.add("js");d.querySelectorAll("nav a").forEach(a=>{const i=d.querySelector(a.hash+">img");if(i&&i.alt===a.textContent){const m=new Image;m.src=i.src;m.alt="";m.className=i.className;a.prepend(m)}});const k=d.querySelector(".c");if(k){const m=new Image;m.src=d.querySelector(k.hash+">.mappa").src;m.alt="La mappa del mondo";k.append(m)}d.querySelectorAll("article>.mappa").forEach(i=>i.onclick=()=>d.fullscreenElement?d.exitFullscreen():i.requestFullscreen&&i.requestFullscreen());const v=()=>{let h=d.getElementById(location.hash.slice(1));if(!h||h===m)h=null;d.querySelectorAll("article").forEach(a=>a.classList.toggle("v",a===h));m.classList.toggle("nota",!!h);scrollTo(0,0)};addEventListener("hashchange",v);v();c&&c.addEventListener("input",()=>{const q=c.value.trim().toLowerCase();d.querySelectorAll("nav li").forEach(l=>l.hidden=!l.dataset.n.includes(q));d.querySelectorAll("nav section").forEach(s=>s.hidden=![...s.querySelectorAll("li")].some(l=>!l.hidden))})}</script></body></html>
+<script>{const d=document,m=d.getElementById("indice"),c=d.getElementById("cerca");d.documentElement.classList.add("js");d.querySelectorAll("nav a").forEach(a=>{const i=d.querySelector(a.hash+">img");if(i&&i.alt===a.textContent){const m=new Image;m.src=i.src;m.alt="";m.className=i.className;a.prepend(m)}});const k=d.querySelector(".c");k&&k.append(d.querySelector("#"+k.dataset.di+">.mappa").cloneNode(true));d.querySelectorAll(".mappa").forEach(i=>i.onclick=e=>{if(d.fullscreenElement)d.exitFullscreen();else if(!e.target.closest("a")&&i.requestFullscreen)i.requestFullscreen()});const v=()=>{let h=d.getElementById(location.hash.slice(1));if(!h||h===m)h=null;d.querySelectorAll("article").forEach(a=>a.classList.toggle("v",a===h));m.classList.toggle("nota",!!h);scrollTo(0,0)};addEventListener("hashchange",v);v();c&&c.addEventListener("input",()=>{const q=c.value.trim().toLowerCase();d.querySelectorAll("nav li").forEach(l=>l.hidden=!l.dataset.n.includes(q));d.querySelectorAll("nav section").forEach(s=>s.hidden=![...s.querySelectorAll("li")].some(l=>!l.hidden))})}</script></body></html>
 `;
 }
 export const nomeSito = (mondo: string) => `${nomeFile(mondo) || "Mondo"} - sito dei giocatori.html`;

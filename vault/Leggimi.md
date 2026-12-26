@@ -21,7 +21,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 1. **Crea** un luogo, chi ci vive e un guaio. Bastano i nomi: ogni nota ti fa qualche domanda, e rispondi a quelle che vuoi.
 2. **Aggiungi il gruppo** dalla Home. Nella nota di ogni giocante, linguetta «Statistiche», scrivi classe, livello e caratteristiche: «Calcola» ricava PF, iniziativa, CA e competenza.
 3. **Prepara la sessione.** In cima c'è come era finita la volta prima, poi le proposte dal mondo: prendine qualcuna.
-4. **Gioca.** Scrivi appunti in cima alla pagina, apri chi avete davanti sotto «Chi c'è», inventa al volo con «Improvvisa».
+4. **Gioca.** Scrivi appunti in cima alla pagina, apri chi avete davanti sotto «Personaggi in scena», inventa al volo con «Improvvisa».
 5. **Chiudi.** Scegli che cosa entra nel riassunto per i giocatori, trasforma in note i nomi nuovi, fai passare il tempo.
 
 Tutto il resto è facoltativo: si scopre quando serve.
@@ -48,7 +48,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 - *Hai cambiato la mappa sul sito?* Salvala sopra il file in `Mappe`: un avviso ti propone di aggiornare le note. Dal telefono, sceglila da «Mappa di Azgaar». Quello che hai scritto tu non si tocca, e una nota non viene mai cancellata.
 - *Hai cambiato le note?* Il nome e la frase «In breve» si riportano nella mappa con un clic, e la versione di prima resta in `_gdr/copie`. Confini, strade e terreno si cambiano solo sul sito.
-- «Spostatevi», in «Gioca», misura la strada sulla mappa e dice quanti giorni ci vogliono a piedi.
+- «Sposta il gruppo», in «Gioca», misura la strada sulla mappa e dice quanti giorni ci vogliono a piedi.
 - I nomi restano quelli della mappa. Se una nota con lo stesso nome c'è già, si usa quella.
 
 ## Le schede
@@ -77,7 +77,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 - **La data** si imposta nella Home. La Cronologia ordina eventi, missioni e sessioni.
 - **Orologi:** eventi, fazioni, missioni, luoghi, personaggi e creature possono avere un conto alla rovescia a segmenti, anche con avanzamento automatico ogni tot giorni.
-- **Fai passare il tempo** mostra prima che cosa succederebbe: orologi, scadenze, feste, che tempo ha fatto. Se passano mesi, arrivano notizie da insediamenti e casate: le accetti, ne fai un evento, o le lasci perdere.
+- **Avanza il tempo** mostra prima che cosa succederebbe: orologi, scadenze, feste, che tempo ha fatto. Se passano mesi, arrivano notizie da insediamenti e casate: le accetti, ne fai un evento, o le lasci perdere.
 - **Feste:** un evento di tipo «ricorrenza» torna ogni anno, o al ritmo che scrivi («ogni sette anni»).
 - **Calendario:** mesi, settimana, feste e mese più freddo si cambiano nelle impostazioni.
 
@@ -85,7 +85,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 - **Proposte dal mondo:** orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione.
 - **Avventure:** *Crea → Avventura* per un pezzo di storia con un inizio e una fine: raccoglie missioni, avversari, scene pronte e due o tre finali possibili. «Stampa l'avventura» ne fa una pagina, segreti compresi. Se giocate una missione alla volta non ti servono.
-- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Chi potrebbe esserci?» propone gruppi adatti al terreno e al livello. Con D&D 5.5e dice se è facile, moderato o difficile.
+- **Scontri:** scrivi `goblin x3` oppure `lupo x2d4`. «Suggerisci avversari» propone gruppi adatti al terreno e al livello. Con D&D 5.5e dice se è facile, moderato o difficile.
 - **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` tira un dado, `[[Altra tabella]]` tira su un'altra. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
 - **Missioni:** compaiono anche in Atlas, nascoste ai giocatori finché non cambi lo stato. Quando ne chiudi una, la sessione ricorda che cosa avevi scritto in caso di successo o di fallimento.
 - **Stampa** prepara una pagina per il master, segreti compresi: la trovi in `Riepiloghi`.
@@ -93,11 +93,11 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 ## Giocare
 
 - **Appunti:** chi ha già una nota diventa un link mentre scrivi, anche solo col nome. Nella sua pagina, sotto «Al tavolo», ritrovi tutto quello che gli è successo.
-- **Chi c'è:** le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta.
+- **Personaggi in scena:** le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta.
 - **Dividi lo schermo** mette la sessione da una parte e le note dall'altra. **Apri sulla mappa** porta la sessione sopra la mappa di Atlas: la vede solo il master.
-- **Viaggio ed esplorazione:** «Spostatevi» cambia posto a tutto il gruppo e propone i giorni di strada, dalla mappa di Azgaar o da quello che hai scritto accanto a «Vicino a» («due giorni di marcia»). «Che cosa succede?» pesca da creature, pericoli e orologi del posto.
-- **Che tempo fa** si legge dal clima del posto o della regione che lo contiene: «temperato, inverni rigidi», «tropicale», «arido e ventoso». Servono la data e un posto in cui siete.
-- **Improvvisa:** una persona, una locanda, una bottega, una diceria, un incontro, una complicazione. Il dado accanto a una riga cambia solo quella; «Fanne una nota» la mette nel mondo. In cima, «Sì o no» risponde a una domanda col caso.
+- **Viaggio ed esplorazione:** «Sposta il gruppo» cambia posto a tutto il gruppo e propone i giorni di strada, dalla mappa di Azgaar o da quello che hai scritto accanto a «Vicino a» («due giorni di marcia»). «Tira un evento» pesca da creature, pericoli e orologi del posto.
+- **Meteo** si legge dal clima del posto o della regione che lo contiene: «temperato, inverni rigidi», «tropicale», «arido e ventoso». Servono la data e un posto in cui siete.
+- **Improvvisa:** una persona, una locanda, una bottega, una diceria, un incontro, una complicazione. Il dado accanto a una riga cambia solo quella; «Crea la nota» la mette nel mondo. In cima, «Sì o no» risponde a una domanda col caso.
 - **Trattativa:** tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira sulle scale di chi avete davanti.
 - **Prove lunghe e tempo vero:** «Fuga sui tetti 4/2» conta quattro successi prima di due fallimenti; «Torcia 60» conta un'ora d'orologio, e avvisa se Obsidian è aperto.
 - **Combattere:** «Porta in Atlas» apre la mappa e prepara le pedine: premi Invio, poi clicca dove metterle. Senza una mappa, scegli il foglio a quadretti. Iniziativa e punti ferita stanno in Atlas: clicca un token, poi la barra, e scrivi `-7` o `+5`. Le condizioni sono nel tasto destro. Accanto a ogni presente, «Danni» conta resistenze e vulnerabilità.
@@ -109,7 +109,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 ## Chiudere la serata
 
 - **Riassunto:** scegli quali appunti leggono i giocatori. Quello che non hanno scoperto resta fuori.
-- **Che cosa si portano via:** somma l'esperienza degli scontri giocati e delle missioni completate, le monete e i punti, e li scrive nelle schede tutti insieme. In una ricompensa si può scrivere «200 mo, 90 PE a testa». Niente si conta due volte.
+- **Ricompense della sessione:** somma l'esperienza degli scontri giocati e delle missioni completate, le monete e i punti, e li scrive nelle schede tutti insieme. In una ricompensa si può scrivere «200 mo, 90 PE a testa». Niente si conta due volte.
 - **Tesori:** scrivi «200 mo, una spada d'argento» nel bottino di uno scontro o di un luogo, o nel tesoro di una stanza. Un clic lo dà a un personaggio e ne fa una nota.
 - **Cassa del gruppo:** nella Home. Scrivi «30 mo per la barca» e scegli Entrata o Spesa.
 - **Progetti dei personaggi:** imparare una lingua, aprire una bottega. Sei passi; un clic sul testo ne cambia il numero.
@@ -133,7 +133,7 @@ Se giochi un gruppo solo non ti servono. Con un secondo gruppo, *Crea → Campag
 - **Il gioco** si sceglie nelle impostazioni e si può cambiare senza toccare il mondo. «Un altro gioco» crea quello che ti manca: come si tira, le caratteristiche, i punti.
 - **Catalogo:** mostri, incantesimi, oggetti e regole dell'SRD di D&D. Una nota può prendere i numeri di una voce e restare quella che è: il tuo popolo quelli dei Nani, la tua spada quelli di una Spada lunga.
 - **Dal mondo alla scheda:** il personaggio prende da solo velocità, sensi e tratti dal popolo, le lingue, le armi che possiede, la magia che usa. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
-- **Creature su misura**, con D&D 5.5e: «Numeri per grado di sfida» scrive uno statblock di partenza, «Più forte o più debole» porta un mostro a un altro grado. Sono valori di mezzo: rileggili prima di giocarci.
+- **Creature su misura**, con D&D 5.5e: «Statistiche per grado di sfida» scrive uno statblock di partenza, «Cambia grado di sfida» porta un mostro a un altro grado. Sono valori di mezzo: rileggili prima di giocarci.
 - **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, solo per la campagna che state giocando. «Crea una regola» ne aggiunge un'altra.
 - **Regole della casa:** se giocate a D&D 5.5e o a Cairn con modifiche, si scrive solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda, botteghe. Se qualcosa è sbagliato lo dice mentre scrivi.
 

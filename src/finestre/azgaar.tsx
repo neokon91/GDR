@@ -148,7 +148,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       <p>
         <b>{m.nome || a!.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
         {quante(m.citta.length, "città", "città")}.{" "}
-        {gia ? "Quello che hai già resta com'è." : "Prendi quello che ti serve per cominciare."}
+        {gia ? "Quello che hai già resta com'è." : "Scegli quanto importare: il resto si può aggiungere dopo."}
       </p>
       {m.regni.length > 0 &&
         numero("Regni", "regni", m.regni.length, "Dai più popolosi: ognuno è una terra, e chi la governa")}
@@ -170,7 +170,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       </p>
       <div class="modal-button-container">
         <button type="submit" class="mod-cta" disabled={!!conto || !nn.length}>
-          {conto || (gia ? "Prendi" : "Importa")}
+          {conto || "Importa"}
         </button>
         <button type="button" disabled={!!conto} onClick={chiudi}>
           Annulla
@@ -272,7 +272,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
               else setAltri({ aperta, scelte: az.registro!.scelte });
             }}
           >
-            Prendi altri regni e città…
+            Importa altri regni e città…
           </button>
         )}
       </section>
@@ -314,7 +314,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
                 })
               }
             >
-              {lavoro || "Riporta nella mappa"}
+              {lavoro || "Salva le modifiche nella mappa"}
             </button>
           </>
         )}
@@ -327,12 +327,12 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
           onClick={() =>
             new Conferma(
               p.app,
-              "Togliere quello che viene dalla mappa?",
+              "Rimuovere l'importazione?",
               [
                 "Le note che non hai mai toccato vanno nel cestino, col file della mappa. Quelle che hai cambiato restano.",
                 "Serve a ricominciare, con un'altra mappa o altre scelte.",
               ],
-              "Togli",
+              "Rimuovi",
               () =>
                 void az.togli().then(({ tolte, rimaste }) => {
                   new Notice(
@@ -344,7 +344,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
             ).open()
           }
         >
-          Togli quello che viene dalla mappa…
+          Rimuovi l'importazione…
         </button>
       </section>
     </div>

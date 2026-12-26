@@ -10,7 +10,7 @@ import { Icona, Md } from "../viste/comuni";
 import { Oggi } from "../viste/oggi";
 import { Stagione } from "../viste/stagione";
 
-/** «Fai passare il tempo»: prima si vede che cosa succederebbe, poi si decide. */
+/** «Avanza il tempo»: prima si vede che cosa succederebbe, poi si decide. */
 export class FinestraTempo extends Modal {
   constructor(
     private p: Nucleo,
@@ -20,7 +20,7 @@ export class FinestraTempo extends Modal {
     super(p.app);
   }
   onOpen() {
-    this.setTitle("Il tempo passa");
+    this.setTitle("Avanza il tempo");
     render(<Passa p={this.p} inizio={this.giorni} perche={this.perche} chiudi={() => this.close()} />, this.contentEl);
     // I giorni sono già quelli giusti: resta solo da dire di sì.
     if (this.perche) window.setTimeout(() => this.contentEl.querySelector<HTMLElement>(".mod-cta")?.focus());
@@ -138,10 +138,10 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
       </section>
       <div class="gdr-riga">
         <button class="mod-cta" onClick={() => void vai(false)}>
-          <Icona nome="hourglass" /> Fai passare il tempo
+          <Icona nome="hourglass" /> Avanza il tempo
         </button>
         {righe.length > 0 && p.indice.ultimaSessione() && (
-          <button onClick={() => void vai(true)}>E scrivilo nella sessione</button>
+          <button onClick={() => void vai(true)}>Avanza e annota nella sessione</button>
         )}
       </div>
     </div>

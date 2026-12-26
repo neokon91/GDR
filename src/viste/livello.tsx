@@ -78,7 +78,7 @@ export function Livello({
       <div class="gdr-riga gdr-livello">
         <span class="gdr-piano">Livelli: {chi.map((n, i) => `${n.nome} ${livelli[i] ?? "senza"}`).join(", ")}</span>
         <button class="gdr-piccolo" onClick={() => scrivi((ora) => ora && Math.min(20, ora + 1))}>
-          Tutti salgono di uno
+          Tutti +1 livello
         </button>
       </div>
       {sale}
