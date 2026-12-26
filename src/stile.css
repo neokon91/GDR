@@ -2071,3 +2071,43 @@ button.gdr-segnaposto::after {
   color: var(--text-normal);
   white-space: nowrap;
 }
+
+/* In un gioco scritto dall'utente i nomi possono essere lunghi. */
+.gdr-giocante dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La stessa forma del primo avvio, in una finestra. */
+.modal .gdr-avvio {
+  display: grid;
+  gap: var(--size-4-3);
+  max-width: none;
+}
+.modal .gdr-avvio p {
+  margin: 0;
+}
+
+/* Un file di `_gdr`: si scrive come in un editor di codice. */
+.gdr-file {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-file textarea {
+  width: 100%;
+  height: 50vh;
+  resize: vertical;
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  tab-size: 2;
+}
+.gdr-file ul {
+  margin: 0;
+  max-height: 8em;
+  overflow-y: auto;
+  color: var(--text-error);
+}
+.gdr-file p {
+  margin: 0;
+}

@@ -8,11 +8,15 @@ import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import TIPI from "../../dati/tipi.yaml";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
 import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
+import { scriviGioco, type BozzaGioco } from "../cuore/nuovo-gioco";
+import { forse } from "../cuore/regole";
 import { oggetto, testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 
 const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
 const MODULI = [CAIRN, DND55];
+const CARTELLA = "_gdr/moduli";
+const TIPI_MIEI = "_gdr/tipi.yaml";
 
 export class Configurazione {
   modello: Modello = { tipi: [], relazioni: [] };
@@ -30,6 +34,10 @@ export class Configurazione {
   get modulo(): Modulo | null {
     return this.moduli.find((m) => m.id === this.p.dati.gioco) ?? null;
   }
+  /** Se il gioco è uno di quelli del plugin. */
+  diSerie(id: string): boolean {
+    return MODULI.some((x) => testo(oggetto(parse(x)).id) === id);
+  }
   tipo(id: string): Tipo | undefined {
     return this.modello.tipi.find((t) => t.id === id);
   }
@@ -43,13 +51,13 @@ export class Configurazione {
     }));
   }
 
+  private accesi = () => this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
   async carica() {
     const guai: string[] = [];
     const { adapter } = this.p.app.vault;
     const leggi = async (path: string) => ((await adapter.exists(path)) ? adapter.read(path) : null);
-    const utente = await leggi("_gdr/tipi.yaml");
-    const accesi = this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
-    this.modello = leggiModello(TIPI, utente, guai, accesi);
+    const utente = await leggi(TIPI_MIEI);
+    this.modello = leggiModello(TIPI, utente, guai, this.accesi());
     // Le cartelle che l'utente ha rinominato o spostato.
     for (const t of this.modello.tipi) t.cartella = this.p.dati.cartelle[t.id] ?? t.cartella;
     this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
@@ -76,18 +84,11 @@ export class Configurazione {
       const m = leggiModulo(y, "di serie", guai);
       if (m) moduli.set(m.id, m);
     }
-    for (const f of await this.elenca("_gdr/moduli", /\.ya?ml$/)) {
-      const scritto = await this.p.app.vault.adapter.read(f),
-        base = chiModifica(scritto),
-        diSerie = MODULI.find((x) => testo(oggetto(parse(x)).id) === base);
-      if (base && !diSerie) {
-        guai.push(`${f}: modifica «${base}», che non è un modulo di serie`);
-        continue;
-      }
-      const m = leggiModulo(diSerie ?? scritto, f.split("/").pop()!, guai, diSerie ? scritto : "");
+    for (const f of await this.elenca(CARTELLA, /\.ya?ml$/)) {
+      const m = this.unModulo(f, await this.p.app.vault.adapter.read(f), guai);
       if (!m) continue;
       if (dellUtente.has(m.id)) {
-        guai.push(`${f}: l'id «${m.id}» c'è già`);
+        guai.push(`${f.split("/").pop()!}: c'è già un altro file per il gioco «${m.id}»`);
         continue;
       }
       moduli.set(m.id, m);
@@ -96,23 +97,100 @@ export class Configurazione {
     return [...moduli.values()].sort(perNome);
   }
 
-  /** Una copia da modificare del gioco attuale (o del primo): non sovrascrive mai. */
-  async copiaModulo() {
-    const id = this.p.dati.gioco || "cairn";
-    const yaml = MODULI.find((x) => testo(oggetto(parse(x)).id) === id);
-    const path = `_gdr/moduli/${id}.yaml`;
-    if (!yaml) {
-      new Notice("Questo modulo è già un file tuo, nella cartella _gdr/moduli.");
-      return;
+  private unModulo(path: string, scritto: string, guai: string[]): Modulo | null {
+    const file = path.split("/").pop()!,
+      base = chiModifica(scritto),
+      diSerie = MODULI.find((x) => testo(oggetto(parse(x)).id) === base);
+    if (base && !diSerie) {
+      guai.push(`${file}: modifica «${base}», che non è un gioco di serie`);
+      return null;
     }
-    await this.copia(path, yaml, "Per un gioco nuovo cambia l'id.");
+    const m = leggiModulo(diSerie ?? scritto, file, guai, diSerie ? scritto : "");
+    // Anche un tipo di un pacchetto spento va bene: qui interessa solo se il nome esiste.
+    const tipi = [...leggiModello(TIPI, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
+      (t) => t.id,
+    );
+    for (const t of new Set([m?.campi, m?.tiri, m?.schede].flatMap((x) => Object.keys(x ?? {}))))
+      if (!tipi.includes(t)) {
+        const suo = forse(t, tipi);
+        guai.push(`${file}: «${t}» non è un tipo di nota${suo && `. Forse «${suo}»?`}`);
+      }
+    return m;
+  }
+
+  // --- I file dell'utente ---
+  /** Che cosa non va in un file di `_gdr`, prima di salvarlo. */
+  prova(path: string, scritto: string): string[] {
+    const guai: string[] = [];
+    if (path.startsWith(CARTELLA)) this.unModulo(path, scritto, guai);
+    else leggiModello(TIPI, scritto, guai, this.accesi());
+    return guai;
+  }
+  /** I file che si possono cambiare dalle impostazioni. */
+  async mieiFile(): Promise<string[]> {
+    const { adapter } = this.p.app.vault;
+    return [...((await adapter.exists(TIPI_MIEI)) ? [TIPI_MIEI] : []), ...(await this.elenca(CARTELLA, /\.ya?ml$/))];
+  }
+  async scrivi(path: string, scritto: string) {
+    await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
+    await this.p.app.vault.adapter.write(path, scritto);
+    await this.carica();
+    await this.p.manutenzione.aggiornaTabelle();
+  }
+  /** Nel cestino di Obsidian. I valori di quel gioco restano nelle note, e tornano se il file torna. */
+  async cestina(path: string) {
+    await this.p.app.vault.adapter.trashLocal(path);
+    await this.carica();
+    if (!this.modulo && this.p.dati.gioco) {
+      this.p.dati.gioco = "";
+      await this.p.salva();
+    }
+  }
+  /** Scrive un gioco nuovo e ne torna l'id. */
+  async nuovoGioco(b: BozzaGioco): Promise<string> {
+    const { id, yaml } = scriviGioco(b, new Set(this.moduli.map((m) => m.id)));
+    await this.scrivi(await this.libero(id), yaml);
+    return id;
+  }
+  /** Un gioco scritto da altri. Dice che cosa non va, e non sovrascrive quello che c'è. */
+  async installa(nome: string, scritto: string): Promise<Modulo | null> {
+    const guai: string[] = [],
+      m = this.unModulo(nome, scritto, guai);
+    if (!m) {
+      new Notice(guai[0] ?? `${nome}: non è un gioco`);
+      return null;
+    }
+    await this.scrivi(await this.libero(nome.replace(/\.ya?ml$/i, "")), scritto);
+    return m;
+  }
+  private async libero(nome: string): Promise<string> {
+    const { adapter } = this.p.app.vault;
+    let path = `${CARTELLA}/${nome}.yaml`;
+    for (let n = 2; await adapter.exists(path); n++) path = `${CARTELLA}/${nome}-${n}.yaml`;
+    return path;
+  }
+  /** Un file da modificare: se non c'è lo prepara. Torna dove sta. */
+  private async prepara(path: string, scritto: string): Promise<string> {
+    const { adapter } = this.p.app.vault;
+    if (!(await adapter.exists(path))) {
+      await this.p.note.cartella(CARTELLA);
+      await adapter.write(path, scritto);
+    }
+    return path;
+  }
+  /** Il gioco di serie scelto, copiato per intero: da lì in poi non si aggiorna più col plugin. */
+  async copiaModulo(): Promise<string | null> {
+    const { gioco } = this.p.dati,
+      yaml = MODULI.find((x) => testo(oggetto(parse(x)).id) === gioco);
+    return yaml ? this.prepara(`${CARTELLA}/${gioco}.yaml`, yaml) : null;
   }
   /** Un file per le regole della casa: solo quello che cambia, così il resto si aggiorna col plugin. */
-  async regoleDellaCasa() {
-    const id = this.p.dati.gioco || "dnd55",
-      nome = this.moduli.find((m) => m.id === id)?.nome ?? id;
-    await this.copia(
-      `_gdr/moduli/${id}-casa.yaml`,
+  async regoleDellaCasa(): Promise<string | null> {
+    const { gioco: id } = this.p.dati;
+    if (!this.diSerie(id)) return null;
+    const nome = this.modulo?.nome ?? id;
+    return this.prepara(
+      `${CARTELLA}/${id}-casa.yaml`,
       `# Le vostre regole per ${nome}: scrivete solo quello che cambia, il resto resta com'è.
 # Togliete il cancelletto dalle righe che vi servono.
 modifica: ${id}
@@ -131,25 +209,11 @@ regole:
 #   personaggio:
 #     sanita: { etichetta: Sanità, tipo: numero, per: [giocante] }
 `,
-      "",
     );
   }
   async scriviCalendario(yaml: string) {
     await this.p.note.cartella("_gdr");
     await this.p.app.vault.adapter.write("_gdr/calendario.yaml", yaml);
     await this.carica();
-  }
-  private async copia(path: string, testo: string, consiglio: string) {
-    const { adapter } = this.p.app.vault;
-    if (await adapter.exists(path)) {
-      new Notice(`C'è già: ${path}`);
-      return;
-    }
-    await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
-    await adapter.write(path, testo);
-    new Notice(
-      `Copiato in ${path}. Obsidian non mostra questi file: aprilo con un editor di testo, poi premi Rileggi. ${consiglio}`,
-      10000,
-    );
   }
 }

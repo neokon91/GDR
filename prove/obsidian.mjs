@@ -70,7 +70,7 @@ export async function apri(esistente = "") {
     rmSync(lavoro, { recursive: true, force: true });
   };
   let browser;
-  for (let i = 0; i < 60 && !browser; i++) {
+  for (let i = 0; i < 150 && !browser; i++) {
     await new Promise((ok) => setTimeout(ok, 1000));
     browser = await chromium.connectOverCDP(`http://localhost:${PORTA}`).catch(() => undefined);
   }

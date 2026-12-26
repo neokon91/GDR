@@ -1,5 +1,6 @@
 // CALENDARIO del mondo: date scritte a parole, contate in giorni. Un giorno è un numero intero.
-import { parse, stringify } from "yaml";
+import { stringify } from "yaml";
+import { leggiCorpo } from "./blocchi";
 import { piano } from "./catalogo";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -54,9 +55,9 @@ export function daBozza(b: Bozza, guai: string[]): string | null {
 function prova(yaml: string, guai: string[]): Calendario | null {
   let g: Dati;
   try {
-    g = oggetto(parse(yaml));
+    g = leggiCorpo(yaml);
   } catch (e) {
-    guai.push(`calendario.yaml: ${(e as Error).message.split("\n")[0]}`);
+    guai.push(`calendario.yaml: ${(e as Error).message}`);
     return null;
   }
   const mesi = lista(g.mesi).map((x) => ({ nome: testo(oggetto(x).nome), giorni: numero(oggetto(x).giorni) ?? 0 }));

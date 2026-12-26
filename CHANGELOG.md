@@ -4,6 +4,15 @@
 
 In preparazione.
 
+**Novità**
+
+- **Il tuo gioco:** «Un altro gioco», nelle impostazioni o al primo avvio, chiede come si tira e quali valori ha un personaggio. Ne vengono scheda, tiri e statistiche delle creature, per giochi come Pathfinder, Il richiamo di Cthulhu o uno inventato da voi. Un gioco scritto da altri si aggiunge aprendo il suo file.
+- **Regole e giochi dentro Obsidian:** i file si cambiano da una finestra, anche dal telefono, e mentre scrivi dice che cosa non va e a quale riga. Prima serviva un editor di testo.
+
+**Correzioni**
+
+- **File scritti male:** gli errori sono tutti in italiano. Una parola sbagliata in un gioco, come «campo» per «campi», prima passava in silenzio.
+
 ## 0.2.0
 
 **Novità**

@@ -1542,6 +1542,71 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
   }, scena);
 });
 
+prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia senza uscire da Obsidian", async () => {
+  const { qui, dentro, attendi, nota, pagina } = o;
+  const prima = await dentro((n) => n.dati.gioco);
+  await dentro(() => app.setting.open());
+  await attendi(2500);
+  // Le impostazioni hanno una finestra loro; le nostre si aprono in quella che si sta usando.
+  const finestra =
+    pagina
+      .context()
+      .pages()
+      .find((x) => x !== pagina) ?? pagina;
+  await finestra.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await finestra.locator(".vertical-tab-nav-item", { hasText: "GDR" }).click();
+  const premi = (nome) => finestra.getByRole("button", { name: nome, exact: true }).last().click({ timeout: 15000 });
+  await premi("Crea");
+  await finestra.locator("#gdr-gioco-nome").fill("Prove d'orrore");
+  await finestra.locator("#gdr-gioco-modo").selectOption("sotto");
+  await finestra.locator("#gdr-gioco-valori").fill("Mente, Tipo");
+  await finestra.locator("#gdr-gioco-punti").fill("PF, Sanità");
+  await premi("Crea il gioco");
+  await attendi(2000);
+  assert.deepEqual(await dentro((n) => [n.dati.gioco, n.config.guai]), ["prove_d_orrore", []]);
+
+  // Un errore si dice mentre si scrive, e chiudendo non si perde niente senza saperlo.
+  await premi("Modifica");
+  const area = finestra.locator(".gdr-file textarea"),
+    scritto = await area.inputValue();
+  await area.fill(scritto.replace("campi:", "campo:"));
+  await finestra.getByText("Forse «campi»?").waitFor({ timeout: 5000 });
+  await area.fill(scritto.replace("dado: 1d100", "dado: 1d20"));
+  await area.press("Escape");
+  await finestra.getByText("Chiudere senza salvare?").waitFor({ timeout: 5000 });
+  await premi("Annulla");
+  await premi("Salva");
+  await attendi(1500);
+  assert.equal(await dentro((n) => n.config.modulo.dado), "1d20");
+
+  await dentro((n) => n.note.crea("creatura", "Cosa nel pozzo", {}));
+  await attendi(1200);
+  await dentro(async (n) => {
+    const nota = n.indice.tutte().find((x) => x.nome === "Cosa nel pozzo");
+    await n.agganci.aMano(nota, "mente", 35);
+  });
+  await attendi(1500);
+  await nota("Cosa nel pozzo");
+  await qui("[role=tab]", { hasText: "Gioco" }).click();
+  await qui(".gdr-gioco button", { hasText: "Mente" }).waitFor({ timeout: 10000 });
+
+  // Cestinato il file, il gioco non è più scelto; quello che è scritto nella nota resta.
+  await finestra.locator('[aria-label^="Cestina prove_d_orrore"]').last().click();
+  await premi("Cestina");
+  await attendi(1500);
+  const dopo = await dentro(async (n, gioco) => {
+    const f = n.indice.tutte().find((x) => x.nome === "Cosa nel pozzo").file,
+      testo = await app.vault.read(f),
+      ora = n.dati.gioco;
+    await app.vault.delete(f);
+    n.dati.gioco = gioco;
+    await n.salva();
+    app.setting.close();
+    return [ora, /35/.test(testo)];
+  }, prima);
+  assert.deepEqual(dopo, ["", true]);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

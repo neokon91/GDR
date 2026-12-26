@@ -70,7 +70,7 @@ vault/            i file con cui nasce il vault
 ```
 
 Dove mettere le mani: una regola nuova va in `cuore/` col suo test; un'azione dell'utente in un servizio; un
-gioco nuovo è un file in `dati/moduli/`, da aggiungere in `servizi/configurazione.ts`. `strumenti/impronte.json`
+gioco di serie è un file in `dati/moduli/`, da aggiungere in `servizi/configurazione.ts`; quelli di chi usa il vault stanno in `_gdr/moduli/`, e `cuore/nuovo-gioco.ts` ne scrive uno da poche risposte. `strumenti/impronte.json`
 fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs` e cancella quel file.
 
 ## Regole

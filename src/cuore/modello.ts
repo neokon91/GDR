@@ -1,8 +1,9 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
-import { parse, stringify } from "yaml";
+import { stringify } from "yaml";
+import { leggiCorpo } from "./blocchi";
 import { controlla, rendi } from "./modelli";
 import { leggiRighe } from "./meccaniche";
-import { leggiRegole, type Regole } from "./regole";
+import { forse, leggiRegole, type Regole } from "./regole";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Campo = {
@@ -160,7 +161,7 @@ export type Modulo = {
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
-const ID = /^[a-z][a-z0-9_]*$/;
+export const ID = /^[a-z][a-z0-9_]*$/;
 const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "righe", "coppie", "voci"]);
 const DI_UN_CAMPO = new Set([
   "etichetta",
@@ -177,7 +178,7 @@ const DI_UN_CAMPO = new Set([
   "pannello",
 ]);
 /** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
-const RISERVATE = new Set([
+export const RISERVATE = new Set([
   "tipo",
   "gioco",
   "agganci",
@@ -441,13 +442,13 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
   let extra: Dati = {};
   if (utente) {
     try {
-      extra = oggetto(parse(utente));
+      extra = leggiCorpo(utente);
     } catch (e) {
-      guai.push(`_gdr/tipi.yaml: ${(e as Error).message.split("\n")[0]}`);
+      guai.push(`_gdr/tipi.yaml: ${(e as Error).message}`);
     }
   }
   const grezzo = fondi(
-    pacchetti.reduce((m, p) => fondi(m, oggetto(parse(p))), oggetto(parse(base))),
+    pacchetti.reduce((m, p) => fondi(m, leggiCorpo(p)), leggiCorpo(base)),
     extra,
   );
   const vocabolario = oggetto(grezzo.campi);
@@ -590,10 +591,25 @@ function aggancio(a: Dati, tipo: string, suoi: Campo[], tutti: string[], file: s
   };
 }
 
+const DI_UN_MODULO = [
+  "id",
+  "nome",
+  "dado",
+  "campi",
+  "tiri",
+  "schede",
+  "statblock",
+  "atlas",
+  "agganci",
+  "uniscono",
+  "raccoglie",
+  "generatori",
+  "regole",
+];
 /** L'id del modulo che questo file modifica, se dice `modifica: dnd55`; altrimenti è un modulo intero. */
 export function chiModifica(yaml: string): string {
   try {
-    return testo(oggetto(parse(yaml)).modifica);
+    return testo(leggiCorpo(yaml).modifica);
   } catch {
     return "";
   }
@@ -602,19 +618,24 @@ export function chiModifica(yaml: string): string {
 export function leggiModulo(yaml: string, file: string, guai: string[], sopra = ""): Modulo | null {
   let g: Dati;
   try {
-    g = oggetto(parse(yaml));
+    g = leggiCorpo(yaml);
     if (sopra) {
-      const { modifica: _, ...suo } = oggetto(parse(sopra));
+      const { modifica: _, ...suo } = leggiCorpo(sopra);
       // Una voce ancora vuota, coi suggerimenti commentati, non cancella quelle di serie.
       g = fondi(g, Object.fromEntries(Object.entries(suo).filter(([, v]) => v !== null)));
     }
   } catch (e) {
-    guai.push(`${file}: ${(e as Error).message.split("\n")[0]}`);
+    guai.push(`${file}: ${(e as Error).message}`);
     return null;
   }
+  for (const k of Object.keys(g))
+    if (!DI_UN_MODULO.includes(k)) {
+      const suo = forse(k, DI_UN_MODULO);
+      guai.push(`${file}: «${k}» non si riconosce${suo && `. Forse «${suo}»?`}`);
+    }
   const id = testo(g.id);
   if (!ID.test(id)) {
-    guai.push(`${file}: manca un id valido`);
+    guai.push(`${file}: manca un id valido, con lettere minuscole, numeri e _`);
     return null;
   }
   const perTipo = <T>(v: unknown, f: (x: unknown, tipo: string) => T): Record<string, T> =>

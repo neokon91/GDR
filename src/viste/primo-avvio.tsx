@@ -1,5 +1,8 @@
 import { useState } from "preact/hooks";
+import { FinestraGioco } from "../finestre/nuovo-gioco";
 import type Nucleo from "../main";
+
+const ALTRO = "+";
 
 /** Quattro modi di cominciare, note già collegate. Tutto si può saltare tranne il nome del mondo. */
 export function PrimoAvvio({ p }: { p: Nucleo }) {
@@ -40,13 +43,24 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
       {riga("gdr-premessa", "Premessa", "L'ambientazione in una riga", premessa, setPremessa)}
       <label htmlFor="gdr-gioco">
         <b>Sistema di gioco</b>
-        <select id="gdr-gioco" class="dropdown" value={gioco} onChange={(e) => setGioco(e.currentTarget.value)}>
+        <select
+          id="gdr-gioco"
+          class="dropdown"
+          value={gioco}
+          onChange={(e) => {
+            if (e.currentTarget.value !== ALTRO) return setGioco(e.currentTarget.value);
+            // Se poi ci ripensa, l'elenco torna su quello di prima.
+            e.currentTarget.value = gioco;
+            new FinestraGioco(p, setGioco).open();
+          }}
+        >
           <option value="">Nessuno</option>
           {p.config.moduli.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}
             </option>
           ))}
+          <option value={ALTRO}>Un altro…</option>
         </select>
         {p.contenuti.raccolte.some((r) => r.gioco === gioco) && (
           <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Catalogo», nella Home.</small>

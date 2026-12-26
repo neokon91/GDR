@@ -1,5 +1,8 @@
 import { PluginSettingTab, requestUrl, Setting } from "obsidian";
 import { FinestraCalendario } from "./finestre/calendario";
+import { Conferma } from "./finestre/conferma";
+import { FinestraFile } from "./finestre/file";
+import { FinestraGioco } from "./finestre/nuovo-gioco";
 import { testo } from "./cuore/valori";
 import { dopo } from "./cuore/versioni";
 import type Nucleo from "./main";
@@ -28,6 +31,72 @@ export class Impostazioni extends PluginSettingTab {
       f.appendText(", scarica il file «gdr-aggiornamento» e scompattalo sopra il vault: le note non cambiano.");
     });
   }
+  private scegli(id: string) {
+    this.p.dati.gioco = id;
+    void this.p.salva().then(() => this.display());
+  }
+  private apriGioco() {
+    const i = createEl("input", { type: "file", attr: { accept: ".yaml,.yml" } });
+    i.onchange = async () => {
+      const f = i.files?.[0],
+        m = f && (await this.p.config.installa(f.name, await f.text()));
+      if (m) this.scegli(m.id);
+    };
+    i.click();
+  }
+  private async modifica(path: string | null) {
+    if (path) new FinestraFile(this.p, path, await this.p.app.vault.adapter.read(path), () => this.display()).open();
+  }
+  /** Quello che si può cambiare del gioco scelto, se è uno di serie. */
+  private regole(el: HTMLElement) {
+    const { config, dati } = this.p;
+    if (!config.diSerie(dati.gioco)) return;
+    const nome = config.modulo?.nome ?? dati.gioco;
+    new Setting(el)
+      .setName(`Regole della casa per ${nome}`)
+      .setDesc("Se giocate con regole modificate: scrivi solo quello che cambia, il resto continua ad aggiornarsi.")
+      .addButton((b) => b.setButtonText("Scrivi").onClick(async () => this.modifica(await config.regoleDellaCasa())));
+    new Setting(el)
+      .setName(`Riscrivere ${nome}`)
+      .setDesc("Una copia intera da cambiare come vuoi. Da lì in poi non si aggiorna più col plugin.")
+      .addButton((b) => b.setButtonText("Copia").onClick(async () => this.modifica(await config.copiaModulo())));
+  }
+  private async mieiFile(el: HTMLElement) {
+    const { config } = this.p,
+      file = await config.mieiFile();
+    for (const path of file) {
+      const nome = path.split("/").pop()!;
+      new Setting(el)
+        .setName(nome)
+        .setDesc(path)
+        .addButton((b) => b.setButtonText("Modifica").onClick(() => void this.modifica(path)))
+        .addExtraButton((b) =>
+          b
+            .setIcon("trash-2")
+            .setTooltip(`Cestina ${nome}`)
+            .onClick(() =>
+              new Conferma(
+                this.app,
+                `Cestinare ${nome}?`,
+                ["Finisce nella cartella .trash del vault. Quello che hai scritto nelle note resta."],
+                "Cestina",
+                () => void config.cestina(path).then(() => this.display()),
+              ).open(),
+            ),
+        );
+    }
+    if (file.length)
+      new Setting(el)
+        .setName("Rileggi i file")
+        .setDesc("Se li hai cambiati fuori da Obsidian.")
+        .addButton((b) =>
+          b.setButtonText("Rileggi").onClick(async () => {
+            await config.carica();
+            await this.p.manutenzione.aggiornaTabelle();
+            this.display();
+          }),
+        );
+  }
   display() {
     const { containerEl: el, p } = this;
     el.empty();
@@ -43,7 +112,8 @@ export class Impostazioni extends PluginSettingTab {
         for (const m of p.config.moduli) d.addOption(m.id, m.nome);
         d.setValue(p.dati.gioco).onChange((v) => {
           p.dati.gioco = v;
-          void p.salva();
+          // Anche le regole qui sotto sono di quel gioco.
+          void p.salva().then(() => this.display());
         });
       });
     new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
@@ -105,29 +175,15 @@ export class Impostazioni extends PluginSettingTab {
           b.setDisabled(false);
         }),
       );
-    new Setting(el).setName("Per chi modifica i file").setHeading();
+    new Setting(el).setName("Giochi e regole").setHeading();
     new Setting(el)
-      .setName("Modifica o aggiungi un gioco")
-      .setDesc(
-        "Copia il modulo del gioco scelto nella cartella _gdr/moduli. Si apre con un editor di testo, fuori da Obsidian.",
-      )
-      .addButton((b) => b.setButtonText("Copia").onClick(() => void p.config.copiaModulo()));
-    new Setting(el)
-      .setName("Regole della casa")
-      .setDesc(
-        "Se giocate con regole modificate: un file dove scrivere solo quello che cambia, in _gdr/moduli. Il resto continua ad aggiornarsi col plugin.",
-      )
-      .addButton((b) => b.setButtonText("Prepara il file").onClick(() => void p.config.regoleDellaCasa()));
-    new Setting(el)
-      .setName("Rileggi tipi e moduli")
-      .setDesc("Dopo aver cambiato a mano un file nella cartella _gdr.")
-      .addButton((b) =>
-        b.setButtonText("Rileggi").onClick(async () => {
-          await p.config.carica();
-          await p.manutenzione.aggiornaTabelle();
-          this.display();
-        }),
-      );
+      .setName("Un altro gioco")
+      .setDesc("Dici come si tira e quali valori ha, oppure apri il file di un gioco scritto da qualcun altro.")
+      .addButton((b) => b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()))
+      .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco()));
+    if (p.dati.gioco) this.regole(el);
+    const miei = el.createDiv();
+    void this.mieiFile(miei);
     if (p.config.guai.length) {
       new Setting(el).setName("Da correggere").setHeading();
       const ul = el.createEl("ul");
