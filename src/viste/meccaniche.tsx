@@ -28,6 +28,7 @@ import { PannelloAvventura } from "./avventura";
 import { CampoNota } from "./campo";
 import { BancoVendita } from "./bottega";
 import { Spartisci } from "./bottino";
+import { RegoleAlTavolo, Tracce } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Conseguenze } from "./conseguenze";
 import { Famiglia } from "./famiglia";
@@ -554,6 +555,13 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   tesoro: Tesoro,
   bottega: InVendita,
   cassa: ({ p, nota }) => (p.cassa.dove()?.file === nota.file ? <CassaDelGruppo p={p} /> : null),
+  aggiunte: ({ p, nota }) =>
+    p.cassa.dove()?.file === nota.file ? (
+      <>
+        <RegoleAlTavolo p={p} />
+        <Tracce p={p} nota={nota} />
+      </>
+    ) : null,
   reputazione: Reputazione,
   trattativa: PannelloTrattativa,
   carattere: Carattere,

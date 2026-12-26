@@ -1,7 +1,7 @@
 import type { TFile } from "obsidian";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { conDadi } from "../cuore/catalogo";
-import { tira } from "../cuore/dadi";
+import { conta, tira } from "../cuore/dadi";
 import { leggiGioco, modelloAtlas } from "../cuore/gioco";
 import { rendi, rendiCompleto } from "../cuore/modelli";
 import { oggetto, pieno, testo, type Dati } from "../cuore/valori";
@@ -140,8 +140,8 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     const r = t.riesce ? rendiCompleto(t.riesce, dati) : "";
     // Un valore che non è un dado («tagliente») non diventa un bottone che non funziona.
     // Nello statblock di Atlas i dadi si tirano già; qui restano solo i tiri che riescono o falliscono.
-    if (daAtlas && !r) return [];
-    return f && r !== null && tira(f) ? [{ nome: t.nome, f, r }] : [];
+    if (daAtlas && !r && !t.gradi) return [];
+    return f && r !== null && tira(f) ? [{ nome: t.nome, f, r, gradi: t.gradi }] : [];
   });
   return (
     <div class="gdr-gioco">
@@ -196,10 +196,13 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
       {!apri && tiri.length > 0 && (
         <div class="gdr-riga">
           {tiri.map((t) => (
-            <button key={t.nome} onClick={() => p.dadi.tira(t.f, `${nota.nome}: ${t.nome}`, t.r)}>
+            <button
+              key={t.nome}
+              onClick={() => p.dadi[t.gradi ? "prova" : "tira"](t.f, `${nota.nome}: ${t.nome}`, t.r)}
+            >
               {t.nome}{" "}
               <small>
-                {t.f}
+                {conta(t.f) ? t.f.replace(/s(\d+)$/, ", da $1 in su") : t.f}
                 {t.r && ` ${t.r}`}
               </small>
             </button>

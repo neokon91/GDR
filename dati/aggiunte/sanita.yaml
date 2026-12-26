@@ -1,0 +1,13 @@
+id: sanita
+nome: Sanità
+descrizione: La mente si consuma davanti a quello che non dovrebbe esistere. Ognuno ha il suo massimo.
+tracce:
+  sanita:
+    nome: Sanità
+    massimo: 60
+    suo_massimo: true
+    scende: true
+    soglie:
+      0: Non è più in sé, lo conduce il master
+      20: Vede e sente cose, e non sa quali sono vere
+      40: Ha una paura precisa che lo tradisce

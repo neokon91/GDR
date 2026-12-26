@@ -601,7 +601,7 @@ tipi:
         "Una fazione": { tipo: fazione }
         "Una divinità": { tipo: divinita }
         "Un'epoca": { tipo: epoca }
-    pannelli: [cassa]
+    pannelli: [cassa, aggiunte]
     linguette:
       Ambientazione: [Ambientazione, Magia e tecnica, mappa]
       Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
@@ -1755,7 +1755,7 @@ tipi:
       aggiungi:
         "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
         "Una missione": { tipo: missione, relazione: -campagna }
-    pannelli: [campagna, cassa]
+    pannelli: [campagna, cassa, aggiunte]
     linguette:
       Storia: [Storia]
       Al tavolo: [Gruppo, Sicurezza al tavolo, assi]

@@ -3,12 +3,19 @@ import { Document, isCollection, isPair, isScalar, visit } from "yaml";
 import { ID, RISERVATE } from "./modello";
 import type { Dati } from "./valori";
 
-/** Come si legge un tiro: dado più valore, dado più il modificatore di un punteggio, dado non oltre il valore. */
-export type Modo = "somma" | "modificatore" | "sotto" | "nessuno";
+/**
+ * Come si legge un tiro: dado più valore, dado più il modificatore di un punteggio, dado non oltre il valore, dado più valore a
+ * fasce, tanti dadi quanto il valore contando quelli alti.
+ */
+export type Modo = "somma" | "modificatore" | "sotto" | "fasce" | "mucchio" | "nessuno";
 export type BozzaGioco = {
   nome: string;
   modo: Modo;
   dado: string;
+  /** Da quanto in su un dado del mucchio è un successo. */
+  da: string;
+  /** Quanto bene riesce, dove il modo lo lascia scegliere. */
+  gradi: boolean;
   /** Quello che si tira, separato da virgole. */
   valori: string;
   /** Quello che cala e risale: ognuno ha il suo massimo. */
@@ -16,8 +23,30 @@ export type BozzaGioco = {
   /** Il resto, da scrivere e basta. */
   altro: string;
 };
-export const DADO: Record<Modo, string> = { somma: "1d20", modificatore: "1d20", sotto: "1d100", nessuno: "1d20" };
-export const BOZZA: BozzaGioco = { nome: "", modo: "somma", dado: "", valori: "", punti: "PF", altro: "" };
+export const DADO: Record<Modo, string> = {
+  somma: "1d20",
+  modificatore: "1d20",
+  sotto: "1d100",
+  fasce: "2d6",
+  mucchio: "1d6",
+  nessuno: "1d20",
+};
+/** Che cosa aggiungono i gradi, per i modi in cui si possono scegliere. */
+export const GRADI: Partial<Record<Modo, string>> = {
+  somma: "Critico e disastro a 10 punti dalla difficoltà",
+  modificatore: "Critico e disastro a 10 punti dalla difficoltà",
+  sotto: "Successo arduo (metà del valore) ed estremo (un quinto)",
+};
+export const BOZZA: BozzaGioco = {
+  nome: "",
+  modo: "somma",
+  dado: "",
+  da: "6",
+  gradi: false,
+  valori: "",
+  punti: "PF",
+  altro: "",
+};
 
 /** «Volontà di ferro» -> `volonta_di_ferro`, senza ripetere un nome già preso né uno che il nucleo usa per sé. */
 export function chiaveDi(nome: string, presi: ReadonlySet<string>): string {
@@ -46,6 +75,27 @@ const nomi = (s: string): string[] => [
 const aGruppi = <T>(x: T[], n: number): T[][] =>
   Array.from({ length: Math.ceil(x.length / n) }, (_, i) => x.slice(i * n, i * n + n));
 
+function gradiDi(b: BozzaGioco, dado: string): Dati | Dati[] | null {
+  if (b.modo === "fasce")
+    return [{ nome: "Riesce", se: ">= 10" }, { nome: "Riesce, ma a un prezzo", se: ">= 7" }, { nome: "Fallisce" }];
+  if (b.modo === "mucchio") return [{ nome: "Riesce", se: ">= 1" }, { nome: "Fallisce" }];
+  if (!b.gradi || !GRADI[b.modo]) return null;
+  if (b.modo !== "sotto") return { margine: 10 };
+  const cento = /^1?d(100|%)$/i.test(dado);
+  return [
+    { nome: "Critico", se: "= 1" },
+    ...(cento
+      ? [
+          { nome: "Disastro", se: "= 100" },
+          { nome: "Disastro", se: ">= 96 e valore < 50" },
+        ]
+      : []),
+    { nome: "Successo estremo", se: "<= valore/5" },
+    { nome: "Successo arduo", se: "<= valore/2" },
+    { nome: "Riesce", se: "<= valore" },
+    { nome: "Fallisce" },
+  ];
+}
 /** Un campo o un tiro per riga: `forza: { etichetta: Forza, tipo: numero }`. */
 function compatto(modulo: Dati): string {
   const doc = new Document(modulo),
@@ -89,12 +139,21 @@ export function scriviGioco(b: BozzaGioco, presi: ReadonlySet<string>): { id: st
     ...Object.fromEntries(altro.map(({ nome, k }) => [k, { etichetta: nome, tipo: "testo" }])),
     danno: { etichetta: "Danno", tipo: "testo", aiuto: "Es. 1d6+2" },
   };
-  const tiro = (k: string): Dati | null =>
-    b.modo === "sotto"
-      ? { formula: dado, riesce: `<= {{${k}}}` }
-      : b.modo === "nessuno"
-        ? null
-        : { formula: `${dado}{{${b.modo === "somma" ? "segno" : "mod"} ${k}}}` };
+  const facce = /d(\d+|%)/i.exec(dado)?.[1] ?? "6",
+    coi = gradiDi(b, dado),
+    gradi = coi && { gradi: true };
+  const tiro = (k: string): Dati | null => {
+    switch (b.modo) {
+      case "sotto":
+        return { formula: dado, riesce: `<= {{${k}}}`, ...gradi };
+      case "mucchio":
+        return { formula: `{{${k}}}d${facce}s${b.da.trim() || "6"}`, ...gradi };
+      case "nessuno":
+        return null;
+      default:
+        return { formula: `${dado}{{${b.modo === "modificatore" ? "mod" : "segno"} ${k}}}`, ...gradi };
+    }
+  };
   const tiri = [
     ...valori.flatMap(({ nome, k }) => {
       const t = tiro(k);
@@ -117,6 +176,7 @@ export function scriviGioco(b: BozzaGioco, presi: ReadonlySet<string>): { id: st
       oggetto: { danno: { etichetta: "Danno", tipo: "testo", per: ["arma"] } },
     },
     tiri: { personaggio: tiri, creatura: tiri, oggetto: [{ nome: "Danno", formula: "{{danno}}" }] },
+    ...(coi && { gradi: coi }),
     schede: { personaggio: righe.join("\n\n"), creatura: righe.join("\n\n") },
     // L'arma che uno possiede dice quanto male fa.
     agganci: { personaggio: [{ via: "possiede", serve: "danno", prendi: { danno: "danno" } }] },

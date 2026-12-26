@@ -90,9 +90,10 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 ## Personalizzazione
 
 - **Un altro gioco:** *Impostazioni → GDR Nucleo → Un altro gioco* crea quello che ti manca: dici come si tira, le caratteristiche e i punti, e ne vengono scheda e tiri per personaggi e creature. Token e statblock in Atlas restano per D&D e Cairn.
+- **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, e solo per la campagna che state giocando. Si segnano in «Gioca» e nella scheda di ogni giocante. «Una vostra» ne crea un'altra: un nome, un massimo, che cosa succede a certe soglie. Spegnerne una non cancella quello che avete segnato.
 - **Regole della casa:** se giocate a D&D 5.5e o a Cairn con modifiche, nelle stesse impostazioni «Regole della casa» apre un file dove scrivere solo quello che cambia: CD, soglie di difficoltà, valori in più nella scheda, botteghe, chi vive in quale terreno. Se qualcosa è sbagliato lo dice mentre scrivi. Il resto continua ad aggiornarsi.
 
-- **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo. *Copia* crea un modulo in `_gdr/moduli/`, da modificare con un editor di testo.
+- **Gioco:** si sceglie nelle impostazioni e si può cambiare senza modificare il mondo.
 - **Dal mondo alla scheda:** il mondo si scrive senza pensare a un gioco. La scheda prende da sola quello che le serve: dal popolo velocità, sensi e tratti, dalle lingue che parla, dalle armi e armature che possiede, dalla magia che usa, dalla creatura di cui è una variante. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
 - **«Prendi i numeri dal catalogo»:** una nota prende i numeri di una voce e resta quella che è. Il tuo popolo può avere quelli dei Nani, la tua spada quelli di una Spada lunga.
 - **Tipi, campi, legami e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze.

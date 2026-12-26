@@ -1,8 +1,8 @@
-// DADI: `2d6+3`, `4d6kh3` (tieni i 3 più alti), `2d20kl1`, somme di più gruppi.
+// DADI: `2d6+3`, `4d6kh3` (tieni i 3 più alti), `2d20kl1`, `5d6s6` (conta i 6), somme di più gruppi.
 export type Dado = { facce: number; valore: number; tenuto: boolean };
 export type Tiro = { formula: string; totale: number; dadi: Dado[]; bonus: number };
 
-const TERMINE = /([+-]?)(?:(\d{0,3})d(\d{1,4}|%)(?:(kh|kl)(\d{1,3}))?|(\d{1,6}))/gy;
+const TERMINE = /([+-]?)(?:(\d{0,3})d(\d{1,4}|%)(?:(kh|kl|s)(\d{1,4}))?|(\d{1,6}))/gy;
 
 /** Tira una formula; null se non è una formula di dadi. `caso` dà numeri in [0, 1). */
 export function tira(formula: string, caso: () => number = Math.random): Tiro | null {
@@ -32,14 +32,16 @@ export function tira(formula: string, caso: () => number = Math.random): Tiro | 
       valore: 1 + Math.floor(caso() * facce),
       tenuto: true,
     }));
-    if (m[4]) {
+    // Quelli che riescono si contano, invece di sommarli.
+    if (m[4] === "s") for (const d of gruppo) d.tenuto = d.valore >= Number(m[5]);
+    else if (m[4]) {
       const tieni = Math.min(n, Number(m[5]));
       const ordine = [...gruppo].sort((a, b) => (m![4] === "kh" ? b.valore - a.valore : a.valore - b.valore));
       ordine.slice(tieni).forEach((d) => {
         d.tenuto = false;
       });
     }
-    for (const d of gruppo) if (d.tenuto) totale += segno * d.valore;
+    for (const d of gruppo) if (d.tenuto) totale += segno * (m[4] === "s" ? 1 : d.valore);
     dadi.push(...gruppo);
     if (fino === f.length) break;
   }
@@ -62,6 +64,9 @@ export function riesce(totale: number, condizione: string | null | undefined): b
           ? totale > n
           : totale === n;
 }
+
+/** Se la formula conta i successi invece di sommare i dadi. */
+export const conta = (formula: string): boolean => /d[\d%]+s\d/i.test(formula);
 
 export const racconta = (t: Tiro): string =>
   t.dadi.map((d) => (d.tenuto ? String(d.valore) : `(${d.valore})`)).join(" + ") +

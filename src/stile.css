@@ -2111,3 +2111,58 @@ button.gdr-segnaposto::after {
 .gdr-file p {
   margin: 0;
 }
+
+/* Regole aggiuntive: caselle che si riempiono, e che cosa comporta. */
+.gdr-spunta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--size-4-2);
+  align-items: start;
+  margin-block: var(--size-4-2);
+}
+.gdr-spunta small {
+  display: block;
+}
+.gdr-tracce {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-traccia .gdr-riga {
+  gap: var(--size-2-2);
+}
+.gdr-traccia .gdr-riga {
+  flex-wrap: wrap;
+}
+.gdr-traccia-nome {
+  min-width: 9rem;
+}
+@container (max-width: 26rem) {
+  .gdr-traccia-nome {
+    flex-basis: 100%;
+  }
+}
+.gdr-tacche {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.gdr-tacche i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1px solid var(--text-faint);
+  border-radius: 3px;
+}
+.gdr-tacche .gdr-piena {
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+  background: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr input.gdr-numerino {
+  width: 4rem;
+}
+.gdr .gdr-pesa {
+  margin: 0;
+  color: var(--text-warning);
+}
+.gdr-suo-stato {
+  margin-block: var(--size-4-2);
+}

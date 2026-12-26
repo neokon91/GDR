@@ -1,0 +1,5 @@
+id: slancio
+nome: Slancio
+descrizione: Una riserva di tutto il gruppo. Cresce quando un tiro va molto bene, e chiunque può spenderla per aiutare.
+tracce:
+  slancio: { nome: Slancio, del: gruppo, massimo: 6 }

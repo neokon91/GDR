@@ -1607,6 +1607,60 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   assert.deepEqual(dopo, ["", true]);
 });
 
+prova(
+  "una regola aggiuntiva si accende per il gruppo, si segna al tavolo e si spegne senza perdere niente",
+  async () => {
+    const { qui, dentro, leggi, attendi, pagina, nota } = o;
+    const [chi, dove] = await dentro(async (n) => {
+      if (!n.indice.gruppo().length) await n.note.crea("personaggio", "Tilda", { genere: "giocante" });
+      await new Promise((ok) => setTimeout(ok, 1200));
+      n.apriHome();
+      return [n.indice.gruppo()[0].nome, n.cassa.dove().file.path];
+    });
+    await attendi(1500);
+    await qui("button", { hasText: "Regole aggiuntive" }).first().click();
+    for (const x of ["Stress", "Domande di fine sessione"]) {
+      await qui(".gdr-regole label", { hasText: x }).first().click();
+      await attendi(1000);
+    }
+    assert.match(await leggi(dove), /aggiunte:\n\s+- stress\n\s+- bilancio/);
+
+    await qui("button", { hasText: "Una vostra" }).first().click();
+    await pagina.locator("#gdr-regola-nome").fill("Sospetto");
+    await pagina.locator("#gdr-regola-del").selectOption("gruppo");
+    await pagina.locator("#gdr-regola-massimo").fill("3");
+    await pagina.locator("#gdr-regola-soglie").fill("1: li seguono");
+    await pagina.getByRole("button", { name: "Crea la regola" }).click();
+    await attendi(2000);
+    assert.deepEqual(await dentro((n) => [n.aggiunte.accese().map((a) => a.id), n.config.guai]), [
+      ["stress", "bilancio", "sospetto"],
+      [],
+    ]);
+
+    await dentro((n) => n.note.crea("sessione", "Serata di prova", {}));
+    await attendi(1500);
+    await nota("Serata di prova");
+    await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
+    await qui(`[aria-label="${chi}, Stress: più"]`).first().click();
+    await attendi(900);
+    await qui('[aria-label$=", Sospetto: più"]').first().click();
+    await qui(".gdr-pesa", { hasText: "Li seguono." }).first().waitFor({ timeout: 8000 });
+    await qui(".gdr-sessione [role=tab]", { hasText: "Chiudi" }).click();
+    await qui("label", { hasText: "Avete scoperto qualcosa" }).click();
+    await attendi(1200);
+    assert.match(await leggi("Sessioni/Serata di prova.md"), /si:\n\s+- .*Avete scoperto/);
+
+    const resta = await dentro(async (n) => {
+      for (const id of ["stress", "bilancio", "sospetto"]) await n.aggiunte.accendi(id, false);
+      await n.config.cestina("_gdr/aggiunte/sospetto.yaml");
+      await app.vault.delete(app.vault.getAbstractFileByPath("Sessioni/Serata di prova.md"));
+      await new Promise((ok) => setTimeout(ok, 1000));
+      return [n.aggiunte.accese().length, n.indice.gruppo()[0].fm.tracce];
+    });
+    assert.deepEqual(resta, [0, { stress: 1 }]);
+  },
+);
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

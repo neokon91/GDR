@@ -1,27 +1,38 @@
 // CONFIGURAZIONE: i tipi di nota, i giochi e i pacchetti; quelli di serie, e sopra quelli dell'utente in `_gdr/`.
 import { Notice } from "obsidian";
 import { parse } from "yaml";
+import BILANCIO from "../../dati/aggiunte/bilancio.yaml";
+import CORRUZIONE from "../../dati/aggiunte/corruzione.yaml";
+import DESTINO from "../../dati/aggiunte/destino.yaml";
+import SANITA from "../../dati/aggiunte/sanita.yaml";
+import SLANCIO from "../../dati/aggiunte/slancio.yaml";
+import STRESS from "../../dati/aggiunte/stress.yaml";
 import CALENDARIO from "../../dati/calendario.yaml";
 import CAIRN from "../../dati/moduli/cairn.yaml";
 import DND55 from "../../dati/moduli/dnd55.yaml";
 import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import TIPI from "../../dati/tipi.yaml";
+import { leggiAggiunta, scriviAggiunta, type Aggiunta, type BozzaAggiunta } from "../cuore/aggiunte";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
 import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
-import { scriviGioco, type BozzaGioco } from "../cuore/nuovo-gioco";
+import { chiaveDi, scriviGioco, type BozzaGioco } from "../cuore/nuovo-gioco";
 import { forse } from "../cuore/regole";
 import { oggetto, testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 
 const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
 const MODULI = [CAIRN, DND55];
+const AGGIUNTE = [STRESS, SANITA, CORRUZIONE, DESTINO, SLANCIO, BILANCIO];
 const CARTELLA = "_gdr/moduli";
+const LORO = "_gdr/aggiunte";
 const TIPI_MIEI = "_gdr/tipi.yaml";
 
 export class Configurazione {
   modello: Modello = { tipi: [], relazioni: [] };
   calendario: Calendario = leggiCalendario(CALENDARIO, null, []);
   moduli: Modulo[] = [];
+  /** Le regole che si possono accendere sopra il gioco: quelle di serie, poi quelle dell'utente. */
+  aggiunte: Aggiunta[] = [];
   /** Che cosa non va nei file dell'utente: si mostra nelle impostazioni. */
   guai: string[] = [];
   readonly pacchetti = Object.entries(PACCHETTI).map(([id, y]) => {
@@ -62,6 +73,7 @@ export class Configurazione {
     for (const t of this.modello.tipi) t.cartella = this.p.dati.cartelle[t.id] ?? t.cartella;
     this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
     this.moduli = await this.leggiModuli(guai);
+    this.aggiunte = await this.leggiAggiunte(guai);
     await this.p.contenuti.carica(guai);
     this.guai = guai;
     if (guai.length)
@@ -75,6 +87,19 @@ export class Configurazione {
     const { adapter } = this.p.app.vault;
     if (!(await adapter.exists(cartella))) return [];
     return (await adapter.list(cartella)).files.filter((f) => estensione.test(f)).sort();
+  }
+  /** Una dell'utente con lo stesso id prende il posto di quella di serie. */
+  private async leggiAggiunte(guai: string[]): Promise<Aggiunta[]> {
+    const tutte = new Map<string, Aggiunta>();
+    for (const y of AGGIUNTE) {
+      const a = leggiAggiunta(y, "di serie", guai);
+      if (a) tutte.set(a.id, a);
+    }
+    for (const f of await this.elenca(LORO, /\.ya?ml$/)) {
+      const a = leggiAggiunta(await this.p.app.vault.adapter.read(f), f.split("/").pop()!, guai);
+      if (a) tutte.set(a.id, a);
+    }
+    return [...tutte.values()];
   }
   /** I moduli di serie stanno nel plugin, così si aggiornano con lui; uno dell'utente con lo stesso id lo sostituisce. */
   private async leggiModuli(guai: string[]): Promise<Modulo[]> {
@@ -123,13 +148,18 @@ export class Configurazione {
   prova(path: string, scritto: string): string[] {
     const guai: string[] = [];
     if (path.startsWith(CARTELLA)) this.unModulo(path, scritto, guai);
+    else if (path.startsWith(LORO)) leggiAggiunta(scritto, path.split("/").pop()!, guai);
     else leggiModello(TIPI, scritto, guai, this.accesi());
     return guai;
   }
   /** I file che si possono cambiare dalle impostazioni. */
   async mieiFile(): Promise<string[]> {
     const { adapter } = this.p.app.vault;
-    return [...((await adapter.exists(TIPI_MIEI)) ? [TIPI_MIEI] : []), ...(await this.elenca(CARTELLA, /\.ya?ml$/))];
+    return [
+      ...((await adapter.exists(TIPI_MIEI)) ? [TIPI_MIEI] : []),
+      ...(await this.elenca(CARTELLA, /\.ya?ml$/)),
+      ...(await this.elenca(LORO, /\.ya?ml$/)),
+    ];
   }
   async scrivi(path: string, scritto: string) {
     await this.p.note.cartella(path.split("/").slice(0, -1).join("/"));
@@ -152,6 +182,12 @@ export class Configurazione {
     await this.scrivi(await this.libero(id), yaml);
     return id;
   }
+  /** Una regola aggiuntiva scritta dall'utente; torna il suo id. */
+  async nuovaAggiunta(b: BozzaAggiunta): Promise<string> {
+    const id = chiaveDi(b.nome, new Set(this.aggiunte.map((a) => a.id)));
+    await this.scrivi(await this.libero(id, LORO), scriviAggiunta(b, id));
+    return id;
+  }
   /** Un gioco scritto da altri. Dice che cosa non va, e non sovrascrive quello che c'è. */
   async installa(nome: string, scritto: string): Promise<Modulo | null> {
     const guai: string[] = [],
@@ -163,10 +199,10 @@ export class Configurazione {
     await this.scrivi(await this.libero(nome.replace(/\.ya?ml$/i, "")), scritto);
     return m;
   }
-  private async libero(nome: string): Promise<string> {
+  private async libero(nome: string, cartella = CARTELLA): Promise<string> {
     const { adapter } = this.p.app.vault;
-    let path = `${CARTELLA}/${nome}.yaml`;
-    for (let n = 2; await adapter.exists(path); n++) path = `${CARTELLA}/${nome}-${n}.yaml`;
+    let path = `${cartella}/${nome}.yaml`;
+    for (let n = 2; await adapter.exists(path); n++) path = `${cartella}/${nome}-${n}.yaml`;
     return path;
   }
   /** Un file da modificare: se non c'è lo prepara. Torna dove sta. */

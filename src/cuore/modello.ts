@@ -1,6 +1,7 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
+import { leggiGradi, type Gradi } from "./gradi";
 import { controlla, rendi } from "./modelli";
 import { leggiRighe } from "./meccaniche";
 import { forse, leggiRegole, type Regole } from "./regole";
@@ -119,7 +120,8 @@ export type Relazione = {
   /** Come si chiama quando la scrive una nota di questo tipo: un evento «si svolge a», non «si trova in». */
   per: Record<string, { etichetta: string; inversa: string }>;
 };
-export type Prova = { nome: string; formula: string; riesce: string };
+/** `gradi`: il risultato si legge coi gradi del gioco. */
+export type Prova = { nome: string; formula: string; riesce: string; gradi: boolean };
 /** Una relazione che porta valori nella scheda. In un modello, `da` è la nota a cui porta. */
 export type Aggancio = {
   /** Le relazioni da seguire, una dopo l'altra. */
@@ -144,6 +146,7 @@ export type Modulo = {
   dado: string;
   campi: Record<string, Campo[]>;
   tiri: Record<string, Prova[]>;
+  gradi: Gradi;
   schede: Record<string, string>;
   /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
   statblock: Record<string, string>;
@@ -188,6 +191,8 @@ export const RISERVATE = new Set([
   "cssclasses",
   "numero",
   "svelata",
+  "tracce",
+  "aggiunte",
   "mappa",
   "fonte",
   "statblock",
@@ -397,6 +402,7 @@ const PANNELLI = [
   "bottega",
   "tesoro",
   "cassa",
+  "aggiunte",
   "reputazione",
   "trattativa",
   "carattere",
@@ -597,6 +603,7 @@ const DI_UN_MODULO = [
   "dado",
   "campi",
   "tiri",
+  "gradi",
   "schede",
   "statblock",
   "atlas",
@@ -671,12 +678,18 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     tiri: perTipo(g.tiri, (x, t) =>
       lista(x)
         .map(oggetto)
-        .map((p) => ({ nome: testo(p.nome), formula: testo(p.formula), riesce: testo(p.riesce) }))
+        .map((p) => ({
+          nome: testo(p.nome),
+          formula: testo(p.formula),
+          riesce: testo(p.riesce),
+          gradi: p.gradi === true,
+        }))
         .filter(
           (p) =>
             p.nome && p.formula && buono(p.formula, t, `tiro «${p.nome}»`) && buono(p.riesce, t, `tiro «${p.nome}»`),
         ),
     ),
+    gradi: leggiGradi(g.gradi, file, guai),
     schede: perTipo(g.schede, (x, t) => (buono(testo(x), t, `scheda ${t}`) ? testo(x) : "")),
     statblock: perTipo(g.statblock, testo),
     atlas: oggetto(g.atlas),

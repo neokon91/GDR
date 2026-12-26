@@ -27,6 +27,7 @@ import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
+import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { Incarichi } from "./incarichi";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
@@ -339,6 +340,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
         </div>
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
+      <TracceDelGruppo p={p} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Incarichi p={p} path={path} inGioco={presenti} note={dati.note} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
@@ -513,6 +515,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
         )}
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
+      <Bilancio p={p} path={path} dati={dati} />
       <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       {appunti.length > 0 && (

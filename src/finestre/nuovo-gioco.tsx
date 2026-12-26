@@ -2,13 +2,15 @@ import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { tira } from "../cuore/dadi";
-import { BOZZA, DADO, type BozzaGioco, type Modo } from "../cuore/nuovo-gioco";
+import { BOZZA, DADO, GRADI, type BozzaGioco, type Modo } from "../cuore/nuovo-gioco";
 import type Nucleo from "../main";
 
 const MODI: [Modo, string][] = [
   ["somma", "Dado più valore: Forza 3 → 1d20+3"],
   ["modificatore", "Dado più modificatore: Forza 16 → 1d20+3"],
   ["sotto", "Riesce se il dado non supera il valore: Forza 55 → 1d100"],
+  ["fasce", "Dado più valore, a fasce: 10 o più, da 7 a 9, meno"],
+  ["mucchio", "Tanti dadi quanto il valore, contando quelli alti"],
   ["nessuno", "Nessun tiro, solo i numeri"],
 ];
 
@@ -41,7 +43,12 @@ export class FinestraGioco extends Modal {
 function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
   const [b, setB] = useState<BozzaGioco>(BOZZA),
     [via, setVia] = useState(false);
-  const riga = (k: "nome" | "dado" | "valori" | "punti" | "altro", etichetta: string, aiuto: string, sotto = "") => (
+  const riga = (
+    k: "nome" | "dado" | "da" | "valori" | "punti" | "altro",
+    etichetta: string,
+    aiuto: string,
+    sotto = "",
+  ) => (
     <label htmlFor={`gdr-gioco-${k}`}>
       <b>{etichetta}</b>
       <input
@@ -87,6 +94,18 @@ function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
         </select>
       </label>
       {b.modo !== "nessuno" && riga("dado", "Dado", DADO[b.modo])}
+      {b.modo === "mucchio" && riga("da", "Da quanto è un successo", "6")}
+      {GRADI[b.modo] && (
+        <label class="gdr-spunta" htmlFor="gdr-gioco-gradi">
+          <input
+            id="gdr-gioco-gradi"
+            type="checkbox"
+            checked={b.gradi}
+            onChange={(e) => setB({ ...b, gradi: e.currentTarget.checked })}
+          />
+          <span>{GRADI[b.modo]}</span>
+        </label>
+      )}
       {riga(
         "valori",
         "Caratteristiche e abilità",

@@ -1,0 +1,11 @@
+id: corruzione
+nome: Corruzione
+descrizione: Magia proibita, patti e luoghi guasti lasciano qualcosa addosso. Va via a fatica.
+tracce:
+  corruzione:
+    nome: Corruzione
+    massimo: 10
+    soglie:
+      3: Gli animali se ne accorgono
+      6: Un segno sul corpo che non si nasconde
+      10: Qualcun altro decide insieme a lui

@@ -1,6 +1,7 @@
 import { piano } from "../cuore/catalogo";
 import type Nucleo from "../main";
 import { Aggiungi, LinkNota, Sezione } from "./comuni";
+import { RegoleAlTavolo } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Livello } from "./livello";
 
@@ -27,6 +28,7 @@ export function Gruppo({ p }: { p: Nucleo }) {
       )}
       <Livello p={p} chi={gruppo} />
       {gruppo.length > 0 && <CassaDelGruppo p={p} />}
+      {gruppo.length > 0 && <RegoleAlTavolo p={p} />}
       <Aggiungi p={p} id="gruppo" etichetta="Nome del personaggio" fatto={(t) => void entra(t)} />
       {p.indice.versoIlGruppo().map(({ come, note }) => (
         <div key={come} class="gdr-riga">

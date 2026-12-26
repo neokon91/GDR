@@ -8,6 +8,7 @@ import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { BottoneAnnulla, Icona, useMondo } from "./comuni";
+import { Tracce } from "./aggiunte";
 import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
 import { Linguette } from "./linguette";
@@ -351,6 +352,11 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <Riparo>
             <Gioco p={p} path={path} img={img} />
           </Riparo>
+          {tipo.id === "personaggio" && (
+            <Riparo>
+              <Tracce p={p} nota={nota} />
+            </Riparo>
+          )}
         </>
       )}
       {dove && !parte && (

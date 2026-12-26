@@ -1,0 +1,9 @@
+id: bilancio
+nome: Domande di fine sessione
+descrizione: Cinque minuti insieme prima di alzarsi. Ogni sì vale qualcosa.
+domande:
+  - Avete scoperto qualcosa di importante sul mondo?
+  - Avete aiutato qualcuno che ne aveva bisogno?
+  - Avete affrontato un nemico più forte di voi, o l'avete evitato con astuzia?
+  - Qualcuno ha pagato un prezzo per le sue convinzioni?
+premio: un punto a testa

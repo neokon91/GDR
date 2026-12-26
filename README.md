@@ -60,6 +60,7 @@ src/
 dati/
   tipi.yaml       il modello dati: vocabolario dei campi, i tipi di nota coi loro generi, relazioni. L'utente li estende con `_gdr/tipi.yaml`
   calendario.yaml mesi, settimana e feste. L'utente mette il suo in `_gdr/calendario.yaml`
+  aggiunte/       le regole aggiuntive: tracce, riserve e domande che valgono sopra qualunque gioco, per campagna
   moduli/         i giochi: campi, tiri, scheda (Handlebars che produce Markdown). Oggi D&D 5.5e e Cairn
   pacchetti/      nove tipi facoltativi: culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse, magia
 contenuti/        l'SRD 5.2.1 in italiano, una voce per file
@@ -200,6 +201,10 @@ tutto il resto è nella nota di cui parla.
 | `mod`, `segno`                 | `{{mod forza}}`                        | +3                                     |
 | `piu`, `meno`, `per`, `uguale` | `{{piu a b}}`                          | somma, differenza, prodotto, confronto |
 | `coppie`, `voci`               | `{{voci "Azioni" azioni}}`             | un titolo e le sue voci                |
+
+**Gradi.** Sotto `gradi` il modulo dice quanto bene riesce un tiro, dal caso più raro: `{ nome: Successo arduo, se: "<= valore/2" }`. `se` confronta il
+totale, `dado` o `valore` (il numero di `riesce`), e più condizioni si uniscono con «e». `gradi: { margine: 10 }` è per chi confronta con una difficoltà. Vale
+per i tiri con `gradi: true`. `5d6s6` conta i 6 invece di sommare.
 
 **Agganci.** Il mondo non sa di nessun gioco; è il modulo a dire, sotto `agganci`, che cosa la scheda prende seguendo una relazione: `prendi` copia
 un campo, `voce` ne fa un'azione o un tratto, `somma` sceglie il migliore e aggiunge gli altri. Tre regole: il mondo non cambia mai, quello

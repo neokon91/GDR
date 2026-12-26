@@ -1,0 +1,5 @@
+id: destino
+nome: Punti destino
+descrizione: Se ne spende uno per ritirare i dadi, o per aggiungere un dettaglio alla scena. Tornano mettendosi nei guai.
+tracce:
+  destino: { nome: Destino, massimo: 5, parte_da: 3 }
