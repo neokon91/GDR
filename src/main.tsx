@@ -6,6 +6,7 @@ import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
 import { Campagne } from "./servizi/campagne";
 import { FinestraAzgaar } from "./finestre/azgaar";
+import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
@@ -32,6 +33,7 @@ import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
 import { Azgaar } from "./servizi/azgaar";
 import { Documenti } from "./servizi/documenti";
+import { Mazzo } from "./servizi/mazzo";
 import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
@@ -68,6 +70,8 @@ type DatiPlugin = {
   avvisato: string;
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
   raccolta: string;
+  /** Le carte da stampare messe da parte: note, o `voce:…` del catalogo. */
+  mazzo: string[];
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
   /** Il giorno in cui il tempo è stato cambiato a mano, e quante volte. */
@@ -99,6 +103,7 @@ export default class Nucleo extends Plugin {
     sistemate: [],
     avvisato: "",
     raccolta: "",
+    mazzo: [],
     aspettoSito: "pergamena",
     meteo: { giorno: -1, giro: 0 },
     oggi: "",
@@ -127,6 +132,7 @@ export default class Nucleo extends Plugin {
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
   documenti = new Documenti(this);
+  mazzo = new Mazzo(this);
   carte = new Carte(this);
   azgaar = new Azgaar(this);
   meteo = new Meteo(this);
@@ -191,6 +197,7 @@ export default class Nucleo extends Plugin {
           this.campagne.rinominata(prima, f.path);
           this.platea.rinominata(prima, f.path);
           this.azgaar.rinominato(f, prima);
+          this.mazzo.rinominata(prima, f.path);
         }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
@@ -272,6 +279,7 @@ export default class Nucleo extends Plugin {
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("azgaar", "Mappa di Azgaar: importa o aggiorna", () => this.finestraAzgaar());
+    comando("carte", "Carte da stampare", () => new FinestraMazzo(this).open());
     comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     this.addCommand({

@@ -1,3 +1,4 @@
+import { FinestraMazzo } from "../finestre/mazzo";
 import { ItemView, Platform, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -153,6 +154,11 @@ function Home({ p }: { p: Nucleo }) {
             </button>
           )}
           <ScegliCampagna p={p} />
+          {p.mazzo.tutte.length > 0 && (
+            <button onClick={() => new FinestraMazzo(p).open()}>
+              <Icona nome="wallet-cards" /> Carte da stampare <small>{p.mazzo.tutte.length}</small>
+            </button>
+          )}
           {svelate > 0 && (
             <button onClick={() => void p.sito.genera()}>
               <Icona nome="share-2" /> Sito dei giocatori <small>{svelate}</small>

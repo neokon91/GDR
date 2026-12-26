@@ -8,6 +8,7 @@ import { html } from "../cuore/sito";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { VISTA_PLATEA, type Vetrina } from "../servizi/platea";
+import { AlleCarte } from "./carta";
 import { Icona, Sezione, useMondo } from "./comuni";
 import { Foglio } from "./documento";
 import { Spicchi } from "./orologio";
@@ -226,8 +227,9 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
 /** Nella scheda: questa nota, o la sua mappa, sullo schermo dei giocatori. */
 export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
   const { platea } = p,
-    aiGiocatori = (["nota", "mappa"] as const).filter((x) => platea.puo(nota, x));
-  if (!aiGiocatori.length) return null;
+    aiGiocatori = (["nota", "mappa"] as const).filter((x) => platea.puo(nota, x)),
+    carta = p.mazzo.puo(nota);
+  if (!aiGiocatori.length && !carta) return null;
   return (
     <div class="gdr-riga">
       {aiGiocatori.map((x) =>
@@ -248,6 +250,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
           </button>
         ),
       )}
+      {carta && <AlleCarte p={p} id={nota.file.path} />}
     </div>
   );
 }

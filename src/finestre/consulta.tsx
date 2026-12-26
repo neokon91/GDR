@@ -1,9 +1,10 @@
+import { AlleCarte } from "../viste/carta";
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { cerca, conDadi, type Voce } from "../cuore/catalogo";
 import type Nucleo from "../main";
-import { Icona, Md } from "../viste/comuni";
+import { Icona, Md, useMondo } from "../viste/comuni";
 import { eVoce, ScegliNota } from "./scegli";
 
 /** Il catalogo aperto per scegliere: che cosa si cerca, e che cosa se ne fa. */
@@ -30,6 +31,7 @@ export class Consulta extends Modal {
 const POCHE = 60;
 type Props = { p: Nucleo; prima: Voce | null; per: Scelta | null; chiudi: () => void };
 function Catalogo({ p, prima, per, chiudi }: Props) {
+  useMondo(p);
   const prendono = (v: Voce) => p.config.modello.tipi.map((t) => t.id).filter((t) => p.contenuti.scambiaNumeri(v, t));
   const scegliChi = (v: Voce) =>
     new ScegliNota(p, new Set(prendono(v)), "", (n) => {
@@ -84,6 +86,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                 <Icona nome="copy-plus" /> Aggiungi al mondo
               </button>
             )}
+            {!per && <AlleCarte p={p} id={`voce:${v.id}`} />}
             <button onClick={() => setV(null)}>
               <Icona nome="arrow-left" /> Torna alla ricerca
             </button>

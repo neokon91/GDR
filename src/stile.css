@@ -2431,6 +2431,22 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 .gdr-davanti .foglio {
   max-width: min(94vw, 105vh);
 }
+.gdr-carte-scelte {
+  display: grid;
+  gap: var(--size-4-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-carte-scelte li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-carte-scelte li b {
+  flex: 1;
+  font-weight: var(--font-normal);
+}
 .gdr-documento .foglio {
   max-width: 26rem;
 }
