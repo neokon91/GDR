@@ -10,6 +10,8 @@ export type Calendario = {
   /** Giorno dell'anno (da 0) -> nome della festa. */
   feste: Map<number, string>;
   anno: number;
+  /** Il mese più freddo, da 0: da lì si contano le stagioni. */
+  freddo: number;
 };
 /** Una data può essere solo un mese o solo un anno: `giorno` è il primo di quel periodo. */
 export type Data = { giorno: number; precisione: "giorno" | "mese" | "anno" };
@@ -27,11 +29,14 @@ export type Bozza = {
   settimana: string[];
   mesi: { nome: string; giorni: number }[];
   feste: { quando: string; nome: string }[];
+  /** Il nome del mese più freddo. */
+  freddo: string;
 };
 export function inBozza(c: Calendario): Bozza {
   return {
     settimana: [...c.settimana],
     mesi: c.mesi.map((m) => ({ ...m })),
+    freddo: c.mesi[c.freddo]!.nome,
     feste: [...c.feste]
       .sort((a, b) => a[0] - b[0])
       .map(([g, nome]) => ({ quando: scriviData(c, g).replace(/ 0$/, ""), nome })),
@@ -45,6 +50,8 @@ export function daBozza(b: Bozza, guai: string[]): string | null {
   const yaml = stringify({
     settimana: b.settimana.map((x) => x.trim()).filter(Boolean),
     mesi: b.mesi.map((m) => ({ nome: m.nome.trim(), giorni: m.giorni })),
+    // Se quel mese ha cambiato nome o non c'è più, resta il primo.
+    ...(b.mesi.some((m) => m.nome.trim() === b.freddo.trim()) && { freddo: b.freddo.trim() }),
     feste: Object.fromEntries(feste.map((f) => [f.quando, f.nome || "Festa"])),
   });
   const trovati: string[] = [];
@@ -75,13 +82,26 @@ function prova(yaml: string, guai: string[]): Calendario | null {
     mesi,
     feste: new Map(),
     anno: mesi.reduce((n, m) => n + m.giorni, 0),
+    freddo: Math.max(
+      0,
+      mesi.findIndex((m) => piano(m.nome) === piano(testo(g.freddo))),
+    ),
   };
+  if (testo(g.freddo) && !nomi.has(piano(testo(g.freddo))))
+    guai.push(`calendario.yaml: il mese più freddo «${testo(g.freddo)}» non è un mese di questo calendario`);
   for (const [quando, nome] of Object.entries(oggetto(g.feste))) {
     const d = leggiData(c, `${quando} 0`);
     if (d?.precisione === "giorno") c.feste.set(d.giorno, testo(nome));
     else guai.push(`calendario.yaml: la festa «${quando}» non è un giorno di questo calendario`);
   }
   return c;
+}
+
+/** A che punto dell'anno è un giorno: 0 a metà del mese più freddo, 0,5 mezzo anno dopo. */
+export function annata(c: Calendario, giorno: number): number {
+  const prima = c.mesi.slice(0, c.freddo).reduce((n, m) => n + m.giorni, 0) + c.mesi[c.freddo]!.giorni / 2,
+    x = (giorno - prima) / c.anno;
+  return x - Math.floor(x);
 }
 
 /** `12 marzo 1021`, `lunedì 12 marzo 1021`, `marzo 1021`, `1021`. Null se non è una data di questo calendario. */

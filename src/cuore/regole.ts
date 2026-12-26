@@ -1,5 +1,6 @@
 // REGOLE: i numeri di un gioco che non sono di una nota. Si leggono una volta sola, qui, e da qui escono già controllati:
 // chi scrive le regole della casa e sbaglia una parola lo viene a sapere, invece di giocare con quelle di serie.
+import { EFFETTI, type Effetto } from "./meteo";
 import type { Tipico } from "./misura";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -53,7 +54,7 @@ export type Regole = {
   danni: string[];
   concentrazione: { minimo: number; massimo: number };
   influenza: { cd: number; o_la_sua: string; prove: string; atteggiamento: Record<string, string> } | null;
-  viaggio: { fatica: string; terreni: Record<string, Terreno> };
+  viaggio: { fatica: string; terreni: Record<string, Terreno>; meteo: Partial<Record<Effetto, string>> };
   /** Che cosa si tira per sapere qualcosa di una nota: per `tipo`, o per `tipo.genere`. */
   sapere: { cd: number; prove: Record<string, string> };
 };
@@ -110,7 +111,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     giocante = solo(oggetto(r.giocante), ["righe", "sigle", "modificatori", "dado_vita"], "giocante"),
     concentrazione = solo(oggetto(r.concentrazione), ["minimo", "massimo"], "concentrazione"),
     sapere = solo(oggetto(r.sapere), ["cd", "prove"], "sapere"),
-    viaggio = solo(oggetto(r.viaggio), ["fatica", "terreni"], "viaggio");
+    viaggio = solo(oggetto(r.viaggio), ["fatica", "terreni", "meteo"], "viaggio");
 
   const crescita = elenco(r.crescita, "crescita");
   if (crescita.some((n, i) => i && n <= crescita[i - 1]!))
@@ -168,6 +169,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     sapere: { cd: conta(sapere.cd, "sapere, cd", 0), prove: testi(sapere.prove) },
     viaggio: {
       fatica: testo(viaggio.fatica),
+      meteo: testi(solo(oggetto(viaggio.meteo), Object.keys(EFFETTI) as Effetto[], "viaggio, meteo")),
       terreni: Object.fromEntries(
         Object.entries(oggetto(viaggio.terreni)).map(([k, x]) => {
           const t = solo(oggetto(x), ["passo", "foraggiare", "orientarsi", "cercare"], `viaggio, ${k}`);

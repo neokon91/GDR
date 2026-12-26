@@ -23,7 +23,7 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const [b, setB] = useState<Bozza>(() => inBozza(p.config.calendario));
   const [guai, setGuai] = useState<string[]>([]);
   /** Una copia della lista con la voce `i` cambiata, tolta (null) o spostata. */
-  const voce = <K extends keyof Bozza>(k: K, i: number, v: Bozza[K][number] | null) =>
+  const voce = <K extends "mesi" | "settimana" | "feste">(k: K, i: number, v: Bozza[K][number] | null) =>
     setB({
       ...b,
       [k]: v === null ? b[k].filter((_, j) => j !== i) : (b[k] as unknown[]).map((x, j) => (j === i ? v : x)),
@@ -33,7 +33,7 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     mesi.splice(i - 1, 0, ...mesi.splice(i, 1));
     setB({ ...b, mesi });
   };
-  const togli = (k: keyof Bozza, i: number, nome: string) => (
+  const togli = (k: "mesi" | "settimana" | "feste", i: number, nome: string) => (
     <button type="button" class="gdr-x clickable-icon" aria-label={`Togli ${nome}`} onClick={() => voce(k, i, null)}>
       <Icona nome="x" />
     </button>
@@ -86,6 +86,21 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         <button type="button" onClick={() => setB({ ...b, mesi: [...b.mesi, { nome: "", giorni: 30 }] })}>
           <Icona nome="plus" /> Mese
         </button>
+        <label class="gdr-riga">
+          Il mese più freddo
+          <select
+            class="dropdown"
+            title="Da qui si contano le stagioni, per il tempo che fa"
+            value={b.freddo}
+            onChange={(e) => setB({ ...b, freddo: e.currentTarget.value })}
+          >
+            {b.mesi.map((m, i) => (
+              <option key={i} value={m.nome}>
+                {m.nome}
+              </option>
+            ))}
+          </select>
+        </label>
       </section>
       <section class="gdr-sezione">
         <h2 class="gdr-titolo">Giorni della settimana</h2>

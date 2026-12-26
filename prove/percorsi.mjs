@@ -1866,6 +1866,76 @@ prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è 
   assert.equal(await dentro((n) => n.platea.aperta), false);
 });
 
+prova("a fine sessione esperienza, monete e punti vanno nelle schede con un clic, una volta sola", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.salva();
+    if (!n.cassa.dove()) await n.notaMondo();
+    await n.note.crea("personaggio", "Nila del Conto", { genere: "giocante" });
+    await n.aggiunte.accendi("bilancio", true);
+    await n.note.crea("missione", "Il fanale spento", {
+      status: "done",
+      rewards: "300 mo, 90 PE a testa, un anello",
+    });
+    await n.note.crea("sessione", "Sessione del conto", { in_gioco: ["[[Il fanale spento]]"] });
+  });
+  await attendi(2000);
+  await nota("Sessione del conto");
+  await qui(".gdr-sessione [role=tab]", { hasText: "Chiudi" }).click();
+  await qui(".gdr-spunta input").first().check();
+  await attendi(1200);
+  const prima = await dentro((n) => n.indice.gruppo().map((x) => Number(n.qui.numeri(x).pe ?? 0)));
+  await qui("button", { hasText: "Scrivi nelle schede" }).click();
+  await attendi(2000);
+  const dopo = await dentro((n) =>
+    n.indice.gruppo().map((x) => ({ pe: Number(n.qui.numeri(x).pe), punti: x.fm.tracce?.crescita })),
+  );
+  assert.ok(
+    dopo.length > 0 && dopo.every((x, i) => x.pe >= prima[i] + 90 && x.punti === 1),
+    JSON.stringify({ prima, dopo }),
+  );
+  assert.ok(await dentro((n) => n.cassa.righe().some((r) => r.includes("300 mo") && r.includes("Il fanale spento"))));
+  assert.match(await leggi("Missioni/Il fanale spento.md"), /pe_dati: 90/);
+  // Una volta sola: il bottone non c'è più, e l'anello aspetta qualcuno.
+  assert.equal(await qui("button", { hasText: "Scrivi nelle schede" }).count(), 0);
+  await qui("[aria-label^='Anello a ']").first().waitFor();
+  await dentro((n) => n.annulla.ultima());
+  await attendi(2000);
+  assert.doesNotMatch(await leggi("Missioni/Il fanale spento.md"), /pe_dati/);
+  await dentro(async (n) => {
+    await n.aggiunte.accendi("bilancio", false);
+    n.dati.gioco = n.schermo.prima;
+    await n.salva();
+  });
+});
+
+prova("nello stesso giorno fa lo stesso tempo, si può cambiare, e sotto terra non pesa", async () => {
+  const { dentro, attendi } = o;
+  const esito = await dentro(async (n) => {
+    const { giro, luogo } = n.qui;
+    const finto = (fm) => {
+      const x = { nome: "Prova", tipo: "luogo", file: { path: "x" }, fm };
+      n.qui.giro = () => [x];
+      n.qui.luogo = () => x;
+    };
+    if (n.tempo.oggi() === null) await n.tempo.decidi(`10 ${n.config.calendario.mesi[0].nome} 1021`);
+    finto({ genere: "regione", clima: "artico" });
+    const a = n.meteo.detto(),
+      b = n.meteo.detto();
+    await n.meteo.cambia();
+    const c = n.meteo.detto();
+    finto({ genere: "dungeon", clima: "artico" });
+    const sotto = n.meteo.comporta({ gradi: -30, cielo: "bufera", vento: "vento forte" });
+    Object.assign(n.qui, { giro, luogo });
+    return { a, b, c, sotto };
+  });
+  assert.ok(esito.a && esito.a === esito.b && esito.c !== esito.a, JSON.stringify(esito));
+  assert.deepEqual(esito.sotto, []);
+  await attendi(500);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

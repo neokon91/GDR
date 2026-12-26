@@ -97,3 +97,10 @@ test("una regola aggiuntiva scritta male dice che cosa correggere", () => {
     "x.yaml: «Oro» non va bene come nome di una traccia: lettere minuscole, numeri e _",
   ]);
 });
+
+test("ogni sì di fine sessione ha dove finire", () => {
+  const guai: string[] = [];
+  assert.equal(leggiAggiunta(readFileSync("dati/aggiunte/bilancio.yaml", "utf8"), "b", guai)!.vale, "crescita");
+  assert.equal(leggiAggiunta("id: x\ndomande: [a]\nvale: boh", "x", guai)!.vale, "");
+  assert.match(guai.join(), /vale «boh»/);
+});

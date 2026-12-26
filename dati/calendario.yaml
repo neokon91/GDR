@@ -14,5 +14,7 @@ mesi:
   - { nome: ottobre, giorni: 31 }
   - { nome: novembre, giorni: 30 }
   - { nome: dicembre, giorni: 31 }
+# Il mese più freddo: da qui si contano le stagioni per il tempo che fa.
+freddo: gennaio
 # Giorni da ricordare, ogni anno: `21 giugno: Notte dei fuochi`
 feste: {}

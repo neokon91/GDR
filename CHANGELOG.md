@@ -7,6 +7,10 @@ In preparazione.
 **Novità**
 
 - **Schermo dei giocatori:** una finestra da mettere sulla TV o sul secondo monitor, anche senza Atlas. Ci va l'immagine di un personaggio o di un luogo, una mappa, e se volete orologi e torce accanto. Si comanda da «Gioca». Di una nota che non hai pubblicato si vede solo l'immagine, mai il nome.
+- **Fine sessione in un clic:** in «Chiudi», «Che cosa si portano via» somma l'esperienza degli scontri e delle missioni, le monete e i punti delle domande finali, e li scrive nelle schede tutti insieme. Chi non c'era si toglie. Gli oggetti ancora di nessuno restano lì sotto, da dare a qualcuno.
+- **Che tempo fa:** in «Viaggio ed esplorazione», dal clima del posto, dal terreno e dalla stagione. Dice che cosa comporta, con le regole di D&D 5.5e se giocate a quello, e che tempo farà domani. Se non piace, il dado lo cambia. Quando passano dei giorni si legge il tempo lungo la strada.
+- **Stagioni:** nel calendario si sceglie il mese più freddo.
+- **Punti di crescita:** ogni sì alle domande di fine sessione adesso vale un punto nella scheda di ognuno.
 - **Sito dei giocatori:** si apre sull'ultima serata, con le sessioni dalla più recente, stemmi e ritratti nell'elenco e la pianta delle città. L'aspetto si sceglie nelle impostazioni: pergamena, notte o semplice.
 
 ## 0.3.1

@@ -4,6 +4,32 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
+/** A chi bastano i punti per il livello dopo, e il clic che glielo dà. */
+export function PossonoSalire({ p, chi }: { p: Nucleo; chi: Nota[] }) {
+  const regole = p.config.modulo?.regole;
+  const salgono = chi.flatMap((n) => {
+    const a = regole ? puoSalire(regole, p.qui.numeri(n)) : 0;
+    return a ? [{ n, a }] : [];
+  });
+  if (!salgono.length) return null;
+  return (
+    <div class="gdr-riga gdr-livello">
+      <span>
+        <Icona nome="chevrons-up" /> {salgono.map(({ n, a }) => `${n.nome} può salire al ${a}`).join(", ")}.
+      </span>
+      <button
+        class="gdr-piccolo"
+        onClick={() =>
+          void p.annulla.insieme(async () => {
+            for (const { n, a } of salgono) await p.agganci.aMano(n, "livello", a);
+          })
+        }
+      >
+        {salgono.length > 1 ? "Salgono" : "Sale"}
+      </button>
+    </div>
+  );
+}
 /** Il livello si scrive una volta per tutti. Se il gioco non ha livelli, non c'è. */
 export function Livello({
   p,
@@ -25,30 +51,7 @@ export function Livello({
         if (v !== undefined && v !== livelli[i]) await p.agganci.aMano(n, "livello", v);
       }
     });
-  const regole = p.config.modulo.regole;
-  const salgono = solo
-    ? []
-    : chi.flatMap((n) => {
-        const a = puoSalire(regole, p.qui.numeri(n));
-        return a ? [{ n, a }] : [];
-      });
-  const sale = salgono.length > 0 && (
-    <div class="gdr-riga gdr-livello">
-      <span>
-        <Icona nome="chevrons-up" /> {salgono.map(({ n, a }) => `${n.nome} può salire al ${a}`).join(", ")}.
-      </span>
-      <button
-        class="gdr-piccolo"
-        onClick={() =>
-          void p.annulla.insieme(async () => {
-            for (const { n, a } of salgono) await p.agganci.aMano(n, "livello", a);
-          })
-        }
-      >
-        {salgono.length > 1 ? "Salgono" : "Sale"}
-      </button>
-    </div>
-  );
+  const sale = !solo && <PossonoSalire p={p} chi={chi} />;
   if (uguali)
     return (
       <>

@@ -27,9 +27,11 @@ export type Aggiunta = {
   domande: string[];
   /** Che cosa dà ogni sì. */
   premio: string;
+  /** La sua traccia che sale di uno per ogni sì. */
+  vale: string;
 };
 const ID = /^[a-z][a-z0-9_]*$/;
-const CHIAVI = ["id", "nome", "descrizione", "tracce", "domande", "premio"];
+const CHIAVI = ["id", "nome", "descrizione", "tracce", "domande", "premio", "vale"];
 const DI_UNA_TRACCIA = ["nome", "del", "massimo", "suo_massimo", "parte_da", "scende", "soglie"];
 
 export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiunta | null {
@@ -87,6 +89,8 @@ export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiu
     }
     return [];
   });
+  const vale = testo(g.vale);
+  if (vale && !tracce.some((t) => t.id === vale)) guai.push(`${file}: vale «${vale}», che non è una sua traccia`);
   return {
     id,
     nome: testo(g.nome) || id,
@@ -94,6 +98,7 @@ export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiu
     tracce,
     domande: lista(g.domande).map(testo).filter(Boolean),
     premio: testo(g.premio),
+    vale: tracce.some((t) => t.id === vale) ? vale : "",
   };
 }
 

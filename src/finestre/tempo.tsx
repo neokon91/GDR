@@ -102,6 +102,15 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
           non avanzano una seconda volta.
         </p>
       )}
+      {giorni <= 7 && p.meteo.di() && (
+        <p>
+          <Icona nome="cloud-sun" />{" "}
+          {Array.from({ length: giorni }, (_, i) => (i ? p.meteo.detto(i + 1).toLowerCase() : p.meteo.detto(1))).join(
+            "; poi ",
+          )}
+          .
+        </p>
+      )}
       <section class="gdr-sezione" aria-live="polite">
         <h2 class="gdr-titolo">{compiute ? "Succede questo, e qualcosa si compie" : "Succede questo"}</h2>
         {righe.length ? (

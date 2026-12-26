@@ -31,6 +31,7 @@ import { Salta } from "./salta";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { ProveLunghe, TempoVero } from "./al-tavolo";
 import { Incarichi } from "./incarichi";
+import { NelleSchede } from "./nelle-schede";
 import { SchermoDeiGiocatori } from "./platea";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
@@ -523,8 +524,9 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
         <Svela p={p} path={path} senzaTesto />
       </Sezione>
       <Bilancio p={p} path={path} dati={dati} />
-      <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
+      <NelleSchede p={p} nota={nota} dati={dati} />
+      <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
       {appunti.length > 0 && (
         <Sezione titolo="Appunti">
           <p class="gdr-piano">

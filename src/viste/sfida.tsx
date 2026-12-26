@@ -4,8 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";
 import { haCrescita, peDi } from "../cuore/livelli";
-import { SENZA_REGOLE } from "../cuore/regole";
-import { colpisci, inMedia, sfida, valgono } from "../cuore/sfida";
+import { colpisci, sfida } from "../cuore/sfida";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -13,29 +12,13 @@ import { Bottino } from "./bottino";
 import { Icona, LinkNota, pronta } from "./comuni";
 import { Livello } from "./livello";
 
-const chiE = (p: Nucleo, path: string, c: Combattente): Nota | null => {
-  const f = c.nota ? p.note.risolvi(c.nota, path) : null;
-  return f && p.indice.nota(f.path);
-};
-/** Sta dalla parte del gruppo: un giocante, o un alleato. */
-const amico = (p: Nucleo, n: Nota | null) =>
-  !!n && (n.fm.genere === "giocante" || p.reputazione.di(n).valore === "alleato");
 const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
-
-function avversari(p: Nucleo, path: string, cc: Combattente[]) {
-  const regole = p.config.modulo?.regole ?? SENZA_REGOLE;
-  return cc.flatMap((c) => {
-    const nota = chiE(p, path, c),
-      gioco: Dati = nota ? p.qui.numeri(nota) : (p.contenuti.voce(c.voce)?.gioco ?? {});
-    return amico(p, nota) ? [] : [{ c, nota, vale: valgono(regole, gioco), quanti: inMedia(c.quanti) }];
-  });
-}
 
 /** Prima: quanto pesa sul gruppo com'è adesso. */
 export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Combattente[] }) {
   const m = p.config.modulo;
   if (!m || !m.regole.sfida || !cc.length) return null;
-  const chi = avversari(p, path, cc),
+  const chi = p.scontri.avversari(path, cc),
     muti = chi.filter((x) => x.vale === undefined),
     totale = chi.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0),
     gruppo = p.indice.gruppo(),
@@ -191,7 +174,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
   const sulCampo = usePedine(p, path, aperto || !!testo(nota?.fm.esito) ? testo(nota?.fm.mappa) || "?" : "");
   if (!nota) return null;
   const cc = combattenti(dati),
-    chi = avversari(p, path, cc),
+    chi = p.scontri.avversari(path, cc),
     // Chi viene dal catalogo si riconosce dal nome: la sua nota l'ha creata Atlas dopo.
     nemici = new Set(chi.flatMap((x) => [x.c.nome, ...(x.nota ? [x.nota.file.path] : [])])),
     aTerra = new Set(sulCampo.filter((x) => x.caduta).map((x) => x.path));

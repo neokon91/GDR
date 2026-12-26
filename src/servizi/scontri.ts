@@ -3,7 +3,9 @@ import type { IdTipo } from "../cuore/entita";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { alPlurale, piano, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";
-import { combattenti, leggiQuanti } from "../cuore/scontro";
+import { SENZA_REGOLE } from "../cuore/regole";
+import { combattenti, leggiQuanti, type Combattente } from "../cuore/scontro";
+import { inMedia, valgono } from "../cuore/sfida";
 import { lista, testo, type Dati } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { eVoce, ScegliNota } from "../finestre/scegli";
@@ -30,6 +32,18 @@ export class Scontri {
     await this.p.note.apri(f);
   }
 
+  /** Chi sta contro il gruppo, quanti sono e quanto valgono. */
+  avversari(path: string, cc: Combattente[]) {
+    const { note, indice, reputazione, config, qui, contenuti } = this.p,
+      regole = config.modulo?.regole ?? SENZA_REGOLE;
+    return cc.flatMap((c) => {
+      const f = c.nota ? note.risolvi(c.nota, path) : null,
+        nota = f && indice.nota(f.path),
+        gioco: Dati = nota ? qui.numeri(nota) : (contenuti.voce(c.voce)?.gioco ?? {});
+      const amico = nota && (nota.fm.genere === "giocante" || reputazione.di(nota).valore === "alleato");
+      return amico ? [] : [{ c, nota, vale: valgono(regole, gioco), quanti: inMedia(c.quanti) }];
+    });
+  }
   /** Gli scontri ancora da giocare: prima quelli della sessione o dei suoi luoghi, poi gli altri. */
   pronti(sessione: Nota): Nota[] {
     const vicini = new Set(this.p.indice.legami(sessione).flatMap((l) => (l.altra ? [l.altra.file.path] : [])));

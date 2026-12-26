@@ -948,6 +948,12 @@ regole:
     atteggiamento: { ostile: con svantaggio, amichevole: con vantaggio, alleato: con vantaggio }
   viaggio:
     fatica: "Oltre le 8 ore di marcia: tiro salvezza su Costituzione, CD 10 più le ore in eccesso, o 1 livello di indebolimento."
+    meteo:
+      gelo: "Freddo estremo: ogni ora tiro salvezza su Costituzione, CD 10, o 1 livello di indebolimento."
+      caldo: "Caldo estremo: senza acqua, ogni ora tiro salvezza su Costituzione, CD 5 più 1 per ogni ora dopo la prima, o 1 livello di indebolimento."
+      precipitazioni: "Precipitazioni abbondanti: area leggermente oscurata, svantaggio a Percezione, le fiamme scoperte si spengono."
+      vento: "Vento forte: svantaggio agli attacchi a distanza con armi, le fiamme si spengono, chi vola deve atterrare o cade."
+      nebbia: "Nebbia fitta: area pesantemente oscurata."
     terreni:
       pianura: { passo: veloce, foraggiare: 15, orientarsi: 5, cercare: 15 }
       foresta: { passo: normale, foraggiare: 10, orientarsi: 15, cercare: 15 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { alPlurale } from "../src/cuore/catalogo";
-import { aTesta, leggiPresa, perVolta, pezziDiBottino, quantiNe, scriviPresa } from "../src/cuore/bottino";
+import { aTesta, leggiPresa, perVolta, esperienza, pezziDiBottino, quantiNe, scriviPresa } from "../src/cuore/bottino";
 
 test("il bottino scritto come si parla diventa un pezzo per volta", () => {
   const nomi = (t: string) => pezziDiBottino(t).map((x) => x.nome);
@@ -50,4 +50,15 @@ test("chi ha preso che cosa si scrive e si rilegge", () => {
   assert.equal(leggiPresa("Leandro ha la pozione"), null);
   assert.deepEqual([quantiNe(""), quantiNe("×3"), quantiNe("eredità del nonno")], [1, 3, null]);
   assert.deepEqual([perVolta(2, 3), perVolta(20, 3)], [1, 7]);
+});
+
+test("l'esperienza in una ricompensa non è un oggetto", () => {
+  assert.deepEqual(esperienza("200 mo, 1.200 PE e una spada"), { quanti: 1200, aTesta: false });
+  assert.deepEqual(esperienza("150 PE a testa"), { quanti: 150, aTesta: true });
+  assert.deepEqual(esperienza("50 punti esperienza ciascuno, un anello"), { quanti: 50, aTesta: true });
+  assert.equal(esperienza("tre perle e 20 pezzi di stoffa"), null);
+  assert.deepEqual(
+    pezziDiBottino("200 mo, 1.200 PE a testa e una spada").map((x) => x.nome),
+    ["200 mo", "Spada"],
+  );
 });

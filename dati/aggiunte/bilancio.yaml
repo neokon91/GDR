@@ -7,3 +7,10 @@ domande:
   - Avete affrontato un nemico più forte di voi, o l'avete evitato con astuzia?
   - Qualcuno ha pagato un prezzo per le sue convinzioni?
 premio: un punto a testa
+vale: crescita
+tracce:
+  crescita:
+    nome: Punti di crescita
+    massimo: 99
+    soglie:
+      10: Può cambiare. Ne spende 10, e scegliete insieme che cosa sa fare di nuovo

@@ -12,6 +12,13 @@ export type Pezzo = {
 };
 
 const MONETE = /^(?:circa\s+)?(\d[\d.]*)\s+(m[oaerp]|monet[ae](?:\s+(?:d['’]\s*|di\s+)\p{L}+)?)$/iu;
+/** «300 PE», «150 PE a testa»: esperienza, non un oggetto. */
+const ESPERIENZA = /(\d[\d.]*)\s*(?:pe|px|punti\s+esperienza)(?![\p{L}\d])(\s+(?:a\s+testa|ciascuno|per\s+uno))?/iu;
+export function esperienza(t: string): { quanti: number; aTesta: boolean } | null {
+  const m = ESPERIENZA.exec(t),
+    quanti = m ? Number(m[1]!.replaceAll(".", "")) : 0;
+  return quanti > 0 ? { quanti, aTesta: !!m![2] } : null;
+}
 /** «100 mo e gioielli»: quello che viene dopo le monete è sempre un'altra cosa. */
 const NUMERI = ["due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
 const QUANTI = new RegExp(`^(\\d{1,3}|${NUMERI.join("|")})\\s+(?=\\p{L})`, "iu");
@@ -32,6 +39,7 @@ export function pezziDiBottino(t: string): Pezzo[] {
     monete = new Map<string, number>();
   // Le virgole dentro un link sono del suo nome. «Corda e rampino» resta un pezzo solo, «una spada e un elmo» no.
   for (const x of t
+    .replace(new RegExp(ESPERIENZA, "giu"), ",")
     .replace(DOPO_LE_MONETE, "$1,")
     .split(/[,;\n](?![^[]*\]\])|\.(?=\s|$)|\s+e\s+(?=\d|un[oa]?\s|(?:un|l)['’]|(?:il|lo|la|i|gli|le)\s|\[\[)/iu)) {
     const scritto = x.trim().replace(/^e\s+/i, "");

@@ -2,6 +2,7 @@
 import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import { consuma, DADI } from "../cuore/meccaniche";
+import { dici } from "../cuore/meteo";
 import { senzaLink } from "../cuore/modello";
 import { evento, NOMI, pesca, type Evento } from "../cuore/viaggio";
 import { lista, testo } from "../cuore/valori";
@@ -49,6 +50,8 @@ function succede(p: Nucleo, che: Evento): Succede {
     for (const nota of posti)
       for (const k of ["indole", "clima", "stagioni", "di_notte"])
         if (testo(nota.fm[k])) return { che, nota, testo: testo(nota.fm[k]) };
+    const fuori = p.meteo.di();
+    if (fuori && !p.meteo.alChiuso()) return { che, testo: [`${dici(fuori)}.`, ...p.meteo.comporta(fuori)].join(" ") };
     return { che, testo: "Il tempo cambia, la luce cala, una via si chiude." };
   }
   if (che === "traccia") {
@@ -74,6 +77,35 @@ function Terreno({ p, posti }: { p: Nucleo; posti: Nota[] }) {
       {qui.charAt(0).toUpperCase() + qui.slice(1)}, passo {t.passo}
       {cd.length > 0 && `. CD per ${cd.map((k) => `${k} ${t[k]}`).join(", ")}`}.
     </small>
+  );
+}
+
+/** Che tempo fa qui, che cosa comporta, e che cosa porta domani. */
+function CheTempoFa({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
+  const oggi = p.meteo.di();
+  if (!oggi) return null;
+  return (
+    <div>
+      <div class="gdr-riga">
+        <span>
+          <Icona nome="cloud-sun" /> {p.meteo.alChiuso() ? `Fuori: ${dici(oggi).toLowerCase()}` : dici(oggi)}
+        </span>
+        <button class="gdr-x clickable-icon" aria-label="Oggi fa un altro tempo" onClick={() => void p.meteo.cambia()}>
+          <Icona nome="dices" />
+        </button>
+        <small class="gdr-piano">domani: {p.meteo.detto(1).toLowerCase()}</small>
+        {prendi && (
+          <button class="gdr-lieve gdr-piccolo" onClick={() => prendi(`${dici(oggi)}.`)}>
+            Metti negli appunti
+          </button>
+        )}
+      </div>
+      {p.meteo.comporta(oggi).map((x) => (
+        <p key={x} class="gdr-piano">
+          {x}
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -112,6 +144,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
           <Icona nome="dices" /> Che cosa succede?
         </button>
       </div>
+      <CheTempoFa p={p} prendi={prendi} />
       <Terreno p={p} posti={posti} />
       {s && (
         <div class="gdr-generato">

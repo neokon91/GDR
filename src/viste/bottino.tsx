@@ -18,11 +18,13 @@ type Che = {
   dove?: string;
   /** Chi lo aveva: gli oggetti suoi passano di mano. */
   nemici?: Nota[];
+  /** Solo gli oggetti che nessuno ha ancora preso. */
+  resta?: boolean;
   /** Un oggetto che era addosso a qualcuno, e non era scritto. */
   preso?: (file: TFile) => Promise<unknown>;
 };
 /** Un pezzo per riga, e un clic per dire chi lo prende: la nota dell'oggetto nasce lì, se non c'è. */
-export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: Che) {
+export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, resta }: Che) {
   const gruppo = p.indice.gruppo();
   if (!p.config.tipo("oggetto") || !gruppo.length) return null;
   const scritti = pezziDiBottino(scritto);
@@ -79,6 +81,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
         const { nome, quanti, o, monete } = x,
           riga = monete && p.cassa.da(da, monete),
           restano = quanti - gruppo.reduce((n, g) => n + ha(nome, g), 0);
+        if (resta && (monete || restano < 1)) return null;
         return (
           <div key={nome} class="gdr-riga">
             {o ? <LinkNota p={p} nota={o} da={da.file.path} /> : <span>{nome}</span>}
@@ -131,27 +134,32 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso }: 
 }
 
 /** A fine scontro: che cosa resta sul campo, e chi lo prende. */
-export function Bottino({ p, scontro, nemici }: { p: Nucleo; scontro: Nota; nemici: Nota[] }) {
+export function Bottino({ p, scontro, nemici, resta }: { p: Nucleo; scontro: Nota; nemici: Nota[]; resta?: boolean }) {
   if (!p.indice.gruppo().length) return null;
   const aggiungi = (t: string) =>
     p.note.cambiaFm(scontro.file, (fm) => {
       fm.bottino = [testo(fm.bottino).replace(/[,.;\s]+$/, ""), t].filter(Boolean).join(", ");
     });
+  const pezzi = (
+    <Spartisci
+      resta={resta}
+      p={p}
+      da={scontro}
+      scritto={[scontro, ...nemici]
+        .map((n) => testo(n.fm.bottino))
+        .filter(Boolean)
+        .join("\n")}
+      motivo="bottino"
+      nemici={nemici}
+      // Resta scritto qui che viene da questo scontro.
+      preso={(file) => aggiungi(p.note.link(file, scontro.file.path))}
+    />
+  );
+  if (resta) return pezzi;
   return (
     <div class="gdr-bottino">
       <h4>Bottino</h4>
-      <Spartisci
-        p={p}
-        da={scontro}
-        scritto={[scontro, ...nemici]
-          .map((n) => testo(n.fm.bottino))
-          .filter(Boolean)
-          .join("\n")}
-        motivo="bottino"
-        nemici={nemici}
-        // Resta scritto qui che viene da questo scontro.
-        preso={(file) => aggiungi(p.note.link(file, scontro.file.path))}
-      />
+      {pezzi}
       <Aggiungi
         p={p}
         id={scontro.file.path + "bottino"}

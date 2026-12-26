@@ -23,11 +23,13 @@ import { Reputazioni } from "./servizi/reputazione";
 import { Riepiloghi } from "./servizi/riepilogo";
 import { Botteghe } from "./servizi/botteghe";
 import { Aggiunte } from "./servizi/aggiunte";
+import { Chiusure } from "./servizi/chiusure";
 import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import { Meteo } from "./servizi/meteo";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
 import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
@@ -64,6 +66,8 @@ type DatiPlugin = {
   raccolta: string;
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
+  /** Il giorno in cui il tempo è stato cambiato a mano, e quante volte. */
+  meteo: { giorno: number; giro: number };
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
   /** La nota della campagna che si gioca; vuoto finché il mondo non ne ha. */ campagna: string;
 };
@@ -92,6 +96,7 @@ export default class Nucleo extends Plugin {
     avvisato: "",
     raccolta: "",
     aspettoSito: "pergamena",
+    meteo: { giorno: -1, giro: 0 },
     oggi: "",
     campagna: "",
   };
@@ -109,6 +114,7 @@ export default class Nucleo extends Plugin {
   eredita = new Eredita(this);
   campagne = new Campagne(this);
   cassa = new Cassa(this);
+  chiusure = new Chiusure(this);
   aggiunte = new Aggiunte(this);
   botteghe = new Botteghe(this);
   legami = new Legami(this);
@@ -116,6 +122,7 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  meteo = new Meteo(this);
   platea = new Platea(this);
   piante = new Piante(this);
   stemmi = new Stemmi(this);
