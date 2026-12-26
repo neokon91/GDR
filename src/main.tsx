@@ -175,8 +175,14 @@ export default class Nucleo extends Plugin {
     // Atlas mette il suo pannello quando si apre una nota o cambia la disposizione.
     for (const e of ["layout-change", "file-open", "atlas-vtt:statblock-panel-changed"])
       this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.atlas.smetteDiAspettare()));
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
+      this.registerEvent(
+        this.app.vault.on("create", (f) => {
+          if (f instanceof TFile) void this.atlas.nata(f);
+        }),
+      );
       this.registerEvent(
         this.app.workspace.on("file-open", (f) => {
           if (f) this.note.accogli(f);

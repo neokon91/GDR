@@ -6,6 +6,7 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
+import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
 import { impronta } from "../cuore/impronta";
 import { eImmagine } from "../cuore/modello";
@@ -71,6 +72,8 @@ const CARTELLA = "atlas-vtt/statblock-templates";
 const RACCOLTE = "atlas-vtt/collections";
 const INDICE = "atlas-vtt/.atlas-data/assets-metadata.json";
 const VISTA_MAPPA = "atlas-vtt";
+const VISTA_GENERATORE = "atlas-dungeon-generator";
+const GENERA = "atlas-vtt:generate-dungeon";
 const LATO = 512;
 
 const chiEra = (nota: Nota) => ({ nome: nota.nome, nota });
@@ -336,6 +339,36 @@ export class Atlas {
   private notaDi(v: Voce) {
     const gia = this.p.indice.diTipo(v.tipo).find((n) => n.nome === v.nome);
     return gia ? gia.file : this.p.contenuti.crea(v);
+  }
+
+  /** La nota che ha chiesto un dungeon al generatore di Atlas, finché il generatore è aperto. */
+  private aspetta = "";
+  get generatore(): boolean {
+    return !!this.api && !!(this.p.app as unknown as { commands: { commands: Dati } }).commands.commands[GENERA];
+  }
+  genera(n: Nota) {
+    this.aspetta = n.file.path;
+    (this.p.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById(
+      GENERA,
+    );
+    new Notice(`Scegli la pianta e premi «Crea scena»: mappa e stanze arrivano in «${n.nome}».`, 8000);
+  }
+  /** Una scena appena nata: se è il dungeon che una nota aspettava, è suo. */
+  async nata(f: TFile) {
+    const per = this.aspetta;
+    if (!per || f.extension !== "atlasmap") return;
+    if (!notaDellaScena(await this.p.app.vault.read(f))) return;
+    this.aspetta = "";
+    await this.p.stanze.arrivata(per, f);
+  }
+  /** Chi chiude il generatore senza creare niente ha cambiato idea. */
+  smetteDiAspettare() {
+    const { workspace } = this.p.app;
+    if (!this.aspetta || workspace.getLeavesOfType(VISTA_GENERATORE).length) return;
+    const per = this.aspetta;
+    window.setTimeout(() => {
+      if (this.aspetta === per && !workspace.getLeavesOfType(VISTA_GENERATORE).length) this.aspetta = "";
+    }, 5000);
   }
 
   /** L'immagine di una mappa diventa una scena di Atlas, e la nota punta a quella. */

@@ -128,9 +128,10 @@ export class Riepiloghi {
       conStanze.push({
         ...this.persona(n, DEL_LUOGO),
         stanze: stanze(b).map((s) => ({
-          nome: s.nome,
+          nome: s.numero && !s.nome.endsWith(` ${s.numero}`) ? `${s.numero}. ${s.nome}` : s.nome,
           righe: (
             [
+              ["Pianta", s.pianta],
               ["Si vede", s.vista],
               ["Nasconde", s.nasconde],
               ["Bottino", s.bottino],

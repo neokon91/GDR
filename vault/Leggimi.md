@@ -39,7 +39,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Com'è, da 1 a 5:** scale fra due poli, per esempio Menzogna – Sincerità. Clicca un gradino per sceglierlo, di nuovo per toglierlo; il dado riempie a caso quelli vuoti. Sulla mappa, accanto a chi è in scena, leggi i suoi tratti più estremi. In «Archivio», le viste «assi» confrontano le note fra loro. I giocatori non li vedono.
 - **Mondo:** «Apri la nota del mondo», nella Home, per descrivere premessa, tono, cosmologia e argomenti da escludere.
 - **Creature:** spunta «Creatura unica» per aggiungere tana, piano e atteggiamento.
-- **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota.
+- **Stanze:** in un dungeon premi «Elenca le stanze». Ogni stanza può diventare una nota. «Genera la mappa in Atlas» disegna un dungeon, una villa, una caverna o un bosco e riporta qui le stanze, numerate come sulla mappa: scrivi che cosa contengono, e durante il gioco lo leggi con un doppio clic sul segnaposto. Se avevi già delle stanze, «sulla mappa…» dà loro un numero.
 - **Pericoli:** trappole, malattie, maledizioni e pericoli ambientali, con innesco, effetti e rimedio.
 - **Da completare:** nella Home elenca che cosa manca per giocare, come antagonisti senza piano o indagini con pochi indizi.
 - **Archivio:** «Archivio» nella Home apre il mondo in forma di tabella, una vista per tipo.

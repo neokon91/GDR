@@ -8,7 +8,7 @@ import { stanze, type Stanza } from "../cuore/stanze";
 import { pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo, useNome, ridaiFuoco } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, prontoDentro, useMondo, useNome, ridaiFuoco } from "./comuni";
 import { Spartisci } from "./bottino";
 import { useLink } from "./link";
 
@@ -19,7 +19,16 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
   useMondo(p);
   if (errore) return <BloccoRotto errore={errore} />;
   const tutte = stanze(dati);
-  const cambia: Cambia = (fn) => void p.note.cambiaBlocco(path, "stanze", fn);
+  const cambia: Cambia = (fn) =>
+    void p.note.cambiaBlocco(path, "stanze", fn).then(() => {
+      if (tutte.some((s) => s.numero)) return p.stanze.sullaMappa(path);
+    });
+  const nota = p.indice.nota(path),
+    mappa = nota && p.note.risolvi(nota.fm.mappa, path);
+  const [daPrendere, setDaPrendere] = useState(0);
+  useEffect(() => void p.stanze.daPrendere(path).then(setDaPrendere), [mappa?.path, tutte.length]);
+  // Le stanze della mappa di cui non si è ancora scritto niente: una già scritta può prenderne il posto.
+  const vuote = tutte.filter((s) => s.numero && !scritta(s));
   return (
     <div class="gdr gdr-stanze">
       <div class="gdr-testa">
@@ -29,9 +38,22 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
             viste {tutte.filter((s) => s.visitata).length} di {tutte.length}
           </span>
         )}
+        {nota && !mappa && p.atlas.generatore && (
+          <button class="gdr-lieve gdr-piccolo" onClick={() => p.atlas.genera(nota)}>
+            <Icona nome="wand-sparkles" /> Genera la mappa in Atlas
+          </button>
+        )}
+        {daPrendere > 0 && (
+          <button
+            class="gdr-lieve gdr-piccolo"
+            onClick={() => void p.stanze.prendi(path).then(() => p.stanze.sullaMappa(path))}
+          >
+            <Icona nome="map" /> {daPrendere === 1 ? "Prendi una stanza" : `Prendi ${daPrendere} stanze`} dalla mappa
+          </button>
+        )}
       </div>
       {tutte.map((s) => (
-        <UnaStanza key={s.i} p={p} path={path} s={s} cambia={cambia} />
+        <UnaStanza key={s.i} p={p} path={path} s={s} vuote={vuote} cambia={cambia} />
       ))}
       <Aggiungi
         p={p}
@@ -43,7 +65,14 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
   );
 }
 
-function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza; cambia: Cambia }) {
+const scritta = (s: Stanza) => !!(s.vista || s.nasconde || s.bottino || s.visitata) || s.nome !== `Stanza ${s.numero}`;
+
+function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[]; cambia: Cambia }) {
+  const { p, path, s, vuote, cambia } = props,
+    // Venti stanze appena disegnate stanno in una riga ciascuna, finché non si comincia a riempirle.
+    chiusa = !!s.pianta && !s.vista && !s.nasconde && !s.bottino,
+    chiave = `${path}|${s.numero || s.i}|aperta`,
+    [apri, setApri] = useState(p.schermo.aperte.has(chiave));
   const metti = (chiave: string, v: unknown) =>
     cambia((d) => {
       const dove = ["stanze", s.i];
@@ -74,6 +103,7 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           checked={s.visitata}
           onChange={(e) => metti("visitata", e.currentTarget.checked)}
         />
+        {s.numero && <b class="gdr-numero">{s.numero}</b>}
         <div class="gdr-nome-stanza">
           {nota ? (
             <LinkNota p={p} nota={nota} da={path} />
@@ -88,6 +118,36 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
             />
           )}
         </div>
+        {!s.numero && vuote.length > 0 && (
+          <select
+            aria-label={`${s.nome}: numero sulla mappa`}
+            value=""
+            onChange={(e) => {
+              const v = vuote.find((x) => x.numero === e.currentTarget.value);
+              if (v) void p.stanze.numera(path, s, v);
+            }}
+          >
+            <option value="">sulla mappa…</option>
+            {vuote.map((x) => (
+              <option key={x.numero} value={x.numero}>
+                {x.numero}
+              </option>
+            ))}
+          </select>
+        )}
+        {!nota && chiusa && !apri && (
+          <button
+            class="gdr-x clickable-icon"
+            aria-label={`${s.nome}: scrivi che cosa c'è`}
+            title="Scrivi che cosa c'è"
+            onClick={() => {
+              p.schermo.aperte.add(chiave);
+              setApri(true);
+            }}
+          >
+            <Icona nome="pencil" />
+          </button>
+        )}
         {!nota && (
           <button
             class="gdr-x clickable-icon"
@@ -106,8 +166,9 @@ function UnaStanza({ p, path, s, cambia }: { p: Nucleo; path: string; s: Stanza;
           <Icona nome="x" />
         </button>
       </div>
-      {!nota && (
-        <div class="gdr-dentro">
+      {s.pianta && <small class="gdr-piano">{s.pianta}</small>}
+      {!nota && (!chiusa || apri) && (
+        <div class="gdr-dentro" ref={chiusa && apri ? prontoDentro : null}>
           <Icona nome="eye" />
           {campo("vista", "che cosa si vede", "Che cosa si vede entrando")}
           <Icona nome="eye-off" />

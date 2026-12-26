@@ -1990,3 +1990,11 @@ button.gdr-dado {
   gap: var(--size-4-1);
   margin-block: var(--size-4-2);
 }
+/* Lo stesso numero del segnaposto sulla mappa. */
+.gdr-numero {
+  min-width: 1.6em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-modifier-hover);
+  text-align: center;
+}

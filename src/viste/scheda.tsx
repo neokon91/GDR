@@ -132,10 +132,21 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   const orologio = tipo.orologio ? leggiOrologio(fm) : null;
   // In un dungeon le stanze sono il punto: il bottone sta in vista. Altrove è una possibilità fra le altre.
   const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
-  const inVista = fm.genere === tipo.stanze[0];
+  const inVista = fm.genere === tipo.stanze[0],
+    daGenerare = !p.note.risolvi(fm.mappa, path) && p.atlas.generatore;
   const altro = [
     ...(senzaStanze && !inVista
       ? [{ icona: "door-open", titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }]
+      : []),
+    ...(senzaStanze && !inVista && daGenerare
+      ? [
+          {
+            icona: "wand-sparkles",
+            titolo: "Mappa da Atlas",
+            sotto: "Una pianta disegnata da Atlas, con le sue stanze",
+            fai: () => p.atlas.genera(nota),
+          },
+        ]
       : []),
     ...(tipo.orologio && !orologio
       ? [
@@ -209,6 +220,11 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       {senzaStanze && inVista && (
         <button class="gdr-inizio" onClick={senzaStanze}>
           <Icona nome="door-open" /> Elenca le stanze
+        </button>
+      )}
+      {senzaStanze && inVista && daGenerare && (
+        <button class="gdr-inizio" onClick={() => p.atlas.genera(nota)}>
+          <Icona nome="wand-sparkles" /> Genera la mappa in Atlas
         </button>
       )}
       <Riparo>

@@ -1407,6 +1407,61 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   }, sessione);
 });
 
+prova(
+  "un dungeon generato da Atlas porta mappa e stanze nella nota, e quello che si scrive torna sulla mappa",
+  async () => {
+    const { qui, dentro, leggi, attendi, nota } = o;
+    const DOVE = "atlas-vtt/collections/prova",
+      SCENA = `${DOVE}/scenes/Cripta sommersa.atlasmap`,
+      SUA = `${DOVE}/notes/Cripta sommersa.md`;
+    await dentro(async (n) => {
+      await n.note.crea("luogo", "Cripta sommersa", { genere: "dungeon" });
+    });
+    await attendi(900);
+    await nota("Cripta sommersa");
+    // Il bottone c'è solo se Atlas ha ancora il suo generatore: se gli cambia nome, lo si sa da qui.
+    await qui("button", { hasText: "Genera la mappa in Atlas" }).click();
+    await attendi(2500);
+    assert.ok(await dentro(() => app.workspace.getLeavesOfType("atlas-dungeon-generator").length));
+    // Disegnarla davvero dura troppo per una prova: si scrivono i due file come li scrive lui.
+    await dentro(
+      async (n, { SCENA, SUA, DOVE }) => {
+        await n.note.cartella(`${DOVE}/scenes`);
+        await n.note.cartella(`${DOVE}/notes`);
+        await app.vault.create(
+          SUA,
+          "# Cripta sommersa\n\n## 1\n\nUscite: una porta a nord.\n\n## 2 · Stanza del boss\n\nTerreno: Piattaforma, 10 ft di altezza.\n",
+        );
+        const pins = { a: { id: "pin_dungeon_1", kind: "pin", notePath: `${SUA}#1` } };
+        await app.vault.create(SCENA, JSON.stringify({ state: { objects: { pins } } }));
+      },
+      { SCENA, SUA, DOVE },
+    );
+    await attendi(2000);
+    const luogo = "Luoghi/Cripta sommersa.md";
+    assert.match(
+      await leggi(luogo),
+      /mappa: "\[\[atlas-vtt\/collections\/prova\/scenes\/Cripta sommersa\.atlasmap\]\]"/,
+    );
+    assert.match(await leggi(luogo), /numero: "2"\n\s+nome: Stanza del boss\n\s+pianta: .*3 m di altezza/);
+    await nota("Cripta sommersa");
+    await qui('button[aria-label="Stanza 1: scrivi che cosa c\'è"]').click();
+    await attendi(400);
+    await o.pagina.keyboard.type("Acqua nera fino alle ginocchia");
+    await o.pagina.keyboard.press("Enter");
+    await attendi(1200);
+    assert.match(await leggi(luogo), /vista: Acqua nera fino alle ginocchia/);
+    assert.match(await leggi(SUA), /## 1\n\nUscite: una porta a nord\.\n\n%%gdr:[^%]*%%\nAcqua nera/);
+    await dentro(
+      async (_, tutti) => {
+        for (const l of app.workspace.getLeavesOfType("atlas-dungeon-generator")) l.detach();
+        for (const x of tutti) await app.vault.delete(app.vault.getAbstractFileByPath(x), true);
+      },
+      [luogo, DOVE],
+    );
+  },
+);
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),
