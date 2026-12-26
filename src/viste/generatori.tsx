@@ -2,6 +2,7 @@
 import { useState } from "preact/hooks";
 import type { Generato } from "../cuore/generatori";
 import { nomeFile, senzaLink } from "../cuore/modello";
+import { QUANTO, risponde } from "../cuore/oracolo";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -77,6 +78,62 @@ const Ritira = ({ che, fai }: { che: string; fai: () => void }) => (
   </button>
 );
 
+/** Una domanda da sì o no a cui risponde il caso. Senza domanda risponde lo stesso: al tavolo l'hanno già sentita. */
+function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
+  const [domanda, setDomanda] = useState(""),
+    [esito, setEsito] = useState<{ di: string; risposta: string; volta: number } | null>(null);
+  const chiedi = (quanto: number) =>
+    setEsito((x) => ({
+      di: domanda.trim(),
+      risposta: risponde(1 + Math.floor(Math.random() * 100), quanto),
+      volta: (x?.volta ?? 0) + 1,
+    }));
+  return (
+    <div class="gdr-al-caso">
+      <form
+        class="gdr-riga"
+        onSubmit={(e) => {
+          e.preventDefault();
+          chiedi(50);
+        }}
+      >
+        <input
+          type="text"
+          aria-label="Una domanda da sì o no"
+          placeholder="Sì o no? Es. la porta è chiusa?"
+          value={domanda}
+          onInput={(e) => setDomanda(e.currentTarget.value)}
+        />
+        {Object.entries(QUANTO).map(([nome, quanto]) => (
+          <button key={nome} type="button" class="gdr-piccolo" onClick={() => chiedi(quanto)}>
+            {nome}
+          </button>
+        ))}
+      </form>
+      <div aria-live="polite">
+        {esito && (
+          <div class="gdr-riga" key={esito.volta}>
+            {esito.di && <span>{esito.di}</span>}
+            <b>{esito.risposta}</b>
+            {prendi && esito.di && (
+              <button
+                class="gdr-lieve gdr-piccolo"
+                onClick={() => {
+                  prendi(`${esito.di} ${esito.risposta}.`);
+                  setDomanda("");
+                  setEsito(null);
+                }}
+              >
+                Negli appunti
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
 export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
   const [g, setG] = useState<Generato | null>(null),
@@ -95,6 +152,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
   const inRiga = g && `**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`;
   return (
     <Sezione titolo="Improvvisa">
+      <AlCaso prendi={prendi} />
       <div class="gdr-riga">
         {p.qui.generatori.map((x) => (
           <button

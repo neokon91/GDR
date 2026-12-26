@@ -75,6 +75,38 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
   );
 }
 
+/** I progetti dei giocanti: un passo quando fra una sessione e l'altra hanno avuto tempo per sé. */
+function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: string) => void }) {
+  const gruppo = p.indice.gruppo().filter((n) => campoDi(p, n, "lavori"));
+  if (!gruppo.length) return null;
+  const aperti = (n: Nota) => leggiRighe(n.fm.lavori, 6).some((r) => !r.fatta);
+  const uno = (n: Nota) => (
+    <div key={n.file.path} class="gdr-fila">
+      <LinkNota p={p} nota={n} da={path} />
+      <Righe
+        p={p}
+        nota={n}
+        campo={campoDi(p, n, "lavori")!}
+        solo={(r) => !r.fatta}
+        compiuta={(t) => annota(`[[${n.nome}]] ce l'ha fatta: ${t}.`)}
+      />
+    </div>
+  );
+  const senza = gruppo.filter((n) => !aperti(n));
+  return (
+    <Sezione titolo="Progetti dei personaggi">
+      <p class="gdr-piano">Hanno avuto qualche giorno per sé? Un passo per uno a quello che stanno facendo.</p>
+      {gruppo.filter(aperti).map(uno)}
+      {senza.length > 0 && (
+        <details>
+          <summary>{senza.length === gruppo.length ? "Cominciane uno" : "Chi non ne ha uno"}</summary>
+          {senza.map(uno)}
+        </details>
+      )}
+    </Sezione>
+  );
+}
+
 /** Chiudendo: le missioni attive, le domande a cui il gioco ha risposto, gli obiettivi delle fazioni, il rifugio. */
 export function FraLeSessioni(props: {
   p: Nucleo;
@@ -176,6 +208,7 @@ export function FraLeSessioni(props: {
           )}
         </Sezione>
       )}
+      <Progetti p={p} path={path} annota={annota} />
       <Affetti p={p} path={path} />
       {rifugi.map((n) => (
         <Sezione key={n.file.path} titolo="Rifugio">

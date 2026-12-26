@@ -10,6 +10,8 @@ In preparazione.
 - **La pianta di una città:** nella scheda di un insediamento, «Disegna la pianta». Grandezza, acqua, rilievi e mura si scelgono; i luoghi numerati hanno già un nome, chi li gestisce e un aggancio, e con un tocco diventano note. «Porta in Atlas» ne fa una scena coi segnaposti al loro posto.
 - **Stemmi:** in una casata, un regno o una gilda, il quadrato accanto al nome disegna lo stemma. Parte da quello che la nota dice già: «sole nero su campo bianco» esce così. Figura, colori, campo e scudo si cambiano, e il disegno si vede nella scheda, nel sito e sui segnalini di Atlas.
 - **Il tuo gioco anche in Atlas:** i segnalini dei giochi creati con «Un altro gioco» hanno punti e statblock.
+- **Sì o no:** in «Improvvisa», una domanda a cui risponde il caso: difficile, alla pari o probabile. A volte la risposta ha un «ma», o va oltre.
+- **Progetti dei personaggi:** imparare una lingua, aprire una bottega. Avanzano a passi in «Chiudi», e quando finiscono lo dice la sessione.
 - **Ritirare un pezzo solo:** in «Improvvisa», il dado accanto a una riga cambia quella e lascia il resto.
 - **Quanto bene riesce un tiro:** un gioco può avere i suoi gradi, e il risultato li dice: successo arduo ed estremo, critico a 10 dalla difficoltà, «riesce, ma a un prezzo», quanti successi su tanti dadi.
 - **Regole aggiuntive:** nella Home, sotto il gruppo, o nella nota della campagna. Stress, sanità, corruzione, punti destino, slancio di gruppo e domande di fine sessione si accendono sopra qualunque gioco, solo per quel gruppo. In «Gioca» si segnano con un tocco, e a certe soglie dicono che cosa succede. «Una vostra» ne crea un'altra.

@@ -2239,8 +2239,9 @@ button.gdr-segnaposto::after {
 .gdr-salta:not([hidden]) {
   position: sticky;
   z-index: 2;
-  /* Obsidian comincia a scorrere sotto i suoi pulsanti: qui si sale fin dove finiscono. */
-  top: -3.5rem;
+  /* Sotto i pulsanti di Obsidian; quando scorrendo spariscono, al loro posto. */
+  top: -0.5rem;
+  transition: top 0.2s;
   display: flex;
   gap: var(--size-2-2);
   overflow-x: auto;
@@ -2249,11 +2250,18 @@ button.gdr-segnaposto::after {
   background: var(--background-secondary);
   scrollbar-width: none;
 }
+.is-hidden-nav .gdr-salta:not([hidden]) {
+  top: -3.5rem;
+}
 .gdr-salta button {
   flex: none;
 }
 .is-phone .gdr-sessione .gdr-titolo {
   scroll-margin-top: var(--size-4-2);
+}
+
+.gdr-al-caso {
+  margin-bottom: var(--size-4-3);
 }
 
 /* --- Stemmi --- */

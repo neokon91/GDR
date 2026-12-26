@@ -20,23 +20,29 @@ type Props = {
   /** Quando «fatta» non lo decide la riga. */
   fatta?: (r: Riga) => boolean;
   solo?: (r: Riga) => boolean;
+  /** Chi vuole sapere quando una riga si compie. */
+  compiuta?: (testo: string) => void;
 };
 /** Un elenco che si spunta, o che avanza a passi. Un clic sul testo lo modifica; svuotarlo toglie la riga. */
-export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo }: Props) {
+export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo, compiuta }: Props) {
   const [scrive, setScrive] = useState(-1);
   const conPassi = campo.segno === "passi",
     righe = leggiRighe(nota.fm[campo.chiave], conPassi ? TOTALI : 0);
   // Si rilegge dalla nota nel momento in cui si scrive: due clic vicini non si cancellano.
-  const cambia = (fn: (r: Riga[]) => Riga[]) =>
-    void p.note.cambiaFm(nota.file, (fm) => {
+  const cambia = async (fn: (r: Riga[]) => Riga[]) => {
+    const finite: string[] = [];
+    await p.note.cambiaFm(nota.file, (fm) => {
       const prima = leggiRighe(fm[campo.chiave], conPassi ? TOTALI : 0),
         dopo = fn(prima).filter((r) => r.testo);
+      for (const t of compiuta ? compiuti(prima, dopo) : []) finite.push(t);
       if (campo.chiave === "progetti")
         for (const t of compiuti(prima, dopo)) ricorda(fm, p.tempo.adesso(), `obiettivo raggiunto, ${t}`);
       if (dopo.length) fm[campo.chiave] = dopo.map(scriviRiga);
       else delete fm[campo.chiave];
     });
-  const una = (i: number, nuova: (r: Riga) => Riga) => cambia((x) => x.map((r, k) => (k === i ? nuova(r) : r)));
+    for (const t of finite) compiuta?.(t);
+  };
+  const una = (i: number, nuova: (r: Riga) => Riga) => void cambia((x) => x.map((r, k) => (k === i ? nuova(r) : r)));
   const passo = (i: number, v: number) =>
     una(i, (r) => ({ ...r, passi: Math.max(0, Math.min(r.totali, r.passi + v)) }));
   return (
@@ -131,7 +137,7 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo }: Pr
           p={p}
           id={nota.file.path + campo.chiave}
           etichetta={campo.aiuto || campo.etichetta}
-          fatto={(t) => cambia((x) => [...x, { testo: t, fatta: false, passi: 0, totali: conPassi ? TOTALI : 0 }])}
+          fatto={(t) => void cambia((x) => [...x, { testo: t, fatta: false, passi: 0, totali: conPassi ? TOTALI : 0 }])}
         />
       )}
     </div>

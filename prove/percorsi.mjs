@@ -1771,6 +1771,27 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
   assert.ok(await qui(".gdr-testata img").evaluate((i) => i.naturalWidth > 0));
 });
 
+prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli appunti", async () => {
+  const { qui, dentro, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("personaggio", "Ilda Prova", { genere: "giocante", lavori: ["[1/2] Aprire una bottega"] });
+    await n.note.crea("sessione", "Sessione dei progetti");
+  });
+  await attendi(1800);
+  await nota("Sessione dei progetti");
+  await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
+  await qui("[aria-label='Una domanda da sì o no']").fill("La porta è chiusa?");
+  await qui(".gdr-al-caso button", { hasText: "Probabile" }).click();
+  await qui(".gdr-al-caso button", { hasText: "Negli appunti" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Sessioni/Sessione dei progetti.md"), /La porta è chiusa\? (Sì|No)/);
+  await qui(".gdr-sessione [role=tab]", { hasText: "Chiudi" }).click();
+  await qui("[aria-label='Aggiungi un passo: Aprire una bottega']").click();
+  await attendi(1500);
+  assert.match(await leggi("Personaggi/Ilda Prova.md"), /\[2\/2\] Aprire una bottega/);
+  assert.match(await leggi("Sessioni/Sessione dei progetti.md"), /Ilda Prova\]\] ce l'ha fatta: Aprire una bottega/);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

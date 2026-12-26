@@ -352,6 +352,8 @@ campi:
   ricercato: { etichetta: Ricercato, aiuto: "Reato, taglia e chi la offre" }
   affetti:
     { etichetta: Affetti, tipo: righe, segno: passi, segreto: true, aiuto: "Una persona cara: cala se la trascura" }
+  lavori:
+    { etichetta: Progetti, tipo: righe, segno: passi, aiuto: "Es. imparare a leggere l'elfico, aprire una bottega" }
   progetti: { etichetta: Obiettivi in corso, tipo: righe, segno: passi, segreto: true, aiuto: "Es. comprare il porto" }
   ritorsioni:
     { etichetta: Ritorsioni, tipo: righe, segno: spunta, segreto: true, aiuto: "Dalla più lieve alla più grave" }
@@ -921,7 +923,7 @@ tipi:
           caccia,
           -caccia,
         ]
-      Piani: [piano, mossa, conseguenza, ritorsioni, domande, cerca]
+      Piani: [lavori, piano, mossa, conseguenza, ritorsioni, domande, cerca]
       Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
       Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
       Nella campagna:
@@ -965,6 +967,7 @@ tipi:
       passato: { per: [giocante, principale] }
       promessa: { per: [giocante] }
       affetti: { per: [giocante] }
+      lavori: { per: [giocante] }
       # Di chi conduce
       vuole: { base: [principale, antagonista] }
       teme: { base: [principale] }
