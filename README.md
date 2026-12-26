@@ -7,6 +7,15 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 | ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------- |
 | ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![La sessione mentre si gioca](immagini/sessione.png) | ![Uno scontro preparato](immagini/scontro.png) |
 
+## Che cosa ci si fa
+
+- **Un mondo:** venticinque tipi di nota, dai luoghi alle divinità, ognuno con campi e legami suoi. Quasi tutto è facoltativo: bastano un nome e una frase.
+- **Un'avventura:** missioni, scene pronte, avversari, segreti e finali possibili in una nota sola, che dice a che punto siete e si stampa.
+- **Una sessione:** si prepara con quello che il mondo propone, si gioca con gli appunti che diventano link, si chiude facendo passare il tempo.
+- **Un mondo che si muove:** orologi, fazioni, feste, viaggi e conseguenze. Più campagne possono dividersi lo stesso mondo, ognuna con la sua data.
+- **Il tavolo virtuale:** Atlas VTT è già dentro. Scontri, statblock, dungeon generati e luoghi sulla mappa passano da una parte all'altra.
+- **D&D 5.5e, se vuoi:** catalogo SRD in italiano, difficoltà degli scontri, creature su misura, botteghe e tesori. C'è anche Cairn; il mondo resta lo stesso.
+
 ## Usarlo
 
 1. Scarica `gdr-vault` dalla [pagina dei rilasci](https://github.com/neokon91/GDR/releases/latest) e scompattalo in una cartella nuova.
@@ -78,8 +87,17 @@ fissa i file di Atlas VTT: per aggiornarlo cambia la versione in `costruisci.mjs
 
 GDR tiene il mondo, la preparazione e i contenuti italiani; [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt) fa il
 tavolo: mappe, token, nebbia, luci, suoni, dadi 3D, finestra dei giocatori. `servizi/atlas.ts` è l'unico punto di
-contatto e usa la sua API pubblica, con una sola eccezione: gli incontri, che l'API non sa creare, si scrivono come file
-nella raccolta, dove Atlas li adotta da sé. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
+contatto. Usa la sua API pubblica, e scrive nei suoi file solo quello che l'API non sa fare:
+
+| Che cosa                        | Dove                                            | Quando                                                        |
+| ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------- |
+| Un incontro                     | `encounters/` della raccolta                    | «Porta in Atlas», «Gruppo in Atlas»                           |
+| Condizioni e quadretti          | `collection.json`                               | Una volta sola, se la raccolta non ha già un sistema          |
+| I segnaposti dei luoghi         | i `pins` della scena, e nient'altro             | «Metti i luoghi sulla mappa»; se è aperta, si chiude e riapre |
+| Che cosa contengono le stanze   | la nota di un dungeon generato, fra `%%gdr:…%%` | A ogni modifica delle stanze                                  |
+| I modelli italiani di statblock | `statblock-templates/`                          | All'avvio; uno cambiato dall'utente non si tocca              |
+
+Sono i punti da riprovare quando Atlas cambia versione. Atlas è per computer: sul telefono tutto il resto funziona lo stesso.
 
 - **Una nota, un dato.** Un personaggio di D&D è anche uno statblock nativo di Atlas: i numeri stanno fra le proprietà
   della nota, in italiano, e li leggono entrambi. Lo dice `statblock` nel modulo del gioco; il modello è in `dati/atlas/`.
@@ -87,6 +105,9 @@ nella raccolta, dove Atlas li adotta da sé. Atlas è per computer: sul telefono
 - **La regia:** «Apri sulla mappa» mette la sessione sopra la mappa, nella sola vista del master: scene, segreti, orologi, e chi
   è sulla mappa con quello che serve per interpretarlo.
 - **Dalla nota al tavolo:** «Token in Atlas», «Gioca questa mappa in Atlas», «Mostra ai giocatori».
+- **Un dungeon generato** (`cuore/pianta.ts`): Atlas scrive una scena con un segnaposto per stanza e una nota con un titolo per ognuna. Quando la scena
+  compare, la nota che l'ha chiesta prende la mappa e le stanze; quello che poi si scrive nelle stanze torna sotto quei titoli.
+- **I luoghi sulla mappa** (`cuore/segnaposti.ts`): si posano su un'immagine e si scrivono in pixel. Uno già presente si sposta e tiene quello che gli si è dato in Atlas.
 - **Una missione è una missione di Atlas.** Stesse proprietà, stessa nota; appartiene alla campagna di Atlas che si chiama
   come il mondo, e nasce nascosta ai giocatori.
 - **Uno scontro si prepara qui e si gioca in Atlas.** Il blocco `gdr-scontro` dice solo chi c'è e quanti: «Porta in Atlas»
@@ -128,13 +149,18 @@ Sta tutto in `dati/tipi.yaml`; le regole sono scritte in testa al file e i test 
   in scrittura passa tutto da `Campagne.segna`. `nota.altrui` è di un'altra campagna, `nota.futuro` uno stato con una data
   (`stato_dal`) non ancora arrivata. Il tempo del mondo conta dalla campagna più avanti (`Tempo.segno`, `Tempo.vissuto`).
   Senza note `campagna` tutto resta nelle singole note.
+- **Un'avventura raccoglie, non contiene.** Missioni e sessioni la nominano con la relazione `avventura`, e restano note loro. Senza avventure
+  tutto funziona lo stesso. `servizi/avventure.ts` dice a che punto è e la conclude.
+- **Quello che si trova si segna dove si trova:** `spartito` dice chi ha preso che cosa da uno scontro, un luogo o una missione; `cassa` sta nella
+  campagna, o nel mondo se non ce ne sono.
 - **I tipi stanno in famiglie** (`famiglia` nel modello): valgono per «Crea» e per la Home. `viste/sfoglia.tsx` dispone le note di un
   tipo ad albero, se la relazione le mette una dentro l'altra, o in gruppi. `cuore/ricerca.ts` cerca nel testo e riconosce i nomi
   scritti senza link. Missioni, indizi e scontri non hanno `voce`: al tavolo si consultano.
 - **La scheda ha la forma della cosa.** `scheda` dice, per ogni tipo, immagine, dati brevi, legami in cima, citazione, carte in
   vista e se le carte sono passi; il resto va diviso per sezione, coi campi riservati segnati, e le note collegate a lato. Si legge, e un tocco su un valore lo modifica;
   «Compila» mostra i campi da riempire. Un tipo dell'utente senza `scheda` si legge lo stesso.
-- **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde. Quella
+- **Le stanze stanno nella nota del loro luogo**, nel blocco `gdr-stanze`: nome, che cosa si vede, che cosa nasconde, il tesoro. Quelle di un
+  dungeon generato hanno anche `numero`, lo stesso del segnaposto, e `pianta`, uscite e arredi. Quella
   che conta diventa un luogo di genere `stanza`, e nell'elenco resta il link.
 - **Ruolo, motivo e durata di un legame sono il testo del suo link:** `[[Corsari|capitano, fino al 1015]]`. Con «ex …» o una
   data già passata il legame è concluso: resta scritto, ma non fra i dati in cima. Obsidian lo segue quando la nota
@@ -181,7 +207,8 @@ scritto a mano vince, ogni valore dice da dove viene. Uno statblock tiene una co
 `agganci.<gioco>.segno` ricorda quali sono arrivati da fuori, così si aggiornano con la loro fonte. `agganci.<gioco>.come` è la voce del
 catalogo a cui la nota somiglia. Se una fonte non si trova, la nota non si tocca.
 
-Le regole in numeri (difficoltà, influenza, concentrazione, terreni) stanno sotto `regole`, e chi non le ha non vede quei pannelli. Un file
+Le regole in numeri (difficoltà, valori tipici di un mostro, influenza, terreni, botteghe, che cosa tirare per sapere) stanno sotto `regole`, e chi non le ha non
+vede quei pannelli. Le legge e le controlla `cuore/regole.ts`: una chiave nuova va aggiunta lì, e una parola sbagliata si dice nelle impostazioni. Un file
 che comincia con `modifica: dnd55` cambia solo quello che nomina: è il modo di giocare con regole proprie senza copiare il modulo.
 
 ## Contenuti per un altro gioco

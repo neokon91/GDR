@@ -1462,6 +1462,68 @@ prova(
   },
 );
 
+prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta in Atlas", async () => {
+  const { qui, dentro, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    const tela = document.createElement("canvas");
+    Object.assign(tela, { width: 800, height: 400 });
+    tela.getContext("2d").fillRect(0, 0, 800, 400);
+    const png = await new Promise((ok) => tela.toBlob(ok, "image/png"));
+    await app.vault.createBinary("Costa alta.png", await png.arrayBuffer());
+    await n.note.crea("luogo", "Costa alta", { genere: "regione", mappa: "[[Costa alta.png]]" });
+    for (const [x, genere] of [
+      ["Borgo Salso", "insediamento"],
+      ["Grotta del Tonno", "natura"],
+    ])
+      await n.note.crea("luogo", x, { genere, si_trova_in: ["[[Costa alta]]"] });
+  });
+  await attendi(1200);
+  const posa = async (x, y) => {
+    const r = await pagina.locator(".gdr-pianta img").boundingBox();
+    await pagina.mouse.click(r.x + r.width * x, r.y + r.height * y);
+    await attendi(200);
+  };
+  const apri = async () => {
+    await nota("Costa alta");
+    await qui("button", { hasText: "Metti i luoghi sulla mappa" }).click();
+    await pagina.locator(".gdr-pianta img").waitFor({ timeout: 30000 });
+    await attendi(800);
+  };
+  await apri();
+  await posa(0.25, 0.5);
+  await posa(0.75, 0.25);
+  await pagina.locator("button", { hasText: "Salva sulla mappa" }).click();
+  await attendi(1500);
+  const scena = await dentro(
+    (n) => n.note.risolvi(n.indice.tutte().find((x) => x.nome === "Costa alta").fm.mappa, "").path,
+  );
+  const segni = async () => Object.values(JSON.parse(await leggi(scena)).state.objects.pins);
+  const [borgo, grotta] = await segni();
+  assert.deepEqual([borgo.notePath, borgo.icon, borgo.gmOnly], ["Luoghi/Borgo Salso.md", "village", true]);
+  assert.deepEqual([grotta.notePath, grotta.icon], ["Luoghi/Grotta del Tonno.md", "cave"]);
+  assert.ok(Math.abs(borgo.x - 200) < 6 && Math.abs(borgo.y - 200) < 6, `${borgo.x}, ${borgo.y}`);
+  // Aperta in Atlas, che alla chiusura salva la sua copia: la modifica deve restare.
+  await nota("Costa alta");
+  await qui("button", { hasText: "Apri la mappa in Atlas" }).click();
+  await attendi(5000);
+  await apri();
+  await pagina.locator(".gdr-posa button", { hasText: "Borgo Salso" }).first().click();
+  await posa(0.5, 0.75);
+  await pagina.locator('button[aria-label="Togli Grotta del Tonno dalla mappa"]').click();
+  await pagina.locator("button", { hasText: "Salva sulla mappa" }).click();
+  await attendi(5000);
+  const dopo = await segni();
+  assert.equal(dopo.length, 1);
+  assert.ok(Math.abs(dopo[0].x - 400) < 6 && Math.abs(dopo[0].y - 300) < 6, `${dopo[0].x}, ${dopo[0].y}`);
+  await dentro(async (_, scena) => {
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    await new Promise((ok) => setTimeout(ok, 800));
+    for (const x of ["Costa alta", "Borgo Salso", "Grotta del Tonno"])
+      await app.vault.delete(app.vault.getAbstractFileByPath(`Luoghi/${x}.md`));
+    for (const x of [scena, "Costa alta.png"]) await app.vault.delete(app.vault.getAbstractFileByPath(x));
+  }, scena);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

@@ -19,7 +19,9 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
   const mappa = p.note.risolvi(nota.fm.mappa, nota.file.path);
   const scena = mappa && eImmagine(mappa.path) ? mappa : null;
   const token = !!p.config.modulo?.statblock[nota.tipo];
-  if (!token && !scena && !img) return null;
+  const pronta = mappa?.extension === "atlasmap" ? mappa : null;
+  const luoghi = nota.tipo === "luogo" && mappa ? p.atlas.suoiLuoghi(nota).length : 0;
+  if (!token && !scena && !pronta && !img && !luoghi) return null;
   return (
     <div class="gdr-riga gdr-tavolo">
       {token && (
@@ -30,6 +32,20 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
       {scena && (
         <button class="gdr-piccolo" onClick={() => void p.atlas.scena(nota, scena)}>
           <Icona nome="map" /> Gioca questa mappa in Atlas
+        </button>
+      )}
+      {pronta && (
+        <button class="gdr-piccolo" onClick={() => void p.note.apri(pronta, true)}>
+          <Icona nome="map" /> Apri la mappa in Atlas
+        </button>
+      )}
+      {luoghi > 0 && (
+        <button
+          class="gdr-piccolo"
+          title="Scegli sulla mappa dove sta ognuno dei luoghi che contiene"
+          onClick={() => void p.atlas.segnaposti(nota)}
+        >
+          <Icona nome="map-pinned" /> Metti i luoghi sulla mappa
         </button>
       )}
       {img && (

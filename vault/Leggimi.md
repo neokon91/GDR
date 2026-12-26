@@ -44,6 +44,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Da completare:** nella Home elenca che cosa manca per giocare, come antagonisti senza piano o indagini con pochi indizi.
 - **Archivio:** «Archivio» nella Home apre il mondo in forma di tabella, una vista per tipo.
 - **Immagini e mappe:** i pulsanti «Immagine» e «Mappa» prendono un file dal vault o dal computer. L'immagine di una mappa può diventare una scena di Atlas.
+- **Luoghi sulla mappa:** nella nota di una regione o di una città che ha una mappa, «Metti i luoghi sulla mappa» elenca quelli che contiene: ne scegli uno e clicchi dove sta. In Atlas un doppio clic sul segnaposto apre la sua nota. I giocatori non li vedono finché non glieli mostri da lì.
 
 ## Tempo e missioni
 

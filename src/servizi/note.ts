@@ -57,6 +57,18 @@ export class Note {
     const foglia = nuova ? workspace.getLeaf("tab") : this.diLavoro();
     await foglia.openFile(file);
     workspace.setActiveLeaf(foglia, { focus: true });
+    if (file.extension === "atlasmap") await this.insisti(file);
+  }
+  /** Appena aperto Obsidian, Atlas rimette la scena dell'ultima volta nella sua scheda, e può coprire quella chiesta adesso. */
+  private async insisti(file: TFile) {
+    const { workspace } = this.app;
+    for (let i = 0; i < 6; i++) {
+      await new Promise((ok) => window.setTimeout(ok, 400));
+      const atlas = workspace.getLeavesOfType("atlas-vtt");
+      if (!atlas.length || atlas.some((l) => mostra(l) === file.path)) continue;
+      await atlas[0]!.openFile(file);
+      workspace.setActiveLeaf(atlas[0]!, { focus: true });
+    }
   }
   /** Che cosa mostrava ogni scheda, e quale era davanti: serve a capire che cosa ha preso il posto di che cosa. */
   private prima = new Map<WorkspaceLeaf, string>();

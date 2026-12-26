@@ -1998,3 +1998,48 @@ button.gdr-dado {
   background: var(--background-modifier-hover);
   text-align: center;
 }
+.modal.gdr-larga {
+  width: min(1100px, 94vw);
+}
+.gdr-posa {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-posa .gdr-scelto {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}
+/* La mappa intera, senza scorrere: si deve vedere dove si sta mettendo. */
+.gdr-pianta {
+  position: relative;
+  justify-self: center;
+  line-height: 0;
+}
+.gdr-pianta img {
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-s);
+}
+.gdr-pianta.gdr-mira {
+  cursor: crosshair;
+}
+.gdr-segnaposto {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  /* La punta sta sul punto. */
+  transform: translate(-50%, calc(-1 * var(--icon-size, 18px)));
+  pointer-events: none;
+  line-height: 1.2;
+}
+.gdr-segnaposto svg {
+  color: var(--text-accent);
+  fill: var(--background-primary);
+}
+.gdr-segnaposto small {
+  padding-inline: 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  white-space: nowrap;
+}

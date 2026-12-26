@@ -4,33 +4,49 @@
 
 **Novità**
 
+### Avventure e missioni
+
 - **Avventure:** una nota raccoglie missioni e sessioni, con quello che c'è in gioco e i finali possibili. Dice a che punto siete, prepara la sessione nuova e, quando le missioni sono chiuse, chiede com'è finita.
 - **Stampa dell'avventura:** una pagina da tenere davanti, con storia, missioni, avversari coi loro numeri, luoghi stanza per stanza, segreti e finali.
-- **Creature su misura:** scegli il grado di sfida e se è robusta, feroce o agile, e i numeri vengono da sé. Un mostro che ce li ha già si porta a un altro grado tenendo le sue mosse.
-- **Dungeon generati da Atlas:** «Genera la mappa in Atlas», nella nota di un dungeon, apre il suo generatore. Quando la scena è pronta, la mappa è collegata e le stanze sono nell'elenco, col numero del segnaposto. Quello che scrivi di una stanza si legge anche dal segnaposto.
-- **Contro:** missioni e avventure dicono chi le ostacola, e «Prepara» lo propone.
 - **Scene pronte:** si scrivono nella missione o nell'avventura; «Prepara» le offre una alla volta e segna quelle già usate.
-- **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto. Con D&D c'è anche la prova da tirare.
-- **Dopo una missione:** compare quello che avevi scritto in caso di successo o di fallimento. Un clic lo mette negli appunti, un altro ne fa un evento del mondo.
-- **Feste:** una ricorrenza torna ogni anno, o ogni quanti anni hai scritto, fra le prossime date e quando passa il tempo.
-- **Viaggi:** se fra due luoghi è scritto «due giorni di marcia», «Spostatevi» propone di farli passare.
-- **Bottino:** a fine scontro si scrive come si parla («200 mo, una spada d'argento») e un clic lo dà a un personaggio. Le monete si dividono, quello che c'è nel catalogo arriva coi suoi numeri.
-- **Livello del gruppo:** si scrive una volta per tutti, dalla Home o dallo scontro; «Tutti salgono di uno» se i livelli sono diversi.
+- **Contro:** missioni e avventure dicono chi le ostacola, e «Prepara» lo propone.
 - **Missioni al tavolo:** mentre giochi un clic le segna accettate, completate o fallite, e la sessione se lo ricorda. Da una missione si aggiungono subito chi la affida, il luogo, un indizio, un segreto.
-- **Cassa del gruppo:** nella Home, quanto avete e da dove viene. Ci finiscono con un clic le monete di scontri, luoghi e missioni, e da lì si paga il mantenimento del rifugio.
+- **Dopo una missione:** compare quello che avevi scritto in caso di successo o di fallimento. Un clic lo mette negli appunti, un altro ne fa un evento del mondo.
+- **Indizi vicini:** in «Gioca» compaiono da soli quelli del posto in cui siete e delle missioni accettate.
+- **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto. Con D&D c'è anche la prova da tirare.
+
+### Mappe
+
+- **Dungeon generati da Atlas:** «Genera la mappa in Atlas», nella nota di un dungeon, apre il suo generatore. Quando la scena è pronta, la mappa è collegata e le stanze sono nell'elenco, col numero del segnaposto. Quello che scrivi di una stanza si legge anche dal segnaposto.
+- **Luoghi sulla mappa:** «Metti i luoghi sulla mappa» mostra la mappa di una regione o di una città e i luoghi che contiene: un clic dice dove sta ognuno. In Atlas diventano segnaposti col nome e con l'icona adatta, e un doppio clic ne apre la nota.
+
+### Scontri e livelli
+
+- **Chi potrebbe esserci?** Uno scontro propone avversari adatti al terreno, al livello del gruppo e alla difficoltà che vuoi. Le creature del tuo mondo che vivono lì vengono prima.
+- **Creature su misura:** scegli il grado di sfida e se è robusta, feroce o agile, e i numeri vengono da sé. Un mostro che ce li ha già si porta a un altro grado tenendo le sue mosse.
+- **Avversari inventati:** chi non è nel catalogo diventa una creatura da riempire, direttamente dallo scontro.
+- **Livello del gruppo:** si scrive una volta per tutti, dalla Home o dallo scontro; «Tutti salgono di uno» se i livelli sono diversi.
+- **Punti esperienza:** dopo uno scontro si sommano alle schede, e la Home dice chi può salire. Se salite a tappe, ignorateli.
+
+### Tesori e botteghe
+
+- **Bottino:** a fine scontro si scrive come si parla («200 mo, una spada d'argento») e un clic lo dà a un personaggio. Le monete si dividono, quello che c'è nel catalogo arriva coi suoi numeri.
 - **Tesori ovunque:** il clic per dire chi prende che cosa vale anche per le stanze visitate, i luoghi e la ricompensa di una missione.
 - **Quantità:** «2 pozioni di guarigione» si danno una alla volta, e nella scheda si legge quante ne ha ciascuno. Anche «scheletri x4» trova lo Scheletro del catalogo.
-- **Avversari inventati:** chi non è nel catalogo diventa una creatura da riempire, direttamente dallo scontro.
+- **Cassa del gruppo:** nella Home, quanto avete e da dove viene. Ci finiscono con un clic le monete di scontri, luoghi e missioni, e da lì si paga il mantenimento del rifugio.
 - **Botteghe:** gli scaffali si riempiono dal catalogo, coi prezzi. Un clic compra e paga la cassa; si contratta, e il gruppo può rivendere quello che ha trovato.
-- **Chi potrebbe esserci?** Uno scontro propone avversari adatti al terreno, al livello del gruppo e alla difficoltà che vuoi. Le creature del tuo mondo che vivono lì vengono prima.
-- **Al vostro tavolo:** gli argomenti da evitare, scritti nel mondo o nella campagna, si leggono anche mentre giochi.
-- **Punti esperienza:** dopo uno scontro si sommano alle schede, e la Home dice chi può salire. Se salite a tappe, ignorateli.
-- **Indizi vicini:** in «Gioca» compaiono da soli quelli del posto in cui siete e delle missioni accettate.
+
+### Tempo e tavolo
+
+- **Feste:** una ricorrenza torna ogni anno, o ogni quanti anni hai scritto, fra le prossime date e quando passa il tempo.
+- **Viaggi:** se fra due luoghi è scritto «due giorni di marcia», «Spostatevi» propone di farli passare.
 - **Date senza anno:** «20 aprile» prende l'anno in corso; una scadenza, il prossimo 20 aprile.
+- **Al vostro tavolo:** gli argomenti da evitare, scritti nel mondo o nella campagna, si leggono anche mentre giochi.
 
 **Correzioni**
 
 - **Aggiungere più note di fila:** premere di nuovo «Una missione» chiudeva la casella, e quello che si scriveva andava perso. Ora resta aperta, e si può scrivere la seconda mentre nasce la prima.
+- **Aprire una mappa:** appena riaperto Obsidian, Atlas poteva mostrare la scena dell'ultima volta invece di quella chiesta.
 - **Elenchi:** «Scene», «Domande aperte» e simili, appena aperti, hanno già il cursore.
 - **Regole della casa:** una parola scritta male viene detta nelle impostazioni, col suggerimento giusto. Prima si continuava a giocare con le regole di serie senza saperlo.
 - **Prima sessione:** si comincia da dove c'è gente, non dal dungeon.

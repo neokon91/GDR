@@ -6,6 +6,8 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
+import { conSegnaposti, iconaDi, leggiSegnaposti } from "../cuore/segnaposti";
+import { FinestraSegnaposti } from "../finestre/segnaposti";
 import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
 import { impronta } from "../cuore/impronta";
@@ -372,7 +374,8 @@ export class Atlas {
   }
 
   /** L'immagine di una mappa diventa una scena di Atlas, e la nota punta a quella. */
-  async scena(n: Nota, mappa: TFile) {
+  async scena(n: Nota, mappa: TFile, apri = true): Promise<TFile | null> {
+    let nata: TFile | null = null;
     await this.con(async (api, collectionId) => {
       const image = await this.p.app.vault.readBinary(mappa);
       const { scenePath } = await api.libraryMaps.create({ collectionId, name: n.nome, image, createScene: true });
@@ -380,9 +383,65 @@ export class Atlas {
       await this.p.note.aggiorna(n.file, (fm) => {
         fm.mappa = `[[${scenePath}]]`;
       });
-      const f = await this.attendi(scenePath);
-      if (f) await this.p.note.apri(f, true);
+      nata = await this.attendi(scenePath);
+      if (nata && apri) await this.p.note.apri(nata, true);
     });
+    return nata;
+  }
+
+  // --- I luoghi sulla mappa ---
+  /** I luoghi che stanno in questo, da mettere sulla sua mappa. Le stanze hanno già i loro numeri. */
+  suoiLuoghi = (n: Nota): Nota[] =>
+    this.p.qui
+      .verso(n, "si_trova_in", true)
+      .filter((x) => x.tipo === "luogo" && x.fm.genere !== "stanza")
+      .sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+  async segnaposti(n: Nota) {
+    const mappa = this.p.note.risolvi(n.fm.mappa, n.file.path);
+    // Un'immagine diventa prima una scena: i segnaposti stanno lì.
+    const scena = mappa && eImmagine(mappa.path) ? await this.scena(n, mappa, false) : mappa;
+    if (scena?.extension !== "atlasmap") return;
+    const { vault } = this.p.app,
+      letta = leggiSegnaposti(await vault.read(scena)),
+      sfondo = letta && this.p.note.file(letta.sfondo);
+    if (!letta || !sfondo || !eImmagine(sfondo.path)) {
+      new Notice(
+        "Non riesco a leggere l'immagine di questa mappa: i segnaposti si mettono da Atlas, con l'attrezzo Pin.",
+      );
+      return;
+    }
+    const luoghi = this.suoiLuoghi(n);
+    new FinestraSegnaposti(this.p, {
+      luogo: n,
+      sfondo,
+      luoghi,
+      gia: new Map(letta.segnaposti.map((s) => [s.path, s])),
+      salva: (posati, tolti, larga, alta) => {
+        const conIcona = posati.map((x) => {
+          const l = luoghi.find((y) => y.file.path === x.path)!;
+          return { ...x, icona: iconaDi(l.nome, l.fm) };
+        });
+        void this.riscrivi(scena, (json) => conSegnaposti(json, conIcona, tolti, larga, alta)).then(
+          () =>
+            new Notice(
+              "I luoghi sono sulla mappa: un doppio clic ne apre la nota. I giocatori non li vedono, finché non glieli mostri da Atlas.",
+            ),
+        );
+      },
+    }).open();
+  }
+  /** Cambia il file di una scena. Se è aperta la si chiude prima: Atlas salva quello che ha in memoria, e coprirebbe il nostro. */
+  private async riscrivi(scena: TFile, fai: (json: string) => string) {
+    const { workspace, vault } = this.p.app;
+    // Con lo stato di adesso tornano anche le altre scene che Atlas tiene aperte.
+    const aperte = workspace
+      .getLeavesOfType(VISTA_MAPPA)
+      .map((l) => ({ l, com: l.getViewState() }))
+      .filter(({ com }) => testo(com.state?.file) === scena.path);
+    for (const { l } of aperte) await l.setViewState({ type: "empty" });
+    if (aperte.length) await new Promise((ok) => window.setTimeout(ok, 800));
+    await vault.process(scena, fai);
+    for (const { l, com } of aperte) await l.setViewState({ ...com, active: false });
   }
   /** Quello che Atlas scrive su disco può comparire nel vault un attimo dopo. */
   private async attendi(path: string): Promise<TFile | null> {
