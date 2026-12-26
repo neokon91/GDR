@@ -12,6 +12,30 @@ export type Pagina = {
   fatti: [string, string][];
   legami: [string, string[]][];
   immagine: string;
+  /** Di una sessione: quale, e che giorno era nel mondo. */
+  sessione?: { numero: number; quando: string };
+  /** La pianta di una città, disegnata. */
+  pianta?: string;
+};
+/** Come si presenta il sito. Ognuno segue il chiaro e lo scuro di chi legge, tranne «Notte». */
+export const ASPETTI: Record<string, { nome: string; colori: string; carattere: string }> = {
+  pergamena: {
+    nome: "Pergamena",
+    colori:
+      "color-scheme:light dark;--f:light-dark(#fbf8f2,#1c1a17);--i:light-dark(#26211a,#ece6da);--m:light-dark(#6a6052,#a89f90);--a:light-dark(#7a2f1d,#f0a184);--b:light-dark(#ddd4c4,#3d3831)",
+    carattere: 'Georgia,"Iowan Old Style",serif',
+  },
+  notte: {
+    nome: "Notte",
+    colori: "color-scheme:dark;--f:#10151d;--i:#e3e8ef;--m:#93a0b2;--a:#8fc3ea;--b:#2a3442",
+    carattere: 'Georgia,"Iowan Old Style",serif',
+  },
+  semplice: {
+    nome: "Semplice",
+    colori:
+      "color-scheme:light dark;--f:light-dark(#fff,#17181a);--i:light-dark(#1d1f23,#e8e9eb);--m:light-dark(#62666d,#9b9fa6);--a:light-dark(#1f5fa8,#8ab8ee);--b:light-dark(#dfe1e5,#34373c)",
+    carattere: "system-ui,sans-serif",
+  },
 };
 export const TITOLO_SEZIONE = "Per i giocatori";
 
@@ -146,28 +170,43 @@ export function html(md: string, trova: (link: string) => string | null): string
   return out.join("\n");
 }
 
-export function sito(mondo: string, pagine: Pagina[], trova: (link: string, da: string) => string | null): string {
+export function sito(
+  mondo: string,
+  pagine: Pagina[],
+  trova: (link: string, da: string) => string | null,
+  { aspetto = "pergamena", premessa = "" } = {},
+): string {
+  const { colori, carattere } = ASPETTI[aspetto] ?? ASPETTI.pergamena!;
+  // Chi torna sul sito cerca l'ultima serata: sta in cima, e le sessioni vanno dalla più recente.
+  const sessioni = pagine
+    .filter((p) => p.sessione)
+    .sort((a, b) => b.sessione!.numero - a.sessione!.numero || b.nome.localeCompare(a.nome, "it", { numeric: true }));
+  const ultima = sessioni.find((p) => p.testo.trim());
+  const diGruppo = (g: string) => [
+    ...sessioni.filter((p) => p.gruppo === g),
+    ...pagine.filter((p) => p.gruppo === g && !p.sessione),
+  ];
+  const quando = (p: Pagina) => (p.sessione?.quando ? `, ${p.sessione.quando}` : "");
   const gruppi = [...new Set(pagine.map((p) => p.gruppo))];
   const pagina = (p: Pagina) => {
     const t = (l: string) => trova(l, p.id);
-    return `<article id="${ancora(p.id)}" data-n="${esc(p.nome.toLowerCase())}"><p class="t">${esc(p.tipo)}</p><h2>${esc(p.nome)}</h2>${p.immagine ? `<img src="${esc(p.immagine)}" alt="${esc(p.nome)}" loading="lazy">` : ""}${p.fatti.length ? `<dl>${p.fatti.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inLinea(v, t)}</dd></div>`).join("")}</dl>` : ""}
+    return `<article id="${ancora(p.id)}" data-n="${esc(p.nome.toLowerCase())}"><p class="t">${esc(p.tipo + quando(p))}</p><h2>${esc(p.nome)}</h2>${p.immagine ? `<img src="${esc(p.immagine)}" alt="${esc(p.nome)}" loading="lazy">` : ""}${p.pianta ? `<img src="${esc(p.pianta)}" alt="Pianta di ${esc(p.nome)}" loading="lazy">` : ""}${p.fatti.length ? `<dl>${p.fatti.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inLinea(v, t)}</dd></div>`).join("")}</dl>` : ""}
 ${html(p.testo, t)}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) => `<div><dt>${esc(k)}</dt><dd>${ids.map((id) => `<a href="#${ancora(id)}">${esc(pagine.find((x) => x.id === id)?.nome ?? "")}</a>`).join(", ")}</dd></div>`).join("")}</dl>` : ""}<a class="su" href="#indice">Torna all'indice</a></article>`;
   };
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(mondo)}</title>
-<style>:root{color-scheme:light dark;--f:light-dark(#fbf8f2,#1c1a17);--i:light-dark(#26211a,#ece6da);--m:light-dark(#6a6052,#a89f90);--a:light-dark(#7a2f1d,#f0a184);--b:light-dark(#ddd4c4,#3d3831)}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 Georgia,"Iowan Old Style",serif}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota header{display:none}</style></head>
-<body><main id="indice"><header><h1>${esc(mondo)}</h1>${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
-<nav>${gruppi
+<style>:root{${colori}}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 ${carattere}}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0;break-inside:avoid}nav a{display:inline-flex;gap:.5rem;align-items:center}nav a img{width:1.9rem;height:1.9rem;object-fit:cover;object-position:top;border-radius:4px}article>img{max-height:70vh}.p{font-size:1.2rem;margin-top:0}.u{margin:1.5rem 0 2rem;padding:1rem 1.2rem;border:1px solid var(--b);border-radius:6px}.u h2{font-size:1.4rem}.u>:last-child{margin-bottom:0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota .u,.js .nota header{display:none}</style></head>
+<body><main id="indice"><header><h1>${esc(mondo)}</h1>${premessa ? `<p class="p">${esc(premessa)}</p>` : ""}${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
+${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}</p><h2><a href="#${ancora(ultima.id)}">${esc(ultima.nome)}</a></h2>${html(ultima.testo, (l) => trova(l, ultima.id))}</section>` : ""}<nav>${gruppi
     .map(
       (g) =>
-        `<section><h3>${esc(g)}</h3><ul>${pagine
-          .filter((p) => p.gruppo === g)
+        `<section><h3>${esc(g)}</h3><ul>${diGruppo(g)
           .map((p) => `<li data-n="${esc(p.nome.toLowerCase())}"><a href="#${ancora(p.id)}">${esc(p.nome)}</a></li>`)
           .join("")}</ul></section>`,
     )
     .join("")}</nav>
 ${pagine.map(pagina).join("\n")}</main>
-<script>{const d=document,m=d.getElementById("indice"),c=d.getElementById("cerca");d.documentElement.classList.add("js");const v=()=>{let h=d.getElementById(location.hash.slice(1));if(!h||h===m)h=null;d.querySelectorAll("article").forEach(a=>a.classList.toggle("v",a===h));m.classList.toggle("nota",!!h);scrollTo(0,0)};addEventListener("hashchange",v);v();c&&c.addEventListener("input",()=>{const q=c.value.trim().toLowerCase();d.querySelectorAll("nav li").forEach(l=>l.hidden=!l.dataset.n.includes(q));d.querySelectorAll("nav section").forEach(s=>s.hidden=![...s.querySelectorAll("li")].some(l=>!l.hidden))})}</script></body></html>
+<script>{const d=document,m=d.getElementById("indice"),c=d.getElementById("cerca");d.documentElement.classList.add("js");d.querySelectorAll("nav a").forEach(a=>{const i=d.querySelector(a.hash+">img");if(i&&i.alt===a.textContent){const m=new Image;m.src=i.src;m.alt="";a.prepend(m)}});const v=()=>{let h=d.getElementById(location.hash.slice(1));if(!h||h===m)h=null;d.querySelectorAll("article").forEach(a=>a.classList.toggle("v",a===h));m.classList.toggle("nota",!!h);scrollTo(0,0)};addEventListener("hashchange",v);v();c&&c.addEventListener("input",()=>{const q=c.value.trim().toLowerCase();d.querySelectorAll("nav li").forEach(l=>l.hidden=!l.dataset.n.includes(q));d.querySelectorAll("nav section").forEach(s=>s.hidden=![...s.querySelectorAll("li")].some(l=>!l.hidden))})}</script></body></html>
 `;
 }
 export const nomeSito = (mondo: string) => `${nomeFile(mondo) || "Mondo"} - sito dei giocatori.html`;

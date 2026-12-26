@@ -8,7 +8,7 @@ import { CampoNota } from "./campo";
 import { Icona, LinkNota } from "./comuni";
 
 /** L'orologio a spicchi. */
-function Spicchi({ o }: { o: Orologio }) {
+export function Spicchi({ o }: { o: Orologio }) {
   const p = (i: number) => {
     const a = (i / o.totali) * 2 * Math.PI - Math.PI / 2;
     return `${50 + 46 * Math.cos(a)} ${50 + 46 * Math.sin(a)}`;

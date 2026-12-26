@@ -1,0 +1,240 @@
+import { ItemView, type WorkspaceLeaf } from "obsidian";
+import { render } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
+import { senzaLink } from "../cuore/modello";
+import { html } from "../cuore/sito";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { VISTA_PLATEA, type Vetrina } from "../servizi/platea";
+import { Icona, Sezione, useMondo } from "./comuni";
+import { Spicchi } from "./orologio";
+import { Riparo } from "./riparo";
+
+export class VistaPlatea extends ItemView {
+  constructor(
+    leaf: WorkspaceLeaf,
+    private p: Nucleo,
+  ) {
+    super(leaf);
+  }
+  getViewType() {
+    return VISTA_PLATEA;
+  }
+  getDisplayText() {
+    return this.p.dati.mondo || "Giocatori";
+  }
+  getIcon() {
+    return "monitor";
+  }
+  async onOpen() {
+    this.contentEl.empty();
+    this.contentEl.addClass("gdr-platea");
+    render(
+      <Riparo>
+        <Davanti p={this.p} />
+      </Riparo>,
+      this.contentEl,
+    );
+  }
+  async onClose() {
+    render(null, this.contentEl);
+    // Chi conduce lo legge in «Gioca»: a finestra chiusa non c'è più niente da comandare.
+    window.setTimeout(() => this.p.avvisa(), 0);
+  }
+}
+
+/** I secondi, finché qualcosa corre. */
+export function useSecondi(vanno: boolean): number {
+  const [ora, setOra] = useState(Date.now());
+  useEffect(() => {
+    if (!vanno) return;
+    setOra(Date.now());
+    const t = window.setInterval(() => setOra(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [vanno]);
+  return ora;
+}
+
+/** Quello che vedono i giocatori: niente da premere, e nessun link che porti alle note. */
+function Davanti({ p }: { p: Nucleo }) {
+  const giro = useMondo(p),
+    el = useRef<HTMLDivElement>(null),
+    [v, setV] = useState<Vetrina | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void p.platea.vetrina().then((x) => vivo && setV(x));
+    return () => void (vivo = false);
+  }, [giro]);
+  const orologi = p.platea.orologi(),
+    conti = p.platea.conti(),
+    ora = useSecondi(conti.some((r) => r.fino !== null));
+  const parole = !!(v?.nome || v?.frase || v?.testo);
+  return (
+    <div class="gdr-scena" ref={el}>
+      {v ? (
+        <div
+          key={v.immagine + v.nome}
+          class={`gdr-davanti ${v.immagine && parole ? "gdr-e-parole" : ""} ${v.immagine ? "" : "gdr-solo-parole"}`}
+        >
+          {v.immagine && <img src={v.immagine} alt={v.nome} />}
+          {parole && (
+            <div class="gdr-didascalia">
+              {v.sotto && <p class="gdr-sotto">{v.sotto}</p>}
+              <h1>{v.nome}</h1>
+              {v.frase && <p class="gdr-frase-grande">{senzaLink(v.frase)}</p>}
+              {/* Lo stesso testo del sito, già ripulito: i link restano parole. */}
+              {v.testo && <div dangerouslySetInnerHTML={{ __html: html(v.testo, () => null) }} />}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p class="gdr-attesa">{p.dati.mondo}</p>
+      )}
+      {orologi.length + conti.length > 0 && (
+        <div class="gdr-accanto">
+          {orologi.map(({ nome, o }, i) => (
+            <div key={i}>
+              <Spicchi o={o} />
+              {nome && <span>{nome}</span>}
+            </div>
+          ))}
+          {conti.map((r) => {
+            const resta = quantoResta(r, r.fino === null ? 0 : Math.min(ora, r.fino));
+            return (
+              <div key={r.id}>
+                <b class={resta ? "" : "gdr-finito"}>{scriviResta(resta)}</b>
+                <span>{r.nome}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {document.fullscreenEnabled && (
+        <button
+          class="gdr-intero clickable-icon"
+          aria-label="A tutto schermo"
+          onClick={() => {
+            const d = el.current!.ownerDocument;
+            void (d.fullscreenElement ? d.exitFullscreen() : el.current!.requestFullscreen());
+          }}
+        >
+          <Icona nome="maximize" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** In «Gioca»: che cosa hanno davanti i giocatori, e che cosa si può mettere al suo posto. */
+export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
+  const { platea } = p;
+  if (!platea.aperta)
+    return (
+      <button
+        class="gdr-lieve gdr-piccolo gdr-inizio"
+        title="Una finestra da mettere sulla TV o sul secondo monitor"
+        onClick={() => void platea.apri()}
+      >
+        <Icona nome="monitor" /> Schermo dei giocatori: immagini, orologi, torce
+      </button>
+    );
+  const posto = p.qui.luogo(),
+    tutte = [...new Set([...(posto ? [posto] : []), ...note])],
+    ora = platea.nota;
+  const pronte = tutte.flatMap((nota) => [
+    ...(platea.puo(nota) ? [{ nota, cosa: "nota" as const }] : []),
+    ...(platea.puo(nota, "mappa") ? [{ nota, cosa: "mappa" as const }] : []),
+  ]);
+  const orologi = p.tempo.daSeguire(),
+    conti = p.tempoReale.tutti();
+  return (
+    <Sezione titolo="Schermo dei giocatori">
+      <div class="gdr-riga">
+        <span>
+          {ora ? (
+            <>
+              Vedono <b>{ora.nota.nome}</b>
+              {ora.cosa === "mappa" && ", la mappa"}
+              {platea.soloImmagine(ora.nota) && <small> senza il nome: la nota non è pubblicata</small>}
+            </>
+          ) : (
+            "Vedono solo il nome del mondo."
+          )}
+        </span>
+        {ora && (
+          <button class="gdr-piccolo" onClick={() => platea.togli()}>
+            Togli
+          </button>
+        )}
+        <button class="gdr-lieve gdr-piccolo" onClick={() => platea.chiudi()}>
+          Chiudi lo schermo
+        </button>
+      </div>
+      {pronte.length > 0 ? (
+        <div class="gdr-riga">
+          <span class="gdr-piano">Mostra</span>
+          {pronte.map(({ nota, cosa }) => (
+            <button
+              key={nota.file.path + cosa}
+              class="gdr-piccolo"
+              aria-pressed={platea.mostrata(nota, cosa)}
+              onClick={() => void platea.mostra(nota, cosa)}
+            >
+              <Icona nome={cosa === "mappa" ? "map" : "image"} /> {nota.nome}
+              {cosa === "mappa" && ", mappa"}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p class="gdr-piano">
+          Qui compaiono le note di questa sessione che hanno un'immagine o sono pubblicate. Per le altre c'è «Mostra ai
+          giocatori» nella loro scheda.
+        </p>
+      )}
+      {orologi.length + conti.length > 0 && (
+        <div class="gdr-riga">
+          <span class="gdr-piano">Accanto</span>
+          {[
+            ...orologi.map(({ nota }) => ({ id: nota.file.path, nome: nota.nome, muto: platea.soloImmagine(nota) })),
+            ...conti.map((r) => ({ id: r.id, nome: r.nome, muto: false })),
+          ].map((x) => (
+            <label key={x.id} title={x.muto ? "Si vede senza il nome: la nota non è pubblicata" : ""}>
+              <input type="checkbox" checked={platea.siVede(x.id)} onChange={() => platea.cambia(x.id)} /> {x.nome}
+              {x.muto && <small> (senza nome)</small>}
+            </label>
+          ))}
+        </div>
+      )}
+    </Sezione>
+  );
+}
+
+/** Nella scheda: questa nota, o la sua mappa, sullo schermo dei giocatori. */
+export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const { platea } = p,
+    aiGiocatori = (["nota", "mappa"] as const).filter((x) => platea.puo(nota, x));
+  if (!aiGiocatori.length) return null;
+  return (
+    <div class="gdr-riga">
+      {aiGiocatori.map((x) =>
+        platea.mostrata(nota, x) ? (
+          <button key={x} class="gdr-piccolo" aria-pressed="true" onClick={() => platea.togli()}>
+            <Icona nome="monitor-off" /> Togli dallo schermo
+          </button>
+        ) : (
+          <button
+            key={x}
+            class="gdr-piccolo"
+            title={
+              platea.soloImmagine(nota) ? "Solo l'immagine: il nome non si vede finché la nota non è pubblicata" : ""
+            }
+            onClick={() => void platea.mostra(nota, x)}
+          >
+            <Icona nome="monitor" /> {x === "mappa" ? "Mostra la mappa ai giocatori" : "Mostra ai giocatori"}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}

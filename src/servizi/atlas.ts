@@ -1,7 +1,7 @@
 // ATLAS VTT: il tavolo. Mappe, token, nebbia, suoni e finestra dei giocatori li fa lui; qui c'è solo il ponte.
 // Si usa la sua API pubblica (`plugin.api`), mai il suo interno. Finché la versione maggiore è 0 può cambiare:
 // ogni pezzo si controlla prima di usarlo, e senza Atlas (sul telefono non c'è) tutto il resto funziona.
-import { Notice, TFile } from "obsidian";
+import { Notice, TFile, type App } from "obsidian";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
@@ -17,6 +17,7 @@ import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuo
 import { conGioco, leggiScena, type Pedina } from "../cuore/scena";
 import { testo, type Dati } from "../cuore/valori";
 import { disegnaRegia } from "../viste/regia";
+import { suFoglio } from "./figure";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -184,7 +185,7 @@ export class Atlas {
       const suo = (await api.libraryTokens.list(collezione)).find((t) => t.statblockPath === nota.file.path);
       const ritratto = this.p.note.risolvi(nota.fm.immagine || nota.fm.image, nota.file.path);
       if (!suo || !api.libraryTokens.update) return this.porta(api, collezione, [{ nome: nota.nome, nota }]);
-      const image = ritratto && (await figura(this.p.app.vault.getResourcePath(ritratto), nota.nome));
+      const image = ritratto && (await figura(this.p.app, ritratto, nota.nome));
       await api.libraryTokens.update(suo.id, { name: nota.nome, ...(image && { image }) });
       api.assetManager.open("tokens", { ids: [suo.id] });
     });
@@ -324,7 +325,7 @@ export class Atlas {
       }
       if (nota) await this.statblock(nota);
       const ritratto = nota && this.p.note.risolvi(nota.fm.immagine || nota.fm.image, nota.file.path);
-      const image = await figura(ritratto ? this.p.app.vault.getResourcePath(ritratto) : null, name);
+      const image = await figura(this.p.app, ritratto || null, name);
       const { id } = await api.libraryTokens.create({
         collectionId,
         name,
@@ -488,10 +489,14 @@ export class Atlas {
     }
   }
 
-  /** Un'immagine sullo schermo dei giocatori. */
+  /** Se c'è una mappa di Atlas aperta: solo lì sopra può far vedere un'immagine. */
+  get conMappa(): boolean {
+    return !!this.api && this.p.app.workspace.getLeavesOfType(VISTA_MAPPA).length > 0;
+  }
+  /** Un'immagine sopra la mappa, nella vista dei giocatori di Atlas. */
   async mostra(f: TFile) {
     await this.con(async (api) => {
-      const png = await figura(this.p.app.vault.getResourcePath(f), f.basename, 1600);
+      const png = await figura(this.p.app, f, f.basename, 1600);
       if (await api.playerView.showImage(png, f.basename)) new Notice("I giocatori la vedono.");
     });
   }
@@ -585,20 +590,10 @@ const idIncontro = (path: string) =>
     .toString(36)}`;
 
 /** Un'immagine in PNG; senza, le iniziali su un fondo che dipende dal nome. */
-async function figura(src: string | null, nome: string, massimo = LATO): Promise<ArrayBuffer> {
-  const c = createEl("canvas");
-  const g = c.getContext("2d")!;
-  if (src) {
-    const img = new Image();
-    img.src = src;
-    await img.decode();
-    const larga = img.naturalWidth || massimo;
-    const alta = img.naturalHeight || massimo;
-    const k = Math.min(1, massimo / Math.max(larga, alta));
-    c.width = Math.round(larga * k);
-    c.height = Math.round(alta * k);
-    g.drawImage(img, 0, 0, c.width, c.height);
-  } else {
+async function figura(app: App, f: TFile | null, nome: string, massimo = LATO): Promise<ArrayBuffer> {
+  const c = f ? await suFoglio(app, f, massimo) : createEl("canvas");
+  if (!f) {
+    const g = c.getContext("2d")!;
     c.width = c.height = LATO;
     const tinta = Array.from(nome).reduce((n, x) => (n * 31 + x.codePointAt(0)!) % 360, 7);
     g.fillStyle = `hsl(${tinta} 35% 32%)`;

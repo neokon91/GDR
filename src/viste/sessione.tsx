@@ -31,6 +31,7 @@ import { Salta } from "./salta";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { ProveLunghe, TempoVero } from "./al-tavolo";
 import { Incarichi } from "./incarichi";
+import { SchermoDeiGiocatori } from "./platea";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
 import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
@@ -344,6 +345,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
       <TracceDelGruppo p={p} />
+      <SchermoDeiGiocatori p={p} note={presenti} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Incarichi p={p} path={path} inGioco={presenti} note={dati.note} annota={annota} />
       {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}

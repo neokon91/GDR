@@ -1,0 +1,116 @@
+// LO SCHERMO DEI GIOCATORI: una finestra a parte, con quello che scegli di far vedere. Come nel sito, il nome e il testo escono
+// solo da una nota pubblicata; di un'altra si vede l'immagine e basta.
+import { Notice, Platform } from "obsidian";
+import { destinazione, eImmagine, leggibile } from "../cuore/modello";
+import { perIGiocatori } from "../cuore/sito";
+import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import type { Rovescia } from "../cuore/conto-alla-rovescia";
+import type Nucleo from "../main";
+import type { Nota } from "./indice";
+
+export const VISTA_PLATEA = "gdr-platea";
+export type Cosa = "nota" | "mappa";
+export type Vetrina = { nome: string; sotto: string; frase: string; testo: string; immagine: string };
+
+const svelata = (n: Nota) => n.fm.svelata === true;
+
+export class Platea {
+  /** Che cosa hanno davanti adesso. */
+  private ora: { path: string; cosa: Cosa } | null = null;
+  /** Gli orologi, per nota, e i conti alla rovescia che si vedono accanto. */
+  private accanto = new Set<string>();
+  constructor(private p: Nucleo) {}
+
+  private foglie = () => this.p.app.workspace.getLeavesOfType(VISTA_PLATEA);
+  get aperta(): boolean {
+    return this.foglie().length > 0;
+  }
+  async apri() {
+    const { workspace } = this.p.app,
+      gia = this.foglie()[0];
+    // Dove non ci sono altre finestre, su telefono e tablet, è una scheda: si gira lo schermo verso di loro.
+    if (!Platform.isDesktopApp) {
+      const l = gia ?? workspace.getLeaf("tab");
+      if (!gia) await l.setViewState({ type: VISTA_PLATEA });
+      await workspace.revealLeaf(l);
+      return;
+    }
+    if (gia) return void (await workspace.revealLeaf(gia));
+    const prima = workspace.getMostRecentLeaf();
+    await workspace
+      .openPopoutLeaf({ size: { width: 1100, height: 720 } })
+      .setViewState({ type: VISTA_PLATEA, active: false });
+    // Chi conduce resta dov'era: il prossimo link non deve aprirsi davanti ai giocatori.
+    if (prima) workspace.setActiveLeaf(prima, { focus: true });
+    this.p.avvisa();
+  }
+  chiudi() {
+    for (const l of this.foglie()) l.detach();
+    this.p.avvisa();
+  }
+
+  private file(n: Nota, cosa: Cosa) {
+    const dove = cosa === "mappa" ? n.fm.mappa : destinazione(n.fm.immagine) || destinazione(n.fm.image),
+      f = this.p.note.risolvi(dove, n.file.path);
+    return f && eImmagine(f.path) ? f : null;
+  }
+  /** Se c'è qualcosa da far vedere: un'immagine, o una nota pubblicata. */
+  puo = (n: Nota, cosa: Cosa = "nota"): boolean => !!this.file(n, cosa) || (cosa === "nota" && svelata(n));
+  soloImmagine = (n: Nota): boolean => !svelata(n);
+  mostrata = (n: Nota, cosa: Cosa = "nota"): boolean =>
+    this.aperta && this.ora?.path === n.file.path && this.ora.cosa === cosa;
+  async mostra(n: Nota, cosa: Cosa = "nota") {
+    this.ora = { path: n.file.path, cosa };
+    if (!this.aperta) await this.apri();
+    else if (!Platform.isDesktopApp) await this.apri();
+    else new Notice(svelata(n) ? `I giocatori vedono «${n.nome}».` : "I giocatori vedono solo l'immagine.");
+    this.p.avvisa();
+  }
+  togli() {
+    this.ora = null;
+    this.p.avvisa();
+  }
+  rinominata(prima: string, dopo: string) {
+    if (this.ora?.path === prima) this.ora.path = dopo;
+    if (this.accanto.delete(prima)) this.accanto.add(dopo);
+  }
+
+  /** La nota che hanno davanti, com'è adesso. */
+  get nota(): { nota: Nota; cosa: Cosa } | null {
+    const nota = this.ora && this.p.indice.nota(this.ora.path);
+    return nota ? { nota, cosa: this.ora!.cosa } : null;
+  }
+  async vetrina(): Promise<Vetrina | null> {
+    const { nota: n, cosa } = this.nota ?? {};
+    if (!n || !cosa) return null;
+    const f = this.file(n, cosa),
+      immagine = f ? this.p.app.vault.getResourcePath(f) : "";
+    if (!svelata(n)) return immagine ? { nome: "", sotto: "", frase: "", testo: "", immagine } : null;
+    const campo = (k: string) => {
+      const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === k);
+      return c && !c.segreto ? leggibile(c, n.fm[k]) : "";
+    };
+    const intera = cosa === "nota";
+    return {
+      nome: n.nome,
+      sotto: intera ? campo("ruolo") || campo("genere") : "",
+      frase: intera ? campo("in_breve") : "",
+      testo: intera ? perIGiocatori(await this.p.app.vault.cachedRead(n.file)) : "",
+      immagine,
+    };
+  }
+
+  // --- Accanto: orologi e conti alla rovescia ---
+  siVede = (id: string): boolean => this.accanto.has(id);
+  cambia(id: string) {
+    if (!this.accanto.delete(id)) this.accanto.add(id);
+    this.p.avvisa();
+  }
+  orologi(): { nome: string; o: Orologio }[] {
+    return this.p.indice.tutte().flatMap((n) => {
+      const o = this.accanto.has(n.file.path) ? leggiOrologio(n.fm) : null;
+      return o ? [{ nome: svelata(n) ? n.nome : "", o }] : [];
+    });
+  }
+  conti = (): Rovescia[] => this.p.tempoReale.tutti().filter((r) => this.accanto.has(r.id));
+}

@@ -28,6 +28,8 @@ import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import { Platea, VISTA_PLATEA } from "./servizi/platea";
+import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
 import { Stemmi } from "./servizi/stemmi";
 import type { Rovescia } from "./cuore/conto-alla-rovescia";
@@ -60,6 +62,8 @@ type DatiPlugin = {
   avvisato: string;
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
   raccolta: string;
+  /** Come si presenta il sito dei giocatori. */
+  aspettoSito: string;
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
   /** La nota della campagna che si gioca; vuoto finché il mondo non ne ha. */ campagna: string;
 };
@@ -87,6 +91,7 @@ export default class Nucleo extends Plugin {
     sistemate: [],
     avvisato: "",
     raccolta: "",
+    aspettoSito: "pergamena",
     oggi: "",
     campagna: "",
   };
@@ -111,6 +116,7 @@ export default class Nucleo extends Plugin {
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
+  platea = new Platea(this);
   piante = new Piante(this);
   stemmi = new Stemmi(this);
   tempoReale = new TempoReale(this);
@@ -148,6 +154,7 @@ export default class Nucleo extends Plugin {
     this.tempoReale.riprendi();
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
+    this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
     this.comandi();
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
@@ -168,6 +175,7 @@ export default class Nucleo extends Plugin {
           this.manutenzione.rinominata(f, prima);
           void this.atlas.rinominata(f, prima);
           this.campagne.rinominata(prima, f.path);
+          this.platea.rinominata(prima, f.path);
         }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
@@ -242,6 +250,7 @@ export default class Nucleo extends Plugin {
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
+    comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     this.addCommand({
       id: "tipo",

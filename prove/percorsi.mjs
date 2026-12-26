@@ -1773,6 +1773,33 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
   );
   assert.deepEqual(file, ["Stemma - Casa Merlana.svg"]);
   assert.ok(await qui(".gdr-testata img").evaluate((i) => i.naturalWidth > 0));
+  // Nel sito lo stemma c'è, e con lui il segnalino di Atlas.
+  await dentro((n) => n.note.cambiaFm(n.note.file("Fazioni/Casa Merlana.md"), (fm) => void (fm.svelata = true)));
+  await attendi(1000);
+  assert.match(
+    await leggi(await dentro((n) => n.sito.genera(false))),
+    /<h2>Casa Merlana<\/h2><img src="data:image\/webp;base64,/,
+  );
+  await dentro((n) => n.atlas.aggiornaToken(n.indice.nota("Fazioni/Casa Merlana.md")));
+  await attendi(1500);
+  assert.ok(
+    await dentro(async (n) => {
+      const { api } = n.atlas,
+        c = api.collections.list().map((x) => x.id),
+        tutti = await Promise.all(c.map((x) => api.libraryTokens.list(x)));
+      return tutti.flat().some((t) => t.name === "Casa Merlana");
+    }),
+  );
+  // Atlas apre la sua libreria sopra tutto: si chiude, o copre le prove che seguono.
+  for (let i = 0; i < 4 && (await pagina.locator(".atlas-asset-grid-virtual").count()); i++) {
+    await pagina
+      .locator(".atlas-portal-host button[aria-label*='lose' i], .atlas-portal-host button[aria-label*='hiudi' i]")
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => pagina.keyboard.press("Escape"));
+    await attendi(500);
+  }
+  assert.equal(await pagina.locator(".atlas-asset-grid-virtual").count(), 0);
 });
 
 prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli appunti", async () => {
@@ -1794,6 +1821,49 @@ prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli 
   await attendi(1500);
   assert.match(await leggi("Personaggi/Ilda Prova.md"), /\[2\/2\] Aprire una bottega/);
   assert.match(await leggi("Sessioni/Sessione dei progetti.md"), /Ilda Prova\]\] ce l'ha fatta: Aprire una bottega/);
+});
+
+prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è pubblicata", async () => {
+  const { qui, dentro, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="teal"/></svg>';
+    await app.vault.create("Ritratto velato.svg", svg);
+    await n.note.crea("personaggio", "La Spia Velata", {
+      genere: "principale",
+      immagine: "[[Ritratto velato.svg]]",
+      in_breve: "Una mercante di stoffe",
+      passi: 1,
+      passi_totali: 4,
+    });
+  });
+  await attendi(1800);
+  await nota("La Spia Velata");
+  const nuova = pagina.context().waitForEvent("page");
+  await qui("button", { hasText: "Mostra ai giocatori" }).click();
+  const schermo = await nuova;
+  await schermo.locator(".gdr-davanti img").waitFor();
+  assert.ok(await schermo.locator(".gdr-davanti img").evaluate((i) => i.decode().then(() => i.naturalWidth > 0)));
+  const vede = () => schermo.locator(".gdr-scena").innerText();
+  assert.doesNotMatch(await vede(), /Spia|stoffe/);
+  // Il suo orologio si vede, ma senza dire di chi è.
+  await dentro((n) => n.platea.cambia("Personaggi/La Spia Velata.md"));
+  await schermo.locator(".gdr-accanto .gdr-orologio").waitFor();
+  assert.doesNotMatch(await vede(), /Spia/);
+  await dentro((n) =>
+    n.note.cambiaFm(n.indice.nota("Personaggi/La Spia Velata.md").file, (fm) => void (fm.svelata = true)),
+  );
+  await schermo.locator("h1", { hasText: "La Spia Velata" }).waitFor();
+  assert.match(await vede(), /Una mercante di stoffe/);
+  // Un link aperto adesso non finisce davanti a loro.
+  await dentro(() => app.workspace.openLinkText("La Spia Velata", "", false));
+  await attendi(800);
+  assert.ok(await dentro((n) => n.platea.aperta));
+  await qui("button", { hasText: "Togli dallo schermo" }).click();
+  await schermo.locator(".gdr-attesa").waitFor();
+  await dentro((n) => n.platea.chiudi());
+  await attendi(800);
+  assert.equal(await dentro((n) => n.platea.aperta), false);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

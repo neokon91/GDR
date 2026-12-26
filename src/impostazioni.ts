@@ -1,4 +1,5 @@
 import { PluginSettingTab, requestUrl, Setting } from "obsidian";
+import { ASPETTI } from "./cuore/sito";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
@@ -131,6 +132,16 @@ export class Impostazioni extends PluginSettingTab {
         .setName(k.nome)
         .setDesc(k.descrizione + " Spegnerlo non cancella le note.")
         .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
+    new Setting(el)
+      .setName("Aspetto del sito dei giocatori")
+      .setDesc("Vale dalla prossima volta che lo aggiorni.")
+      .addDropdown((d) => {
+        for (const [id, a] of Object.entries(ASPETTI)) d.addOption(id, a.nome);
+        d.setValue(p.dati.aspettoSito).onChange((v) => {
+          p.dati.aspettoSito = v;
+          void p.salva();
+        });
+      });
     const raccolte = p.atlas.raccolte();
     if (raccolte.length > 1)
       new Setting(el)

@@ -1,5 +1,5 @@
 // CITTÀ: la pianta di un insediamento, i suoi luoghi che diventano note, e il passaggio ad Atlas.
-import { Notice } from "obsidian";
+import { arrayBufferToBase64, Notice } from "obsidian";
 import { daPosto, disegna, figura, leggiCitta, proponi, type Citta, type Place } from "../cuore/citta";
 import { nomeFile } from "../cuore/modello";
 import { iconaDi } from "../cuore/segnaposti";
@@ -48,6 +48,15 @@ export class Piante {
     if (f) new Notice(`«${f.basename}» è fra i luoghi di ${n.nome}.`);
   }
 
+  /** La sola pianta, senza numeri: quelli dicono che c'è qualcosa da trovare. */
+  async immagine(n: Nota): Promise<string> {
+    const c = leggiCitta(n.fm);
+    if (!c) return "";
+    const t = disegna(c, n.nome, testo(n.fm.dimensione)),
+      dati = await inFigura(toString(figura(t, false, false)), 1000);
+    return `data:image/webp;base64,${arrayBufferToBase64(dati)}`;
+  }
+
   /** La pianta diventa una scena di Atlas, coi luoghi che hanno una nota già al loro posto. */
   async inAtlas(n: Nota) {
     const c = leggiCitta(n.fm);
@@ -69,17 +78,17 @@ export class Piante {
 }
 
 /** Un disegno SVG in un'immagine quadrata. */
-async function inFigura(svg: string): Promise<ArrayBuffer> {
+async function inFigura(svg: string, lato = LATO): Promise<ArrayBuffer> {
   const url = URL.createObjectURL(
-    new Blob([svg.replace("<svg ", `<svg width="${LATO}" height="${LATO}" `)], { type: "image/svg+xml" }),
+    new Blob([svg.replace("<svg ", `<svg width="${lato}" height="${lato}" `)], { type: "image/svg+xml" }),
   );
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
     const c = createEl("canvas");
-    c.width = c.height = LATO;
-    c.getContext("2d")!.drawImage(img, 0, 0, LATO, LATO);
+    c.width = c.height = lato;
+    c.getContext("2d")!.drawImage(img, 0, 0, lato, lato);
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.92));
     if (!blob) throw new Error("non riesco a preparare l'immagine");
     return await blob.arrayBuffer();

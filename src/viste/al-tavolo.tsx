@@ -1,5 +1,6 @@
 // Quello che si conta mentre si gioca: le prove lunghe e il tempo vero.
-import { useEffect, useState } from "preact/hooks";
+import { useSecondi } from "./platea";
+import { useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";
 import { leggiRovescia, quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
 import { comeFinisce, nuovaProva, proveLunghe, raccontaProva, type ProvaLunga } from "../cuore/prove";
@@ -100,13 +101,7 @@ export function TempoVero({ p }: { p: Nucleo }) {
     vanno = tutti.some((r) => r.fino !== null),
     [apri, setApri] = useState(false),
     [sbagliato, setSbagliato] = useState(false),
-    [ora, setOra] = useState(Date.now());
-  useEffect(() => {
-    if (!vanno) return;
-    setOra(Date.now());
-    const t = window.setInterval(() => setOra(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, [vanno]);
+    ora = useSecondi(vanno);
   if (!tutti.length && !apri)
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setApri(true)}>

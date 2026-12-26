@@ -67,3 +67,28 @@ test("sito: una scena non dice chi c'è dietro, se non è svelato", () => {
     "- La campana tace\n- Parlano con [[Agnese]] ([[Ponte Sordo|al ponte]])",
   );
 });
+
+test("sito: in cima c'è l'ultima serata, e le sessioni vanno dalla più recente", () => {
+  const una = (n: number, testo: string): Pagina => ({
+    id: `Sessioni/Sessione ${n}.md`,
+    nome: `Sessione ${n}`,
+    tipo: "Sessione",
+    gruppo: "Sessioni",
+    testo,
+    fatti: [],
+    legami: [],
+    immagine: "",
+    sessione: { numero: n, quando: `${n} marzo` },
+  });
+  const s = sito("Brumafonda", [una(2, "Il faro"), una(10, "Il molo brucia"), una(11, " ")], () => null, {
+    aspetto: "notte",
+    premessa: "Una <valle>",
+  });
+  // L'undicesima non ha ancora un riassunto.
+  assert.match(s, /L'ultima volta&#44; 10 marzo|L'ultima volta, 10 marzo/);
+  assert.match(s, /class="u">.*Sessione 10.*Il molo brucia/s);
+  const elenco = /<nav>.*<\/nav>/s.exec(s)![0];
+  assert.deepEqual(elenco.match(/>Sessione \d+/g), [">Sessione 11", ">Sessione 10", ">Sessione 2"]);
+  assert.ok(s.includes("color-scheme:dark;") && !s.includes("<valle>"));
+  assert.ok(sito("M", [], () => null, { aspetto: "boh" }).includes("light-dark(#fbf8f2"));
+});

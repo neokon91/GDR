@@ -87,7 +87,8 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Conseguenze:** quando qualcuno muore, un posto cade o una fazione si scioglie, la nota elenca a chi importa e perché.
 - **Una stagione:** se passano mesi, arrivano notizie da insediamenti e casate. Le accetti, ne fai un evento, o le lasci perdere.
 - **Dadi e catalogo nel testo:** `` `dado: 2d6+3` `` crea un bottone per tirare, `` `voce: palla di fuoco` `` apre la voce del catalogo.
-- **Sito dei giocatori:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». Il file si crea dalla Home; i campi riservati non vengono mai inclusi.
+- **Schermo dei giocatori:** in «Gioca», o con «Mostra ai giocatori» nella scheda. È una finestra da portare sulla TV o sul secondo monitor; in alto a destra c'è «A tutto schermo». Su telefono e tablet è una scheda: gira lo schermo verso di loro. Il nome e il testo si vedono solo se la nota è pubblicata, altrimenti esce l'immagine e basta. Accanto si mettono orologi e torce.
+- **Sito dei giocatori:** spunta «Pubblica nel sito dei giocatori» e scrivi la sezione «Per i giocatori». Il file si crea dalla Home e si apre sull'ultima serata; l'aspetto si sceglie nelle impostazioni; i campi riservati non vengono mai inclusi.
 
 ## Personalizzazione
 

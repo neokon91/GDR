@@ -15,13 +15,13 @@ export function useAtlas(p: Nucleo) {
 /** Dalla nota al tavolo di Atlas: solo quello che questa nota può fare, e niente se Atlas non c'è. */
 export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | null }) {
   useAtlas(p);
-  if (!p.atlas.api) return null;
+  const api = !!p.atlas.api;
   const mappa = p.note.risolvi(nota.fm.mappa, nota.file.path);
-  const scena = mappa && eImmagine(mappa.path) ? mappa : null;
-  const token = !!p.config.modulo?.statblock[nota.tipo];
-  const pronta = mappa?.extension === "atlasmap" ? mappa : null;
-  const luoghi = nota.tipo === "luogo" && mappa ? p.atlas.suoiLuoghi(nota).length : 0;
-  if (!token && !scena && !pronta && !img && !luoghi) return null;
+  const scena = api && mappa && eImmagine(mappa.path) ? mappa : null;
+  const token = api && !!p.config.modulo?.statblock[nota.tipo];
+  const pronta = api && mappa?.extension === "atlasmap" ? mappa : null;
+  const luoghi = api && nota.tipo === "luogo" && mappa ? p.atlas.suoiLuoghi(nota).length : 0;
+  if (!token && !scena && !pronta && !luoghi && !(img && p.atlas.conMappa)) return null;
   return (
     <div class="gdr-riga gdr-tavolo">
       {token && (
@@ -48,14 +48,14 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
           <Icona nome="map-pinned" /> Metti i luoghi sulla mappa
         </button>
       )}
-      {img && (
+      {img && p.atlas.conMappa && (
         <button class="gdr-piccolo" onClick={() => void p.atlas.mostra(img)}>
-          <Icona nome="monitor" /> Mostra ai giocatori
+          <Icona nome="picture-in-picture" /> Mostra sopra la mappa
         </button>
       )}
       {img && p.atlas.mostrata && (
         <button class="gdr-lieve gdr-piccolo" onClick={() => p.atlas.togliDalloSchermo()}>
-          <Icona nome="monitor-off" /> Togli dallo schermo
+          <Icona nome="monitor-off" /> Togli da sopra la mappa
         </button>
       )}
     </div>

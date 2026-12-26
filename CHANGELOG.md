@@ -1,5 +1,22 @@
 # Novità
 
+## 0.4.0
+
+In preparazione.
+
+**Novità**
+
+- **Schermo dei giocatori:** una finestra da mettere sulla TV o sul secondo monitor, anche senza Atlas. Ci va l'immagine di un personaggio o di un luogo, una mappa, e se volete orologi e torce accanto. Si comanda da «Gioca». Di una nota che non hai pubblicato si vede solo l'immagine, mai il nome.
+- **Sito dei giocatori:** si apre sull'ultima serata, con le sessioni dalla più recente, stemmi e ritratti nell'elenco e la pianta delle città. L'aspetto si sceglie nelle impostazioni: pergamena, notte o semplice.
+
+## 0.3.1
+
+**Correzioni**
+
+- **Immagini nel sito e in Atlas:** ritratti e stemmi mancavano dal sito dei giocatori, e un segnalino con un'immagine non arrivava in Atlas. Ora ci sono.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.3.1.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano. Per cominciare da zero scarica invece `gdr-vault-0.3.1.zip`.
+
 ## 0.3.0
 
 **Novità**

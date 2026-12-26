@@ -1,11 +1,12 @@
 // SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
-import { perNome } from "../cuore/valori";
+import { numero, perNome, testo } from "../cuore/valori";
 import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
-import { eImmagine, leggibile, type Tipo } from "../cuore/modello";
+import { eImmagine, leggibile, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
 import { nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
 import type Nucleo from "../main";
+import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
 
 const LATO_MASSIMO = 900;
@@ -63,7 +64,13 @@ export class Sito {
     };
     const piu = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
     const path = nomeSito(piu ? `${dati.mondo}, ${piu.nome}` : dati.mondo);
-    await app.vault.adapter.write(path, sito(dati.mondo, pagine, trova));
+    await app.vault.adapter.write(
+      path,
+      sito(dati.mondo, pagine, trova, {
+        aspetto: dati.aspettoSito,
+        premessa: senzaLink(this.premessa()),
+      }),
+    );
     const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
     new Notice(`Sito aggiornato: ${quante}. È il file «${path}» nella cartella del vault: mandalo ai giocatori.`, 8000);
     if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
@@ -88,8 +95,19 @@ export class Sito {
           : perIGiocatori(grezzo),
       fatti: this.fatti(n, t),
       legami: [...legami],
+      ...(n.tipo === "sessione" && {
+        sessione: { numero: numero(n.fm.numero) ?? 0, quando: testo(n.fm.quando) },
+      }),
+      ...(n.fm.citta ? { pianta: await this.p.piante.immagine(n) } : {}),
       immagine: await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
     };
+  }
+  /** La frase della nota del mondo, se è pubblicata. */
+  private premessa(): string {
+    const { indice, config } = this.p,
+      n = indice.mondo(),
+      c = n?.fm.svelata === true && config.tipo("mondo")?.campi.find((x) => x.chiave === "in_breve");
+    return n && c && !c.segreto ? testo(n.fm.in_breve) : "";
   }
   /** I campi pubblici che hanno un valore. */
   private fatti(n: Nota, t: Tipo): [string, string][] {
@@ -111,17 +129,7 @@ export class Sito {
   private async figura(f: TFile | null): Promise<string> {
     if (!f || !eImmagine(f.path)) return "";
     try {
-      const img = new Image();
-      img.src = this.p.app.vault.getResourcePath(f);
-      await img.decode();
-      const larga = img.naturalWidth || LATO_MASSIMO;
-      const alta = img.naturalHeight || LATO_MASSIMO;
-      const k = Math.min(1, LATO_MASSIMO / Math.max(larga, alta));
-      const c = createEl("canvas");
-      c.width = Math.max(1, Math.round(larga * k));
-      c.height = Math.max(1, Math.round(alta * k));
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL("image/webp", 0.8);
+      return (await suFoglio(this.p.app, f, LATO_MASSIMO)).toDataURL("image/webp", 0.8);
     } catch {
       return "";
     }

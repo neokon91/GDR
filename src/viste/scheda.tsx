@@ -21,6 +21,7 @@ import { Mappa } from "./mappa";
 import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
+import { MostraAiGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
@@ -383,6 +384,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <Citate p={p} nota={nota} />
         </>
       )}
+      {!parte && <MostraAiGiocatori p={p} nota={nota} />}
       {!parte && <Svela p={p} path={path} />}
       {senzaTesto && !parte && !dove && (
         <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
