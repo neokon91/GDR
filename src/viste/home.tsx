@@ -1,4 +1,4 @@
-import { ItemView, type WorkspaceLeaf } from "obsidian";
+import { ItemView, Platform, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
@@ -170,7 +170,11 @@ function Home({ p }: { p: Nucleo }) {
       <input
         type="search"
         aria-label="Cerca nel mondo"
-        placeholder="Cerca un nome o una parola del testo, o scrivi un nome nuovo"
+        placeholder={
+          Platform.isPhone
+            ? "Cerca, o scrivi un nome nuovo"
+            : "Cerca un nome o una parola del testo, o scrivi un nome nuovo"
+        }
         value={cerca}
         onInput={(e) => (setCerca(e.currentTarget.value), setTutte(false))}
         onKeyDown={(e) => {

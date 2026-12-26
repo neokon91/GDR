@@ -27,6 +27,7 @@ import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
 import { useLink } from "./link";
 import { Campi } from "./campi";
+import { Salta } from "./salta";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { ProveLunghe, TempoVero } from "./al-tavolo";
 import { Incarichi } from "./incarichi";
@@ -146,6 +147,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
       </header>
       <Linguette voci={FASI.map(([chiave, nome]) => ({ chiave, nome }))} aperta={fase} apri={(k) => apri(k as Fase)} />
       <div class="gdr-pannello" role="tabpanel">
+        {Platform.isPhone && <Salta key={fase} />}
         {fase === "prepara" && <Prepara {...props} />}
         {fase === "gioca" && <Gioca {...props} />}
         {fase === "chiudi" && <Chiudi {...props} />}

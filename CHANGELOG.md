@@ -16,6 +16,7 @@ In preparazione.
 - **Tempo vero:** «Torcia 60» conta sessanta minuti d'orologio, si mette in pausa e avvisa quando sta per finire. Va avanti anche se chiudi la nota o si spegne lo schermo.
 - **Aiuti e ostacoli:** accanto ai tiri di una scheda, un numero che vale per il prossimo: dadi in più, un valore più alto o un bonus, secondo il gioco.
 - **Regole e giochi dentro Obsidian:** i file si cambiano da una finestra, anche dal telefono, e mentre scrivi dice che cosa non va e a quale riga. Prima serviva un editor di testo.
+- **Sessione sul telefono:** in «Gioca», i titoli delle parti restano in alto e un tocco ci porta: per scrivere un appunto non si risale più tutta la nota.
 
 **Correzioni**
 

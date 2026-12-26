@@ -2230,3 +2230,28 @@ button.gdr-segnaposto::after {
   display: inline-flex;
   vertical-align: middle;
 }
+
+/* I salti fra le parti di una sessione, sul telefono. Il blocco di Obsidian taglierebbe quello che resta fermo. */
+.cm-preview-code-block:has(.gdr-salta) {
+  overflow: visible !important;
+  contain: none !important;
+}
+.gdr-salta:not([hidden]) {
+  position: sticky;
+  z-index: 2;
+  /* Obsidian comincia a scorrere sotto i suoi pulsanti: qui si sale fin dove finiscono. */
+  top: -3.5rem;
+  display: flex;
+  gap: var(--size-2-2);
+  overflow-x: auto;
+  margin-inline: calc(var(--size-4-2) * -1);
+  padding: var(--size-4-1) var(--size-4-2);
+  background: var(--background-secondary);
+  scrollbar-width: none;
+}
+.gdr-salta button {
+  flex: none;
+}
+.is-phone .gdr-sessione .gdr-titolo {
+  scroll-margin-top: var(--size-4-2);
+}
