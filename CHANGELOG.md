@@ -5,6 +5,8 @@
 **Novità**
 
 - **Avventure:** una nota raccoglie missioni e sessioni, con quello che c'è in gioco e i finali possibili. Dice a che punto siete, prepara la sessione nuova e, quando le missioni sono chiuse, chiede com'è finita.
+- **Stampa dell'avventura:** una pagina da tenere davanti, con storia, missioni, avversari coi loro numeri, luoghi stanza per stanza, segreti e finali.
+- **Creature su misura:** scegli il grado di sfida e se è robusta, feroce o agile, e i numeri vengono da sé. Un mostro che ce li ha già si porta a un altro grado tenendo le sue mosse.
 - **Contro:** missioni e avventure dicono chi le ostacola, e «Prepara» lo propone.
 - **Scene pronte:** si scrivono nella missione o nell'avventura; «Prepara» le offre una alla volta e segna quelle già usate.
 - **Che cosa sa chi ha studiato:** fra quello che sanno tutti e il segreto. Con D&D c'è anche la prova da tirare.

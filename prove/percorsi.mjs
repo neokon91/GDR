@@ -1351,6 +1351,38 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   });
   assert.ok(viaggio.feste.includes("Festa delle braci"), viaggio.feste.join());
   assert.deepEqual([viaggio.giorni, viaggio.restare], [3, 0]);
+  // Una creatura prende i numeri dal grado di sfida, sale di grado, e finisce nella stampa dell'avventura.
+  await dentro((n) => n.note.crea("creatura", "Verme di brace"));
+  await attendi(900);
+  await nota("Verme di brace");
+  await qui('[role="tab"]', { hasText: "Gioco" }).click();
+  await qui("button", { hasText: "Numeri per grado di sfida" }).click();
+  await qui(".gdr-misura select").first().selectOption("2");
+  await qui("button", { hasText: "Scrivi i numeri" }).click();
+  await attendi(1500);
+  assert.match(
+    await leggi("Creature/Verme di brace.md"),
+    /gs: "2"[\s\S]*ca: 13[\s\S]*Tiro per colpire in mischia:\* \+5/,
+  );
+  await qui("button", { hasText: "Più forte o più debole" }).click();
+  await qui(".gdr-misura select").first().selectOption("5");
+  await qui("button", { hasText: "Portala a GS 5" }).click();
+  await attendi(1500);
+  assert.match(
+    await leggi("Creature/Verme di brace.md"),
+    /gs: "5"[\s\S]*ca: 15[\s\S]*Tiro per colpire in mischia:\* \+7/,
+  );
+  const stampa = await dentro(async (n) => {
+    const t = (x) => n.indice.tutte().find((y) => y.nome === x);
+    const contro = n.config.modello.relazioni.find((r) => r.id === "contro");
+    await n.legami.lega(t("La valle di cenere"), t("Verme di brace"), { relazione: contro, inversa: false });
+    await new Promise((ok) => setTimeout(ok, 900));
+    return n.riepiloghi.avventura(t("La valle di cenere"), false);
+  });
+  const carta = (await leggi(stampa)).split("<main>")[1];
+  for (const x of ["Rubare l'uovo", "Verme di brace", "Vince il drago", "Tiro per colpire"])
+    assert.ok(carta.includes(x) || carta.includes(x.replace("'", "&#39;")), x);
+  assert.ok(!/\[\[|\{\{|undefined/.test(carta));
   await nota("La valle di cenere");
   await qui("button", { hasText: "Concludi" }).click();
   await qui("button", { hasText: "La valle rifiorisce" }).click();
@@ -1365,6 +1397,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
       "Missioni/Rubare l'uovo.md",
       "Missioni/Parlare al drago.md",
       "Personaggi/Il Cinereo.md",
+      "Creature/Verme di brace.md",
       "Eventi/Festa delle braci.md",
       "Eventi/I carbonai tornano a casa.md",
       "Luoghi/Valcenere.md",

@@ -1985,3 +1985,8 @@ button.gdr-dado {
 .gdr-meccanica > .gdr-fianco {
   margin-bottom: var(--size-4-3);
 }
+.gdr-misura {
+  display: grid;
+  gap: var(--size-4-1);
+  margin-block: var(--size-4-2);
+}

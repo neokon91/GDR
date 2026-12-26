@@ -1,5 +1,6 @@
 // REGOLE: i numeri di un gioco che non sono di una nota. Si leggono una volta sola, qui, e da qui escono già controllati:
 // chi scrive le regole della casa e sbaglia una parola lo viene a sapere, invece di giocare con quelle di serie.
+import type { Tipico } from "./misura";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Bottega = {
@@ -42,7 +43,13 @@ export type Regole = {
   /** I PE che servono per ogni livello, dal primo. */
   crescita: number[];
   /** Quanto è duro uno scontro: per livello, i punti fino a cui arriva ogni grado; per GS, quanto vale un avversario. */
-  sfida: { nomi: string[]; oltre: string; livelli: Record<string, number[]>; gradi: Record<string, number> } | null;
+  sfida: {
+    nomi: string[];
+    oltre: string;
+    livelli: Record<string, number[]>;
+    gradi: Record<string, number>;
+    tipici: Record<string, Tipico>;
+  } | null;
   danni: string[];
   concentrazione: { minimo: number; massimo: number };
   influenza: { cd: number; o_la_sua: string; prove: string; atteggiamento: Record<string, string> } | null;
@@ -174,7 +181,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
 
   function leggiSfida(x: unknown): Regole["sfida"] {
     if (!Object.keys(oggetto(x)).length) return null;
-    const s = solo(oggetto(x), ["nomi", "oltre", "livelli", "gradi"], "sfida"),
+    const s = solo(oggetto(x), ["nomi", "oltre", "livelli", "gradi", "tipici"], "sfida"),
       nomi = parole(s.nomi);
     const livelli = Object.fromEntries(
       Object.entries(oggetto(s.livelli)).flatMap(([l, soglie]) => {
@@ -184,7 +191,21 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
         return [];
       }),
     );
-    return { nomi, oltre: testo(s.oltre) || "oltre ogni soglia", livelli, gradi: numeri(s.gradi, "sfida, gradi") };
+    const tipici = Object.fromEntries(
+      Object.entries(oggetto(s.tipici)).flatMap(([gs, riga]) => {
+        const [ca, pf, colpire, cd, danni] = elenco(riga, `sfida, tipici, GS ${gs}`);
+        if (ca && pf && colpire !== undefined && cd && danni) return [[gs, { ca, pf, colpire, cd, danni }]];
+        male(`sfida, tipici, GS ${gs}: servono cinque numeri, CA, PF, per colpire, CD e danni`);
+        return [];
+      }),
+    );
+    return {
+      nomi,
+      oltre: testo(s.oltre) || "oltre ogni soglia",
+      livelli,
+      gradi: numeri(s.gradi, "sfida, gradi"),
+      tipici,
+    };
   }
   function leggiInfluenza(x: unknown): Regole["influenza"] {
     if (!Object.keys(oggetto(x)).length) return null;

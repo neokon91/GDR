@@ -56,7 +56,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 
 ## Al tavolo
 
-- **Avventure:** *Crea → Avventura* per un pezzo di storia con un inizio e una fine. Raccoglie le sue missioni e chi le ostacola; «Nuova sessione» ne comincia una già collegata. Se scrivi due o tre finali possibili, alla fine ne scegli uno. Se giocate una missione alla volta non ti servono.
+- **Avventure:** *Crea → Avventura* per un pezzo di storia con un inizio e una fine. Raccoglie le sue missioni e chi le ostacola; «Nuova sessione» ne comincia una già collegata. Se scrivi due o tre finali possibili, alla fine ne scegli uno. «Stampa l'avventura» ne fa una pagina da tenere davanti, segreti compresi. Se giocate una missione alla volta non ti servono.
 - **Scene pronte:** scrivile nella missione o nell'avventura, quando ti vengono in mente. «Prepara» le propone e segna quelle prese.
 - **Sessioni:** ogni sessione ha tre schede: Prepara, Gioca, Chiudi.
 - **Proposte dal mondo:** in Prepara trovi orologi, avversari, missioni attive o da presentare, scontri pronti e chi si trova dove sta il gruppo. Un clic le aggiunge alla sessione, «Aggiungi tutte» le prende insieme.
@@ -70,6 +70,7 @@ La **Home** si apre dalla casa nella barra a sinistra. Da lì cerchi, crei note 
 - **Cassa del gruppo:** nella Home, sotto il gruppo. Scrivi «30 mo per la barca» e scegli Entrata o Spesa. «In cassa», accanto alle monete di uno scontro, di una stanza o di una ricompensa, le segna da sé.
 - **Tesori:** scrivi «200 mo, una spada d'argento» nel bottino di uno scontro o di un luogo, o nel tesoro di una stanza. Quando lo trovano, un clic lo dà a un personaggio e ne fa una nota. Il tesoro di una stanza si spartisce dopo averla segnata come visitata.
 - **Botteghe:** nella nota di un edificio, di un quartiere o di un insediamento, «In vendita» riempie gli scaffali dal catalogo, coi prezzi, e lascia quello che scrivi tu («una mappa della costa, 5 mo»). Il clic sul nome di un personaggio compra; se contrattano, alza o abbassa i prezzi. «Il gruppo vende» compare quando hanno qualcosa di cui si sa il prezzo. Una bottega nata da «Improvvisa» apre già piena.
+- **Creature su misura:** con D&D 5.5e, nella linguetta «Gioco», «Numeri per grado di sfida» scrive uno statblock di partenza. «Più forte o più debole» porta un mostro a un altro grado: le mosse restano le sue, cambiano PF, CA, tiri e danni. Sono i valori di mezzo dei mostri dell'SRD: rileggili prima di giocarci.
 - **Avversari adatti:** in uno scontro, «Chi potrebbe esserci?» propone gruppi giusti per il terreno, il livello e la difficoltà. Per avere anche le tue creature, scrivi dove vivono.
 - **Punti esperienza:** con D&D 5.5e, «Aggiungi alle schede» li somma dopo uno scontro; la Home dice chi può salire di livello.
 - **Catalogo:** cerca mostri, incantesimi e regole dell'SRD di D&D. «Dai questi numeri a una nota» dà a una tua creatura le statistiche di un mostro. Altre raccolte si aggiungono in *Impostazioni → GDR Nucleo → Contenuti*.

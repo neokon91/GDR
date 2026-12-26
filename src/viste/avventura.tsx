@@ -92,6 +92,13 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
           )}
         </div>
       )}
+      <button
+        class="gdr-lieve gdr-piccolo"
+        title="Una pagina con storia, missioni, avversari, luoghi e finali. Contiene i segreti."
+        onClick={() => void p.riepiloghi.avventura(nota)}
+      >
+        <Icona nome="printer" /> Stampa l'avventura
+      </button>
       {avventure.daChiudere(nota) && !chiude && <p>Le sue missioni sono tutte chiuse. Com'è finita?</p>}
       {chiude ? (
         <>

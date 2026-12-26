@@ -16,6 +16,7 @@ import { righeGiocante } from "../cuore/giocante";
 import { CampoNota } from "./campo";
 import { Giocante } from "./giocante";
 import { Icona, LinkNota, Md } from "./comuni";
+import { Misura } from "./misura";
 
 /** Le coppie qui si leggono; si modificano nello statblock di Atlas. */
 const scrivibile = (c: Campo) => c.tipo !== "coppie";
@@ -83,13 +84,18 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
       <Icona nome="plus" /> {raccoglie.genere} dal catalogo
     </button>
   );
-  const provenienza = <DaDove p={p} nota={nota} m={m} />;
+  const giocante = nota.fm.genere === "giocante" && righeGiocante(m.regole).length > 0;
+  const provenienza = (
+    <>
+      {!giocante && <Misura p={p} nota={nota} m={m} dati={dati} />}
+      <DaDove p={p} nota={nota} m={m} />
+    </>
+  );
   const cambia = () => {
     if (apri) p.schermo.aperte.delete(path);
     else p.schermo.aperte.add(path);
     setApri(!apri);
   };
-  const giocante = nota.fm.genere === "giocante" && righeGiocante(m.regole).length > 0;
   const sua = giocante && <Giocante p={p} nota={nota} m={m} campi={campi} dati={dati} scrivi={scrivi} />;
   // Chi gioca ha subito le caselle da riempire: lo statblock compare col primo valore scritto.
   if (giocante && !scritta && !apri && !nostro)
