@@ -67,7 +67,7 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore }: PropsMa
   // Una mappa più grande del riquadro si apre dove sta il gruppo.
   useEffect(() => {
     const r = el.current,
-      q = r?.querySelector(`[data-id="${g.qui}"]`);
+      q = r?.querySelector(`[data-id="${g.qui || id(g.colonne >> 1, g.righe >> 1)}"]`);
     if (!r || !q || attorno) return;
     const s = dove.get(chiave);
     if (s?.qui === g.qui) return r.scrollTo(s.x, s.y);

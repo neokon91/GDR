@@ -18,6 +18,22 @@ export const TERRENI = {
   r: "fiume",
   s: "sotterraneo",
 } as const;
+/** Come si racconta un viaggio: «per la foresta». */
+const PER: Record<string, string> = {
+  pianura: "per la pianura",
+  colline: "per le colline",
+  montagna: "fra le montagne",
+  foresta: "per la foresta",
+  palude: "per la palude",
+  deserto: "per il deserto",
+  ghiacci: "fra i ghiacci",
+  costa: "lungo la costa",
+  mare: "per mare",
+  fiume: "lungo il fiume",
+  sotterraneo: "sottoterra",
+};
+export const racconta = (i: string, terreno: string): string =>
+  `In viaggio${PER[terreno] ? ` ${PER[terreno]}` : ""} (esagono ${i})`;
 export type Lettera = keyof typeof TERRENI;
 export const VUOTA = ".";
 export const LETTERE = Object.keys(TERRENI) as Lettera[];

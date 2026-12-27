@@ -2873,3 +2873,17 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 .markdown-source-view .gdr-esagoni > .gdr-testa {
   padding-inline-end: var(--size-4-8);
 }
+.gdr-numero-scelta {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+/* Accanto a un'altra nota lo spazio è poco: il testo prende la sua riga, i pulsanti quella sotto. */
+@container (max-width: 24rem) {
+  .gdr-pannello .gdr-voce.gdr-nota {
+    flex-wrap: wrap;
+  }
+  .gdr-pannello .gdr-voce.gdr-nota > :first-child {
+    flex-basis: 100%;
+  }
+}

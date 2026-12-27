@@ -2,7 +2,9 @@
 
 ## 0.5.0
 
-In preparazione.
+Esplora una regione a esagoni, tieni tutto a portata di mano al tavolo, e manda ai giocatori lettere, mappe e riassunti.
+
+**Per aggiornare** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento-0.5.0.zip` sopra il tuo vault e riapri. Cambiano il plugin e il catalogo; note e impostazioni restano, e anche il tuo Leggimi: quello nuovo è nel pacchetto intero. Per cominciare da zero scarica invece `gdr-vault-0.5.0.zip`.
 
 **Novità**
 
@@ -11,11 +13,12 @@ In preparazione.
 - **Carte da stampare:** oggetti, incantesimi, personaggi e creature diventano carte da ritagliare, nove per foglio. «Aggiungi alle carte» è nel catalogo e nelle schede; i campi riservati restano fuori.
 - **Schermo del master:** le regole e le note che ti servono sempre, le condizioni, il gruppo con i PF da aggiornare, gli orologi, il viaggio e le tabelle in una pagina sola, dal computer e dal telefono. Regole e condizioni si stampano anche su carta, due pagine A5 per foglio.
 - **Mappe a esagoni:** una regione, o il mondo intero, si divide in esagoni da esplorare. Il terreno viene dalla mappa di Azgaar, anche solo per i dintorni di una città, oppure a caso o disegnato da te. In ogni esagono scrivi che cosa c'è o ci metti un luogo. Al tavolo sposti il gruppo con un tocco: conta le ore di marcia, scopre la strada e segna dove siete. I giocatori vedono solo gli esagoni esplorati, sullo schermo, nella chat e nel sito. Con «Porta in Atlas» diventa una scena con la griglia già allineata.
+- **Eventi di viaggio più in vista:** quello che esce da «Tira un evento» compare subito sotto il pulsante.
 - **Una scoperta:** un nuovo generatore per quello che si trova viaggiando.
 - **Per la chat del gruppo:** un documento o la mappa dei giocatori si copia come immagine, il riassunto della sessione come testo senza segni. Dal telefono, dove il sistema lo permette, si apre il menu di condivisione.
 - **Appunti dei giocatori:** in «Chiudi» incolli i messaggi della chat o il diario di un giocatore. I nomi diventano link e si ritrovano nelle note, separati dai tuoi appunti; nel riassunto entra solo quello che scegli.
 - **Scheda da dare al giocatore:** «Stampa la scheda», nella nota di un personaggio giocante, prepara un foglio A4 con numeri, capacità, equipaggiamento e righe per gli appunti. Vale per ogni gioco.
-- **Nomi con un titolo:** scrivendo «Vesna» negli appunti si collega la nota «Capitana Vesna».
+- **Nomi con un titolo:** scrivendo «Vesna» negli appunti si collega la nota «Capitana Vesna», scrivendo «Orsola» la «Mastra Orsola».
 - **Linea del tempo:** la Cronologia si può vedere come una riga che scorre, con le epoche in alto, gli eventi al loro posto e «Oggi» nel mezzo. I secoli vuoti si accorciano.
 - **Termini più chiari:** pulsanti e titoli dicono che cosa fanno. Per esempio «Crea la nota» al posto di «Fanne una nota», «Suggerisci avversari» al posto di «Chi potrebbe esserci?», «Ricompense della sessione» al posto di «Che cosa si portano via».
 

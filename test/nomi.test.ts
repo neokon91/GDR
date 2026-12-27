@@ -16,11 +16,8 @@ test("da un appunto escono i nomi propri, non le parole a inizio frase", () => {
 });
 
 test("chi ha un titolo si chiama col nome che viene dopo", () => {
-  assert.deepEqual(["Capitana Vesna", "Tullia Ferro", "Re Torvald il Grigio", "Regina", "Vesna"].map(comeSiChiama), [
-    "Vesna",
-    "Tullia",
-    "Torvald",
-    "Regina",
-    "Vesna",
-  ]);
+  assert.deepEqual(
+    ["Mastra Orsola", "Capitana Vesna", "Tullia Ferro", "Re Torvald il Grigio", "Regina", "Vesna"].map(comeSiChiama),
+    ["Orsola", "Vesna", "Tullia", "Torvald", "Regina", "Vesna"],
+  );
 });

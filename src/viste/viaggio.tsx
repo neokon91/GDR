@@ -144,10 +144,6 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
           <Icona nome="dices" /> Tira un evento
         </button>
       </div>
-      <EsagoniQui p={p} {...(prendi && { prendi })} />
-      <CheTempoFa p={p} prendi={prendi} />
-      {/* Con gli esagoni il terreno è quello su cui si cammina, e sta accanto alla mappa. */}
-      {!p.esagoni.attiva() && <Terreno p={p} qui={posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? ""} />}
       {s && (
         <div class="gdr-generato">
           <p>
@@ -195,6 +191,10 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
           </div>
         </div>
       )}
+      <EsagoniQui p={p} {...(prendi && { prendi })} />
+      <CheTempoFa p={p} prendi={prendi} />
+      {/* Con gli esagoni il terreno è quello su cui si cammina, e sta accanto alla mappa. */}
+      {!p.esagoni.attiva() && <Terreno p={p} qui={posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? ""} />}
     </Sezione>
   );
 }

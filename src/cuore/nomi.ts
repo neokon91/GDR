@@ -66,7 +66,7 @@ export function nomiPropri(righe: string[]): string[] {
 }
 
 const TITOLI =
-  /^(capitan[oa]?|re|regina|princip(e|essa)|duca|duchessa|cont(e|essa)|baron(e|essa)|marches[ea]|lord|lady|sir|ser|messer|monna|madonna|don|donna|frate|fra|suor|madre|padre|fratello|sorella|mastro|maestr[oa]|dottor(e|essa)?|general[e]?|sergente|comandante|colonnello|tenente|sindac[oa]|vescovo|abate|badessa|zi[oa]|vecchi[oa]|san|sant[oa'’]?)$/i;
+  /^(capitan[oa]?|re|regina|princip(e|essa)|duca|duchessa|cont(e|essa)|baron(e|essa)|marches[ea]|lord|lady|sir|ser|messer|monna|madonna|don|donna|frate|fra|suor|madre|padre|fratello|sorella|mastr[oa]|signor[ae]?|maestr[oa]|dottor(e|essa)?|general[e]?|sergente|comandante|colonnello|tenente|sindac[oa]|vescovo|abate|badessa|zi[oa]|vecchi[oa]|san|sant[oa'’]?)$/i;
 /** La parola con cui lo si chiama al tavolo: «Tullia» per Tullia Ferro, «Vesna» per la Capitana Vesna. */
 export function comeSiChiama(nome: string): string {
   const parole = nome.split(/\s+/);

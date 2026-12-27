@@ -15,6 +15,7 @@ import {
   misure,
   ore,
   percorso,
+  racconta,
   scriviEsagoni,
   senzaEsagoni,
   terrenoDi,
@@ -251,7 +252,7 @@ export class EsagoniDelMondo {
             await p.legami.lega(pg, meta, { relazione: r, inversa: false });
     });
     const t = terrenoDi(g.terreno.get(i) ?? "");
-    prendi?.(x ? `Vi spostate: [[${x.nome}]]` : `In viaggio: esagono ${i}${t && `, ${t}`}.`);
+    prendi?.(x ? `Vi spostate: [[${x.nome}]]` : racconta(i, t));
   }
   /** Il gruppo è arrivato in un luogo per un'altra strada: se sta su questa mappa, ci si sposta anche qui. */
   async raggiunto(luogo: Nota) {
