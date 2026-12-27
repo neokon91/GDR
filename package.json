@@ -14,6 +14,7 @@
     "contenuti": "node strumenti/contenuti.mjs",
     "build": "node strumenti/costruisci.mjs",
     "rilascio": "node strumenti/rilascio.mjs",
+    "vetrina": "node strumenti/vetrina.mjs",
     "prove": "node --test --test-concurrency=1 prove/percorsi.mjs prove/aggiornamento.mjs"
   },
   "devDependencies": {

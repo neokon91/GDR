@@ -26,6 +26,7 @@ import { RigheDi } from "./rivelazioni";
 import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
+import { useCopertina, Volto } from "./volto";
 import { ConLink, Icona, LinkNota, prontoDentro, Prova, Quando, Segreto } from "./comuni";
 
 const CARTE = 4;
@@ -212,11 +213,15 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   const conStemma = scheda.immagine === "stemma",
     ritratto = scheda.immagine === "ritratto" || conStemma,
     componi = () => new FinestraStemma(p, nota).open();
+  const copertina = useCopertina(p, dove !== "sotto" && nota.tipo === "luogo" ? nota : null);
   const conTesto = sezioni.length > 0;
   return (
     <>
       {dove !== "sotto" && (
         <>
+          {copertina && !ritratto && !img && (
+            <div class="gdr-copertina" style={{ backgroundImage: `url("${copertina}")` }} aria-hidden="true" />
+          )}
           <header class={`gdr-testata gdr-con-${scheda.immagine} ${img || ritratto ? "gdr-figura" : ""}`}>
             <div class="gdr-testa">
               <span class="gdr-tipo-nota">
@@ -247,7 +252,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
                   aria-label={conStemma ? "Disegna lo stemma" : "Scegli un'immagine"}
                   onClick={() => (conStemma ? componi() : p.note.scegliImmagine(nota.file))}
                 >
-                  <Icona nome={tipo.icona} />
+                  {conStemma ? <Icona nome={tipo.icona} /> : <Volto p={p} nota={nota} />}
                 </button>
               )
             )}

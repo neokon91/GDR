@@ -12,6 +12,7 @@ import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
+import { Copertine } from "./servizi/copertine";
 import { Pacchi } from "./servizi/pacchi";
 import { Avventure } from "./servizi/avventure";
 import { Annulla } from "./servizi/annulla";
@@ -86,6 +87,8 @@ type DatiPlugin = {
   master: { fissate: string[]; nascosti: string[] };
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
+  /** I nomi grandi coi caratteri da libro antico. */
+  antico: boolean;
   /** Il giorno in cui il tempo è stato cambiato a mano, e quante volte. */
   meteo: { giorno: number; giro: number };
   /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
@@ -118,6 +121,7 @@ export default class Nucleo extends Plugin {
     mazzo: [],
     master: { fissate: [], nascosti: [] },
     aspettoSito: "pergamena",
+    antico: true,
     meteo: { giorno: -1, giro: 0 },
     oggi: "",
     campagna: "",
@@ -162,6 +166,7 @@ export default class Nucleo extends Plugin {
   qui = new Qui(this);
   avventure = new Avventure(this);
   pacchi = new Pacchi(this);
+  copertine = new Copertine(this);
   reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
@@ -265,6 +270,7 @@ export default class Nucleo extends Plugin {
       );
       this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.note.guarda()));
       await this.config.carica();
+      this.vesti();
       await this.contenuti.rileggiPropri();
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
@@ -289,6 +295,11 @@ export default class Nucleo extends Plugin {
     this.presto = window.setTimeout(() => void this.contenuti.rileggiPropri(), 400);
   }
 
+  /** I caratteri dei nomi grandi, nella finestra principale. */
+  vesti() {
+    this.documenti.caratteri(activeDocument);
+    activeDocument.body.toggleClass("gdr-antico", this.dati.antico);
+  }
   private comandi() {
     const comando = (id: string, name: string, callback: () => unknown) =>
       this.addCommand({ id, name, callback: () => void callback() });

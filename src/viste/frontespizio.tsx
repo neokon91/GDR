@@ -2,8 +2,9 @@
 import { useEffect, useState } from "preact/hooks";
 import { senzaLink } from "../cuore/modello";
 import type Nucleo from "../main";
-import type { Trovata } from "../servizi/indice";
+import type { Nota, Trovata } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
+import { Volto } from "./volto";
 import { prossimaDomanda } from "./voce";
 
 /** Le famiglie del mondo, coi tipi che hanno già qualche nota. */
@@ -20,7 +21,8 @@ export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; sce
                 {pieni.map(({ t, n }) => (
                   <button
                     key={t.id}
-                    class="gdr-lieve"
+                    class="gdr-lieve gdr-casella"
+                    style={t.scheda.colore && { "--gdr-tinta": `var(--color-${t.scheda.colore})` }}
                     aria-pressed={genere === t.id}
                     onClick={() => scegli(genere === t.id ? "" : t.id)}
                   >
@@ -37,6 +39,15 @@ export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; sce
   );
 }
 
+/** Una nota in un elenco: la faccia, il nome, e una riga che dice di più. */
+export const VoceConVolto = ({ p, nota, sotto }: { p: Nucleo; nota: Nota; sotto?: string | undefined }) => (
+  <li class="gdr-con-volto">
+    <Volto p={p} nota={nota} />
+    <span class="gdr-riga-voce">
+      <LinkNota p={p} nota={nota} /> {sotto && <small>{sotto}</small>}
+    </span>
+  </li>
+);
 export const INVITI = 5;
 /** Le voci appena abbozzate, a partire da quelle che le altre nominano di più, con la prossima domanda. */
 export function DaContinuare({ p }: { p: Nucleo }) {
@@ -48,13 +59,7 @@ export function DaContinuare({ p }: { p: Nucleo }) {
         {voci.map((n) => {
           const tipo = p.config.tipo(n.tipo)!;
           const domanda = prossimaDomanda(tipo, n.fm);
-          return (
-            <li key={n.file.path}>
-              <span class="gdr-riga-voce">
-                <LinkNota p={p} nota={n} /> <small>{domanda}</small>
-              </span>
-            </li>
-          );
+          return <VoceConVolto key={n.file.path} p={p} nota={n} sotto={domanda} />;
         })}
       </ul>
     </Sezione>

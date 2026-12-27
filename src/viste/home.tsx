@@ -9,7 +9,8 @@ import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
 import { ConLink, Icona, LinkNota, Sezione, useMondo, Vista } from "./comuni";
-import { DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
+import { useCopertina } from "./volto";
+import { VoceConVolto, DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
 import { Riga, Sfoglia } from "./sfoglia";
 import { Dadi } from "./dadi";
@@ -62,7 +63,7 @@ const POCHE = 6;
 /** Quello che manca per giocare, raggruppato per mancanza: un tocco porta alla nota. */
 function DaCompletare({ p, lacune }: { p: Nucleo; lacune: ReturnType<Nucleo["indice"]["daCompletare"]> }) {
   return (
-    <div class="gdr-colonne">
+    <div class="gdr-riquadri">
       {lacune.map(({ titolo, note }) => (
         <Sezione key={titolo} titolo={titolo}>
           <div class="gdr-elenco">
@@ -91,6 +92,7 @@ function Home({ p }: { p: Nucleo }) {
     setCerca(""),
     setTutte(false)
   );
+  const copertina = useCopertina(p, null, true);
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
   // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
   useEffect(() => {
@@ -115,7 +117,6 @@ function Home({ p }: { p: Nucleo }) {
   const visti = trovate.slice(0, tutte ? 200 : TROVATE);
   const premessa = testo(p.indice.mondo()?.fm.in_breve);
   const conMappa = p.indice.mondo();
-  const figura = p.note.figura(conMappa);
   const quante = p.indice.tutte().filter((x) => x.tipo !== "mondo").length;
   // Un mondo appena nato è tutto da completare: dirlo non aiuta.
   const lacune =
@@ -141,10 +142,13 @@ function Home({ p }: { p: Nucleo }) {
       .slice(0, 8);
   return (
     <div class="gdr gdr-home">
-      <header>
+      <header class={copertina ? "gdr-con-copertina" : ""}>
+        {copertina && (
+          <div class="gdr-copertina" style={{ backgroundImage: `url("${copertina}")` }} aria-hidden="true" />
+        )}
         <div class="gdr-mondo">
           <h1>{p.dati.mondo}</h1>
-          {premessa && <p class="gdr-piano">{senzaLink(premessa)}</p>}
+          {premessa && <p>{senzaLink(premessa)}</p>}
           <button class="gdr-lieve gdr-piccolo" onClick={() => void p.apriMondo()}>
             <Icona nome="globe" /> {premessa ? "Apri la nota del mondo" : "Descrivi il mondo"}
           </button>
@@ -174,7 +178,6 @@ function Home({ p }: { p: Nucleo }) {
           )}
         </div>
       </header>
-      {!q && figura && <img class="gdr-figura-mondo" src={figura} alt={p.dati.mondo} />}
       {!q && conMappa?.fm.mappa !== undefined && (
         <Riparo>
           <Mappa p={p} path={conMappa.file.path} />
@@ -252,16 +255,16 @@ function Home({ p }: { p: Nucleo }) {
       ) : vista === "manca" && lacune.length ? (
         <DaCompletare p={p} lacune={lacune} />
       ) : (
-        <div class="gdr-colonne">
+        <div class="gdr-riquadri">
           <DaContinuare p={p} />
           {(recenti.length > 0 || !invitate.size) && (
             <Sezione titolo="Ultime note">
               {recenti.length ? (
-                <div class="gdr-elenco">
+                <ul class="gdr-voci">
                   {recenti.map((x) => (
-                    <LinkNota key={x.file.path} p={p} nota={x} />
+                    <VoceConVolto key={x.file.path} p={p} nota={x} sotto={senzaLink(testo(x.fm.in_breve))} />
                   ))}
-                </div>
+                </ul>
               ) : (
                 <p class="gdr-piano">Nessuna nota. Crea un luogo per cominciare.</p>
               )}

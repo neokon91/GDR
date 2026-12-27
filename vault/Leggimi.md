@@ -162,6 +162,7 @@ Se giochi un gruppo solo non ti servono. Con un secondo gruppo, *Crea → Campag
 ## Aggiornare e personalizzare
 
 - **Aggiornare:** fai una copia della cartella, chiudi Obsidian, scompatta `gdr-aggiornamento` sopra questo vault e riapri. Cambiano solo il plugin e il catalogo: note e impostazioni restano. Le versioni nuove si trovano con *Impostazioni → GDR Nucleo → Cerca aggiornamenti*. Il pacchetto del vault intero è per chi comincia.
+- **Caratteri antichi:** i nomi grandi sono scritti come in un vecchio libro. Se preferisci il carattere di Obsidian, spegnili nelle impostazioni.
 - **Worldbuilding profondo** aggiunge culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia. È già attivo: se non ti serve, spegnilo nelle impostazioni.
 - **Tipi, campi, legami e schede:** crea `_gdr/tipi.yaml` e scrivi solo le differenze, poi *Impostazioni → GDR Nucleo → Rileggi*.
 

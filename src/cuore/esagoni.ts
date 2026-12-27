@@ -452,6 +452,11 @@ export function disegna(g: Esagoni, v: Vista): string {
     y1 = Math.max(...cc.map(([, y]) => y)) + H / 2 + 1,
     larga = uno(x1 - x0),
     alta = uno(y1 - y0);
+  // Un nome vicino al bordo si sposta verso l'interno: tagliato non si legge.
+  const rientra = (x: number, nome: string): number => {
+    const mezzo = Math.min(nome.length * 2.7, larga / 2);
+    return Math.max(x0 + mezzo - x, Math.min(0, x1 - mezzo - x));
+  };
   const caselle: string[] = [],
     nomi: string[] = [];
   for (const i of si) {
@@ -475,7 +480,7 @@ export function disegna(g: Esagoni, v: Vista): string {
       }</g>`,
     );
     if (nome) {
-      const t = `<g transform="translate(${uno(x)} ${uno(y)})"><circle r="4.5" fill="#8c2f1b" stroke="#fbf6e8" stroke-width="1.4"/><text y="17" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2b2018" stroke="#fbf6e8" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(nome)}</text></g>`,
+      const t = `<g transform="translate(${uno(x)} ${uno(y)})"><circle r="4.5" fill="#8c2f1b" stroke="#fbf6e8" stroke-width="1.4"/><text x="${uno(rientra(x, nome))}" y="17" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2b2018" stroke="#fbf6e8" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(nome)}</text></g>`,
         dove = v.dove?.(i);
       // Un nome che non porta da nessuna parte lascia passare il tocco al suo esagono.
       nomi.push(dove ? `<a href="${esc(dove)}">${t}</a>` : t.replace("<g ", '<g pointer-events="none" '));

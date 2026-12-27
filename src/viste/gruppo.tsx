@@ -5,7 +5,35 @@ import { Aggiungi, Icona, LinkNota, Sezione } from "./comuni";
 import { RegoleAlTavolo } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Livello } from "./livello";
+import { numero, testo } from "../cuore/valori";
+import type { Nota } from "../servizi/indice";
+import { Volto } from "./volto";
 
+/** Uno del gruppo: chi è, e come sta. */
+function Compagno({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const g = p.qui.numeri(nota),
+    pf = numero(g.pf),
+    massimo = numero(g.pf_max),
+    resta = pf !== undefined && massimo ? Math.max(0, Math.min(1, pf / massimo)) : null,
+    chi = [testo(g.specie), [testo(g.classe), testo(g.livello)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return (
+    <div class="gdr-compagno">
+      <Volto p={p} nota={nota} />
+      <div>
+        <LinkNota p={p} nota={nota} />
+        {chi && <small>{chi}</small>}
+        {resta !== null && (
+          <span class="gdr-vita" title={`${pf} punti ferita su ${massimo}`}>
+            <i style={{ width: `${resta * 100}%` }} class={resta <= 0.5 ? "gdr-ferito" : ""} />
+            <small>
+              {pf}/{massimo}
+            </small>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 /** I personaggi dei giocatori, e chi nel mondo ha un'opinione su di loro: prima di giocare servono insieme. */
 export function Gruppo({ p }: { p: Nucleo }) {
   const gruppo = p.indice.gruppo();
@@ -21,9 +49,9 @@ export function Gruppo({ p }: { p: Nucleo }) {
   return (
     <Sezione titolo="Il gruppo">
       {gruppo.length > 0 && (
-        <div class="gdr-elenco">
+        <div class="gdr-compagni">
           {gruppo.map((n) => (
-            <LinkNota key={n.file.path} p={p} nota={n} />
+            <Compagno key={n.file.path} p={p} nota={n} />
           ))}
         </div>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { disponi, piuLegate, unisci, type Arco } from "../cuore/grafo";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { iniziali } from "./volto";
 import { Icona, LinkNota } from "./comuni";
 
 const TIPI = ["fazione", "personaggio"];
@@ -9,6 +10,8 @@ const TIPI = ["fazione", "personaggio"];
 const LARGO = { w: 1000, h: 680, carattere: 17, quante: 40 },
   STRETTO = { w: 420, h: 620, carattere: 15, quante: 16 };
 const CORTO = 22;
+/** Quanto è grande un volto. */
+const R = 22;
 const breve = (s: string) => (s.length > CORTO ? `${s.slice(0, CORTO - 1)}…` : s);
 
 /** Chi sta con chi, e chi contro: fazioni e personaggi. Un clic su un nome mostra solo i suoi rapporti. */
@@ -24,7 +27,7 @@ export function Rete({ p }: { p: Nucleo }) {
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  const foglio = stretta ? STRETTO : LARGO;
+  const misura = stretta ? STRETTO : LARGO;
   const note = new Map(
     p.indice
       .tutte()
@@ -50,16 +53,19 @@ export function Rete({ p }: { p: Nucleo }) {
   const nota = note.get(centro);
   const suoi = nota ? tutti.filter((x) => x.a === centro || x.b === centro) : tutti;
   const visti = nota
-    ? [centro, ...piuLegate(suoi, foglio.quante).filter((x) => x !== centro)]
-    : piuLegate(suoi, foglio.quante);
+    ? [centro, ...piuLegate(suoi, misura.quante).filter((x) => x !== centro)]
+    : piuLegate(suoi, misura.quante);
+  // In pochi, un foglio basso: vicini si legge meglio.
+  const foglio = { ...misura, h: Math.min(misura.h, 240 + visti.length * (stretta ? 40 : 30)) };
   const dentro = new Set(visti);
   const archi = (nota ? tutti : suoi).filter((x) => dentro.has(x.a) && dentro.has(x.b));
   // Il disegno costa: si rifà solo quando cambiano le note o le linee.
-  const chiave = `${foglio.w}|${visti.join("|")}|${archi.map((x) => `${x.a}>${x.b}`).join("|")}`;
+  const chiave = `${foglio.w}|${foglio.h}|${visti.join("|")}|${archi.map((x) => `${x.a}>${x.b}`).join("|")}`;
   const posti = useMemo(() => disponi(visti, archi, foglio.w, foglio.h, foglio.carattere * 5), [chiave]);
   const quanti = new Set(tutti.flatMap((x) => [x.a, x.b])).size;
   const nodo = (n: Nota) => {
     const { x, y } = posti.get(n.file.path)!,
+      figura = p.note.figura(n),
       apri = () => setCentro(n.file.path === centro ? "" : n.file.path);
     return (
       <g
@@ -78,8 +84,20 @@ export function Rete({ p }: { p: Nucleo }) {
         }}
       >
         <title>{n.nome}</title>
-        {n.tipo === "fazione" ? <rect x="-9" y="-9" width="18" height="18" rx="3" /> : <circle r="8" />}
-        <text y={foglio.carattere + 11} text-anchor="middle" font-size={foglio.carattere}>
+        {n.tipo === "fazione" ? <rect x={-R} y={-R} width={R * 2} height={R * 2} rx="7" /> : <circle r={R} />}
+        {figura ? (
+          <image
+            href={figura}
+            {...{ x: -R + 3, y: -R + 3, width: R * 2 - 6, height: R * 2 - 6 }}
+            preserveAspectRatio={n.tipo === "fazione" ? "xMidYMid meet" : "xMidYMin slice"}
+            style={{ clipPath: n.tipo === "fazione" ? "none" : "circle(50%)" }}
+          />
+        ) : (
+          <text class="gdr-sigla" y={R * 0.32} text-anchor="middle" font-size={R * 0.9}>
+            {iniziali(n.nome)}
+          </text>
+        )}
+        <text y={R + foglio.carattere + 3} text-anchor="middle" font-size={foglio.carattere}>
           {breve(n.nome)}
         </text>
       </g>
@@ -110,7 +128,7 @@ export function Rete({ p }: { p: Nucleo }) {
         </span>
       </div>
       {archi.length ? (
-        <svg viewBox={`0 0 ${foglio.w} ${foglio.h}`} role="group" aria-label="Mappa dei rapporti">
+        <svg viewBox={`0 -6 ${foglio.w} ${foglio.h + 26}`} role="group" aria-label="Mappa dei rapporti">
           {archi.map((x) => {
             const a = posti.get(x.a)!,
               b = posti.get(x.b)!;

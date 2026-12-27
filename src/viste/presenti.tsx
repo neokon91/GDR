@@ -4,7 +4,8 @@ import { leggibile } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Aggiungi, ConLink, Icona, LinkNota, Segreto, Sezione } from "./comuni";
+import { Aggiungi, ConLink, LinkNota, Segreto, Sezione } from "./comuni";
+import { Volto } from "./volto";
 import { Ricordi } from "./ricordi";
 import { Farebbe, PannelloTrattativa, Pensa } from "./incontro";
 
@@ -31,7 +32,7 @@ export function Presenti({ p, path, persone, prendi }: PropsPresenti) {
             aria-pressed={n === nota}
             onClick={() => apri(n === nota ? "" : n.file.path)}
           >
-            <Icona nome="user" /> {n.nome}
+            <Volto p={p} nota={n} /> {n.nome}
           </button>
         ))}
       </div>

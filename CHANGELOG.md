@@ -18,10 +18,15 @@ In preparazione.
 - **Varianti:** «Crea una variante» parte da una voce dell'SRD e ti lascia cambiare tutto. L'originale resta, con la sua attribuzione.
 - **Condividi i tuoi contenuti:** dalle impostazioni, un file da dare a un altro master. Quello che viene da un manuale resta fuori.
 - **Campi nuovi:** «Credenza» e «Legame», nella personalità.
+- **Una Home più bella:** in cima il nome del mondo, con la sua mappa sullo sfondo. Sotto, le note da riprendere hanno il loro ritratto o il loro stemma, e il gruppo mostra i punti ferita con una barra.
+- **Copertine:** la nota di un luogo si apre con la sua immagine, la pianta della città o la mappa a esagoni. Chi non ha un ritratto ha le sue iniziali.
+- **Rapporti coi volti:** nella mappa dei rapporti ognuno ha il suo ritratto o il suo stemma.
+- **Caratteri antichi:** i nomi grandi sono scritti come in un vecchio libro. Si spengono nelle impostazioni.
 
 **Correzioni**
 
 - Con molte note il vault risponde più in fretta: le schede che non hai davanti si aggiornano quando ci torni. Provato con 5.000 note, anche alla velocità di un telefono.
+- In una mappa a esagoni i nomi vicini al bordo non si tagliano più.
 - «Note da creare» non propone più come nome solo una frase che comincia e finisce con un link.
 
 ## 0.5.0

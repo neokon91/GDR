@@ -87,12 +87,15 @@ export class Avventure {
         };
       });
     if (n.tipo !== "avventura") return di(n);
+    const proprie = di(n);
     return [
-      ...di(n),
+      ...proprie,
       ...this.missioni(n).flatMap((m): Scena[] => {
         const sue = di(m);
         // Un indizio sulla missione porta alla sua prima scena.
         if (sue.length) return sue.map((s, i) => (i ? s : { ...s, tappe: [...s.tappe, m.file.path] }));
+        // Se l'avventura ha già le sue scene, una missione conta solo quando un indizio porta a lei.
+        if (proprie.length && !qui.verso(m, "porta_a", true).length) return [];
         const dove = qui.verso(m, "si_trova_in");
         return [
           {

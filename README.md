@@ -1,11 +1,17 @@
+![GDR: crea il tuo mondo, poi giocalo](wiki/immagini/copertina.webp)
+
 # GDR
 
-Un vault Obsidian **vuoto**, pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
+Un vault Obsidian in italiano, **vuoto** e pronto da riempire: mondo, relazioni, tempo che passa, missioni, sessioni, scontri.
 Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un catalogo da consultare.
 
-| Sessione                                              | Scontro                                        | Statblock in Atlas                                               | Sito dei giocatori                                            |
-| ----------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| ![La sessione mentre si gioca](immagini/sessione.png) | ![Uno scontro preparato](immagini/scontro.png) | ![Un mostro italiano disegnato da Atlas](immagini/statblock.png) | ![Il sito, con una mappa venuta da Azgaar](immagini/sito.png) |
+**[Scaricalo](https://github.com/neokon91/GDR/releases/latest)** · **[Guide illustrate](https://github.com/neokon91/GDR/wiki)** · [Novità](CHANGELOG.md)
+
+| Il mondo                                                             | La sessione                                                            |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| ![Un porto, con la sua pianta in copertina](wiki/immagini/nota.webp) | ![La sessione mentre si gioca](wiki/immagini/sessione.webp)            |
+| ![Una regione a esagoni](wiki/immagini/esagoni.webp)                 | ![Lo schema delle scene e degli indizi](wiki/immagini/schema.webp)     |
+| ![Alleati e nemici](wiki/immagini/rapporti.webp)                     | ![Una lettera col sigillo di chi la manda](wiki/immagini/lettera.webp) |
 
 ## Che cosa ci si fa
 
@@ -47,6 +53,7 @@ npm run check      # tipi, test, contenuti e vault, in dist/
 | `npm run entita`    | Dopo aver toccato `dati/tipi.yaml`: riscrive `src/cuore/entita.ts`, coi nomi di tipi, relazioni e campi per TypeScript              |
 | `npm test`          | Prova `src/cuore`, senza Obsidian                                                                                                   |
 | `npm run prove`     | I percorsi di chi usa il vault, in un Obsidian vero (Linux, `xvfb-run`)                                                             |
+| `npm run vetrina`   | Riempie un mondo di prova in un Obsidian vero e rifà le immagini di `wiki/immagini`                                                 |
 | `npm run contenuti` | `contenuti/srd` → `dist/contenuti/SRD 5.2.1 italiano.json`                                                                          |
 | `npm run rilascio`  | I file di un rilascio, in `dist/rilascio/`. Si pubblica col tag `x.y.z` uguale a `manifest.json`, con la sua voce in `CHANGELOG.md` |
 | `npm run build`     | Plugin e Atlas VTT → `dist/vault/`. Le note già presenti non si toccano                                                             |
@@ -72,6 +79,7 @@ strumenti/        build, test, e in `srd/` come l'SRD diventa un catalogo
 prove/            i percorsi dall'inizio alla fine, in Obsidian: avvio, schede, tempo, sessione, Atlas, sito, aggiornamento
 test/             un file per modulo del cuore
 vault/            i file con cui nasce il vault
+wiki/             le guide illustrate. A ogni versione si copiano nel wiki di GitHub: si cambiano qui, non dal sito
 ```
 
 Dove mettere le mani: una regola nuova va in `cuore/` col suo test; un'azione dell'utente in un servizio; un

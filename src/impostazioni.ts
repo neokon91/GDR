@@ -145,16 +145,26 @@ export class Impostazioni extends PluginSettingTab {
     const raccolte = p.atlas.raccolte();
     if (raccolte.length > 1)
       new Setting(el)
-        .setName("Raccolta di Atlas")
-        .setDesc("Dove finiscono i token e le mappe di questo mondo.")
-        .addDropdown((d) => {
-          d.addOption("", "Quella predefinita di Atlas");
-          for (const r of raccolte) d.addOption(r.id, r.name);
-          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
-            p.dati.raccolta = v;
+        .setName("Caratteri antichi")
+        .setDesc("I nomi grandi e le frasi in cima alle schede sembrano stampati su un vecchio libro.")
+        .addToggle((t) =>
+          t.setValue(p.dati.antico).onChange((v) => {
+            p.dati.antico = v;
+            p.vesti();
             void p.salva();
-          });
+          }),
+        );
+    new Setting(el)
+      .setName("Raccolta di Atlas")
+      .setDesc("Dove finiscono i token e le mappe di questo mondo.")
+      .addDropdown((d) => {
+        d.addOption("", "Quella predefinita di Atlas");
+        for (const r of raccolte) d.addOption(r.id, r.name);
+        d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
+          p.dati.raccolta = v;
+          void p.salva();
         });
+      });
     new Setting(el)
       .setName("Contenuti")
       .setDesc(
