@@ -5,6 +5,8 @@ import { useState } from "preact/hooks";
 import { cerca, conDadi, type Voce } from "../cuore/catalogo";
 import type Nucleo from "../main";
 import { Icona, Md, useMondo } from "../viste/comuni";
+import { daVoce } from "../cuore/propri";
+import { FinestraProprio } from "./proprio";
 import { eVoce, ScegliNota } from "./scegli";
 
 /** Il catalogo aperto per scegliere: che cosa si cerca, e che cosa se ne fa. */
@@ -91,6 +93,28 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                 <Icona nome="pin" /> {p.master.ha(`voce:${v.id}`) ? "Nello schermo del master" : "Fissa nello schermo"}
               </button>
             )}
+            {!per && p.contenuti.proprio(v) && (
+              <button
+                onClick={() => {
+                  const x = p.contenuti.proprio(v)!;
+                  chiudi();
+                  new FinestraProprio(p, x.di, x.file).open();
+                }}
+              >
+                <Icona nome="pencil" /> Modifica
+              </button>
+            )}
+            {!per && !p.contenuti.proprio(v) && daVoce(v) && (
+              <button
+                title="Una copia tua, da cambiare: l'originale resta"
+                onClick={() => {
+                  chiudi();
+                  new FinestraProprio(p, daVoce(v)).open();
+                }}
+              >
+                <Icona nome="copy" /> Crea una variante
+              </button>
+            )}
             {!per && <AlleCarte p={p} id={`voce:${v.id}`} />}
             <button onClick={() => setV(null)}>
               <Icona nome="arrow-left" /> Torna alla ricerca
@@ -104,11 +128,27 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
         </p>
       </div>
     );
+  const aggiungi = !per && (
+    <button
+      class="gdr-piccolo"
+      title="Una classe, una specie, un incantesimo: tuo, o da un manuale che possiedi"
+      onClick={() => {
+        chiudi();
+        new FinestraProprio(p).open();
+      }}
+    >
+      <Icona nome="plus" /> Aggiungi un contenuto
+    </button>
+  );
   if (!voci.length)
     return (
-      <p class="gdr-piano">
-        Nessun contenuto per questo gioco. Si aggiungono dalle impostazioni di GDR Nucleo, alla voce «Contenuti».
-      </p>
+      <div class="gdr">
+        <p class="gdr-piano">
+          Nessun contenuto per questo gioco. Puoi scriverne di tuoi, o aggiungere un file dalle impostazioni di GDR
+          Nucleo, alla voce «Contenuti».
+        </p>
+        {aggiungi}
+      </div>
     );
   // Quando si sceglie fra poche voci si vedono tutte: chi non sa i nomi non deve indovinarli.
   const poche = !!per && voci.length <= POCHE;
@@ -137,6 +177,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
             {g}
           </button>
         ))}
+        {aggiungi}
       </div>
       <div class="gdr-risultati">
         {trovate.map((x) => (

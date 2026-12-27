@@ -242,6 +242,14 @@ Un file JSON con `formato: "gdr-contenuti"`, `versione: 1`, `id`, `nome`, `gioco
 `id`, `nome`, `genere`, `riga` e `testo` (Markdown). Con `tipo` si può portare nel mondo; con `gioco` porta
 i suoi valori, e una `creatura` o un `personaggio` entrano negli scontri coi suoi numeri.
 
+### Contenuti scritti nel vault
+
+Una nota con `catalogo: classe` (o `sottoclasse`, `specie`, `background`, `talento`, `incantesimo`, `mostro`, `oggetto`,
+`equipaggiamento`, `condizione`, `regola`) è una voce del catalogo, senza `tipo` e quindi fuori dal mondo. I campi di ogni
+genere stanno in `src/cuore/propri.ts`; di un `mostro` si legge il testo, col blocco delle statistiche in
+`src/cuore/blocco.ts`. `manuale` dice da quale libro viene e la tiene fuori dal file da condividere; `basato_su` porta
+l'attribuzione della voce da cui è partita.
+
 ## Licenze
 
 Codice MIT. SRD 5.2.1 CC-BY-4.0. Le piante delle città usano il generatore di [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith), MIT, in

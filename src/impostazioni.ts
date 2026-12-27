@@ -159,7 +159,14 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Contenuti")
       .setDesc(
         "Mostri, incantesimi e oggetti da consultare. Quelli di D&D 5.5e (SRD in italiano) sono già inclusi. " +
-          "Qui puoi aggiungere altre raccolte nello stesso formato, un file .json ciascuna.",
+          "Qui puoi aggiungere altre raccolte nello stesso formato, un file .json ciascuna. " +
+          `Quelli scritti da te stanno nella cartella «Catalogo»: ${p.contenuti.propri.length}.`,
+      )
+      .addButton((b) =>
+        b
+          .setButtonText("Condividi i tuoi")
+          .setTooltip("Un file da dare a un altro master. Quello che viene da un manuale resta fuori")
+          .onClick(() => void p.contenuti.esportaPropri()),
       )
       .addButton((b) => b.setButtonText("Aggiungi un file…").onClick(() => p.contenuti.aggiungi(() => this.display())));
     for (const r of p.contenuti.raccolte)

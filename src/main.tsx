@@ -6,6 +6,8 @@ import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
 import { Campagne } from "./servizi/campagne";
 import { FinestraAzgaar } from "./finestre/azgaar";
+import { FinestraCreazione } from "./finestre/creazione";
+import { FinestraProprio } from "./finestre/proprio";
 import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
@@ -36,6 +38,7 @@ import { Documenti } from "./servizi/documenti";
 import { Mazzo } from "./servizi/mazzo";
 import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
+import { Carattere } from "./servizi/carattere";
 import { Schede } from "./servizi/schede";
 import { EsagoniDelMondo } from "./servizi/esagoni";
 import { Invia } from "./servizi/invia";
@@ -143,6 +146,7 @@ export default class Nucleo extends Plugin {
   mazzo = new Mazzo(this);
   invia = new Invia(this);
   schede = new Schede(this);
+  carattere = new Carattere(this);
   esagoni = new EsagoniDelMondo(this);
   carte = new Carte(this);
   azgaar = new Azgaar(this);
@@ -202,6 +206,8 @@ export default class Nucleo extends Plugin {
     });
     this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
+    this.registerEvent(this.app.metadataCache.on("changed", () => this.contenutiPropri()));
+    this.registerEvent(this.app.vault.on("delete", () => this.contenutiPropri()));
     this.registerEvent(
       this.app.vault.on("rename", (f, prima) => {
         if (f instanceof TFolder) this.spostata(f.path, prima);
@@ -211,6 +217,7 @@ export default class Nucleo extends Plugin {
           this.campagne.rinominata(prima, f.path);
           this.platea.rinominata(prima, f.path);
           this.azgaar.rinominato(f, prima);
+          this.contenutiPropri();
           this.mazzo.rinominata(prima, f.path);
           this.master.rinominata(prima, f.path);
         }
@@ -255,6 +262,7 @@ export default class Nucleo extends Plugin {
       );
       this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.note.guarda()));
       await this.config.carica();
+      await this.contenuti.rileggiPropri();
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
@@ -272,12 +280,19 @@ export default class Nucleo extends Plugin {
     this.manutenzione.ferma();
   }
 
+  private presto = 0;
+  private contenutiPropri() {
+    window.clearTimeout(this.presto);
+    this.presto = window.setTimeout(() => void this.contenuti.rileggiPropri(), 400);
+  }
+
   private comandi() {
     const comando = (id: string, name: string, callback: () => unknown) =>
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("crea", "Crea una nota", () => this.finestraCrea());
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
+    comando("personaggio", "Creazione guidata di un personaggio", () => new FinestraCreazione(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Avanza il tempo", () => this.tempo.chiedi());
@@ -291,6 +306,7 @@ export default class Nucleo extends Plugin {
       },
     });
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
+    comando("contenuto", "Aggiungi un contenuto al catalogo", () => new FinestraProprio(this).open());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("azgaar", "Mappa di Azgaar: importa o aggiorna", () => this.finestraAzgaar());

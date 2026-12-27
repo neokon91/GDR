@@ -67,6 +67,10 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 - **Stemmi:** in una fazione, tocca il quadrato accanto al nome. Parte dal campo «Simbolo», se c'è.
 - **Incorporare:** `![[Nome]]` mostra in un'altra nota una scheda breve.
 
+- **Creazione guidata:** dalla Home, sotto «Il gruppo», o dalla nota di un giocante. Classe, specie e background dal catalogo; i punteggi con la serie standard, l'acquisto a punti o i dadi. PF, CA, tiri salvezza e abilità si calcolano da soli. Ogni passo si può saltare.
+- **Numeri del gruppo:** se i giocatori hanno già la loro scheda, una griglia sola per copiare i numeri di tutti.
+- **Carattere a caso:** paure, credenze, legami, difetti e modi di fare, per chiunque. Si tira tutto o una riga per volta. Per usare voci tue, crea una nota Tabella con uno di questi nomi: Credenze, Legami, Paure, Difetti, Limiti, Questioni in sospeso, Eventi del passato, Istinti, Frasi tipiche, Aspetti, Modi di fare, Obiettivi.
+
 ## Mappe e luoghi
 
 - **Una mappa tua:** «Immagine» e «Mappa» prendono un file dal vault o dal computer. «Metti i luoghi sulla mappa» elenca quelli contenuti nella nota: ne scegli uno e clicchi dove sta. In Atlas un doppio clic sul segnaposto apre la sua nota; i giocatori non li vedono finché non li mostri.
@@ -146,6 +150,8 @@ Se giochi un gruppo solo non ti servono. Con un secondo gruppo, *Crea → Campag
 
 - **Il gioco** si sceglie nelle impostazioni e si può cambiare senza toccare il mondo. «Un altro gioco» crea quello che ti manca: come si tira, le caratteristiche, i punti.
 - **Catalogo:** mostri, incantesimi, oggetti e regole dell'SRD di D&D. Una nota può prendere i numeri di una voce e restare quella che è: il tuo popolo quelli dei Nani, la tua spada quelli di una Spada lunga.
+- **Contenuti tuoi:** nel catalogo, «Aggiungi un contenuto». Scegli che cos'è, incolla o scrivi il testo e premi «Riconosci i dati nel testo»; per un mostro basta incollare il blocco delle statistiche. Ogni contenuto è una nota nella cartella «Catalogo», da correggere con «Modifica» o a mano. Per partire da una voce di serie usa «Crea una variante».
+- **Da un manuale che possiedi:** segnalo quando lo aggiungi, con titolo e pagina. Resta nel tuo vault: «Condividi i tuoi», nelle impostazioni, crea un file per un altro master e lascia fuori quelle voci. Le note del mondo nate da lì tengono scritta la fonte: controllale prima di pubblicare il sito.
 - **Dal mondo alla scheda:** il personaggio prende da solo velocità, sensi e tratti dal popolo, le lingue, le armi che possiede, la magia che usa. Sopra i numeri c'è scritto da chi arrivano. Se correggi un valore, vince il tuo.
 - **Creature su misura**, con D&D 5.5e: «Statistiche per grado di sfida» scrive uno statblock di partenza, «Cambia grado di sfida» porta un mostro a un altro grado. Sono valori di mezzo: rileggili prima di giocarci.
 - **Regole aggiuntive:** nella Home, sotto il gruppo. Stress, sanità, corruzione, punti destino, slancio e domande di fine sessione valgono sopra qualunque gioco, solo per la campagna che state giocando. «Crea una regola» ne aggiunge un'altra.

@@ -1,5 +1,7 @@
 // REGOLE: i numeri di un gioco che non sono di una nota. Si leggono una volta sola, qui, e da qui escono già controllati:
 // chi scrive le regole della casa e sbaglia una parola lo viene a sapere, invece di giocare con quelle di serie.
+import type { Creazione } from "./creazione";
+import { tira } from "./dadi";
 import { EFFETTI, type Effetto } from "./meteo";
 import type { Tipico } from "./misura";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
@@ -57,6 +59,8 @@ export type Regole = {
   viaggio: { fatica: string; terreni: Record<string, Terreno>; meteo: Partial<Record<Effetto, string>> };
   /** Che cosa si tira per sapere qualcosa di una nota: per `tipo`, o per `tipo.genere`. */
   sapere: { cd: number; prove: Record<string, string> };
+  /** Come nasce un personaggio; null se il gioco non lo dice. */
+  creazione: Creazione | null;
 };
 
 /** `5.900` e `1/4` si leggono come si scrivono sui manuali. */
@@ -120,6 +124,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
   if (rivendita < 0 || rivendita > 1) male("rivendita: è una parte del prezzo, da 0 a 1");
 
   return {
+    creazione: leggiCreazione(r.creazione),
     giocante: {
       righe: lista(giocante.righe).map(parole),
       sigle: testi(giocante.sigle),
@@ -181,6 +186,34 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     },
   };
 
+  function leggiCreazione(x: unknown): Creazione | null {
+    if (!Object.keys(oggetto(x)).length) return null;
+    const c = solo(oggetto(x), DI_CREAZIONE, "creazione"),
+      punti = solo(oggetto(c.punti), ["totale", "costi"], "creazione, punti"),
+      caratteristiche = parole(c.caratteristiche),
+      tiro = testo(c.tiro),
+      pf = testo(c.pf);
+    if (!caratteristiche.length) male("creazione: mancano le «caratteristiche»");
+    for (const t of [tiro, pf]) if (t && !tira(t)) male(`creazione: «${t}» non è un tiro di dadi`);
+    const serie = elenco(c.serie, "creazione, serie");
+    if (serie.length && serie.length !== caratteristiche.length)
+      male("creazione, serie: serve un punteggio per ogni caratteristica");
+    return {
+      caratteristiche,
+      serie,
+      punti: Object.keys(oggetto(punti.costi)).length
+        ? { totale: conta(punti.totale, "creazione, punti", 0), costi: numeri(punti.costi, "creazione, costi") }
+        : null,
+      tiro: tira(tiro) ? tiro : "",
+      consigliate: Object.fromEntries(Object.entries(oggetto(c.consigliate)).map(([k, y]) => [k, parole(y)])),
+      aumenti: lista(c.aumenti).map((y) => elenco(y, "creazione, aumenti")),
+      massimo: conta(c.massimo, "creazione, massimo", 20),
+      abilita: testi(c.abilita),
+      pf: tira(pf) ? pf : "",
+      pf_in_piu: numeri(c.pf_in_piu, "creazione, pf_in_piu"),
+      ca: testi(c.ca),
+    };
+  }
   function leggiSfida(x: unknown): Regole["sfida"] {
     if (!Object.keys(oggetto(x)).length) return null;
     const s = solo(oggetto(x), ["nomi", "oltre", "livelli", "gradi", "tipici"], "sfida"),
@@ -217,6 +250,19 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     return { cd, o_la_sua: testo(s.o_la_sua), prove: testo(s.prove), atteggiamento: testi(s.atteggiamento) };
   }
 }
+const DI_CREAZIONE = [
+  "caratteristiche",
+  "serie",
+  "punti",
+  "tiro",
+  "consigliate",
+  "aumenti",
+  "massimo",
+  "abilita",
+  "pf",
+  "pf_in_piu",
+  "ca",
+] as const satisfies readonly (keyof Creazione)[];
 const CHIAVI = [
   "giocante",
   "monete",
@@ -235,6 +281,7 @@ const CHIAVI = [
   "influenza",
   "viaggio",
   "sapere",
+  "creazione",
 ] as const satisfies readonly (keyof Regole)[];
 
 /** Quelle di chi gioca senza un modulo: tutte vuote. */

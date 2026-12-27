@@ -1,4 +1,5 @@
 // L'INCONTRO CON QUALCUNO: come guarda il gruppo, che cosa farebbe, e come si tratta con lui.
+import { FinestraCarattere } from "../finestre/creazione";
 import { useState } from "preact/hooks";
 import { farebbe } from "../cuore/assi";
 import { senzaLink } from "../cuore/modello";
@@ -160,8 +161,18 @@ export function Farebbe({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 export function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
-  if (nota.fm.genere === "giocante") return null;
-  return <Farebbe p={p} nota={nota} />;
+  return (
+    <>
+      <button
+        class="gdr-piccolo gdr-inizio"
+        title="Paure, credenze, difetti: a caso, da tenere o cambiare"
+        onClick={() => new FinestraCarattere(p, nota).open()}
+      >
+        <Icona nome="dices" /> Carattere a caso
+      </button>
+      {nota.fm.genere !== "giocante" && <Farebbe p={p} nota={nota} />}
+    </>
+  );
 }
 
 const aperte = new Map<string, Trattativa>();

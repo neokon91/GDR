@@ -33,6 +33,8 @@ test("il codice legge solo proprietà che una nota può avere, e le confronta co
     ...["campi", "relazioni", "assi"].flatMap((k) => di(k).map(([x]) => x)),
     ...RISERVATE,
     "genere",
+    // Le note del catalogo personale.
+    ...["catalogo", "manuale", "basato_su"],
   ]);
   const generi = new Set(tipi.flatMap((t) => Object.keys(oggetto(t.generi))));
   /** Le opzioni di una scelta, comprese quelle che un tipo cambia per sé. */

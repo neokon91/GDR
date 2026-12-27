@@ -219,8 +219,10 @@ campi:
   giocatore: { etichetta: Giocatore, aiuto: "Nome del giocatore" }
   sospeso: { etichetta: Questioni in sospeso, segreto: true, aiuto: "Legami e debiti da riprendere in gioco" }
   interessi: { etichetta: Preferenze del giocatore, segreto: true, aiuto: "Es. combattimento, indagine, dialogo" }
-  passato: { etichetta: Background, aiuto: "Eventi precedenti alla campagna" }
+  passato: { etichetta: Passato, aiuto: "Eventi precedenti alla campagna" }
   promessa: { etichetta: Impegni presi, segreto: true, aiuto: "A chi e con quali conseguenze" }
+  crede: { etichetta: Credenza, aiuto: "Che cosa ritiene vero, qualunque cosa succeda" }
+  tiene: { etichetta: Legame, aiuto: "Persona, luogo o oggetto a cui tiene di più" }
   contraddizione: { etichetta: Difetto, segreto: true, aiuto: "Tratto che lo mette nei guai" }
   limite: { etichetta: Limite morale, segreto: true, aiuto: "Che cosa si rifiuta di fare" }
   cambiato: { etichetta: Evoluzione, segreto: true, aiuto: "Cambiamenti durante la campagna" }
@@ -904,7 +906,8 @@ tipi:
       Statistiche: [Combattimento, incontro, gioco]
     sezioni:
       Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
-      Personalità: [vuole, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+      Personalità:
+        [vuole, crede, tiene, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
       Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
       Potere e appartenenza:
         [
@@ -984,7 +987,9 @@ tipi:
       # Di chi conduce
       vuole: { base: [principale, antagonista] }
       teme: { base: [principale] }
-      contraddizione: { per: [principale], base: true }
+      crede: { base: [giocante] }
+      tiene: { base: [giocante] }
+      contraddizione: { base: [principale] }
       sa: { base: [principale] }
       limite: { per: [principale, antagonista] }
       cambiato: { per: [giocante, principale] }

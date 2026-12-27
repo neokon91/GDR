@@ -1,0 +1,213 @@
+# IL CARATTERE: per ogni campo della scheda di un personaggio, da che cosa si pesca. Vale per i giocanti e per i PNG, in ogni
+# gioco. Le frasi vanno bene per un uomo e per una donna. `{personaggio}`, `{luogo}`, `{fazione}` e `{nome}` pescano dal mondo.
+# Una nota Tabella che si chiama come `tabella` prende il posto di queste voci.
+crede:
+  tabella: Credenze
+  voci:
+    - ogni debito, prima o poi, si paga
+    - i morti ascoltano, quindi di loro si parla bene
+    - chi arriva in alto ha sempre passato sopra qualcuno
+    - le cose rotte si possono riparare, le persone no
+    - gli dèi guardano, ma non intervengono mai
+    - una promessa fatta a voce vale più di una scritta
+    - la fortuna è di chi si alza presto
+    - nessuno nasce crudele, lo si diventa
+    - la legge serve a chi la scrive
+    - se una cosa è facile, da qualche parte c'è un inganno
+    - il sangue conta più dell'oro
+    - ci si salva solo tutti insieme
+    - il destino esiste, e si può imbrogliare
+    - la verità fa meno danni di una bugia gentile
+    - gli animali capiscono le persone meglio delle persone
+    - un posto vale l'altro, casa è chi ti aspetta
+    - ogni oggetto antico ricorda chi l'ha usato
+    - la magia prende sempre qualcosa in cambio
+    - si combatte solo quando le parole sono finite
+    - il mondo una volta era migliore, e può tornarlo
+tiene:
+  tabella: Legami
+  voci:
+    - un fratello minore che scrive sempre meno
+    - un anello troppo piccolo per qualunque dito
+    - il mestiere imparato da {personaggio}
+    - la gente di {luogo}, anche se non ci torna mai
+    - un compagno di viaggio a cui deve la vita
+    - una ricetta di famiglia che nessun altro conosce
+    - il nome della sua casata, o quello che ne resta
+    - una lettera mai aperta
+    - un vecchio cane che dorme accanto alla porta
+    - il giuramento fatto a {fazione}
+    - un amore che ha sposato un'altra persona
+    - il coltello con cui ha imparato a intagliare
+    - la persona da cui ha imparato a leggere
+    - un pezzo di terra che non è ancora suo
+    - una canzone di cui ha dimenticato la fine
+    - la tomba di qualcuno, e chi la tiene pulita al suo posto
+teme:
+  tabella: Paure
+  voci:
+    - l'acqua profonda e quello che non si vede sotto
+    - restare senza compagnia quando cala il buio
+    - che nessuno ricordi il suo nome
+    - diventare come i suoi genitori
+    - il fuoco, fin dall'infanzia
+    - gli spazi chiusi e le porte che non hanno maniglia
+    - che si scopra da dove viene davvero
+    - perdere la memoria, un nome alla volta
+    - il vuoto sotto i piedi
+    - far del male a qualcuno senza volerlo
+    - "{fazione}, e chi parla a suo nome"
+    - il silenzio dopo una domanda
+    - morire lontano da casa
+    - gli insetti, soprattutto quando sono tanti
+    - che qualcuno dipenda dalle sue scelte
+    - gli specchi al buio
+    - dover scegliere chi salvare
+    - la magia che entra nella testa
+    - che {personaggio} avesse ragione
+    - la fame, quella vera
+contraddizione:
+  tabella: Difetti
+  voci:
+    - non sa rifiutare una scommessa
+    - ha sempre ragione, soprattutto quando ha torto
+    - prende in prestito e non restituisce
+    - racconta troppo a chi offre da bere
+    - si vendica anche delle piccole cose
+    - si fida di chiunque parli bene
+    - non chiede mai aiuto
+    - promette cose che non può mantenere
+    - scappa appena nasce un affetto
+    - tocca tutto quello che luccica
+    - perde la calma alla prima interruzione
+    - giudica le persone dalle scarpe
+    - mente per abitudine, anche senza motivo
+    - non lascia mai un lavoro a metà, nemmeno quando dovrebbe
+    - disprezza chi ha paura
+    - beve per dormire
+    - si mette in mostra nel momento sbagliato
+    - rimanda ogni cattiva notizia
+limite:
+  tabella: Limiti
+  voci:
+    - non alza le mani su chi è disarmato
+    - non ruba a chi ha già poco
+    - non tradisce chi ha diviso il pane
+    - non porta armi in un luogo sacro
+    - non lascia indietro nessuno
+    - non accetta denaro da {fazione}
+    - non mente a un bambino
+    - non usa il veleno
+    - non profana una tomba
+    - non rompe la parola data, nemmeno a un nemico
+    - non obbedisce a un ordine senza conoscerne il motivo
+    - non uccide un animale se può evitarlo
+    - non chiede perdono per qualcosa che rifarebbe
+    - non brucia un libro, qualunque cosa ci sia scritta
+sospeso:
+  tabella: Questioni in sospeso
+  voci:
+    - deve dei soldi a {personaggio}, più di quanti ammetta
+    - qualcun altro porta la colpa al posto suo
+    - ha lasciato {luogo} di notte, senza salutare
+    - custodisce un oggetto che non è suo e non sa di chi sia
+    - ha ricevuto una richiesta scomoda, e non ha ancora risposto
+    - cerca chi ha venduto la casa della sua famiglia
+    - ha un patto con {fazione}, e la scadenza si avvicina
+    - un compagno di un tempo è convinto della sua morte
+    - ha promesso di tornare prima dell'inverno
+    - sa che cosa è successo davvero quella notte, e altri lo sanno
+    - ha perso una scommessa e non ha ancora pagato pegno
+    - un sogno torna ogni luna piena, sempre uguale
+    - qualcuno usa il suo nome in un'altra città
+    - deve consegnare una lettera a chi non si trova più
+passato:
+  tabella: Eventi del passato
+  voci:
+    - ha passato un inverno intero in un faro
+    - il suo villaggio non c'è più, e nessuno sa dire perché
+    - ha servito in una guerra di cui non parla volentieri
+    - ha passato l'infanzia fra attori girovaghi
+    - ha vissuto a lungo con un nome falso
+    - una malattia ha cancellato un anno di ricordi
+    - ha trovato qualcosa in un campo arato, e da allora viaggia
+    - la sua famiglia aveva tutto, poi una sola notte
+    - ha studiato in un tempio, e ha lasciato prima dei voti
+    - ha attraversato il deserto con una carovana che non è mai arrivata
+    - un mago ha pagato il suo riscatto, senza dire perché
+    - ha scavato in miniera prima di vedere il mare
+    - ha fatto parte di una spedizione da cui non è tornato nessun altro
+    - ha fatto il corriere fra due eserciti
+    - i genitori avevano fatto una promessa a un ordine, e non l'ha mantenuta
+    - ha imparato il mestiere da chi poi ha dovuto denunciare
+istinto:
+  tabella: Istinti
+  voci:
+    - se sente gridare, corre verso la voce
+    - se qualcuno alza una mano, para
+    - davanti a una porta chiusa, prova la maniglia
+    - se ha paura, scherza
+    - quando entra in una stanza conta le uscite
+    - se vede cibo incustodito, lo prende
+    - davanti a un'accusa, attacca
+    - quando non sa che cosa dire, dice la verità
+    - se cala il silenzio, si mette spalle al muro
+    - se qualcuno piange, se ne va
+    - davanti a un'autorità, abbassa lo sguardo
+    - se trova una cosa scritta, la legge a voce alta
+frase:
+  tabella: Frasi tipiche
+  voci:
+    - «Ho visto di peggio, e con meno gente.»
+    - «Prima si mangia, poi si litiga.»
+    - «Non è un problema. È un prezzo.»
+    - «Se lo dici tu.»
+    - «Mia nonna l'avrebbe fatto a occhi chiusi.»
+    - «Ne riparliamo da vivi.»
+    - «Facile dirlo da quella parte del tavolo.»
+    - «Io non c'ero, e se c'ero dormivo.»
+    - «Una cosa alla volta, e quella brutta per ultima.»
+    - «Le porte si aprono anche bussando.»
+    - «Questo costa extra.»
+    - «Non guardare me, guarda la strada.»
+aspetto:
+  tabella: Aspetti
+  voci:
+    - mani grandi e movimenti piccoli, precisi
+    - una ciocca bianca su capelli scuri
+    - il naso rotto più di una volta
+    - un mantello rattoppato con stoffe di colori diversi
+    - occhi di due colori
+    - dita macchiate di erbe
+    - una bruciatura vecchia sul dorso della mano
+    - sta sempre in piedi, anche quando ci sono sedie
+    - abiti da viaggio puliti con cura maniacale
+    - un tatuaggio che spunta dal colletto
+modi:
+  tabella: Modi di fare
+  voci:
+    - ascolta fino in fondo, poi risponde con una parola sola
+    - gesticola come se dirigesse un'orchestra
+    - abbassa la voce quando si arrabbia
+    - si presenta sempre con nome, mestiere e provenienza
+    - ripete l'ultima parola che ha sentito
+    - guarda le mani di chi parla, non il viso
+    - mette in ordine quello che trova sul tavolo
+    - canticchia quando crede che nessuno ascolti
+vuole:
+  tabella: Obiettivi
+  voci:
+    - che il suo nome sia scritto da qualche parte
+    - comprare la libertà di qualcuno
+    - trovare un posto da difendere
+    - capire che cosa è successo a {luogo}
+    - essere all'altezza di {personaggio}
+    - smettere, un giorno, di dover combattere
+    - riportare a casa un oggetto rubato
+    - vedere la fine della strada
+convince:
+  tabella: Argomenti che convincono
+  voci: []
+irrita:
+  tabella: Motivi di irritazione
+  voci: []

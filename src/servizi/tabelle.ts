@@ -9,7 +9,20 @@ export class Tabelle {
   esiti = new Map<string, EsitoTabella>();
   constructor(private p: Nucleo) {}
 
+  /** Che cosa esce, senza mostrarlo da nessuna parte. */
+  async pesca(path: string): Promise<string | null> {
+    return (await this.uno(path))?.testo ?? null;
+  }
   async tira(path: string) {
+    const esito = await this.uno(path);
+    if (!esito) {
+      new Notice("Questa tabella è ancora vuota.");
+      return;
+    }
+    this.esiti.set(path, esito);
+    this.p.avvisa();
+  }
+  private async uno(path: string): Promise<EsitoTabella | null> {
     const corpi = new Map<string, string>();
     const questa = this.p.note.file(path);
     const file = new Set([...this.p.indice.diTipo("tabella").map((n) => n.file), ...(questa ? [questa] : [])]);
@@ -18,13 +31,7 @@ export class Tabelle {
       if (corpo !== null) corpi.set(f.path, corpo);
     }
     const altra = (link: string) => corpi.get(this.p.note.risolvi(link, path)?.path ?? "") ?? null;
-    const esito = tiraTabella(corpi.get(path) ?? "", altra, Math.random, [], this.p.qui.dal);
-    if (!esito) {
-      new Notice("Questa tabella è ancora vuota.");
-      return;
-    }
-    this.esiti.set(path, esito);
-    this.p.avvisa();
+    return tiraTabella(corpi.get(path) ?? "", altra, Math.random, [], this.p.qui.dal) ?? null;
   }
   /** Corregge una voce; vuota, la toglie. */
   cambiaRiga(path: string, r: RigaTabella, nuova: string) {

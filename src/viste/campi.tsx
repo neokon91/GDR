@@ -143,6 +143,15 @@ export function Campi({
         ) : (
           <CampoNota p={p} campo={c} valore={fm[c.chiave]} scrivi={(v) => scrivi(c, v)} />
         )}
+        {p.carattere.ha(tipo.id, c.chiave) && (
+          <button
+            class="gdr-x clickable-icon"
+            aria-label={`${c.etichetta}: tira a caso`}
+            onClick={() => void p.carattere.tira(c.chiave, testo(fm[c.chiave])).then((v) => v && scrivi(c, v))}
+          >
+            <Icona nome="dices" />
+          </button>
+        )}
         {c.chiave === tipo.data && <Quando p={p} data={testo(fm[c.chiave])} />}
         {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
         {!fisso(c) && !leggibile(c, fm[c.chiave]) && (

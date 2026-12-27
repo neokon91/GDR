@@ -4,7 +4,16 @@ import { test } from "node:test";
 import { leggiModulo } from "../src/cuore/modello";
 import { paginaScheda } from "../src/cuore/scheda-stampa";
 
-const vuoto = { nome: "Ilsa <x>", dove: "Cortia", immagine: "", frase: "", oggetti: [], storia: "", fonti: [] };
+const vuoto = {
+  nome: "Ilsa <x>",
+  dove: "Cortia",
+  immagine: "",
+  frase: "",
+  oggetti: [],
+  carattere: [["Credenza", "Tutto <si> paga"]] as [string, string][],
+  storia: "",
+  fonti: [],
+};
 const modulo = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
 
 test("la scheda stampata dice chi è, coi segni al posto giusto e i PF da scrivere a matita", () => {
@@ -32,5 +41,8 @@ test("la scheda stampata dice chi è, coi segni al posto giusto e i PF da scrive
 });
 test("vale per ogni gioco, e anche senza", () => {
   assert.match(paginaScheda({ ...vuoto, numeri: { for: 12 } }, modulo("cairn")), /FOR<\/small><b>12/);
-  assert.match(paginaScheda({ ...vuoto, numeri: {}, storia: "Nata sul molo." }, null), /Nata sul molo/);
+  assert.match(
+    paginaScheda({ ...vuoto, numeri: {}, storia: "Nata sul molo." }, null),
+    /Credenza\.<\/b> Tutto &#60;si[^]*Nata sul molo/,
+  );
 });

@@ -8,6 +8,8 @@ export class Conferma extends Modal {
     private righe: string[],
     private si: string,
     private fatto: () => void,
+    /** Un'altra strada, al posto di «Annulla». */
+    private oppure: [string, () => void] | null = null,
   ) {
     super(app);
   }
@@ -19,6 +21,9 @@ export class Conferma extends Modal {
       this.close();
       this.fatto();
     };
-    riga.createEl("button", { text: "Annulla" }).onclick = () => this.close();
+    riga.createEl("button", { text: this.oppure?.[0] ?? "Annulla" }).onclick = () => {
+      this.close();
+      this.oppure?.[1]();
+    };
   }
 }

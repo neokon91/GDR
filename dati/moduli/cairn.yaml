@@ -56,6 +56,8 @@ agganci:
 regole:
   # Quanto vale ogni moneta, in rame.
   monete: { mo: 100, ma: 10, mr: 1 }
+  # Tre tiri, e si possono scambiare.
+  creazione: { caratteristiche: [for, des, vol], tiro: 3d6, pf: 1d6 }
   giocante:
     righe: [[for, des, vol], [pf, pf_max, armatura, danno]]
     sigle: { pf: PF adesso }

@@ -310,6 +310,49 @@ regole:
         stregone: 6,
         warlock: 8,
       }
+  # Come nasce un personaggio: i punteggi pronti, a punti o tirati, e quello che ne segue.
+  creazione:
+    caratteristiche: [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
+    serie: [15, 14, 13, 12, 10, 8]
+    punti: { totale: 27, costi: { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 } }
+    tiro: 4d6kh3
+    consigliate:
+      barbaro: [forza, costituzione, destrezza, saggezza, intelligenza, carisma]
+      bardo: [carisma, destrezza, intelligenza, costituzione, saggezza, forza]
+      chierico: [saggezza, forza, costituzione, carisma, intelligenza, destrezza]
+      druido: [saggezza, costituzione, intelligenza, destrezza, carisma, forza]
+      guerriero: [forza, destrezza, costituzione, carisma, saggezza, intelligenza]
+      ladro: [destrezza, intelligenza, costituzione, forza, saggezza, carisma]
+      mago: [intelligenza, saggezza, costituzione, destrezza, carisma, forza]
+      monaco: [destrezza, saggezza, costituzione, forza, intelligenza, carisma]
+      paladino: [forza, carisma, costituzione, saggezza, destrezza, intelligenza]
+      ranger: [destrezza, saggezza, costituzione, forza, carisma, intelligenza]
+      stregone: [carisma, costituzione, destrezza, saggezza, forza, intelligenza]
+      warlock: [carisma, destrezza, costituzione, intelligenza, saggezza, forza]
+    # Dopo, fra le caratteristiche del background.
+    aumenti: [[2, 1], [1, 1, 1]]
+    massimo: 20
+    abilita:
+      acrobazia: destrezza
+      addestrare animali: saggezza
+      arcano: intelligenza
+      atletica: forza
+      furtività: destrezza
+      indagare: intelligenza
+      inganno: carisma
+      intimidire: carisma
+      intrattenere: carisma
+      intuizione: saggezza
+      medicina: saggezza
+      natura: intelligenza
+      percezione: saggezza
+      persuasione: carisma
+      rapidità di mano: destrezza
+      religione: intelligenza
+      sopravvivenza: saggezza
+      storia: intelligenza
+    pf_in_piu: { nano: 1 }
+    ca: { barbaro: costituzione, monaco: saggezza }
   # Che cosa si tira per sapere qualcosa di una nota: per tipo, o per tipo e genere. Dall'azione Studiare.
   sapere:
     cd: 15

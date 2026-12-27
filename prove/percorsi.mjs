@@ -2313,6 +2313,166 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   await e.getByRole("button", { name: "Terreno" }).click();
 });
 
+prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempie in una griglia", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    app.openWithDefaultApp = () => {};
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    app.commands.executeCommandById("gdr-nucleo:personaggio");
+  });
+  const m = pagina.locator(".modal");
+  await m.getByLabel("Nome", { exact: true }).fill("Nerina dei Pozzi");
+  // Il livello proposto è quello del gruppo.
+  await m.getByLabel("Livello").fill("1");
+  await m.getByLabel("Classe").fill("Guerriero");
+  await m.getByLabel("Specie").fill("Nano");
+  await m.getByLabel("Background").fill("Soldato");
+  await m.getByRole("tab", { name: "Caratteristiche" }).click();
+  await m.getByRole("radio", { name: /Tiro/ }).click();
+  assert.equal(await m.locator(".gdr-tirato").count(), 6);
+  await m.getByRole("radio", { name: /punti/ }).click();
+  await m.getByText("Punti rimasti: 27 su 27").waitFor();
+  await m.getByRole("button", { name: "Proponi una distribuzione" }).click();
+  await m.getByText("Punti rimasti: 0 su 27").waitFor();
+  // Un punto di troppo, e non si può salvare.
+  await m.getByLabel("Carisma", { exact: false }).first().selectOption("15");
+  assert.equal(await m.getByRole("button", { name: "Crea il personaggio" }).isDisabled(), true);
+  await m.getByRole("radio", { name: /Serie/ }).click();
+  await m.getByLabel("Dove va il +2").selectOption("forza");
+  await m.getByLabel("Dove va il +1").selectOption("costituzione");
+  await m.getByLabel("Percezione", { exact: true }).check();
+  await m.getByRole("tab", { name: "Carattere" }).click();
+  await m.getByRole("button", { name: "Tira tutto" }).click();
+  await attendi(500);
+  await m.getByRole("button", { name: "Crea il personaggio" }).click();
+  await attendi(2500);
+  const leggi = (nome) =>
+    dentro((n, chi) => {
+      const x = n.indice.tutte().find((y) => y.nome === chi),
+        g = n.qui.numeri(x);
+      return { fm: x.fm, g: { forza: g.forza, ca: g.ca, pf: g.pf_max, percezione: g.abilita?.Percezione } };
+    }, nome);
+  const nerina = await leggi("Nerina dei Pozzi");
+  assert.deepEqual(nerina.g, { forza: 17, ca: 12, pf: 13, percezione: 2 });
+  for (const k of ["crede", "teme", "contraddizione", "tiene"]) assert.ok(nerina.fm[k], k);
+  assert.match(nerina.fm.fonte, /SRD/);
+
+  await dentro((n) => n.note.crea("personaggio", "Tobia senza numeri", { genere: "giocante" }));
+  await attendi(1200);
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:home"));
+  await qui("button", { hasText: "Numeri del gruppo" }).click();
+  await m.getByLabel("PF massimi di Tobia senza numeri").fill("22");
+  await m.getByLabel("CA di Tobia senza numeri").fill("16");
+  await m.getByLabel("Percezione di Tobia senza numeri").fill("+4");
+  await m.getByRole("button", { name: "Salva" }).click();
+  await attendi(2000);
+  assert.deepEqual((await leggi("Tobia senza numeri")).g, { forza: undefined, ca: 16, pf: 22, percezione: 4 });
+  // Chi non era stato toccato resta com'era.
+  assert.deepEqual((await leggi("Nerina dei Pozzi")).g, nerina.g);
+
+  // La tabella di chi conduce vince sulle voci pronte.
+  await dentro(async (n) => {
+    const f = await n.note.crea("tabella", "Paure");
+    await app.vault.process(f, (t) => t.replace(/```gdr-tabella\n/, "```gdr-tabella\nil mare che non torna\n"));
+    await n.note.crea("personaggio", "Oste di prova", { genere: "comparsa" });
+  });
+  await attendi(1500);
+  assert.equal(await dentro((n) => n.carattere.tira("teme")), "Il mare che non torna");
+  await nota("Nerina dei Pozzi");
+  await qui("button", { hasText: "Stampa la scheda" }).click();
+  await m.getByRole("button", { name: "Lasciali fuori" }).click();
+  await attendi(1500);
+  const h = await dentro(() => app.vault.adapter.read("Documenti/Nerina dei Pozzi, scheda.html"));
+  assert.match(h, /Credenza[^]*Creative/);
+  assert.ok(!h.includes(nerina.fm.teme), "la paura resta al master");
+  await dentro(async (n) => {
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+});
+
+prova(
+  "una classe e un mostro miei entrano nel catalogo, si usano come gli altri e si danno a un altro master",
+  async () => {
+    const { dentro, attendi, pagina } = o;
+    await dentro(async (n) => {
+      n.schermo.prima = n.dati.gioco;
+      n.dati.gioco = "dnd55";
+      await n.config.carica();
+      app.commands.executeCommandById("gdr-nucleo:contenuto");
+    });
+    const m = pagina.locator(".modal");
+    // Una classe incollata: i dati vanno nelle caselle.
+    await m.getByLabel("Che cos'è").selectOption("classe");
+    await m.getByLabel("Nome", { exact: true }).fill("Guardiano del faro");
+    await m
+      .getByLabel("Testo")
+      .fill(
+        "Caratteristica primaria: Saggezza\nDado Vita: D10\nTiri salvezza: Forza e Saggezza\nAbilità: Scegline 2: Percezione, Natura, Storia\n\n**1º livello: Lanterna.** Fa luce nel buio.",
+      );
+    await m.getByRole("button", { name: "Riconosci i dati nel testo" }).click();
+    assert.equal(await m.getByLabel("Dado vita").inputValue(), "1d10");
+    await m.getByRole("button", { name: "Aggiungi al catalogo" }).click();
+    await attendi(1500);
+    // Un mostro da un manuale: si leggono i numeri, e resta fuori dal file da condividere.
+    await dentro(() => app.commands.executeCommandById("gdr-nucleo:contenuto"));
+    await m.getByLabel("Che cos'è").selectOption("mostro");
+    await m.getByLabel("Nome", { exact: true }).fill("Granchio lanterna");
+    await m
+      .getByLabel("Testo")
+      .fill(
+        "Mostruosità Grande, senza allineamento\nClasse Armatura 15\nPunti Ferita 45 (6d10 + 12)\nVelocità 9 m\nFOR DES COS INT SAG CAR\n16 (+3) 10 (+0) 14 (+2) 3 (-4) 12 (+1) 6 (-2)\nSfida 3 (700 PE)\nAzioni\nChela. Attacco con arma da mischia: +5 per colpire, portata 1,5 m. Colpito: 10 (2d6 + 3) danni contundenti.",
+      );
+    await m.getByText("Letti: CA 15, PF 45, GS 3, caratteristiche, azioni (1).").waitFor();
+    await m.getByLabel("Da un manuale che possiedo").check();
+    await m.getByLabel("Titolo e pagina del manuale").fill("Bestiario di prova, p. 12");
+    await m.getByRole("button", { name: "Aggiungi al catalogo" }).click();
+    await attendi(1500);
+    const mostro = await dentro(async (n) => {
+      const v = n.contenuti.voci().find((x) => x.nome === "Granchio lanterna"),
+        f = await n.contenuti.crea(v);
+      await new Promise((s) => setTimeout(s, 1200));
+      return { riga: v.riga, fm: app.metadataCache.getFileCache(f).frontmatter };
+    });
+    assert.equal(mostro.riga, "mostruosità, grande, GS 3");
+    assert.deepEqual([mostro.fm.ca, mostro.fm.pf_max, mostro.fm.genere], [15, 45, "mostruosità"]);
+    assert.equal(mostro.fm.fonte, "Bestiario di prova, p. 12");
+    // La classe si sceglie creando un personaggio, e i PF vengono dal suo dado.
+    await dentro(() => app.commands.executeCommandById("gdr-nucleo:personaggio"));
+    await m.getByLabel("Nome", { exact: true }).fill("Livia del molo");
+    // Il livello proposto è quello del gruppo.
+    await m.getByLabel("Livello").fill("1");
+    await m.getByLabel("Classe").fill("Guardiano del faro");
+    await m.getByRole("tab", { name: "Caratteristiche" }).click();
+    await m.getByRole("radio", { name: /Serie/ }).click();
+    await m.getByLabel("Natura", { exact: true }).check();
+    await m.getByRole("button", { name: "Crea il personaggio" }).click();
+    await attendi(2500);
+    const livia = await dentro((n) => {
+      const x = n.indice.tutte().find((y) => y.nome === "Livia del molo");
+      return { ...n.qui.numeri(x), fonte: x.fm.fonte };
+    });
+    assert.deepEqual([livia.saggezza, livia.pf_max, livia.fonte], [15, 12, undefined]);
+    await dentro((n) => n.contenuti.esportaPropri());
+    const json = await dentro(async () => {
+      const f = (await app.vault.adapter.list("Documenti")).files.find((x) => /Contenuti di .*\.json$/.test(x));
+      return app.vault.adapter.read(f);
+    });
+    assert.match(json, /Guardiano del faro/);
+    assert.doesNotMatch(json, /Granchio|Bestiario/);
+    // Cancellata la nota, sparisce anche la voce.
+    await dentro(() => app.vault.delete(app.vault.getAbstractFileByPath("Catalogo/Guardiano del faro.md")));
+    await attendi(1200);
+    assert.equal(await dentro((n) => n.contenuti.voci().some((x) => x.nome === "Guardiano del faro")), false);
+    await dentro(async (n) => {
+      n.dati.gioco = n.schermo.prima;
+      await n.config.carica();
+    });
+  },
+);
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

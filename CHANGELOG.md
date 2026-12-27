@@ -1,5 +1,19 @@
 # Novità
 
+## 0.6.0
+
+In preparazione.
+
+**Novità**
+
+- **Creazione guidata di un personaggio:** dalla Home o dalla sua nota. Classe, specie e background dal catalogo; punteggi con la serie standard, con l'acquisto a punti o tirando i dadi. PF, CA, tiri salvezza, abilità e tratti si calcolano da soli. Funziona anche con Cairn, coi suoi tiri.
+- **Carattere a caso:** paure, credenze, legami, difetti, limiti morali e altro, per i personaggi dei giocatori e per i PNG. Si tira tutto insieme o una riga per volta, e pesca anche dal tuo mondo. Una nota Tabella chiamata «Paure» o «Credenze» prende il posto delle voci pronte.
+- **Numeri del gruppo:** una griglia sola per copiare le schede di tutti i giocatori.
+- **Contenuti tuoi nel catalogo:** aggiungi classi, sottoclassi, specie, background, talenti, incantesimi, mostri, oggetti, condizioni e regole, inventati da te o copiati da un manuale che possiedi. Il blocco delle statistiche di un mostro si incolla intero, nel formato del 2014 o del 2024, e si legge da solo. Le voci si usano come quelle di serie: nella creazione guidata, negli scontri, nello schermo del master e nelle carte.
+- **Varianti:** «Crea una variante» parte da una voce dell'SRD e ti lascia cambiare tutto. L'originale resta, con la sua attribuzione.
+- **Condividi i tuoi contenuti:** dalle impostazioni, un file da dare a un altro master. Quello che viene da un manuale resta fuori.
+- **Campi nuovi:** «Credenza» e «Legame», nella personalità.
+
 ## 0.5.0
 
 Esplora una regione a esagoni, tieni tutto a portata di mano al tavolo, e manda ai giocatori lettere, mappe e riassunti.

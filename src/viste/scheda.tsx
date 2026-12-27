@@ -22,6 +22,7 @@ import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
 import { Documento } from "./documento";
+import { FinestraCarattere, FinestraCreazione } from "../finestre/creazione";
 import { FinestraEsagoni } from "../finestre/esagoni";
 import { MostraAiGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
@@ -175,6 +176,26 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             titolo: "Mappa a esagoni",
             sotto: "Caselle da esplorare, con il terreno e quello che c'è",
             fai: () => new FinestraEsagoni(p, nota).open(),
+          },
+        ]
+      : []),
+    ...(nota.tipo === "personaggio" && fm.genere === "giocante"
+      ? [
+          {
+            icona: "wand-sparkles",
+            titolo: "Creazione guidata",
+            sotto: "Classe, caratteristiche e carattere, un passo alla volta",
+            fai: () => new FinestraCreazione(p, nota).open(),
+          },
+        ]
+      : []),
+    ...(nota.tipo === "personaggio" && fm.genere !== "giocante"
+      ? [
+          {
+            icona: "dices",
+            titolo: "Carattere a caso",
+            sotto: "Paure, credenze, difetti, modi di fare",
+            fai: () => new FinestraCarattere(p, nota).open(),
           },
         ]
       : []),

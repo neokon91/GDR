@@ -1,14 +1,17 @@
 // CONTENUTI: le raccolte in `_gdr/contenuti`, da consultare e da portare nel mondo.
 import { Notice, type TFile } from "obsidian";
 import { alPlurale, leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
+import { nomeFile } from "../cuore/modello";
+import { esporta, genereDi, inVoce, MIO, SUOI, leggiProprio, proprieta, type Proprio } from "../cuore/propri";
 import { scriviGioco } from "../cuore/gioco";
 import { rendi } from "../cuore/modelli";
-import type { Dati } from "../cuore/valori";
+import { testo, type Dati } from "../cuore/valori";
 import { Consulta, type Scelta } from "../finestre/consulta";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-const CARTELLA = "_gdr/contenuti";
+const CARTELLA = "_gdr/contenuti",
+  CARTELLA_PROPRI = "Catalogo";
 /** Le raccolte uscite con questa versione, e la loro edizione: le scrive chi costruisce il plugin. */
 declare const __CATALOGO__: Record<string, string>;
 
@@ -59,9 +62,103 @@ export class Contenuti {
   }
   /** Le voci del gioco scelto, e quelle che valgono per tutti. */
   voci(): Voce[] {
-    return this.raccolte.filter((r) => !r.gioco || r.gioco === this.p.dati.gioco).flatMap((r) => r.voci);
+    const { gioco } = this.p.dati;
+    this.classiNelGioco();
+    return [
+      ...this.propri.flatMap((x) => (!x.di.gioco || x.di.gioco === gioco ? [x.voce] : [])),
+      ...this.raccolte.filter((r) => !r.gioco || r.gioco === gioco).flatMap((r) => r.voci),
+    ];
+  }
+
+  // --- Quelli scritti da chi usa il vault ---
+  /** Una nota per voce, in `Catalogo`: si rileggono quando cambiano. */
+  propri: { file: TFile; di: Proprio; voce: Voce }[] = [];
+  private letti = "";
+  async rileggiPropri() {
+    const { vault, metadataCache } = this.p.app,
+      note = vault
+        .getMarkdownFiles()
+        .filter((f) => testo((metadataCache.getFileCache(f)?.frontmatter as Dati | undefined)?.catalogo)),
+      ora = note.map((f) => `${f.path}@${f.stat.mtime}`).join("|");
+    if (ora === this.letti) return;
+    this.letti = ora;
+    const letti = [];
+    for (const f of note) {
+      const fm = (metadataCache.getFileCache(f)?.frontmatter ?? {}) as Dati,
+        di = leggiProprio(f.basename, fm, await vault.cachedRead(f));
+      if (di) letti.push({ file: f, di, voce: inVoce(di, `propri.${f.path}`) });
+    }
+    this.propri = letti;
+    this.oggetti = null;
+    this.classiNelGioco();
+    this.p.avvisa();
+  }
+  /** Il dado vita delle classi proprie entra nelle regole: i PF si calcolano come per le altre. */
+  private messe: { dadi: Record<string, number>; nomi: string[]; di: unknown } | null = null;
+  private classiNelGioco() {
+    const dadi = this.p.config.modulo?.regole.giocante.dado_vita;
+    if (!dadi || (this.messe?.dadi === dadi && this.messe.di === this.propri)) return;
+    if (this.messe) for (const k of this.messe.nomi) delete this.messe.dadi[k];
+    this.messe = { dadi, nomi: [], di: this.propri };
+    for (const { di } of this.propri) {
+      const facce = /d(\d+)/.exec(di.valori.dado ?? "")?.[1],
+        k = di.nome.toLowerCase();
+      if (di.genere !== "classe" || !facce || k in dadi) continue;
+      dadi[k] = Number(facce);
+      this.messe.nomi.push(k);
+    }
+  }
+  async scriviProprio(x: Proprio, file: TFile | null = null): Promise<TFile | null> {
+    const { app, note } = this.p,
+      nome = nomeFile(x.nome);
+    if (!nome) return null;
+    const via = `${CARTELLA_PROPRI}/${nome}.md`;
+    let f = file;
+    if (!f) {
+      if (app.vault.getAbstractFileByPath(via)) {
+        new Notice(`«${nome}» c'è già nel tuo catalogo.`);
+        return null;
+      }
+      await note.cartella(CARTELLA_PROPRI);
+      f = await app.vault.create(via, `---\ncatalogo: ${x.genere}\n---\n`);
+    } else if (f.basename !== nome)
+      await app.fileManager.renameFile(f, `${f.parent?.path ?? CARTELLA_PROPRI}/${nome}.md`);
+    // Il testo prima, le proprietà dopo: Obsidian rilegge la nota una volta sola.
+    await app.vault.process(f, (t) => `${/^---\n[\s\S]*?\n---\n?/.exec(t)?.[0] ?? ""}\n${x.testo.trim()}\n`);
+    await app.fileManager.processFrontMatter(f, (fm: Dati) => {
+      for (const c of genereDi(x.genere)?.campi ?? []) delete fm[c.chiave];
+      for (const k of ["manuale", "basato_su", "gioco"]) delete fm[k];
+      Object.assign(fm, proprieta(x));
+    });
+    return f;
+  }
+  proprio = (v: Voce) => this.propri.find((x) => x.voce.id === v.id) ?? null;
+  /** Le voci proprie in un file da dare a un altro master, che lo aggiunge dalle impostazioni. */
+  async esportaPropri() {
+    const { dati, note, app } = this.p,
+      miei = this.propri.filter((x) => !x.di.manuale);
+    if (!miei.length)
+      return void new Notice("Non c'è niente da condividere: quello che viene da un manuale resta nel tuo vault.");
+    const nome = `Contenuti di ${dati.mondo || "GDR"}`,
+      path = `Documenti/${nomeFile(nome)}.json`;
+    await note.cartella("Documenti");
+    await app.vault.adapter.write(
+      path,
+      esporta(
+        miei.map((x) => x.di),
+        nome,
+        dati.gioco,
+      ),
+    );
+    const fuori = this.propri.length - miei.length;
+    new Notice(
+      `Pronto: «${path}», ${miei.length} ${miei.length === 1 ? "voce" : "voci"}.${fuori ? ` ${fuori} da un manuale ${fuori === 1 ? "è rimasta" : "sono rimaste"} fuori.` : ""}`,
+      8000,
+    );
   }
   voce(id: string): Voce | null {
+    const sua = this.propri.find((x) => x.voce.id === id);
+    if (sua) return sua.voce;
     for (const r of this.raccolte) {
       const v = r.voci.find((x) => x.id === id);
       if (v) return v;
@@ -163,7 +260,11 @@ export class Contenuti {
   /** Una voce diventa una nota del mondo, coi suoi numeri: da lì in poi è tua. */
   async crea(v: Voce): Promise<TFile | null> {
     const { nome, licenza } = v.raccolta;
-    const props: Dati = { ...v.campi, fonte: licenza ? `${nome} (${licenza})` : nome };
+    const props: Dati = {
+      ...v.campi,
+      fonte: licenza ? `${nome} (${licenza})` : v.raccolta.id === SUOI ? v.raccolta.attribuzione || nome : nome,
+    };
+    if (props.fonte === MIO) delete props.fonte;
     const { modulo } = this.p.config;
     if (modulo && Object.keys(v.gioco).length) scriviGioco(props, modulo, v.tipo, v.gioco, v.nome);
     return this.p.note.crea(v.tipo, v.nome, props, v.testo);

@@ -1,6 +1,7 @@
 import { piano } from "../cuore/catalogo";
 import type Nucleo from "../main";
-import { Aggiungi, LinkNota, Sezione } from "./comuni";
+import { FinestraCreazione, FinestraNumeri } from "../finestre/creazione";
+import { Aggiungi, Icona, LinkNota, Sezione } from "./comuni";
 import { RegoleAlTavolo } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Livello } from "./livello";
@@ -30,6 +31,16 @@ export function Gruppo({ p }: { p: Nucleo }) {
       {gruppo.length > 0 && <CassaDelGruppo p={p} />}
       {gruppo.length > 0 && <RegoleAlTavolo p={p} />}
       <Aggiungi p={p} id="gruppo" etichetta="Nome del personaggio" fatto={(t) => void entra(t)} />
+      <div class="gdr-riga">
+        <button class="gdr-piccolo" onClick={() => new FinestraCreazione(p).open()}>
+          <Icona nome="user-plus" /> Creazione guidata
+        </button>
+        {gruppo.length > 0 && !!p.config.modulo?.regole.giocante.righe.length && (
+          <button class="gdr-piccolo" onClick={() => new FinestraNumeri(p).open()}>
+            <Icona nome="table" /> Numeri del gruppo
+          </button>
+        )}
+      </div>
       {p.indice.versoIlGruppo().map(({ come, note }) => (
         <div key={come} class="gdr-riga">
           <span class="gdr-piano">{come}</span>

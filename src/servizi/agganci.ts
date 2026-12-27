@@ -216,6 +216,14 @@ export class Agganci {
     }
     return this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, m, n.tipo, { [chiave]: valore }, n.nome));
   }
+  /** Più valori insieme, in una scrittura sola: quello che c'era già e non è nominato resta. */
+  tutti(n: Nota, valori: Dati) {
+    const m = this.p.config.modulo;
+    if (!m) return;
+    const noti = new Set((m.campi[n.tipo] ?? []).map((c) => c.chiave)),
+      buoni = Object.fromEntries(Object.entries(valori).filter(([k]) => noti.has(k)));
+    return this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, m, n.tipo, buoni, n.nome));
+  }
   /** Aggiunge il nome di una voce a un elenco fra virgole: gli incantesimi di una magia. */
   async aggiungi(n: Nota, campo: string, nome: string) {
     const m = this.p.config.modulo,

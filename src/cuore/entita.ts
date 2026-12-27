@@ -194,6 +194,8 @@ export type ChiaveCampo =
   | "interessi"
   | "passato"
   | "promessa"
+  | "crede"
+  | "tiene"
   | "contraddizione"
   | "limite"
   | "cambiato"

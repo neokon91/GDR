@@ -6,6 +6,7 @@ import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { RIQUADRI, VISTA_MASTER, type Riquadro } from "../servizi/master";
+import { FinestraNumeri } from "../finestre/creazione";
 import { TempoVero } from "./al-tavolo";
 import { Breve } from "./breve";
 import { Aggiungi, Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
@@ -266,6 +267,12 @@ function GruppoInBreve({ p }: { p: Nucleo }) {
           ))}
         </tbody>
       </table>
+      {/* Una riga di trattini non serve a nessuno: da qui si riempie. */}
+      {colonne.length > 0 && gruppo.some((n) => !p.master.valori(n).some(Boolean)) && (
+        <button class="gdr-piccolo" onClick={() => new FinestraNumeri(p).open()}>
+          <Icona nome="table" /> Inserisci i numeri del gruppo
+        </button>
+      )}
     </Sezione>
   );
 }

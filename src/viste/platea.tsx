@@ -271,7 +271,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
         <button
           class="gdr-piccolo"
           title="Un foglio A4 da dare al giocatore, senza i campi riservati"
-          onClick={() => void p.schede.stampa(nota)}
+          onClick={() => p.schede.chiedi(nota)}
         >
           <Icona nome="printer" /> Stampa la scheda
         </button>

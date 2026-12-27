@@ -2887,3 +2887,136 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
     flex-basis: 100%;
   }
 }
+
+/* Creazione di un personaggio. */
+.gdr-creazione,
+.gdr-numeri {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-3);
+}
+.gdr-modulo {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-modulo > label {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-modulo > label > .gdr-riga {
+  flex-wrap: nowrap;
+}
+.gdr-modulo :is(input[type="text"], textarea) {
+  width: 100%;
+}
+.gdr-modulo textarea {
+  field-sizing: content;
+  min-height: 0;
+  resize: none;
+}
+.is-phone .gdr-modulo > label {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-1);
+}
+.gdr-metodi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--size-4-2);
+}
+.gdr-metodi > button {
+  display: grid;
+  gap: var(--size-4-1);
+  justify-items: start;
+  align-content: start;
+  height: auto;
+  padding: var(--size-4-3);
+  text-align: start;
+  white-space: normal;
+}
+.gdr-metodi > button[aria-checked="true"] {
+  outline: 2px solid var(--interactive-accent);
+}
+.gdr-metodi small {
+  color: var(--text-muted);
+}
+.gdr-punteggi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--size-4-3);
+}
+.gdr-punteggi label {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-punteggi small {
+  min-height: 1.4em;
+  color: var(--text-muted);
+}
+.gdr-tirato {
+  padding: var(--size-4-1) var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.gdr-tirato small span {
+  margin-inline-start: 0.35em;
+}
+.gdr-scartato {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+.gdr-abilita {
+  columns: 11rem;
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.gdr-abilita label {
+  display: block;
+  break-inside: avoid;
+}
+.gdr-scorre {
+  overflow-x: auto;
+}
+.gdr-numeri input {
+  width: 8rem;
+}
+.gdr-numeri input.gdr-corto {
+  width: 3.4rem;
+  text-align: end;
+}
+.modal.gdr-larga {
+  width: min(92vw, 70rem);
+  max-width: none;
+}
+/* Scorrendo di lato si deve sapere ancora di chi è la riga. */
+.gdr-numeri :is(th[scope="row"], thead th:first-child) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--modal-background, var(--background-primary));
+}
+.gdr-metodi > button {
+  width: 100%;
+}
+.gdr-testo-proprio {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-testo-proprio textarea {
+  width: 100%;
+}
+.gdr-origine {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.gdr-origine input[type="text"] {
+  width: 100%;
+}
