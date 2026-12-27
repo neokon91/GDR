@@ -268,9 +268,13 @@ export function Riga({
         {...etichetta}
         placeholder={aiuto}
         value={t}
-        onInput={(e) => setT(e.currentTarget.value)}
+        onInput={(e) => {
+          ora.current = e.currentTarget.value;
+          setT(e.currentTarget.value);
+        }}
         onBlur={(e) => {
-          const pulito = t.trim();
+          // Quello che si legge nella casella: lo stato può essere ancora quello di prima dell'ultima lettera.
+          const pulito = e.currentTarget.value.trim();
           if (pulito === valoreScritto.current) return;
           valoreScritto.current = pulito;
           p.schermo.fuoco = (e.relatedTarget as HTMLElement | null)?.dataset?.fuoco ?? "";
