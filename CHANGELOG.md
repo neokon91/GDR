@@ -35,6 +35,7 @@ Personaggi fino al 20º livello, dettagli delle scene, diramazioni delle mission
 **Correzioni**
 
 - Dati dell'SRD: slot e incantesimi preparati di chierico, paladino e stregone; usi di Incanalare Divinità; Punti Concentrazione del monaco; classe armatura dell'armatura di cuoio borchiato; balestra del bruto.
+- Le ultime lettere di un appunto, di una scena o di una stanza non vanno più perse uscendo subito dal campo con il computer sotto carico.
 - Rinominare una scena non ne perde i collegamenti.
 
 ## 0.6.0

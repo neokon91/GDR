@@ -242,7 +242,8 @@ export function Aggiungi({
       class="gdr-riga"
       onSubmit={(e) => {
         e.preventDefault();
-        manda(t.trim());
+        // Dalla casella, non dallo stato: chi scrive e preme subito Invio non perde le ultime lettere.
+        manda((r.current?.value ?? t).trim());
       }}
     >
       {nascosta}

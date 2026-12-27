@@ -2648,7 +2648,16 @@ prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e
     await c.blur();
     await attendi(1200);
   };
-  await metti("testo da leggere", "Il pozzo respira.");
+  // Scrivere e uscire nello stesso istante, prima che la pagina si ridisegni: il testo deve restare.
+  await qui(".gdr-schema-dettaglio")
+    .getByRole("textbox", { name: /testo da leggere/ })
+    .evaluate((el) => {
+      el.focus();
+      Object.getOwnPropertyDescriptor(el.constructor.prototype, "value").set.call(el, "Il pozzo respira.");
+      el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      el.blur();
+    });
+  await attendi(1200);
   await metti("note per il master", "La forgia è spenta da un'ora.");
   await metti("avversari", "scheletri x3, goblin");
   await metti("tesoro", "40 mo, un anello di prova");
