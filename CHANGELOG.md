@@ -9,6 +9,11 @@ In preparazione.
 - **La mappa che i giocatori riempiono:** sul loro schermo e nel sito, la mappa mostra i luoghi che hai pubblicato, la strada fatta sessione dopo sessione e dove si trova il gruppo. Nel sito un tocco sul nome apre la pagina.
 - **Documenti da consegnare:** un oggetto o un indizio di tipo «documento» diventa una lettera con il sigillo di chi la manda, un bando, un avviso di taglia, una pagina di diario o di libro. Lo mostri ai giocatori, lo stampi o lo pubblichi nel sito.
 - **Carte da stampare:** oggetti, incantesimi, personaggi e creature diventano carte da ritagliare, nove per foglio. «Aggiungi alle carte» è nel catalogo e nelle schede; i campi riservati restano fuori.
+- **Schermo del master:** le regole e le note che ti servono sempre, le condizioni, il gruppo con i PF da aggiornare, gli orologi, il viaggio e le tabelle in una pagina sola, dal computer e dal telefono. Regole e condizioni si stampano anche su carta, due pagine A5 per foglio.
+- **Per la chat del gruppo:** un documento o la mappa dei giocatori si copia come immagine, il riassunto della sessione come testo senza segni. Dal telefono, dove il sistema lo permette, si apre il menu di condivisione.
+- **Appunti dei giocatori:** in «Chiudi» incolli i messaggi della chat o il diario di un giocatore. I nomi diventano link e si ritrovano nelle note, separati dai tuoi appunti; nel riassunto entra solo quello che scegli.
+- **Scheda da dare al giocatore:** «Stampa la scheda», nella nota di un personaggio giocante, prepara un foglio A4 con numeri, capacità, equipaggiamento e righe per gli appunti. Vale per ogni gioco.
+- **Nomi con un titolo:** scrivendo «Vesna» negli appunti si collega la nota «Capitana Vesna».
 - **Linea del tempo:** la Cronologia si può vedere come una riga che scorre, con le epoche in alto, gli eventi al loro posto e «Oggi» nel mezzo. I secoli vuoti si accorciano.
 - **Termini più chiari:** pulsanti e titoli dicono che cosa fanno. Per esempio «Crea la nota» al posto di «Fanne una nota», «Suggerisci avversari» al posto di «Chi potrebbe esserci?», «Ricompense della sessione» al posto di «Che cosa si portano via».
 

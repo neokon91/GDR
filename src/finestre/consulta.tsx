@@ -86,6 +86,11 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
                 <Icona nome="copy-plus" /> Aggiungi al mondo
               </button>
             )}
+            {!per && (
+              <button aria-pressed={p.master.ha(`voce:${v.id}`)} onClick={() => void p.master.fissa(`voce:${v.id}`)}>
+                <Icona nome="pin" /> {p.master.ha(`voce:${v.id}`) ? "Nello schermo del master" : "Fissa nello schermo"}
+              </button>
+            )}
             {!per && <AlleCarte p={p} id={`voce:${v.id}`} />}
             <button onClick={() => setV(null)}>
               <Icona nome="arrow-left" /> Torna alla ricerca

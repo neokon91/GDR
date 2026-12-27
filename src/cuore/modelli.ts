@@ -121,7 +121,9 @@ export function controlla(modello: string, campi: string[]): string[] {
     if (x.type === "SubExpression") return chiamata(x as hbs.AST.SubExpression);
     if (x.type !== "PathExpression") return;
     const { original, data, depth } = x as hbs.AST.PathExpression;
-    if (!data && !depth && original !== "this" && !noti.has(original)) guai.add(`il campo «${original}» non esiste`);
+    // `abilita.Percezione`: di un campo a coppie conta il campo, il nome dentro lo scrive chi gioca.
+    const noto = noti.has(original) || noti.has(original.split(".")[0]!);
+    if (!data && !depth && original !== "this" && !noto) guai.add(`il campo «${original}» non esiste`);
   };
   const chiamata = (s: { path: hbs.AST.Expression | hbs.AST.Literal; params: hbs.AST.Expression[] }): void => {
     const nome = (s.path as hbs.AST.PathExpression).original;

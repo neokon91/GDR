@@ -6,8 +6,9 @@ import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
 import { prossimo } from "../cuore/tempo";
+import { comeSiChiama } from "../cuore/nomi";
 import { mettiLink, nominati } from "../cuore/ricerca";
-import { voci } from "../cuore/sessione";
+import { daChat, voci } from "../cuore/sessione";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -15,6 +16,8 @@ import type { Nota } from "./indice";
 export type Ricordo = { sessione: Nota; righe: string[] };
 /** Posti dove non si vive. */
 const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
+/** Davanti alle righe scritte dai giocatori, quando si leggono insieme a quelle di chi conduce. */
+const LORO = "Dai giocatori: ";
 const LINK = /\[\[[^\]]+\]\]/g;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
@@ -295,7 +298,8 @@ export class Sessioni {
       .sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0));
     const out: Ricordo[] = [];
     for (const sessione of sessioni) {
-      const righe = (await this.successo(sessione))
+      const loro = lista(bloccoSano(await this.p.app.vault.cachedRead(sessione.file), "sessione").giocatori);
+      const righe = [...(await this.successo(sessione)), ...loro.map((x) => `${LORO}${testo(x)}`)]
         .filter((r) =>
           (r.match(LINK) ?? []).some((l) => this.p.note.risolvi(l, sessione.file.path)?.path === n.file.path),
         )
@@ -315,6 +319,15 @@ export class Sessioni {
     return this.p.note.cambiaBlocco(s.file.path, "sessione", (d) =>
       aggiungi(d, "note", this.conLink(riga, s.file.path)),
     );
+  }
+  /** Quello che mandano i giocatori resta loro: sta a parte, e non entra nel riassunto se non ce lo si mette. */
+  async daiGiocatori(s: Nota, incollato: string) {
+    const righe = daChat(incollato).map((r) => this.conLink(r, s.file.path));
+    if (!righe.length) return;
+    await this.p.note.cambiaBlocco(s.file.path, "sessione", (d) => {
+      const gia = lista(oggetto(d.toJS()).giocatori).map(testo);
+      for (const x of new Set(righe)) if (!gia.includes(x)) aggiungi(d, "giocatori", x);
+    });
   }
   private conLink(riga: string, da: string): string {
     const FUORI = ["sessione", "scontro", "tabella", "campagna", "mondo"];
@@ -336,7 +349,7 @@ export class Sessioni {
     // Al tavolo si scrive «Tullia», non «Tullia Ferro».
     const persone = note.filter((n) => n.tipo === "personaggio");
     for (const [parola] of out.replace(LINK, "").matchAll(/\p{Lu}\p{Ll}{2,}/gu)) {
-      const sue = persone.filter((n) => n.nome.split(/\s+/)[0] === parola);
+      const sue = persone.filter((n) => comeSiChiama(n.nome) === parola);
       if (sue.length === 1) lega(sue[0], parola);
     }
     return out;
@@ -355,6 +368,7 @@ export class Sessioni {
         const dati = oggetto(d.toJS());
         for (const [k, campo] of [
           ["note", ""],
+          ["giocatori", ""],
           ["scene", "testo"],
           ["segreti", "testo"],
         ] as const)

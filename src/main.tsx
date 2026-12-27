@@ -36,7 +36,11 @@ import { Documenti } from "./servizi/documenti";
 import { Mazzo } from "./servizi/mazzo";
 import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
+import { Schede } from "./servizi/schede";
+import { Invia } from "./servizi/invia";
+import { Master, VISTA_MASTER } from "./servizi/master";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
+import { VistaMaster } from "./viste/master";
 import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
 import { Stemmi } from "./servizi/stemmi";
@@ -72,6 +76,8 @@ type DatiPlugin = {
   raccolta: string;
   /** Le carte da stampare messe da parte: note, o `voce:…` del catalogo. */
   mazzo: string[];
+  /** Lo schermo del master: regole e note fissate, riquadri che non servono. */
+  master: { fissate: string[]; nascosti: string[] };
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
   /** Il giorno in cui il tempo è stato cambiato a mano, e quante volte. */
@@ -104,6 +110,7 @@ export default class Nucleo extends Plugin {
     avvisato: "",
     raccolta: "",
     mazzo: [],
+    master: { fissate: [], nascosti: [] },
     aspettoSito: "pergamena",
     meteo: { giorno: -1, giro: 0 },
     oggi: "",
@@ -133,10 +140,13 @@ export default class Nucleo extends Plugin {
   tempo = new Tempo(this);
   documenti = new Documenti(this);
   mazzo = new Mazzo(this);
+  invia = new Invia(this);
+  schede = new Schede(this);
   carte = new Carte(this);
   azgaar = new Azgaar(this);
   meteo = new Meteo(this);
   platea = new Platea(this);
+  master = new Master(this);
   piante = new Piante(this);
   stemmi = new Stemmi(this);
   tempoReale = new TempoReale(this);
@@ -175,7 +185,9 @@ export default class Nucleo extends Plugin {
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
+    this.registerView(VISTA_MASTER, (leaf) => new VistaMaster(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
+    this.addRibbonIcon("layout-dashboard", "Schermo del master", () => void this.master.apri());
     this.comandi();
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
     for (const [nome, vista] of Object.entries(BLOCCHI))
@@ -198,6 +210,7 @@ export default class Nucleo extends Plugin {
           this.platea.rinominata(prima, f.path);
           this.azgaar.rinominato(f, prima);
           this.mazzo.rinominata(prima, f.path);
+          this.master.rinominata(prima, f.path);
         }
         // Il mondo si chiama come la sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
@@ -280,6 +293,7 @@ export default class Nucleo extends Plugin {
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("azgaar", "Mappa di Azgaar: importa o aggiorna", () => this.finestraAzgaar());
     comando("carte", "Carte da stampare", () => new FinestraMazzo(this).open());
+    comando("master", "Apri lo schermo del master", () => this.master.apri());
     comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     this.addCommand({

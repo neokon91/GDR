@@ -2121,6 +2121,119 @@ prova("sulla mappa dei giocatori ci sono solo i luoghi pubblicati e la strada fa
   await pagina.bringToFront();
 });
 
+prova("lo schermo del master tiene regole e note, aggiorna i PF e si stampa", async () => {
+  const { dentro, attendi, pagina } = o;
+  const prima = await dentro(async (n) => {
+    app.openWithDefaultApp = () => {};
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    const f = await n.note.crea("personaggio", "Eroe allo schermo", { genere: "giocante" });
+    await new Promise((ok) => setTimeout(ok, 1200));
+    const eroe = n.indice.nota(f.path);
+    await n.agganci.aMano(eroe, "pf_max", 30);
+    await n.agganci.aMano(n.indice.nota(eroe.file.path), "pf", 20);
+    await n.note.crea("personaggio", "Oste da fissare", { in_breve: "Sa tutto di tutti" });
+    app.commands.executeCommandById("gdr-nucleo:master");
+    return { eroe: eroe.nome, path: eroe.file.path };
+  });
+  const s = pagina.locator(".gdr-master");
+  await s.getByRole("button", { name: "Fissa le regole più usate" }).click();
+  await s.locator(".gdr-fissata", { hasText: "Copertura" }).first().waitFor();
+  await s.getByLabel("Cerca una regola o una nota da fissare").fill("Oste da fiss");
+  await s.locator(".gdr-risultati button", { hasText: "Oste da fissare" }).click();
+  await s.locator(".gdr-fissata[open]", { hasText: "Sa tutto di tutti" }).waitFor();
+  await s.getByRole("button", { name: "Prono", exact: true }).click();
+  await s.locator(".gdr-voce-testo", { hasText: "strisciare" }).waitFor();
+  const pf = s.getByLabel(`PF di ${prima.eroe}`);
+  await pf.fill("-7");
+  await pf.press("Enter");
+  await attendi(1200);
+  // Chi cambia nome resta fissato.
+  await dentro(() =>
+    app.fileManager.renameFile(
+      app.vault.getAbstractFileByPath("Personaggi/Oste da fissare.md"),
+      "Personaggi/Oste fissato.md",
+    ),
+  );
+  await s.locator(".gdr-fissata", { hasText: "Oste fissato" }).waitFor();
+  await s.getByRole("button", { name: "Stampa" }).click();
+  await attendi(1500);
+  const { ora, h } = await dentro(
+    async (n, path) => ({
+      ora: n.qui.numeri(n.indice.nota(path)).pf,
+      h: await app.vault.adapter.read("Documenti/Schermo del master.html"),
+    }),
+    prima.path,
+  );
+  assert.equal(ora, 13);
+  assert.match(h, /Copertura[^]*Condizioni[^]*Accecato[^]*Oste fissato[^]*Creative/);
+  // In un altro gioco le regole di D&D non si vedono, ma le note fissate restano.
+  await dentro(async (n) => {
+    n.dati.gioco = "cairn";
+    await n.config.carica();
+    n.avvisa();
+  });
+  await s.locator("th", { hasText: "Armatura" }).waitFor();
+  assert.equal(await s.locator(".gdr-fissata").count(), 1);
+  await dentro(async (n) => {
+    app.workspace.getLeavesOfType("gdr-master").forEach((l) => l.detach());
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+});
+
+prova("al gruppo si mandano fogli, riassunto e scheda, e quello che scrivono loro resta a parte", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    app.openWithDefaultApp = () => {};
+    await n.note.crea("personaggio", "Capitana Ondina", { in_breve: "Comanda il molo", verita: "Segreto di Ondina" });
+    await n.note.crea("oggetto", "Lettera da mandare", {
+      genere: "documento",
+      foglio: "lettera",
+      contenuto: "Vieni solo.",
+    });
+    await n.note.crea("personaggio", "Nives del foglio", {
+      genere: "giocante",
+      in_breve: "Cerca la sorella",
+      verita: "Non lo sa nessuno",
+      possiede: ["[[Lettera da mandare]]"],
+    });
+    await n.note.crea("sessione", "Sessione da raccontare", { numero: 990 });
+  });
+  await attendi(1500);
+  await nota("Lettera da mandare");
+  await qui(".gdr-documento button", { hasText: "Copia come immagine" }).click();
+  await pagina.locator(".notice", { hasText: "Lettera da mandare.png" }).waitFor();
+  const peso = await dentro(async () => (await app.vault.adapter.stat("Documenti/Lettera da mandare.png")).size);
+  assert.ok(peso > 20000, `un foglio disegnato davvero, non ${peso} byte`);
+
+  await nota("Nives del foglio");
+  await qui("button", { hasText: "Stampa la scheda" }).click();
+  await attendi(1500);
+  const h = await dentro(() => app.vault.adapter.read("Documenti/Nives del foglio, scheda.html"));
+  assert.match(h, /Cerca la sorella[^]*Lettera da mandare/);
+  assert.doesNotMatch(h, /Non lo sa nessuno/);
+
+  await nota("Sessione da raccontare");
+  await qui("[role=tab]", { hasText: "Chiudi" }).click();
+  await qui("textarea[aria-label^='Appunti dei giocatori']").fill(
+    "[27/12/26, 21:04] Marta: Ondina ci ha mentito\n[27/12/26, 21:05] Leo: compriamo una corda",
+  );
+  await qui("button", { hasText: "Aggiungi agli appunti dei giocatori" }).click();
+  await attendi(1500);
+  const legato = await dentro((n) =>
+    app.vault.read(n.indice.tutte().find((x) => x.nome === "Sessione da raccontare").file),
+  );
+  assert.match(legato, /Marta: \[\[Capitana Ondina\|Ondina\]\] ci ha mentito/);
+  assert.doesNotMatch(legato, /21:04/);
+  await qui(".gdr-nota", { hasText: "corda" }).getByRole("button", { name: "Aggiungi al riassunto" }).click();
+  await qui(".gdr-riassunto", { hasText: "corda" }).waitFor();
+  assert.doesNotMatch(await qui(".gdr-riassunto").innerText(), /mentito/);
+  await nota("Capitana Ondina");
+  await qui(".gdr-ricordi li", { hasText: "Dai giocatori: Marta" }).waitFor();
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

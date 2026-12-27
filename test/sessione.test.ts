@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { riassumi, voci } from "../src/cuore/sessione";
+import { daChat, inChat, riassumi, voci } from "../src/cuore/sessione";
 
 test("il riassunto dice solo quello che è stato spuntato", () => {
   const dati = {
@@ -17,5 +17,23 @@ test("il riassunto dice solo quello che è stato spuntato", () => {
   const r = riassumi("Sessione 1", dati, ["Sangue sulle reti"]);
   assert.ok(
     r.includes("Il molo") && r.includes("Sangue sulle reti") && !r.includes("Il faro") && !r.includes("SEGRETO"),
+  );
+});
+
+test("per la chat restano le parole, senza segni", () => {
+  assert.equal(
+    inChat(
+      "## Sessione 3\n\n- Parlano con [[Luoghi/Vesna|la capitana]]\n- Trovano **la chiave** e *scappano*\n\n\n\n2 * 3 * 4 e nome_di_file_x",
+    ),
+    "Sessione 3\n\n• Parlano con la capitana\n• Trovano la chiave e scappano\n\n2 * 3 * 4 e nome_di_file_x",
+  );
+});
+
+test("i messaggi incollati perdono orari ed elenchi, non le parole", () => {
+  assert.deepEqual(
+    daChat(
+      "[27/12/26, 21:04:11] Marta: Vesna mente!\n27/12/26, 21:05 - Teo: secondo me no\n\n- la chiave ce l'ho io\n12 lupi - forse 13\n21.30 ci vediamo",
+    ),
+    ["Marta: Vesna mente!", "Teo: secondo me no", "la chiave ce l'ho io", "12 lupi - forse 13", "21.30 ci vediamo"],
   );
 });

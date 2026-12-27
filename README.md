@@ -11,7 +11,7 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 
 - **Un mondo:** venticinque tipi di nota, dai luoghi alle divinità, ognuno con campi e legami suoi. Quasi tutto è facoltativo: bastano un nome e una frase.
 - **Un'avventura:** missioni, scene pronte, avversari, segreti e finali possibili in una nota sola, che dice a che punto siete e si stampa.
-- **Una sessione:** si prepara con quello che il mondo propone, si gioca con gli appunti che diventano link, si chiude facendo passare il tempo.
+- **Una sessione:** si prepara con quello che il mondo propone, si gioca con gli appunti che diventano link e uno schermo del master sempre a portata di mano, si chiude facendo passare il tempo.
 - **Un mondo che si muove:** orologi, fazioni, feste, viaggi e conseguenze. Più campagne possono dividersi lo stesso mondo, ognuna con la sua data.
 - **Il tavolo virtuale:** Atlas VTT è già dentro. Scontri, statblock, dungeon generati e luoghi sulla mappa passano da una parte all'altra.
 - **Da una mappa già fatta:** una mappa di [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) diventa regni, città, culture e fedi già legati, e le modifiche passano nei due versi.

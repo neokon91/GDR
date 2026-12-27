@@ -40,6 +40,9 @@ tiri:
 schede:
   personaggio: &scheda "**FOR** {{for}} · **DES** {{des}} · **VOL** {{vol}} · **PF** {{pf}}/{{pf_max}}{{#if armatura}} · **Armatura** {{armatura}}{{/if}}"
   creatura: *scheda
+# Lo schermo del master: che cosa si vede di ogni personaggio.
+schermo:
+  gruppo: { FOR: "{{for}}", DES: "{{des}}", VOL: "{{vol}}", Armatura: "{{oppure armatura 0}}" }
 # Che cosa la scheda prende dal mondo: vedi il modulo di D&D.
 agganci:
   personaggio:

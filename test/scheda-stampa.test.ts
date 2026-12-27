@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { leggiModulo } from "../src/cuore/modello";
+import { paginaScheda } from "../src/cuore/scheda-stampa";
+
+const vuoto = { nome: "Ilsa <x>", dove: "Cortia", immagine: "", frase: "", oggetti: [], storia: "", fonti: [] };
+const modulo = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
+
+test("la scheda stampata dice chi è, coi segni al posto giusto e i PF da scrivere a matita", () => {
+  const h = paginaScheda(
+    {
+      ...vuoto,
+      numeri: {
+        classe: "Ladra",
+        livello: 4,
+        destrezza: 16,
+        iniziativa: 3,
+        pf: 7,
+        pf_max: 31,
+        abilita: { Furtività: 7 },
+      },
+    },
+    modulo("dnd55"),
+  );
+  assert.match(h, /<p>Ladra, livello 4<\/p>/);
+  assert.match(h, /DES<\/small><b>.3<\/b><i>16/);
+  assert.match(h, /Iniziativa<\/small><b>.3</);
+  assert.match(h, /PF adesso<\/small><b><\/b>/);
+  assert.match(h, /Furtività .7/);
+  assert.doesNotMatch(h, /Ilsa <x>/);
+});
+test("vale per ogni gioco, e anche senza", () => {
+  assert.match(paginaScheda({ ...vuoto, numeri: { for: 12 } }, modulo("cairn")), /FOR<\/small><b>12/);
+  assert.match(paginaScheda({ ...vuoto, numeri: {}, storia: "Nata sul molo." }, null), /Nata sul molo/);
+});

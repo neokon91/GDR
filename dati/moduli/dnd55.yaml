@@ -141,6 +141,23 @@ tiri:
     - { nome: Danno, formula: "{{danno}}" }
   pericolo:
     - { nome: Danni, formula: "{{danno}}" }
+# Lo schermo del master: che cosa si vede di ogni personaggio, e le regole da fissare per cominciare (nomi del catalogo).
+schermo:
+  gruppo:
+    CA: "{{ca}}"
+    Perc. passiva: "{{piu 10 (oppure abilita.Percezione (mod saggezza))}}"
+    Velocità: "{{velocita}}"
+  regole:
+    - Copertura
+    - Concentrazione
+    - Attacchi di Opportunità
+    - Afferrare
+    - Nascondersi
+    - Aiuto
+    - Caduta
+    - Riposo Breve
+    - Riposo lungo
+    - Terreno difficile
 # Gli aiutanti saltano da soli quello che manca: vedi `src/cuore/modelli.ts`.
 schede:
   personaggio: &scheda |

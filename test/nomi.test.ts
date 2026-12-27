@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nomiPropri } from "../src/cuore/nomi";
+import { comeSiChiama, nomiPropri } from "../src/cuore/nomi";
 
 test("da un appunto escono i nomi propri, non le parole a inizio frase", () => {
   assert.deepEqual(nomiPropri(["Vendono la chiave al fabbro Oreste. Poi vanno a Porto Vecchio"]), [
@@ -13,4 +13,14 @@ test("da un appunto escono i nomi propri, non le parole a inizio frase", () => {
   assert.deepEqual(nomiPropri(["Oreste mente"]), []);
   assert.deepEqual(nomiPropri(["Oreste mente", "seguono Oreste fino al molo"]), ["Oreste"]);
   assert.deepEqual(nomiPropri(["Tornano sabato, Sabato notte piove. CD 15 e 9 PF"]), []);
+});
+
+test("chi ha un titolo si chiama col nome che viene dopo", () => {
+  assert.deepEqual(["Capitana Vesna", "Tullia Ferro", "Re Torvald il Grigio", "Regina", "Vesna"].map(comeSiChiama), [
+    "Vesna",
+    "Tullia",
+    "Torvald",
+    "Regina",
+    "Vesna",
+  ]);
 });

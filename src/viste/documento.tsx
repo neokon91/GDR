@@ -74,6 +74,14 @@ export function Documento({ p, nota }: { p: Nucleo; nota: Nota }) {
             <Icona nome={mostrato ? "monitor-off" : "monitor"} />{" "}
             {mostrato ? "Rimuovi dallo schermo" : "Mostra ai giocatori"}
           </button>
+          <button
+            class="gdr-piccolo"
+            title="Il foglio come immagine, da mandare nella chat del gruppo"
+            onClick={() => void p.invia.documento(nota)}
+          >
+            <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
+            {p.invia.condivide ? "Condividi" : "Copia come immagine"}
+          </button>
           <button class="gdr-piccolo" onClick={() => void p.documenti.stampa(nota)}>
             <Icona nome="printer" /> Stampa
           </button>

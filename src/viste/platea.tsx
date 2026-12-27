@@ -227,7 +227,10 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
 /** Nella scheda: questa nota, o la sua mappa, sullo schermo dei giocatori. */
 export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
   const { platea } = p,
-    aiGiocatori = (["nota", "mappa"] as const).filter((x) => platea.puo(nota, x)),
+    // Un documento ha il suo pulsante sopra il foglio; uno fatto solo di un'immagine passa di qui.
+    aiGiocatori = (["nota", "mappa"] as const).filter(
+      (x) => platea.puo(nota, x) && !(x === "nota" && p.documenti.e(nota) && !nota.fm.immagine),
+    ),
     carta = p.mazzo.puo(nota);
   if (!aiGiocatori.length && !carta) return null;
   return (
@@ -249,6 +252,25 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
             <Icona nome="monitor" /> {x === "mappa" ? "Mostra la mappa ai giocatori" : "Mostra ai giocatori"}
           </button>
         ),
+      )}
+      {aiGiocatori.includes("mappa") && (
+        <button
+          class="gdr-piccolo"
+          title="La mappa coi soli luoghi pubblicati, da mandare nella chat del gruppo"
+          onClick={() => void p.invia.mappa(nota)}
+        >
+          <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
+          {p.invia.condivide ? "Condividi la mappa" : "Copia la mappa come immagine"}
+        </button>
+      )}
+      {p.schede.puo(nota) && (
+        <button
+          class="gdr-piccolo"
+          title="Un foglio A4 da dare al giocatore, senza i campi riservati"
+          onClick={() => void p.schede.stampa(nota)}
+        >
+          <Icona nome="printer" /> Stampa la scheda
+        </button>
       )}
       {carta && <AlleCarte p={p} id={nota.file.path} />}
     </div>

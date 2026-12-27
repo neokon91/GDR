@@ -1,4 +1,4 @@
-import { Notice, Platform } from "obsidian";
+import { Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
@@ -138,6 +138,13 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
                 <Icona nome="book-open" /> Catalogo
               </button>
             )}
+            <button
+              class="gdr-lieve gdr-piccolo"
+              title="Regole, gruppo, orologi e tabelle in una pagina sola"
+              onClick={() => void p.master.apri()}
+            >
+              <Icona nome="layout-dashboard" /> Schermo del master
+            </button>
             {p.atlas.api && (
               <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
                 <Icona nome="map" /> Apri sulla mappa
@@ -478,6 +485,56 @@ function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: s
 }
 const ULTIME = 3;
 
+/** Quello che si ricordano loro: si incolla dalla chat, e resta separato dagli appunti di chi conduce. */
+function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] }) {
+  const [t, setT] = useState(""),
+    path = nota.file.path;
+  const sposta = (riga: string, nelRiassunto: boolean) =>
+    void p.note.cambiaBlocco(path, "sessione", (d) => {
+      const i = lista(oggetto(d.toJS()).giocatori).map(testo).indexOf(riga);
+      if (i >= 0) d.deleteIn(["giocatori", i]);
+      if (nelRiassunto) aggiungi(d, "scene", { testo: riga, fatta: true });
+    });
+  return (
+    <Sezione titolo="Appunti dei giocatori">
+      <textarea
+        rows={t ? 5 : 2}
+        aria-label="Appunti dei giocatori da aggiungere"
+        placeholder="Incolla qui i messaggi della chat o il diario di un giocatore"
+        value={t}
+        onInput={(e) => setT(e.currentTarget.value)}
+      />
+      {t.trim() && (
+        <button
+          class="gdr-inizio"
+          onClick={() => {
+            setT("");
+            void p.sessioni.daiGiocatori(nota, t);
+          }}
+        >
+          <Icona nome="plus" /> Aggiungi agli appunti dei giocatori
+        </button>
+      )}
+      {!righe.length && !t && (
+        <p class="gdr-piano">
+          I nomi delle tue note diventano link; quello che scrivono resta separato dai tuoi appunti.
+        </p>
+      )}
+      {righe.map((r, i) => (
+        <div key={i + r} class="gdr-voce gdr-nota">
+          <Md p={p} testo={r} path={path} />
+          <button class="gdr-lieve gdr-piccolo" onClick={() => sposta(r, true)}>
+            Aggiungi al riassunto
+          </button>
+          <button class="gdr-x clickable-icon" aria-label="Rimuovi questa riga" onClick={() => sposta(r, false)}>
+            <Icona nome="x" />
+          </button>
+        </div>
+      ))}
+    </Sezione>
+  );
+}
+
 function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props) {
   const annota = (t: string) => void p.note.aggiornaBlocco(path, "sessione", (d) => aggiungi(d, "note", t));
   const tipo = p.config.tipo(nota.tipo);
@@ -501,19 +558,15 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
   const riassunto = riassumi(nota.nome, dati, trovati);
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };
   const restano = [...aperte.scene, ...aperte.segreti];
-  const copia = () =>
-    navigator.clipboard.writeText(senzaLink(riassunto)).then(
-      () => new Notice("Riassunto copiato."),
-      () => new Notice("Non riesco a copiare: seleziona il testo a mano."),
-    );
   return (
     <>
       <Sezione titolo="Riassunto per i giocatori">
         {successo ? (
           <>
             <Md p={p} testo={riassunto} path={path} classe="gdr-riassunto" />
-            <button onClick={() => void copia()}>
-              <Icona nome="copy" /> Copia
+            <button onClick={() => void p.invia.testo(riassunto)}>
+              <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
+              {p.invia.condivide ? "Condividi con il gruppo" : "Copia per la chat"}
             </button>
           </>
         ) : (
@@ -547,6 +600,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
           )}
         </Sezione>
       )}
+      <DaiGiocatori p={p} nota={nota} righe={lista(dati.giocatori).map(testo).filter(Boolean)} />
       <Sezione titolo="Orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Avanza il tempo

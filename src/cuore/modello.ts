@@ -165,6 +165,8 @@ export type Modulo = {
   /** Per ogni generatore: a quale voce del catalogo somiglia quello che è uscito in una colonna. */
   generatori: Record<string, { colonna: string; voci: Record<string, string> }>;
   regole: Regole;
+  /** Lo schermo del master: le colonne del gruppo, e le regole che si cercano più spesso, coi nomi del catalogo. */
+  schermo: { gruppo: Record<string, string>; regole: string[] };
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
@@ -622,6 +624,7 @@ const DI_UN_MODULO = [
   "raccoglie",
   "generatori",
   "regole",
+  "schermo",
 ];
 /** L'id del modulo che questo file modifica, se dice `modifica: dnd55`; altrimenti è un modulo intero. */
 export function chiModifica(yaml: string): string {
@@ -710,6 +713,14 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
     statblockRicavato: daSe,
     atlas: oggetto(g.atlas),
     regole: leggiRegole(g.regole, file, guai),
+    schermo: {
+      gruppo: Object.fromEntries(
+        Object.entries(oggetto(oggetto(g.schermo).gruppo))
+          .map(([k, v]): [string, string] => [k, testo(v)])
+          .filter(([k, v]) => v && buono(v, "personaggio", `schermo «${k}»`)),
+      ),
+      regole: lista(oggetto(g.schermo).regole).map(testo).filter(Boolean),
+    },
   };
 }
 

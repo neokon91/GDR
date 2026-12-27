@@ -95,6 +95,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 - **Appunti:** chi ha già una nota diventa un link mentre scrivi, anche solo col nome. Nella sua pagina, sotto «Al tavolo», ritrovi tutto quello che gli è successo.
 - **Personaggi in scena:** le persone che i giocatori hanno davanti: com'è fatta, che cosa vuole, che cosa è successo l'ultima volta.
+- **Schermo del master:** una pagina con quello che si cerca di continuo. Cerca una regola, un incantesimo o una nota e resta fissata lì; le condizioni si leggono con un clic. Accanto trovi il gruppo, gli orologi, il viaggio e le tabelle: «Riquadri» toglie quello che non serve. Nei PF scrivi il numero nuovo, oppure `-7` e `+5`. «Stampa» prepara regole e condizioni in formato A5.
 - **Dividi lo schermo** mette la sessione da una parte e le note dall'altra. **Apri sulla mappa** porta la sessione sopra la mappa di Atlas: la vede solo il master.
 - **Viaggio ed esplorazione:** «Sposta il gruppo» cambia posto a tutto il gruppo e propone i giorni di strada, dalla mappa di Azgaar o da quello che hai scritto accanto a «Vicino a» («due giorni di marcia»). «Tira un evento» pesca da creature, pericoli e orologi del posto.
 - **Meteo** si legge dal clima del posto o della regione che lo contiene: «temperato, inverni rigidi», «tropicale», «arido e ventoso». Servono la data e un posto in cui siete.
@@ -109,7 +110,8 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 
 ## Chiudere la serata
 
-- **Riassunto:** scegli quali appunti leggono i giocatori. Quello che non hanno scoperto resta fuori.
+- **Riassunto:** scegli quali appunti leggono i giocatori. Quello che non hanno scoperto resta fuori. «Copia per la chat» lo prepara da incollare.
+- **Appunti dei giocatori:** incolla i messaggi della chat o il diario di un giocatore. Restano separati dai tuoi; ognuno si può aggiungere al riassunto.
 - **Ricompense della sessione:** somma l'esperienza degli scontri giocati e delle missioni completate, le monete e i punti, e li scrive nelle schede tutti insieme. In una ricompensa si può scrivere «200 mo, 90 PE a testa». Niente si conta due volte.
 - **Tesori:** scrivi «200 mo, una spada d'argento» nel bottino di uno scontro o di un luogo, o nel tesoro di una stanza. Un clic lo dà a un personaggio e ne fa una nota.
 - **Cassa del gruppo:** nella Home. Scrivi «30 mo per la barca» e scegli Entrata o Spesa.
@@ -118,6 +120,8 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 ## Documenti e carte
 
 - **Documenti:** crea un oggetto di tipo «documento» e scrivi il testo sotto «Per i giocatori». Scegli il formato: lettera, bando, avviso di taglia, diario o libro. Se dici chi l'ha creato, compaiono il suo stemma o il suo sigillo. Da lì lo mostri ai giocatori o lo stampi. La prima riga, se è un titolo (`### Ricercato`), va in grande; l'immagine della nota diventa il ritratto.
+- **Per la chat:** «Copia come immagine» in un documento, «Copia la mappa come immagine» in un luogo con una mappa o nella nota del mondo. L'immagine si incolla nella chat e resta anche nella cartella «Documenti». Sulla mappa ci sono solo i luoghi pubblicati.
+- **Scheda del personaggio:** «Stampa la scheda», nella nota di un giocante, fa un foglio A4 da dare al giocatore. I PF attuali restano da scrivere a matita e i campi riservati restano fuori.
 - **Carte da stampare:** «Aggiungi alle carte», nel catalogo e nelle schede di oggetti, personaggi, creature, luoghi e fazioni. Dalla Home, «Carte da stampare» le mette nove per foglio, nella misura delle carte da gioco. I campi riservati restano fuori.
 - I file da stampare vanno nella cartella `Documenti`.
 
