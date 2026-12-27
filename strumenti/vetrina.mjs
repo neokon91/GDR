@@ -469,7 +469,7 @@ await foto("diramazioni", async () => {
   await attendi(700);
   await qui(".gdr-diramazioni").evaluate((e) => e.scrollIntoView({ block: "center" }));
   await attendi(400);
-  return scatto(qui(".gdr-diramazioni"), 14);
+  return scatto(qui(".gdr-diramazioni"), 0);
 });
 await foto("famiglia", async () => {
   await nota("Livia Morel");

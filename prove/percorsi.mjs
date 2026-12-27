@@ -2789,7 +2789,11 @@ prova("una missione ne apre un'altra secondo com'è andata", async () => {
 
   // Finché non si sa com'è andata, le successive non si propongono; poi solo quella giusta.
   const proposte = () =>
-    dentro((n) => n.sessioni.proposte(n.indice.ultimaSessione() ?? n.indice.tutte()[0], []).map((x) => `${x.nota.nome}: ${x.perche}`));
+    dentro((n) =>
+      n.sessioni
+        .proposte(n.indice.ultimaSessione() ?? n.indice.tutte()[0], [])
+        .map((x) => `${x.nota.nome}: ${x.perche}`),
+    );
   assert.ok(!(await proposte()).some((x) => /Il lago vuoto|La piena/.test(x)));
   await dentro((n) =>
     n.note.cambiaFm(
