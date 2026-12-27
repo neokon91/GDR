@@ -13,7 +13,7 @@ const CARTELLA = "Documenti",
 export const RIQUADRI = {
   gruppo: "Il gruppo",
   orologi: "Orologi",
-  tempo: "Tempo vero",
+  tempo: "Tempo reale",
   appunti: "Appunti",
   viaggio: "Viaggio ed esplorazione",
   tabelle: "Tabelle",

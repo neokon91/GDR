@@ -1,11 +1,12 @@
 id: bilancio
 nome: Domande di fine sessione
 descrizione: Domande a cui il gruppo risponde a fine sessione. Ogni risposta affermativa vale una ricompensa.
+# Le risposte sono salvate nelle sessioni con il testo della domanda: non modificare le domande esistenti.
 domande:
-  - Il gruppo ha scoperto un fatto importante sul mondo?
-  - Il gruppo ha aiutato chi ne aveva bisogno?
-  - Il gruppo ha affrontato un nemico superiore, o lo ha evitato con astuzia?
-  - Un personaggio ha pagato un prezzo per le sue convinzioni?
+  - Avete scoperto qualcosa di importante sul mondo?
+  - Avete aiutato qualcuno che ne aveva bisogno?
+  - Avete affrontato un nemico più forte di voi, o l'avete evitato con astuzia?
+  - Qualcuno ha pagato un prezzo per le sue convinzioni?
 premio: un punto a testa
 vale: crescita
 tracce:

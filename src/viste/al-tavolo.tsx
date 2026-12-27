@@ -1,4 +1,4 @@
-// Quello che si conta mentre si gioca: le prove lunghe e il tempo vero.
+// Quello che si conta mentre si gioca: le prove lunghe e il tempo reale.
 import { useSecondi } from "./platea";
 import { useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";
@@ -107,7 +107,7 @@ export function TempoVero({ p }: { p: Nucleo }) {
       </button>
     );
   return (
-    <Sezione titolo="Tempo vero">
+    <Sezione titolo="Tempo reale">
       {tutti.map((r) => {
         const resta = quantoResta(r, r.fino === null ? 0 : Math.min(ora, r.fino)),
           ferma = r.fino === null;

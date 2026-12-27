@@ -500,7 +500,7 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
     await app.workspace.getLeaf("tab").openFile(f);
   });
   await attendi(1200);
-  await qui('input[placeholder^="Una scena"]').click();
+  await qui('input[placeholder^="Scena possibile"]').click();
   for (const riga of ["Prima riga", "Seconda riga"]) {
     await pagina.keyboard.type(riga);
     await pagina.keyboard.press("Enter");
@@ -1448,7 +1448,7 @@ prova(
     );
     assert.match(await leggi(luogo), /numero: "2"\n\s+nome: Stanza del boss\n\s+pianta: .*3 m di altezza/);
     await nota("Cripta sommersa");
-    await qui('button[aria-label="Stanza 1: scrivi che cosa c\'è"]').click();
+    await qui('button[aria-label="Stanza 1: descrivi il contenuto"]').click();
     await attendi(400);
     await o.pagina.keyboard.type("Acqua nera fino alle ginocchia");
     await o.pagina.keyboard.press("Enter");
@@ -1572,7 +1572,7 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   await premi("Modifica");
   const area = finestra.locator(".gdr-file textarea"),
     scritto = await area.inputValue();
-  await area.fill(scritto.replace("campi:", "campo:"));
+  await area.fill(scritto.replace(/^campi:/m, "campo:"));
   await finestra.getByText("Forse «campi»?").waitFor({ timeout: 5000 });
   await area.fill(scritto.replace("dado: 1d100", "dado: 1d20"));
   await area.press("Escape");
@@ -1691,7 +1691,7 @@ prova("una prova lunga finisce nel riassunto, e una torcia va avanti anche a not
   assert.match(scritto, /Rituale: ci riescono senza un intoppo/);
   assert.doesNotMatch(scritto, /servono/);
 
-  await qui("button", { hasText: "Tempo vero" }).click();
+  await qui("button", { hasText: "Tempo reale" }).click();
   await scrivi("Es. Torcia 60", "Torcia 60");
   await nota("Leggimi");
   await attendi(1500);
@@ -1977,7 +1977,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await finestra();
   await pagina.locator(".modal li", { hasText: "Karr diventa Karrun" }).waitFor();
   await pagina.getByRole("button", { name: "Salva le modifiche nella mappa" }).click();
-  await pagina.locator(".modal", { hasText: "da qui li riporti" }).waitFor();
+  await pagina.locator(".modal", { hasText: "Riporta nella mappa" }).waitFor();
   const dove = await dentro((n) => n.azgaar.registro.file);
   assert.match(await leggi(dove), /"name":"Karrun"[^]*/);
   assert.match(await leggi(dove), /Scavata nel sale/);
@@ -1994,7 +1994,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   const nuova = mappaAzgaar({ capitale: "Portochiaro", nota: "<p>Qui il fiume è basso.</p>", aggiunta: true });
   await pagina.evaluate(([d, t]) => app.vault.adapter.write(d, t), [dove, nuova]);
   await attendi(2500);
-  assert.match(await messaggi(), /La mappa di Azgaar è cambiata/);
+  assert.match(await messaggi(), /Mappa di Azgaar modificata/);
   await finestra();
   await pagina.getByRole("button", { name: /aggiorna le note/ }).click();
   await pagina.locator(".modal input[type=file]").waitFor({ state: "attached", timeout: 30000 });
@@ -2532,7 +2532,7 @@ prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apr
   // L'altra succede comunque: resta scritto nella scena, e si legge.
   await qui("button.gdr-scena", { hasText: "Il rito nella" }).click();
   await qui("label", { hasText: "Succede comunque" }).locator("input").check();
-  await qui("p", { hasText: "Ogni scena si può raggiungere" }).waitFor();
+  await qui("p", { hasText: "Tutte le scene sono raggiungibili" }).waitFor();
   assert.deepEqual(await dentro(() => app.metadataCache.getCache("Avventure/La marea di prova.md").frontmatter.scene), [
     "Una cassa sul [[Molo di prova]]",
     "Il covo nella [[Grotta di prova]]",
@@ -2939,7 +2939,7 @@ prova("ogni giocatore ha la sua pagina, e quello che sa uno non lo leggono gli a
   await qui("button", { hasText: "Pagina del giocatore" }).click();
   await m.getByText("Chi ha spento il faro di carta").waitFor();
   await m.getByRole("button", { name: "Includile" }).click();
-  await pagina.locator(".notice", { hasText: "chi gioca Vesna Carta" }).waitFor();
+  await pagina.locator(".notice", { hasText: "chi interpreta Vesna Carta" }).waitFor();
   const leggiPagina = (nome) =>
     dentro((_, x) => app.vault.adapter.read(`Documenti/${x}, pagina del giocatore.html`), nome);
   const vesna = await leggiPagina("Vesna Carta");
