@@ -70,6 +70,25 @@ export function inScala(json: string, lungo: number, unita: string, larga: numbe
   return JSON.stringify({ ...tutto, state: { ...stato, grid } }, null, 2);
 }
 const QUADRETTO = 70;
+/** La griglia di Atlas sopra i nostri esagoni: lato piatto in alto, `x` e `y` l'angolo del riquadro che contiene il primo. */
+export function aEsagoni(json: string, e: { esagono: number; x: number; y: number; km: number }): string {
+  const { tutto, stato } = parti(json),
+    grid = {
+      ...oggetto(stato.grid),
+      type: "hex-horizontal",
+      enabled: true,
+      visible: false,
+      snapToGrid: true,
+      autoDetect: false,
+      unitType: "custom",
+      unitName: "km",
+      unitDistance: e.km,
+      size: e.esagono,
+      offsetX: e.x,
+      offsetY: e.y,
+    };
+  return JSON.stringify({ ...tutto, state: { ...stato, grid } }, null, 2);
+}
 
 /** Dal nome, l'icona di Atlas che gli somiglia. L'ordine conta: «Torre del tempio» è una torre. */
 const DAL_NOME: [RegExp, string][] = [

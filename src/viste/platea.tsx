@@ -78,8 +78,8 @@ function Davanti({ p }: { p: Nucleo }) {
       <style>{STILE_CARTA}</style>
       {v ? (
         <div
-          key={v.immagine + v.nome + v.foglio.length}
-          class={`gdr-davanti ${v.immagine && parole ? "gdr-e-parole" : ""} ${v.immagine ? "" : "gdr-solo-parole"}`}
+          key={v.immagine + v.nome + v.foglio.length + (v.immagine ? "" : v.carta.length > 0)}
+          class={`gdr-davanti ${v.immagine && parole ? "gdr-e-parole" : ""} ${v.immagine || v.carta ? "" : "gdr-solo-parole"}`}
         >
           {v.foglio ? (
             <Foglio p={p} html={v.foglio} />
@@ -157,6 +157,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
     ...(platea.puo(nota) && nota !== mondo ? [{ nota, cosa: "nota" as const }] : []),
     ...(p.documenti.e(nota) ? [{ nota, cosa: "documento" as const }] : []),
     ...(platea.puo(nota, "mappa") ? [{ nota, cosa: "mappa" as const }] : []),
+    ...(platea.puo(nota, "esagoni") ? [{ nota, cosa: "esagoni" as const }] : []),
   ]);
   const orologi = p.tempo.daSeguire(),
     conti = p.tempoReale.tutti();
@@ -168,7 +169,8 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
             <>
               Vedono <b>{ora.nota.nome}</b>
               {ora.cosa === "mappa" && ", la mappa"}
-              {ora.cosa !== "documento" && platea.soloImmagine(ora.nota) && (
+              {ora.cosa === "esagoni" && ", gli esagoni esplorati"}
+              {["nota", "mappa"].includes(ora.cosa) && platea.soloImmagine(ora.nota) && (
                 <small> senza il nome: la nota non è pubblicata</small>
               )}
             </>
@@ -195,8 +197,10 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
               aria-pressed={platea.mostrata(nota, cosa)}
               onClick={() => void platea.mostra(nota, cosa)}
             >
-              <Icona nome={{ mappa: "map", nota: "image", documento: "scroll-text" }[cosa]} /> {nota.nome}
+              <Icona nome={{ esagoni: "hexagon", mappa: "map", nota: "image", documento: "scroll-text" }[cosa]} />{" "}
+              {nota.nome}
               {cosa === "mappa" && ", mappa"}
+              {cosa === "esagoni" && ", esagoni"}
             </button>
           ))}
         </div>

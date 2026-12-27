@@ -107,6 +107,9 @@ export class Sito {
       }),
       ...(n.fm.citta ? { pianta: await this.p.piante.immagine(n) } : {}),
       ...(await this.mappa(n, svelate)),
+      ...(n.fm.mappa_svelata === true && this.p.esagoni.ha(n)
+        ? { esagoni: await this.p.esagoni.perIGiocatori(n, (x) => `#${ancora(x.file.path)}`) }
+        : {}),
       ...(n.fm.stemma ? { stemma: true } : {}),
       // Nel foglio ci sono già il testo e l'immagine.
       ...(foglio && { foglio }),

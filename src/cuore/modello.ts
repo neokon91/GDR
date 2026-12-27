@@ -198,6 +198,7 @@ export const RISERVATE = new Set([
   "numero",
   "svelata",
   "mappa_svelata",
+  "esagoni",
   "tracce",
   "aggiunte",
   "citta",

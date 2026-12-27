@@ -126,6 +126,7 @@ export class Qui {
       void this.p.annulla
         .insieme(async () => {
           for (const pg of gruppo) await this.p.legami.lega(pg, n, { relazione: r, inversa: false });
+          await this.p.esagoni.raggiunto(n);
         })
         .then(() => {
           fatto?.(n);

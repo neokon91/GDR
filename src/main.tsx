@@ -37,6 +37,7 @@ import { Mazzo } from "./servizi/mazzo";
 import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
 import { Schede } from "./servizi/schede";
+import { EsagoniDelMondo } from "./servizi/esagoni";
 import { Invia } from "./servizi/invia";
 import { Master, VISTA_MASTER } from "./servizi/master";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
@@ -142,6 +143,7 @@ export default class Nucleo extends Plugin {
   mazzo = new Mazzo(this);
   invia = new Invia(this);
   schede = new Schede(this);
+  esagoni = new EsagoniDelMondo(this);
   carte = new Carte(this);
   azgaar = new Azgaar(this);
   meteo = new Meteo(this);

@@ -6,7 +6,7 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { conSegnaposti, inScala, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
+import { aEsagoni, conSegnaposti, inScala, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
 import { FinestraSegnaposti } from "../finestre/segnaposti";
 import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
@@ -401,7 +401,7 @@ export class Atlas {
     posati: Posato[],
     larga: number,
     alta: number,
-    altro?: { lungo: number; unita: string },
+    altro?: { lungo: number; unita: string } | { esagono: number; x: number; y: number; km: number },
   ): Promise<string | null> {
     let sfondo: string | null = null;
     await this.con(async (api, collectionId) => {
@@ -409,13 +409,17 @@ export class Atlas {
         scena = scenePath ? await this.attendi(scenePath) : null;
       if (!scena) return;
       if (posati.length) await this.riscrivi(scena, (json) => conSegnaposti(json, posati, [], larga, alta));
-      if (altro) await this.riscrivi(scena, (json) => inScala(json, altro.lungo, altro.unita, larga));
+      if (altro)
+        await this.riscrivi(scena, (json) =>
+          "lungo" in altro ? inScala(json, altro.lungo, altro.unita, larga) : aEsagoni(json, altro),
+        );
       sfondo = leggiSegnaposti(await this.p.app.vault.read(scena))?.sfondo ?? null;
       await this.p.note.aggiorna(n.file, (fm) => {
         fm.mappa = `[[${scenePath}]]`;
+        if (altro && "esagono" in altro) fm.esagoni = fm.mappa;
       });
       // Un mondo intero si guarda dalla sua nota; una città, dalla mappa.
-      if (!altro) await this.p.note.apri(scena, true);
+      if (!altro || !("lungo" in altro)) await this.p.note.apri(scena, true);
     });
     return sfondo;
   }

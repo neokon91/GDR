@@ -12,7 +12,8 @@ import type { Nota } from "./indice";
 
 const CARTELLA = "Documenti",
   LARGA_FOGLIO = 640,
-  LARGA_CARTA = 1600;
+  LARGA_CARTA = 1600,
+  LARGA_ESAGONI = 900;
 
 export class Invia {
   constructor(private p: Nucleo) {}
@@ -31,7 +32,7 @@ export class Invia {
   async documento(n: Nota) {
     const corpo = await this.p.documenti.foglio(n, true);
     if (!corpo) return void new Notice("Scrivi prima il testo del documento.");
-    await this.immagine(n.nome, () => disegna(corpo, CARATTERI + STILE_FOGLIO, LARGA_FOGLIO, 2));
+    await this.immagine(n.nome, () => disegnaPng(corpo, CARATTERI + STILE_FOGLIO, LARGA_FOGLIO, 2));
   }
   /** Com'è sullo schermo dei giocatori: solo i luoghi pubblicati, la strada fatta e dove sono. */
   async mappa(n: Nota) {
@@ -41,8 +42,21 @@ export class Invia {
       const dentro = (await suFoglio(this.p.app, f, LARGA_CARTA)).toDataURL("image/jpeg", 0.9),
         c = await this.p.carte.fai(n, f, dentro, (x) => x.fm.svelata === true && !x.altrui);
       if (!c) throw new Error("mappa illeggibile");
-      return disegna(disegnaCarta(c, n.nome), STILE_CARTA, LARGA_CARTA, 1);
+      return disegnaPng(disegnaCarta(c, n.nome), STILE_CARTA, LARGA_CARTA, 1);
     });
+  }
+
+  /** Gli esagoni che hanno esplorato. */
+  async esagoni(n: Nota) {
+    const svg = await this.p.esagoni.perIGiocatori(n);
+    if (!svg) return void new Notice("I giocatori non hanno ancora esplorato niente.");
+    // Pochi esagoni non devono riempire lo schermo di chi riceve la mappa.
+    const larga = Math.min(
+      LARGA_ESAGONI,
+      Math.round(Number(/--larga:([\d.]+)/.exec(svg)?.[1] ?? 0) * 2) || LARGA_ESAGONI,
+    );
+    const stile = "body{background:#f4eedd}svg{display:block;width:100%;height:auto}";
+    await this.immagine(`${n.nome}, esagoni`, () => disegnaPng(svg, stile, larga, 2));
   }
 
   private async immagine(nome: string, fai: () => Promise<Blob>) {
@@ -82,12 +96,12 @@ export class Invia {
 }
 
 /** Una pagina diventa un'immagine. Tutto quello che mostra deve già stare dentro: immagini e caratteri compresi. */
-async function disegna(html: string, stile: string, larga: number, fitto: number): Promise<Blob> {
+export async function disegnaPng(html: string, stile: string, larga: number, fitto: number): Promise<Blob> {
   // Quanto è alta lo dice una pagina vera, fuori dalla vista e senza gli stili di Obsidian.
   const prova = document.body.createEl("iframe", {
     attr: { style: `position:fixed;left:-9999px;width:${larga}px;height:10px` },
   });
-  const regole = `${stile}*{box-sizing:border-box}html,body{margin:0;font-size:16px}.foglio{max-width:none;box-shadow:none}.carta>em::after{animation:none}.carta img{border-radius:0}`;
+  const regole = `${stile}*{box-sizing:border-box}html{overflow:hidden}html,body{margin:0;font-size:16px}.foglio{max-width:none;box-shadow:none}.carta>em::after{animation:none}.carta img{border-radius:0}`;
   let alta: number, dentro: string;
   try {
     const d = prova.contentDocument!;

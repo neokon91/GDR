@@ -1,0 +1,339 @@
+// ESAGONI: la mappa da esplorare di una regione. Sta in un blocco della sua nota; qui si muove il gruppo, si scrive che cosa
+// c'è in ogni casella e si prepara quello che vedono i giocatori.
+import { Notice } from "obsidian";
+import { bloccoSano } from "../cuore/blocchi";
+import { ritaglia } from "../cuore/azgaar/esagoni";
+import {
+  cE,
+  centro,
+  climaDi,
+  conEsagoni,
+  disegna,
+  fileTerreno,
+  inventa,
+  leggiEsagoni,
+  misure,
+  ore,
+  percorso,
+  scriviEsagoni,
+  senzaEsagoni,
+  terrenoDi,
+  VUOTA,
+  type Casella,
+  type Esagoni as Griglia,
+  type Lettera,
+  type Vista,
+} from "../cuore/esagoni";
+import { iconaDi } from "../cuore/segnaposti";
+import { testo } from "../cuore/valori";
+import { ScegliNota, eVoce } from "../finestre/scegli";
+import type Nucleo from "../main";
+import { disegnaPng } from "./invia";
+import type { Nota } from "./indice";
+
+export type Da = "vuota" | "caso" | "azgaar" | "dintorni";
+/** I dintorni di un posto: esagoni che si attraversano in un paio d'ore. */
+const DINTORNI = { km: 10, colonne: 15, righe: 12 };
+const POSTI = ["regione", "natura", "piano"];
+/** Quanti punti del PNG per ogni punto del disegno, quando va in Atlas. */
+const FITTO = 3;
+
+export class EsagoniDelMondo {
+  constructor(private p: Nucleo) {}
+
+  puo = (n: Nota): boolean => n.tipo === "mondo" || (n.tipo === "luogo" && POSTI.includes(testo(n.fm.genere)));
+  /** `esagoni` è vero, o il link della scena di Atlas che ne è nata. */
+  ha = (n: Nota): boolean => !!n.fm.esagoni;
+  /** Se la mappa di questa nota è il disegno intero degli esagoni: i giocatori non devono vederlo. */
+  eIntera = (n: Nota): boolean => typeof n.fm.esagoni === "string" && n.fm.esagoni === n.fm.mappa;
+  private campagna(): string {
+    const a = this.p.campagne.attiva();
+    return a ? `[[${a.nome}]]` : "";
+  }
+  async leggi(n: Nota): Promise<Griglia | null> {
+    return leggiEsagoni(bloccoSano(await this.p.app.vault.cachedRead(n.file), "esagoni"), this.campagna());
+  }
+  daDati = (d: Record<string, unknown>) => leggiEsagoni(d, this.campagna());
+  /** La mappa dove si sta giocando: quella del posto più vicino al gruppo che ne ha una. */
+  attiva(): Nota | null {
+    const mondo = this.p.indice.mondo();
+    return [...this.p.qui.giro(), ...(mondo ? [mondo] : [])].find(this.ha) ?? null;
+  }
+
+  // --- Nascere e sparire ---
+  /** Il regno di Azgaar di questa nota, se la mappa è nel vault; null per tutto il mondo, undefined se non si può. */
+  private regno(n: Nota): number | null | undefined {
+    if (!this.p.azgaar.file()) return undefined;
+    if (n.tipo === "mondo") return null;
+    const m = /^(?:terra|regno):(\d+)$/.exec(testo(n.fm.azgaar));
+    return m ? Number(m[1]) : undefined;
+  }
+  daAzgaar = (n: Nota): boolean => this.regno(n) !== undefined;
+  /** Il posto della mappa di Azgaar attorno a cui si gioca: dov'è il gruppo, se sta qui dentro, o il capoluogo. */
+  centroDi(n: Nota): { nome: string; x: number; y: number } | null {
+    const { qui, azgaar } = this.p,
+      dentro = this.sotto(n),
+      cerca = [
+        n,
+        ...qui.giro().filter((x) => dentro.some((y) => y.file === x.file)),
+        ...qui.verso(n, "capoluogo_di", true),
+        ...dentro,
+      ];
+    if (!azgaar.file()) return null;
+    for (const x of cerca) {
+      const chiave = testo(x.fm.azgaar),
+        dove = /^(terra|regno):/.test(chiave) ? null : azgaar.registro?.cose[chiave]?.dove;
+      if (dove) return { nome: x.nome, ...dove };
+    }
+    return null;
+  }
+  async comincia(n: Nota, da: Da, colonne = 12, righe = 10, km = 10) {
+    const { p } = this;
+    let g: Griglia = {
+      colonne,
+      righe,
+      km,
+      terreno: new Map(),
+      caselle: new Map(),
+      visti: new Set(),
+      qui: "",
+      ore: 0,
+      strada: [],
+      passo: "normale",
+    };
+    const centro = da === "dintorni" ? this.centroDi(n) : null;
+    if (da === "azgaar" || centro) {
+      const a = await p.azgaar.aperta();
+      if (typeof a === "string") return void new Notice(a);
+      const t = ritaglia(
+        a.mappa,
+        centro ? { ...DINTORNI, x: centro.x * a.mappa.larga, y: centro.y * a.mappa.alta } : (this.regno(n) ?? null),
+      );
+      if (!t) return void new Notice("Da questa mappa non riesco a ricavare il terreno.");
+      g = { ...g, colonne: t.colonne, righe: t.righe, km: t.km, terreno: t.terreno };
+      const note = p.azgaar.note(),
+        dentro = new Set(this.sotto(n).map((x) => x.file.path));
+      for (const [chiave, cosa] of Object.entries(p.azgaar.registro?.cose ?? {})) {
+        const x = note.get(chiave);
+        if (!x || !cosa.dove || chiave.startsWith("terra:") || !dentro.has(x.file.path)) continue;
+        const i = t.dove(cosa.dove.x * a.mappa.larga, cosa.dove.y * a.mappa.alta);
+        // Due città nello stesso esagono: la prima ci sta, l'altra si nomina.
+        // Una città di mare sta sulla riva, anche se nell'esagono c'è più acqua che terra.
+        if (i && g.terreno.get(i) === "a") g.terreno.set(i, "k");
+        const c = i && g.caselle.get(i);
+        if (c) c.testo = [c.testo, p.note.link(x.file, n.file.path)].filter(Boolean).join(", ");
+        else if (i) g.caselle.set(i, { luogo: p.note.link(x.file, n.file.path), testo: "" });
+      }
+    } else if (da === "caso") g.terreno = inventa(g, climaDi(this.clima(n)), Date.now() % 1e9);
+    const righeYaml = [`km: ${g.km}`, "terreno:", ...fileTerreno(g).map((x) => `  - "${x}"`)].join("\n");
+    await p.annulla.insieme(async () => {
+      await p.note.cambiaTesto(n.file.path, (t) => conEsagoni(t, righeYaml));
+      if (g.caselle.size) await this.scrivi(n, g);
+      await p.note.cambiaFm(n.file, (fm) => void (fm.esagoni = true));
+    });
+  }
+  async togli(n: Nota) {
+    await this.p.note.cambiaTesto(n.file.path, senzaEsagoni);
+    await this.p.note.cambiaFm(n.file, (fm) => void delete fm.esagoni);
+  }
+  private clima = (n: Nota) => [testo(n.fm.clima), testo(n.fm.terreno)].join(" ");
+  /** Tutti i luoghi che stanno qui dentro, a ogni livello. */
+  private sotto(n: Nota): Nota[] {
+    if (n.tipo === "mondo") return this.p.indice.diTipo("luogo");
+    const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    return r
+      ? this.p.indice.diTipo("luogo").filter((x) => this.p.indice.catena(x, r).some((y) => y.file === n.file))
+      : [];
+  }
+
+  // --- Cambiare ---
+  scrivi(n: Nota, g: Griglia) {
+    return this.p.note.cambiaBlocco(n.file.path, "esagoni", (d) => scriviEsagoni(d, g, this.campagna()));
+  }
+  dipingi(n: Nota, g: Griglia, quali: Iterable<string>, l: Lettera | typeof VUOTA) {
+    const terreno = new Map(g.terreno);
+    for (const i of quali)
+      if (l === VUOTA) terreno.delete(i);
+      else terreno.set(i, l);
+    return this.scrivi(n, { ...g, terreno });
+  }
+  riempi(n: Nota, g: Griglia) {
+    return this.scrivi(n, { ...g, terreno: inventa(g, climaDi(this.clima(n)), Date.now() % 1e9) });
+  }
+  casella(n: Nota, g: Griglia, i: string, che: Partial<Casella>) {
+    const caselle = new Map(g.caselle);
+    caselle.set(i, { luogo: "", testo: "", ...g.caselle.get(i), ...che });
+    return this.scrivi(n, { ...g, caselle });
+  }
+  /** Quello che andrebbe perso rimpicciolendo. */
+  fuori = (g: Griglia, colonne: number, righe: number): number =>
+    [...new Set([...g.caselle.keys(), ...g.visti])].filter((i) => !cE({ colonne, righe }, i)).length;
+  misura(n: Nota, g: Griglia, colonne: number, righe: number, km: number) {
+    const m = { colonne, righe },
+      resta = (i: string) => cE(m, i);
+    return this.scrivi(n, {
+      ...g,
+      ...m,
+      km,
+      visti: new Set([...g.visti].filter(resta)),
+      qui: resta(g.qui) ? g.qui : "",
+      strada: g.strada.filter(resta),
+    });
+  }
+  esplorato(n: Nota, g: Griglia, i: string, si: boolean) {
+    const visti = new Set(g.visti);
+    if (si) visti.add(i);
+    else visti.delete(i);
+    return this.scrivi(n, { ...g, visti });
+  }
+  luogo(n: Nota, g: Griglia, i: string): Nota | null {
+    const dove = g.caselle.get(i)?.luogo,
+      f = dove ? this.p.note.risolvi(dove, n.file.path) : null;
+    return f ? this.p.indice.nota(f.path) : null;
+  }
+  /** Mette un luogo in un esagono: uno che c'è, o uno nuovo che nasce col terreno di lì. */
+  scegliLuogo(n: Nota, g: Griglia, i: string) {
+    const { p } = this,
+      r = p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    new ScegliNota(p, new Set(["luogo"]), n.file.path, (v) => {
+      if (eVoce(v)) return;
+      void p.annulla.insieme(async () => {
+        const nuova = typeof v === "string",
+          terreno = terrenoDi(g.terreno.get(i) ?? ""),
+          scritto = g.caselle.get(i)?.testo ?? "";
+        const f = nuova
+          ? await p.note.crea("luogo", v, {
+              genere: "natura",
+              ...(terreno && { terreno }),
+              ...(scritto && { in_breve: scritto }),
+            })
+          : v.file;
+        if (!f) return;
+        const x: Nota = nuova ? { file: f, nome: f.basename, tipo: "luogo", fm: {} } : v;
+        if (r && n.tipo === "luogo" && (nuova || !p.qui.verso(x, "si_trova_in").length))
+          await p.legami.lega(x, n, { relazione: r, inversa: false });
+        // La frase è passata alla nota nuova: qui resta il link.
+        await this.casella(n, g, i, { luogo: p.note.link(f, n.file.path), ...(nuova && { testo: "" }) });
+      });
+    }).open();
+  }
+
+  // --- Viaggiare ---
+  private oreDi(g: Griglia, i: string): number {
+    const t = terrenoDi(g.terreno.get(i) ?? "");
+    return ore(g.km, t, g.passo, this.p.config.modulo?.regole.viaggio.terreni[t]?.passo);
+  }
+  /** Quante ore ci vogliono da dove sono a lì. */
+  quanto(g: Griglia, i: string): number {
+    return g.qui && g.qui !== i ? percorso(g.qui, i).reduce((s, x) => s + this.oreDi(g, x), 0) : 0;
+  }
+  /** Il gruppo va in un esagono. La prima volta ci si trova; poi conta le ore, e scopre quello che attraversa. */
+  async vai(n: Nota, g: Griglia, i: string, prendi?: (t: string) => void) {
+    const { p } = this,
+      primo = !g.qui,
+      via = primo ? [i] : percorso(g.qui, i),
+      quante = this.quanto(g, i),
+      x = this.luogo(n, g, i),
+      r = p.config.modello.relazioni.find((y) => y.id === "si_trova_in"),
+      meta = x ?? (n.tipo === "luogo" ? n : null);
+    await p.annulla.insieme(async () => {
+      await this.scrivi(n, {
+        ...g,
+        visti: new Set([...g.visti, ...via]),
+        qui: i,
+        ore: g.ore + quante,
+        strada: primo ? [i] : [...(g.strada.length ? g.strada : [g.qui]), ...via],
+      });
+      // Il gruppo sta nel luogo di quell'esagono o, dove non ce n'è uno, nella regione.
+      if (r && meta)
+        for (const pg of p.indice.gruppo())
+          if (!p.qui.verso(pg, "si_trova_in").some((y) => y.file === meta.file))
+            await p.legami.lega(pg, meta, { relazione: r, inversa: false });
+    });
+    const t = terrenoDi(g.terreno.get(i) ?? "");
+    prendi?.(x ? `Vi spostate: [[${x.nome}]]` : `In viaggio: esagono ${i}${t && `, ${t}`}.`);
+  }
+  /** Il gruppo è arrivato in un luogo per un'altra strada: se sta su questa mappa, ci si sposta anche qui. */
+  async raggiunto(luogo: Nota) {
+    const n = this.attiva(),
+      g = n && (await this.leggi(n));
+    if (!n || !g) return;
+    const i = [...g.caselle.keys()].find((x) => this.luogo(n, g, x)?.file === luogo.file);
+    if (!i || i === g.qui) return;
+    const via = g.qui ? percorso(g.qui, i) : [i];
+    await this.scrivi(n, {
+      ...g,
+      visti: new Set([...g.visti, ...via]),
+      qui: i,
+      strada: g.qui ? [...(g.strada.length ? g.strada : [g.qui]), ...via] : [i],
+    });
+  }
+  passo(n: Nota, g: Griglia, passo: Griglia["passo"]) {
+    return this.scrivi(n, { ...g, passo });
+  }
+  /** Si fa campo: domani si ricomincia a contare. */
+  async riposo(n: Nota, g: Griglia) {
+    await this.scrivi(n, { ...g, ore: 0 });
+    if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(1, `Avete marciato ${scriviOre(g.ore)}: vi accampate.`);
+  }
+
+  // --- Guardarla ---
+  disegna(n: Nota, g: Griglia, v: Omit<Vista, "nome">): string {
+    const nomi = (i: string) => {
+      const x = this.luogo(n, g, i);
+      return x && (v.per === "master" || (x.fm.svelata === true && !x.altrui)) ? x.nome : "";
+    };
+    return disegna(g, { ...v, nome: nomi, titolo: `${n.nome}, mappa a esagoni` });
+  }
+  /** Quella dei giocatori; vuota se non hanno ancora esplorato niente. */
+  async perIGiocatori(n: Nota, dove?: (x: Nota) => string): Promise<string> {
+    const g = await this.leggi(n);
+    if (!g) return "";
+    return this.disegna(n, g, {
+      per: "giocatori",
+      ...(dove && {
+        dove: (i) => {
+          const x = this.luogo(n, g, i);
+          return x ? dove(x) : "";
+        },
+      }),
+    });
+  }
+  /** La mappa diventa una scena di Atlas, con la griglia a esagoni sopra i nostri e i luoghi come segnaposti. */
+  async inAtlas(n: Nota, g: Griglia) {
+    const m = misure(g),
+      tutta = { ...g, visti: new Set(g.terreno.keys()), strada: [], qui: "", caselle: new Map<string, Casella>() };
+    // Il disegno ha un punto di margine attorno.
+    const png = await disegnaPng(
+      `<div>${disegna(tutta, { per: "giocatori" })}</div>`,
+      "svg{display:block;width:100%;height:auto}",
+      Math.round(m.larga + 2),
+      FITTO,
+    );
+    const posati = [...g.caselle.keys()].flatMap((i) => {
+      const x = this.luogo(n, g, i);
+      return x ? [{ path: x.file.path, icona: iconaDi(x.nome, x.fm), ...frazione(g, i) }] : [];
+    });
+    await this.p.atlas.daDisegno(
+      n,
+      await png.arrayBuffer(),
+      posati,
+      Math.round(m.larga + 2) * FITTO,
+      Math.round((m.alta + 2) * FITTO),
+      { esagono: m.esagono * FITTO, x: FITTO, y: FITTO, km: g.km },
+    );
+    new Notice("In Atlas c'è tutto il terreno: prima di mostrarla ai giocatori, accendi la nebbia.", 8000);
+  }
+}
+const frazione = (g: Griglia, i: string) => {
+  const m = misure(g),
+    [x, y] = centro(i);
+  return { x: (x + 1) / (m.larga + 2), y: (y + 1) / (m.alta + 2) };
+};
+/** «un'ora», «mezz'ora», «6 ore e mezza». */
+export function scriviOre(n: number): string {
+  const intere = Math.floor(n),
+    mezza = n - intere >= 0.5;
+  if (!intere) return mezza ? "mezz'ora" : "meno di un'ora";
+  return `${intere === 1 ? "un'ora" : `${intere} ore`}${mezza ? " e mezza" : ""}`;
+}

@@ -233,6 +233,62 @@ incontro:
       - Ha con sé una cosa che appartiene a {personaggio}
       - Sa chi siete
       - Fra poco farà buio
+scoperta:
+  nome: Una scoperta
+  icona: compass
+  tipo: luogo
+  genere: natura
+  titolo: "{che}"
+  campi:
+    in_breve: "{che}: {come}. {indizio}."
+    verita: "{sotto}"
+  colonne:
+    che:
+      - Un ponte di pietra senza fiume
+      - Una torre di guardia spezzata a metà
+      - Un cerchio di alberi morti
+      - Un accampamento abbandonato in fretta
+      - Una cappella coperta d'edera
+      - Un pozzo in mezzo al nulla
+      - Una statua sdraiata, lunga dieci passi
+      - Una grotta con l'imboccatura annerita
+      - Un campo di tumuli
+      - Un carro rovesciato
+      - Una cascata che si sente e non si vede
+      - Un mulino ancora in funzione
+      - Una pietra miliare con il nome cancellato
+      - Un villaggio di dodici case, tutte chiuse
+      - Una sorgente calda
+      - Un albero carico di campanelle
+    come:
+      - ci arriva un solo sentiero, tenuto pulito
+      - gli animali girano al largo
+      - qualcuno ci ha dormito la notte scorsa
+      - il vento qui cade di colpo
+      - da lontano sembrava molto più grande
+      - c'è un'offerta fresca, cibo e una moneta
+      - ogni cosa è coperta di polvere chiara
+      - ci sono i segni di uno scontro, vecchi di giorni
+      - si vede un fuoco sull'altura vicina
+      - ci passa il confine fra due terre
+    indizio:
+      - Impronte di {creatura} tutto intorno
+      - Lo stemma di {fazione}, inciso da poco
+      - Una lettera strappata che parla di {luogo}
+      - Un oggetto che appartiene a {personaggio}
+      - Una freccia di sassi indica una direzione
+      - Scavi recenti, interrotti
+      - Un nome graffiato più volte
+      - Odore di fumo, ma nessun fuoco
+    sotto:
+      - è il nascondiglio di {fazione}
+      - è la tana di {creatura}
+      - qualcuno ci torna a ogni luna nuova
+      - sotto c'è una stanza che nessuno ha ancora aperto
+      - ci è sepolto chi tutti credono partito
+      - serve da segnale per chi passa di notte
+      - non c'è niente, ma chi abita vicino racconta il contrario
+      - "{personaggio} lo cerca da anni"
 complicazione:
   nome: Una complicazione
   icona: shuffle

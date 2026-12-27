@@ -11,7 +11,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const VISTA_PLATEA = "gdr-platea";
-export type Cosa = "nota" | "mappa" | "documento";
+export type Cosa = "nota" | "mappa" | "documento" | "esagoni";
 export type Vetrina = {
   nome: string;
   sotto: string;
@@ -61,6 +61,7 @@ export class Platea {
   }
 
   private file(n: Nota, cosa: Cosa) {
+    if (cosa === "mappa" && this.p.esagoni.eIntera(n)) return null;
     const dove = cosa === "mappa" ? n.fm.mappa : destinazione(n.fm.immagine) || destinazione(n.fm.image),
       f = this.p.note.risolvi(dove, n.file.path);
     // Di una terra o di una città si fa vedere tutto; una stanza alla volta la scopre Atlas, con la sua nebbia.
@@ -77,7 +78,8 @@ export class Platea {
     return this.mappa(n);
   }
   /** Se c'è qualcosa da far vedere: un'immagine, o una nota pubblicata. */
-  puo = (n: Nota, cosa: Cosa = "nota"): boolean => !!this.file(n, cosa) || (cosa === "nota" && svelata(n));
+  puo = (n: Nota, cosa: Cosa = "nota"): boolean =>
+    cosa === "esagoni" ? this.p.esagoni.ha(n) : !!this.file(n, cosa) || (cosa === "nota" && svelata(n));
   soloImmagine = (n: Nota): boolean => !svelata(n);
   mostrata = (n: Nota, cosa: Cosa = "nota"): boolean =>
     this.aperta && this.ora?.path === n.file.path && this.ora.cosa === cosa;
@@ -87,7 +89,11 @@ export class Platea {
     else if (!Platform.isDesktopApp) await this.apri();
     else
       new Notice(
-        cosa === "documento" || svelata(n) ? `I giocatori vedono «${n.nome}».` : "I giocatori vedono solo l'immagine.",
+        cosa === "esagoni"
+          ? "I giocatori vedono gli esagoni che hanno esplorato."
+          : cosa === "documento" || svelata(n)
+            ? `I giocatori vedono «${n.nome}».`
+            : "I giocatori vedono solo l'immagine.",
       );
     this.p.avvisa();
   }
@@ -113,6 +119,10 @@ export class Platea {
     if (cosa === "documento") {
       const foglio = await this.p.documenti.foglio(n);
       return foglio ? { ...vuota, foglio } : null;
+    }
+    if (cosa === "esagoni") {
+      const carta = await this.p.esagoni.perIGiocatori(n);
+      return carta ? { ...vuota, carta } : null;
     }
     const f = this.file(n, cosa),
       immagine = f ? this.p.app.vault.getResourcePath(f) : "";

@@ -8,6 +8,7 @@ import { evento, NOMI, pesca, type Evento } from "../cuore/viaggio";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { EsagoniQui } from "./esagoni";
 import { ConLink, Icona, LinkNota, Sezione } from "./comuni";
 
 /** `nota`: chi c'entra. `orologio`: se accettarlo fa avanzare qualcosa. `scorta`: se consuma qualcosa. */
@@ -67,9 +68,8 @@ function succede(p: Nucleo, che: Evento): Succede {
 }
 
 /** Le CD del terreno, se il gioco le ha. */
-function Terreno({ p, posti }: { p: Nucleo; posti: Nota[] }) {
-  const qui = posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? "",
-    t = p.config.modulo?.regole.viaggio.terreni[qui];
+export function Terreno({ p, qui }: { p: Nucleo; qui: string }) {
+  const t = p.config.modulo?.regole.viaggio.terreni[qui];
   if (!t?.passo) return null;
   const cd = (["foraggiare", "orientarsi", "cercare"] as const).filter((k) => t[k] !== undefined);
   return (
@@ -144,8 +144,10 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
           <Icona nome="dices" /> Tira un evento
         </button>
       </div>
+      <EsagoniQui p={p} {...(prendi && { prendi })} />
       <CheTempoFa p={p} prendi={prendi} />
-      <Terreno p={p} posti={posti} />
+      {/* Con gli esagoni il terreno è quello su cui si cammina, e sta accanto alla mappa. */}
+      {!p.esagoni.attiva() && <Terreno p={p} qui={posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? ""} />}
       {s && (
         <div class="gdr-generato">
           <p>

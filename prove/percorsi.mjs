@@ -2234,6 +2234,85 @@ prova("al gruppo si mandano fogli, riassunto e scheda, e quello che scrivono lor
   await qui(".gdr-ricordi li", { hasText: "Dai giocatori: Marta" }).waitFor();
 });
 
+prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono stati", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("luogo", "Landa Grigia", { genere: "regione", terreno: "foresta" });
+    await n.note.crea("personaggio", "Esploratrice", { genere: "giocante", si_trova_in: ["[[Landa Grigia]]"] });
+  });
+  await attendi(1500);
+  await nota("Landa Grigia");
+  await qui("button", { hasText: "Mappa a esagoni" }).click();
+  await pagina.locator(".modal label", { hasText: "Terreno a caso" }).locator("input").check();
+  await pagina.locator(".modal button", { hasText: "Crea la mappa" }).click();
+  const e = qui(".gdr-esagoni");
+  await e.locator("[data-id='0505']").click();
+  await e.getByRole("button", { name: "Il gruppo parte da qui" }).click();
+  await e.getByText("Il gruppo è qui").waitFor();
+  await e.locator("[data-id='0704']").click();
+  await e.locator("textarea").fill("Un ponte spezzato");
+  await e.locator("textarea").blur();
+  await attendi(1200);
+  await e.getByRole("button", { name: "Aggiungi un luogo" }).click();
+  await pagina.locator(".prompt-input").fill("Rocca segreta");
+  await pagina.keyboard.press("Enter");
+  await e.locator(".gdr-link, a", { hasText: "Rocca segreta" }).first().waitFor();
+  await e.getByRole("button", { name: "Sposta qui il gruppo" }).click();
+  await e.getByText("Il gruppo è qui").waitFor();
+  await attendi(1200);
+  const { g, dove, frase, loro } = await dentro(async (n) => {
+    const trova = (x) => n.indice.tutte().find((y) => y.nome === x),
+      landa = trova("Landa Grigia"),
+      g = await n.esagoni.leggi(landa);
+    return {
+      g: { qui: g.qui, visti: g.visti.size, ore: g.ore, pieni: g.terreno.size },
+      dove: JSON.stringify(trova("Esploratrice").fm.si_trova_in),
+      frase: trova("Rocca segreta").fm.in_breve,
+      loro: await n.esagoni.perIGiocatori(landa),
+    };
+  });
+  assert.deepEqual([g.qui, g.visti, g.pieni], ["0704", 3, 120]);
+  assert.ok(g.ore > 0);
+  assert.match(dove, /Rocca segreta/);
+  assert.equal(frase, "Un ponte spezzato");
+  // La rocca non è pubblicata: nemmeno il nome.
+  assert.doesNotMatch(loro, /Rocca|ponte/);
+  assert.match(loro, /<svg class="esagoni"/);
+  // La scena di Atlas ha tutto il terreno: né lo schermo né il sito la mostrano.
+  const intera = await dentro(async (n) => {
+    const f = n.indice.tutte().find((y) => y.nome === "Landa Grigia").file;
+    await app.vault.create("landa.png", "");
+    await app.fileManager.processFrontMatter(f, (fm) =>
+      Object.assign(fm, { genere: "regione", mappa: "[[landa.png]]" }),
+    );
+    await new Promise((ok) => setTimeout(ok, 900));
+    const ora = () =>
+      n.platea.puo(
+        n.indice.tutte().find((y) => y.nome === "Landa Grigia"),
+        "mappa",
+      );
+    const sua = ora();
+    await app.fileManager.processFrontMatter(f, (fm) => void (fm.esagoni = "[[landa.png]]"));
+    await new Promise((ok) => setTimeout(ok, 900));
+    const nostra = ora();
+    await app.fileManager.processFrontMatter(f, (fm) => void delete fm.mappa);
+    return [sua, nostra];
+  });
+  assert.deepEqual(intera, [true, false]);
+  await attendi(800);
+  // Si dipinge anche con un tocco solo.
+  await e.getByRole("button", { name: "Terreno" }).click();
+  await e.getByRole("button", { name: "deserto" }).click();
+  await e.locator("[data-id='0202']").click();
+  await attendi(1200);
+  const lettera = () =>
+    dentro(async (n) =>
+      (await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"))).terreno.get("0202"),
+    );
+  assert.equal(await lettera(), "d");
+  await e.getByRole("button", { name: "Terreno" }).click();
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

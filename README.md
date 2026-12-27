@@ -14,7 +14,7 @@ Nessun regolamento nel nucleo: il gioco è un modulo, e i suoi contenuti un cata
 - **Una sessione:** si prepara con quello che il mondo propone, si gioca con gli appunti che diventano link e uno schermo del master sempre a portata di mano, si chiude facendo passare il tempo.
 - **Un mondo che si muove:** orologi, fazioni, feste, viaggi e conseguenze. Più campagne possono dividersi lo stesso mondo, ognuna con la sua data.
 - **Il tavolo virtuale:** Atlas VTT è già dentro. Scontri, statblock, dungeon generati e luoghi sulla mappa passano da una parte all'altra.
-- **Da una mappa già fatta:** una mappa di [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) diventa regni, città, culture e fedi già legati, e le modifiche passano nei due versi.
+- **Da una mappa già fatta:** una mappa di [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) diventa regni, città, culture e fedi già legati, e le modifiche passano nei due versi. Una regione si può esplorare a esagoni.
 - **Quello che vedono i giocatori:** uno schermo per la TV e un sito in un file solo, con la mappa che si riempie giocando. Lettere, bandi e carte da stampare. Di una nota non pubblicata non esce mai il nome.
 - **D&D 5.5e, se vuoi:** catalogo SRD in italiano, difficoltà degli scontri, creature su misura, botteghe e tesori. C'è anche Cairn; il mondo resta lo stesso.
 

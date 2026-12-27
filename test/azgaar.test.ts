@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ritaglia } from "../src/cuore/azgaar/esagoni";
+import { distanza } from "../src/cuore/esagoni";
 import { leggiMappa } from "../src/cuore/azgaar/mappa";
 import { colora } from "../src/cuore/azgaar/disegno";
 import { dimensione, nascite, nomiUnici, type Scelte } from "../src/cuore/azgaar/nascite";
@@ -93,4 +95,22 @@ test("nomi e frasi tornano nel file, e il resto non cambia", () => {
   // Un nome intero deciso da qualcuno resta il suo.
   const suo = leggiMappa(ritocca(file, new Map([["regno:1", { nome: "La Lega del Sale" }]]))!.file)!;
   assert.equal(nascite(suo, TUTTO).find((x) => x.id === "regno:1")!.nome, "La Lega del Sale");
+});
+
+test("un regno, il mondo e i dintorni di una città diventano esagoni col loro terreno", () => {
+  const m = leggiMappa(file)!,
+    mondo = ritaglia(m, null)!,
+    regno = ritaglia(m, m.regni[0]!.i)!,
+    c = m.citta[0]!,
+    vicino = ritaglia(m, { x: c.x, y: c.y, km: 10, colonne: 15, righe: 12 })!;
+  for (const g of [mondo, regno, vicino]) {
+    assert.ok(g.colonne <= 40 && g.righe <= 40);
+    assert.ok(g.terreno.size > 0);
+  }
+  assert.ok(regno.km <= mondo.km);
+  assert.equal(vicino.km, 10);
+  // Il posto cercato sta nel mezzo, e un punto fuori non cade da nessuna parte.
+  assert.ok(distanza(vicino.dove(c.x, c.y), "0806") <= 1, vicino.dove(c.x, c.y));
+  assert.equal(vicino.dove(-9999, 0), "");
+  assert.ok(mondo.dove(c.x, c.y));
 });

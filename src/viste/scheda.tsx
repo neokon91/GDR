@@ -22,6 +22,7 @@ import { Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
 import { Documento } from "./documento";
+import { FinestraEsagoni } from "../finestre/esagoni";
 import { MostraAiGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
@@ -164,6 +165,16 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             titolo: "Mappa da Atlas",
             sotto: "Una pianta disegnata da Atlas, con le sue stanze",
             fai: () => p.atlas.genera(nota),
+          },
+        ]
+      : []),
+    ...(p.esagoni.puo(nota) && !p.esagoni.ha(nota)
+      ? [
+          {
+            icona: "hexagon",
+            titolo: "Mappa a esagoni",
+            sotto: "Caselle da esplorare, con il terreno e quello che c'è",
+            fai: () => new FinestraEsagoni(p, nota).open(),
           },
         ]
       : []),

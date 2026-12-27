@@ -4,6 +4,7 @@ import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Breve, Contesto } from "./breve";
 import { Fondo, Scheda } from "./scheda";
+import { Esagoni } from "./esagoni";
 import { Scontro } from "./scontro";
 import { Sessione } from "./sessione";
 import { Stanze } from "./stanze";
@@ -32,4 +33,5 @@ export const BLOCCHI: Record<string, Vista> = {
   sessione: conDati(Sessione),
   scontro: conDati(Scontro),
   stanze: conDati(Stanze),
+  esagoni: conDati(Esagoni),
 };

@@ -73,6 +73,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 - **La pianta di una città:** in un insediamento, linguetta «Ambiente», «Disegna la pianta». Tocca un numero per sapere che cos'è e farne una nota. Se cambi disegno i numeri vanno ad altri luoghi: fallo prima.
 - **Dungeon:** «Elenca le stanze» le scrive nella nota; «Genera la mappa in Atlas» disegna un dungeon, una villa, una caverna o un bosco e riporta qui le stanze, numerate come sulla mappa.
 - **Sul telefono** Atlas non c'è, ma la mappa si vede nella scheda e i luoghi si aprono con un tocco.
+- **Mappa a esagoni:** in una regione, in un luogo naturale o nella nota del mondo, «Mappa a esagoni» crea la griglia da esplorare: dalla mappa di Azgaar, a caso o vuota. «Terreno» si dipinge trascinando, «Dimensioni» cambia righe, colonne e chilometri. Scegli un esagono per scrivere che cosa c'è, aggiungere un luogo o farti suggerire una scoperta. Con più campagne, ognuna ha la sua esplorazione.
 
 ## Il tempo
 
@@ -98,6 +99,7 @@ Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy
 - **Schermo del master:** una pagina con quello che si cerca di continuo. Cerca una regola, un incantesimo o una nota e resta fissata lì; le condizioni si leggono con un clic. Accanto trovi il gruppo, gli orologi, il viaggio e le tabelle: «Riquadri» toglie quello che non serve. Nei PF scrivi il numero nuovo, oppure `-7` e `+5`. «Stampa» prepara regole e condizioni in formato A5.
 - **Dividi lo schermo** mette la sessione da una parte e le note dall'altra. **Apri sulla mappa** porta la sessione sopra la mappa di Atlas: la vede solo il master.
 - **Viaggio ed esplorazione:** «Sposta il gruppo» cambia posto a tutto il gruppo e propone i giorni di strada, dalla mappa di Azgaar o da quello che hai scritto accanto a «Vicino a» («due giorni di marcia»). «Tira un evento» pesca da creature, pericoli e orologi del posto.
+- **Esagoni:** se siete in una regione con la sua mappa a esagoni, in «Viaggio ed esplorazione» vedi quelli attorno al gruppo. Toccane uno per sapere che cosa c'è e quanto dista, poi «Sposta qui il gruppo». Oltre le otto ore di marcia compare l'avviso; «Accampatevi» fa passare la notte. I giocatori vedono solo gli esagoni esplorati e i luoghi pubblicati.
 - **Meteo** si legge dal clima del posto o della regione che lo contiene: «temperato, inverni rigidi», «tropicale», «arido e ventoso». Servono la data e un posto in cui siete.
 - **Improvvisa:** una persona, una locanda, una bottega, una diceria, un incontro, una complicazione. Il dado accanto a una riga cambia solo quella; «Crea la nota» la mette nel mondo. In cima, «Sì o no» risponde a una domanda col caso.
 - **Trattativa:** tiene il conto di interesse e pazienza mentre parlate. «Che cosa farebbe?» tira sulle scale di chi avete davanti.

@@ -18,8 +18,8 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
         />{" "}
         Pubblica nel sito dei giocatori{piu && ` di «${piu.nome}»`}
       </label>
-      {svelata && p.platea.mappa(nota) && (
-        <label title="Si vede tutta, coi nomi che ci sono scritti sopra. I segnaposti no.">
+      {svelata && (p.platea.mappa(nota) || p.esagoni.ha(nota)) && (
+        <label title="La mappa si vede tutta, coi nomi che ci sono scritti sopra. Di una mappa a esagoni si vedono solo quelli esplorati.">
           <input
             type="checkbox"
             checked={nota.fm.mappa_svelata === true}
