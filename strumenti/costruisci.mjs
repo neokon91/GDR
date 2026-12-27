@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
@@ -57,6 +58,33 @@ writeFileSync(
 );
 // Impostazioni e appunti di chi usa il vault: si creano la prima volta e poi non si toccano più.
 cpSync("vault", VAULT, { recursive: true, force: false });
+// Il grafo di Obsidian già leggibile: un colore per tipo di nota, gli stessi delle schede, e fuori le cartelle di servizio.
+const COLORI = {
+  ...{ red: 0xe93147, orange: 0xec7500, yellow: 0xe0ac00, green: 0x08b94e },
+  ...{ cyan: 0x00bfbc, blue: 0x086ddd, purple: 0x7852ee, pink: 0xd53984 },
+};
+const GRAFO = join(VAULT, ".obsidian", "graph.json");
+if (!existsSync(GRAFO)) {
+  const tipi = ["dati/tipi.yaml", "dati/pacchetti/profondo.yaml"].flatMap((f) =>
+    Object.values(parse(readFileSync(f, "utf8")).tipi),
+  );
+  writeFileSync(
+    GRAFO,
+    JSON.stringify(
+      {
+        search: "-path:_gdr/ -path:atlas-vtt/ -file:Leggimi -file:.base",
+        hideUnresolved: true,
+        colorGroups: tipi.flatMap(({ cartella, scheda }) =>
+          cartella && COLORI[scheda?.colore]
+            ? [{ query: `path:"${cartella}/"`, color: { a: 1, rgb: COLORI[scheda.colore] } }]
+            : [],
+        ),
+      },
+      null,
+      2,
+    ),
+  );
+}
 // Mostri, incantesimi e oggetti dell'SRD: chi sceglie D&D li trova già in «Consulta». Gli altri giochi non li vedono.
 for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : []) {
   const json = readFileSync(join("dist", "contenuti", f), "utf8");

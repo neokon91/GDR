@@ -1446,7 +1446,7 @@ tipi:
     pannelli: [avventura]
     linguette:
       Al tavolo: [Al tavolo, assi]
-      Schema: [schema]
+      Schema: [diramazioni, schema]
       Trama: [Trama, Conclusione]
     sezioni:
       Al tavolo: [stato, scene, -avventura, contro, si_trova_in, coinvolge]
@@ -1498,17 +1498,33 @@ tipi:
       "Chi ci va di mezzo": { tipo: personaggio, relazione: coinvolge }
       "Un indizio": { tipo: indizio, relazione: -porta_a }
       "Un segreto": { tipo: segreto, relazione: -riguarda }
+      "La missione dopo, se riesce": { tipo: missione, relazione: riesce }
+      "La missione dopo, se fallisce": { tipo: missione, relazione: fallisce }
     pannelli: [avanzamento, teoria]
     linguette:
       Incarico: [Incarico, Svolgimento, assi]
       Sviluppi: [Ostacoli, Conclusione]
-      Trama: [Nella campagna, schema]
+      Trama: [Nella campagna, diramazioni, schema]
     sezioni:
       Incarico: [avventura, affidata_da, obiettivo, status, kind, entro, durata, rewards]
       Svolgimento: [scene, rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
       Ostacoli: [contro, minaccia, complicazione, sospetti, concorrenti]
-      Conclusione: [successo, conseguenza, esito, causa]
-      Nella campagna: [campagna, -riguarda, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+      Conclusione: [successo, riesce, conseguenza, fallisce, esito, causa]
+      Nella campagna:
+        [
+          campagna,
+          -riesce,
+          -fallisce,
+          -riguarda,
+          domande,
+          gancio,
+          verita,
+          -causa,
+          -finanzia,
+          -porta_a,
+          legato_a,
+          -in_gioco,
+        ]
     assi:
       difficolta: {}
       urgenza: {}
@@ -1786,7 +1802,7 @@ tipi:
         "Una missione": { tipo: missione, relazione: -campagna }
     pannelli: [campagna, cassa, aggiunte]
     linguette:
-      Storia: [Storia]
+      Storia: [Storia, diramazioni]
       Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
     sezioni:
       Gruppo: [stato, oggi, gruppo, -campagna, rapporti]
@@ -1881,6 +1897,9 @@ relazioni:
       unico: [missione],
       per: { missione: { inversa: Missioni }, sessione: { inversa: Sessioni } },
     }
+  # Le diramazioni: quale missione si apre, secondo com'è andata questa.
+  riesce: { etichetta: Se riesce apre, inversa: Si apre riuscendo in, da: [missione], a: [missione] }
+  fallisce: { etichetta: Se fallisce apre, inversa: Si apre fallendo in, da: [missione], a: [missione] }
   contro:
     { etichetta: Ostacolata da, inversa: Ostacola, da: [missione, avventura], a: [personaggio, creatura, fazione] }
   # Il dettaglio dice come guardano il gruppo: «ostile, influenza 3».

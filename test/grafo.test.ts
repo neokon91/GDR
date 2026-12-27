@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { disponi, piuLegate, unisci, type Arco } from "../src/cuore/grafo";
+import { curva, disponi, piuLegate, unisci, type Arco } from "../src/cuore/grafo";
 import { compiuti, leggiRighe, ricorda } from "../src/cuore/meccaniche";
 import { leggiModello } from "../src/cuore/modello";
 import { riepilogo, type Riepilogo } from "../src/cuore/riepilogo";
@@ -17,17 +17,37 @@ test("fra due note c'è una linea sola, e l'ostilità non si nasconde", () => {
   assert.deepEqual(piuLegate([arco("a", "b"), arco("a", "c"), arco("d", "c")], 2), ["a", "c"]);
 });
 
-test("la mappa sta nel foglio, è sempre uguale, e i nomi non si coprono", () => {
-  const ids = Array.from({ length: 30 }, (_, i) => `n${i}`);
-  const archi = ids.map((id, i) => arco(id, ids[(i * 7 + 1) % 30]!));
-  const p = disponi(ids, archi, 1000, 680, 85);
-  assert.deepEqual(p, disponi(ids, archi, 1000, 680, 85));
-  const punti = [...p.values()];
-  for (const { x, y } of punti) assert.ok(x >= 85 && x <= 915 && y >= 42 && y <= 638, `${x} ${y}`);
+const M = { w: 940, nome: 124, raggio: 25, carattere: 14 };
+test("la mappa è sempre uguale, i volti non si coprono e ogni fazione tiene i suoi", () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `n${i}`),
+    archi = ids.map((id, i) => arco(id, ids[(i * 7 + 1) % 30]!)),
+    // Quattro fazioni, sedici membri, dieci per conto loro.
+    di = (id: string) =>
+      Number(id.slice(1)) >= 4 && Number(id.slice(1)) < 20 ? `n${Number(id.slice(1)) % 4}` : undefined;
+  const p = disponi(ids, archi, di, M);
+  assert.deepEqual(p, disponi(ids, archi, di, M));
+  const punti = [...p.posti.values()];
+  assert.equal(punti.length, 30);
+  for (const { x, y } of punti) assert.ok(x >= 25 && x <= p.w - 25 && y >= 25 && y <= p.h - 25, `${x} ${y}`);
   for (const [i, a] of punti.entries())
-    for (const b of punti.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 28);
-  assert.deepEqual(disponi(["a"], [], 100, 60, 5).get("a"), { x: 50, y: 30 });
-  assert.equal(disponi([], [], 100, 60, 5).size, 0);
+    for (const b of punti.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 55);
+  for (const id of ids) {
+    const casa = p.isole.find((x) => x.id === (di(id) ?? id))!,
+      q = p.posti.get(id)!;
+    assert.ok(Math.hypot(q.x - casa.x, q.y - casa.y) < casa.r);
+  }
+  for (const [i, a] of p.isole.entries())
+    for (const b of p.isole.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r);
+  assert.equal(disponi([], [], di, M).posti.size, 0);
+  assert.equal(disponi(["a"], [], () => "manca", M).isole.length, 1);
+});
+test("una linea gira intorno a chi sta in mezzo", () => {
+  const a = { x: 0, y: 0 },
+    b = { x: 300, y: 0 },
+    libera = curva(a, b, [], 25),
+    piena = curva(a, b, [{ x: 150, y: 15 }], 25);
+  assert.ok(Math.abs(libera.y) < 20);
+  assert.ok(Math.abs(piena.y - 11) > 30);
 });
 
 test("solo i rapporti che uniscono o dividono hanno un tono", () => {

@@ -33,6 +33,7 @@ import { Spartisci } from "./bottino";
 import { RegoleAlTavolo, Tracce } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Conseguenze } from "./conseguenze";
+import { Diramazioni } from "./diramazioni";
 import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
@@ -546,6 +547,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   campagna: PannelloCampagna,
   avventura: PannelloAvventura,
   schema: Schema,
+  diramazioni: Diramazioni,
   incontro: Incontro,
   influenza: Influenza,
   posizione: PosizioneFazione,

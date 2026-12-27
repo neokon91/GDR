@@ -1,5 +1,33 @@
 # Novità
 
+## 0.7.0
+
+In preparazione. Personaggi fino al 20º livello, dettagli delle scene, diramazioni delle missioni e nuovi grafici.
+
+**Personaggi**
+
+- Avanzamento di livello guidato: punti ferita, sottoclasse, aumenti di caratteristica, privilegi, slot e incantesimi. Il gruppo può avanzare insieme. La creazione guidata applica gli aumenti previsti fino al livello scelto.
+- Incantesimi nella scheda, con CD, bonus per colpire e slot. Selezionando un incantesimo si tirano attacco, danni o cura; i dadi seguono lo slot utilizzato o il livello del personaggio.
+- Risorse di classe, per esempio Ira, Incanalare Divinità e Punti Stregoneria, con recupero nei riposi brevi e lunghi. Se ne possono aggiungere altre.
+- Armatura e scudo determinano la classe armatura. Sono selezionabili anche le armature possedute dal personaggio nel mondo.
+
+**Avventure e missioni**
+
+- Ogni scena può contenere un testo da leggere, note riservate, avversari e tesoro. I dettagli compaiono durante il gioco e gli avversari generano lo scontro.
+- Diramazioni delle missioni: per ognuna si indicano quelle che si aprono in caso di successo o di fallimento. Lo schema distingue le missioni in attesa e quelle non più raggiungibili, che non vengono proposte e non impediscono di concludere l'avventura.
+
+**Grafici**
+
+- Mappa dei rapporti: ogni fazione è un'area che contiene i propri membri; selezionando un nome si leggono i suoi rapporti sulle linee.
+- Albero genealogico con ritratti, coppie e linee di discendenza.
+- Linea del tempo con epoche a fasce, eventi sopra e sotto l'asse e collegamenti tra cause ed effetti.
+- Grafo di Obsidian preimpostato nei vault nuovi: un colore per tipo di nota, cartelle di servizio escluse.
+
+**Correzioni**
+
+- Dati dell'SRD: slot e incantesimi preparati di chierico, paladino e stregone; usi di Incanalare Divinità; Punti Concentrazione del monaco; classe armatura dell'armatura di cuoio borchiato.
+- Rinominare una scena non ne perde i collegamenti.
+
 ## 0.6.0
 
 Creazione guidata dei personaggi, contenuti personalizzati nel catalogo, schema delle avventure e nuovo aspetto dell'interfaccia.

@@ -298,7 +298,62 @@ await dentro(async (n) => {
     { genere: "documento", foglio: "lettera", in_breve: "Mai spedita" },
     "\n## Per i giocatori\n\nFratello mio,\n\nnon tornare per la primavera. Ho spento la lanterna, e non la riaccenderò: la notte del sette, quando l'ho girata verso il largo, **qualcosa ha risposto**.\n\nNon era una nave. Batteva tre colpi, come noi.\n\nBrucia questa lettera, e di' a tutti che è finito l'olio.\n\n*Livia*\n",
   );
+  // Una casata, le sue rivali, la storia e le missioni che si aprono l'una dall'altra: quello che si vede nei grafici.
+  const P = (nome, f) => c("personaggio", nome, { genere: "comparsa", ...f });
+  await c("fazione", "Corsari di Cenere", { genere: "criminale", nemico_di: L("Gilda del sale") });
+  await c("fazione", "Ordine della Lanterna", { genere: "ordine", alleato_di: L("Casa Morel") });
+  await P("Ottavia Morel", {
+    stato: "morto",
+    fa_parte_di: L("Casa Morel"),
+    genitore_di: L("Corrado Morel", "Zelda Morel"),
+  });
+  await P("Dario Lume", { stato: "morto", ama: L("Ottavia Morel"), genitore_di: L("Corrado Morel", "Zelda Morel") });
+  await P("Corrado Morel", {
+    fa_parte_di: L("Casa Morel"),
+    genitore_di: L("Livia Morel", "Elio Morel"),
+    nemico_di: L("Bastiano Ferro"),
+  });
+  await P("Agnese Ferro", {
+    ama: L("Corrado Morel"),
+    fa_parte_di: L("Gilda del sale"),
+    genitore_di: L("Livia Morel", "Elio Morel"),
+  });
+  await P("Zelda Morel", { fa_parte_di: L("Ordine della Lanterna") });
+  await P("Elio Morel", { fa_parte_di: L("Corsari di Cenere"), alleato_di: L("Livia Morel") });
+  await P("Capitan Brace", { fa_parte_di: L("Corsari di Cenere"), nemico_di: L("Bastiano Ferro") });
+  await c("epoca", "Prima cenere", { inizio: "610", fine: "842" });
+  await c("epoca", "Pace dei porti", { inizio: "842", fine: "1009" });
+  await c("epoca", "Anni del sale", { inizio: "998" });
+  for (const [nome, quando, causa] of [
+    ["Il risveglio del vulcano", "3 maggio 842", ["Fondazione di Porto Morgana"]],
+    ["Fondazione di Porto Morgana", "20 giugno 845", []],
+    ["Si accende il faro", "12 aprile 851", []],
+    ["La gilda compra le saline", "8 gennaio 998", ["Rivolta dei salinai"]],
+    ["Rivolta dei salinai", "2 ottobre 1009", []],
+    ["Il faro si spegne", "9 febbraio 1021", ["Tre navi scomparse"]],
+    ["Tre navi scomparse", "28 febbraio 1021", []],
+  ])
+    await c("evento", nome, { quando, ...(causa.length && { causa: L(...causa) }) });
+  const faro = { avventura: L("Il faro spento") };
+  for (const [nome, status, riesce, fallisce] of [
+    ["Salire al faro", "done", ["Le tre navi"], ["L'asta del faro"]],
+    ["L'asta del faro", "hidden", [], []],
+    ["Riaccendere la lanterna", "hidden", ["Quello che risponde"], []],
+    ["Il blocco del porto", "hidden", ["Quello che risponde"], ["Quello che risponde"]],
+    ["Quello che risponde", "hidden", [], []],
+  ])
+    await c("missione", nome, {
+      ...faro,
+      status,
+      ...(riesce.length && { riesce: L(...riesce) }),
+      ...(fallisce.length && { fallisce: L(...fallisce) }),
+    });
   await new Promise((ok) => setTimeout(ok, 2500));
+  await n.note.cambiaFm(n.indice.tutte().find((x) => x.nome === "Le tre navi").file, (fm) => {
+    fm.riesce = L("Riaccendere la lanterna");
+    fm.fallisce = L("Il blocco del porto");
+  });
+  await new Promise((ok) => setTimeout(ok, 800));
   const trova = (x) => n.indice.tutte().find((y) => y.nome === x);
   await n.stemmi.salva(trova("Casa Morel"), {
     ...{ scudo: "gotico", campo: "partito", colori: ["azzurro", "argento"], pezza: "", colore_pezza: "oro" },
@@ -406,6 +461,53 @@ await foto("rapporti", async () => {
   await x.evaluate((e) => e.scrollIntoView({ block: "start" }));
   await attendi(300);
   return scatto(x, 10);
+});
+await foto("diramazioni", async () => {
+  await schermo(1180, 1300);
+  await nota("Il faro spento");
+  await linguetta("Schema");
+  await attendi(700);
+  await qui(".gdr-diramazioni").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await attendi(400);
+  return scatto(qui(".gdr-diramazioni"), 14);
+});
+await foto("famiglia", async () => {
+  await nota("Livia Morel");
+  await linguetta("Rapporti");
+  await attendi(700);
+  await qui(".gdr-famiglia").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await attendi(400);
+  return scatto(qui(".gdr-famiglia"), 14);
+});
+await foto("cronologia", async () => {
+  await comando("home");
+  await attendi(800);
+  await qui("button", { hasText: "Cronologia" }).first().click();
+  await qui("button", { hasText: "Linea del tempo" }).click();
+  await attendi(900);
+  return scatto(qui(".gdr-linea"), 10);
+});
+await foto("incantesimo", async () => {
+  await schermo(1180, 860);
+  await dentro(async (n) => {
+    const t = n.indice.tutte().find((x) => x.nome === "Tobia Quercia");
+    await n.agganci.tutti(t, {
+      ...{ slot: { 1: 4, 2: 2 }, slot_usati: { 1: 1 } },
+      preparati: ["Fiamma sacra", "Guida", "Luce", "Benedizione", "Cura ferite", "Dardo tracciante", "Aiuto"],
+    });
+  });
+  await attendi(900);
+  await nota("Tobia Quercia");
+  await linguetta("Statistiche");
+  await qui(".gdr-magia")
+    .first()
+    .evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await qui(".gdr-magia button", { hasText: "Dardo tracciante" }).click();
+  await attendi(900);
+  const x = await scatto();
+  await pagina.keyboard.press("Escape");
+  await attendi(400);
+  return x;
 });
 await foto("esagoni", async () => {
   await schermo(1180, 1300);

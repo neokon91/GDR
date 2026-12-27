@@ -33,7 +33,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 - **Relazioni:** citare una nota nel testo con `[[` e scegliere il tipo di relazione in fondo alla pagina. La relazione inversa è automatica. La matita permette di indicare ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Nota del mondo:** contiene premessa, caratteristiche, conoscenze comuni e argomenti esclusi. La sua mappa e la sua immagine compaiono nella Home.
 - **Da completare** segnala gli elementi mancanti, per esempio antagonisti senza un piano o indagini con pochi indizi. **Da continuare** elenca le note incomplete.
-- **Rapporti** rappresenta alleanze e ostilità. Per i personaggi con genitori o figli è disponibile l'albero genealogico.
+- **Rapporti** rappresenta le fazioni con i propri membri, le alleanze e le ostilità. Per i personaggi con genitori o figli è disponibile l'albero genealogico.
 - **Conseguenze:** quando un personaggio muore o un luogo viene distrutto, la nota elenca gli elementi interessati.
 
 ## Schede
@@ -51,6 +51,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 - **Stemmi:** nelle fazioni, selezionare il riquadro accanto al nome.
 - **Incorporamento:** `![[Nome]]` mostra una scheda ridotta in un'altra nota.
 - **Creazione guidata:** classe, specie e background dal catalogo; punteggi con serie standard, acquisto a punti o dadi. Punti ferita, classe armatura, tiri salvezza e abilità sono calcolati.
+- **Avanzamento di livello:** nella linguetta «Statistiche», con le scelte previste dalla classe. Incantesimi, slot, risorse e riposi si gestiscono nella stessa pagina.
 - **Numeri del gruppo:** griglia per inserire i valori di tutti i personaggi.
 - **Tratti caratteriali:** per sostituire le voci predefinite, creare una nota Tabella con uno dei nomi seguenti: Credenze, Legami, Paure, Difetti, Limiti, Questioni in sospeso, Eventi del passato, Istinti, Frasi tipiche, Aspetti, Modi di fare, Obiettivi.
 
@@ -77,6 +78,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 - **Proposte dal mondo:** scene delle avventure, orologi, missioni, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 - **Avventure:** raccolgono missioni, avversari, scene e possibili conclusioni. «Stampa l'avventura» genera un documento per il master.
+- **Diramazioni delle missioni:** per ogni missione si indicano quelle che si aprono in caso di successo o di fallimento.
 - **Schema delle scene:** rappresenta le scene e gli indizi che le collegano. Ogni scena deve citare un `[[luogo]]` o una `[[persona]]`. Sono evidenziate in rosso le scene irraggiungibili e in arancione quelle con un solo indizio.
 - **Condivisione:** «Condividi con un master» esporta l'avventura nella cartella `Documenti`. Per importarla si usa il comando «Importa un'avventura».
 - **Scontri:** i partecipanti si aggiungono con la sintassi `goblin x3` o `lupo x2d4`. «Suggerisci avversari» propone gruppi in base a terreno e livello. Con D&D 5.5e è calcolata la difficoltà.

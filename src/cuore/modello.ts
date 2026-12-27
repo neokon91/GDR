@@ -403,6 +403,7 @@ const PANNELLI = [
   "campagna",
   "avventura",
   "schema",
+  "diramazioni",
   "incontro",
   "influenza",
   "posizione",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { disponi, piuLegate, unisci, type Arco } from "../cuore/grafo";
+import { curva, disponi, piuLegate, unisci, type Arco } from "../cuore/grafo";
+import { nomeDa } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { iniziali } from "./volto";
@@ -7,16 +8,30 @@ import { Icona, LinkNota } from "./comuni";
 
 const TIPI = ["fazione", "personaggio"];
 /** Su un foglio stretto ci stanno meno nomi, scritti più grandi. */
-const LARGO = { w: 1000, h: 680, carattere: 17, quante: 40 },
-  STRETTO = { w: 420, h: 620, carattere: 15, quante: 16 };
-const CORTO = 22;
-/** Quanto è grande un volto. */
-const R = 22;
-const breve = (s: string) => (s.length > CORTO ? `${s.slice(0, CORTO - 1)}…` : s);
+const LARGO = { w: 940, nome: 124, raggio: 25, carattere: 14, quante: 40 },
+  STRETTO = { w: 400, nome: 112, raggio: 24, carattere: 14, quante: 16 };
+/** I colori delle isole. Verde e rosso restano ad alleati e nemici. */
+const TINTE = ["purple", "cyan", "orange", "pink", "blue", "yellow"];
 
-/** Chi sta con chi, e chi contro: fazioni e personaggi. Un clic su un nome mostra solo i suoi rapporti. */
+/** «Lisandro Valdrin» va a capo fra due parole; un nome lungo si accorcia. */
+function righe(nome: string, larga: number): string[] {
+  const out: string[] = [];
+  for (const x of nome.split(" ")) {
+    const ultima = out[out.length - 1];
+    if (ultima !== undefined && `${ultima} ${x}`.length <= larga) out[out.length - 1] = `${ultima} ${x}`;
+    else out.push(x);
+  }
+  const due = out.length > 2 ? [out[0]!, `${out[1]}…`] : out;
+  return due.map((x) => (x.length > larga + 2 ? `${x.slice(0, larga + 1)}…` : x));
+}
+
+/**
+ * Chi sta con chi, e chi contro. Ogni fazione è un'isola coi suoi dentro; le linee sono gli altri rapporti. Un clic su
+ * un nome tiene accesi solo i suoi, e dice quali sono.
+ */
 export function Rete({ p }: { p: Nucleo }) {
   const [centro, setCentro] = useState(""),
+    [sopra, setSopra] = useState(""),
     [soloFazioni, setSoloFazioni] = useState(false),
     [stretta, setStretta] = useState(false),
     r = useRef<HTMLDivElement>(null);
@@ -27,78 +42,118 @@ export function Rete({ p }: { p: Nucleo }) {
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  const misura = stretta ? STRETTO : LARGO;
+  const m = stretta ? STRETTO : LARGO,
+    R = m.raggio;
   const note = new Map(
     p.indice
       .tutte()
       .filter((n) => (soloFazioni ? n.tipo === "fazione" : TIPI.includes(n.tipo)))
       .map((n) => [n.file.path, n]),
   );
+  // La fazione di ognuno: la prima, se ne ha più d'una. Le altre restano linee.
+  const isola = new Map<string, string>();
   const tutti = unisci(
     [...note.values()].flatMap((n) =>
-      p.indice.legami(n).flatMap((l): Arco[] =>
-        l.inversa || l.finito || !l.altra || !note.has(l.altra.file.path)
-          ? []
-          : [
-              {
-                a: n.file.path,
-                b: l.altra.file.path,
-                tono: l.relazione.tono,
-                nomi: [`${n.nome} · ${l.etichetta.toLowerCase()} · ${l.altra.nome}`],
-              },
-            ],
-      ),
+      p.indice.legami(n).flatMap((l): Arco[] => {
+        if (l.inversa || l.finito || !l.altra || !note.has(l.altra.file.path)) return [];
+        if (l.relazione.id === "fa_parte_di" && n.tipo === "personaggio" && !isola.has(n.file.path))
+          isola.set(n.file.path, l.altra.file.path);
+        return [
+          {
+            a: n.file.path,
+            b: l.altra.file.path,
+            tono: l.relazione.tono,
+            visto: {
+              [n.file.path]: l.etichetta.toLowerCase(),
+              [l.altra.file.path]: nomeDa(l.relazione, n.tipo, true).toLowerCase(),
+            },
+            nomi: [`${n.nome} · ${l.etichetta.toLowerCase()} · ${l.altra.nome}`],
+          },
+        ];
+      }),
     ),
   );
-  const nota = note.get(centro);
-  const suoi = nota ? tutti.filter((x) => x.a === centro || x.b === centro) : tutti;
-  const visti = nota
-    ? [centro, ...piuLegate(suoi, misura.quante).filter((x) => x !== centro)]
-    : piuLegate(suoi, misura.quante);
-  // In pochi, un foglio basso: vicini si legge meglio.
-  const foglio = { ...misura, h: Math.min(misura.h, 240 + visti.length * (stretta ? 40 : 30)) };
-  const dentro = new Set(visti);
-  const archi = (nota ? tutti : suoi).filter((x) => dentro.has(x.a) && dentro.has(x.b));
+  const nota = note.get(centro),
+    suoi = nota ? tutti.filter((x) => x.a === centro || x.b === centro) : [],
+    base = piuLegate(tutti, m.quante);
+  // Se un suo rapporto è rimasto fuori dalla mappa, si disegnano solo i suoi: altrimenti nessuno si sposta.
+  const manca = suoi.some((x) => !base.includes(x.a) || !base.includes(x.b)),
+    visti = manca ? [centro, ...piuLegate(suoi, m.quante).filter((x) => x !== centro)] : base,
+    dentro = new Set(visti),
+    archi = tutti.filter((x) => dentro.has(x.a) && dentro.has(x.b));
+  const di = (id: string) => isola.get(id),
+    // Chi appartiene sta già dentro l'isola: la linea in più è solo rumore, se non dice altro.
+    eDentro = (x: Arco) => !x.tono && x.nomi.length === 1 && (di(x.a) === x.b || di(x.b) === x.a);
   // Il disegno costa: si rifà solo quando cambiano le note o le linee.
-  const chiave = `${foglio.w}|${foglio.h}|${visti.join("|")}|${archi.map((x) => `${x.a}>${x.b}`).join("|")}`;
-  const posti = useMemo(() => disponi(visti, archi, foglio.w, foglio.h, foglio.carattere * 5), [chiave]);
-  const quanti = new Set(tutti.flatMap((x) => [x.a, x.b])).size;
+  const chiave = `${m.w}|${visti.map((x) => `${x}<${di(x) ?? ""}`).join("|")}|${archi.map((x) => `${x.a}>${x.b}${x.tono}${x.nomi.length}`).join("|")}`;
+  const { mappa, linee } = useMemo(() => {
+    const mappa = disponi(visti, archi, di, m),
+      punto = (id: string) => mappa.posti.get(id)!;
+    return {
+      mappa,
+      linee: archi
+        .filter((x) => !eDentro(x))
+        .map((x) => ({
+          x,
+          c: curva(punto(x.a), punto(x.b), visti.filter((id) => id !== x.a && id !== x.b).map(punto), R),
+        })),
+    };
+  }, [chiave]);
+  const quanti = new Set(tutti.flatMap((x) => [x.a, x.b])).size,
+    acceso = centro || sopra,
+    vicini = new Set(archi.flatMap((x) => (x.a === acceso ? [x.b] : x.b === acceso ? [x.a] : []))),
+    lontano = (id: string) => (acceso && id !== acceso && !vicini.has(id) ? "gdr-lontano" : ""),
+    tocca = (x: Arco) => x.a === acceso || x.b === acceso;
+  const tinta = new Map(mappa.isole.filter((x) => x.quanti).map((x, i) => [x.id, TINTE[i % TINTE.length]!])),
+    colore = (id: string) => {
+      const c = tinta.get(id) ?? tinta.get(di(id) ?? "");
+      return c && { "--gdr-tinta": `var(--color-${c})` };
+    };
   const nodo = (n: Nota) => {
-    const { x, y } = posti.get(n.file.path)!,
+    const id = n.file.path,
+      { x, y } = mappa.posti.get(id)!,
       figura = p.note.figura(n),
-      apri = () => setCentro(n.file.path === centro ? "" : n.file.path);
+      fazione = n.tipo === "fazione",
+      scegli = () => setCentro(id === centro ? "" : id);
     return (
       <g
-        key={n.file.path}
-        class={`gdr-nodo gdr-nodo-${n.tipo} ${n.file.path === centro ? "gdr-centro" : ""}`}
+        key={id}
+        class={`gdr-nodo gdr-nodo-${n.tipo} ${id === centro ? "gdr-centro" : ""} ${lontano(id)}`}
+        style={colore(id)}
         role="button"
         tabindex={0}
         aria-label={n.nome}
-        aria-pressed={n.file.path === centro}
+        aria-pressed={id === centro}
         transform={`translate(${x} ${y})`}
-        onClick={apri}
+        onClick={(e) => (e.stopPropagation(), scegli())}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setSopra(id)}
+        onPointerLeave={() => setSopra("")}
         onKeyDown={(e) => {
           if (e.key !== "Enter" && e.key !== " ") return;
           e.preventDefault();
-          apri();
+          scegli();
         }}
       >
         <title>{n.nome}</title>
-        {n.tipo === "fazione" ? <rect x={-R} y={-R} width={R * 2} height={R * 2} rx="7" /> : <circle r={R} />}
+        {fazione ? <rect x={-R} y={-R} width={R * 2} height={R * 2} rx="9" /> : <circle r={R} />}
         {figura ? (
           <image
             href={figura}
-            {...{ x: -R + 3, y: -R + 3, width: R * 2 - 6, height: R * 2 - 6 }}
-            preserveAspectRatio={n.tipo === "fazione" ? "xMidYMid meet" : "xMidYMin slice"}
-            style={{ clipPath: n.tipo === "fazione" ? "none" : "circle(50%)" }}
+            {...{ x: -R + 2, y: -R + 2, width: R * 2 - 4, height: R * 2 - 4 }}
+            preserveAspectRatio={fazione ? "xMidYMid meet" : "xMidYMin slice"}
+            style={{ clipPath: fazione ? "none" : "circle(50%)" }}
           />
         ) : (
           <text class="gdr-sigla" y={R * 0.32} text-anchor="middle" font-size={R * 0.9}>
             {iniziali(n.nome)}
           </text>
         )}
-        <text y={R + foglio.carattere + 3} text-anchor="middle" font-size={foglio.carattere}>
-          {breve(n.nome)}
+        <text class="gdr-nome" text-anchor="middle" font-size={m.carattere}>
+          {righe(n.nome, 15).map((t, i) => (
+            <tspan key={i} x="0" y={R + m.carattere + 3 + i * m.carattere * 1.12}>
+              {t}
+            </tspan>
+          ))}
         </text>
       </g>
     );
@@ -123,22 +178,61 @@ export function Rete({ p }: { p: Nucleo }) {
             Solo le fazioni
           </label>
         )}
+        <button
+          class="gdr-lieve gdr-piccolo"
+          title="Il grafo di Obsidian: tutte le note e tutti i link, un colore per tipo"
+          onClick={() => void p.app.workspace.getLeaf("tab").setViewState({ type: "graph", active: true })}
+        >
+          <Icona nome="git-fork" /> Tutte le note
+        </button>
         <span class="gdr-legenda">
           <i class="gdr-amico" /> alleati <i class="gdr-ostile" /> nemici <i /> altri rapporti
         </span>
       </div>
       {archi.length ? (
-        <svg viewBox={`0 -6 ${foglio.w} ${foglio.h + 26}`} role="group" aria-label="Mappa dei rapporti">
-          {archi.map((x) => {
-            const a = posti.get(x.a)!,
-              b = posti.get(x.b)!;
-            return (
-              <line key={`${x.a}>${x.b}`} class={x.tono && `gdr-${x.tono}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
-                <title>{x.nomi.join("\n")}</title>
-              </line>
-            );
-          })}
+        <svg
+          viewBox={`-8 -8 ${mappa.w + 16} ${mappa.h + 16}`}
+          class={acceso ? "gdr-acceso" : ""}
+          style={{ maxHeight: `${Math.round((mappa.h + 16) * 1.25)}px` }}
+          role="group"
+          aria-label="Mappa dei rapporti"
+          onClick={() => setCentro("")}
+        >
+          {mappa.isole.map(
+            (x) =>
+              x.quanti > 0 && (
+                <circle key={x.id} class="gdr-isola" style={colore(x.id)} cx={x.x} cy={x.y} r={x.r - 4} />
+              ),
+          )}
+          {linee.map(({ x, c }) => (
+            <path
+              key={`${x.a}>${x.b}`}
+              class={`gdr-filo ${x.tono && `gdr-${x.tono}`} ${acceso && !tocca(x) ? "gdr-lontano" : ""}`}
+              d={c.d}
+            >
+              <title>{x.nomi.join("\n")}</title>
+            </path>
+          ))}
           {visti.map((id) => nodo(note.get(id)!))}
+          {/* Sopra a tutto: che rapporto è, solo per chi si è scelto. */}
+          {centro &&
+            linee
+              // Fra due vicini non c'è posto: lo dice l'elenco sotto.
+              .filter(({ x, c }) => tocca(x) && c.lunga > m.nome * 1.3)
+              .map(({ x, c }) => (
+                <text
+                  key={`${x.a}>${x.b}`}
+                  class={`gdr-rapporto ${x.tono && `gdr-${x.tono}`}`}
+                  x={c.x}
+                  y={c.y}
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  font-size={m.carattere - 2}
+                >
+                  {x.visto?.[centro]}
+                  {x.nomi.length > 1 && ` +${x.nomi.length - 1}`}
+                </text>
+              ))}
         </svg>
       ) : (
         <p class="gdr-piano">

@@ -39,6 +39,8 @@ I campi di tipo `righe` sono elenchi con stato, salvati come testo: `[x] Brucian
 
 - **Campagne:** le informazioni relative a un gruppo sono nella nota `campagna` (`rapporti`, `svelate`, `scoperti`, `oggi`), quelle comuni nella nota del mondo. `Indice.sovrapponi` le unisce in lettura; la scrittura avviene tramite `Campagne.segna`.
 - **Avventure:** missioni e sessioni fanno riferimento all'avventura con la relazione `avventura` e restano note indipendenti.
+- **Scene:** l'elenco è nel campo `scene`; testo da leggere, note, avversari e tesoro sono nel blocco `gdr-scene`, riconosciuti dal testo della scena.
+- **Diramazioni:** le relazioni `riesce` e `fallisce` tra missioni. `cuore/diramazioni.ts` ne ricava le missioni aperte, in attesa o non raggiungibili, senza modificare `status`.
 - **Stanze:** sono salvate nel blocco `gdr-stanze` del luogo. Una stanza può diventare una nota di genere `stanza`.
 - **Bottino:** `spartito` registra l'assegnazione degli oggetti; `cassa` i fondi del gruppo.
 - **Ereditarietà:** usanze, divieti e leggi sono letti da cultura, popolo, divinità e luoghi superiori tramite `servizi/eredita.ts`, senza essere copiati.

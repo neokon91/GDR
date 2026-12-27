@@ -776,84 +776,268 @@
   align-items: baseline;
   margin: 0;
 }
+/* La linea del tempo: fasce delle epoche, asse, fili e carte, dal fondo in su. */
 .gdr-linea {
   overflow-x: auto;
-  padding-block: var(--size-4-2);
+  padding: var(--size-4-2) 0;
   overscroll-behavior-x: contain;
+  background: radial-gradient(circle, var(--background-modifier-border) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
 }
 .gdr-linea > div {
   position: relative;
 }
-.gdr-linea button {
+.gdr-linea > div > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gdr-linea > div > svg path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gdr-tinta) 60%, transparent);
+  stroke-width: 1.6;
+}
+.gdr-linea > div > svg circle {
+  fill: var(--background-primary);
+  stroke: var(--gdr-tinta);
+  stroke-width: 3;
+}
+.gdr-linea > div > svg path.gdr-causa {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+.gdr-linea .gdr-lontano {
+  opacity: 0.25;
+}
+.gdr .gdr-linea button {
   position: absolute;
   justify-content: start;
-  height: auto;
   min-height: 0;
-  box-shadow: none;
+  max-height: none;
 }
-.gdr-linea button.gdr-epoca {
-  height: 24px;
-  max-height: 24px;
+.gdr .gdr-linea button.gdr-epoca {
   padding: 0 var(--size-4-2);
   overflow: clip;
-  border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
   color: var(--text-normal);
   font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  background: color-mix(in srgb, var(--gdr-tinta) 26%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--gdr-tinta) 50%, transparent);
+  border-radius: var(--radius-s);
+  box-shadow: none;
 }
-/* Il nome di un'epoca lunga resta in vista mentre si scorre. */
 .gdr-epoca span {
   position: sticky;
   left: var(--size-4-2);
+  white-space: nowrap;
+}
+.gdr-epoca small {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr-fascia {
+  position: absolute;
+  bottom: 0;
+  background: color-mix(in srgb, var(--gdr-tinta) 9%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--gdr-tinta) 35%, transparent);
+}
+/* Un'epoca che dura ancora non ha un bordo a destra. */
+.gdr-fascia.gdr-aperta {
+  border-right: 0;
+}
+.gdr-domani {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--text-faint) 14%, transparent) 7px 8px
+  );
 }
 .gdr-asse {
   position: absolute;
   width: 100%;
-  border-top: 2px solid var(--background-modifier-border-hover);
+  height: 3px;
+  background: var(--text-faint);
+  border-radius: 2px;
 }
 .gdr-salto {
   position: absolute;
-  transform: translateX(-50%);
-  padding-inline: var(--size-4-1);
-  background: var(--background-primary);
-  color: var(--text-faint);
+  padding-inline: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 18px;
   white-space: nowrap;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: 9px;
+  transform: translateX(-50%);
 }
 .gdr-linea-oggi {
   position: absolute;
-  inset-block: 0;
-  border-left: 2px dashed var(--interactive-accent);
+  bottom: 0;
+  border-left: 2px solid var(--gdr-accento);
 }
 .gdr-linea-oggi small {
   position: absolute;
-  bottom: 0;
-  left: 4px;
+  bottom: 2px;
+  left: 0;
+  padding: 0 var(--size-4-2);
+  color: var(--text-on-accent);
   font-weight: var(--font-semibold);
-  color: var(--text-accent);
+  background: var(--interactive-accent);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
 }
-.gdr-linea button.gdr-momento {
+.gdr .gdr-linea button.gdr-momento {
   display: flex;
-  gap: var(--size-4-1);
-  align-items: start;
-  padding: 2px 4px 2px 0;
-  /* Sopra il segno di oggi: il nome si legge. */
-  background: var(--background-primary);
-  line-height: 1.25;
+  gap: var(--size-4-2);
+  align-items: center;
+  padding: var(--size-4-1) var(--size-4-2);
+  line-height: 1.2;
   text-align: start;
-  transform: translateX(-8px);
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-left: 4px solid var(--gdr-tinta);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.gdr .gdr-linea button.gdr-momento:hover {
+  z-index: 1;
+  border-color: var(--gdr-tinta);
 }
 .gdr-momento svg {
+  flex: none;
   width: 16px;
   height: 16px;
-  color: var(--text-accent);
+  color: var(--gdr-tinta);
 }
-.gdr-momento span {
-  display: grid;
+.gdr-momento b {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: var(--font-ui-small);
-  white-space: nowrap;
+  font-weight: var(--font-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .gdr-momento small {
   color: var(--text-muted);
+}
+/* Le missioni e le loro diramazioni. Il colore del bordo dice a che punto è ognuna. */
+.gdr-diramazioni {
+  overflow-x: auto;
+  padding: var(--size-4-2) 2px;
+}
+.gdr-diramazioni > div {
+  position: relative;
+  margin-inline: auto;
+}
+.gdr-diramazioni svg {
+  overflow: visible;
+}
+.gdr-diramazioni > div > svg {
+  position: absolute;
+  inset: 0;
+}
+.gdr-diramazioni button.gdr-missione {
+  position: absolute;
+}
+.gdr button.gdr-missione {
+  --gdr-tinta: var(--text-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  justify-content: center;
+  max-height: none;
+  padding: var(--size-4-1) var(--size-4-2);
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-left: 4px solid var(--gdr-tinta);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.gdr button.gdr-missione.gdr-open {
+  --gdr-tinta: var(--color-blue);
+}
+.gdr button.gdr-missione.gdr-active {
+  --gdr-tinta: var(--color-orange);
+  background: color-mix(in srgb, var(--color-orange) 10%, var(--background-primary));
+}
+.gdr button.gdr-missione.gdr-done {
+  --gdr-tinta: var(--color-green);
+}
+.gdr button.gdr-missione.gdr-failed {
+  --gdr-tinta: var(--color-red);
+}
+.gdr button.gdr-missione.gdr-sorte-persa {
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border-style: dashed;
+  box-shadow: none;
+}
+.gdr button.gdr-missione[aria-pressed="true"] {
+  color: var(--text-normal);
+  box-shadow: 0 0 0 2px var(--gdr-accento);
+}
+.gdr-missione > span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: var(--font-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.gdr-missione > small {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--text-muted);
+}
+.gdr-missione > small svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gdr-tinta);
+}
+.gdr-missioni-sole {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.gdr-ramo {
+  --gdr-tinta: var(--text-faint);
+}
+.gdr-ramo.gdr-riesce {
+  --gdr-tinta: var(--color-green);
+}
+.gdr-ramo.gdr-fallisce {
+  --gdr-tinta: var(--color-red);
+}
+.gdr-ramo > path {
+  fill: none;
+  stroke: var(--gdr-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gdr-ramo.gdr-fallisce > path:first-child {
+  stroke-dasharray: 2 6;
+  stroke-width: 2.6;
+}
+.gdr-ramo.gdr-presa > path:first-child {
+  stroke-width: 3.6;
+}
+.gdr-ramo > path.gdr-punta {
+  fill: var(--gdr-tinta);
+  stroke: none;
+}
+.gdr-ramo.gdr-lontano {
+  opacity: 0.25;
 }
 .gdr-quando {
   flex: 0 0 11rem;
@@ -1749,59 +1933,159 @@ button.gdr-dado {
   width: 100%;
   height: auto;
   margin: var(--size-4-2) 0;
+  background: radial-gradient(circle, var(--background-modifier-border) 1px, transparent 1.4px) 0 0 / 22px 22px;
   border: 1px solid var(--gdr-bordo);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-l);
 }
-.gdr-rete line {
-  stroke: var(--text-faint);
-  stroke-width: 1.2;
+.gdr-isola {
+  fill: color-mix(in srgb, var(--gdr-tinta) 9%, var(--background-primary));
+  stroke: color-mix(in srgb, var(--gdr-tinta) 38%, transparent);
+  stroke-width: 1.5;
 }
-.gdr-rete line.gdr-amico {
+.gdr-filo {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-faint) 75%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transition: opacity 0.15s;
+}
+.gdr-filo.gdr-amico {
   stroke: var(--color-green);
-  stroke-width: 2.5;
+  stroke-width: 2.6;
 }
-.gdr-rete line.gdr-ostile {
+.gdr-filo.gdr-ostile {
   stroke: var(--color-red);
-  stroke-width: 2.5;
-  stroke-dasharray: 7 5;
+  stroke-dasharray: 2 7;
+  stroke-width: 3.2;
+}
+.gdr-acceso .gdr-filo:not(.gdr-lontano) {
+  stroke-width: 3.4;
 }
 .gdr-nodo {
+  --gdr-tinta: var(--color-base-60);
   cursor: pointer;
+  transition: opacity 0.15s;
+}
+.gdr-rete .gdr-lontano {
+  opacity: 0.16;
 }
 /* La stessa faccia che la nota ha altrove: ritratto, stemma o monogramma. */
 .gdr-nodo > :is(circle, rect) {
-  fill: color-mix(in srgb, var(--color-blue) 22%, var(--background-primary));
-  stroke: var(--color-blue);
-  stroke-width: 1.6;
+  fill: color-mix(in srgb, var(--gdr-tinta) 20%, var(--background-primary));
+  stroke: var(--gdr-tinta);
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 20%));
 }
-.gdr-nodo > rect {
-  fill: color-mix(in srgb, var(--color-purple) 20%, var(--background-primary));
-  stroke: var(--color-purple);
+.gdr-nodo-fazione > rect {
+  fill: var(--gdr-tinta);
 }
 .gdr-nodo > text.gdr-sigla {
-  fill: color-mix(in srgb, var(--color-blue) 80%, var(--text-normal));
+  fill: color-mix(in srgb, var(--gdr-tinta) 65%, var(--text-normal));
   stroke: none;
 }
-.gdr-nodo > rect ~ text.gdr-sigla {
-  fill: color-mix(in srgb, var(--color-purple) 80%, var(--text-normal));
+.gdr-nodo-fazione > text.gdr-sigla {
+  fill: var(--background-primary);
 }
 .gdr-antico .gdr-nodo > text.gdr-sigla {
   font-family: "GDR Fell", var(--font-text);
 }
-.gdr-nodo text {
+.gdr-nome,
+.gdr-rapporto {
   fill: var(--text-normal);
   paint-order: stroke;
   stroke: var(--background-primary);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
-.gdr-nodo:hover text,
-.gdr-centro text {
+.gdr-nodo-fazione .gdr-nome,
+.gdr-nodo:hover .gdr-nome,
+.gdr-centro .gdr-nome {
   font-weight: var(--font-semibold);
+}
+.gdr-rapporto {
+  font-weight: var(--font-semibold);
+  pointer-events: none;
+}
+.gdr-rapporto.gdr-amico {
+  fill: color-mix(in srgb, var(--color-green) 70%, var(--text-normal));
+}
+.gdr-rapporto.gdr-ostile {
+  fill: color-mix(in srgb, var(--color-red) 80%, var(--text-normal));
+}
+.gdr-centro > :is(circle, rect) {
+  stroke-width: 4;
 }
 .gdr-nodo:focus-visible {
   outline: 2px solid var(--gdr-accento);
   outline-offset: 4px;
+}
+/* L'albero di famiglia: le carte sopra le linee. */
+.gdr-albero {
+  overflow-x: auto;
+  padding: var(--size-4-2) 2px var(--size-4-3);
+}
+.gdr-albero > div {
+  position: relative;
+  margin-inline: auto;
+}
+.gdr-albero svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.gdr-albero > div > svg > path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, var(--background-modifier-border));
+  stroke-width: 2;
+}
+.gdr-albero > div > svg > path.gdr-coppia {
+  stroke-width: 3;
+}
+.gdr .gdr-albero button.gdr-parente {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  align-items: center;
+  justify-content: flex-start;
+  max-height: none;
+  padding: var(--size-4-2) var(--size-4-1) 0;
+  line-height: 1.2;
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+.gdr .gdr-albero button.gdr-parente:hover {
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr .gdr-albero button.gdr-parente[aria-current="true"] {
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 10%, var(--background-primary));
+  border: 2px solid var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-parente > .gdr-volto {
+  width: 3.25rem;
+  border-radius: 50%;
+}
+.gdr-parente > .gdr-volto > svg {
+  position: static;
+}
+.gdr-parente > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-ui-smaller);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* La carta resta piena, o si vedrebbe la linea che le passa dietro. */
+.gdr .gdr-albero button.gdr-parente.gdr-finito {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.gdr-parente.gdr-finito > .gdr-volto {
+  filter: grayscale(1);
+  opacity: 0.6;
 }
 .gdr-legenda {
   display: inline-flex;
@@ -2329,33 +2613,6 @@ button.gdr-dado {
   padding-left: var(--size-4-5);
 }
 /* L'albero di famiglia: una generazione per riga, unite da un filo. */
-.gdr-generazione {
-  display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
-  gap: var(--size-4-2);
-  align-items: center;
-}
-.gdr-generazione > span {
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-}
-.gdr-generazione > div {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-4-2);
-  padding: var(--size-4-1) 0 var(--size-4-1) var(--size-4-3);
-  border-left: 2px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
-}
-.gdr-generazione > div > * {
-  padding: 2px var(--size-4-2);
-  background: var(--background-primary);
-  border: 1px solid var(--gdr-bordo);
-  border-radius: var(--radius-s);
-}
-.gdr-generazione b {
-  border-color: var(--gdr-tinta, var(--gdr-accento));
-}
 .gdr-periodo > summary {
   padding-block: var(--size-4-1);
   font-weight: var(--font-semibold);
@@ -3250,7 +3507,7 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   min-width: 1.6rem;
   color: var(--text-muted);
 }
-.gdr .gdr-slot button {
+.gdr .gdr-slot > span > button:not(.gdr-x) {
   flex: none;
   width: 1.15rem;
   min-width: 0;
@@ -3262,10 +3519,10 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   border-radius: 50%;
   box-shadow: none;
 }
-.gdr .gdr-slot button.gdr-libero {
+.gdr .gdr-slot > span > button.gdr-libero:not(.gdr-x) {
   background: var(--gdr-accento, var(--interactive-accent));
 }
-.is-mobile .gdr .gdr-slot button {
+.is-mobile .gdr .gdr-slot > span > button:not(.gdr-x) {
   width: 1.7rem;
   height: 1.7rem;
 }

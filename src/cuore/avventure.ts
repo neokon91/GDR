@@ -10,7 +10,7 @@ export function aChePunto(stati: unknown[]): string {
   if (!stati.length) return "";
   const chiuse = stati.filter((s) => CHIUSE.includes(testo(s))).length;
   if (stati.length === 1) return chiuse ? "la sua missione è chiusa" : "una missione aperta";
-  return `${chiuse} missioni su ${stati.length} chiuse`;
+  return chiuse === 1 ? `1 missione su ${stati.length} chiusa` : `${chiuse} missioni su ${stati.length} chiuse`;
 }
 
 const LUNGO = 60;

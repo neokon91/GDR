@@ -150,14 +150,19 @@ export class Sessioni {
     // Prima di essere attiva una missione va presentata: anche questo è un modo di cominciare una sessione.
     const daPresentare = indice
       .alTavolo("missione")
-      .filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)) && !avventure.finita(avventure.di(n)));
+      .filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)) && !avventure.finita(avventure.di(n)))
+      // Quelle che aspettano l'esito di un'altra, o che non si apriranno più, non si propongono.
+      .filter((n) => this.p.missioni.sorte(n) === "aperta");
     for (const nota of daPresentare) {
       const sua = avventure.di(nota),
+        prima = this.p.missioni.apertaDa(nota),
         // Quelle dell'avventura che si gioca prima delle altre.
-        spinta = sua?.fm.stato === "in corso" ? 14 : 0;
+        spinta = (sua?.fm.stato === "in corso" ? 14 : 0) + (prima ? 10 : 0);
       out.push({
         nota,
-        perche: "missione da presentare al gruppo",
+        perche: prima
+          ? `si apre perché «${prima.nome}» è ${prima.fm.status === "done" ? "riuscita" : "fallita"}`
+          : "missione da presentare al gruppo",
         scena: "",
         peso: (nota.fm.status === "open" ? 50 : 38) + spinta,
       });

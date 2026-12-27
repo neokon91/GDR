@@ -33,6 +33,8 @@ export type IdTipo =
 export type IdRelazione =
   | "campagna"
   | "avventura"
+  | "riesce"
+  | "fallisce"
   | "contro"
   | "rapporti"
   | "si_trova_in"

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { leggiData } from "../cuore/calendario";
 import { incorsia, scala } from "../cuore/linea";
 import type { cronologia } from "../cuore/tempo";
@@ -7,13 +7,22 @@ import type Nucleo from "../main";
 import type { NotaDatata } from "../servizi/tempo";
 import { Icona } from "./comuni";
 
-const ALTA = 44,
-  MARGINE = 24;
+const CARTA = 172,
+  ALTA = 58,
+  PASSO = ALTA + 10,
+  MARGINE = 28,
+  EPOCA = 26,
+  ASSE = 56;
+const TINTE = ["orange", "cyan", "purple", "pink", "yellow", "blue"];
 type Datate = ReturnType<typeof cronologia<NotaDatata>>["datate"];
 
-/** La cronologia come una riga che scorre: le epoche sono fasce, il resto punti, e «oggi» è un segno per tutta l'altezza. */
+/**
+ * La storia del mondo su un asse che scorre. Le epoche sono fasce colorate su tutta l'altezza; i fatti stanno sopra e sotto
+ * l'asse, col filo che scende al loro giorno; un arco unisce un fatto a quello che ha causato.
+ */
 export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
   const el = useRef<HTMLDivElement>(null),
+    [sopra, setSopra] = useState(""),
     c = p.config.calendario,
     oggi = p.tempo.oggi();
   const epoche = datate.flatMap(({ nota, data }) => {
@@ -30,72 +39,128 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
     ],
     c.anno,
   );
-  const ultimo = s.larga;
   const fasce = incorsia(
-      epoche.map((e) => ({
-        giorno: e.da,
-        largo: Math.max((e.a === null ? ultimo : s.x(e.a)) - s.x(e.da) - 10, 0),
-        cosa: e,
-      })),
-      s.x,
-    ),
-    // Una lettera è larga circa sette punti; sotto il nome c'è la data.
-    posti = incorsia(
-      punti.map(({ nota, data }) => ({
-        giorno: data.giorno,
-        largo: Math.max(nota.nome.length, nota.data.length) * 7 + 26,
-        cosa: nota,
-      })),
+    epoche.map((e) => ({
+      giorno: e.da,
+      largo: Math.max((e.a === null ? s.larga : s.x(e.a)) - s.x(e.da) - 10, 0),
+      cosa: e,
+    })),
+    s.x,
+  );
+  // Uno sopra e uno sotto: su ogni lato c'è il doppio dello spazio.
+  const lato = (k: number) =>
+    incorsia(
+      punti.filter((_, i) => i % 2 === k).map(({ nota, data }) => ({ giorno: data.giorno, largo: CARTA, cosa: nota })),
       s.x,
     );
-  const coda = Math.max(0, ...posti.posti.map((x) => x.x + Math.max(x.cosa.nome.length, x.cosa.data.length) * 7 + 26)),
-    larga = Math.max(ultimo, coda) + MARGINE * 2,
-    sopra = fasce.corsie * 28 + 22;
-  const xOggi = oggi === null ? null : s.x(oggi);
+  const su = lato(0),
+    giu = lato(1),
+    larga = Math.max(s.larga + 60, ...[...su.posti, ...giu.posti].map((q) => q.x + CARTA)) + MARGINE * 2,
+    testa = fasce.corsie * (EPOCA + 4) + 14,
+    asse = testa + su.corsie * PASSO + ASSE / 2,
+    alta = asse + ASSE / 2 + giu.corsie * PASSO + 22,
+    xOggi = oggi === null ? null : s.x(oggi) + MARGINE;
+  const carte = [
+      ...su.posti.map((q) => ({ ...q, y: asse - ASSE / 2 - (q.corsia + 1) * PASSO + 8, su: true })),
+      ...giu.posti.map((q) => ({ ...q, y: asse + ASSE / 2 + q.corsia * PASSO, su: false })),
+    ],
+    dove = new Map(carte.map((q) => [q.cosa.file.path, q]));
+  const cause = carte.flatMap(({ cosa, x }) =>
+    p.qui.verso(cosa, "causa").flatMap((n) => {
+      const b = dove.get(n.file.path);
+      return b && b.x !== x ? [{ a: cosa.file.path, b: n.file.path, da: x + MARGINE, al: b.x + MARGINE }] : [];
+    }),
+  );
+  const legati = new Set(cause.flatMap((k) => (k.a === sopra ? [k.b] : k.b === sopra ? [k.a] : []))),
+    lontano = (id: string) => (legati.size && id !== sopra && !legati.has(id) ? "gdr-lontano" : "");
   // Si apre su oggi: quello che è successo da poco è quello che serve.
   useEffect(() => {
     if (el.current && xOggi !== null) el.current.scrollLeft = xOggi - el.current.clientWidth * 0.6;
   }, [xOggi, datate.length]);
+  const tinta = (n: NotaDatata) => ({
+    "--gdr-tinta": `var(--color-${p.config.tipo(n.tipo)?.scheda.colore || "purple"})`,
+  });
   return (
     <div class="gdr-linea" ref={el} tabIndex={0} aria-label="Linea del tempo, scorre in orizzontale">
-      <div style={{ width: `${larga}px`, height: `${sopra + posti.corsie * ALTA + 12}px` }}>
-        {fasce.posti.map(({ cosa: e, x, corsia }) => (
-          <button
-            key={e.nota.file.path}
-            class="gdr-epoca"
-            style={{
+      <div style={{ width: `${larga}px`, height: `${alta}px` }}>
+        {fasce.posti.map(({ cosa: e, x, corsia }, i) => {
+          const w = Math.max((e.a === null ? larga - MARGINE - x : s.x(e.a) - x) - 2, 60),
+            stile = {
               left: `${x + MARGINE}px`,
-              top: `${corsia * 28}px`,
-              width: `${Math.max((e.a === null ? ultimo : s.x(e.a)) - x, 60)}px`,
-            }}
-            title={`${e.nota.nome}: ${e.nota.data}${e.nota.fm.fine ? `, ${testo(e.nota.fm.fine)}` : ""}`}
-            onClick={() => void p.note.apri(e.nota.file)}
-          >
-            <span>{e.nota.nome}</span>
-          </button>
-        ))}
-        <div class="gdr-asse" style={{ top: `${sopra - 11}px` }} />
+              width: `${w}px`,
+              "--gdr-tinta": `var(--color-${TINTE[i % TINTE.length]})`,
+            };
+          return [
+            <div
+              key={`${e.nota.file.path}#fascia`}
+              class={`gdr-fascia ${e.a === null ? "gdr-aperta" : ""}`}
+              style={{ ...stile, top: `${corsia * (EPOCA + 4) + EPOCA / 2}px` }}
+            />,
+            <button
+              key={e.nota.file.path}
+              class="gdr-epoca"
+              style={{ ...stile, top: `${corsia * (EPOCA + 4)}px`, height: `${EPOCA}px` }}
+              title={`${e.nota.nome}: ${e.nota.data}${e.nota.fm.fine ? `, ${testo(e.nota.fm.fine)}` : ""}`}
+              onClick={() => void p.note.apri(e.nota.file)}
+            >
+              <span>
+                {e.nota.nome}{" "}
+                <small>
+                  {e.nota.data}–{testo(e.nota.fm.fine) || "oggi"}
+                </small>
+              </span>
+            </button>,
+          ];
+        })}
+        {xOggi !== null && <div class="gdr-domani" style={{ left: `${xOggi}px`, top: `${testa - 6}px` }} />}
+        <div class="gdr-asse" style={{ top: `${asse - 1.5}px` }} />
+        <svg width={larga} height={alta} aria-hidden="true">
+          {carte.map(({ cosa: n, x, y, su: alto }) => (
+            <g key={n.file.path} style={tinta(n)} class={lontano(n.file.path)}>
+              <path d={`M${x + MARGINE} ${alto ? y + ALTA : y}V${asse}`} />
+              <circle cx={x + MARGINE} cy={asse} r="6" />
+            </g>
+          ))}
+          {cause.map((k) => (
+            <path
+              key={`${k.a}>${k.b}`}
+              class={`gdr-causa ${legati.size && k.a !== sopra && k.b !== sopra ? "gdr-lontano" : ""}`}
+              d={`M${k.da} ${asse}Q${(k.da + k.al) / 2} ${asse - Math.min(ASSE - 10, 16 + Math.abs(k.al - k.da) * 0.2)} ${k.al - 7} ${asse - 3}`}
+            />
+          ))}
+        </svg>
         {s.salti.map((j) => (
-          <small key={j.x} class="gdr-salto" style={{ left: `${j.x + MARGINE}px`, top: `${sopra - 20}px` }}>
+          <small key={j.x} class="gdr-salto" style={{ left: `${j.x + MARGINE}px`, top: `${asse - 9}px` }}>
             {j.anni} anni
           </small>
         ))}
         {xOggi !== null && (
-          <div class="gdr-linea-oggi" style={{ left: `${xOggi + MARGINE}px` }}>
+          <div class="gdr-linea-oggi" style={{ left: `${xOggi}px`, top: `${testa - 6}px` }}>
             <small>Oggi</small>
           </div>
         )}
-        {posti.posti.map(({ cosa: n, x, corsia }) => (
+        {carte.map(({ cosa: n, x, y }) => (
           <button
             key={n.file.path}
-            class="gdr-momento"
+            class={`gdr-momento ${lontano(n.file.path)}`}
             data-tipo={n.tipo}
-            style={{ left: `${x + MARGINE}px`, top: `${sopra + corsia * ALTA}px` }}
+            style={{
+              ...tinta(n),
+              left: `${x + MARGINE - 12}px`,
+              top: `${y}px`,
+              width: `${CARTA}px`,
+              height: `${ALTA}px`,
+            }}
+            title={testo(n.fm.in_breve) || n.nome}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setSopra(n.file.path)}
+            onPointerLeave={() => setSopra("")}
+            onFocus={() => setSopra(n.file.path)}
+            onBlur={() => setSopra("")}
             onClick={() => void p.note.apri(n.file)}
           >
             <Icona nome={p.config.tipo(n.tipo)?.icona ?? "circle"} />
             <span>
-              {n.nome}
+              <b>{n.nome}</b>
               <small>{n.data}</small>
             </span>
           </button>

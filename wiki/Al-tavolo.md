@@ -8,6 +8,8 @@ La linguetta «Gioca» raccoglie appunti, personaggi in scena, scene, scontri e 
 
 ![Linguetta «Gioca»](immagini/sessione.webp)
 
+- **Scene:** i dettagli compilati nell'avventura compaiono accanto alla scena in corso. «Prepara lo scontro» crea lo scontro con gli avversari indicati.
+- **Missioni:** lo stato si aggiorna dalla sessione. Alla conclusione sono elencate le missioni che si aprono.
 - **Improvvisa:** genera persone, locande, botteghe, dicerie, incontri e complicazioni. Ogni riga può essere rigenerata singolarmente; «Crea la nota» aggiunge il risultato al mondo.
 - **Dividi lo schermo:** affianca la sessione e le note consultate.
 - **Prove lunghe e contatori:** registrano successi, fallimenti e tempo reale trascorso, per esempio la durata di una torcia.

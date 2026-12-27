@@ -32,11 +32,16 @@ export class Avventure {
       .sort((a, b) => (numero(a.fm.numero) ?? 0) - (numero(b.fm.numero) ?? 0));
   }
   punto(n: Nota): string {
-    return aChePunto(this.missioni(n).map((x) => x.fm.status));
+    return aChePunto(
+      this.missioni(n)
+        .filter((x) => this.p.missioni.sorte(x) !== "persa")
+        .map((x) => x.fm.status),
+    );
   }
   /** Tutte le sue missioni sono chiuse: è il momento di dire com'è finita. */
   daChiudere(n: Nota): boolean {
-    const sue = this.missioni(n);
+    // Quelle di una strada non presa non si giocheranno: non tengono aperta l'avventura.
+    const sue = this.missioni(n).filter((x) => this.p.missioni.sorte(x) !== "persa");
     return n.fm.stato === "in corso" && sue.length > 0 && sue.every((x) => CHIUSE.includes(testo(x.fm.status)));
   }
   finita = (n: Nota | null): boolean => !!n && FINITE.includes(testo(n.fm.stato));

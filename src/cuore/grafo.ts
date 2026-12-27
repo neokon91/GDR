@@ -1,7 +1,8 @@
 // GRAFO: dove stanno le note nella mappa delle relazioni. Sempre lo stesso disegno per lo stesso mondo: niente è a caso.
 export type Tono = "ostile" | "amico" | "";
-export type Arco = { a: string; b: string; tono: Tono; nomi: string[] };
-type Punto = { x: number; y: number };
+/** `visto`: come si chiama il rapporto letto da ognuno dei due, «genitore di» o «figlio di». */
+export type Arco = { a: string; b: string; tono: Tono; nomi: string[]; visto?: Record<string, string> };
+export type Punto = { x: number; y: number };
 
 /** I legami scritti due volte, o più d'uno fra le stesse note, diventano una linea sola: l'ostilità si vede sempre. */
 export function unisci(legami: Arco[]): Arco[] {
@@ -29,84 +30,197 @@ export function piuLegate(archi: Arco[], quante: number): string[] {
     .map(([id]) => id);
 }
 
-const GIRI = 260;
-/** Chi è legato si avvicina, tutti gli altri si respingono, e niente esce dal foglio. */
-export function disponi(ids: string[], archi: Arco[], w: number, h: number, margine: number): Map<string, Punto> {
-  const n = ids.length,
-    k = Math.sqrt((w * h) / Math.max(1, n)) * 0.75;
-  const p = ids.map((_, i) => ({
-    x: w / 2 + (w / 3) * Math.cos((i / n) * 2 * Math.PI),
-    y: h / 2 + (h / 3) * Math.sin((i / n) * 2 * Math.PI),
-  }));
-  const posto = new Map(ids.map((id, i) => [id, i]));
-  const linee = archi.flatMap(({ a, b }) => {
-    const i = posto.get(a),
-      j = posto.get(b);
-    return i === undefined || j === undefined ? [] : [[i, j] as const];
+// --- Le isole: una fazione sta al centro dei suoi, e ogni gruppo occupa il suo cerchio. ---
+export type Isola = { id: string; x: number; y: number; r: number; quanti: number };
+export type Mappa = { posti: Map<string, Punto>; isole: Isola[]; w: number; h: number };
+/** Quanto spazio prende un nodo col suo nome sotto, in larghezza; e quanto sta sotto il nome. */
+export type Misure = { w: number; nome: number; raggio: number; carattere: number };
+
+const attorno = (n: number, r: number, da: number): Punto[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = da + (i / n) * 2 * Math.PI;
+    return { x: r * Math.cos(a), y: r * Math.sin(a) };
   });
-  if (n === 1) return new Map([[ids[0]!, { x: w / 2, y: h / 2 }]]);
-  for (let giro = 0; giro < GIRI; giro++) {
-    const d = p.map(() => ({ x: 0, y: 0 }));
-    const spingi = (i: number, j: number, forza: (l: number) => number) => {
-      let dx = p[i]!.x - p[j]!.x,
-        dy = p[i]!.y - p[j]!.y;
-      // Due nello stesso punto si separano sempre dalla stessa parte.
-      if (Math.abs(dx) + Math.abs(dy) < 0.01) [dx, dy] = [0.1 * (i - j), 0.1];
-      const l = Math.hypot(dx, dy),
-        f = forza(l) / l;
-      d[i]!.x += dx * f;
-      d[i]!.y += dy * f;
-      d[j]!.x -= dx * f;
-      d[j]!.y -= dy * f;
-    };
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) spingi(i, j, (l) => (l > k * 3 ? 0 : (k * k) / l));
-    for (const [i, j] of linee) spingi(i, j, (l) => -(l * l) / k);
-    const passo = (Math.min(w, h) / 8) * (1 - giro / GIRI) + 0.5;
-    for (let i = 0; i < n; i++) {
-      // Un po' di gravità: chi non è legato agli altri non scappa in un angolo.
-      const dx = d[i]!.x + (w / 2 - p[i]!.x) * 0.06,
-        dy = d[i]!.y + (h / 2 - p[i]!.y) * 0.06,
-        l = Math.hypot(dx, dy) || 1;
-      p[i]!.x += (dx / l) * Math.min(l, passo);
-      p[i]!.y += (dy / l) * Math.min(l, passo);
-    }
+/** I posti dentro un'isola di `n` membri: in pochi stanno accanto alla fazione, in tanti le girano intorno. */
+function pianta(n: number, m: Misure): { centro: Punto; membri: Punto[]; r: number } {
+  const alto = m.raggio * 2 + m.carattere + 8,
+    bordo = m.raggio + m.carattere + 16;
+  if (!n) return { centro: { x: 0, y: 0 }, membri: [], r: bordo };
+  if (n < 3) {
+    const r = n === 1 ? alto * 0.62 : m.nome * 0.6,
+      [centro, ...membri] = attorno(n + 1, r, -Math.PI / 2);
+    return { centro: centro!, membri, r: r + bordo };
   }
-  adatta(p, w, h, margine);
-  return new Map(ids.map((id, i) => [id, p[i]!]));
+  // In un anello i nomi vicini non si toccano; oltre dieci, se ne fa un secondo più largo.
+  const primo = Math.min(n, 9),
+    r1 = Math.max(alto * 1.1, m.nome * 0.96, (primo * m.nome * 0.92) / (2 * Math.PI)),
+    fuori = n - primo,
+    r2 = fuori ? Math.max(r1 + alto, (fuori * m.nome * 0.92) / (2 * Math.PI)) : r1;
+  return {
+    centro: { x: 0, y: 0 },
+    membri: [...attorno(primo, r1, -Math.PI / 2), ...attorno(fuori, r2, 0)],
+    r: r2 + bordo,
+  };
 }
 
-/** Il disegno riempie il foglio, poi chi si copre il nome si scosta. Fermarlo ai bordi lo schiaccerebbe tutto lì. */
-function adatta(p: Punto[], w: number, h: number, margine: number) {
-  const asse = (k: "x" | "y", da: number, a: number) => {
-    const min = Math.min(...p.map((q) => q[k])),
-      largo = Math.max(...p.map((q) => q[k])) - min;
-    for (const q of p) q[k] = largo < 1 ? (da + a) / 2 : da + ((q[k] - min) / largo) * (a - da);
-  };
-  asse("x", margine, w - margine);
-  asse("y", margine / 2, h - margine / 2);
-  const nome = margine * 1.7,
-    riga = margine * 0.55;
-  for (let giro = 0; giro < 120; giro++) {
-    let fermi = true;
-    for (let i = 0; i < p.length; i++)
-      for (let j = i + 1; j < p.length; j++) {
-        const a = p[i]!,
-          b = p[j]!,
-          x = nome - Math.abs(a.x - b.x),
-          y = riga - Math.abs(a.y - b.y);
-        if (x <= 0 || y <= 0) continue;
-        fermi = false;
-        // Ci si sposta dalla parte più corta, mezzo ciascuno.
-        const k = x < y ? "x" : "y",
-          verso = a[k] === b[k] ? 1 : Math.sign(b[k] - a[k]),
-          di = (Math.min(x, y) / 2 + 0.5) * verso;
-        a[k] -= di;
-        b[k] += di;
-      }
-    for (const q of p) {
-      q.x = Math.min(w - margine, Math.max(margine, q.x));
-      q.y = Math.min(h - margine / 2, Math.max(margine / 2, q.y));
+const GIRI = 400;
+/** Mette le isole vicino a quelle con cui hanno rapporti, senza che si tocchino, in un foglio largo `w`. */
+function spargi(rr: number[], fili: [number, number, number][], w: number): Punto[] {
+  const n = rr.length,
+    aria = 26,
+    largo = Math.max(w, ...rr.map((r) => r * 2)),
+    p = rr.map((_, i) => {
+      // A spirale, dalla più grande: chi ne ha di più parte in mezzo.
+      const a = i * 2.4,
+        d = 60 * Math.sqrt(i);
+      return { x: largo / 2 + d * 1.8 * Math.cos(a), y: d * Math.sin(a) };
+    });
+  for (let giro = 0; giro < GIRI; giro++) {
+    const quieto = 1 - giro / GIRI;
+    for (const [i, j, peso] of fili) {
+      const a = p[i]!,
+        b = p[j]!,
+        l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+        f = Math.max(0, l - rr[i]! - rr[j]! - aria * 1.6) * 0.05 * Math.min(3, peso) * quieto;
+      a.x += ((b.x - a.x) / l) * f;
+      a.y += ((b.y - a.y) / l) * f;
+      b.x -= ((b.x - a.x) / l) * f;
+      b.y -= ((b.y - a.y) / l) * f;
     }
-    if (fermi) return;
+    for (const q of p) {
+      // Il foglio è più largo che alto: si schiaccia verso la riga di mezzo.
+      q.x += (largo / 2 - q.x) * 0.004 * quieto;
+      q.y -= q.y * 0.07 * quieto;
+    }
+    for (let volta = 0; volta < 3; volta++) {
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+          const a = p[i]!,
+            b = p[j]!,
+            dx = b.x - a.x || 0.01 * (j - i),
+            dy = b.y - a.y || 0.01,
+            l = Math.hypot(dx, dy),
+            manca = rr[i]! + rr[j]! + aria - l;
+          if (manca <= 0) continue;
+          a.x -= (dx / l) * manca * 0.5;
+          a.y -= (dy / l) * manca * 0.5;
+          b.x += (dx / l) * manca * 0.5;
+          b.y += (dy / l) * manca * 0.5;
+        }
+      p.forEach((q, i) => (q.x = Math.min(largo - rr[i]!, Math.max(rr[i]!, q.x))));
+    }
   }
+  return p;
+}
+
+/** Dove sta ognuno. `di` dice di quale isola è una nota; chi non è di nessuna fa da sé. */
+export function disponi(ids: string[], archi: Arco[], di: (id: string) => string | undefined, m: Misure): Mappa {
+  const dentro = new Set(ids),
+    capo = (id: string) => {
+      const c = di(id);
+      return c && c !== id && dentro.has(c) ? c : id;
+    };
+  const gruppi = new Map<string, string[]>();
+  for (const id of ids) if (capo(id) === id) gruppi.set(id, []);
+  for (const id of ids) if (capo(id) !== id) gruppi.get(capo(id))?.push(id);
+  const isole = [...gruppi].sort((a, b) => b[1].length - a[1].length),
+    piante = isole.map(([, x]) => pianta(x.length, m)),
+    quale = new Map(isole.flatMap(([c, x], i) => [c, ...x].map((id) => [id, i] as const)));
+  const pesi = new Map<string, number>();
+  for (const { a, b } of archi) {
+    const i = quale.get(a),
+      j = quale.get(b);
+    if (i === undefined || j === undefined || i === j) continue;
+    const k = `${Math.min(i, j)} ${Math.max(i, j)}`;
+    pesi.set(k, (pesi.get(k) ?? 0) + 1);
+  }
+  const centri = spargi(
+    piante.map((x) => x.r),
+    [...pesi].map(([k, peso]) => {
+      const [i, j] = k.split(" ").map(Number);
+      return [i!, j!, peso];
+    }),
+    m.w,
+  );
+  const posti = new Map<string, Punto>();
+  isole.forEach(([c], i) => {
+    const q = piante[i]!.centro;
+    posti.set(c, { x: centri[i]!.x + q.x, y: centri[i]!.y + q.y });
+  });
+  // I membri si voltano verso chi conoscono fuori: le linee restano corte, e non attraversano l'isola.
+  isole.forEach(([, membri], i) => {
+    const { x: cx, y: cy } = centri[i]!,
+      liberi = [...piante[i]!.membri];
+    const verso = (id: string) => {
+      const altri = archi.flatMap(({ a, b }) => {
+        const o = a === id ? b : b === id ? a : null,
+          j = o === null ? undefined : quale.get(o);
+        return j === undefined || j === i ? [] : [posti.get(o!) ?? centri[j]!];
+      });
+      return altri.length
+        ? { x: altri.reduce((s, q) => s + q.x, 0) / altri.length, y: altri.reduce((s, q) => s + q.y, 0) / altri.length }
+        : null;
+    };
+    const voluti = membri.map((id) => ({ id, t: verso(id) }));
+    for (const { id, t } of [...voluti.filter((v) => v.t), ...voluti.filter((v) => !v.t)]) {
+      let k = 0;
+      if (t) {
+        const dista = (q: Punto) => Math.hypot(cx + q.x - t.x, cy + q.y - t.y);
+        liberi.forEach((q, j) => dista(q) < dista(liberi[k]!) && (k = j));
+      }
+      const [q] = liberi.splice(k, 1);
+      posti.set(id, { x: cx + q!.x, y: cy + q!.y });
+    }
+  });
+  // Il foglio è alto quanto serve, e comincia da zero.
+  const alto = centri.length ? Math.max(...centri.map((q, i) => q.y + piante[i]!.r)) : 0,
+    sinistra = centri.length ? Math.min(...centri.map((q, i) => q.x - piante[i]!.r)) : 0,
+    destra = centri.length ? Math.max(...centri.map((q, i) => q.x + piante[i]!.r)) : 0,
+    w = Math.max(m.w, destra - sinistra),
+    sposta = (w - (destra - sinistra)) / 2 - sinistra,
+    su = centri.length ? Math.min(...centri.map((q, i) => q.y - piante[i]!.r)) : 0;
+  for (const q of posti.values()) ((q.x += sposta), (q.y -= su));
+  return {
+    posti,
+    isole: isole.map(([id, x], i) => ({
+      id,
+      x: centri[i]!.x + sposta,
+      y: centri[i]!.y - su,
+      r: piante[i]!.r,
+      quanti: x.length,
+    })),
+    w,
+    h: alto - su,
+  };
+}
+
+export type Curva = { d: string; x: number; y: number; lunga: number };
+/** Una linea fra due nodi che, se può, gira intorno agli altri. `x` e `y` sono il suo mezzo. */
+export function curva(a: Punto, b: Punto, altri: Punto[], raggio: number): Curva {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    in_ = (t: number, k: number): Punto => {
+      const cx = (a.x + b.x) / 2 - dy * k,
+        cy = (a.y + b.y) / 2 + dx * k,
+        u = 1 - t;
+      return { x: u * u * a.x + 2 * u * t * cx + t * t * b.x, y: u * u * a.y + 2 * u * t * cy + t * t * b.y };
+    };
+  let scelta = 0.1,
+    costo = Infinity;
+  for (const k of [0.1, -0.1, 0.22, -0.22, 0.36, -0.36, 0.5, -0.5]) {
+    let c = Math.abs(k) * 2;
+    for (let t = 0.1; t < 0.95; t += 0.1) {
+      const q = in_(t, k);
+      for (const o of altri) if (Math.hypot(q.x - o.x, q.y - o.y - 4) < raggio + 10) c += 1;
+    }
+    if (c < costo - 0.001) [scelta, costo] = [k, c];
+  }
+  const m = in_(0.5, scelta),
+    n = (v: number) => Math.round(v * 10) / 10;
+  return {
+    d: `M${n(a.x)} ${n(a.y)}Q${n((a.x + b.x) / 2 - dy * scelta)} ${n((a.y + b.y) / 2 + dx * scelta)} ${n(b.x)} ${n(b.y)}`,
+    x: n(m.x),
+    y: n(m.y),
+    lunga: Math.hypot(dx, dy),
+  };
 }

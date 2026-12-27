@@ -10,11 +10,38 @@ La creazione guidata si avvia dalla Home, sezione «Il gruppo», o dalla nota di
 
 ![Passaggi «Caratteristiche» e «Carattere»](immagini/personaggio-nuovo.webp)
 
-Punti ferita, classe armatura senza armatura, iniziativa, tiri salvezza e abilità sono calcolati automaticamente. Le scelte in sospeso sono indicate prima della conferma. Gli aumenti di caratteristica successivi al 1º livello vanno inseriti manualmente nella linguetta «Statistiche».
+Punti ferita, classe armatura senza armatura, iniziativa, tiri salvezza e abilità sono calcolati automaticamente. Le scelte in sospeso sono indicate prima della conferma. Per i personaggi oltre il 1º livello sono richiesti anche la sottoclasse e gli aumenti di caratteristica previsti dalla classe.
 
 ![Statistiche di un personaggio](immagini/scheda.webp)
 
 Classi, specie e background non inclusi nell'SRD si possono aggiungere al catalogo: vedere [[Contenuti personalizzati|Contenuti-tuoi]].
+
+## Avanzamento di livello
+
+Il pulsante per salire al livello successivo, nella linguetta «Statistiche», propone le scelte previste dalla classe: punti ferita, sottoclasse, aumenti di caratteristica o talento, incantesimi. I privilegi ottenuti sono aggiunti ai tratti. Per far avanzare tutto il gruppo usare «Tutti +1 livello» nella Home: la procedura si ripete per ogni personaggio.
+
+«Cambia solo il livello» modifica il valore senza altre conseguenze, per chi aggiorna la scheda a mano.
+
+## Incantesimi
+
+La sezione «Incantesimi» mostra CD del tiro salvezza, bonus per colpire, slot disponibili e incantesimi scelti. Selezionare un pallino per spendere o recuperare uno slot.
+
+![Lancio di un incantesimo](immagini/incantesimo.webp)
+
+Selezionando un incantesimo si apre la finestra di lancio, con i tiri previsti e la scelta dello slot. I danni e le cure aumentano con slot di livello superiore; quelli dei trucchetti seguono il livello del personaggio. «Usa lo slot» registra il consumo. Per gli incantesimi creati dall'utente i tiri sono ricavati dal testo: vedere [[Contenuti personalizzati|Contenuti-tuoi]].
+
+## Risorse e riposi
+
+Le risorse della classe sono calcolate in base al livello. «Risorsa» ne aggiunge altre, indicando nome e quantità, per esempio `Punti fortuna 3`.
+
+| Riposo | Effetto                                                                              |
+| ------ | ------------------------------------------------------------------------------------ |
+| Breve  | Recupera le risorse che lo prevedono e gli slot del warlock                          |
+| Lungo  | Recupera punti ferita, slot e tutte le risorse, comprese quelle aggiunte dall'utente |
+
+## Armatura
+
+Armatura e scudo si scelgono dall'elenco e determinano la classe armatura. La voce «Possedute» comprende gli oggetti del mondo collegati al personaggio con la relazione «Possiede» e provvisti di un valore di CA, anche magici. Il valore si può comunque modificare a mano.
 
 ## Personaggi non giocanti
 

@@ -574,7 +574,7 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
   await qui('[role="tab"]', { hasText: "Statistiche" }).click();
   await attendi(700);
   await qui(".gdr-giocante textarea").first().click();
-  for (const x of ["guerriero", "3", "soldato", "16", "14", "13", "10", "12", "8"]) {
+  for (const x of ["guerriero", "", "3", "soldato", "16", "14", "13", "10", "12", "8"]) {
     await pagina.keyboard.type(x);
     await pagina.keyboard.press("Tab");
     await attendi(150);
@@ -743,7 +743,7 @@ prova("la mappa delle relazioni si usa anche da tastiera, e lo storico ricorda l
   await attendi(400);
   assert.equal(await nodo.getAttribute("aria-pressed"), "true");
   assert.match(await pagina.locator(".gdr-rete").innerText(), /Bruna · nemico di · Casa Tarsi/);
-  assert.ok(await pagina.locator(".gdr-rete line.gdr-ostile").count());
+  assert.ok(await pagina.locator(".gdr-rete .gdr-filo.gdr-ostile").count());
   await pagina.locator(".gdr-home button", { hasText: "Rapporti" }).click();
   await dentro((n) =>
     n.note.cambiaFm(n.note.file("Fazioni/Casa Tarsi.md"), (fm) => void (fm.progetti = ["[1/2] Comprare il porto"])),
@@ -2674,7 +2674,7 @@ prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e
   await qui(".gdr-scena-in-gioco blockquote", { hasText: "Il pozzo respira." }).waitFor();
   const sessione = await dentro((n) => n.indice.ultimaSessione().file.path);
   await qui("button", { hasText: "Prepara lo scontro" }).click();
-  await qui(".gdr-gruppo, .gdr-scontro, .gdr", { hasText: "4 partecipanti" }).first().waitFor();
+  await qui(".gdr-scontro", { hasText: "4 partecipanti" }).first().waitFor();
   const scontro = await dentro(() => app.workspace.getActiveFile().path);
   assert.match(await leggi(scontro), /Scheletro[^]*quanti: "3"[^]*goblin/i);
   assert.match(await leggi(sessione), /in_gioco:[^]*La miniera allagata/);
@@ -2751,6 +2751,111 @@ prova("un mago sale di livello, sceglie gli incantesimi e spende gli slot", asyn
   await attendi(900);
   assert.equal((await numeri()).ca, dopo.ca);
   await dentro(async (n) => {
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+});
+
+prova("una missione ne apre un'altra secondo com'è andata", async () => {
+  const { dentro, attendi, pagina, qui, nota, leggi } = o;
+  await dentro(async (n) => {
+    await n.note.crea("avventura", "La diga di prova", { stato: "in corso" });
+    const f = await n.note.crea("missione", "Aprire le chiuse", {
+      status: "active",
+      avventura: ["[[La diga di prova]]"],
+    });
+    return f.path;
+  });
+  await attendi(1500);
+  await nota("La diga di prova");
+  await qui("[role=tab]", { hasText: "Schema" }).click();
+  await qui("button.gdr-missione", { hasText: "Aprire le chiuse" }).click();
+  for (const [bottone, nome] of [
+    ["Se riesce", "Il lago vuoto"],
+    ["Se fallisce", "La piena di prova"],
+  ]) {
+    await qui("button", { hasText: bottone }).click();
+    await pagina.locator(".prompt-input").fill(nome);
+    await pagina.locator(".suggestion-item", { hasText: nome }).first().click();
+    await qui("button.gdr-missione", { hasText: nome }).waitFor();
+  }
+  assert.equal(await qui(".gdr-ramo").count(), 2);
+  assert.match(await qui("button.gdr-missione", { hasText: "La piena di prova" }).innerText(), /in attesa/);
+  const scritta = await leggi("Missioni/Aprire le chiuse.md");
+  assert.match(scritta, /riesce:\n {2}- "\[\[Il lago vuoto\]\]"/);
+  assert.match(scritta, /fallisce:\n {2}- "\[\[La piena di prova\]\]"/);
+  // La nuova entra nella stessa avventura.
+  assert.match(await leggi("Missioni/Il lago vuoto.md"), /La diga di prova/);
+
+  // Finché non si sa com'è andata, le successive non si propongono; poi solo quella giusta.
+  const proposte = () =>
+    dentro((n) => n.sessioni.proposte(n.indice.ultimaSessione() ?? n.indice.tutte()[0], []).map((x) => `${x.nota.nome}: ${x.perche}`));
+  assert.ok(!(await proposte()).some((x) => /Il lago vuoto|La piena/.test(x)));
+  await dentro((n) =>
+    n.note.cambiaFm(
+      n.indice.tutte().find((x) => x.nome === "Aprire le chiuse").file,
+      (fm) => void (fm.status = "failed"),
+    ),
+  );
+  await attendi(1500);
+  const dopo = await proposte();
+  assert.ok(
+    dopo.some((x) => /La piena di prova: si apre perché «Aprire le chiuse» è fallita/.test(x)),
+    dopo.join("\n"),
+  );
+  assert.ok(!dopo.some((x) => /Il lago vuoto/.test(x)));
+  await qui("button.gdr-missione", { hasText: "Il lago vuoto" }).getByText("non più raggiungibile").waitFor();
+  // La strada non presa non tiene aperta l'avventura.
+  await dentro((n) =>
+    n.note.cambiaFm(
+      n.indice.tutte().find((x) => x.nome === "La piena di prova").file,
+      (fm) => void (fm.status = "done"),
+    ),
+  );
+  await attendi(1200);
+  assert.ok(await dentro((n) => n.avventure.daChiudere(n.indice.tutte().find((x) => x.nome === "La diga di prova"))));
+  await dentro((n) =>
+    n.note.cambiaFm(
+      n.indice.tutte().find((x) => x.nome === "La diga di prova").file,
+      (fm) => void (fm.stato = "conclusa"),
+    ),
+  );
+});
+
+prova("una classe spende le sue risorse, un riposo le rende, e un incantesimo si lancia dalla scheda", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  const m = pagina.locator(".modal");
+  const di = (nome, k) =>
+    dentro((n, [x, y]) => n.qui.numeri(n.indice.tutte().find((z) => z.nome === x))[y] ?? null, [nome, k]);
+  await dentro(async (n) => {
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    const f = await n.note.crea("personaggio", "Barda di prova", { genere: "giocante" });
+    await new Promise((ok) => setTimeout(ok, 900));
+    await n.agganci.tutti(n.indice.nota(f.path), {
+      ...{ classe: "Bardo", livello: 5, carisma: 16, bc: 3, pf: 30, pf_max: 30 },
+      ...{ slot: { 1: 4, 2: 3, 3: 2 }, preparati: ["Cura ferite"] },
+    });
+  });
+  await attendi(1500);
+  await nota("Barda di prova");
+  await qui("[role=tab]", { hasText: "Statistiche" }).click();
+  await qui('button[aria-label="Ispirazione Bardica: usa"]').first().click();
+  await attendi(900);
+  assert.deepEqual(await di("Barda di prova", "risorse_usate"), { "Ispirazione Bardica": 1 });
+  await qui("button", { hasText: "Riposo breve" }).click();
+  await attendi(900);
+  assert.equal(await di("Barda di prova", "risorse_usate"), null);
+  await qui(".gdr-magia button", { hasText: "Cura ferite" }).click();
+  await m.getByRole("button", { name: "2d8+3 di cura" }).waitFor();
+  await m.locator("select").selectOption("2");
+  await m.getByRole("button", { name: "4d8+3 di cura" }).waitFor();
+  await m.getByRole("button", { name: "Usa lo slot" }).click();
+  await attendi(900);
+  assert.deepEqual(await di("Barda di prova", "slot_usati"), { 2: 1 });
+  await dentro(async (n) => {
+    await app.vault.trash(n.indice.tutte().find((x) => x.nome === "Barda di prova").file, false);
     n.dati.gioco = n.schermo.prima;
     await n.config.carica();
   });

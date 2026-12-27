@@ -15,6 +15,37 @@ La linguetta «Schema» rappresenta le scene dell'avventura e gli indizi che le 
 
 Per aggiungere un indizio, selezionare la scena di destinazione e premere «Un indizio che porta qui», quindi indicare la scena in cui si trova. Gli eventi che non dipendono dai giocatori si contrassegnano con «Succede comunque».
 
+## Dettagli delle scene
+
+Selezionando una scena si possono compilare quattro campi facoltativi:
+
+| Campo              | Uso durante il gioco                                  |
+| ------------------ | ----------------------------------------------------- |
+| Testo da leggere   | Mostrato in evidenza nella linguetta «Gioca»          |
+| Note per il master | Visibili solo al master                               |
+| Avversari          | «Prepara lo scontro» li inserisce in una nota Scontro |
+| Tesoro             | Dopo la scena, può essere assegnato ai personaggi     |
+
+Gli avversari si separano con una virgola e possono indicare la quantità: `scheletri x3, goblin`.
+
+## Diramazioni delle missioni
+
+Lo schema delle diramazioni collega ogni missione a quelle che si aprono in caso di successo o di fallimento.
+
+![Diramazioni delle missioni](immagini/diramazioni.webp)
+
+Selezionare una missione e premere «Se riesce…» o «Se fallisce…», quindi scegliere una missione esistente o scrivere il nome di una nuova. La stessa missione indicata in entrambi i casi si apre comunque.
+
+| Indicazione           | Significato                                            |
+| --------------------- | ------------------------------------------------------ |
+| In attesa             | Dipende dall'esito di una missione non ancora conclusa |
+| Non più raggiungibile | La missione precedente si è conclusa diversamente      |
+| Linea più spessa      | Percorso seguito dal gruppo                            |
+
+Le missioni in attesa o non raggiungibili non sono proposte durante la preparazione della sessione. Alla conclusione di una missione, la linguetta «Gioca» elenca quelle che si aprono: «Rendi disponibile» le mostra ai giocatori. Lo stato non cambia mai automaticamente.
+
+Lo schema è disponibile anche nella singola missione, che mostra la propria catena, e nella campagna.
+
 ## Svolgimento
 
 «Comincia l'avventura» rende disponibili le scene tra le proposte della sessione. Una scena risulta giocata quando viene contrassegnata nella linguetta «Gioca». Completate le missioni, «Concludi» registra l'esito nella cronologia.

@@ -34,6 +34,28 @@ I valori inseriti manualmente hanno la precedenza e ogni valore derivato indica 
 
 Difficoltà, valori dei mostri, influenza, terreni e botteghe sono in `regole`, interpretate da `cuore/regole.ts`. I pannelli privi di regole corrispondenti non vengono mostrati. Gli errori sono segnalati nelle impostazioni.
 
+## Livelli e incantesimi
+
+| Chiave           | Contenuto                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regole.livelli` | Livelli con aumento di caratteristica (`aumenti`), livello della `sottoclasse`, del `dono` e `massimo`                                       |
+| `regole.magia`   | `caratteristica` di ogni classe; `breve`: classi che recuperano gli slot nel riposo breve; `come`: progressioni per le classi personalizzate |
+
+Le tabelle delle classi sono nel catalogo, in `gioco.progressione`: `aumenti`, `slot`, `trucchetti`, `preparati` e `risorse`. Una risorsa indica `nome`, `quante` per livello (oppure il nome di una caratteristica) e `breve`, il recupero nel riposo breve.
+
+Un incantesimo descrive i propri tiri in `gioco.lancio`:
+
+| Chiave   | Valore                                                                 |
+| -------- | ---------------------------------------------------------------------- |
+| `come`   | `attacco`, `salvezza` o `cura`                                         |
+| `contro` | Caratteristica del tiro salvezza; `meta` se chi riesce subisce la metà |
+| `danni`  | Elenco di `dadi` e `tipo`; `mod` aggiunge il modificatore              |
+| `piu`    | Incremento per ogni livello di slot superiore                          |
+| `cresce` | Trucchetto che aumenta al 5º, 11º e 17º livello                        |
+| `volte`  | Numero di attacchi; `raggi` indica come aumentano (`slot` o `livello`) |
+
+In assenza di `lancio`, i valori sono ricavati dal testo.
+
 ## Raccolte di contenuti
 
 Una raccolta è un file JSON con le chiavi `formato: "gdr-contenuti"`, `versione: 1`, `id`, `nome`, `gioco` e `voci`. Ogni voce contiene `id`, `nome`, `genere`, `riga` e `testo` in Markdown. `tipo` permette di importarla come nota; `gioco` ne contiene i valori.

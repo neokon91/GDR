@@ -14,6 +14,7 @@ import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
 import { Copertine } from "./servizi/copertine";
 import { Pacchi } from "./servizi/pacchi";
+import { Missioni } from "./servizi/missioni";
 import { Avventure } from "./servizi/avventure";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
@@ -166,6 +167,7 @@ export default class Nucleo extends Plugin {
   agganci = new Agganci(this);
   qui = new Qui(this);
   avventure = new Avventure(this);
+  missioni = new Missioni(this);
   pacchi = new Pacchi(this);
   copertine = new Copertine(this);
   reputazione = new Reputazioni(this);

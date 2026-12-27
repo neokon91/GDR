@@ -1,46 +1,76 @@
-import { albero } from "../cuore/famiglia";
+import { useEffect, useRef } from "preact/hooks";
+import { albero, stendi } from "../cuore/famiglia";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { LinkNota } from "./comuni";
+import { Volto } from "./volto";
 
-/** L'albero di famiglia: una riga per generazione. Si disegna da sé dai legami, e un clic porta da un parente. */
+const MISURA = { larga: 104, alta: 104, aria: 16, salto: 44 };
+
+/** L'albero di famiglia, disegnato dai legami: i figli sotto i genitori, le coppie unite. Un clic apre un parente. */
 export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
+  const el = useRef<HTMLDivElement>(null);
   const per = (id: string, inversa: boolean | null) => (n: Nota) =>
     p.indice
       .legami(n)
       .flatMap((l) =>
         l.relazione.id === id && (inversa === null || l.inversa === inversa) && l.altra ? [l.altra] : [],
       );
-  const a = albero(nota, {
-    genitori: per("genitore_di", true),
-    figli: per("genitore_di", false),
-    amati: per("ama", null),
-  });
-  if (!a) return null;
-  const riga = (nome: string, chi: Nota[], lui = false) =>
-    (chi.length > 0 || lui) && (
-      <div class="gdr-generazione">
-        <span>{nome}</span>
-        <div>
-          {lui && <b>{nota.nome}</b>}
-          {chi.map((n) => (
-            <span key={n.file.path} class={testo(n.fm.stato).startsWith("mort") ? "gdr-finito" : ""}>
-              <LinkNota p={p} nota={n} da={nota.file.path} />
-            </span>
-          ))}
-        </div>
-      </div>
-    );
+  const genitori = per("genitore_di", true),
+    a = albero(nota, { genitori, figli: per("genitore_di", false), amati: per("ama", null) }),
+    s = a && stendi(nota, a, genitori, MISURA),
+    lui = s?.carte.find((c) => c.chi === nota)?.x ?? 0;
+  // Se non ci sta tutto, si comincia da chi si sta guardando.
+  useEffect(() => {
+    if (el.current) el.current.scrollLeft = lui + MISURA.larga / 2 - el.current.clientWidth / 2;
+  }, [lui]);
+  if (!a || !s) return null;
+  const chiE = (n: Nota) =>
+    a.nonni.includes(n)
+      ? "nonni"
+      : a.genitori.includes(n)
+        ? "genitori"
+        : a.compagni.includes(n)
+          ? "in coppia"
+          : a.fratelli.includes(n)
+            ? "fratelli e sorelle"
+            : a.figli.includes(n)
+              ? "figli"
+              : a.nipoti.includes(n)
+                ? "nipoti"
+                : "";
   return (
     <section class="gdr-famiglia">
       <h3>Albero di famiglia</h3>
-      {riga("Nonni", a.nonni)}
-      {riga("Genitori", a.genitori)}
-      {riga(a.compagni.length ? "Coppia" : "", a.compagni, true)}
-      {riga("Fratelli e sorelle", a.fratelli)}
-      {riga("Figli", a.figli)}
-      {riga("Nipoti", a.nipoti)}
+      <div ref={el} class="gdr-albero">
+        <div style={{ width: `${s.w}px`, height: `${s.h}px` }}>
+          <svg width={s.w} height={s.h} aria-hidden="true">
+            {s.fili.map((f) => (
+              <path key={f.d} class={`gdr-${f.che}`} d={f.d} />
+            ))}
+          </svg>
+          {s.carte.map(({ chi: n, x, y }) => {
+            const morto = testo(n.fm.stato).startsWith("mort");
+            return (
+              <button
+                key={n.file.path}
+                class={`gdr-parente ${morto ? "gdr-finito" : ""}`}
+                aria-current={n === nota}
+                aria-label={[n.nome, chiE(n), morto && "non più in vita"].filter(Boolean).join(", ")}
+                title={testo(n.fm.in_breve) || n.nome}
+                style={{ left: `${x}px`, top: `${y}px`, width: `${MISURA.larga}px`, height: `${MISURA.alta}px` }}
+                onClick={(e) => n !== nota && void p.note.apri(n.file, e.ctrlKey || e.metaKey)}
+              >
+                <Volto p={p} nota={n} />
+                <span>
+                  {n.nome}
+                  {morto && "\u00a0†"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

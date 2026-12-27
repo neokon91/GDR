@@ -54,7 +54,8 @@ export function Incarichi(props: {
   note: unknown;
   annota: (t: string) => void;
 }) {
-  const { p, path, inGioco, note, annota } = props;
+  const { p, path, inGioco, note, annota } = props,
+    campo = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
   // Quella appena chiusa resta qui: se ne parla negli appunti.
   const nominate = lista(note)
     .flatMap((x) => testo(x).match(/\[\[[^\]]+\]\]/g) ?? [])
@@ -94,6 +95,20 @@ export function Incarichi(props: {
               annota={annota}
             />
           )}
+          {p.missioni.apre(n).map((x) => (
+            <div key={x.file.path} class="gdr-riga">
+              <small>Si apre</small> <LinkNota p={p} nota={x} da={path} />
+              {["hidden", ""].includes(testo(x.fm.status)) && campo && (
+                <button
+                  class="gdr-piccolo"
+                  title="Diventa disponibile, e i giocatori la vedono"
+                  onClick={() => void p.note.scriviCampo(x, campo, "open")}
+                >
+                  Rendi disponibile
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       ))}
     </Sezione>
