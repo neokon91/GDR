@@ -2,7 +2,9 @@
 
 ## 0.7.0
 
-In preparazione. Personaggi fino al 20º livello, dettagli delle scene, diramazioni delle missioni e nuovi grafici.
+Personaggi fino al 20º livello, dettagli delle scene, diramazioni delle missioni e nuovi grafici.
+
+**Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.7.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati.
 
 **Personaggi**
 
