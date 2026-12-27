@@ -12,7 +12,15 @@ const CAR = [
   ["carisma", "CAR"],
 ];
 const FACCE = { minuscola: 4, piccola: 6, media: 8, grande: 10, enorme: 12, mastodontica: 20 };
-const { abilita: ABILITA, pe_per_gs: PE } = parse(readFileSync("contenuti/tabelle.yaml", "utf8"));
+const leggi = (f) => parse(readFileSync(f, "utf8"));
+const { pe_per_gs: PE } = leggi("contenuti/tabelle.yaml");
+// Da che caratteristica dipende un'abilità lo dice già il modulo del gioco: «Rapidità di Mano» → destrezza.
+const ABILITA = Object.fromEntries(
+  Object.entries(leggi("dati/moduli/dnd55.yaml").regole.creazione.abilita).map(([nome, caratteristica]) => [
+    nome.normalize("NFD").replace(/\p{M}/gu, "").replaceAll(" ", "-"),
+    { nome: nome.replace(/(?<!\p{L})(?!di )\p{L}/gu, (l) => l.toUpperCase()), caratteristica },
+  ]),
+);
 const bonus = (gs) => (/^\d+$/.test(gs) ? 2 + Math.floor(Math.max(0, gs - 1) / 4) : /^1\/\d$/.test(gs) ? 2 : undefined);
 
 const lingua = (l) =>
@@ -71,8 +79,8 @@ export function mostro(m) {
       bc &&
       Object.fromEntries(
         abilita.map(([a, grado]) => {
-          const { label, caratteristica } = ABILITA[a.replace(/-/g, "_")];
-          return [label, mod[caratteristica] + bc * (grado === "maestria" ? 2 : 1)];
+          const { nome, caratteristica } = ABILITA[a];
+          return [nome, mod[caratteristica] + bc * (grado === "maestria" ? 2 : 1)];
         }),
       ),
     tratti: voci(m.tratti),

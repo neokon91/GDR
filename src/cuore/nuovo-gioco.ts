@@ -207,9 +207,9 @@ export function scriviGioco(
     id,
     yaml: `# ${modulo.nome.replace(/\s+/g, " ")}: le regole in numeri, senza testi del manuale.
 # «campi» sono i valori della scheda, «tiri» i pulsanti coi dadi, «schede» come si legge.
-# Le righe con & e * dicono che personaggi e creature hanno le stesse cose: per dividerle, riscrivile sotto «creatura».
+# Le righe con & e * dicono che personaggi e creature hanno gli stessi campi: per distinguerli, riscriverli sotto «creatura».
 ${compatto(modulo)}
-# Se contate i soldi, quanto vale ogni moneta nella più piccola (va sotto «regole», rientrato di due spazi):
+# Facoltativo, valore di ogni moneta rispetto alla più piccola (va sotto «regole», rientrato di due spazi):
 #   monete: { mo: 100, ma: 10, mr: 1 }
 `,
   };

@@ -30,7 +30,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
     return (
       <section class="gdr-meccanica">
         <h3>Difficoltà</h3>
-        <p class="gdr-piano">Non si può dire: senza GS {muti.map((x) => x.c.nome).join(", ")}.</p>
+        <p class="gdr-piano">Non calcolabile: GS mancante {muti.map((x) => x.c.nome).join(", ")}.</p>
       </section>
     );
   const s = livelli.length ? sfida(m.regole, livelli, totale) : null;
@@ -54,7 +54,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
         </>
       ) : (
         <p class="gdr-piano">
-          {conPunti(totale)} PE. Per sapere se è troppo{" "}
+          {conPunti(totale)} PE. Per valutare la difficoltà{" "}
           {gruppo.length ? "manca il livello del gruppo" : "aggiungi i personaggi dei giocatori, dalla Home"}.
         </p>
       )}
@@ -67,7 +67,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
         </div>
       )}
       {muti.length > 0 && (
-        <p class="gdr-errore">Non contati, perché senza GS: {muti.map((x) => x.c.nome).join(", ")}.</p>
+        <p class="gdr-errore">Esclusi dal calcolo, GS mancante: {muti.map((x) => x.c.nome).join(", ")}.</p>
       )}
     </section>
   );
@@ -188,7 +188,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
   if (!aperto && !testo(nota.fm.esito))
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="flag" /> Lo scontro è finito
+        <Icona nome="flag" /> Concludi lo scontro
       </button>
     );
   return (
@@ -203,7 +203,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
             <button
               class="gdr-piccolo"
               disabled={!!nota.fm.pe_dati}
-              title="Si sommano a quelli di ogni giocante; la Home dice chi può salire di livello"
+              title="Si sommano a quelli di ogni personaggio. La Home segnala chi può avanzare di livello"
               onClick={() =>
                 void p.annulla.insieme(async () => {
                   for (const n of p.indice.gruppo())
@@ -235,7 +235,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
               </button>
             ))}
             {aTerra.has(n.file.path) && !testo(n.fm.stato) && <small>è a terra sulla mappa</small>}
-            {FINI[n.tipo]!.includes(testo(n.fm.stato)) && <small>apri la nota per vedere che cosa ne segue</small>}
+            {FINI[n.tipo]!.includes(testo(n.fm.stato)) && <small>aprire la nota per le conseguenze</small>}
           </div>
         );
       })}

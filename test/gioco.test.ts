@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { leggiGioco, scriviGioco, segueIlMondo } from "../src/cuore/gioco";
 import { leggiModello, leggiModulo } from "../src/cuore/modello";
 import type { Dati } from "../src/cuore/valori";
+import { BASE } from "../src/cuore/modello-base";
 
 const leggi = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
 const dnd = leggi("dnd55");
@@ -33,12 +34,7 @@ test("un gioco senza statblock tiene i valori sotto la sua chiave", () => {
 
 test("il modello di Atlas e il modulo parlano degli stessi campi", () => {
   // Fra le proprietà della nota ci sono anche i campi del mondo: nessuno può avere lo stesso nome.
-  const modello = leggiModello(
-    readFileSync("dati/tipi.yaml", "utf8"),
-    null,
-    [],
-    [readFileSync("dati/pacchetti/profondo.yaml", "utf8")],
-  );
+  const modello = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const mondo = [
     ...modello.tipi.find((x) => x.id === "personaggio")!.campi.map((c) => c.chiave),
     ...modello.relazioni.map((r) => r.id),

@@ -115,7 +115,7 @@ export class EsagoniDelMondo {
         a.mappa,
         centro ? { ...DINTORNI, x: centro.x * a.mappa.larga, y: centro.y * a.mappa.alta } : (this.regno(n) ?? null),
       );
-      if (!t) return void new Notice("Da questa mappa non riesco a ricavare il terreno.");
+      if (!t) return void new Notice("Impossibile ricavare il terreno da questa mappa.");
       g = { ...g, colonne: t.colonne, righe: t.righe, km: t.km, terreno: t.terreno, fiumi: t.fiumi, vie: t.vie };
       const note = p.azgaar.note(),
         dentro = new Set(this.sotto(n).map((x) => x.file.path));
@@ -326,7 +326,7 @@ export class EsagoniDelMondo {
   /** Si fa campo: domani si ricomincia a contare. */
   async riposo(n: Nota, g: Griglia) {
     await this.scrivi(n, { ...g, ore: 0 });
-    if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(1, `Avete marciato ${scriviOre(g.ore)}: vi accampate.`);
+    if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(1, `Marcia di ${scriviOre(g.ore)}: il gruppo si accampa.`);
   }
 
   // --- Guardarla ---
@@ -374,7 +374,7 @@ export class EsagoniDelMondo {
       Math.round((m.alta + 2) * FITTO),
       { esagono: m.esagono * FITTO, x: FITTO, y: FITTO, km: g.km, scoperti: this.scoperti(g) },
     );
-    new Notice("In Atlas la nebbia copre quello che il gruppo non ha ancora esplorato.", 6000);
+    new Notice("In Atlas la nebbia copre le aree non esplorate.", 6000);
   }
   /** Gli esagoni esplorati, coi loro angoli in punti della scena. */
   private scoperti = (g: Griglia) =>

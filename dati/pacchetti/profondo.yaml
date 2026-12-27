@@ -52,7 +52,7 @@ tipi:
         morti: "Che cosa fanno dei loro morti?"
         cibo: "Che cosa si mangia quando arriva un ospite?"
       aggiungi:
-        "Dove vive": { tipo: luogo, relazione: si_trova_in }
+        "Territorio": { tipo: luogo, relazione: si_trova_in }
         "Uno di loro": { tipo: personaggio, relazione: -appartiene_a }
         "La loro divinità": { tipo: divinita, relazione: venera }
         "La loro lingua": { tipo: lingua, relazione: parla }
@@ -119,11 +119,11 @@ tipi:
         "La loro lingua": { tipo: lingua, relazione: parla }
     linguette:
       Natura: [Caratteristiche, assi, gioco]
-      Diffusione: [Dove vive, reputazione]
+      Diffusione: [Territorio, reputazione]
       Trama: [Storia, Nella campagna]
     sezioni:
       Caratteristiche: [aspetto, dote, vita, nomi]
-      Dove vive: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
+      Territorio: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
       Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
@@ -227,7 +227,7 @@ tipi:
       domande:
         in_breve: "In una frase, che tempi erano?"
         valori: "In che cosa credeva la gente?"
-        resta: "Che cosa ne resta oggi?"
+        resta: "Resti oggi?"
         dicerie: "Che cosa se ne racconta?"
         verita: "Che cosa è stato dimenticato?"
       aggiungi:
@@ -285,7 +285,7 @@ tipi:
         "Chi la conosce": { tipo: personaggio, relazione: -parla }
     sezioni:
       Forma: [suono, scrittura, parole, nomi]
-      Chi la parla: [diffusione, -parla]
+      Parlanti: [diffusione, -parla]
       Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
     assi:
       chiarezza:
@@ -343,7 +343,7 @@ tipi:
       importanza: {}
     campi:
       in_breve: { base: true }
-      contenuto: { base: true, etichetta: Testo, aiuto: "Versione più nota" }
+      contenuto: { base: true, aiuto: "Versione più nota" }
       sapere: {}
       verita: { base: true }
       stato: { per: [profezia], base: true, opzioni: [attesa, si sta compiendo, avverata, sventata], segreto: true }
@@ -539,7 +539,7 @@ relazioni:
   racconta_di:
     {
       etichetta: Racconta di,
-      inversa: Se ne racconta in,
+      inversa: Raccontato in,
       da: [leggenda],
       a: [luogo, personaggio, creatura, fazione, evento, oggetto, popolo, divinita, epoca, magia],
       svelabile: true,
@@ -548,7 +548,7 @@ relazioni:
   vale_in: { etichetta: Vale in, inversa: Leggi, da: [legge], a: [luogo, fazione], svelabile: true }
   produce: { etichetta: Produce, inversa: Prodotta da, da: [luogo, fazione], a: [risorsa], svelabile: true }
   dipende_da: { etichetta: Dipende da, inversa: Indispensabile a, da: [luogo, fazione], a: [risorsa] }
-  fatto_di: { etichetta: Fatto di, inversa: Usata per fare, da: [oggetto], a: [risorsa], svelabile: true }
+  fatto_di: { etichetta: Fatto di, inversa: Usata per, da: [oggetto], a: [risorsa], svelabile: true }
   controlla: { a: [risorsa] }
   coinvolge: { a: [cultura, popolo, divinita, leggenda, legge, risorsa, magia] }
   legato_a:

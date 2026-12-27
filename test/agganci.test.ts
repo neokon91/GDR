@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { aMano, eredita, insieme, leggiSegno, scriviSegno, type Fonte } from "../src/cuore/agganci";
 import { leggiModello, leggiModulo, type Aggancio } from "../src/cuore/modello";
 import { oggetto, type Dati } from "../src/cuore/valori";
+import { BASE } from "../src/cuore/modello-base";
 
 const leggi = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
 const dnd = leggi("dnd55"),
@@ -134,12 +135,7 @@ test("un altro gioco ha i suoi agganci, e le relazioni che nomina esistono", () 
     possiede: [f("Cotta", { armatura: 2 }), f("Scudo", { armatura: 2 }), f("Spada", { danno: "d8" })],
   });
   assert.deepEqual([r.valori.armatura, r.valori.danno], [3, "d8"]);
-  const { relazioni, tipi } = leggiModello(
-    readFileSync("dati/tipi.yaml", "utf8"),
-    null,
-    [],
-    [readFileSync("dati/pacchetti/profondo.yaml", "utf8")],
-  );
+  const { relazioni, tipi } = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   for (const m of [dnd, cairn])
     for (const [tipo, aa] of Object.entries(m.agganci))
       for (const a of aa) {

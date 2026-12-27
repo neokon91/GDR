@@ -200,7 +200,7 @@ export class Sessioni {
         .sort((a, b) => a.lontano - b.lontano || b.abitanti - a.abitanti)
         .slice(0, 2)
         .map((x) => x.n))
-        out.push({ nota, perche: "un posto da cui cominciare", scena: "", peso: 42 });
+        out.push({ nota, perche: "luogo iniziale consigliato", scena: "", peso: 42 });
     for (const nota of indice.diTipo("personaggio"))
       if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });
     const portano = new Set([...avventure.inCorso(), ...attive, ...daPresentare, ...inGioco]);

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { curva, disponi, piuLegate, unisci, type Arco } from "../src/cuore/grafo";
 import { compiuti, leggiRighe, ricorda } from "../src/cuore/meccaniche";
 import { leggiModello } from "../src/cuore/modello";
 import { riepilogo, type Riepilogo } from "../src/cuore/riepilogo";
 import { html } from "../src/cuore/sito";
+import { BASE } from "../src/cuore/modello-base";
 
 const arco = (a: string, b: string, tono: Arco["tono"] = ""): Arco => ({ a, b, tono, nomi: [`${a}-${b}`] });
 
@@ -51,7 +51,7 @@ test("una linea gira intorno a chi sta in mezzo", () => {
 });
 
 test("solo i rapporti che uniscono o dividono hanno un tono", () => {
-  const m = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, []);
+  const m = leggiModello(BASE, null, []);
   const con = (t: string) => m.relazioni.filter((r) => r.tono === t).map((r) => r.id);
   assert.deepEqual(con("ostile").sort(), ["caccia", "ha_tradito", "nemico_di"]);
   assert.deepEqual(con("amico").sort(), ["alleato_di", "ama"]);

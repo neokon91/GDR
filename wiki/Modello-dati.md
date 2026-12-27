@@ -1,4 +1,4 @@
-Il modello è definito in `dati/tipi.yaml`. I test ne verificano la coerenza. Gli utenti possono estenderlo con `_gdr/tipi.yaml`, che contiene solo le differenze e si applica con _Impostazioni → GDR Nucleo → Rileggi_.
+Il modello è definito in `dati/modello/`, un file per tipo di nota; la sintassi è descritta in `dati/README.md`. I test ne verificano la coerenza. Gli utenti possono estenderlo con `_gdr/tipi.yaml`, che contiene solo le differenze e si applica con _Impostazioni → GDR Nucleo → Rileggi_.
 
 ## Campi e relazioni
 

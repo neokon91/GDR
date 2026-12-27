@@ -65,7 +65,7 @@ function Elenco({ p, nota, chi, titolo }: { p: Nucleo; nota: Nota; chi: Colpita[
       </div>
       {eventi.length > 0 && (
         <p class="gdr-riga">
-          <span class="gdr-piano">Ne è già nato:</span>
+          <span class="gdr-piano">Evento già creato:</span>
           {eventi.map((n) => (
             <LinkNota key={n.file.path} p={p} nota={n} da={nota.file.path} />
           ))}
@@ -84,14 +84,12 @@ function Scoperta({ p, nota }: { p: Nucleo; nota: Nota }) {
   const di = p.qui.verso(nota, "riguarda");
   return (
     <section class="gdr-meccanica">
-      <h3>{si ? "Il gruppo lo sa" : "Il gruppo non lo sa"}</h3>
+      <h3>{si ? "Noto al gruppo" : "Non noto al gruppo"}</h3>
       <div class="gdr-riga">
         {!si && (
           <span class="gdr-piano">
-            {indizi.length
-              ? `Indizi trovati: ${trovati} di ${indizi.length}.`
-              : "Nessun indizio porta fin qui, per ora."}
-            {indizi.length < INDIZI && ` Con ${INDIZI} è difficile che lo manchino tutti.`}
+            {indizi.length ? `Indizi trovati: ${trovati} di ${indizi.length}.` : "Nessun indizio collegato."}
+            {indizi.length < INDIZI && ` Ne sono consigliati almeno ${INDIZI}.`}
           </span>
         )}
         <button class="gdr-piccolo" onClick={() => void p.campagne.segna(nota, "svelato", !si)}>

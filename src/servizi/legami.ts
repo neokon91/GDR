@@ -58,7 +58,7 @@ export class Legami {
     new ScegliAzione(
       this.p.app,
       versi.map((v) => ({ titolo: v.nome, sotto: frase(v), fai: () => void this.lega(n, altra, v) })),
-      `Che rapporto c'è fra «${n.nome}» e «${altra.nome}»?`,
+      `Rapporto tra «${n.nome}» e «${altra.nome}»?`,
     ).open();
   }
 
@@ -102,7 +102,7 @@ export class Legami {
     const [da, a] = v.inversa ? [altra, n] : [n, altra];
     if (this.p.indice.legami(da).some((l) => l.relazione.id === r.id && !l.inversa && l.altra?.file === a.file)) return;
     if (r.catena && this.p.indice.catena(a, r).some((x) => x.file === da.file)) {
-      new Notice(`«${a.nome}» è già dentro «${da.nome}»: così girerebbe in tondo.`);
+      new Notice(`«${a.nome}» è già contenuto in «${da.nome}»: il collegamento creerebbe un riferimento circolare.`);
       return;
     }
     for (const x of r.esclude) {

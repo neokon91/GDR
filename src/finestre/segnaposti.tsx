@@ -56,7 +56,9 @@ function Posa({ p, sfondo, luoghi, gia, salva, chiudi }: DaPosare & { p: Nucleo;
   const nome = luoghi.find((n) => n.file.path === scelto)?.nome;
   return (
     <div class="gdr gdr-posa">
-      <p>{nome ? `Clicca sulla mappa dove sta ${nome}.` : "Scegli un luogo per spostarlo, oppure salva."}</p>
+      <p>
+        {nome ? `Indicare sulla mappa la posizione di ${nome}.` : "Selezionare un luogo per spostarlo, oppure salvare."}
+      </p>
       <div class="gdr-riga">
         {luoghi.map((n) => {
           const path = n.file.path,

@@ -1,0 +1,62 @@
+nome: Mondo
+icona: globe
+cartella: Mondo
+uno: true
+scheda:
+  riga: [filone, tono, scala, magico, tecnica]
+  forte: [tutti_sanno, cambia, verita]
+voce:
+  domande:
+    in_breve: "In una frase, che mondo è?"
+    diverso: "Che cosa ha che gli altri mondi non hanno?"
+    tutti_sanno: "Che cosa sa chiunque ci viva?"
+    non_esiste: "Che cosa qui non esiste?"
+    origine: "Come è cominciato tutto, secondo chi ci abita?"
+    cambia: "Che cosa sta per cambiare?"
+    tono: "Che storie ci si raccontano bene?"
+    verita: "Che cosa non sa ancora nessuno?"
+  aggiungi:
+    "Un luogo": { tipo: luogo }
+    "Un popolo": { tipo: popolo }
+    "Una cultura": { tipo: cultura }
+    "Una fazione": { tipo: fazione }
+    "Una divinità": { tipo: divinita }
+    "Un'epoca": { tipo: epoca }
+pannelli: [cassa, aggiunte]
+linguette:
+  Ambientazione: [Ambientazione, Magia e tecnica]
+  Tono e tavolo: [Tono e temi, Sicurezza al tavolo, assi]
+  Trama: [Campagna]
+sezioni:
+  Tono e temi: [filone, tono, temi, ispirazioni]
+  Ambientazione: [diverso, scala, tutti_sanno, non_esiste, cosmo, origine]
+  Magia e tecnica: [magico, tecnica]
+  Campagna: [gruppo, gancio, cambia, verita]
+  Sicurezza al tavolo: [fuori, velati]
+assi:
+  speranza: {}
+  sfumature: {}
+  letalita: {}
+  progresso: {}
+  divino: {}
+campi:
+  in_breve: { base: true, etichetta: Premessa, aiuto: "L'ambientazione in una o due righe" }
+  tono: { base: true }
+  temi: { base: true }
+  gruppo: { base: true }
+  cassa: {}
+  diverso: { base: true }
+  tutti_sanno: { base: true }
+  cambia: { base: true }
+  non_esiste: { base: true }
+  verita: { base: true }
+  filone: {}
+  scala: {}
+  cosmo: {}
+  magico: {}
+  tecnica: {}
+  origine: { aiuto: "Creazione del mondo, eventi fondativi" }
+  gancio: { etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
+  ispirazioni: {}
+  fuori: {}
+  velati: {}

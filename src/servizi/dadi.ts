@@ -18,7 +18,7 @@ export class Dadi {
     if (!condizione && !conta(formula) && this.p.atlas.tira(formula, nome)) return;
     const t = tira(formula);
     if (!t) {
-      new Notice(`Non capisco «${formula}». Prova con 2d6+3.`);
+      new Notice(`Formula «${formula}» non valida. Esempio: 2d6+3.`);
       return;
     }
     const esito = riesce(t.totale, condizione);

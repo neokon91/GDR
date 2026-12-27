@@ -25,13 +25,13 @@ export class Invia {
     const t = inChat(markdown);
     if (this.condivide && (await this.condividi({ text: t }))) return;
     await navigator.clipboard.writeText(t).then(
-      () => new Notice("Testo copiato: incollalo nella chat del gruppo."),
-      () => new Notice("Non riesco a copiare: seleziona il testo a mano."),
+      () => new Notice("Testo copiato negli appunti."),
+      () => new Notice("Copia non riuscita: selezionare il testo a mano."),
     );
   }
   async documento(n: Nota) {
     const corpo = await this.p.documenti.foglio(n, true);
-    if (!corpo) return void new Notice("Scrivi prima il testo del documento.");
+    if (!corpo) return void new Notice("Il documento è privo di testo.");
     await this.immagine(n.nome, () => disegnaPng(corpo, CARATTERI + STILE_FOGLIO, LARGA_FOGLIO, 2));
   }
   /** Com'è sullo schermo dei giocatori: solo i luoghi pubblicati, la strada fatta e dove sono. */
@@ -65,7 +65,7 @@ export class Invia {
       png = await fai();
     } catch (e) {
       console.error("GDR Nucleo", e);
-      return void new Notice("Non riesco a preparare l'immagine su questo dispositivo.");
+      return void new Notice("Impossibile preparare l'immagine su questo dispositivo.");
     }
     const file = new File([png], `${nomeFile(nome)}.png`, { type: "image/png" });
     if (this.condivide && navigator.canShare?.({ files: [file] }) && (await this.condividi({ files: [file] }))) return;
@@ -77,9 +77,7 @@ export class Invia {
       () => false,
     );
     new Notice(
-      copiata
-        ? `Immagine copiata: incollala nella chat del gruppo. È anche in «${path}».`
-        : `Immagine pronta: «${path}».`,
+      copiata ? `Immagine copiata negli appunti e salvata in «${path}».` : `Immagine pronta: «${path}».`,
       7000,
     );
   }

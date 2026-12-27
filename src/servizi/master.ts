@@ -117,7 +117,7 @@ export class Master {
         ),
       },
     ];
-    if (!sezioni.some((s) => s.schede.length)) return void new Notice("Fissa prima qualche regola o qualche nota.");
+    if (!sezioni.some((s) => s.schede.length)) return void new Notice("Nessuna regola o nota fissata.");
     await note.cartella(CARTELLA);
     const path = `${CARTELLA}/Schermo del master.html`,
       fonti = [...new Set(voci.flatMap((v) => v.raccolta.attribuzione || []))];

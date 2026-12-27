@@ -106,7 +106,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
             )}
             {!per && !p.contenuti.proprio(v) && daVoce(v) && (
               <button
-                title="Una copia tua, da cambiare: l'originale resta"
+                title="Crea una copia modificabile. L'originale resta invariato"
                 onClick={() => {
                   chiudi();
                   new FinestraProprio(p, daVoce(v)).open();
@@ -131,7 +131,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
   const aggiungi = !per && (
     <button
       class="gdr-piccolo"
-      title="Una classe, una specie, un incantesimo: tuo, o da un manuale che possiedi"
+      title="Classe, specie, incantesimo o altro, originale o da un manuale posseduto"
       onClick={() => {
         chiudi();
         new FinestraProprio(p).open();
@@ -144,8 +144,8 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
     return (
       <div class="gdr">
         <p class="gdr-piano">
-          Nessun contenuto per questo gioco. Puoi scriverne di tuoi, o aggiungere un file dalle impostazioni di GDR
-          Nucleo, alla voce «Contenuti».
+          Nessun contenuto per questo gioco. È possibile crearne di propri o aggiungere un file dalle impostazioni di
+          GDR Nucleo, alla voce «Contenuti».
         </p>
         {aggiungi}
       </div>
@@ -186,7 +186,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
           </button>
         ))}
       </div>
-      {(q || genere) && !trovate.length && <p class="gdr-piano">Niente con questo nome.</p>}
+      {(q || genere) && !trovate.length && <p class="gdr-piano">Nessun risultato.</p>}
     </div>
   );
 }

@@ -65,7 +65,7 @@ export class ScegliNota extends SuggestModal<Nota | Voce | string> {
     private catalogo = false,
   ) {
     super(p.app);
-    this.setPlaceholder("Cerca una nota, o scrivi un nome nuovo");
+    this.setPlaceholder("Cerca o crea una nota");
   }
   getSuggestions(q: string): (Nota | Voce | string)[] {
     const c = q.trim().toLowerCase();

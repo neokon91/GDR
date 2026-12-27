@@ -119,7 +119,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
             <BottoneAnnulla p={p} path={path} />
             <button
               class="gdr-lieve gdr-piccolo"
-              title="Una pagina da stampare per chi conduce, coi segreti"
+              title="Pagina da stampare per il master, con i segreti"
               onClick={() => void p.riepiloghi.genera(nota)}
             >
               <Icona nome="printer" /> Stampa
@@ -127,7 +127,7 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
             {!Platform.isPhone && !p.note.affiancata() && (
               <button
                 class="gdr-lieve gdr-piccolo"
-                title="La sessione da una parte, dall'altra le note che apri"
+                title="Sessione e note affiancate"
                 onClick={() => void p.note.affianca(nota.file, p.qui.luogo()?.file ?? null)}
               >
                 <Icona nome="columns-2" /> Dividi lo schermo
@@ -206,8 +206,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Sezione titolo="Proposte dal mondo">
         {!proposte.length && (
           <p class="gdr-piano">
-            Qui compaiono i luoghi, i guai, i segreti e le missioni del mondo che puoi portare in gioco. Per ora non c'è
-            altro.
+            Propone luoghi, conflitti, segreti e missioni del mondo. Al momento non ci sono altri elementi.
           </p>
         )}
         {proposte.map((x) => (
@@ -238,15 +237,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Sezione titolo="Scena iniziale">
         <Apertura p={p} valore={testo(dati.apertura)} scrivi={apertura} />
       </Sezione>
-      <Elenco
-        p={p}
-        path={path}
-        titolo="Scene"
-        chiave="scene"
-        spunta="fatta"
-        tutte={scene}
-        nuova="Una scena che potrebbe succedere"
-      />
+      <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} nuova="Scena possibile" />
       <Elenco
         p={p}
         path={path}
@@ -254,7 +245,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
         chiave="segreti"
         spunta="svelato"
         tutte={segreti}
-        nuova="Qualcosa che potrebbero scoprire"
+        nuova="Informazione che il gruppo può scoprire"
       />
       <Sezione titolo="Note utili">
         <div class="gdr-riga">
@@ -505,7 +496,7 @@ function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string
       <textarea
         rows={t ? 5 : 2}
         aria-label="Appunti dei giocatori da aggiungere"
-        placeholder="Incolla qui i messaggi della chat o il diario di un giocatore"
+        placeholder="Messaggi della chat o diario di un giocatore"
         value={t}
         onInput={(e) => setT(e.currentTarget.value)}
       />
@@ -522,7 +513,7 @@ function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string
       )}
       {!righe.length && !t && (
         <p class="gdr-piano">
-          I nomi delle tue note diventano link; quello che scrivono resta separato dai tuoi appunti.
+          I nomi delle note diventano collegamenti. I testi dei giocatori restano separati dagli appunti del master.
         </p>
       )}
       {righe.map((r, i) => (
@@ -579,7 +570,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
           </>
         ) : (
           <p class="gdr-piano">
-            In «Gioca» spunta scene e segreti: qui trovi il riassunto, senza quello che non hanno scoperto.
+            Il riassunto si compone selezionando scene e segreti in «Gioca». Le informazioni non scoperte sono escluse.
           </p>
         )}
         <Svela p={p} path={path} senzaTesto />
@@ -591,7 +582,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
       {appunti.length > 0 && (
         <Sezione titolo="Appunti">
           <p class="gdr-piano">
-            Li vedi solo tu. Chi è nominato con un link li ritrova nella sua nota, sotto «Al tavolo».
+            Visibili solo al master. Compaiono anche nelle note citate, nella sezione «Al tavolo».
           </p>
           {appunti.map((n, i) => (
             <div key={i + n} class="gdr-voce gdr-nota">

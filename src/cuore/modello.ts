@@ -263,7 +263,8 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
     }
     // Quasi sempre è una virgola in un'etichetta senza virgolette.
     for (const k of Object.keys(c))
-      if (!DI_UN_CAMPO.has(k)) guai.push(`${dove}.${chiave}: «${k}» non vuol dire niente qui; manca una virgoletta?`);
+      if (!DI_UN_CAMPO.has(k))
+        guai.push(`${dove}.${chiave}: «${k}» non è valido in questa posizione. Verificare le virgolette`);
     if (!ID.test(chiave) || RISERVATE.has(chiave)) {
       guai.push(`${dove}: il campo «${chiave}» ha un nome non valido o riservato`);
       continue;
@@ -654,7 +655,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
   for (const k of Object.keys(g))
     if (!DI_UN_MODULO.includes(k)) {
       const suo = forse(k, DI_UN_MODULO);
-      guai.push(`${file}: «${k}» non si riconosce${suo && `. Forse «${suo}»?`}`);
+      guai.push(`${file}: «${k}» non è riconosciuto${suo && `. Forse «${suo}»?`}`);
     }
   const id = testo(g.id);
   if (!ID.test(id)) {

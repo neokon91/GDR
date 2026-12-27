@@ -17,8 +17,8 @@ function lancio(s) {
           .flatMap((x) => tutti(x.colpito ?? x.fallimento))
           .flatMap((x) => (x.danno && !x.innesco ? [x.danno] : [])),
     // «I danni aumentano di 1d6 per ogni slot…», «quando l'incantatore raggiunge il 5º livello».
-    piu = /aumenta(?:no)? di (\d+d\d+|\d+) per ogni slot/.exec(s.scaling ?? "")?.[1],
-    cresce = !s.livello && /aumentano di \d+d\d+/.test(s.scaling ?? "");
+    piu = /aumenta(?:no)? di (\d+d\d+|\d+) per ogni slot/.exec(s.a_livelli_superiori ?? "")?.[1],
+    cresce = !s.livello && /aumentano di \d+d\d+/.test(s.a_livelli_superiori ?? "");
   const out = {
     come: a.tipo === "tiro-salvezza" ? "salvezza" : a.tipo,
     contro: (a.tiro_salvezza ?? poi?.tiro_salvezza) && parole((a.tiro_salvezza ?? poi.tiro_salvezza).caratteristica),
@@ -33,9 +33,9 @@ function lancio(s) {
     volte: a.attacco?.ripetizioni,
     piu,
     // «Un raggio aggiuntivo per ogni slot», «due raggi al 5º livello».
-    raggi: /raggio aggiuntivo per ogni slot/.test(s.scaling ?? "")
+    raggi: /raggio aggiuntivo per ogni slot/.test(s.a_livelli_superiori ?? "")
       ? "slot"
-      : /due raggi al 5º livello/.test(s.scaling ?? "")
+      : /due raggi al 5º livello/.test(s.a_livelli_superiori ?? "")
         ? "livello"
         : undefined,
     cresce: cresce || undefined,
@@ -58,7 +58,11 @@ export function incantesimo(s) {
     genere: "Incantesimi",
     riga,
     gioco: { lancio: lancio(s) },
-    testo: [testa.map(([k, v]) => `**${k}** ${v}`).join("\n"), prosa(s.descrizione), s.scaling && prosa(s.scaling)]
+    testo: [
+      testa.map(([k, v]) => `**${k}** ${v}`).join("\n"),
+      prosa(s.descrizione),
+      s.a_livelli_superiori && prosa(s.a_livelli_superiori),
+    ]
       .filter(Boolean)
       .join("\n\n"),
   };

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { basi } from "../src/cuore/basi";
 import { lacune, type Guardata } from "../src/cuore/lacune";
 import { leggiModello } from "../src/cuore/modello";
 import { scegliProposte } from "../src/cuore/proposte";
+import { BASE } from "../src/cuore/modello-base";
 
-const modello = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, []);
+const modello = leggiModello(BASE, null, []);
 
 test("ogni tipo ha la sua tabella, coi nomi che si leggono nella scheda", () => {
   const b = parse(basi(modello));

@@ -89,7 +89,9 @@ function Scelta({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
               .filter((x) => x.livello === l)
               .map(({ v, k }) => (
                 <span key={v.id} class="gdr-incantesimo">
-                  <label title={sempre.has(k) ? "Sempre pronto: viene dalla sottoclasse, e non conta" : ""}>
+                  <label
+                    title={sempre.has(k) ? "Sempre preparato: concesso dalla sottoclasse, escluso dal totale" : ""}
+                  >
                     <input type="checkbox" checked={scelti.has(k)} onChange={() => segna(k, v.nome)} /> {v.nome}
                     {sempre.has(k) && <small class="gdr-piano"> sempre pronto</small>}
                   </label>

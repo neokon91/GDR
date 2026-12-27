@@ -288,8 +288,8 @@ export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>
 export const BloccoRotto = ({ errore }: { errore: string }) => (
   <div class="gdr">
     <p class="gdr-errore">
-      Questo blocco ha un errore di scrittura, quindi non lo tocco: {errore} del blocco (spazi a inizio riga, due punti,
-      parentesi).
+      Errore di sintassi nel blocco. Nessuna modifica sarà salvata finché non viene corretto: {errore} del blocco (spazi
+      a inizio riga, due punti, parentesi).
     </p>
   </div>
 );
@@ -302,7 +302,7 @@ export function Prova({ p, nota }: { p: Nucleo; nota: Nota }) {
 }
 
 export const Segreto = () => (
-  <span class="gdr-segreto" title="Riservato al master: non va nel sito dei giocatori">
+  <span class="gdr-segreto" title="Riservato al master: escluso dal sito dei giocatori">
     <Icona nome="eye-off" />
   </span>
 );
@@ -313,7 +313,7 @@ export function Quando({ p, data }: { p: Nucleo; data: string }) {
   if (!p.tempo.riconosce(data))
     return (
       <small class="gdr-errore">
-        Non è una data del calendario, quindi non entra nella cronologia. Es. {p.tempo.esempio()}
+        Data non riconosciuta dal calendario: esclusa dalla cronologia. Es. {p.tempo.esempio()}
       </small>
     );
   const quanto = p.tempo.quanto(data);

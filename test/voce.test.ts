@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { stadio } from "../src/cuore/crescita";
 import { leggiModello } from "../src/cuore/modello";
+import { BASE } from "../src/cuore/modello-base";
 
-const BASE = readFileSync("dati/tipi.yaml", "utf8"),
-  PROFONDO = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
+const PROFONDO = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
 
 test("una voce cresce col testo, o con le risposte", () => {
   const v = { testo: 0, frase: false, risposte: 0, legami: 0 };

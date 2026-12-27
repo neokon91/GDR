@@ -29,9 +29,7 @@ export function ProveLunghe({ p, path, dati }: { p: Nucleo; path: string; dati: 
         fatto={(t) => void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "prove", nuovaProva(t)))}
       />
       {!tutte.length && (
-        <small class="gdr-piano">
-          4/2 vuol dire quattro successi prima di due fallimenti. Senza numeri sono tre e tre.
-        </small>
+        <small class="gdr-piano">4/2 indica quattro successi prima di due fallimenti. Senza numeri si usa 3/3.</small>
       )}
     </Sezione>
   );
@@ -105,7 +103,7 @@ export function TempoVero({ p }: { p: Nucleo }) {
   if (!tutti.length && !apri)
     return (
       <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setApri(true)}>
-        <Icona nome="timer" /> Tempo vero: torcia, conto alla rovescia
+        <Icona nome="timer" /> Tempo reale: torcia, conto alla rovescia
       </button>
     );
   return (

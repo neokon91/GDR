@@ -1,0 +1,203 @@
+nome: Luogo
+icona: map-pin
+cartella: Luoghi
+famiglia: Luoghi e cose
+orologio: true
+generi:
+  regione: territorio che comprende altri luoghi
+  insediamento: "villaggio, città, metropoli"
+  quartiere: zona di una città
+  edificio: costruzione singola in uso
+  dungeon: complesso da esplorare
+  stanza: ambiente di un altro luogo
+  rovina: costruzione abbandonata o distrutta
+  rifugio: "covo, rocca o nave del gruppo"
+  natura: "bosco, fiume, montagna"
+  via: "strada, rotta, valico"
+  piano: "altro piano d'esistenza"
+# Dove le stanze si possono elencare nella nota.
+stanze: [dungeon, edificio, rovina]
+scheda:
+  colore: green
+  riga: [dimensione, popolazione, ricchezza, terreno, livelli, carattere, stato]
+  legami: [si_trova_in, -controlla, capoluogo_di]
+  citazione: atmosfera
+  forte: [tensione, indole, regole, reazione, minaccia, occupanti, uscita]
+  vista: [-si_trova_in, -ha_sede_in]
+voce:
+  domande:
+    in_breve: "In una frase, che posto è?"
+    atmosfera: Che cosa si vede e si sente arrivando?
+    tensione: Che cosa non va, qui?
+    servizi: Perché qualcuno ci viene?
+    occupanti: Chi o che cosa lo occupa oggi?
+    indole: "Se avesse una volontà, che cosa farebbe a chi ci entra?"
+    minaccia: Che cosa c'è di pericoloso?
+    dicerie: Che cosa se ne racconta in giro?
+    verita: Che cosa non si vede?
+  aggiungi:
+    Chi ci vive: { tipo: personaggio, relazione: -si_trova_in }
+    Un luogo qui dentro: { tipo: luogo, relazione: -si_trova_in }
+    Dove sta: { tipo: luogo, relazione: si_trova_in }
+    Una fazione: { tipo: fazione, relazione: -ha_sede_in }
+    Un evento: { tipo: evento, relazione: -si_trova_in }
+    Un oggetto: { tipo: oggetto, relazione: -si_trova_in }
+    La sua cultura: { tipo: cultura, relazione: appartiene_a }
+    Un segreto: { tipo: segreto, relazione: -riguarda }
+    Una tabella: { tipo: tabella, relazione: -si_trova_in }
+pannelli: [bottega, rifugio, tesoro, conseguenze]
+linguette:
+  Ambiente: [Ambiente, Posizione e accessi, mappa]
+  Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
+  Trama: [Pericoli, Storia, Nella campagna]
+sezioni:
+  Ambiente:
+    [atmosfera, di_notte, terreno, clima, stagioni, offre, carattere, regole, tempo, effetto, produce, dipende_da]
+  Posizione e accessi:
+    [
+      si_trova_in,
+      vicino_a,
+      collega,
+      -collega,
+      confini,
+      tappe,
+      durata,
+      traffico,
+      pedaggio,
+      chiusura,
+      accesso,
+      livelli,
+      fuga,
+      uscita,
+    ]
+  Abitanti e presenze:
+    [
+      dimensione,
+      popolazione,
+      abitanti,
+      ricchezza,
+      usanza,
+      stranieri,
+      coesione,
+      appartiene_a,
+      venera,
+      -si_trova_in,
+      -viene_da,
+    ]
+  Attività: [uso, economia, servizi, orari, personale, strutture, mantenimento, degrado, manca, retro]
+  Potere:
+    [
+      governo,
+      comanda,
+      tensione,
+      difese,
+      verso_di_voi,
+      capoluogo_di,
+      -capoluogo_di,
+      -controlla,
+      -rivendica,
+      -ha_sede_in,
+      -vale_in,
+    ]
+  Pericoli: [indole, mosse, minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
+  Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
+  Nella campagna:
+    [
+      campagna,
+      -rapporti,
+      -riguarda,
+      gancio,
+      sapere,
+      verita,
+      conseguenza,
+      -coinvolge,
+      causa,
+      -cerca,
+      -porta_a,
+      legato_a,
+      -in_gioco,
+    ]
+assi:
+  ordine_sociale: { per: [regione, insediamento, quartiere] }
+  apertura: { per: [regione, insediamento, quartiere] }
+  tradizione: { per: [regione, insediamento, quartiere] }
+  selvaggio: { per: [regione, rovina, natura, via] }
+  fortificazione: { per: [insediamento] }
+  integrita: { per: [edificio, rifugio, dungeon, stanza, rovina, via] }
+  affollamento: { per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via] }
+  sovrannaturale: {}
+  notorieta: {}
+campi:
+  in_breve: { base: true }
+  atmosfera: { base: true }
+  tensione: { base: true }
+  verso_di_voi: { per: [regione, insediamento, quartiere], etichetta: Reputazione del gruppo }
+  indole: { per: [regione, dungeon, rovina, natura, via, piano], base: [natura, piano] }
+  mosse: { per: [-stanza] }
+  # Terre e strade
+  confini: { per: [regione] }
+  coesione: { per: [regione], base: true }
+  terreno: { per: [regione, natura, via], base: true }
+  clima: { per: [regione, insediamento, natura, piano] }
+  stagioni: { per: [regione, natura] }
+  offre: { per: [natura], base: true, aiuto: "Es. legname, selvaggina, erbe rare", etichetta: Risorse naturali }
+  tabu: { per: [natura] }
+  tappe: { per: [via], base: true }
+  traffico: { per: [via], base: true }
+  pedaggio: { per: [via] }
+  durata: { per: [via] }
+  chiusura: { per: [via] }
+  # Dove si vive
+  dimensione: { per: [insediamento], base: true }
+  governo: { per: [regione, insediamento], base: true }
+  comanda: { per: [insediamento] }
+  abitanti: { per: [quartiere], base: true }
+  servizi: { per: [insediamento, quartiere, edificio], base: true }
+  merce: { per: [insediamento, quartiere, edificio] }
+  popolazione: { per: [regione, insediamento, quartiere] }
+  ricchezza: { per: [insediamento, quartiere] }
+  economia: { per: [regione, insediamento, quartiere] }
+  manca: { per: [insediamento] }
+  stranieri: { per: [regione, insediamento, quartiere] }
+  usanza: { per: [regione, insediamento, quartiere] }
+  evitare: { per: [quartiere] }
+  # Che cosa si costruisce
+  uso: { per: [edificio], base: true, aiuto: "Es. locanda, bisca clandestina" }
+  orari: { per: [edificio] }
+  personale: { per: [edificio, rifugio] }
+  strutture: { per: [rifugio], base: true }
+  mantenimento: { per: [rifugio], base: true }
+  degrado: { per: [rifugio] }
+  pagato_il: { per: [rifugio] }
+  pagare_ogni: { per: [rifugio] }
+  retro: { per: [edificio] }
+  accesso: { per: [edificio, rifugio, dungeon, stanza, rovina, piano], base: true }
+  difese: { per: [insediamento, edificio, dungeon, rifugio] }
+  origine: { per: [edificio, rifugio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
+  # Che cosa si esplora
+  era: { per: [rovina], base: true }
+  caduta: { per: [rovina], base: true }
+  resta: { per: [rovina] }
+  occupanti: { per: [dungeon, rovina], base: true }
+  reazione: { per: [dungeon], base: true }
+  fuga: { per: [dungeon] }
+  livelli: { per: [dungeon] }
+  regole: { per: [natura, piano], base: true }
+  tempo: { per: [piano] }
+  uscita: { per: [piano], base: true }
+  effetto: { per: [piano] }
+  minaccia: { per: [regione, dungeon, stanza, rovina, natura, via, piano], base: true }
+  bottino: { per: [dungeon, stanza, rovina, natura] }
+  stato:
+    {
+      opzioni: [fiorente, stabile, in declino, sotto assedio, abbandonato],
+      per: [regione, insediamento, quartiere, edificio, via],
+    }
+  di_notte: {}
+  carattere: {}
+  pericolo: {}
+  conseguenza: { etichetta: Evoluzione prevista, aiuto: "Che cosa accade se il gruppo non interviene" }
+  dicerie: {}
+  gancio: {}
+  sapere: {}
+  verita: {}

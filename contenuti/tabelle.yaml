@@ -1,24 +1,4 @@
-# Tabelle del regolamento che servono a scrivere le statistiche dei mostri (SRD 5.2.1, CC-BY-4.0).
-abilita:
-  acrobazia: { label: Acrobazia, caratteristica: destrezza }
-  addestrare_animali: { label: Addestrare Animali, caratteristica: saggezza }
-  arcano: { label: Arcano, caratteristica: intelligenza }
-  atletica: { label: Atletica, caratteristica: forza }
-  furtivita: { label: Furtività, caratteristica: destrezza }
-  indagare: { label: Indagare, caratteristica: intelligenza }
-  inganno: { label: Inganno, caratteristica: carisma }
-  intimidire: { label: Intimidire, caratteristica: carisma }
-  intrattenere: { label: Intrattenere, caratteristica: carisma }
-  intuizione: { label: Intuizione, caratteristica: saggezza }
-  medicina: { label: Medicina, caratteristica: saggezza }
-  natura: { label: Natura, caratteristica: intelligenza }
-  percezione: { label: Percezione, caratteristica: saggezza }
-  persuasione: { label: Persuasione, caratteristica: carisma }
-  rapidita_di_mano: { label: Rapidità di Mano, caratteristica: destrezza }
-  religione: { label: Religione, caratteristica: intelligenza }
-  sopravvivenza: { label: Sopravvivenza, caratteristica: saggezza }
-  storia: { label: Storia, caratteristica: intelligenza }
-
+# I punti esperienza di ogni grado di sfida (SRD 5.2.1, CC-BY-4.0). Le abilità sono in `dati/moduli/dnd55.yaml`.
 pe_per_gs:
   "0": 10
   "1/8": 25

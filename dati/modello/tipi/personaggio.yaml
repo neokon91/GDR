@@ -1,0 +1,150 @@
+nome: Personaggio
+icona: user
+cartella: Personaggi
+famiglia: Abitanti
+orologio: true
+genere: Ruolo nella storia
+generi:
+  giocante: personaggio di un giocatore
+  principale: PNG ricorrente
+  antagonista: PNG in conflitto con il gruppo
+  comparsa: PNG minore
+scheda:
+  colore: blue
+  immagine: ritratto
+  riga: [ruolo, titolo, eta, pronomi, giocatore, stato, verso_di_voi]
+  legami: [si_trova_in, guida, fa_parte_di, serve]
+  citazione: frase
+  forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
+voce:
+  domande:
+    in_breve: "In una frase, chi è?"
+    aspetto: Come si riconosce in mezzo agli altri?
+    modi: Come parla e si muove?
+    vuole: Che cosa vuole, adesso?
+    piano: Come pensa di riuscirci?
+    sospeso: Che cosa ha lasciato in sospeso?
+    teme: Di che cosa ha paura?
+    verita: Che cosa nasconde?
+  aggiungi:
+    Dove vive: { tipo: luogo, relazione: si_trova_in }
+    Un alleato: { tipo: personaggio, relazione: alleato_di }
+    Un nemico: { tipo: personaggio, relazione: nemico_di }
+    Un parente: { tipo: personaggio, relazione: parente_di }
+    La sua fazione: { tipo: fazione, relazione: fa_parte_di }
+    Il suo popolo: { tipo: popolo, relazione: appartiene_a }
+    Un oggetto suo: { tipo: oggetto, relazione: possiede }
+    Un segreto: { tipo: segreto, relazione: -riguarda }
+pannelli: [conseguenze]
+linguette:
+  Carattere: [Identità, Personalità, assi, carattere]
+  Rapporti: [famiglia, Famiglia e affetti, Potere e appartenenza, Alleati e rivali, trattativa, influenza]
+  Trama: [Piani, Storia, Nella campagna]
+  Statistiche: [Combattimento, incontro, gioco]
+sezioni:
+  Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
+  Personalità:
+    [vuole, crede, tiene, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+  Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
+  Potere e appartenenza:
+    [guida, fa_parte_di, serve, -serve, mezzi, controlla, rivendica, possiede, finanzia, -finanzia, emana, ha_creato]
+  Alleati e rivali:
+    [
+      verso_di_voi,
+      offre,
+      convince,
+      irrita,
+      alleato_di,
+      nemico_di,
+      deve_a,
+      -deve_a,
+      ha_tradito,
+      -ha_tradito,
+      caccia,
+      -caccia,
+    ]
+  Piani: [lavori, piano, mossa, conseguenza, ritorsioni, domande, cerca]
+  Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
+  Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
+  Nella campagna:
+    [
+      campagna,
+      -rapporti,
+      sa,
+      conosce,
+      -riguarda,
+      ricercato,
+      gancio,
+      sapere,
+      verita,
+      -affidata_da,
+      -contro,
+      -coinvolge,
+      causa,
+      -colpisce,
+      -cerca,
+      -porta_a,
+      -partecipa,
+      legato_a,
+      -in_gioco,
+    ]
+assi:
+  altruismo: {}
+  sincerita: {}
+  coraggio: {}
+  impulso: {}
+  ambizione: {}
+  fiducia: {}
+  lealta: {}
+campi:
+  in_breve: { base: [giocante, principale, antagonista] }
+  ruolo: { base: true }
+  aspetto: { base: true, aiuto: "Corporatura, abiti, segni particolari" }
+  # Di chi gioca
+  giocatore: { per: [giocante], base: true }
+  sospeso: { per: [giocante], base: true }
+  interessi: { per: [giocante], base: true }
+  passato: { per: [giocante, principale] }
+  promessa: { per: [giocante] }
+  affetti: { per: [giocante] }
+  lavori: { per: [giocante] }
+  # Di chi conduce
+  vuole: { base: [principale, antagonista] }
+  teme: { base: [principale] }
+  crede: { base: [giocante] }
+  tiene: { base: [giocante] }
+  contraddizione: { base: [principale] }
+  sa: { base: [principale] }
+  limite: { per: [principale, antagonista] }
+  cambiato: { per: [giocante, principale] }
+  piano: { per: [antagonista], base: true }
+  ragione: { per: [antagonista], base: true }
+  mossa: { base: [antagonista] }
+  debolezza: { base: [antagonista], per: [-giocante] }
+  mezzi: { per: [antagonista] }
+  sconfitta: { per: [antagonista] }
+  conseguenza: {}
+  # Per dargli voce
+  istinto: {}
+  convince: { per: [principale, antagonista, comparsa] }
+  irrita: { per: [principale, antagonista, comparsa] }
+  confidenza: { per: [principale, antagonista, comparsa] }
+  favori: { per: [principale, antagonista, comparsa] }
+  saldezza: { per: [principale, antagonista, comparsa] }
+  ritorsioni: { per: [antagonista] }
+  domande: { per: [giocante, antagonista] }
+  ricercato: {}
+  modi: { base: [comparsa] }
+  frase: { base: [comparsa] }
+  titolo: {}
+  eta: {}
+  pronomi: {}
+  abitudini: {}
+  addosso: {}
+  stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
+  verso_di_voi: {}
+  offre: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
+  tattica: { per: [-giocante] }
+  gancio: {}
+  sapere: {}
+  verita: {}

@@ -122,7 +122,7 @@ export function SchedaOrologio({ p, nota, o }: Props) {
           <Bottoni p={p} nota={nota} o={o} />
         </div>
       </div>
-      <p class="gdr-piano">A ogni passo scrivi che cosa si nota nel mondo. All'ultimo l'evento si compie.</p>
+      <p class="gdr-piano">Per ogni passo indicare gli effetti visibili nel mondo. All'ultimo l'evento si compie.</p>
       <ol class="gdr-presagi">
         {o.presagi.map((t, i) => (
           <li key={i} class={i < o.passi ? "gdr-fatta" : ""}>
@@ -148,7 +148,7 @@ export function SchedaOrologio({ p, nota, o }: Props) {
           />
         </label>
         <label>
-          Avanza da solo ogni{" "}
+          Avanzamento automatico ogni{" "}
           <input
             type="number"
             min={0}

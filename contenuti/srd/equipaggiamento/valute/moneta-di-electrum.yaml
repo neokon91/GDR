@@ -1,5 +1,5 @@
 id: dnd.valuta.moneta-di-electrum
 nome: "Moneta di Electrum"
-abb: me
+sigla: me
 categoria: valuta
 costo: {valore: 0.5, valuta: moneta-oro}

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "yaml";
+import { base, profondo } from "./modello.mjs";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
@@ -65,9 +65,7 @@ const COLORI = {
 };
 const GRAFO = join(VAULT, ".obsidian", "graph.json");
 if (!existsSync(GRAFO)) {
-  const tipi = ["dati/tipi.yaml", "dati/pacchetti/profondo.yaml"].flatMap((f) =>
-    Object.values(parse(readFileSync(f, "utf8")).tipi),
-  );
+  const tipi = [base(), profondo()].flatMap((x) => Object.values(x.tipi));
   writeFileSync(
     GRAFO,
     JSON.stringify(

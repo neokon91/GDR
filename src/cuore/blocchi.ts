@@ -14,7 +14,7 @@ export const corpoBlocco = (nota: string, tipo: string): string | null => fence(
 export function leggiCorpo(corpo: string): Dati {
   const doc = parseDocument(corpo);
   const primo = doc.errors[0];
-  if (primo) throw new Error(`controlla la riga ${primo.linePos?.[0].line ?? 1}`);
+  if (primo) throw new Error(`verificare la riga ${primo.linePos?.[0].line ?? 1}`);
   return oggetto(doc.toJS());
 }
 

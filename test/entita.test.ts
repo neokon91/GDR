@@ -5,8 +5,9 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { RISERVATE } from "../src/cuore/modello";
 import { oggetto, type Dati } from "../src/cuore/valori";
+import { BASE } from "../src/cuore/modello-base";
 
-const MODELLI = ["dati/tipi.yaml", "dati/pacchetti/profondo.yaml"].map((x) => parse(readFileSync(x, "utf8")) as Dati);
+const MODELLI = [BASE, readFileSync("dati/pacchetti/profondo.yaml", "utf8")].map((x) => parse(x) as Dati);
 const di = (chiave: string) => MODELLI.flatMap((m) => Object.entries(oggetto(m[chiave])));
 const tipi = di("tipi").map(([, t]) => oggetto(t));
 const sorgenti = readdirSync("src", { recursive: true, encoding: "utf8" })

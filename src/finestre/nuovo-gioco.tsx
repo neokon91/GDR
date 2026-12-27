@@ -65,7 +65,7 @@ function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
     e.preventDefault();
     if (!b.nome.trim() || via) return;
     if (b.dado.trim() && !tira(b.dado)) {
-      new Notice(`«${b.dado}» non è un dado. Scrivilo come 1d20, 2d6 o 1d100.`);
+      new Notice(`«${b.dado}» non è un dado valido. Esempi: 1d20, 2d6, 1d100.`);
       return;
     }
     setVia(true);
@@ -94,7 +94,7 @@ function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
         </select>
       </label>
       {b.modo !== "nessuno" && riga("dado", "Dado", DADO[b.modo])}
-      {b.modo === "mucchio" && riga("da", "Da quanto è un successo", "6")}
+      {b.modo === "mucchio" && riga("da", "Soglia di successo", "6")}
       {GRADI[b.modo] && (
         <label class="gdr-spunta" htmlFor="gdr-gioco-gradi">
           <input
@@ -110,12 +110,12 @@ function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
         "valori",
         "Caratteristiche e abilità",
         "Es. Forza, Mente, Furtività",
-        "Separate da virgole. Ognuna ha il suo tiro.",
+        "Separate da virgole. Ciascuna ha un proprio tiro.",
       )}
-      {riga("punti", "Punti che calano", "Es. PF, Sanità", "Ognuno ha anche il suo massimo.")}
+      {riga("punti", "Punti che calano", "Es. PF, Sanità", "Ciascuno prevede anche un massimo.")}
       {riga("altro", "Altro da segnare", "Es. Classe, Difesa")}
       <p class="gdr-piano">
-        Vale per personaggi e creature. Puoi cambiarlo quando vuoi dalle impostazioni, in «Giochi e regole».
+        Si applica a personaggi e creature. Modificabile dalle impostazioni, in «Giochi e regole».
       </p>
       <button type="submit" class="mod-cta" disabled={!b.nome.trim() || via}>
         Crea il gioco

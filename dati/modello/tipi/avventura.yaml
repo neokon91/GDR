@@ -1,0 +1,49 @@
+# Un pezzo di campagna con un inizio e una fine: raccoglie le sue missioni e le sessioni in cui si è giocata.
+nome: Avventura
+icona: milestone
+cartella: Avventure
+famiglia: Al tavolo
+scheda:
+  colore: purple
+  riga: [stato]
+  legami: [contro, si_trova_in]
+  forte: [posta, gancio, conseguenza]
+  vista: []
+voce:
+  domande:
+    in_breve: "In una frase, di che cosa parla?"
+    gancio: "Come ci finisce dentro il gruppo?"
+    posta: "Che cosa c'è in gioco?"
+    conseguenza: "Che cosa succede se nessuno fa niente?"
+    verita: "Che cosa c'è sotto, davvero?"
+  aggiungi:
+    "Una missione": { tipo: missione, relazione: -avventura }
+    "Chi la ostacola": { tipo: personaggio, relazione: contro }
+    "Una fazione contro": { tipo: fazione, relazione: contro }
+    "Dove si svolge": { tipo: luogo, relazione: si_trova_in }
+    "Un indizio": { tipo: indizio, relazione: -porta_a }
+    "Un segreto": { tipo: segreto, relazione: -riguarda }
+pannelli: [avventura]
+linguette:
+  Al tavolo: [Al tavolo, assi]
+  Schema: [diramazioni, schema]
+  Trama: [Trama, Conclusione]
+sezioni:
+  Al tavolo: [stato, scene, -avventura, contro, si_trova_in, coinvolge]
+  Trama: [gancio, posta, domande, verita, -riguarda, -porta_a, campagna, legato_a, -causa]
+  Conclusione: [conseguenza, finali, esito, causa]
+assi:
+  difficolta: {}
+  urgenza: {}
+  approccio: {}
+campi:
+  in_breve: { base: true, etichetta: Premessa, aiuto: "L'avventura in una riga" }
+  stato: { opzioni: [in preparazione, in corso, conclusa, abbandonata] }
+  gancio: { base: true, etichetta: Come comincia }
+  posta: { base: true, aiuto: "Es. la valle, prima che la nebbia la prenda" }
+  conseguenza: { base: true, etichetta: Se il gruppo non interviene, aiuto: "Sviluppo degli eventi senza il gruppo" }
+  scene: {}
+  finali: {}
+  domande: {}
+  verita: {}
+  esito: {}

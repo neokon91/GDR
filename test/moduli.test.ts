@@ -4,8 +4,7 @@ import { test } from "node:test";
 import { riesce, tira } from "../src/cuore/dadi";
 import { rendi, rendiCompleto } from "../src/cuore/modelli";
 import { leggiModello, leggiModulo } from "../src/cuore/modello";
-
-const BASE = readFileSync("dati/tipi.yaml", "utf8");
+import { BASE } from "../src/cuore/modello-base";
 
 test("i moduli sono integri e i loro tiri tirano", () => {
   const m = leggiModello(BASE, null, []);

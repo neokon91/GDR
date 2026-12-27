@@ -77,7 +77,7 @@ test("le soglie contano salendo o scendendo, e ognuno può avere il suo massimo"
   assert.deepEqual(stato(stress, {}), { ora: 0, massimo: 9, pesa: "" });
   assert.match(stato(stress, { tracce: { stress: 7 } }).pesa, /al limite/);
   assert.deepEqual(stato(sanita, { tracce: { sanita_max: 75 } }), { ora: 75, massimo: 75, pesa: "" });
-  assert.match(stato(sanita, { tracce: { sanita: 20 } }).pesa, /Vede e sente/);
+  assert.match(stato(sanita, { tracce: { sanita: 20 } }).pesa, /Allucinazioni/);
   assert.equal(stato(stress, { tracce: { stress: 40 } }).ora, 9);
   const fm = {};
   segna(fm, "stress", 2);
@@ -91,10 +91,10 @@ test("una regola aggiuntiva scritta male dice che cosa correggere", () => {
   const a = leggiAggiunta("id: x\ntraccie: {}\ntracce: { paura: { masimo: 3 }, Oro: { massimo: 3 } }", "x.yaml", guai)!;
   assert.equal(a.tracce.length, 0);
   assert.deepEqual(guai, [
-    "x.yaml: «traccie» non si riconosce. Forse «tracce»?",
-    "x.yaml: paura: «masimo» non si riconosce. Forse «massimo»?",
+    "x.yaml: «traccie» non è riconosciuto. Forse «tracce»?",
+    "x.yaml: paura: «masimo» non è riconosciuto. Forse «massimo»?",
     "x.yaml: a «paura» serve un massimo, da 1 a 999",
-    "x.yaml: «Oro» non va bene come nome di una traccia: lettere minuscole, numeri e _",
+    "x.yaml: «Oro» non è un nome valido per una traccia: lettere minuscole, numeri e _",
   ]);
 });
 

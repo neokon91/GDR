@@ -85,7 +85,7 @@ function Scrivi({ p, da, file, chiudi }: Props) {
     setValori({ ...valori, ...Object.fromEntries(nuovi.map((k) => [k, x.valori[k]!])) });
     setTesto(x.testo);
     setTrovati(g.campi.filter((c) => nuovi.includes(c.chiave)).map((c) => c.nome.toLowerCase()));
-    if (!nuovi.length) new Notice("Non ho riconosciuto altri dati: scrivili nelle caselle.");
+    if (!nuovi.length) new Notice("Nessun altro dato riconosciuto: compilare i campi a mano.");
   };
   const salva = async () => {
     setLavora(true);
@@ -144,8 +144,8 @@ function Scrivi({ p, da, file, chiudi }: Props) {
       </label>
       {mostro && testo.trim() && (
         <small class="gdr-piano" aria-live="polite">
-          {letti.length ? `Letti: ${letti.join(", ")}.` : "Non trovo ancora statistiche in questo testo."}
-          {letti.length > 0 && !mostro.azioni && " Mancano le azioni: vanno sotto una riga con scritto «Azioni»."}
+          {letti.length ? `Letti: ${letti.join(", ")}.` : "Nessuna statistica riconosciuta nel testo."}
+          {letti.length > 0 && !mostro.azioni && " Azioni mancanti: devono seguire una riga con il titolo «Azioni»."}
         </small>
       )}
       {g.campi.length > 0 && (
@@ -156,7 +156,7 @@ function Scrivi({ p, da, file, chiudi }: Props) {
           <small class="gdr-piano" aria-live="polite">
             {trovati.length
               ? `Trovati: ${trovati.join(", ")}.`
-              : "Se incolli la voce intera, righe come «Gittata: 18 m» vanno nelle caselle qui sotto."}
+              : "Incollando la voce completa, le righe come «Gittata: 18 m» compilano i campi seguenti."}
           </small>
         </div>
       )}
@@ -195,7 +195,7 @@ function Scrivi({ p, da, file, chiudi }: Props) {
         </label>
         <label>
           <input type="radio" name="origine" checked={daManuale} onChange={() => setDaManuale(true)} /> Da un manuale
-          che possiedo
+          posseduto
         </label>
         {daManuale && (
           <>
@@ -206,9 +206,7 @@ function Scrivi({ p, da, file, chiudi }: Props) {
               value={manuale}
               onInput={(e) => setManuale(e.currentTarget.value)}
             />
-            <small class="gdr-piano">
-              Resta nel tuo vault, per il tuo tavolo: quando condividi i tuoi contenuti con altri, viene lasciato fuori.
-            </small>
+            <small class="gdr-piano">Per uso personale: escluso dai contenuti condivisi con altri.</small>
           </>
         )}
       </fieldset>

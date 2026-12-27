@@ -15,7 +15,7 @@ npm run check
 | ------------------- | -------------------------------------------------------- |
 | `npm run riordina`  | Formatta il codice con Prettier                          |
 | `npm run tipi`      | Controlla i tipi TypeScript                              |
-| `npm run entita`    | Rigenera `src/cuore/entita.ts` da `dati/tipi.yaml`       |
+| `npm run entita`    | Rigenera `src/cuore/entita.ts` da `dati/modello/`        |
 | `npm test`          | Esegue i test di `src/cuore`, senza Obsidian             |
 | `npm run prove`     | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`) |
 | `npm run contenuti` | Genera il catalogo dell'SRD da `contenuti/srd`           |
@@ -34,7 +34,8 @@ src/
   finestre/       finestre di dialogo
   esterni/        codice e risorse di terze parti, con le rispettive licenze
 dati/
-  tipi.yaml       modello dati
+  README.md       significato di ogni file e chiavi del modello
+  modello/        modello dati, un file per tipo
   calendario.yaml calendario predefinito
   aggiunte/       regole aggiuntive indipendenti dal regolamento
   moduli/         regolamenti inclusi: D&D 5.5e e Cairn

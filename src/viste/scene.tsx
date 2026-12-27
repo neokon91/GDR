@@ -13,11 +13,7 @@ import { Riga } from "./stanze";
 
 const COME: Record<CampoScena, [detto: string, nome: string, aiuto: string]> = {
   leggi: ["Da leggere", "testo da leggere", "Testo da leggere ai giocatori"],
-  master: [
-    "Per il master",
-    "note per il master",
-    "Note per il master: chi c'è, che cosa vuole, che cosa può succedere",
-  ],
+  master: ["Per il master", "note per il master", "Note per il master: presenti, obiettivi, sviluppi possibili"],
   avversari: ["Avversari", "avversari", "Avversari, es. goblin x3, capo dei banditi"],
   bottino: ["Tesoro", "tesoro", "Tesoro, es. 40 mo, una pozione"],
 };
@@ -123,9 +119,7 @@ export function BloccoScene({ p, path, dati, errore }: { p: Nucleo; path: string
           </button>
         </div>
       ))}
-      {!righe.length && !persi.length && (
-        <p class="gdr-piano">Le scene si aggiungono dalla linguetta «Schema», qui sotto.</p>
-      )}
+      {!righe.length && !persi.length && <p class="gdr-piano">Le scene si aggiungono dalla linguetta «Schema».</p>}
     </div>
   );
 }

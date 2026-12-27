@@ -8,6 +8,7 @@ In preparazione.
 - Pagina del giocatore: un file per ogni personaggio, consultabile dal telefono, con scheda, incantesimi completi, contatori per punti ferita, slot e risorse, e il sito della campagna.
 - Testi riservati a un solo giocatore: una sezione intitolata «Per» seguito dal nome del personaggio compare solo nella sua pagina.
 - Risorse di classe nella scheda da stampare.
+- Testi dell'applicazione rivisti: avvisi, spiegazioni, errori ed etichette dei campi più brevi e uniformi. Le proprietà delle note non cambiano.
 
 ## 0.7.0
 

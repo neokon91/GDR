@@ -43,7 +43,7 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
           <button
             class="gdr-piccolo"
             disabled={!scelta}
-            title="Rinnova l'assortimento dal catalogo. Quello che hai scritto tu resta."
+            title="Rinnova l'assortimento dal catalogo. Gli articoli aggiunti a mano restano."
             onClick={() => scelta && void p.annulla.insieme(() => botteghe.rifornisci(nota, scelta))}
           >
             <Icona nome="dices" /> {merce.length ? "Rinnova l'assortimento" : "Genera l'assortimento"}
@@ -103,7 +103,7 @@ export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
             {prezzo && (
               <b
                 class={paga && !basta(resta, prezzo, valori) ? "gdr-errore" : ""}
-                title={paga && !basta(resta, prezzo, valori) ? "Nella cassa non ci sono abbastanza soldi" : ""}
+                title={paga && !basta(resta, prezzo, valori) ? "Fondi insufficienti nella cassa del gruppo" : ""}
               >
                 {detto(prezzo)}
               </b>

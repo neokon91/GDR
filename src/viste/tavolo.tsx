@@ -42,7 +42,7 @@ export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | n
       {luoghi > 0 && (
         <button
           class="gdr-piccolo"
-          title="Scegli sulla mappa dove sta ognuno dei luoghi che contiene"
+          title="Indica sulla mappa la posizione dei luoghi"
           onClick={() => void p.atlas.segnaposti(nota)}
         >
           <Icona nome="map-pinned" /> Metti i luoghi sulla mappa

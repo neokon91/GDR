@@ -180,7 +180,7 @@ export function Rete({ p }: { p: Nucleo }) {
         )}
         <button
           class="gdr-lieve gdr-piccolo"
-          title="Il grafo di Obsidian: tutte le note e tutti i link, un colore per tipo"
+          title="Grafo di Obsidian: tutte le note e i collegamenti, un colore per tipo"
           onClick={() => void p.app.workspace.getLeaf("tab").setViewState({ type: "graph", active: true })}
         >
           <Icona nome="git-fork" /> Tutte le note
@@ -236,13 +236,13 @@ export function Rete({ p }: { p: Nucleo }) {
         </svg>
       ) : (
         <p class="gdr-piano">
-          Nessun rapporto da mostrare. Collega {soloFazioni ? "le fazioni" : "personaggi e fazioni"} fra loro dal fondo
-          delle note.
+          Nessun rapporto da mostrare. Collegare {soloFazioni ? "le fazioni" : "personaggi e fazioni"} tra loro dalla
+          sezione «Collegamenti» delle note.
         </p>
       )}
       {!nota && quanti > visti.length && (
         <p class="gdr-piano">
-          Ci sono i {visti.length} con più rapporti, su {quanti}. Cliccane uno per vedere tutti i suoi.
+          Ci sono i {visti.length} con più rapporti, su {quanti}. Selezionare un nome per vedere tutti i suoi rapporti.
         </p>
       )}
       {nota && <ul>{suoi.flatMap((x) => x.nomi.map((n) => <li key={n}>{n}</li>))}</ul>}

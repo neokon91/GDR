@@ -185,7 +185,7 @@ function Nuova(props: {
         ref={f}
         type="text"
         aria-label={`${props.che.nome}: una frase`}
-        placeholder="Una frase per presentarla, se vuoi"
+        placeholder="Frase di presentazione, facoltativa"
         value={frase}
         onInput={(e) => setFrase(e.currentTarget.value)}
       />

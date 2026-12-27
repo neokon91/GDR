@@ -51,16 +51,16 @@ function Scelte({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
         modo(
           "dintorni",
           `I dintorni di ${centro.nome}`,
-          "Terreno e luoghi dalla mappa di Azgaar, a esagoni di 10 km: per esplorarli a piedi",
+          "Terreno e luoghi dalla mappa di Azgaar, esagoni di 10 km: per l'esplorazione a piedi",
         )}
       {conAzgaar &&
         modo(
           "azgaar",
           nota.tipo === "mondo" ? "Tutto il mondo" : "Tutta la regione",
-          "Terreno e luoghi dalla mappa di Azgaar, a esagoni grandi: per vederla d'insieme",
+          "Terreno e luoghi dalla mappa di Azgaar, esagoni grandi: per la vista d'insieme",
         )}
-      {modo("caso", "Terreno a caso", "Foreste, colline e fiumi, secondo il clima della nota. Poi si corregge")}
-      {modo("vuota", "Vuota", "Il terreno lo disegni tu")}
+      {modo("caso", "Terreno a caso", "Foreste, colline e fiumi secondo il clima della nota, modificabili")}
+      {modo("vuota", "Vuota", "Terreno da disegnare")}
       {suMisura(da) && (
         <div class="gdr-riga">
           <Numero nome="Colonne" v={colonne} metti={setColonne} />

@@ -47,7 +47,8 @@ export function Legami({
       {children}
       {!legami.length && (
         <p class="gdr-piano">
-          Ancora nessuno. Cita un'altra nota nel testo con <code>[[</code> e qui ti propongo come collegarle.
+          Nessun collegamento. Citando un'altra nota nel testo con <code>[[</code> vengono proposti i collegamenti
+          possibili.
         </p>
       )}
       {sezioni.map((titolo) => {

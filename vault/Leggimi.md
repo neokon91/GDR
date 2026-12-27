@@ -97,7 +97,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 - **Improvvisa:** genera persone, locande, botteghe, dicerie, incontri e complicazioni; «Sì o no» risponde a una domanda in modo casuale. «Crea la nota» aggiunge il risultato al mondo.
 - **Trattativa:** registra interesse e pazienza dell'interlocutore.
 - **Prove lunghe e contatori:** `Fuga sui tetti 4/2` richiede quattro successi prima di due fallimenti; `Torcia 60` conta sessanta minuti reali.
-- **Combattimento:** «Porta in Atlas» apre la mappa e prepara i token: premere Invio e fare clic sulla mappa per collocarli. Punti ferita e iniziativa si gestiscono in Atlas; le condizioni sono nel menu contestuale dei token. «Lo scontro è finito» rileva i token a zero e aggiorna le schede.
+- **Combattimento:** «Porta in Atlas» apre la mappa e prepara i token: premere Invio e fare clic sulla mappa per collocarli. Punti ferita e iniziativa si gestiscono in Atlas; le condizioni sono nel menu contestuale dei token. «Concludi lo scontro» rileva i token a zero e aggiorna le schede.
 - **Botteghe:** «In vendita», nelle note di edifici, quartieri e insediamenti, genera l'assortimento con i prezzi.
 - **Reputazione:** «Migliora» e «Peggiora» registrano la causa. Le modifiche ad alleanze e ostilità richiedono sempre una conferma.
 - **Nel testo:** `` `dado: 2d6+3` `` crea un pulsante per il tiro, `` `voce: palla di fuoco` `` un collegamento al catalogo.

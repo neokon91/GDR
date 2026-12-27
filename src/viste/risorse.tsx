@@ -82,7 +82,7 @@ export function Risorse({ p, path, dati, scrivi }: Props) {
         <Aggiungi
           p={p}
           id={`${path}|risorsa`}
-          etichetta="Nome e quante, es. Punti fortuna 3"
+          etichetta="Nome e quantità, es. Punti fortuna 3"
           fatto={(t) => {
             const r = leggiRisorsa(t);
             if (r) scrivi("risorse", { ...oggetto(dati.risorse), [r[0]]: r[1] });

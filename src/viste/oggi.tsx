@@ -43,7 +43,7 @@ export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
         onInput={(e) => setT(e.currentTarget.value)}
       />
       <button type="submit">Imposta la data</button>
-      {male && <p class="gdr-errore">Non è un giorno di questo calendario. Per esempio: {esempio}.</p>}
+      {male && <p class="gdr-errore">Data non valida per questo calendario. Per esempio: {esempio}.</p>}
     </form>
   );
 }

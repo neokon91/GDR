@@ -107,7 +107,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
       >
         <Icona nome="share-2" /> Condividi con un master
       </button>
-      {avventure.daChiudere(nota) && !chiude && <p>Le sue missioni sono tutte chiuse. Com'è finita?</p>}
+      {avventure.daChiudere(nota) && !chiude && <p>Tutte le missioni sono concluse. Qual è l'esito dell'avventura?</p>}
       {chiude ? (
         <>
           <p>Com'è finita?</p>
@@ -121,7 +121,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
           <Aggiungi
             p={p}
             id={`${nota.file.path}#esito`}
-            etichetta={finali.length ? "Oppure in un altro modo" : "Es. il faro è di nuovo acceso"}
+            etichetta={finali.length ? "Altro esito" : "Es. il faro è di nuovo acceso"}
             fatto={concludi}
           />
           <div class="gdr-riga">
@@ -181,7 +181,7 @@ export function InCorso({ p }: { p: Nucleo }) {
         <li key={n.file.path}>
           <LinkNota p={p} nota={n} />
           <small>
-            {p.avventure.daChiudere(n) ? "missioni tutte chiuse: com'è finita?" : p.avventure.punto(n) || "in corso"}
+            {p.avventure.daChiudere(n) ? "missioni concluse: esito da indicare" : p.avventure.punto(n) || "in corso"}
           </small>
         </li>
       ))}

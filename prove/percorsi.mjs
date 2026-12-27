@@ -344,7 +344,7 @@ prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", asy
   await attendi(900);
   assert.match(await sincerita.innerText(), /mente per abitudine/);
   assert.match(await leggi("Personaggi/Mara.md"), /^sincerita: 1$/m);
-  await qui(".gdr-assi").getByLabel("Tira a caso quelli vuoti").click();
+  await qui(".gdr-assi").getByLabel("Genera quelli vuoti").click();
   await attendi(1200);
   assert.match(await leggi("Personaggi/Mara.md"), /^coraggio: [1-5]$/m);
   assert.match(await leggi("Personaggi/Mara.md"), /^sincerita: 1$/m);
@@ -971,7 +971,7 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   );
 
   await nota("Alla cala");
-  await qui("button", { hasText: "Lo scontro è finito" }).click();
+  await qui("button", { hasText: "Concludi lo scontro" }).click();
   const campo = qui(".gdr-bottino input");
   await campo.fill("90 mo e una pozione di guarigione");
   await campo.press("Enter");
@@ -1139,7 +1139,7 @@ prova(
     assert.equal(await cassa(), "40 mo");
 
     await nota("Cripta allagata");
-    await qui('button[aria-label="Atrio: fanne una nota"]').click();
+    await qui('button[aria-label="Atrio: crea una nota"]').click();
     await attendi(1500);
     const atrio = await dentro((n) => {
       const x = n.indice.tutte().find((x) => x.nome.startsWith("Atrio") && x.fm.bottino);
@@ -1155,7 +1155,7 @@ prova(
     assert.match(await leggi("Luoghi/Covo del gruppo.md"), /pagato_il:/);
 
     await nota("Nella cripta");
-    await qui("button", { hasText: "Lo scontro è finito" }).click();
+    await qui("button", { hasText: "Concludi lo scontro" }).click();
     await qui("button", { hasText: "Aggiungi alle schede" }).click();
     await attendi(2000);
     assert.ok(await qui("button", { hasText: "Già nelle schede" }).isDisabled());
@@ -1256,7 +1256,7 @@ prova("una nota scritta male si dice, e non ferma il resto", async () => {
   await dentro((n) => n.note.daiTipo(n.note.file("Personaggi/Rotta.md"), "luogo", "Rotta"));
   assert.equal(await leggi("Personaggi/Rotta.md"), rotta);
   await nota("Storta");
-  await qui(".gdr-errore", { hasText: "controlla la riga" }).waitFor({ timeout: 5000 });
+  await qui(".gdr-errore", { hasText: "verificare la riga" }).waitFor({ timeout: 5000 });
   assert.ok(await dentro((n) => n.sito.genera(false)));
   await dentro(async () => {
     for (const x of ["Personaggi/Rotta.md", "Sessioni/Storta.md"])
@@ -1814,7 +1814,7 @@ prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli 
   await attendi(1800);
   await nota("Sessione dei progetti");
   await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
-  await qui("[aria-label='Una domanda da sì o no']").fill("La porta è chiusa?");
+  await qui("[aria-label='Domanda con risposta sì o no']").fill("La porta è chiusa?");
   await qui(".gdr-al-caso button", { hasText: "Probabile" }).click();
   await qui(".gdr-al-caso button", { hasText: "agli appunti" }).click();
   await attendi(1200);
@@ -2369,8 +2369,8 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   await m.getByLabel("Carisma", { exact: false }).first().selectOption("15");
   assert.equal(await m.getByRole("button", { name: "Crea il personaggio" }).isDisabled(), true);
   await m.getByRole("radio", { name: /Serie/ }).click();
-  await m.getByLabel("Dove va il +2").selectOption("forza");
-  await m.getByLabel("Dove va il +1").selectOption("costituzione");
+  await m.getByLabel("Caratteristica con +2").selectOption("forza");
+  await m.getByLabel("Caratteristica con +1").selectOption("costituzione");
   await m.getByLabel("Percezione", { exact: true }).check();
   await m.getByRole("tab", { name: "Carattere" }).click();
   await m.getByRole("button", { name: "Tira tutto" }).click();
@@ -2411,7 +2411,7 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   assert.equal(await dentro((n) => n.carattere.tira("teme")), "Il mare che non torna");
   await nota("Nerina dei Pozzi");
   await qui("button", { hasText: "Stampa la scheda" }).click();
-  await m.getByRole("button", { name: "Lasciali fuori" }).click();
+  await m.getByRole("button", { name: "Escludili" }).click();
   await attendi(1500);
   const h = await dentro(() => app.vault.adapter.read("Documenti/Nerina dei Pozzi, scheda.html"));
   assert.match(h, /Credenza[^]*Creative/);
@@ -2455,7 +2455,7 @@ prova(
         "Mostruosità Grande, senza allineamento\nClasse Armatura 15\nPunti Ferita 45 (6d10 + 12)\nVelocità 9 m\nFOR DES COS INT SAG CAR\n16 (+3) 10 (+0) 14 (+2) 3 (-4) 12 (+1) 6 (-2)\nSfida 3 (700 PE)\nAzioni\nChela. Attacco con arma da mischia: +5 per colpire, portata 1,5 m. Colpito: 10 (2d6 + 3) danni contundenti.",
       );
     await m.getByText("Letti: CA 15, PF 45, GS 3, caratteristiche, azioni (1).").waitFor();
-    await m.getByLabel("Da un manuale che possiedo").check();
+    await m.getByLabel("Da un manuale posseduto").check();
     await m.getByLabel("Titolo e pagina del manuale").fill("Bestiario di prova, p. 12");
     await m.getByRole("button", { name: "Aggiungi al catalogo" }).click();
     await attendi(1500);
@@ -2520,7 +2520,7 @@ prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apr
   await qui("p", { hasText: "2 scene sono irraggiungibili" }).waitFor();
   // Un indizio nuovo: dove porta lo dice la scena scelta, dove si trova si sceglie.
   await qui("button.gdr-scena", { hasText: "Il covo nella" }).click();
-  await qui("button", { hasText: "Un indizio che porta qui" }).click();
+  await qui("button", { hasText: "Indizio che conduce qui" }).click();
   await pagina.locator(".prompt-input").fill("Sabbia nera nella cassa");
   await pagina.locator(".suggestion-item", { hasText: "Sabbia nera" }).click();
   await pagina.locator(".suggestion-item", { hasText: "Una cassa sul" }).click();
@@ -2562,14 +2562,14 @@ prova("un'avventura parte con le sue note, senza quelle di un manuale, e arriva 
   await nota("Sotto la cava");
   await qui("button", { hasText: "Condividi con un master" }).click();
   const m = pagina.locator(".modal");
-  await m.getByText("Restano fuori, perché vengono da un manuale: Verme di prova").waitFor();
+  await m.getByText("Esclusi, perché tratti da un manuale: Verme di prova").waitFor();
   await m.getByRole("button", { name: "Crea il file con 3 note" }).click();
   await attendi(1500);
   const json = await dentro(() => app.vault.adapter.read("Documenti/Sotto la cava, avventura.json"));
   assert.doesNotMatch(json, /Bestiario/);
   // Torna nello stesso mondo: i nomi ci sono già, e arriva una copia.
   await dentro((n, j) => n.pacchi.apri(j, "prova.json"), json);
-  await m.getByText("Nomi che hai già").waitFor();
+  await m.getByText("Nomi già presenti").waitFor();
   await m.getByRole("button", { name: "Aggiungi al mondo" }).click();
   await attendi(2500);
   const fm = await dentro(() => app.metadataCache.getFileCache(app.workspace.getActiveFile()).frontmatter);

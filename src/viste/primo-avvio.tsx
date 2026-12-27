@@ -41,7 +41,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
   return (
     <form class="gdr gdr-home gdr-avvio" onSubmit={(e) => void parti(e)}>
       <h1>Nuovo mondo</h1>
-      {riga("gdr-mondo", "Nome del mondo", "Puoi cambiarlo in seguito", mondo, setMondo)}
+      {riga("gdr-mondo", "Nome del mondo", "Modificabile in seguito", mondo, setMondo)}
       {riga("gdr-premessa", "Premessa", "L'ambientazione in una riga", premessa, setPremessa)}
       <label htmlFor="gdr-gioco">
         <b>Sistema di gioco</b>
@@ -78,21 +78,19 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
         <span>
           <b>Worldbuilding profondo</b>
           <small class="gdr-piano">
-            Popoli, culture, divinità, lingue, epoche, leggende, leggi, risorse e magia. Si accende e si spegne quando
-            vuoi, dalle impostazioni.
+            Popoli, culture, divinità, lingue, epoche, leggende, leggi, risorse e magia. Attivabile in qualsiasi momento
+            dalle impostazioni.
           </small>
         </span>
       </label>
-      <h2>Da dove vuoi cominciare?</h2>
-      <p class="gdr-piano">
-        Ne basta uno, o nessuno. Quello che scrivi nasce già collegato, e il resto viene scrivendo.
-      </p>
+      <h2>Primi elementi</h2>
+      <p class="gdr-piano">Tutti facoltativi. Le note create sono già collegate tra loro.</p>
       <label class="gdr-spunta" htmlFor="gdr-azgaar">
         <input id="gdr-azgaar" type="checkbox" checked={mappa} onChange={(e) => setMappa(e.currentTarget.checked)} />
         <span>
-          <b>Una mappa fatta con Azgaar</b>
+          <b>Mappa di Azgaar</b>
           <small class="gdr-piano">
-            Regni, città, culture e fedi diventano note. Il file te lo chiedo appena il mondo è nato.
+            Regni, città, culture e fedi diventano note. Il file sarà richiesto dopo la creazione del mondo.
           </small>
         </span>
       </label>
@@ -100,10 +98,9 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
       {riga("gdr-chi", "Un personaggio", "Nome", chi, setChi)}
       {riga("gdr-guaio", "Un conflitto", "Es. la scomparsa del guardiano", guaio, setGuaio)}
       {p.config.tipo("cultura") &&
-        riga("gdr-gente", "Un'idea su chi ci vive", "Es. la gente dei pozzi", gente, setGente)}
+        riga("gdr-gente", "Un gruppo di abitanti", "Es. la gente dei pozzi", gente, setGente)}
       <p class="gdr-piano">
-        Il conflitto diventa un evento con un orologio di 6 passi: a ogni passo la situazione peggiora, finché si
-        compie.
+        Il conflitto diventa un evento con un orologio di 6 passi: a ogni passo la situazione si aggrava.
       </p>
       <button type="submit" class="mod-cta" disabled={!mondo.trim() || via}>
         Crea il mondo

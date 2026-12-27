@@ -56,7 +56,9 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
               Spesa
             </button>
           </form>
-          {t.trim() && !scritto && <small class="gdr-piano">Comincia dalla somma: «30 {esempio} per la barca».</small>}
+          {t.trim() && !scritto && (
+            <small class="gdr-piano">Indicare prima la somma: «30 {esempio} per la barca».</small>
+          )}
           <ul class="gdr-movimenti">
             {[...righe]
               .reverse()
@@ -74,7 +76,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
                         <ConLink p={p} testo={m.per} da={dove} />
                       </span>
                     ) : (
-                      <span class="gdr-errore">{r}: non è una somma, non si conta</span>
+                      <span class="gdr-errore">{r}: importo non riconosciuto, escluso dal totale</span>
                     )}
                     <button
                       class="gdr-x clickable-icon"

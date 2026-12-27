@@ -35,7 +35,7 @@ export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: 
       </button>
     );
   if (!livelli.length)
-    return <p class="gdr-piano">Per proporre avversari serve il livello del gruppo: si scrive dalla Home.</p>;
+    return <p class="gdr-piano">Per proporre avversari occorre il livello del gruppo, da indicare nella Home.</p>;
   const soglie = sfida(regole, livelli, 0)?.soglie ?? [];
   const cerca = (t = terreno, g = grado) => {
     const max = soglie[g]?.punti ?? 0,
@@ -108,7 +108,9 @@ export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: 
         </div>
       ))}
       {viste?.length === 0 && (
-        <p class="gdr-piano">Nessuno di qui è adatto a questa difficoltà. Prova un altro terreno, o un altro grado.</p>
+        <p class="gdr-piano">
+          Nessun avversario adatto a questa difficoltà. Provare un altro terreno o un altro grado.
+        </p>
       )}
     </div>
   );

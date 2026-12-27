@@ -1,0 +1,78 @@
+nome: Evento
+icona: flame
+cartella: Eventi
+famiglia: Storia e sapere
+data: quando
+orologio: true
+generi:
+  fatto: avvenimento storico o recente
+  conflitto: "guerra, battaglia, faida"
+  calamità: "epidemia, carestia, disastro"
+  intrigo: complotto o congiura
+  ricorrenza: festa o evento periodico
+scheda:
+  colore: orange
+  riga: [quando, stato, portata, durata, ritorno]
+  legami: [si_trova_in, -causa]
+  forte: [perche, mossa, conseguenza]
+  verso: true
+  vista: [coinvolge]
+voce:
+  domande:
+    in_breve: "In una frase, che cosa succede?"
+    perche: "Perché è cominciato?"
+    conseguenza: "Che cosa cambia per chi c'era?"
+    resta: "Resti?"
+    dicerie: "Che cosa se ne dice in giro?"
+    verita: "Che cosa non si è mai saputo?"
+  aggiungi:
+    "Dove": { tipo: luogo, relazione: si_trova_in }
+    "Chi c'era": { tipo: personaggio, relazione: coinvolge }
+    "Una fazione coinvolta": { tipo: fazione, relazione: coinvolge }
+    "Che cosa ha causato": { tipo: evento, relazione: causa }
+    "La sua epoca": { tipo: epoca, relazione: accade_in }
+linguette:
+  Svolgimento: [Tempo e luogo, Forze in campo, Svolgimento, assi]
+  Conseguenze: [Cause, Conseguenze, effetti]
+  Trama: [Nella campagna]
+sezioni:
+  Tempo e luogo: [quando, stato, portata, durata, ritorno, si_trova_in, accade_in]
+  Forze in campo: [parti, posta, bersaglio, coinvolge, -finanzia]
+  Cause: [perche, origine, -causa]
+  Svolgimento: [segni, attivita, riti, testimoni, mossa]
+  Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
+  Nella campagna:
+    [domande, -riguarda, scoperta, dicerie, gancio, sapere, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+assi:
+  gravita: {}
+  notorieta: {}
+  reversibile: {}
+  volontarieta: { per: [fatto, conflitto, calamità, intrigo] }
+campi:
+  in_breve: { base: true }
+  quando: { base: true }
+  stato: { base: true, opzioni: [annunciato, in corso, concluso, sventato] }
+  domande: {}
+  portata: {}
+  posta: { per: [conflitto], base: true }
+  segni: { per: [calamità, intrigo], base: true }
+  rimedio: { per: [calamità, intrigo], base: true }
+  ritorno: { per: [ricorrenza], base: true }
+  riti: { per: [ricorrenza] }
+  durata: {}
+  perche: {}
+  mossa: {}
+  conseguenza: { base: true, etichetta: Cambiamenti, aiuto: "Effetti immediati e successivi" }
+  esito: {}
+  resta: {}
+  dicerie: {}
+  gancio: {}
+  sapere: {}
+  verita: {}
+  testimoni: { per: [fatto], base: true }
+  parti: { per: [conflitto], base: true }
+  danni: { per: [conflitto, calamità] }
+  bersaglio: { per: [intrigo], base: true }
+  scoperta: { per: [intrigo], base: true }
+  attivita: { per: [ricorrenza], base: true }
+  origine: { per: [ricorrenza], aiuto: "Avvenimento commemorato" }

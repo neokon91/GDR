@@ -112,7 +112,7 @@ export function controlla(modello: string, campi: string[]): string[] {
   } catch (e) {
     const riga = /line (\d+)/.exec((e as Error).message)?.[1] ?? "?";
     return [
-      `il modello ha un errore di scrittura alla riga ${riga}: controlla le parentesi {{ }} e i blocchi {{#if}}…{{/if}}`,
+      `il modello ha un errore di sintassi alla riga ${riga}: verificare le parentesi {{ }} e i blocchi {{#if}}…{{/if}}`,
     ];
   }
   const guai = new Set<string>();

@@ -1,0 +1,38 @@
+# Una cosa che qualcuno sa e altri no: chi la conosce, di chi parla, che cosa succede quando viene fuori.
+nome: Segreto
+icona: key-round
+cartella: Segreti
+famiglia: Al tavolo
+scheda:
+  colore: purple
+  riga: [svelato]
+  legami: [riguarda, -conosce]
+  forte: [perche, conseguenza]
+  verso: true
+  vista: [-porta_a]
+voce:
+  domande:
+    in_breve: "In una frase, qual è la verità?"
+    perche: "Perché chi lo sa non ne parla?"
+    conseguenza: "Che cosa succede quando si viene a sapere?"
+  aggiungi:
+    Chi lo sa: { tipo: personaggio, relazione: -conosce }
+    Una fazione che lo sa: { tipo: fazione, relazione: -conosce }
+    Un indizio: { tipo: indizio, relazione: -porta_a }
+    Di chi parla: { tipo: personaggio, relazione: riguarda }
+pannelli: [conseguenze]
+linguette:
+  Verità: [Verità, Coinvolti, assi]
+  Tracce: [Tracce]
+sezioni:
+  Verità: [perche, conseguenza]
+  Coinvolti: [riguarda, -riguarda, -conosce]
+  Tracce: [svelato, -porta_a, -in_gioco]
+assi:
+  gravita: {}
+  evidenza: {}
+campi:
+  in_breve: { base: true, etichetta: Il segreto, segreto: true, aiuto: "Es. il guardiano spegne il faro apposta" }
+  perche: { base: true, etichetta: Motivo del silenzio, aiuto: "Paura, vergogna, un patto" }
+  conseguenza: { base: true, etichetta: Se viene scoperto, aiuto: "Reazioni previste" }
+  svelato: { etichetta: Scoperto }

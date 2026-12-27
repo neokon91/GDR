@@ -11,7 +11,7 @@ export type Nodo = {
   libera: boolean;
 };
 export type Filo = { id: string; trovato: string[]; porta: string[]; svelato: boolean };
-/** Senza `filo` è una via fra due luoghi. */
+/** Senza `filo` è un collegamento tra due luoghi. */
 export type Passo = { a: string; b: string; filo: string };
 export type Trama = {
   passi: Passo[];

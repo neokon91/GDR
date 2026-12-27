@@ -1,0 +1,74 @@
+# Una missione è anche una missione di Atlas VTT, della campagna che si chiama come il mondo: `status`, `kind` e
+# `rewards` sono le sue parole. Nasce nascosta: i giocatori non la vedono finché non lo dici tu.
+nome: Missione
+icona: scroll-text
+cartella: Missioni
+famiglia: Al tavolo
+data: entro
+orologio: true
+nasce: { atlas-type: quest, campaign: "{{mondo}}", status: hidden, kind: side }
+generi:
+  incarico: lavoro su commissione
+  recupero: riportare un oggetto o una persona
+  scorta: proteggere durante un viaggio
+  indagine: scoprire la verità su un fatto
+  caccia: trovare ed eliminare o catturare un bersaglio
+  esplorazione: raggiungere o mappare un luogo
+  difesa: proteggere una posizione
+scheda:
+  colore: yellow
+  riga: [status, kind, entro, durata]
+  legami: [avventura, affidata_da, contro, si_trova_in]
+  forte: [obiettivo, rewards, complicazione, minaccia]
+  vista: [coinvolge, -porta_a]
+aggiungi:
+  "Chi la affida": { tipo: personaggio, relazione: affidata_da }
+  "Chi la ostacola": { tipo: personaggio, relazione: contro }
+  "Dove si svolge": { tipo: luogo, relazione: si_trova_in }
+  "Chi ci va di mezzo": { tipo: personaggio, relazione: coinvolge }
+  "Un indizio": { tipo: indizio, relazione: -porta_a }
+  "Un segreto": { tipo: segreto, relazione: -riguarda }
+  "Missione successiva, se riesce": { tipo: missione, relazione: riesce }
+  "Missione successiva, se fallisce": { tipo: missione, relazione: fallisce }
+pannelli: [avanzamento, teoria]
+linguette:
+  Incarico: [Incarico, Svolgimento, assi]
+  Sviluppi: [Ostacoli, Conclusione]
+  Trama: [Nella campagna, diramazioni, schema]
+sezioni:
+  Incarico: [avventura, affidata_da, obiettivo, status, kind, entro, durata, rewards]
+  Svolgimento: [scene, rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
+  Ostacoli: [contro, minaccia, complicazione, sospetti, concorrenti]
+  Conclusione: [successo, riesce, conseguenza, fallisce, esito, causa]
+  Nella campagna:
+    [campagna, -riesce, -fallisce, -riguarda, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+assi:
+  difficolta: {}
+  urgenza: {}
+  giustizia: {}
+  approccio: {}
+campi:
+  obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
+  status: {}
+  kind: {}
+  avanzamento: {}
+  complessita: { per: [aperto] }
+  aperto: { per: [indagine] }
+  scene: {}
+  rivelazioni: { per: [-aperto], base: [indagine] }
+  domande: {}
+  entro: { base: true }
+  rewards: { base: true }
+  complicazione: { base: true }
+  gancio: {}
+  minaccia: { per: [recupero, scorta, caccia, esplorazione, difesa], base: true }
+  durata: { per: [scorta, esplorazione], aiuto: "Es. quattro giorni di viaggio" }
+  verita: { per: [indagine, -aperto], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
+  successo: {}
+  conseguenza: { etichetta: In caso di fallimento, aiuto: "Es. la lanterna passa ai contrabbandieri" }
+  esito: {}
+  sospetti: { per: [indagine], base: true }
+  segni: { per: [caccia], base: true, aiuto: "Orme, avvistamenti, vittime" }
+  tappe: { per: [scorta, esplorazione] }
+  difese: { per: [difesa], segreto: false, aiuto: "Fortificazioni, alleati, scorte" }
+  concorrenti: {}

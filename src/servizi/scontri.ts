@@ -139,7 +139,7 @@ export class Scontri {
     };
     const nome = c.nome.charAt(0).toUpperCase() + c.nome.slice(1);
     if (c.quanti === "1") void crea(nome);
-    else new Domanda(this.p.app, "Come si chiama uno solo?", "Es. Lupo", "Crea", (t) => void crea(t), nome).open();
+    else new Domanda(this.p.app, "Nome al singolare", "Es. Lupo", "Crea", (t) => void crea(t), nome).open();
   }
   /** Chiede chi schierare, dal mondo o dal catalogo. */
   scegliChi(path: string) {

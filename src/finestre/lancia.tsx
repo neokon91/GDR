@@ -69,7 +69,7 @@ function Lancia({ p, nota, v, chiudi }: { p: Nucleo; nota: Nota; v: Voce; chiudi
             <Icona nome="dices" /> {f} {tipo || "di cura"}
           </button>
         ))}
-        {volte > 1 && <small class="gdr-piano">{volte} attacchi, ognuno coi suoi danni</small>}
+        {volte > 1 && <small class="gdr-piano">{volte} attacchi, danni da tirare per ciascuno</small>}
         {l.meta && <small class="gdr-piano">chi riesce subisce la metà</small>}
       </div>
       {livello > 0 && (

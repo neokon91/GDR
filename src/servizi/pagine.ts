@@ -24,7 +24,7 @@ export class Pagine {
 
   /** Che cosa c'è di riservato lo decide chi conduce, e prima vede di che cosa si tratta. */
   chiedi(nn: Nota[]) {
-    if (!nn.length) return void new Notice("Non c'è ancora nessun personaggio giocante.");
+    if (!nn.length) return void new Notice("Nessun personaggio giocante.");
     const righe = nn.flatMap((n) => {
       const campi = this.p.schede.riservati(n),
         sa = this.segreti(n).map((x) => `«${x.nome}»`),
@@ -40,7 +40,7 @@ export class Pagine {
       ["Ogni giocatore riceve solo le proprie.", ...righe],
       "Includile",
       () => void this.crea(nn, true),
-      ["Lasciale fuori", () => void this.crea(nn, false)],
+      ["Escludile", () => void this.crea(nn, false)],
     ).open();
   }
 
@@ -56,8 +56,8 @@ export class Pagine {
     }
     new Notice(
       path.length === 1
-        ? `Pagina pronta: «${path[0]}», nella cartella del vault. Mandala solo a chi gioca ${nn[0]!.nome}.`
-        : `${path.length} pagine pronte nella cartella «${CARTELLA}» del vault. Ognuna va mandata solo al suo giocatore.`,
+        ? `Pagina pronta: «${path[0]}», nella cartella del vault. Destinata solo a chi interpreta ${nn[0]!.nome}.`
+        : `${path.length} pagine pronte nella cartella «${CARTELLA}» del vault. Ciascuna è destinata solo al rispettivo giocatore.`,
       9000,
     );
     if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path[0]!);

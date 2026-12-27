@@ -154,14 +154,14 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
         </button>
       ))}
       {tiri.some((t) => t.prova) && (
-        <span class="gdr-passo" title="Vale per il prossimo tiro, danno escluso">
+        <span class="gdr-passo" title="Applicato al prossimo tiro, danni esclusi">
           <button class="gdr-x clickable-icon" aria-label="Prossimo tiro: meno" onClick={() => setAiuto(aiuto - 1)}>
             <Icona nome="minus" />
           </button>
           <input
             class="gdr-numerino"
             type="number"
-            aria-label="Aiuto o ostacolo al prossimo tiro"
+            aria-label="Modificatore al prossimo tiro"
             value={aiuto}
             onChange={(e) => setAiuto(Math.trunc(Number(e.currentTarget.value)) || 0)}
           />
@@ -225,7 +225,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
           </dl>
         ))
       ) : daAtlas ? (
-        <p class="gdr-piano">I numeri sono nello statblock in cima alla nota: si cambiano anche da lì.</p>
+        <p class="gdr-piano">I valori sono nello statblock all'inizio della nota, modificabili anche da lì.</p>
       ) : scheda ? (
         <Md p={p} testo={conDadi(rendi(scheda, dati), m.dado)} path={path} />
       ) : (
@@ -265,7 +265,7 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
       {Object.keys(mano).length > 0 && (
         <button
           class="gdr-lieve gdr-piccolo"
-          title="Restano solo i valori che arrivano dal mondo e dal catalogo"
+          title="Restano solo i valori derivati dal mondo e dal catalogo"
           onClick={() =>
             new Conferma(
               p.app,
@@ -274,7 +274,7 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
                 `${(m.campi[nota.tipo] ?? [])
                   .filter((c) => c.chiave in mano)
                   .map((c) => c.etichetta)
-                  .join(", ")}. Resta quello che arriva dal mondo e dal catalogo.`,
+                  .join(", ")}. Restano i valori derivati dal mondo e dal catalogo.`,
               ],
               "Rimuovi",
               () => void p.agganci.soloDalMondo(nota),

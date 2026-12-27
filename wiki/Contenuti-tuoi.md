@@ -23,7 +23,7 @@ I contenuti aggiunti sono disponibili nella creazione dei personaggi, negli scon
 ## Provenienza e condivisione
 
 - **Contenuto mio:** può essere condiviso. _Impostazioni → GDR Nucleo → Condividi i tuoi_ genera un file che si importa con «Aggiungi un file…».
-- **Da un manuale che possiedo:** richiede titolo e pagina. Il contenuto resta nel vault ed è escluso da ogni esportazione.
+- **Da un manuale posseduto:** richiede titolo e pagina. Il contenuto resta nel vault ed è escluso da ogni esportazione.
 
 Le note del mondo create da un contenuto di un manuale riportano la fonte. Prima di pubblicare il sito dei giocatori è opportuno verificare che non ne riproducano il testo.
 

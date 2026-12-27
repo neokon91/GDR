@@ -1,0 +1,400 @@
+campi:
+  # Di tutti
+  in_breve: { etichetta: Descrizione breve, aiuto: "Una riga di presentazione" }
+  aspetto: { etichetta: Aspetto, aiuto: "Forma, dimensioni, segni particolari" }
+  gancio: { etichetta: Aggancio, segreto: true, aiuto: "Come coinvolgere il gruppo" }
+  verita: { etichetta: Retroscena, segreto: true, aiuto: "Informazione riservata al master" }
+  dicerie: { etichetta: Dicerie, aiuto: "Voci che circolano, vere o false" }
+  stato: { etichetta: Stato, tipo: scelta, opzioni: [intatto, danneggiato, perduto, distrutto] }
+  origine: { etichetta: Origine, aiuto: "Provenienza, autore, periodo" }
+  simbolo: { etichetta: Simbolo, aiuto: "Es. sole nero su campo bianco" }
+  pericolo:
+    {
+      etichetta: Pericolosità,
+      tipo: scelta,
+      poli: [Innocuo, Letale],
+      opzioni: [nessuno, basso, medio, serio, mortale],
+      segreto: true,
+    }
+  portata:
+    {
+      etichetta: "Raggio d'azione",
+      tipo: scelta,
+      poli: [Personale, Mondiale],
+      opzioni: [personale, locale, regionale, nazionale, mondiale],
+    }
+  verso_di_voi:
+    {
+      etichetta: Atteggiamento,
+      tipo: scelta,
+      poli: [Ostilità, Alleanza],
+      opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
+      segreto: true,
+    }
+  # Che cosa vuole, che cosa fa, che cosa succede
+  vuole: { etichetta: Obiettivo, segreto: true, aiuto: "Che cosa vuole ottenere" }
+  teme: { etichetta: Paura, segreto: true, aiuto: "Che cosa cerca di evitare" }
+  obiettivo: { etichetta: Obiettivo, aiuto: "Risultato da raggiungere" }
+  mossa: { etichetta: Prossima mossa, segreto: true, aiuto: "Azione prevista se il gruppo non interviene" }
+  conseguenza: { etichetta: Se raggiunge l'obiettivo, segreto: true, aiuto: "Che cosa cambia nel mondo" }
+  esito: { etichetta: Esito, aiuto: "Conclusione effettiva" }
+  offre: { etichetta: Che cosa offre, aiuto: "Denaro, protezione, informazioni" }
+  chiede: { etichetta: Che cosa chiede, aiuto: "Compenso o condizioni" }
+  minaccia: { etichetta: Minacce, segreto: true, aiuto: "Nemici, trappole, pericoli ambientali" }
+  tattica: { etichetta: Tattica, segreto: true, aiuto: "Comportamento in combattimento" }
+  debolezza: { etichetta: Punto debole, segreto: true, aiuto: "Come può essere sconfitto" }
+  bottino: { etichetta: Bottino, segreto: true, aiuto: "Tesori, materiali, informazioni" }
+  segni: { etichetta: Segnali, aiuto: "Indizi visibili della sua presenza" }
+  resta: { etichetta: Resti, aiuto: "Resti, reperti, testimonianze" }
+  # Società
+  economia: { etichetta: Economia, aiuto: "Es. pesca, commercio, contrabbando" }
+  governo: { etichetta: Governo, aiuto: "Forma di governo e chi lo guida" }
+  successione: { etichetta: Successione, aiuto: "Come viene scelto il prossimo capo" }
+  popolazione: { etichetta: Popolazione, aiuto: "Es. 4.000 abitanti" }
+  usanza: { etichetta: Usanze, aiuto: "Tradizioni e abitudini locali" }
+  valori: { etichetta: Valori, aiuto: "Principi condivisi" }
+  tabu: { etichetta: Divieti, aiuto: "Comportamenti proibiti" }
+  credo: { etichetta: Credo, aiuto: "Credenze e ideali" }
+  riti: { etichetta: Riti, aiuto: "Cerimonie, periodi, strumenti" }
+  regole: { etichetta: Regole speciali, aiuto: "Fenomeni e leggi particolari" }
+  prezzo: { etichetta: "Costo d'uso", segreto: true, aiuto: "Conseguenze per chi lo usa" }
+  uso: { etichetta: Funzione, aiuto: "Utilizzo principale" }
+  valore: { etichetta: Valore, aiuto: "Es. 300 mo" }
+  contenuto: { etichetta: Testo, aiuto: "Passaggio principale" }
+  foglio:
+    {
+      etichetta: Formato del documento,
+      aiuto: "Aspetto a schermo e in stampa",
+      opzioni:
+        {
+          lettera: "scritta a mano, col sigillo di chi la manda",
+          bando: "proclama o avviso, con lo stemma",
+          taglia: "avviso di cattura, con il ritratto",
+          diario: "pagina a righe, scritta a mano",
+          libro: "pagina stampata",
+        },
+    }
+  accesso: { etichetta: Accesso, aiuto: "Ingressi e requisiti" }
+  rimedio: { etichetta: Rimedio, segreto: true, aiuto: "Cura, antidoto o controincantesimo" }
+  durata: { etichetta: Durata, aiuto: "Es. tre giorni di marcia" }
+  diffusione:
+    {
+      etichetta: Diffusione,
+      tipo: scelta,
+      poli: [Diffuso, Raro],
+      opzioni: [ovunque, comune, non comune, raro, quasi scomparso],
+    }
+  # Del mondo
+  oggi: { etichetta: Data di oggi, aiuto: "Es. 12 marzo 1021" }
+  tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
+  temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
+  gruppo: { etichetta: Ruolo del gruppo, aiuto: "Es. mercenari al servizio della corona" }
+  diverso: { etichetta: Particolarità, aiuto: "Es. il mare si ritira un miglio ogni anno" }
+  tutti_sanno: { etichetta: Conoscenze comuni, aiuto: "Fatti noti a qualunque abitante" }
+  cambia: { etichetta: Crisi in corso, aiuto: "Evento o conflitto che muove la campagna" }
+  non_esiste: { etichetta: Elementi assenti, tipo: lista, aiuto: "Es. elfi, polvere da sparo, resurrezione" }
+  filone: { etichetta: Genere, aiuto: "Es. fantasy, horror, avventura" }
+  scala:
+    {
+      etichetta: Scala della campagna,
+      tipo: scelta,
+      poli: [Locale, Cosmica],
+      opzioni: [una città, una regione, un continente, tutto, più mondi],
+    }
+  cosmo: { etichetta: Cosmologia, aiuto: "Piani, astri, struttura del mondo" }
+  magico:
+    {
+      etichetta: Diffusione della magia,
+      tipo: scelta,
+      poli: [Assente, Onnipresente],
+      opzioni: [nessuna, un sospetto, rara, comune, ovunque],
+    }
+  tecnica: { etichetta: Livello tecnologico, aiuto: "Es. tardo medioevo, prime armi da fuoco" }
+  ispirazioni: { etichetta: Ispirazioni, tipo: lista, aiuto: "Film, libri, giochi, periodi storici" }
+  fuori: { etichetta: Argomenti esclusi, tipo: lista, aiuto: "Contenuti che non compaiono mai" }
+  velati: { etichetta: Argomenti fuori scena, tipo: lista, aiuto: "Contenuti citati ma mai descritti" }
+  # Dei luoghi
+  di_notte: { etichetta: Di notte, aiuto: "Che cosa cambia dopo il tramonto" }
+  carattere: { etichetta: Natura del luogo, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
+  confini: { etichetta: Confini, aiuto: "Limiti geografici e politici" }
+  coesione: { etichetta: Identità comune, aiuto: "Lingua, storia, istituzioni condivise" }
+  stagioni: { etichetta: Stagioni, aiuto: "Variazioni durante l'anno" }
+  tappe: { etichetta: Tappe, tipo: lista, aiuto: "Es. ponte, locanda, valico" }
+  pedaggio: { etichetta: Pedaggio, aiuto: "Importo e chi lo riscuote" }
+  chiusura: { etichetta: Se viene interrotta, segreto: true, aiuto: "Conseguenze per i luoghi collegati" }
+  comanda: { etichetta: Potere effettivo, segreto: true, aiuto: "Chi prende davvero le decisioni" }
+  abitanti: { etichetta: Abitanti, aiuto: "Ceti, mestieri, popoli" }
+  ricchezza:
+    {
+      etichetta: Ricchezza,
+      tipo: scelta,
+      poli: [Miseria, Ricchezza],
+      opzioni: [misera, modesta, dignitosa, agiata, ricca],
+    }
+  manca: { etichetta: Carenze, aiuto: "Beni o servizi che mancano" }
+  stranieri: { etichetta: Accoglienza, aiuto: "Atteggiamento verso i forestieri" }
+  evitare: { etichetta: Persone pericolose, segreto: true, aiuto: "Individui o gruppi da evitare" }
+  orari: { etichetta: Orari, aiuto: "Es. dal tramonto a mezzanotte" }
+  personale: { etichetta: Personale, aiuto: "Gestore, dipendenti, guardie" }
+  retro: { etichetta: Attività nascosta, segreto: true, aiuto: "Che cosa si svolge in segreto" }
+  caduta: { etichetta: Causa della rovina, aiuto: "Assedio, epidemia, disastro" }
+  occupanti: { etichetta: Occupanti, segreto: true, aiuto: "Chi lo abita ora" }
+  reazione: { etichetta: Reazione agli intrusi, segreto: true, aiuto: "Allarmi, rinforzi, trappole" }
+  fuga: { etichetta: Uscita segreta, segreto: true, aiuto: "Posizione e destinazione" }
+  tempo: { etichetta: Scorrere del tempo, aiuto: "Rapporto con il tempo del mondo" }
+  uscita: { etichetta: Via di ritorno, aiuto: "Portali, rituali, condizioni" }
+  effetto: { etichetta: Effetti sui visitatori, segreto: true, aiuto: "Alterazioni fisiche o mentali" }
+  # Solo di qualcuno
+  atmosfera: { etichetta: Atmosfera, aiuto: "Luci, suoni, odori" }
+  tensione: { etichetta: Conflitto in corso, segreto: true, aiuto: "Parti coinvolte e motivo" }
+  dimensione:
+    {
+      etichetta: Dimensione,
+      tipo: scelta,
+      poli: [Piccolo, Grande],
+      opzioni: [borgo, villaggio, cittadina, città, metropoli],
+    }
+  terreno:
+    {
+      etichetta: Terreno,
+      tipo: scelta,
+      opzioni: [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa, mare, fiume, sotterraneo],
+    }
+  clima: { etichetta: Clima, aiuto: "Es. temperato, inverni rigidi" }
+  difese: { etichetta: Difese, segreto: true, aiuto: "Mura, guarnigione, protezioni magiche" }
+  servizi: { etichetta: Servizi, tipo: lista, aiuto: "Es. locanda, fabbro, tempio" }
+  livelli: { etichetta: Livelli, tipo: numero }
+  era: { etichetta: Funzione originaria, aiuto: "Es. osservatorio, fortezza" }
+  traffico: { etichetta: Viaggiatori, aiuto: "Es. mercanti, pellegrini, soldati" }
+  ruolo: { etichetta: Occupazione, aiuto: "Es. guardiano del faro" }
+  titolo: { etichetta: Titolo, aiuto: "Es. Capitano della Guardia" }
+  eta: { etichetta: Età, aiuto: "Es. 40 anni" }
+  pronomi: { etichetta: Pronomi, aiuto: "Es. lei" }
+  modi: { etichetta: Voce e modi, segreto: true, aiuto: "Tono, gesti, modo di parlare" }
+  frase: { etichetta: Frase tipica, segreto: true, aiuto: "Una battuta da usare al tavolo" }
+  sa: { etichetta: Che cosa sa, segreto: true, aiuto: "Che cosa può rivelare al gruppo" }
+  abitudini: { etichetta: Abitudini, aiuto: "Dove si trova e quando" }
+  addosso: { etichetta: Oggetti personali, segreto: true, aiuto: "Che cosa porta con sé" }
+  giocatore: { etichetta: Giocatore, aiuto: "Nome del giocatore" }
+  sospeso: { etichetta: Questioni in sospeso, segreto: true, aiuto: "Legami e debiti da riprendere in gioco" }
+  interessi: { etichetta: Preferenze del giocatore, segreto: true, aiuto: "Es. combattimento, indagine, dialogo" }
+  passato: { etichetta: Passato, aiuto: "Eventi precedenti alla campagna" }
+  promessa: { etichetta: Impegni presi, segreto: true, aiuto: "A chi e con quali conseguenze" }
+  crede: { etichetta: Credenza, aiuto: "Che cosa ritiene vero, qualunque cosa succeda" }
+  tiene: { etichetta: Legame, aiuto: "Persona, luogo o oggetto a cui tiene di più" }
+  contraddizione: { etichetta: Difetto, segreto: true, aiuto: "Tratto che lo mette nei guai" }
+  limite: { etichetta: Limite morale, segreto: true, aiuto: "Che cosa si rifiuta di fare" }
+  cambiato: { etichetta: Evoluzione, segreto: true, aiuto: "Cambiamenti durante la campagna" }
+  piano: { etichetta: Piano, segreto: true, aiuto: "Fasi previste e stato attuale" }
+  ragione: { etichetta: Motivazione, segreto: true, aiuto: "Perché ritiene giusto agire così" }
+  sconfitta: { etichetta: In caso di sconfitta, segreto: true, aiuto: "Fuga, resa, vendetta" }
+  ambiente: { etichetta: Habitat, aiuto: "Es. paludi, grotte costiere" }
+  comportamento: { etichetta: Comportamento, aiuto: "Es. territoriale, caccia in branco" }
+  unica: { etichetta: Creatura unica, tipo: si_no }
+  tana: { etichetta: Tana, segreto: true, aiuto: "Posizione, accessi, difese" }
+  dieta: { etichetta: Alimentazione, aiuto: "Es. carnivora, si nutre di magia" }
+  ritmo: { etichetta: Periodo di attività, aiuto: "Es. notturna" }
+  calmarla: { etichetta: Come ammansirla, segreto: true, aiuto: "Cibo, suoni, oggetti" }
+  addestrarla: { etichetta: Addestramento, aiuto: "Possibilità e difficoltà" }
+  intoccata: { etichetta: Perché non viene cacciata, segreto: true, aiuto: "Chi o che cosa ne impedisce la caccia" }
+  orgoglio: { etichetta: Vanto, segreto: true, aiuto: "Argomento con cui adularlo" }
+  trattiene: { etichetta: Legame irrisolto, segreto: true, aiuto: "Che cosa lo trattiene tra i vivi" }
+  pace: { etichetta: Come liberarlo, segreto: true, aiuto: "Azione che pone fine alla non morte" }
+  ordine: { etichetta: Ordine ricevuto, segreto: true, aiuto: "Istruzioni del creatore" }
+  materia: { etichetta: Composizione, aiuto: "Materiali o elemento" }
+  presenza: { etichetta: Motivo della presenza, segreto: true, aiuto: "Evocazione, varco, incarico" }
+  vincolo: { etichetta: Vincoli, segreto: true, aiuto: "Patti e regole che deve rispettare" }
+  richiamo: { etichetta: Evocazione e congedo, segreto: true, aiuto: "Rituali e componenti" }
+  contatto: { etichetta: Effetto al contatto, segreto: true, aiuto: "Danni, veleno, condizioni" }
+  branco: { etichetta: Dimensione del branco, aiuto: "Es. 2d4" }
+  motto: { etichetta: Motto, aiuto: "Es. Finché arde il faro" }
+  membri: { etichetta: Numero di membri, aiuto: "Es. una trentina, sei armati" }
+  struttura: { etichetta: Gerarchia, aiuto: "Gradi, comando, criteri di ammissione" }
+  metodi: { etichetta: Metodi, aiuto: "Es. diplomazia, corruzione, violenza" }
+  mezzi: { etichetta: Mezzi, segreto: true, aiuto: "Denaro, uomini, contatti" }
+  mestiere: { etichetta: Specializzazione, aiuto: "Es. lavorazione del vetro, alchimia" }
+  morale: { etichetta: Morale, tipo: scelta, opzioni: [saldo, incerto, a pezzi], segreto: true }
+  quando: { etichetta: Data, aiuto: "Es. 12 marzo 1021, oppure 1021" }
+  perche: { etichetta: Causa reale, segreto: true, aiuto: "Motivo reale dell'evento" }
+  posta: { etichetta: Posta in gioco, aiuto: "Es. controllo dello stretto" }
+  ritorno: { etichetta: Frequenza, aiuto: "Es. ogni solstizio" }
+  status:
+    {
+      etichetta: Stato,
+      tipo: scelta,
+      opzioni: { hidden: nascosta, open: disponibile, active: attiva, done: completata, failed: fallita },
+    }
+  kind: { etichetta: Priorità, tipo: scelta, opzioni: { main: principale, side: secondaria } }
+  entro: { etichetta: Scadenza, aiuto: "Es. 2 aprile 1021" }
+  rewards: { etichetta: Ricompensa, aiuto: "Es. 200 mo e una lettera di credito" }
+  complicazione: { etichetta: Complicazione, segreto: true, aiuto: "Informazione omessa o imprevisto" }
+  successo: { etichetta: In caso di successo, segreto: true, aiuto: "Effetti oltre alla ricompensa" }
+  potere: { etichetta: Proprietà, segreto: true, aiuto: "Effetti e attivazione" }
+  equipaggio: { etichetta: Equipaggio, aiuto: "Numero e competenze richieste" }
+  carico: { etichetta: Capacità, aiuto: "Passeggeri e merci" }
+  dove: { etichetta: Dove si trova, segreto: true, aiuto: "Luogo e modo per scoprirlo" }
+  affidabilita:
+    {
+      etichetta: Attendibilità,
+      tipo: scelta,
+      poli: [Falso, Certo],
+      opzioni: [falso, improbabile, dubbio, probabile, certo],
+      segreto: true,
+    }
+  altrimenti: { etichetta: Fonte alternativa, segreto: true, aiuto: "Altro modo per ottenere l'informazione" }
+  svelato: { etichetta: Trovato, tipo: si_no, segreto: true }
+  posto: { etichetta: Campo di battaglia, aiuto: "Coperture, ostacoli, elementi interattivi" }
+  svolta: { etichetta: Imprevisto, segreto: true, aiuto: "Cambiamento durante lo scontro" }
+  resa: { etichetta: Condizione di resa, segreto: true, aiuto: "Quando si ritirano o si arrendono" }
+  giocata_il: { etichetta: Giocata il, aiuto: "Il giorno della serata. Es. 12 gennaio" }
+  presenti: { etichetta: Giocatori presenti, tipo: lista, aiuto: "Es. Marta, Leo, Sara" }
+
+  esce:
+    {
+      etichetta: Nota da creare,
+      tipo: scelta,
+      opzioni:
+        {
+          personaggio: un personaggio,
+          luogo: un luogo,
+          creatura: una creatura,
+          oggetto: un oggetto,
+          pericolo: un pericolo,
+          evento: un evento,
+          missione: una missione,
+          indizio: un indizio,
+        },
+    }
+
+  # Delle fazioni
+  gradi: { etichetta: Gradi, tipo: lista, aiuto: "Dal più basso, es. novizio, fratello, maestro" }
+  divisione: { etichetta: Contrasti interni, segreto: true, aiuto: "Correnti, rivalità, motivi" }
+  riconoscimento: { etichetta: Segni di riconoscimento, aiuto: "Abiti, gesti, parole d'ordine" }
+  volto: { etichetta: Immagine pubblica, aiuto: "Come appare a chi non ne fa parte" }
+  pretendenti: { etichetta: Pretendenti, segreto: true, aiuto: "Chi aspira al comando e con quali appoggi" }
+  leggi: { etichetta: Leggi controverse, aiuto: "Norme contestate e da chi" }
+  matrimoni: { etichetta: Alleanze matrimoniali, aiuto: "Unioni concluse o in trattativa" }
+  monopolio: { etichetta: Monopolio, aiuto: "Beni o servizi sotto controllo esclusivo" }
+  esterni: { etichetta: Rapporto con gli esterni, aiuto: "Trattamento di chi lavora senza affiliazione" }
+  voto: { etichetta: Voto, aiuto: "Impegni assunti con l'ingresso" }
+  sanzioni: { etichetta: Sanzioni, aiuto: "Pene per chi viola le regole" }
+  fedeli: { etichetta: Promessa ai fedeli, aiuto: "Es. guarigione, potere, vita eterna" }
+  iniziati: { etichetta: Riservato agli iniziati, segreto: true, aiuto: "Conoscenze negate ai nuovi membri" }
+  proibito: { etichetta: Studi proibiti, aiuto: "Discipline vietate e chi le pratica comunque" }
+  schieramento: { etichetta: Schieramento, aiuto: "Posizione, effettivi, reparti" }
+  territorio: { etichetta: Zone controllate, aiuto: "Vie, quartieri, confini" }
+  colpo: { etichetta: Colpo in preparazione, segreto: true, aiuto: "Bersaglio, data, complici" }
+  protezioni: { etichetta: Protezioni, segreto: true, aiuto: "Funzionari corrotti, informatori" }
+  avversari: { etichetta: Avversari, aiuto: "Istituzioni o gruppi da contrastare" }
+  # Di eventi e missioni
+  testimoni: { etichetta: Testimoni, segreto: true, aiuto: "Chi era presente e che cosa ricorda" }
+  parti: { etichetta: Parti in conflitto, aiuto: "Schieramenti e forze in campo" }
+  danni: { etichetta: Vittime e danni, aiuto: "Perdite, distruzioni, sfollati" }
+  bersaglio: { etichetta: Bersaglio, segreto: true, aiuto: "Persona, carica o istituzione da colpire" }
+  scoperta: { etichetta: Come si scopre, segreto: true, aiuto: "Errori, delatori, prove" }
+  attivita: { etichetta: Attività, tipo: lista, aiuto: "Es. torneo, processione, mercato" }
+  sospetti: { etichetta: Sospetti, tipo: lista, segreto: true, aiuto: "Persone coinvolte e possibile movente" }
+  concorrenti: { etichetta: Concorrenti, segreto: true, aiuto: "Altri interessati allo stesso obiettivo" }
+  # Di oggetti e indizi
+  attivazione: { etichetta: Attivazione, aiuto: "Parola, gesto, condizione" }
+  requisiti: { etichetta: Requisiti, aiuto: "Chi può usarlo" }
+  fattura: { etichetta: Materiale e fattura, aiuto: "Es. acciaio brunito, manifattura nanica" }
+  codifica: { etichetta: Lingua o cifrario, aiuto: "Lingua, codice, chiave di lettura" }
+  autenticita: { etichetta: Autenticità, tipo: scelta, segreto: true, opzioni: [autentico, alterato, falso] }
+  preparazione: { etichetta: Preparazione, aiuto: "Ingredienti, tempo, strumenti" }
+  acquirenti: { etichetta: Possibili acquirenti, aiuto: "Collezionisti, ricettatori, istituzioni" }
+  velocita: { etichetta: Velocità e autonomia, aiuto: "Es. 60 km al giorno" }
+  reticenza: { etichetta: Motivo della reticenza, segreto: true, aiuto: "Paura, interesse, ricatto" }
+  simboli: { etichetta: Simboli, tipo: lista, aiuto: "Es. corvo, porta chiusa, acqua" }
+  esame: { etichetta: Esame richiesto, aiuto: "Competenza o strumento per interpretarla" }
+  # Dei pericoli
+  indole: { etichetta: Tendenza, segreto: true, aiuto: "Es. inghiottire chi lascia il sentiero" }
+  mosse: { etichetta: Mosse, tipo: lista, segreto: true, aiuto: "Es. la nebbia sale, un ponte cede" }
+  innesco: { etichetta: Innesco, segreto: true, aiuto: "Che cosa lo attiva" }
+  disattivazione: { etichetta: Disattivazione, segreto: true, aiuto: "Meccanismo e strumenti necessari" }
+  ripristino: { etichetta: Ripristino, segreto: true, aiuto: "Se e come torna attivo" }
+  contagio: { etichetta: Contagio, aiuto: "Es. acqua, contatto, morso" }
+  decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
+  area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
+
+  # MECCANICHE. Le `righe` sono un elenco che si spunta (`segno: spunta`) o che avanza (`segno: passi`); nella nota restano
+  # testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. Un campo con `pannello` lo mostra quel pannello, e non sta
+  # nelle sezioni. I pannelli si mettono in `linguette`, o in `pannelli` per averli in Panoramica.
+  istinto: { etichetta: Istinto, segreto: true, aiuto: "Reazione automatica. Es. se sente un corno, scappa" }
+  convince: { etichetta: Si convince con, segreto: true, aiuto: "Argomenti, doni, persone" }
+  irrita: { etichetta: Si irrita con, segreto: true, aiuto: "Che cosa chiude la conversazione" }
+  ricercato: { etichetta: Ricercato, aiuto: "Reato, taglia e chi la offre" }
+  affetti:
+    { etichetta: Affetti, tipo: righe, segno: passi, segreto: true, aiuto: "Una persona cara: cala se la trascura" }
+  lavori:
+    { etichetta: Progetti, tipo: righe, segno: passi, aiuto: "Es. imparare a leggere l'elfico, aprire una bottega" }
+  progetti: { etichetta: Obiettivi in corso, tipo: righe, segno: passi, segreto: true, aiuto: "Es. comprare il porto" }
+  ritorsioni:
+    { etichetta: Ritorsioni, tipo: righe, segno: spunta, segreto: true, aiuto: "Dalla più lieve alla più grave" }
+  domande:
+    {
+      etichetta: Domande aperte,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una domanda a cui risponde il gioco",
+    }
+  scene:
+    {
+      etichetta: Scene pronte,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una scena possibile, col suo [[luogo]] o una [[persona]]",
+    }
+  finali:
+    {
+      etichetta: Finali possibili,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Es. il faro torna acceso, ma il guardiano fugge",
+    }
+  sapere: { etichetta: Conoscenze degli esperti, segreto: true, aiuto: "Un fatto utile, che non è il segreto" }
+  rivelazioni:
+    {
+      etichetta: Rivelazioni,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una conclusione a cui devono arrivare",
+    }
+  strutture: { etichetta: Strutture, tipo: righe, segno: passi, aiuto: "Es. fucina: ripara armi e armature" }
+  mantenimento: { etichetta: Mantenimento, aiuto: "Es. 30 mo al mese" }
+  degrado: { etichetta: In caso di incuria, segreto: true, aiuto: "Es. il personale se ne va, i vicini rubano" }
+  aperto: { etichetta: Soluzione aperta, tipo: si_no, segreto: true }
+  saldezza: { etichetta: Morale, tipo: numero, segreto: true, pannello: incontro }
+  confidenza: { etichetta: Fiducia nel gruppo, tipo: numero, segreto: true, pannello: influenza }
+  favori:
+    {
+      etichetta: Favori,
+      tipo: righe,
+      segreto: true,
+      pannello: influenza,
+      aiuto: "Punteggio e favore. Es. 3: apre l'archivio",
+    }
+  storico:
+    { etichetta: Storico, tipo: righe, segreto: true, pannello: posizione, aiuto: "Es. 12 marzo 1021: perde il porto" }
+  tenuta: { etichetta: Posizione, tipo: scelta, opzioni: [salda, debole], segreto: true, pannello: posizione }
+  avanzamento: { etichetta: Avanzamento, tipo: numero, segreto: true, pannello: avanzamento }
+  complessita: { etichetta: Complessità, tipo: numero, segreto: true, pannello: teoria }
+  scorta:
+    { etichetta: Scorta, tipo: scelta, opzioni: [d20, d12, d10, d8, d6, d4, esaurito], segreto: true, pannello: scorta }
+  merce:
+    {
+      etichetta: In vendita,
+      tipo: lista,
+      pannello: bottega,
+      segreto: true,
+      aiuto: "Es. 3 × Pozione di guarigione, 50 mo",
+    }
+  cassa: { etichetta: Cassa del gruppo, tipo: lista, segreto: true, pannello: cassa, aiuto: "Es. +200 mo, bottino" }
+  pagare_ogni: { etichetta: Pagamento ogni, tipo: numero, segreto: true, pannello: rifugio }
+  turno_ogni: { etichetta: Avanza ogni, tipo: numero, segreto: true, pannello: obiettivi }
+  turno_il: { etichetta: Ultimo turno, segreto: true, pannello: obiettivi, aiuto: "Es. 12 marzo 1021" }
+  pagato_il: { etichetta: Pagato il, aiuto: "Es. 12 marzo 1021", segreto: true, pannello: rifugio }

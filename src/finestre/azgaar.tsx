@@ -74,15 +74,14 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
     return (
       <div class="gdr gdr-crea">
         <p>
-          Una mappa fatta con{" "}
+          Una mappa creata con{" "}
           <a class="external-link" href={SITO}>
             Fantasy Map Generator di Azgaar
           </a>{" "}
-          diventa il tuo mondo: i regni, le città e chi è in guerra con chi, ognuno con la sua nota già legata alle
-          altre.
+          può essere importata nel mondo: regni, città e rapporti diventano note collegate tra loro.
         </p>
         <p class="gdr-piano">
-          Sul sito: «Save», poi «machine». Il file che scarica finisce con <code>.map</code>.
+          Nel sito: «Save», poi «machine». Il file scaricato ha estensione <code>.map</code>.
         </p>
         <ScegliMappa
           p={p}
@@ -140,7 +139,9 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       console.error("GDR, Azgaar", x);
       if (!gia) p.azgaar.registro = null;
       setConto("");
-      new Notice("L'importazione si è fermata. Le note già nate restano: riprova, e continua da lì.");
+      new Notice(
+        "Importazione interrotta. Le note già create restano: ripetendo l'operazione si riprende da quel punto.",
+      );
     }
   };
   return (
@@ -148,10 +149,12 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       <p>
         <b>{m.nome || a!.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
         {quante(m.citta.length, "città", "città")}.{" "}
-        {gia ? "Quello che hai già resta com'è." : "Scegli quanto importare: il resto si può aggiungere dopo."}
+        {gia
+          ? "Le note esistenti restano invariate."
+          : "Indicare quanto importare. Il resto si può aggiungere in seguito."}
       </p>
       {m.regni.length > 0 &&
-        numero("Regni", "regni", m.regni.length, "Dai più popolosi: ognuno è una terra, e chi la governa")}
+        numero("Regni", "regni", m.regni.length, "Dai più popolosi: per ognuno il territorio e chi lo governa")}
       {numero("Città", "citta", m.citta.length, "Prima le capitali di quei regni, poi le più grandi")}
       <fieldset>
         <legend>
@@ -185,11 +188,11 @@ const elenca = (nn: string[]) =>
 function racconta({ nate, trovate, cambiate, sparite }: Esito): string {
   const righe = [
     ...(nate ? [`${quante(nate, "nota nuova", "note nuove")}.`] : []),
-    ...(trovate.length ? [`C'erano già, e ora sono sulla mappa: ${elenca(trovate)}.`] : []),
+    ...(trovate.length ? [`Già presenti, ora collegate alla mappa: ${elenca(trovate)}.`] : []),
     ...(cambiate.length ? [`Aggiornate: ${elenca(cambiate)}.`] : []),
-    ...(sparite.length ? [`Sulla mappa non ci sono più, ma le note restano: ${elenca(sparite)}.`] : []),
+    ...(sparite.length ? [`Non più presenti sulla mappa, note conservate: ${elenca(sparite)}.`] : []),
   ];
-  return righe.join(" ") || "Le note erano già al passo con la mappa.";
+  return righe.join(" ") || "Le note sono già aggiornate alla mappa.";
 }
 
 function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
@@ -207,7 +210,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       new Notice(await fn(), 10000);
     } catch (e) {
       console.error("GDR, Azgaar", e);
-      new Notice(`Non ci sono riuscito: ${(e as Error).message}`);
+      new Notice(`Operazione non riuscita: ${(e as Error).message}`);
     }
     setLavoro("");
     ridisegna((n) => n + 1);
@@ -237,15 +240,15 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       <section>
         <h3>Dalla mappa alle note</h3>
         <p class="gdr-piano">
-          Hai cambiato la mappa su{" "}
+          La mappa è stata modificata su{" "}
           <a class="external-link" href={SITO}>
             Azgaar
           </a>
-          ? Salvala sopra quel file, o sceglila qui. Quello che hai scritto tu nelle note non si tocca.
+          ? Sostituire quel file o selezionare quello nuovo. I testi scritti nelle note non vengono modificati.
         </p>
         {az.diversa ? (
           <button type="button" class="mod-cta" disabled={!!lavoro} onClick={() => void aggiorna()}>
-            {lavoro || "La mappa è cambiata: aggiorna le note"}
+            {lavoro || "Mappa modificata: aggiorna le note"}
           </button>
         ) : (
           file && (
@@ -255,7 +258,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
               fatto={(a) =>
                 void az.sostituisci(a).then((male) => {
                   if (male) new Notice(male);
-                  else if (!az.diversa) new Notice("È uguale a quella che hai già.");
+                  else if (!az.diversa) new Notice("Identica a quella già presente.");
                   else return aggiorna();
                 })
               }
@@ -280,8 +283,8 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         <h3>Dalle note alla mappa</h3>
         {cambi.length === 0 ? (
           <p class="gdr-piano">
-            Quando cambi il nome di una nota o la sua frase «In breve», da qui li riporti nella mappa. Confini, strade e
-            terreno si cambiano su Azgaar.
+            Riporta nella mappa i nomi delle note e le frasi «In breve» modificati. Confini, strade e terreno si
+            modificano su Azgaar.
           </p>
         ) : (
           <>
@@ -329,8 +332,8 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
               p.app,
               "Rimuovere l'importazione?",
               [
-                "Le note che non hai mai toccato vanno nel cestino, col file della mappa. Quelle che hai cambiato restano.",
-                "Serve a ricominciare, con un'altra mappa o altre scelte.",
+                "Le note mai modificate e il file della mappa sono spostati nel cestino. Quelle modificate restano.",
+                "Consente di ripetere l'importazione con un'altra mappa o altre opzioni.",
               ],
               "Rimuovi",
               () =>

@@ -67,7 +67,9 @@ export function Misura({ p, nota, m, dati }: { p: Nucleo; nota: Nota; m: Modulo;
         {haNumeri && gs === ora
           ? `Adesso è GS ${ora}: CA ${testo(dati.ca)}, PF ${testo(dati.pf)}. Scegli un altro grado.`
           : `CA ${testo(poi.ca)}, PF ${testo(poi.pf)}. Un mostro di GS ${gs} di solito colpisce con +${t.colpire} e fa circa ${t.danni} danni a round. ${
-              haNumeri ? "Le sue mosse restano; rileggi i numeri nel testo." : "Poi cambi nome e mosse a mano."
+              haNumeri
+                ? "Le azioni restano invariate: verificare i valori nel testo."
+                : "Nome e azioni si modificano in seguito."
             }`}
       </small>
     </form>

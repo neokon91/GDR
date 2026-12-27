@@ -1,11 +1,11 @@
 id: bilancio
 nome: Domande di fine sessione
-descrizione: Cinque minuti insieme prima di alzarsi. Ogni sì vale qualcosa.
+descrizione: Domande a cui il gruppo risponde a fine sessione. Ogni risposta affermativa vale una ricompensa.
 domande:
-  - Avete scoperto qualcosa di importante sul mondo?
-  - Avete aiutato qualcuno che ne aveva bisogno?
-  - Avete affrontato un nemico più forte di voi, o l'avete evitato con astuzia?
-  - Qualcuno ha pagato un prezzo per le sue convinzioni?
+  - Il gruppo ha scoperto un fatto importante sul mondo?
+  - Il gruppo ha aiutato chi ne aveva bisogno?
+  - Il gruppo ha affrontato un nemico superiore, o lo ha evitato con astuzia?
+  - Un personaggio ha pagato un prezzo per le sue convinzioni?
 premio: un punto a testa
 vale: crescita
 tracce:
@@ -13,4 +13,4 @@ tracce:
     nome: Punti di crescita
     massimo: 99
     soglie:
-      10: Può cambiare. Ne spende 10, e scegliete insieme che cosa sa fare di nuovo
+      10: Si spendono 10 punti per una nuova capacità, concordata con il master

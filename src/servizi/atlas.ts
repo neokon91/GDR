@@ -145,7 +145,7 @@ export class Atlas {
     const nuova = conGioco(await adapter.read(path), m.atlas);
     if (nuova) {
       await adapter.write(path, nuova);
-      new Notice(`Atlas è pronto per ${m.nome}: le condizioni sono nel menu di un token, col tasto destro.`, 8000);
+      new Notice(`Atlas è configurato per ${m.nome}: le condizioni sono nel menu contestuale dei token.`, 8000);
       // Atlas si accorge del file da sé, in un momento: la mappa che sta per nascere deve trovarlo già letto.
       for (let i = 0; i < 20 && !this.raccolte().find((r) => r.id === id)?.systemId; i++)
         await new Promise((ok) => window.setTimeout(ok, 100));
@@ -210,7 +210,7 @@ export class Atlas {
         aperta = this.mappaAperta();
       if (!f) return;
       if (!aperta) {
-        this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Su quale mappa si gioca?");
+        this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Mappa da usare");
         return;
       }
       // Si gioca sulla mappa che c'è già: lo scontro se la ricorda, per dire alla fine com'è andata.
@@ -366,7 +366,7 @@ export class Atlas {
     (this.p.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById(
       GENERA,
     );
-    new Notice(`Scegli la pianta e premi «Crea scena»: mappa e stanze arrivano in «${n.nome}».`, 8000);
+    new Notice(`Scegliere la pianta e premere «Crea scena»: mappa e stanze saranno collegate a «${n.nome}».`, 8000);
   }
   /** Una scena appena nata: se è il dungeon che una nota aspettava, è suo. */
   async nata(f: TFile) {
@@ -494,7 +494,7 @@ export class Atlas {
       sfondo = letta && this.p.note.file(letta.sfondo);
     if (!letta || !sfondo || !eImmagine(sfondo.path)) {
       new Notice(
-        "Non riesco a leggere l'immagine di questa mappa: i segnaposti si mettono da Atlas, con l'attrezzo Pin.",
+        "Impossibile leggere l'immagine della mappa: i segnaposti si aggiungono da Atlas, con lo strumento Pin.",
       );
       return;
     }
@@ -512,7 +512,7 @@ export class Atlas {
         void this.riscrivi(scena, (json) => conSegnaposti(json, conIcona, tolti, larga, alta)).then(
           () =>
             new Notice(
-              "I luoghi sono sulla mappa: un doppio clic ne apre la nota. I giocatori non li vedono, finché non glieli mostri da Atlas.",
+              "Luoghi aggiunti alla mappa: un doppio clic ne apre la nota. Restano nascosti ai giocatori finché non vengono mostrati da Atlas.",
             ),
         );
       },
@@ -566,7 +566,7 @@ export class Atlas {
   async mostra(f: TFile) {
     await this.con(async (api) => {
       const png = await figura(this.p.app, f, f.basename, 1600);
-      if (await api.playerView.showImage(png, f.basename)) new Notice("I giocatori la vedono.");
+      if (await api.playerView.showImage(png, f.basename)) new Notice("Visibile ai giocatori.");
     });
   }
 
@@ -602,7 +602,7 @@ export class Atlas {
   async regia() {
     const sessione = this.p.indice.ultimaSessione();
     if (!sessione) {
-      new Notice("Non c'è ancora una sessione da portare sulla mappa.");
+      new Notice("Nessuna sessione da mostrare sulla mappa.");
       return;
     }
     await this.con(async (api) => {
@@ -639,7 +639,7 @@ export class Atlas {
     const { raccolta } = this.p.dati;
     const collezione = api?.collections.list().some((r) => r.id === raccolta) ? raccolta : api?.collections.defaultId();
     if (!api || !collezione) {
-      new Notice("Atlas VTT non è pronto: controlla che sia acceso, poi riprova.");
+      new Notice("Atlas VTT non è disponibile: verificare che sia attivo e riprovare.");
       return;
     }
     try {
@@ -647,7 +647,7 @@ export class Atlas {
       await fai(api, collezione);
     } catch (e) {
       console.error("GDR, Atlas", e);
-      new Notice(`Atlas non ce l'ha fatta: ${(e as Error).message}`);
+      new Notice(`Errore di Atlas: ${(e as Error).message}`);
     }
   }
 }
@@ -678,6 +678,6 @@ async function figura(app: App, f: TFile | null, nome: string, massimo = LATO): 
     g.fillText(iniziali.join(""), LATO / 2, LATO * 0.53);
   }
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"));
-  if (!blob) throw new Error("non riesco a preparare l'immagine");
+  if (!blob) throw new Error("impossibile preparare l'immagine");
   return blob.arrayBuffer();
 }

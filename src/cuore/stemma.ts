@@ -306,7 +306,7 @@ export function pocoVisibile(s: Stemma): string {
   const male = [
     ...(s.figura && sotto.some((c) => c === s.colore_figura) ? ["la figura ha lo stesso colore del campo"] : []),
     ...(s.figura && sotto.every((c) => c !== s.colore_figura && !contrasta(c, s.colore_figura))
-      ? ["la figura si confonde col campo: provate oro o argento su un colore, o il contrario"]
+      ? ["la figura si confonde col campo: usare oro o argento su un colore, o viceversa"]
       : []),
     ...(s.pezza && s.campo === "pieno" && s.colore_pezza === s.colori[0]
       ? ["la pezza ha lo stesso colore del campo"]

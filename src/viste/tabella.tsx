@@ -65,7 +65,7 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
       </p>
       {nota && esce && (
         <div class="gdr-riga gdr-piano">
-          <span>Se ne tieni un risultato, nasce</span>
+          <span>Conservando un risultato si crea</span>
           <CampoNota p={p} campo={esce} valore={nota.fm.esce} scrivi={(v) => void p.note.scriviCampo(nota, esce, v)} />
           {posti.length > 0 && <span>Vale a</span>}
           {posti.map((n) => (

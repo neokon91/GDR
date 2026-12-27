@@ -81,7 +81,7 @@ export class Sito {
   async genera(apri = true): Promise<string | null> {
     const { app, dati } = this.p;
     if (!this.svelate().length) {
-      new Notice("Nessuna nota è ancora svelata: spunta «Pubblica nel sito dei giocatori» in una nota.");
+      new Notice("Nessuna nota pubblicata: selezionare «Pubblica nel sito dei giocatori» in una nota.");
       return null;
     }
     const { pagine, trova } = await this.raccogli();
@@ -97,7 +97,7 @@ export class Sito {
       }),
     );
     const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
-    new Notice(`Sito aggiornato: ${quante}. È il file «${path}» nella cartella del vault: mandalo ai giocatori.`, 8000);
+    new Notice(`Sito aggiornato: ${quante}. File «${path}», nella cartella del vault, da inviare ai giocatori.`, 8000);
     if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
     return path;
   }

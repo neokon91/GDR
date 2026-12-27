@@ -117,7 +117,7 @@ export class Contenuti {
     let f = file;
     if (!f) {
       if (app.vault.getAbstractFileByPath(via)) {
-        new Notice(`«${nome}» c'è già nel tuo catalogo.`);
+        new Notice(`«${nome}» è già presente nel catalogo.`);
         return null;
       }
       await note.cartella(CARTELLA_PROPRI);
@@ -139,7 +139,7 @@ export class Contenuti {
     const { dati, note, app } = this.p,
       miei = this.propri.filter((x) => !x.di.manuale);
     if (!miei.length)
-      return void new Notice("Non c'è niente da condividere: quello che viene da un manuale resta nel tuo vault.");
+      return void new Notice("Nessun contenuto da condividere: quelli tratti da un manuale sono esclusi.");
     const nome = `Contenuti di ${dati.mondo || "GDR"}`,
       path = `Documenti/${nomeFile(nome)}.json`;
     await note.cartella("Documenti");
@@ -173,7 +173,7 @@ export class Contenuti {
   /** Chiede a quale voce somiglia una nota, e le dà i suoi numeri. */
   chiediCome(n: Nota) {
     this.consulta(null, {
-      titolo: `Da chi prende i numeri «${n.nome}»?`,
+      titolo: `Statistiche per «${n.nome}»?`,
       si: "Usa questi numeri",
       buona: (v) => this.scambiaNumeri(v, n.tipo),
       fatto: (v) => void this.p.agganci.collega(n, v),

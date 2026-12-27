@@ -45,7 +45,7 @@ export class Piante {
       ...daPosto(x),
       si_trova_in: [this.p.note.link(n.file, "")],
     });
-    if (f) new Notice(`«${f.basename}» è fra i luoghi di ${n.nome}.`);
+    if (f) new Notice(`«${f.basename}» aggiunto ai luoghi di ${n.nome}.`);
   }
 
   /** La sola pianta, senza numeri: quelli dicono che c'è qualcosa da trovare. */
@@ -91,7 +91,7 @@ async function inFigura(svg: string, lato = LATO): Promise<ArrayBuffer> {
     c.width = c.height = lato;
     c.getContext("2d")!.drawImage(img, 0, 0, lato, lato);
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.92));
-    if (!blob) throw new Error("non riesco a preparare l'immagine");
+    if (!blob) throw new Error("impossibile preparare l'immagine");
     return await blob.arrayBuffer();
   } finally {
     URL.revokeObjectURL(url);

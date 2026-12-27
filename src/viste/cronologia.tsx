@@ -32,7 +32,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
   if (!note.length)
     return (
       <p class="gdr-piano">
-        Ancora niente. Scrivi «Quando» in un evento, o «Entro quando» in una missione: per esempio 12 marzo 1021.
+        Nessuna data. Compilare «Quando» in un evento o «Entro quando» in una missione, per esempio 12 marzo 1021.
       </p>
     );
   const riga = (n: NotaDatata, quando: string) => (

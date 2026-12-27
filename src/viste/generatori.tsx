@@ -91,7 +91,7 @@ const Ritira = ({ che, fai }: { che: string; fai: () => void }) => (
   </button>
 );
 
-/** Una domanda da sì o no a cui risponde il caso. Senza domanda risponde lo stesso: al tavolo l'hanno già sentita. */
+/** Domanda con risposta sì o no a cui risponde il caso. Senza domanda risponde lo stesso: al tavolo l'hanno già sentita. */
 function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
   const [domanda, setDomanda] = useState(""),
     [esito, setEsito] = useState<{ di: string; risposta: string; volta: number } | null>(null);
@@ -112,8 +112,8 @@ function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
       >
         <input
           type="text"
-          aria-label="Una domanda da sì o no"
-          placeholder="Sì o no? Es. la porta è chiusa?"
+          aria-label="Domanda con risposta sì o no"
+          placeholder="Domanda, es. la porta è chiusa?"
           value={domanda}
           onInput={(e) => setDomanda(e.currentTarget.value)}
         />

@@ -148,7 +148,9 @@ function Incontro(props: Props) {
           />
         </label>
       </div>
-      <p class="gdr-piano">Il morale si prova al primo caduto e quando il gruppo è dimezzato: oltre il valore, cede.</p>
+      <p class="gdr-piano">
+        Prova di morale alla prima perdita e a gruppo dimezzato: con un risultato superiore al valore, il gruppo cede.
+      </p>
     </Pannello>
   );
 }
@@ -218,7 +220,7 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
           <b>{asse.opzioni[io.influenza - 1]?.nome}</b>, posizione {io.tenuta}
         </p>
       ) : (
-        <p class="gdr-piano">Scegli l'influenza fra gli assi, oppure parti da qui.</p>
+        <p class="gdr-piano">Indicare l'influenza tra gli assi, oppure usare questo valore iniziale.</p>
       )}
       <div class="gdr-riga">
         <button class="gdr-piccolo" onClick={() => muovi(1)}>
@@ -258,7 +260,9 @@ function Obiettivi(props: Props) {
   return (
     <Pannello titolo={progetti.etichetta} segreto vuoto={!leggiRighe(nota.fm.progetti).length}>
       <Righe p={p} nota={nota} campo={progetti} />
-      {ogni && <OgniGiorni p={p} nota={nota} campo={ogni} prima="Avanza da solo ogni" poi="giorni" segna="turno_il" />}
+      {ogni && (
+        <OgniGiorni p={p} nota={nota} campo={ogni} prima="Avanzamento automatico ogni" poi="giorni" segna="turno_il" />
+      )}
     </Pannello>
   );
 }
@@ -345,7 +349,7 @@ function Scorta(props: Props) {
             <Icona nome="dices" /> Usa
           </button>
         )}
-        <small>Con 1 o 2 il dado cala di una taglia.</small>
+        <small>Con 1 o 2 il dado si riduce di una taglia.</small>
       </div>
     </Pannello>
   );
@@ -468,7 +472,7 @@ export function Rifugio(props: Props) {
   return (
     <Pannello titolo="Mantenimento">
       <p>
-        {testo(nota.fm.mantenimento) || <span class="gdr-piano">Scrivi quanto costa nel campo «Mantenimento».</span>}
+        {testo(nota.fm.mantenimento) || <span class="gdr-piano">Indicare il costo nel campo «Mantenimento».</span>}
         {testo(nota.fm.pagato_il) && <small> Pagato il {testo(nota.fm.pagato_il)}.</small>}
         {conto && oggi !== null && (
           <small class={conto.giorno <= oggi ? "gdr-errore" : ""}>
@@ -508,13 +512,13 @@ export function Rifugio(props: Props) {
       </div>
       {oggi === null ? (
         <div class="gdr-riga">
-          <span class="gdr-piano">Per segnare i pagamenti serve la data del mondo.</span>
+          <span class="gdr-piano">Per registrare i pagamenti occorre la data del mondo.</span>
           <button class="gdr-piccolo" onClick={() => p.tempo.chiedi()}>
             <Icona nome="calendar" /> Imposta la data
           </button>
         </div>
       ) : (
-        <OgniGiorni p={p} nota={nota} campo={ogni} prima="Si paga ogni" poi="giorni" segna="pagato_il" />
+        <OgniGiorni p={p} nota={nota} campo={ogni} prima="Pagamento ogni" poi="giorni" segna="pagato_il" />
       )}
     </Pannello>
   );

@@ -101,7 +101,7 @@ export function Incarichi(props: {
               {["hidden", ""].includes(testo(x.fm.status)) && campo && (
                 <button
                   class="gdr-piccolo"
-                  title="Diventa disponibile, e i giocatori la vedono"
+                  title="La missione diventa disponibile e visibile ai giocatori"
                   onClick={() => void p.note.scriviCampo(x, campo, "open")}
                 >
                   Rendi disponibile

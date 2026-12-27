@@ -40,7 +40,7 @@ test("una riga in fondo a una tabella, senza chiudere il blocco per sbaglio", ()
 
 test("un blocco rotto dice la riga, e a chi raccoglie da molte note non dice niente", () => {
   const nota = "```gdr-sessione\nscene: [aperta\n  x: : y\n```\n";
-  assert.throws(() => leggiBlocco(nota, "sessione"), /controlla la riga \d/);
+  assert.throws(() => leggiBlocco(nota, "sessione"), /verificare la riga \d/);
   assert.deepEqual(bloccoSano(nota, "sessione"), {});
   assert.deepEqual(bloccoSano("niente", "sessione"), {});
 });

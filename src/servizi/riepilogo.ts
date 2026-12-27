@@ -46,7 +46,7 @@ export class Riepiloghi {
   async genera(sessione: Nota | null = this.p.indice.ultimaSessione(), apri = true): Promise<string | null> {
     const { dati, indice, tempo, scontri } = this.p;
     if (!sessione) {
-      new Notice("Prepara prima una sessione: la stampa parte da lì.");
+      new Notice("Occorre una sessione preparata.");
       return null;
     }
     const d = await this.blocco(sessione, "sessione");
@@ -226,7 +226,7 @@ export class Riepiloghi {
     const path = `${CARTELLA}/${nomeFile(nome)} - per il master.html`;
     await app.vault.adapter.write(path, pagina);
     new Notice(
-      `Pagina da stampare pronta: «${path}», nella cartella del vault. Contiene i segreti: non mandarla ai giocatori.`,
+      `Pagina da stampare pronta: «${path}», nella cartella del vault. Contiene i segreti: non destinata ai giocatori.`,
       8000,
     );
     if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
@@ -243,7 +243,7 @@ export class Riepiloghi {
     try {
       return leggiBlocco(await this.p.app.vault.cachedRead(n.file), nome) ?? {};
     } catch {
-      new Notice(`Non riesco a leggere «${n.nome}»: il suo blocco ha un errore di scrittura.`);
+      new Notice(`Impossibile leggere «${n.nome}»: errore di sintassi nel blocco.`);
       return null;
     }
   }

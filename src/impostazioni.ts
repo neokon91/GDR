@@ -19,12 +19,12 @@ export class Impostazioni extends PluginSettingTab {
     const r = await requestUrl({ url: `https://api.github.com/repos/${REPO}/releases/latest`, throw: false }).catch(
       () => null,
     );
-    if (r?.status === 404) return "Non è ancora uscita nessuna versione da scaricare.";
-    if (r?.status !== 200) return "Non riesco a raggiungere GitHub. Riprova più tardi.";
+    if (r?.status === 404) return "Nessuna versione disponibile per il download.";
+    if (r?.status !== 200) return "Impossibile raggiungere GitHub. Riprovare più tardi.";
     const nuova = testo((r.json as { tag_name?: unknown }).tag_name);
-    if (!dopo(nuova, this.p.manifest.version)) return "Hai già l'ultima versione.";
+    if (!dopo(nuova, this.p.manifest.version)) return "È installata l'ultima versione.";
     return createFragment((f) => {
-      f.appendText(`È uscita la ${nuova}. `);
+      f.appendText(`È disponibile la versione ${nuova}. `);
       f.createEl("a", {
         text: "Apri la pagina",
         href: `https://github.com/${REPO}/releases/tag/${encodeURIComponent(nuova)}`,
@@ -55,11 +55,11 @@ export class Impostazioni extends PluginSettingTab {
     const nome = config.modulo?.nome ?? dati.gioco;
     new Setting(el)
       .setName(`Regole della casa per ${nome}`)
-      .setDesc("Se giocate con regole modificate: scrivi solo quello che cambia, il resto continua ad aggiornarsi.")
+      .setDesc("Per usare regole modificate: contiene solo le differenze, il resto continua ad aggiornarsi.")
       .addButton((b) => b.setButtonText("Scrivi").onClick(async () => this.modifica(await config.regoleDellaCasa())));
     new Setting(el)
       .setName(`Riscrivere ${nome}`)
-      .setDesc("Una copia intera da cambiare come vuoi. Da lì in poi non si aggiorna più col plugin.")
+      .setDesc("Una copia completa, liberamente modificabile. Non riceve più gli aggiornamenti del plugin.")
       .addButton((b) => b.setButtonText("Copia").onClick(async () => this.modifica(await config.copiaModulo())));
   }
   private async mieiFile(el: HTMLElement) {
@@ -79,7 +79,9 @@ export class Impostazioni extends PluginSettingTab {
               new Conferma(
                 this.app,
                 `Cestinare ${nome}?`,
-                ["Finisce nella cartella .trash del vault. Quello che hai scritto nelle note resta."],
+                [
+                  "Il file viene spostato nella cartella .trash del vault. I dati già scritti nelle note restano invariati.",
+                ],
                 "Cestina",
                 () => void config.cestina(path).then(() => this.display()),
               ).open(),
@@ -89,7 +91,7 @@ export class Impostazioni extends PluginSettingTab {
     if (file.length)
       new Setting(el)
         .setName("Rileggi i file")
-        .setDesc("Se li hai cambiati fuori da Obsidian.")
+        .setDesc("Da usare dopo averli modificati fuori da Obsidian.")
         .addButton((b) =>
           b.setButtonText("Rileggi").onClick(async () => {
             await config.carica();
@@ -107,7 +109,9 @@ export class Impostazioni extends PluginSettingTab {
     );
     new Setting(el)
       .setName("Gioco")
-      .setDesc("Cambiare gioco non tocca il mondo: i dati di ogni gioco restano nelle note, sotto la sua chiave.")
+      .setDesc(
+        "Il cambio di gioco non modifica il mondo: i dati di ogni gioco restano nelle note, sotto la rispettiva chiave.",
+      )
       .addDropdown((d) => {
         d.addOption("", "Nessuno");
         for (const m of p.config.moduli) d.addOption(m.id, m.nome);
@@ -125,16 +129,16 @@ export class Impostazioni extends PluginSettingTab {
     );
     new Setting(el)
       .setName("Calendario")
-      .setDesc("Mesi, giorni della settimana e feste del tuo mondo.")
+      .setDesc("Mesi, giorni della settimana e feste del mondo.")
       .addButton((b) => b.setButtonText("Modifica").onClick(() => new FinestraCalendario(p).open()));
     for (const k of p.config.pacchetti)
       new Setting(el)
         .setName(k.nome)
-        .setDesc(k.descrizione + " Spegnerlo non cancella le note.")
+        .setDesc(k.descrizione + " La disattivazione non elimina le note.")
         .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
     new Setting(el)
       .setName("Aspetto del sito dei giocatori")
-      .setDesc("Vale dalla prossima volta che lo aggiorni.")
+      .setDesc("Applicato al prossimo aggiornamento del sito.")
       .addDropdown((d) => {
         for (const [id, a] of Object.entries(ASPETTI)) d.addOption(id, a.nome);
         d.setValue(p.dati.aspettoSito).onChange((v) => {
@@ -146,7 +150,7 @@ export class Impostazioni extends PluginSettingTab {
     if (raccolte.length > 1)
       new Setting(el)
         .setName("Caratteri antichi")
-        .setDesc("I nomi grandi e le frasi in cima alle schede sembrano stampati su un vecchio libro.")
+        .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
         .addToggle((t) =>
           t.setValue(p.dati.antico).onChange((v) => {
             p.dati.antico = v;
@@ -156,7 +160,7 @@ export class Impostazioni extends PluginSettingTab {
         );
     new Setting(el)
       .setName("Raccolta di Atlas")
-      .setDesc("Dove finiscono i token e le mappe di questo mondo.")
+      .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
       .addDropdown((d) => {
         d.addOption("", "Quella predefinita di Atlas");
         for (const r of raccolte) d.addOption(r.id, r.name);
@@ -169,13 +173,13 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Contenuti")
       .setDesc(
         "Mostri, incantesimi e oggetti da consultare. Quelli di D&D 5.5e (SRD in italiano) sono già inclusi. " +
-          "Qui puoi aggiungere altre raccolte nello stesso formato, un file .json ciascuna. " +
-          `Quelli scritti da te stanno nella cartella «Catalogo»: ${p.contenuti.propri.length}.`,
+          "È possibile aggiungere altre raccolte nello stesso formato, un file .json ciascuna. " +
+          `Contenuti personalizzati nella cartella «Catalogo»: ${p.contenuti.propri.length}.`,
       )
       .addButton((b) =>
         b
           .setButtonText("Condividi i tuoi")
-          .setTooltip("Un file da dare a un altro master. Quello che viene da un manuale resta fuori")
+          .setTooltip("Un file da condividere con un altro master. I contenuti tratti da un manuale sono esclusi")
           .onClick(() => void p.contenuti.esportaPropri()),
       )
       .addButton((b) =>
@@ -189,7 +193,7 @@ export class Impostazioni extends PluginSettingTab {
         .setName(r.nome)
         .setDesc(
           (p.contenuti.vecchia(r)
-            ? "È di una versione precedente. Per aggiornarla, scompatta sopra il vault il file «gdr-aggiornamento» della tua versione, poi riapri Obsidian. Le tue note non cambiano. "
+            ? "Raccolta di una versione precedente. Per aggiornarla, estrarre nel vault il file «gdr-aggiornamento» della versione installata e riaprire Obsidian. Le note non vengono modificate. "
             : "") + `${r.voci.length} voci. ${r.attribuzione || r.licenza}`,
         )
         .addButton((b) =>
@@ -200,7 +204,7 @@ export class Impostazioni extends PluginSettingTab {
         );
     const versione = new Setting(el)
       .setName(`Versione ${p.manifest.version}`)
-      .setDesc("Il controllo chiede a GitHub l'ultima versione, e solo quando premi il pulsante.")
+      .setDesc("Il controllo contatta GitHub solo alla pressione del pulsante.")
       .addButton((b) =>
         b.setButtonText("Cerca aggiornamenti").onClick(async () => {
           b.setDisabled(true);
@@ -211,7 +215,7 @@ export class Impostazioni extends PluginSettingTab {
     new Setting(el).setName("Giochi e regole").setHeading();
     new Setting(el)
       .setName("Un altro gioco")
-      .setDesc("Dici come si tira e quali valori ha, oppure apri il file di un gioco scritto da qualcun altro.")
+      .setDesc("Definisce tiri e valori di un nuovo gioco, oppure importa il file di un gioco esistente.")
       .addButton((b) => b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()))
       .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco()));
     if (p.dati.gioco) this.regole(el);

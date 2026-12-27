@@ -1,5 +1,6 @@
 // Il catalogo SRD 5.2.1 in italiano: un file di contenuti A PARTE, che chi vuole aggiunge al vault.
 // Fonte: contenuti/srd (CC-BY-4.0).
+import { base } from "./modello.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -25,9 +26,9 @@ const dentro = (x) =>
 const controllo = (v) => v.riga + v.testo + JSON.stringify(v.gioco ?? {}).replaceAll('":"', " ");
 
 const voci = [
-  ...tutti("mostro").map(mostro),
-  ...tutti("spells").map(incantesimo),
-  ...tutti("magic_items").map(magico),
+  ...tutti("mostri").map(mostro),
+  ...tutti("incantesimi").map(incantesimo),
+  ...tutti("oggetti-magici").map(magico),
   ...tutti("equipaggiamento").map(equipaggiamento),
   ...tutti("glossario/condizioni")
     .filter((c) => !c.concessa_da)
@@ -37,7 +38,7 @@ const voci = [
   ),
   ...tutti("lingue").map(lingue),
   ...tutti("classi").map(classe),
-  ...tutti("subclasses").map(sottoclasse),
+  ...tutti("sottoclassi").map(sottoclasse),
   ...tutti("specie").flatMap(specie),
   ...tutti("background").map(background),
   ...tutti("talenti").map(talento),
@@ -55,7 +56,7 @@ for (const v of voci)
   if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(controllo(v)))
     throw new Error(`${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(controllo(v))[0]}`);
 // Un genere che il modello non conosce arriverebbe nella nota come una scelta vuota.
-const { tipi } = parse(readFileSync("dati/tipi.yaml", "utf8"));
+const { tipi } = base();
 for (const v of voci)
   if (v.campi?.genere && !(v.campi.genere in tipi[v.tipo].generi))
     throw new Error(`${v.id}: il genere «${v.campi.genere}» non esiste per ${v.tipo}`);

@@ -25,7 +25,9 @@ export function RegoleAlTavolo({ p }: { p: Nucleo }) {
       </button>
       {aperte && (
         <>
-          <p class="gdr-piano">Valgono sopra qualunque gioco, solo per questo gruppo. Spegnerle non cancella niente.</p>
+          <p class="gdr-piano">
+            Si applicano a qualsiasi gioco, solo per questo gruppo. La disattivazione non elimina i dati.
+          </p>
           {p.config.aggiunte.map((a) => (
             <label key={a.id} class="gdr-spunta">
               <input

@@ -54,9 +54,9 @@ export class FinestraCreazione extends Modal {
   }
 }
 const NOMI: Record<Metodo, [string, string]> = {
-  serie: ["Serie standard", "I punteggi sono già pronti: scegli dove metterli."],
-  punti: ["Acquisto a punti", "Ogni punteggio ha un costo, e i punti sono contati."],
-  tiro: ["Tiro dei dadi", "Decidono i dadi. Poi scegli dove mettere i risultati."],
+  serie: ["Serie standard", "Punteggi predefiniti da assegnare alle caratteristiche."],
+  punti: ["Acquisto a punti", "Ogni punteggio ha un costo, entro un totale di punti."],
+  tiro: ["Tiro dei dadi", "Punteggi tirati con i dadi, da assegnare alle caratteristiche."],
 };
 type Passo = "chi" | "punteggi" | "carattere";
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -189,9 +189,9 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
     ];
   const fai = async () => {
     const pulito = nomeFile(nome);
-    if (!pulito) return void new Notice("Scrivi il nome del personaggio.");
+    if (!pulito) return void new Notice("Indicare il nome del personaggio.");
     if (!nota && p.indice.diTipo("personaggio").some((n) => n.nome.toLowerCase() === pulito.toLowerCase()))
-      return void new Notice(`«${pulito}» c'è già: apri la sua nota e scegli «Creazione guidata».`);
+      return void new Notice(`«${pulito}» esiste già: aprire la nota e scegliere «Creazione guidata».`);
     setSalva(true);
     try {
       await p.annulla.insieme(async () => {
@@ -255,7 +255,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
               {!nota && (
                 <button
                   class="gdr-x clickable-icon"
-                  aria-label="Un nome a caso"
+                  aria-label="Genera un nome"
                   onClick={() => setNome(p.qui.dal("nome"))}
                 >
                   <Icona nome="dices" />
@@ -309,8 +309,8 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
                 </p>
               )}
               <small class="gdr-piano">
-                Quello che scegli dal catalogo riempie la scheda da solo. Se una classe, una specie o un background non
-                c'è, aggiungili con «Catalogo», «Aggiungi un contenuto».
+                Le voci del catalogo compilano la scheda automaticamente. Classi, specie e background mancanti si
+                aggiungono da «Catalogo», «Aggiungi un contenuto».
               </small>
             </>
           )}
@@ -402,7 +402,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
               <span>Aumenti{vBackground ? ` di ${vBackground.nome}` : " del background"}</span>
               <select
                 class="dropdown"
-                aria-label="Come si distribuiscono gli aumenti"
+                aria-label="Distribuzione degli aumenti"
                 value={modo}
                 onChange={(e) => {
                   setModo(Number(e.currentTarget.value));
@@ -420,7 +420,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
                   +{quanto} a{" "}
                   <select
                     class="dropdown"
-                    aria-label={`Dove va il +${quanto}`}
+                    aria-label={`Caratteristica con +${quanto}`}
                     value={dove[k] ?? (new Set(modoOra).size === 1 && fra.length === modoOra.length ? fra[k] : "")}
                     onChange={(e) => {
                       const nuovo = [...dove],
@@ -494,13 +494,13 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
               })}
             </fieldset>
           )}
-          {!metodo && <p class="gdr-piano">Se i punteggi li ha già scritti il giocatore, salta questo passo.</p>}
+          {!metodo && <p class="gdr-piano">Se i punteggi sono già stati definiti, saltare questo passaggio.</p>}
         </>
       )}
       {passo === "carattere" && <Tratti p={p} genere={genere} tratti={tratti} cambia={setTratti} />}
       {(passo !== "chi" || (conSottoclasse && !sottoclasse)) && mancanti.length > 0 && (
         <p class="gdr-piano" aria-live="polite">
-          Da scegliere: {mancanti.join(" e ")}. Puoi farlo anche dopo, nella scheda.
+          Da scegliere: {mancanti.join(" e ")}. Modificabile in seguito nella scheda.
         </p>
       )}
       <div class="modal-button-container">
@@ -547,7 +547,9 @@ function Tratti({ p, genere, tratti, cambia }: PropsTratti) {
           <Icona nome="dices" />{" "}
           {!vuoti.length ? "Tira di nuovo tutto" : vuoti.length === campi.length ? "Tira tutto" : "Riempi i vuoti"}
         </button>
-        <small class="gdr-piano">Tieni quello che ti serve, e cancella il resto. Le righe vuote non si salvano.</small>
+        <small class="gdr-piano">
+          Conservare i tratti utili ed eliminare gli altri. Le righe vuote non vengono salvate.
+        </small>
       </div>
       <div class="gdr-modulo gdr-tratti-a-caso">
         {campi.map((k) => {
@@ -567,7 +569,7 @@ function Tratti({ p, genere, tratti, cambia }: PropsTratti) {
                 />
                 <button
                   class="gdr-x clickable-icon"
-                  aria-label={`${k.etichetta}: tira a caso`}
+                  aria-label={`${k.etichetta}: genera`}
                   onClick={() => void tira([k.chiave])}
                 >
                   <Icona nome="dices" />
@@ -690,11 +692,11 @@ function Numeri({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     });
     chiudi();
   };
-  if (!gruppo.length) return <p class="gdr-piano">Aggiungi prima i personaggi al gruppo, dalla Home.</p>;
+  if (!gruppo.length) return <p class="gdr-piano">Aggiungere prima i personaggi al gruppo, dalla Home.</p>;
   return (
     <div class="gdr gdr-numeri">
       <p class="gdr-piano">
-        Una riga per personaggio. Con Tab passi alla casella dopo; quello che lasci vuoto resta com'è.
+        Una riga per personaggio. Tab passa alla casella successiva. I valori lasciati vuoti restano invariati.
       </p>
       <div class="gdr-scorre">
         <table class="gdr-in-breve">

@@ -12,6 +12,7 @@ import { annata, inFamiglia } from "../src/cuore/stagione";
 import { tiraTabella } from "../src/cuore/tabelle";
 import { argomenta, comincia, esito, finita } from "../src/cuore/trattativa";
 import { evento } from "../src/cuore/viaggio";
+import { BASE } from "../src/cuore/modello-base";
 
 const DND = readFileSync("dati/moduli/dnd55.yaml", "utf8");
 const dnd = leggiModulo(DND, "dnd", [])!;
@@ -44,7 +45,7 @@ test("ogni faccia dei dadi vuol dire qualcosa", () => {
   assert.equal(new Set([1, 2, 3, 4, 5, 6].map(evento)).size, 6);
   assert.equal(new Set([1, 2, 3, 4, 5, 6].map(inFamiglia)).size, 6);
   assert.deepEqual([annata(1).verso, annata(7).verso, annata(12).verso], [-1, 0, 1]);
-  const coraggio = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, [])
+  const coraggio = leggiModello(BASE, null, [])
     .tipi.find((t) => t.id === "personaggio")!
     .campi.find((c) => c.chiave === "coraggio")!;
   assert.deepEqual([farebbe(coraggio, 5, 5), farebbe(coraggio, 5, 6)], [coraggio.poli[1], coraggio.poli[0]]);
@@ -104,7 +105,7 @@ test("le regole della casa cambiano solo quello che nominano", () => {
 
 test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
   const tutti = leggiGeneratori(readFileSync("dati/generatori.yaml", "utf8"));
-  const { tipi } = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, []);
+  const { tipi } = leggiModello(BASE, null, []);
   const mostri = readFileSync("dist/contenuti/SRD 5.2.1 italiano.json", "utf8");
   const dal = (k: string) => {
     assert.ok(k === "nome" || tipi.some((t) => t.id === k), `«${k}» non pesca da niente`);
@@ -152,7 +153,7 @@ test("una tabella pesca dal mondo, e quello che non conosce lo lascia com'è", (
 
 test("solo una fine vera ha conseguenze, e ognuna si legge", () => {
   assert.ok(finitoDavvero("morto") && finitoDavvero("sciolta") && !finitoDavvero("ferito") && !finitoDavvero(""));
-  const { relazioni } = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, []);
+  const { relazioni } = leggiModello(BASE, null, []);
   for (const id of ["guida", "ama", "controlla", "ha_sede_in", "affidata_da"])
     assert.ok(relazioni.some((r) => r.id === id) && (frase(id, false) || frase(id, true)), id);
   assert.equal(frase("alleato_di", true, true), frase("alleato_di", false));

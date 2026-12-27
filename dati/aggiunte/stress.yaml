@@ -1,16 +1,16 @@
 id: stress
 nome: Stress
-descrizione: Per evitare un guaio o strafare ci si carica di stress. Quando è pieno, qualcosa cede.
+descrizione: Si accumula per evitare una conseguenza o superare i propri limiti. Al massimo, il personaggio cede.
 tracce:
   stress:
     nome: Stress
     massimo: 9
     soglie:
-      6: Si vede da fuori che è al limite
-      9: È fuori dalla scena, e si porta dietro un segno
+      6: È visibilmente al limite
+      9: Esce dalla scena e ottiene un segno
   segni:
     nome: Segni
     massimo: 4
     soglie:
-      1: Un tratto che non se ne va; giocalo
-      4: Non può più fare questa vita
+      1: Un tratto permanente da interpretare
+      4: Il personaggio si ritira

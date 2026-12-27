@@ -52,8 +52,8 @@ function Nuova({ p, nome, frase, chiudi }: { p: Nucleo; nome: string; frase: str
   return (
     <form class="gdr gdr-crea" onSubmit={(e) => void vai(e)}>
       <p class="gdr-piano">
-        Il mondo resta uno solo. Ogni campagna ha il suo gruppo, le sue sessioni, la sua data e quello che i giocatori
-        sanno.
+        Il mondo è condiviso. Ogni campagna ha il proprio gruppo, le proprie sessioni, una data e le informazioni note
+        ai giocatori.
       </p>
       <label>
         <b>Nome</b>
@@ -68,8 +68,8 @@ function Nuova({ p, nome, frase, chiudi }: { p: Nucleo; nome: string; frase: str
           <legend>
             <b>
               {sessioni
-                ? `Avete già giocato ${sessioni === 1 ? "una sessione" : `${sessioni} sessioni`}. Di quale campagna?`
-                : "Ci sono già un gruppo o delle missioni. Di quale campagna?"}
+                ? `Sessioni già giocate: ${sessioni}. Indicare la campagna a cui appartengono.`
+                : "Sono presenti un gruppo o missioni. Indicare la campagna a cui appartengono."}
             </b>
           </legend>
           <label>
@@ -82,7 +82,7 @@ function Nuova({ p, nome, frase, chiudi }: { p: Nucleo; nome: string; frase: str
             <input
               type="text"
               aria-label="Nome della campagna già in corso"
-              placeholder="Come si chiama quella già in corso?"
+              placeholder="Nome della campagna in corso"
               value={prima}
               onInput={(e) => setPrima(e.currentTarget.value)}
             />
@@ -92,7 +92,7 @@ function Nuova({ p, nome, frase, chiudi }: { p: Nucleo; nome: string; frase: str
       )}
       {conData && (
         <label>
-          <b>Che giorno è quando comincia?</b>
+          <b>Data di inizio</b>
           <input
             type="text"
             placeholder={p.tempo.esempio()}
@@ -100,7 +100,7 @@ function Nuova({ p, nome, frase, chiudi }: { p: Nucleo; nome: string; frase: str
             aria-invalid={male}
             onInput={(e) => setOggi(e.currentTarget.value)}
           />
-          {male && <span class="gdr-errore">Non è un giorno di questo calendario.</span>}
+          {male && <span class="gdr-errore">Data non valida per questo calendario.</span>}
         </label>
       )}
       <button type="submit" class="mod-cta" disabled={!pronta}>

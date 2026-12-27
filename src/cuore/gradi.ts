@@ -46,7 +46,7 @@ export function leggiGradi(v: unknown, file: string, guai: string[]): Gradi {
         if (nome && se) return [{ nome, se }];
         guai.push(
           nome
-            ? `${file}, gradi: non capisco «${testo(r.se)}» in «${nome}». Per esempio: «>= 10», «<= valore/2», «dado = 20»`
+            ? `${file}, gradi: condizione non valida «${testo(r.se)}» in «${nome}». Per esempio: «>= 10», «<= valore/2», «dado = 20»`
             : `${file}, gradi: a una riga manca il nome`,
         );
         return [];

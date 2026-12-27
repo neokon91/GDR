@@ -46,7 +46,7 @@ export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiu
     for (const k of Object.keys(d))
       if (!chiavi.includes(k)) {
         const suo = forse(k, chiavi);
-        guai.push(`${file}: ${dove}«${k}» non si riconosce${suo && `. Forse «${suo}»?`}`);
+        guai.push(`${file}: ${dove}«${k}» non è riconosciuto${suo && `. Forse «${suo}»?`}`);
       }
   };
   solo(g, CHIAVI);
@@ -60,7 +60,7 @@ export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiu
       nome = testo(t.nome) || k,
       massimo = numero(t.massimo) ?? 0;
     solo(t, DI_UNA_TRACCIA, `${k}: `);
-    if (!ID.test(k)) guai.push(`${file}: «${k}» non va bene come nome di una traccia: lettere minuscole, numeri e _`);
+    if (!ID.test(k)) guai.push(`${file}: «${k}» non è un nome valido per una traccia: lettere minuscole, numeri e _`);
     else if (!Number.isInteger(massimo) || massimo < 1 || massimo > 999)
       guai.push(`${file}: a «${nome}» serve un massimo, da 1 a 999`);
     else {

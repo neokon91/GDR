@@ -75,7 +75,7 @@ function Persona({ p, path, nota, prendi }: Omit<PropsPresenti, "persone"> & { n
       <Aggiungi
         p={p}
         id={`${path}#${nota.file.path}`}
-        etichetta={`Annota qualcosa su ${nota.nome}`}
+        etichetta={`Aggiungi un'annotazione su ${nota.nome}`}
         fatto={(t) => prendi(`[[${nota.nome}]]: ${t}`)}
       />
     </section>

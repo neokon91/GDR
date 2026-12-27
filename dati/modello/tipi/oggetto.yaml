@@ -1,0 +1,79 @@
+nome: Oggetto
+icona: gem
+cartella: Oggetti
+famiglia: Luoghi e cose
+generi:
+  arma: da mischia o a distanza
+  protezione: "armatura, scudo, veste"
+  strumento: attrezzo o dispositivo
+  documento: "libro, lettera, mappa"
+  sostanza: "pozione, veleno, droga"
+  reliquia: oggetto storico o sacro
+  tesoro: "gioielli, opere d'arte, monete"
+  veicolo: "nave, carro, mezzo di trasporto"
+scheda:
+  colore: cyan
+  immagine: ritratto
+  riga: [valore, stato, durata, velocita, equipaggio, carico]
+  legami: [-possiede, si_trova_in, -ha_creato]
+  citazione: contenuto
+  forte: [uso, potere, prezzo, rimedio]
+voce:
+  domande:
+    in_breve: "In una frase, che oggetto è?"
+    aspetto: "Come si riconosce?"
+    uso: "A che cosa serve?"
+    potere: "Che cosa sa fare di straordinario?"
+    prezzo: "Che cosa costa usarlo?"
+    origine: "Da dove arriva?"
+    verita: "Che cosa non si vede?"
+  aggiungi:
+    "Chi lo possiede": { tipo: personaggio, relazione: -possiede }
+    "Chi l'ha fatto": { tipo: personaggio, relazione: -ha_creato }
+    "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+    "Di che cosa è fatto": { tipo: risorsa, relazione: fatto_di }
+    "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
+linguette:
+  Uso: [Descrizione, Uso, Rischi, assi, scorta, gioco]
+  Provenienza: [Possesso, Storia]
+  Trama: [Nella campagna]
+sezioni:
+  Descrizione: [aspetto, fattura, contenuto, foglio, codifica, valore, stato, fatto_di]
+  Uso: [uso, potere, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
+  Rischi: [prezzo, rimedio, autenticita, -colpisce]
+  Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
+  Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
+  Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+assi:
+  eccezionalita: {}
+  rischio: {}
+  legalita: { gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero] }
+  notorieta: {}
+campi:
+  in_breve: { base: true }
+  aspetto: { base: true }
+  uso: { per: [strumento, sostanza], base: true }
+  contenuto: { per: [documento], base: true }
+  foglio: { per: [documento], base: true }
+  durata: { per: [sostanza] }
+  rimedio: { per: [sostanza] }
+  equipaggio: { per: [veicolo], base: true }
+  carico: { per: [veicolo] }
+  potere: { base: true }
+  scorta: { per: [arma, strumento, sostanza] }
+  prezzo: {}
+  valore: {}
+  stato: {}
+  origine: {}
+  dicerie: {}
+  gancio: {}
+  sapere: {}
+  verita: {}
+  attivazione: { per: [arma, protezione, strumento, reliquia] }
+  requisiti: { per: [arma, protezione, strumento, reliquia] }
+  fattura: { per: [arma, protezione, tesoro], base: true }
+  codifica: { per: [documento], base: true }
+  autenticita: { per: [documento, reliquia, tesoro] }
+  preparazione: { per: [sostanza] }
+  acquirenti: { per: [tesoro, reliquia] }
+  velocita: { per: [veicolo], base: true }

@@ -143,7 +143,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
     return (
       <button
         class="gdr-lieve gdr-piccolo gdr-inizio"
-        title="Una finestra da mettere sulla TV o sul secondo monitor"
+        title="Finestra per televisore o secondo monitor"
         onClick={() => void platea.apri()}
       >
         <Icona nome="monitor" /> Schermo dei giocatori: immagini, orologi, torce
@@ -175,7 +175,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
               )}
             </>
           ) : (
-            "Vedono solo il nome del mondo."
+            "È visibile solo il nome del mondo."
           )}
         </span>
         {ora && (
@@ -206,8 +206,8 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
         </div>
       ) : (
         <p class="gdr-piano">
-          Qui compaiono le note di questa sessione che hanno un'immagine o sono pubblicate. Per le altre c'è «Mostra ai
-          giocatori» nella loro scheda.
+          Elenca le note della sessione pubblicate o con un'immagine. Le altre si mostrano dalla rispettiva scheda, con
+          «Mostra ai giocatori».
         </p>
       )}
       {orologi.length + conti.length > 0 && (
@@ -217,7 +217,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
             ...orologi.map(({ nota }) => ({ id: nota.file.path, nome: nota.nome, muto: platea.soloImmagine(nota) })),
             ...conti.map((r) => ({ id: r.id, nome: r.nome, muto: false })),
           ].map((x) => (
-            <label key={x.id} title={x.muto ? "Si vede senza il nome: la nota non è pubblicata" : ""}>
+            <label key={x.id} title={x.muto ? "Visibile senza nome: la nota non è pubblicata" : ""}>
               <input type="checkbox" checked={platea.siVede(x.id)} onChange={() => platea.cambia(x.id)} /> {x.nome}
               {x.muto && <small> (senza nome)</small>}
             </label>
@@ -248,9 +248,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
           <button
             key={x}
             class="gdr-piccolo"
-            title={
-              platea.soloImmagine(nota) ? "Solo l'immagine: il nome non si vede finché la nota non è pubblicata" : ""
-            }
+            title={platea.soloImmagine(nota) ? "Solo l'immagine: il nome compare quando la nota è pubblicata" : ""}
             onClick={() => void platea.mostra(nota, x)}
           >
             <Icona nome="monitor" /> {x === "mappa" ? "Mostra la mappa ai giocatori" : "Mostra ai giocatori"}
@@ -260,7 +258,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
       {aiGiocatori.includes("mappa") && (
         <button
           class="gdr-piccolo"
-          title="La mappa coi soli luoghi pubblicati, da mandare nella chat del gruppo"
+          title="La mappa con i soli luoghi pubblicati, per la chat del gruppo"
           onClick={() => void p.invia.mappa(nota)}
         >
           <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
@@ -270,7 +268,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
       {p.schede.puo(nota) && (
         <button
           class="gdr-piccolo"
-          title="Un foglio A4 da dare al giocatore, senza i campi riservati"
+          title="Foglio A4 per il giocatore, senza i campi riservati"
           onClick={() => p.schede.chiedi(nota)}
         >
           <Icona nome="printer" /> Stampa la scheda
@@ -279,7 +277,7 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
       {p.schede.puo(nota) && (
         <button
           class="gdr-piccolo"
-          title="Un file da mandare al giocatore: la sua scheda, quello che sa solo lui e le note pubblicate"
+          title="File per il giocatore: scheda, testi riservati a lui e note pubblicate"
           onClick={() => p.pagine.chiedi([nota])}
         >
           <Icona nome="contact" /> Pagina del giocatore

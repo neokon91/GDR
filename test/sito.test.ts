@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { leggiModello } from "../src/cuore/modello";
 import { html, perIGiocatori, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
+import { BASE } from "../src/cuore/modello-base";
 
 test("sito: esce solo quello che è svelato", () => {
   const nota =
@@ -38,12 +39,7 @@ test("sito: esce solo quello che è svelato", () => {
 });
 
 test("sito: i campi che servono solo al master sono tutti riservati", () => {
-  const m = leggiModello(
-    readFileSync("dati/tipi.yaml", "utf8"),
-    null,
-    [],
-    [readFileSync("dati/pacchetti/profondo.yaml", "utf8")],
-  );
+  const m = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const pubblici = m.tipi.flatMap((t) => t.campi.filter((c) => !c.segreto).map((c) => `${t.id}.${c.chiave}`));
   for (const k of [
     "campagna.cambia",

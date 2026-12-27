@@ -31,11 +31,11 @@ test("una regola scritta male si dice, e il resto vale", () => {
     guai,
   );
   assert.deepEqual(guai, [
-    "casa.yaml, regole: «monet» non si riconosce. Forse «monete»?",
+    "casa.yaml, regole: «monet» non è riconosciuto. Forse «monete»?",
     "casa.yaml, regole: crescita: i punti devono salire da un livello all'altro",
     "casa.yaml, regole: rivendita: è una parte del prezzo, da 0 a 1",
     "casa.yaml, regole: botteghe, pescheria: mancano le «righe» o i «nomi» di quello che vende",
-    "casa.yaml, regole: botteghe, fabbro: «rige» non si riconosce. Forse «righe»?",
+    "casa.yaml, regole: botteghe, fabbro: «rige» non è riconosciuto. Forse «righe»?",
     "casa.yaml, regole: rarita, «raro»: «tanto» non è un numero",
     "casa.yaml, regole: sfida, livello 2: servono 2 numeri, uno per facile, dura",
   ]);

@@ -195,7 +195,7 @@ function Dettaglio(props: {
           ref={r}
           rows={2}
           aria-label={`Che cosa c'è nell'esagono ${i}`}
-          placeholder="Che cosa c'è: quello che si vede subito, quello che si scopre cercando"
+          placeholder="Contenuto dell'esagono: elementi visibili ed elementi da scoprire"
           defaultValue={c?.testo ?? ""}
           onChange={(e) => void p.esagoni.casella(nota, g, i, { testo: e.currentTarget.value.trim() })}
         />
@@ -221,7 +221,7 @@ function Dettaglio(props: {
                 <Icona nome="map-pin" /> Aggiungi un luogo
               </button>
             )}
-            <button class="gdr-piccolo" title="Una scoperta a caso, da tenere o cambiare" onClick={suggerisci}>
+            <button class="gdr-piccolo" title="Genera una scoperta, modificabile" onClick={suggerisci}>
               <Icona nome="dices" /> Suggerisci
             </button>
             <label>
@@ -269,7 +269,7 @@ function Marcia({ p, nota, g }: { p: Nucleo; nota: Nota; g: Griglia }) {
           </button>
         )}
       </div>
-      {troppo && <p class="gdr-piano">{fatica || "Avete marciato più di una giornata: siete stanchi."}</p>}
+      {troppo && <p class="gdr-piano">{fatica || "Superata una giornata di marcia: il gruppo è affaticato."}</p>}
     </>
   );
 }
@@ -293,7 +293,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
     g = useMemo(() => p.esagoni.daDati(dati), [dati, attiva]);
   if (errore) return <BloccoRotto errore={errore} />;
   if (!nota) return null;
-  if (!g) return <p class="gdr-piano">Questa mappa è vuota: servono le righe del terreno.</p>;
+  if (!g) return <p class="gdr-piano">Mappa vuota: mancano le righe del terreno.</p>;
   const mostrati = p.platea.mostrata(nota, "esagoni"),
     vuote = g.colonne * g.righe - g.terreno.size;
   const linguetta = (k: Modo, icona: string, nome: string) => (
@@ -332,7 +332,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
               <Icona nome="dices" /> Riempi {vuote === g.colonne * g.righe ? "tutto" : "il resto"} a caso
             </button>
           )}
-          <small class="gdr-piano">Scegli un terreno e trascina sulla mappa.</small>
+          <small class="gdr-piano">Selezionare un terreno e trascinare sulla mappa.</small>
           <div class="gdr-riga">
             {LINEE.map(([k, icona, nome]) => (
               <button key={k} class="gdr-piccolo" aria-pressed={colore === k} onClick={() => setColore(k)}>
@@ -373,9 +373,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
         (scelto && cE(g, scelto) ? (
           <Dettaglio key={scelto} p={p} nota={nota} g={g} i={scelto} />
         ) : (
-          <p class="gdr-piano">
-            Scegli un esagono per scrivere che cosa c'è, aggiungere un luogo o spostare il gruppo.
-          </p>
+          <p class="gdr-piano">Selezionare un esagono per descriverlo, aggiungere un luogo o spostare il gruppo.</p>
         ))}
       <Marcia p={p} nota={nota} g={g} />
       <div class="gdr-riga">
@@ -395,7 +393,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
         {g.terreno.size > 0 && (
           <button
             class="gdr-lieve gdr-piccolo"
-            title="Una scoperta a caso in un esagono vuoto su tre"
+            title="Genera una scoperta in un esagono vuoto su tre"
             onClick={() => popola(p, nota, g)}
           >
             <Icona nome="sparkles" /> Popola la regione
@@ -431,7 +429,7 @@ function popola(p: Nucleo, nota: Nota, g: Griglia) {
     p.app,
     "Popolare la regione?",
     [
-      `Aggiungo una scoperta a caso in ${quali.length === 1 ? "un esagono" : `${quali.length} esagoni`}. Quello che hai scritto resta, e puoi annullare.`,
+      `Verrà aggiunta una scoperta in ${quali.length === 1 ? "un esagono" : `${quali.length} esagoni`}. I testi esistenti restano invariati. L'operazione è annullabile.`,
     ],
     "Popola",
     () => void p.esagoni.popola(nota, g, quali),
@@ -450,7 +448,7 @@ function Misure({ p, nota, g, fatto }: { p: Nucleo; nota: Nota; g: Griglia; fatt
     new Conferma(
       p.app,
       "Rimpicciolire la mappa?",
-      [`Resta fuori quello che hai scritto o esplorato in ${persi === 1 ? "un esagono" : `${persi} esagoni`}.`],
+      [`Andranno persi i testi e l'esplorazione di ${persi === 1 ? "un esagono" : `${persi} esagoni`}.`],
       "Rimpicciolisci",
       fai,
     ).open();
@@ -469,7 +467,7 @@ function Misure({ p, nota, g, fatto }: { p: Nucleo; nota: Nota; g: Griglia; fatt
           new Conferma(
             p.app,
             "Rimuovere la mappa a esagoni?",
-            ["Si perdono il terreno e quello che è scritto negli esagoni. Le note dei luoghi restano."],
+            ["Il terreno e i testi degli esagoni saranno eliminati. Le note dei luoghi restano."],
             "Rimuovi",
             () => {
               usi.delete(nota.file.path);
@@ -509,7 +507,7 @@ export function EsagoniQui({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
   if (!g.qui)
     return (
       <p class="gdr-piano">
-        <LinkNota p={p} nota={nota} /> ha una mappa a esagoni: aprila e scegli da dove parte il gruppo.
+        <LinkNota p={p} nota={nota} /> ha una mappa a esagoni: aprirla e indicare la posizione iniziale del gruppo.
       </p>
     );
   const i = scelto && vicini(g, g.qui).concat(g.qui).includes(scelto) ? scelto : g.qui;

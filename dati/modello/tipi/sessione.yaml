@@ -1,0 +1,8 @@
+nome: Sessione
+icona: dices
+cartella: Sessioni
+famiglia: Al tavolo
+data: quando
+campi:
+  giocata_il: { base: true }
+  presenti: { base: true }

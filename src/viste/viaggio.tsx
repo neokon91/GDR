@@ -130,7 +130,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
             Siete a <LinkNota p={p} nota={luogo} />
           </span>
         ) : (
-          <span class="gdr-piano">Non si sa dove siete.</span>
+          <span class="gdr-piano">Posizione del gruppo non indicata.</span>
         )}
         {p.indice.gruppo().length > 0 && (
           <button

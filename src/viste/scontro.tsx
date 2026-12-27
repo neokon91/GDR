@@ -46,8 +46,8 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
       ))}
       {!cc.length && (
         <p class="gdr-piano">
-          Ancora nessuno. Scrivi un nome, <code>Goblin x3</code> per tre, <code>Goblin x2d4</code> per deciderlo coi
-          dadi.
+          Nessun partecipante. Indicare un nome, <code>Goblin x3</code> per tre, <code>Goblin x2d4</code> per una
+          quantità casuale.
         </p>
       )}
       <Aggiungi
@@ -147,7 +147,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
         {!voce && !c.nota && (
           <button
             class="gdr-lieve gdr-piccolo gdr-inizio"
-            title="Diventa una nota, coi suoi numeri: Atlas li mette sul token"
+            title="Crea una nota con le statistiche, usate da Atlas per il token"
             onClick={() => p.scontri.nasce(path, c)}
           >
             <Icona nome="file-plus" /> Crea la creatura

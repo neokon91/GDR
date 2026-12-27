@@ -81,9 +81,9 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
         : x.libera
           ? ["succede comunque", ""]
           : s.isolate.includes(x.id)
-            ? ["nessun indizio ci porta", "male"]
+            ? ["nessun indizio collegato", "male"]
             : s.lontane.includes(x.id)
-              ? ["ci si arriva solo da scene irraggiungibili", "male"]
+              ? ["raggiungibile solo da scene irraggiungibili", "male"]
               : s.fragili.includes(x.id)
                 ? ["un solo indizio", "attento"]
                 : ["", ""];
@@ -164,11 +164,11 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
         <>
           <p class="gdr-piano" aria-live="polite">
             {rotte
-              ? `${rotte === 1 ? "Una scena è irraggiungibile" : `${rotte} scene sono irraggiungibili`}: aggiungi un indizio o una via, oppure segna che ${rotte === 1 ? "succede" : "succedono"} comunque.`
+              ? `${rotte === 1 ? "Una scena è irraggiungibile" : `${rotte} scene sono irraggiungibili`}: aggiungere un indizio o un collegamento, oppure indicare che ${rotte === 1 ? "succede" : "succedono"} comunque.`
               : s.fragili.length
-                ? "Ogni scena si può raggiungere. A quelle con un solo indizio conviene aggiungerne altri due."
-                : "Ogni scena si può raggiungere."}{" "}
-            Tocca una scena per vedere come ci si arriva.
+                ? "Tutte le scene sono raggiungibili. Per quelle con un solo indizio ne sono consigliati altri due."
+                : "Tutte le scene sono raggiungibili."}{" "}
+            Selezionare una scena per vederne gli accessi.
           </p>
           {stretto ? (
             // In un elenco la scena si apre sotto il suo nome.
@@ -180,7 +180,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
           )}
           {!stretto && (
             <p class="gdr-legenda">
-              <i /> un indizio <i class="gdr-via" /> una via fra due luoghi
+              <i /> un indizio <i class="gdr-via" /> un collegamento tra due luoghi
             </p>
           )}
           {!stretto && dettaglio}
@@ -207,14 +207,14 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
         </>
       ) : (
         <p class="gdr-piano">
-          Scrivi almeno due scene, una per riga, ognuna col suo luogo o una persona fra doppie parentesi quadre: lo
-          schema si disegna da solo, con gli indizi che portano dall'una all'altra.
+          Inserire almeno due scene, una per riga, ciascuna con un luogo o un personaggio tra doppie parentesi quadre.
+          Lo schema viene generato automaticamente, con gli indizi che le collegano.
         </p>
       )}
       <Aggiungi
         p={p}
         id={`${nota.file.path}#schema`}
-        etichetta="Una scena nuova, col suo [[luogo]] o una [[persona]]"
+        etichetta="Nuova scena, con un [[luogo]] o un [[personaggio]]"
         fatto={(t) =>
           void p.note.cambiaFm(nota.file, (fm) => {
             fm.scene = [...leggiRighe(fm.scene).map(scriviRiga), t];
@@ -296,7 +296,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
             ))
           : [
               <li key={f.a + f.b}>
-                <small>{verso === "a" ? `Una via da «${nome}»` : `Una via verso «${nome}»`}</small>
+                <small>{verso === "a" ? `Collegamento da «${nome}»` : `Collegamento verso «${nome}»`}</small>
               </li>,
             ];
       })}
@@ -316,7 +316,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
       </p>
       {entra.length > 0 && (
         <>
-          <h4>Ci si arriva con</h4>
+          <h4>Accessi</h4>
           {strade(entra, "a")}
         </>
       )}
@@ -340,16 +340,16 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
         <div class="gdr-riga">
           {scena.note.length ? (
             <button class="gdr-piccolo" onClick={indizio}>
-              <Icona nome="plus" /> Un indizio che porta qui
+              <Icona nome="plus" /> Indizio che conduce qui
             </button>
           ) : mancano.length ? (
-            <small class="gdr-piano">Poi aggiungi da qui gli indizi che ci portano.</small>
+            <small class="gdr-piano">Gli indizi si aggiungono in seguito da questa sezione.</small>
           ) : (
             <>
               <button class="gdr-piccolo" onClick={luogo}>
                 <Icona nome="map-pin" /> Collega un luogo o una persona
               </button>
-              <small class="gdr-piano">Serve per dire a che cosa portano gli indizi.</small>
+              <small class="gdr-piano">Necessario per collegare gli indizi.</small>
             </>
           )}
           {!eMissione && (

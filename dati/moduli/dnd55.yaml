@@ -1,5 +1,5 @@
 # Modulo di gioco: campi, tiri, scheda e regole in numeri. Nessun testo del manuale.
-# Per giocare con regole vostre non serve copiarlo: basta un file con `modifica: dnd55` e solo quello che cambia
+# Per usare regole modificate non serve copiarlo: basta un file con `modifica: dnd55` e le sole differenze
 # (Impostazioni, «Regole della casa»).
 id: dnd55
 nome: D&D 5.5e

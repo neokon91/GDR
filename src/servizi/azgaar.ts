@@ -69,8 +69,8 @@ export class Azgaar {
     const contenuto = await inChiaro(dati).catch(() => ""),
       mappa = leggiMappa(contenuto);
     if (!mappa)
-      return "Questo file non è una mappa di Azgaar. Dal suo sito: «Save», poi «machine», e scegli il file che finisce con .map.";
-    if (!mappa.regni.length && !mappa.citta.length) return "In questa mappa non ci sono né regni né città.";
+      return "Il file non è una mappa di Azgaar. Dal sito: «Save», poi «machine», e selezionare il file con estensione .map.";
+    if (!mappa.regni.length && !mappa.citta.length) return "La mappa non contiene regni né città.";
     return { nome: nome.replace(/\.(map|json|gz)$/gi, ""), contenuto, mappa };
   }
   async carica() {
@@ -97,7 +97,7 @@ export class Azgaar {
     const prima = this.diversa;
     await this.guarda();
     if (this.diversa && !prima)
-      new Notice("La mappa di Azgaar è cambiata: tocca qui per aggiornare le note.", 12000).messageEl.onclick = () =>
+      new Notice("Mappa di Azgaar modificata: toccare per aggiornare le note.", 12000).messageEl.onclick = () =>
         this.p.finestraAzgaar();
     this.p.avvisa();
   }
@@ -240,9 +240,7 @@ export class Azgaar {
   /** La mappa del vault, per sceglierne ancora. */
   async aperta(): Promise<Aperta | string> {
     const f = this.file();
-    return f
-      ? this.leggi(f.name, await this.p.app.vault.readBinary(f))
-      : "Non trovo più il file della mappa nel vault.";
+    return f ? this.leggi(f.name, await this.p.app.vault.readBinary(f)) : "File della mappa non trovato nel vault.";
   }
   /** Altri regni, altre città: quello che c'è resta, e quello che qualcuno ha cancellato non torna. */
   async prendi(scelte: Scelte, fatte: Fatte): Promise<Esito | string> {
@@ -254,10 +252,10 @@ export class Azgaar {
   async aggiorna(fatte: Fatte = () => {}): Promise<Esito | string> {
     const { p } = this,
       f = this.file();
-    if (!this.registro || !f) return "Non trovo più il file della mappa nel vault.";
+    if (!this.registro || !f) return "File della mappa non trovato nel vault.";
     const contenuto = await inChiaro(await p.app.vault.readBinary(f)).catch(() => ""),
       m = leggiMappa(contenuto);
-    if (!m) return "Il file della mappa non si legge più: salvalo di nuovo da Azgaar.";
+    if (!m) return "File della mappa non leggibile: salvarlo di nuovo da Azgaar.";
     const { cose, scelte } = this.registro,
       nn = nascite(m, scelte, new Set(Object.keys(cose))),
       cambiate: string[] = [];
@@ -381,11 +379,12 @@ export class Azgaar {
   async riporta(): Promise<number | string> {
     const f = this.file(),
       r = this.registro;
-    if (!f || !r) return "Non trovo più il file della mappa nel vault.";
+    if (!f || !r) return "File della mappa non trovato nel vault.";
     const contenuto = await inChiaro(await this.p.app.vault.readBinary(f)),
       cambi = this.daRiportare(),
       esito = ritocca(contenuto, cambi);
-    if (!esito) return "Si può riscrivere solo un file .map: da Azgaar salva la mappa con «Save», poi «machine».";
+    if (!esito)
+      return "È possibile modificare solo un file .map: da Azgaar, salvare la mappa con «Save», poi «machine».";
     // Quella di prima resta, nel caso.
     const copia = `_gdr/copie/${f.basename} prima dei cambiamenti.map`;
     await this.p.note.cartella("_gdr/copie");
@@ -407,7 +406,7 @@ export class Azgaar {
   /** Il file cambiato arriva dal computer: prende il posto di quello nel vault. */
   async sostituisci(a: Aperta): Promise<string | null> {
     const f = this.file();
-    if (!f) return "Non trovo più il file della mappa nel vault.";
+    if (!f) return "File della mappa non trovato nel vault.";
     await this.scriviFile(f.path, a.contenuto);
     await this.guarda();
     return null;

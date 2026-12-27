@@ -149,7 +149,7 @@ export class Campagne {
       if (dati.oggi) await note.aggiorna(erede, (fm) => void (fm.oggi = dati.oggi));
       if (vecchia && toccate.size)
         new Notice(
-          `Quello che avete già giocato è in «${vecchia.basename}». Le copie di prima sono in _gdr/copie.`,
+          `I dati della campagna precedente sono in «${vecchia.basename}». Le copie di prima sono in _gdr/copie.`,
           8000,
         );
     }
@@ -179,7 +179,7 @@ export class Campagne {
     const altre = oggi === null ? [] : this.oltre(oggi);
     if (altre.length)
       new Notice(
-        `${altre.map((x) => `In «${x.nota.nome}» è già il ${x.data}`).join(". ")}: se lì «${n.nome}» è comparso dopo il ${this.p.dati.oggi}, controlla che i conti tornino.`,
+        `${altre.map((x) => `In «${x.nota.nome}» è già il ${x.data}`).join(". ")}: se lì «${n.nome}» è comparso dopo il ${this.p.dati.oggi}, verificare la coerenza delle date.`,
         12000,
       );
   }

@@ -13,7 +13,7 @@ La linguetta «Schema» rappresenta le scene dell'avventura e gli indizi che le 
 | Bordo rosso        | Nessun indizio conduce alla scena                                |
 | Bordo arancione    | Un solo indizio conduce alla scena. Se ne consigliano almeno tre |
 
-Per aggiungere un indizio, selezionare la scena di destinazione e premere «Un indizio che porta qui», quindi indicare la scena in cui si trova. Gli eventi che non dipendono dai giocatori si contrassegnano con «Succede comunque».
+Per aggiungere un indizio, selezionare la scena di destinazione e premere «Indizio che conduce qui», quindi indicare la scena in cui si trova. Gli eventi che non dipendono dai giocatori si contrassegnano con «Succede comunque».
 
 ## Dettagli delle scene
 

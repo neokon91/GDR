@@ -41,9 +41,9 @@ export function Documento({ p, nota }: { p: Nucleo; nota: Nota }) {
     return (
       <div class="gdr-riga">
         <button class="gdr-piccolo" onClick={() => void p.sito.scriviSezione(nota.file)}>
-          <Icona nome="scroll-text" /> Scrivi il testo del documento
+          <Icona nome="scroll-text" /> Aggiungi il testo del documento
         </button>
-        <small class="gdr-piano">I giocatori leggono solo quello che scrivi sotto «Per i giocatori».</small>
+        <small class="gdr-piano">I giocatori leggono solo il testo della sezione «Per i giocatori».</small>
       </div>
     );
   const mostrato = p.platea.mostrata(nota, "documento");
@@ -76,7 +76,7 @@ export function Documento({ p, nota }: { p: Nucleo; nota: Nota }) {
           </button>
           <button
             class="gdr-piccolo"
-            title="Il foglio come immagine, da mandare nella chat del gruppo"
+            title="Il documento come immagine, per la chat del gruppo"
             onClick={() => void p.invia.documento(nota)}
           >
             <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}

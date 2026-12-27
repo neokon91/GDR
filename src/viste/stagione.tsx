@@ -49,7 +49,7 @@ export function Affetti({ p, path }: { p: Nucleo; path: string }) {
     <section class="gdr-sezione">
       <h2 class="gdr-titolo">Affetti</h2>
       <p class="gdr-piano">
-        Un passo in meno a chi hanno trascurato, uno in più a chi hanno cercato. A zero, il legame si spezza.
+        Un passo in meno ai legami trascurati, uno in più a quelli coltivati. A zero il legame si interrompe.
       </p>
       {chi.map((n) => (
         <div key={n.file.path} class="gdr-fila">
@@ -95,7 +95,7 @@ export function Stagione({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       <p>
         È il <b>{p.dati.oggi}</b>. Nel frattempo:
       </p>
-      {!tutte.length && <p class="gdr-piano">Nessun insediamento e nessuna casata: niente notizie da lontano.</p>}
+      {!tutte.length && <p class="gdr-piano">Nessun insediamento e nessuna casata nel mondo.</p>}
       {tutte.map((x, i) => (
         <div key={x.nota.file.path} class="gdr-proposta">
           <div>

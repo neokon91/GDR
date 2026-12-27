@@ -30,10 +30,10 @@ export class Schede {
     new Conferma(
       this.p.app,
       `Stampare la scheda di ${n.nome}?`,
-      [`Ci sono campi riservati al master: ${scritti.join(", ")}. Se li avete scelti insieme, puoi stamparli.`],
-      "Stampa anche quelli",
+      [`Ci sono campi riservati al master: ${scritti.join(", ")}. Includerli solo se già noti al giocatore.`],
+      "Includili",
       () => void this.stampa(n, true),
-      ["Lasciali fuori", () => void this.stampa(n)],
+      ["Escludili", () => void this.stampa(n)],
     ).open();
   }
   private nome = (k: string) => this.p.config.tipo("personaggio")?.campi.find((c) => c.chiave === k)?.etichetta ?? k;

@@ -17,7 +17,7 @@ export class FinestraCrea extends Modal {
     super(p.app);
   }
   onOpen() {
-    this.setTitle(this.file ? "Che cos'è questa nota?" : "Crea una nota");
+    this.setTitle(this.file ? "Tipo di nota" : "Crea una nota");
     render(<Crea p={this.p} nome={this.nome} file={this.file} chiudi={() => this.close()} />, this.contentEl);
   }
   onClose() {
@@ -62,7 +62,7 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
       {!file && (
         <input
           type="text"
-          placeholder="Una frase per presentarla, se vuoi"
+          placeholder="Frase di presentazione, facoltativa"
           value={frase}
           onInput={(e) => setFrase(e.currentTarget.value)}
         />
@@ -96,7 +96,9 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
           ))}
         </p>
       )}
-      {file && <p class="gdr-piano">Quello che hai già scritto resta. Per lasciarla una nota qualsiasi, chiudi.</p>}
+      {file && (
+        <p class="gdr-piano">Il testo esistente resta invariato. Chiudere la finestra per non assegnare un tipo.</p>
+      )}
       {p.config.famiglie().map(({ nome: famiglia, tipi }) => (
         <section key={famiglia}>
           <h3>{famiglia}</h3>

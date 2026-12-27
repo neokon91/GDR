@@ -114,7 +114,7 @@ export function Mappa({ p, path }: { p: Nucleo; path: string }) {
           {ferma && <MappaFerma key={ferma.sfondo.path} p={p} {...ferma} />}
           {ferma !== undefined && (
             <p class="gdr-piano">
-              {ferma ? "Pedine, nebbia e luci si vedono" : "Questa mappa si vede"} su un computer, con Atlas VTT.
+              {ferma ? "Pedine, nebbia e luci sono disponibili" : "Questa mappa si vede"} su un computer, con Atlas VTT.
             </p>
           )}
         </>

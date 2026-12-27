@@ -1,0 +1,44 @@
+nome: Campagna
+icona: flag
+cartella: Campagne
+famiglia: Al tavolo
+scheda:
+  colore: orange
+  riga: [stato, oggi]
+  forte: [gruppo, gancio]
+  vista: [-campagna]
+voce:
+  domande:
+    in_breve: "In una frase, di che cosa parla?"
+    gruppo: "Che cosa tiene insieme il gruppo?"
+    gancio: "Dove e come comincia?"
+    cambia: "Che cosa succede se nessuno interviene?"
+    fuori: "Di che cosa al tavolo non si parla mai?"
+    verita: "Che cosa scopriranno solo alla fine?"
+  aggiungi:
+    "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
+    "Una missione": { tipo: missione, relazione: -campagna }
+pannelli: [campagna, cassa, aggiunte]
+linguette:
+  Storia: [Storia, diramazioni]
+  Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
+sezioni:
+  Gruppo: [stato, oggi, gruppo, -campagna, rapporti]
+  Storia: [gancio, cambia, domande, verita, -riguarda, legato_a]
+  Sicurezza al tavolo: [fuori, velati]
+assi:
+  speranza: {}
+  sfumature: {}
+  letalita: {}
+campi:
+  in_breve: { base: true, etichetta: Premessa, aiuto: "La campagna in una riga" }
+  stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }
+  oggi: {}
+  gruppo: { base: true }
+  cassa: {}
+  gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
+  cambia: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
+  domande: {}
+  verita: {}
+  fuori: {}
+  velati: {}

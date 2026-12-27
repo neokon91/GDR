@@ -338,7 +338,7 @@ export default class Nucleo extends Plugin {
     comando("pagine", "Crea le pagine personali dei giocatori", () => this.pagine.chiedi(this.pagine.giocanti()));
     this.addCommand({
       id: "tipo",
-      name: "Dai un tipo a questa nota",
+      name: "Assegna un tipo a questa nota",
       checkCallback: (prova) => {
         const f = this.app.workspace.getActiveFile();
         const si = f?.extension === "md" && !this.indice.nota(f.path);
@@ -492,6 +492,6 @@ export default class Nucleo extends Plugin {
     const minaccia = { passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
     const guaio = await this.note.crea("evento", r.guaio, minaccia);
     await this.salva();
-    if (guaio ?? luogo ?? chi ?? gente) new Notice("Fatto. Le prime note sono già collegate fra loro.");
+    if (guaio ?? luogo ?? chi ?? gente) new Notice("Mondo creato. Le prime note sono già collegate tra loro.");
   }
 }

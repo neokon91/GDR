@@ -133,7 +133,7 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
         {detti.length > 0 && (
           <button
             class="gdr-piccolo"
-            title="Scrive solo quello che manca. Poi si cambia a mano."
+            title="Compila solo i valori mancanti, modificabili in seguito."
             onClick={() =>
               void p.annulla.insieme(async () => {
                 for (const [k, v] of Object.entries(mancano)) await scrivi(k, v);

@@ -221,7 +221,7 @@ export class Tempo {
     const fai = (nome: string) => void this.conseguenza(n, nome);
     new Domanda(
       this.p.app,
-      `«${n.nome}» è completato. Quale evento ne segue?`,
+      `«${n.nome}» è completato. Indicare l'evento conseguente.`,
       "Titolo dell'evento",
       "Crea l'evento",
       fai,

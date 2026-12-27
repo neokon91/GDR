@@ -11,7 +11,7 @@ export class Riparo extends Component<{ children: ComponentChildren }, { errore:
     if (!this.state.errore) return this.props.children;
     return (
       <p class="gdr-errore">
-        Questa parte non si riesce a mostrare: {this.state.errore}. La nota è intatta.{" "}
+        Impossibile visualizzare questa sezione: {this.state.errore}. Il contenuto della nota non è stato modificato.{" "}
         <button class="gdr-piccolo" onClick={() => this.setState({ errore: "" })}>
           Riprova
         </button>

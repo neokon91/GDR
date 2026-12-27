@@ -165,7 +165,7 @@ export class Note {
     try {
       await this.app.fileManager.processFrontMatter(file, fn);
     } catch {
-      new Notice(`Non riesco a leggere le proprietà di «${file.basename}»: controllale a mano.`);
+      new Notice(`Impossibile leggere le proprietà di «${file.basename}»: verificarle a mano.`);
     }
   }
   /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
@@ -176,12 +176,12 @@ export class Note {
     // La data della campagna che si gioca è l'oggi di tutto il resto.
     if (c.chiave === "oggi" && nota.file === campagne.attiva()?.file && testo(v))
       return tempo.decidi(testo(v)).then((ok) => {
-        if (!ok) new Notice(`«${testo(v)}» non è un giorno di questo calendario.`);
+        if (!ok) new Notice(`«${testo(v)}» non è una data valida per questo calendario.`);
       });
     const cambiaStato = c.chiave === "stato" && !["campagna", "avventura"].includes(nota.tipo);
     if (cambiaStato && nota.futuro) {
       new Notice(
-        `«${nota.nome}» ha già uno stato dal ${nota.futuro.dal}: ${nota.futuro.stato}. Per non cancellarlo, quello che succede prima scrivilo nel testo, o cambia lo stato dalla campagna che c'è già arrivata.`,
+        `«${nota.nome}» ha già uno stato dal ${nota.futuro.dal}: ${nota.futuro.stato}. Per non sovrascriverlo, annotare gli eventi precedenti nel testo o modificare lo stato dalla campagna più avanzata.`,
         12000,
       );
       return Promise.resolve();
@@ -265,12 +265,14 @@ export class Note {
     if (!t || !pulito) return;
     const path = normalizePath(`${t.cartella}/${pulito}.md`);
     if (path !== f.path && this.app.vault.getAbstractFileByPath(path)) {
-      new Notice(`«${pulito}» esiste già fra ${t.cartella}: scegli un altro nome.`);
+      new Notice(`«${pulito}» esiste già fra ${t.cartella}: scegliere un altro nome.`);
       return;
     }
     const rotta = proprietaRotte(await this.app.vault.read(f));
     if (rotta) {
-      new Notice(`Le proprietà di «${f.basename}» hanno un errore vicino alla riga ${rotta}: prima correggilo.`);
+      new Notice(
+        `Le proprietà di «${f.basename}» hanno un errore vicino alla riga ${rotta}: correggerlo prima di procedere.`,
+      );
       return;
     }
     await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));
@@ -341,7 +343,7 @@ export class Note {
           fm.mappa = `[[${f.path}]]`;
         }).then(() => poi?.(f)),
       // Per giocare subito una mappa disegnata non serve: basta un piano dove mettere le pedine.
-      poi && { nome: "Un foglio a quadretti, per giocare subito", fai: () => this.foglioAQuadretti(file.basename) },
+      poi && { nome: "Griglia vuota, pronta per il gioco", fai: () => this.foglioAQuadretti(file.basename) },
     );
   }
   /** Sceglie un file del vault, o ne porta dentro uno dal computer. */

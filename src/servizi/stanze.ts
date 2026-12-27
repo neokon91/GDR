@@ -119,7 +119,7 @@ export class Stanze {
       quante = await this.prendi(path, scena);
     });
     new Notice(
-      `La mappa è collegata a «${f.basename}»${quante ? `, con le sue ${quante} stanze: scrivi lì che cosa contengono, e lo leggi anche dai segnaposti` : ""}.`,
+      `La mappa è collegata a «${f.basename}»${quante ? `, con le sue ${quante} stanze, consultabili anche dai segnaposti` : ""}.`,
       9000,
     );
   }

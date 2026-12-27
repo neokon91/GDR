@@ -84,7 +84,7 @@ export class Annulla {
     }
     new Notice(
       saltate
-        ? `${saltate < tutte ? "Annullato solo in parte" : "Non annullato"}: nel frattempo «${ultima.file.basename}» è cambiata.`
+        ? `${saltate < tutte ? "Annullato solo in parte" : "Non annullato"}: nel frattempo «${ultima.file.basename}» è stata modificata.`
         : `Annullata l'ultima modifica a «${ultima.file.basename}».`,
     );
   }

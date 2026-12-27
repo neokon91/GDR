@@ -44,7 +44,7 @@ function Regola({ crea }: { crea: (b: BozzaAggiunta) => Promise<void> }) {
       }}
     >
       <label htmlFor="gdr-regola-nome">
-        <b>Che cosa si segna</b>
+        <b>Valore da registrare</b>
         <input
           id="gdr-regola-nome"
           type="text"
@@ -94,7 +94,7 @@ function Regola({ crea }: { crea: (b: BozzaAggiunta) => Promise<void> }) {
           value={b.soglie}
           onInput={(e) => setB({ ...b, soglie: e.currentTarget.value })}
         />
-        <small class="gdr-piano">Una riga per soglia: il numero, poi l'effetto. Si può lasciare vuoto.</small>
+        <small class="gdr-piano">Una riga per soglia: numero ed effetto. Facoltativo.</small>
       </label>
       <button type="submit" class="mod-cta" disabled={!b.nome.trim() || via}>
         Crea la regola

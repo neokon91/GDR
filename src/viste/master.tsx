@@ -170,8 +170,8 @@ function Regole({ p }: { p: Nucleo }) {
         {consigliate.length > 0 && !suo && (
           <div class="gdr-vuoto">
             <p class="gdr-piano">
-              Qui restano le regole e le note che ti servono sempre. Per cominciare puoi fissare quelle che al tavolo si
-              cercano più spesso: {consigliate.map((v) => v.nome.toLowerCase()).join(", ")}.
+              Raccoglie regole e note da consultare rapidamente. Sono disponibili quelle di uso più frequente:{" "}
+              {consigliate.map((v) => v.nome.toLowerCase()).join(", ")}.
             </p>
             <button class="mod-cta" onClick={() => void master.fissaConsigliate()}>
               <Icona nome="pin" /> Fissa le regole più usate
@@ -179,7 +179,7 @@ function Regole({ p }: { p: Nucleo }) {
           </div>
         )}
         {!fissate.length && !consigliate.length && !suo && (
-          <p class="gdr-piano">Cerca una nota e fissala: resta qui da una sessione all'altra.</p>
+          <p class="gdr-piano">Le note fissate restano disponibili da una sessione all'altra.</p>
         )}
         {fissate.map(({ id, voce, nota }, i) => (
           <details
@@ -297,7 +297,7 @@ function Pf({ p, nota }: { p: Nucleo; nota: Nota }) {
         type="text"
         inputMode="text"
         aria-label={`PF di ${nota.nome}`}
-        title="Un numero nuovo, oppure -7 per il danno e +5 per la cura"
+        title="Nuovo valore, oppure -7 per i danni e +5 per le cure"
         defaultValue={adesso === undefined ? "" : String(adesso)}
         onFocus={(e) => e.currentTarget.select()}
         onKeyDown={(e) => {

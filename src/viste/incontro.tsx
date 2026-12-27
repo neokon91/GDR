@@ -65,7 +65,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
       </h3>
       <Pensa p={p} nota={nota} />
       {!testo(nota.fm.verso_di_voi) && !p.reputazione.di(nota).valore && (
-        <p class="gdr-piano">Ancora nessuna: chi ne fa parte vi tratta da sconosciuti.</p>
+        <p class="gdr-piano">Nessuna reputazione: i membri non conoscono il gruppo.</p>
       )}
       <div class="gdr-riga">
         <button class="gdr-piccolo" aria-pressed={verso === 1} disabled={i === 4} onClick={() => setVerso(1)}>
@@ -87,8 +87,8 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
           <input
             ref={pronta}
             type="text"
-            aria-label="Che cosa avete fatto"
-            placeholder="Che cosa avete fatto? Es. avete salvato il molo"
+            aria-label="Azione del gruppo"
+            placeholder="Azione del gruppo, es. molo salvato"
             value={perche}
             onInput={(e) => setPerche(e.currentTarget.value)}
           />
@@ -165,7 +165,7 @@ export function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
     <>
       <button
         class="gdr-piccolo gdr-inizio"
-        title="Paure, credenze, difetti: a caso, da tenere o cambiare"
+        title="Genera paure, credenze e difetti, modificabili"
         onClick={() => new FinestraCarattere(p, nota).open()}
       >
         <Icona nome="dices" /> Carattere a caso
@@ -265,8 +265,8 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
           {prova && (
             <p class="gdr-piano">
               {m!.nome}: CD {prova.cd}
-              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Il punto giusto non chiede una prova. Quello che non
-              farebbe mai non si ottiene con nessuna prova.
+              {prova.nota && `, ${prova.nota}`}. {prova.prove}. Un argomento decisivo non richiede una prova. Ciò che
+              contraddice i suoi limiti non si ottiene con alcuna prova.
             </p>
           )}
         </>

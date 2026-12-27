@@ -1,0 +1,21 @@
+nome: Scontro
+icona: swords
+cartella: Scontri
+famiglia: Al tavolo
+sezioni:
+  Avversari: [obiettivo, tattica, resa]
+  Scena: [si_trova_in, posto, svolta]
+  Conclusione: [bottino, esito]
+  Nella campagna: [campagna, partecipa, -in_gioco]
+assi:
+  difficolta: {}
+  approccio: { gradi: [si può evitare, si può trattare, si può aggirare, difficile da evitare, inevitabile] }
+campi:
+  obiettivo:
+    { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }
+  posto: { base: true }
+  tattica: {}
+  svolta: {}
+  resa: { base: true }
+  bottino: {}
+  esito: {}

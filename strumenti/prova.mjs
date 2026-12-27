@@ -19,6 +19,7 @@ await build({
   outdir: cartella,
   outExtension: { ".js": ".cjs" },
   logLevel: "warning",
+  loader: { ".yaml": "text" },
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 const file = prove.map((f) => join(cartella, f.replace(/\.ts$/, ".cjs")));

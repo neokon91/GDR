@@ -21,9 +21,9 @@ import {
   sposta,
 } from "../src/cuore/meccaniche";
 import { aParte, leggiModello, leggibile } from "../src/cuore/modello";
+import { BASE } from "../src/cuore/modello-base";
 
-const BASE = readFileSync("dati/tipi.yaml", "utf8"),
-  PROFONDO = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
+const PROFONDO = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
 
 test("una riga si legge e si riscrive uguale, anche scritta a mano", () => {
   for (const s of ["Bruciano il molo", "[x] Bruciano il molo", "[2/6] Comprare il [[Porto]]"])

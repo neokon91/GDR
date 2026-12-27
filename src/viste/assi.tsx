@@ -86,7 +86,7 @@ export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Ti
         {vuoti.length > 0 && (tutti || aperti) && (
           <button
             class="gdr-x clickable-icon"
-            aria-label="Tira a caso quelli vuoti"
+            aria-label="Genera quelli vuoti"
             onClick={() => scrivi(Object.fromEntries(vuoti.map((c) => [c.chiave, tiraAsse()])))}
           >
             <Icona nome="dices" />

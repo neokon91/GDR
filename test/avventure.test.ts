@@ -7,6 +7,7 @@ import { leggiCalendario, leggiData } from "../src/cuore/calendario";
 import { leggiModello } from "../src/cuore/modello";
 import { ogniQuantiAnni, passaTempo, prossimaVolta, racconta } from "../src/cuore/tempo";
 import { giorniDi } from "../src/cuore/viaggio";
+import { BASE } from "../src/cuore/modello-base";
 
 const c = leggiCalendario(readFileSync("dati/calendario.yaml", "utf8"), null, []);
 const g = (t: string) => leggiData(c, t)!.giorno;
@@ -51,12 +52,7 @@ test("i giorni di strada si leggono come si scrivono", () => {
 });
 
 test("le prove per sapere parlano di tipi e generi che esistono", () => {
-  const m = leggiModello(
-    readFileSync("dati/tipi.yaml", "utf8"),
-    null,
-    [],
-    [readFileSync("dati/pacchetti/profondo.yaml", "utf8")],
-  );
+  const m = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const prove = parse(readFileSync("dati/moduli/dnd55.yaml", "utf8")).regole.sapere.prove;
   for (const k of Object.keys(prove)) {
     const [tipo, genere] = k.split("."),

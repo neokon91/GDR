@@ -442,8 +442,8 @@ await foto("personaggio-nuovo", async () => {
   await finestra.getByLabel("Background").fill("Soldato");
   await finestra.getByRole("tab", { name: "Caratteristiche" }).click();
   await finestra.getByRole("radio", { name: /Serie/ }).click();
-  await finestra.getByLabel("Dove va il +2").selectOption("forza");
-  await finestra.getByLabel("Dove va il +1").selectOption("costituzione");
+  await finestra.getByLabel("Caratteristica con +2").selectOption("forza");
+  await finestra.getByLabel("Caratteristica con +1").selectOption("costituzione");
   for (const x of ["Percezione", "Storia"]) await finestra.getByLabel(x, { exact: true }).check();
   await attendi(500);
   const uno = await scatto(finestra);

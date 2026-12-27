@@ -66,7 +66,7 @@ export class Manutenzione {
     const { dati, note, app } = this.p;
     const da = dati.modello || MODELLO;
     if (da > MODELLO) {
-      new Notice("Questo vault usa una versione più nuova di GDR Nucleo: aggiorna il plugin prima di modificarlo.", 0);
+      new Notice("Il vault usa una versione più recente di GDR Nucleo: aggiornare il plugin prima di modificarlo.", 0);
       return;
     }
     // Finché Obsidian non ha letto tutto il vault non si sa quali note sono da aggiornare: si riprova dopo.

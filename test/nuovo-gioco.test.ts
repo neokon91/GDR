@@ -49,8 +49,8 @@ test("una parola sbagliata in un modulo si dice, e lo YAML rotto dice la riga", 
   const guai: string[] = [];
   leggiModulo("id: x\ncampo: {}\n", "x.yaml", guai);
   assert.equal(leggiModulo("id: x\nnome: [a\ndado: 1d6\n", "x.yaml", guai), null);
-  assert.equal(guai[0], "x.yaml: «campo» non si riconosce. Forse «campi»?");
-  assert.match(guai[1]!, /^x\.yaml: controlla la riga \d+$/);
+  assert.equal(guai[0], "x.yaml: «campo» non è riconosciuto. Forse «campi»?");
+  assert.match(guai[1]!, /^x\.yaml: verificare la riga \d+$/);
 });
 
 test("lo statblock di Atlas si ricava dal gioco: punti col loro massimo, danno coi dadi, niente nomi del mondo", () => {

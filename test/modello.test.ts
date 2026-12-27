@@ -22,8 +22,7 @@ import {
   eMappa,
 } from "../src/cuore/modello";
 import { salienti, tiraAsse } from "../src/cuore/assi";
-
-const BASE = readFileSync("dati/tipi.yaml", "utf8");
+import { BASE } from "../src/cuore/modello-base";
 
 test("il modello del nucleo è integro e l'utente lo estende", () => {
   const guai: string[] = [];

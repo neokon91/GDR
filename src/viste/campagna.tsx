@@ -35,8 +35,7 @@ export function PannelloCampagna({ p, nota }: { p: Nucleo; nota: Nota }) {
     <section>
       {attiva ? (
         <p>
-          <Icona nome="flag" /> È la campagna che state giocando{testo(nota.fm.oggi) && `: è il ${testo(nota.fm.oggi)}`}
-          .
+          <Icona nome="flag" /> Campagna attiva{testo(nota.fm.oggi) && `: è il ${testo(nota.fm.oggi)}`}.
         </p>
       ) : (
         <p class="gdr-riga">

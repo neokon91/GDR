@@ -24,15 +24,15 @@ function Carte({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   if (!carte.length)
     return (
       <p class="gdr-piano">
-        Nessuna carta. Aggiungile dal catalogo o dalla scheda di un oggetto, un personaggio, una creatura, un luogo o
+        Nessuna carta. Si aggiungono dal catalogo o dalla scheda di un oggetto, un personaggio, una creatura, un luogo o
         una fazione, con «Aggiungi alle carte».
       </p>
     );
   return (
     <div class="gdr gdr-crea">
       <p class="gdr-piano">
-        Nove per foglio A4, nella misura delle carte da gioco. I campi riservati non ci sono. Un testo lungo continua su
-        una seconda carta.
+        Nove per foglio A4, nel formato delle carte da gioco. I campi riservati sono esclusi. I testi lunghi continuano
+        su una seconda carta.
       </p>
       <ul class="gdr-carte-scelte">
         {carte.map(({ id, nome }) => (

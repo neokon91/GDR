@@ -1,0 +1,43 @@
+nome: Indizio
+icona: search
+cartella: Indizi
+famiglia: Al tavolo
+generi:
+  traccia: prova fisica
+  testimonianza: dichiarazione di un testimone
+  documento: prova scritta
+  voce: diceria
+  visione: "sogno, presagio, divinazione"
+scheda:
+  colore: pink
+  riga: [affidabilita, svelato]
+  legami: [porta_a, si_trova_in]
+  citazione: contenuto
+  forte: [dove, in_breve, verita]
+  verso: true
+aggiungi:
+  "Dove si trova": { tipo: luogo, relazione: si_trova_in }
+  "La missione": { tipo: missione, relazione: porta_a }
+  "Il segreto che svela": { tipo: segreto, relazione: porta_a }
+sezioni:
+  Contenuto: [contenuto, foglio, simboli]
+  Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
+  Significato: [verita, esame, porta_a, -porta_a]
+  Fonte: [affidabilita, autenticita, reticenza]
+assi:
+  evidenza: {}
+  chiarezza: {}
+  importanza: {}
+campi:
+  in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }
+  dove: { base: true }
+  verita: { base: true, etichetta: Interpretazione, aiuto: "Conclusione corretta da trarre" }
+  contenuto: { per: [testimonianza, documento, voce, visione] }
+  foglio: { per: [documento], base: true }
+  affidabilita: {}
+  altrimenti: { base: true }
+  svelato: {}
+  esame: { per: [traccia], base: true }
+  reticenza: { per: [testimonianza], base: true }
+  autenticita: { per: [documento] }
+  simboli: { per: [visione], base: true }

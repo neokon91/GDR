@@ -19,7 +19,7 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
         Pubblica nel sito dei giocatori{piu && ` di «${piu.nome}»`}
       </label>
       {svelata && (p.platea.mappa(nota) || p.esagoni.ha(nota)) && (
-        <label title="La mappa si vede tutta, coi nomi che ci sono scritti sopra. Di una mappa a esagoni si vedono solo quelli esplorati.">
+        <label title="La mappa è visibile per intero, compresi i nomi riportati. Per le mappe a esagoni sono visibili solo quelli esplorati.">
           <input
             type="checkbox"
             checked={nota.fm.mappa_svelata === true}
@@ -36,7 +36,9 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
       {svelata && !senzaTesto && (
         <small class="gdr-piano">
           I giocatori vedono la scheda senza i campi riservati
-          {p.sito.haSezione(nota.file) ? " e il paragrafo «Per i giocatori»." : ". Il testo della nota resta tuo."}
+          {p.sito.haSezione(nota.file)
+            ? " e il paragrafo «Per i giocatori»."
+            : ". Il testo della nota resta riservato."}
         </small>
       )}
     </div>

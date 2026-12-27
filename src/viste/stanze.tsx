@@ -138,8 +138,8 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
         {!nota && chiusa && !apri && (
           <button
             class="gdr-x clickable-icon"
-            aria-label={`${s.nome}: scrivi che cosa c'è`}
-            title="Scrivi che cosa c'è"
+            aria-label={`${s.nome}: descrivi il contenuto`}
+            title="Descrivi il contenuto"
             onClick={() => {
               p.schermo.aperte.add(chiave);
               setApri(true);
@@ -151,7 +151,7 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
         {!nota && (
           <button
             class="gdr-x clickable-icon"
-            aria-label={`${s.nome}: fanne una nota`}
+            aria-label={`${s.nome}: crea una nota`}
             title="Crea la nota"
             onClick={() => void p.stanze.promuovi(path, s)}
           >

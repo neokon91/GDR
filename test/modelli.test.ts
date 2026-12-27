@@ -28,7 +28,7 @@ test("un modello si controlla prima di giocarci", () => {
     controlla("1d20{{mod forza}} {{#if danno includeZero=true}}{{segno danno}}{{else}}{{piu forza 2}}{{/if}}", campi),
     [],
   );
-  assert.match(controlla("{{#if forza}}{{forza}", campi)[0]!, /errore di scrittura alla riga 1/);
+  assert.match(controlla("{{#if forza}}{{forza}", campi)[0]!, /errore di sintassi alla riga 1/);
   assert.match(controlla("{{mod forze}}", campi)[0]!, /«forze» non esiste/);
   assert.match(controlla("{{dimezza forza}}", campi)[0]!, /«dimezza» non è un aiutante/);
   assert.deepEqual(controlla("{{#each cose}}{{nome}}{{/each}}", ["cose"]), []);

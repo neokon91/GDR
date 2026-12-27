@@ -1,0 +1,171 @@
+nome: Fazione
+icona: flag
+cartella: Fazioni
+famiglia: Abitanti
+orologio: true
+generi:
+  regno: stato con un territorio
+  famiglia: "casata, clan, dinastia"
+  gilda: associazione di mestiere o commercio
+  ordine: organizzazione cavalleresca o monastica
+  culto: organizzazione religiosa
+  accademia: istituzione di studio
+  esercito: forza militare
+  banda: gruppo criminale
+  movimento: gruppo politico o ideologico
+scheda:
+  colore: purple
+  immagine: stemma
+  riga: [stato, portata, membri, popolazione, verso_di_voi]
+  legami: [-guida, ha_sede_in, fa_parte_di]
+  citazione: motto
+  forte: [obiettivo, conseguenza]
+  verso: true
+  vista: [-fa_parte_di]
+voce:
+  domande:
+    in_breve: "In una frase, che cos'è?"
+    obiettivo: Che cosa vuole ottenere?
+    metodi: Come se lo procura?
+    struttura: Chi decide, e chi obbedisce?
+    volto: Chi incontra per primo un estraneo?
+    dicerie: Che cosa si dice di loro in giro?
+    verita: Che cosa non vogliono far sapere?
+  aggiungi:
+    Chi la guida: { tipo: personaggio, relazione: -guida }
+    Un membro: { tipo: personaggio, relazione: -fa_parte_di }
+    La sua sede: { tipo: luogo, relazione: ha_sede_in }
+    Un'alleata: { tipo: fazione, relazione: alleato_di }
+    Una rivale: { tipo: fazione, relazione: nemico_di }
+    Un segreto: { tipo: segreto, relazione: -riguarda }
+pannelli: [obiettivi, conseguenze]
+linguette:
+  Struttura: [Identità, Scopi, Organizzazione, assi]
+  Potere: [Dottrina, Risorse, Territorio, posizione]
+  Rapporti: [Rapporti, reputazione, Conflitti]
+  Trama: [Storia, Nella campagna]
+sezioni:
+  Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
+  Scopi: [obiettivo, progetti, metodi, conseguenza, colpo, domande, cerca]
+  Organizzazione:
+    [
+      -guida,
+      struttura,
+      gradi,
+      membri,
+      popolazione,
+      governo,
+      successione,
+      pretendenti,
+      matrimoni,
+      schieramento,
+      fa_parte_di,
+      -fa_parte_di,
+    ]
+  Dottrina: [credo, voto, fedeli, iniziati, riti, tabu, sanzioni, proibito, limite, leggi, venera, emana, -vale_in]
+  Risorse:
+    [
+      economia,
+      mestiere,
+      monopolio,
+      esterni,
+      mezzi,
+      manca,
+      protezioni,
+      possiede,
+      finanzia,
+      -finanzia,
+      ha_creato,
+      produce,
+      dipende_da,
+      usa,
+    ]
+  Territorio: [ha_sede_in, si_trova_in, territorio, controlla, rivendica]
+  Rapporti: [verso_di_voi, offre, chiede, alleato_di, serve, -serve, deve_a, -deve_a]
+  Conflitti: [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, ritorsioni, tattica, morale, divisione, debolezza]
+  Storia: [origine, dicerie, -ha_creato, -racconta_di]
+  Nella campagna:
+    [
+      -rapporti,
+      conosce,
+      -riguarda,
+      gancio,
+      sapere,
+      verita,
+      -affidata_da,
+      -contro,
+      -coinvolge,
+      causa,
+      -colpisce,
+      -porta_a,
+      -partecipa,
+      legato_a,
+      -in_gioco,
+    ]
+assi:
+  influenza: {}
+  segretezza: {}
+  legalita: {}
+  durezza: {}
+  gerarchia: {}
+  unita: {}
+  tradizione: {}
+campi:
+  in_breve: { base: true }
+  obiettivo: { base: true, segreto: true }
+  metodi: { base: true }
+  struttura: { base: true }
+  progetti: {}
+  turno_ogni: {}
+  turno_il: {}
+  ritorsioni: {}
+  domande: {}
+  tenuta: {}
+  storico: {}
+  portata: {}
+  membri: {}
+  stato: { opzioni: [in ascesa, stabile, in crisi, in guerra, in clandestinità, sciolta] }
+  motto: {}
+  simbolo: {}
+  governo: { per: [regno], base: true }
+  successione: { per: [regno, famiglia], base: true }
+  popolazione: { per: [regno] }
+  economia: { per: [regno, famiglia, gilda, banda], base: true }
+  mestiere: { per: [gilda, accademia], base: true }
+  credo: { per: [ordine, culto, movimento], base: true }
+  riti: { per: [ordine, culto] }
+  tabu: { per: [ordine, culto, famiglia] }
+  origine: { aiuto: "Fondatore, anno, circostanze" }
+  morale: { per: [esercito, banda] }
+  tattica: { per: [esercito, banda, ordine] }
+  offre: { aiuto: "Vantaggi per i membri e gli alleati" }
+  chiede: {}
+  mezzi: {}
+  debolezza: {}
+  verso_di_voi: {}
+  conseguenza: {}
+  dicerie: {}
+  gancio: {}
+  sapere: {}
+  verita: {}
+  gradi: { per: [gilda, ordine, culto, accademia, esercito, banda], base: [ordine, esercito, culto] }
+  divisione: {}
+  riconoscimento: {}
+  volto: {}
+  pretendenti: { per: [regno, famiglia] }
+  leggi: { per: [regno] }
+  matrimoni: { per: [famiglia, regno], base: [famiglia] }
+  monopolio: { per: [gilda] }
+  esterni: { per: [gilda] }
+  voto: { per: [ordine] }
+  sanzioni: { per: [ordine, culto, accademia, gilda] }
+  fedeli: { per: [culto], base: true }
+  iniziati: { per: [culto, accademia] }
+  proibito: { per: [accademia], base: true }
+  schieramento: { per: [esercito], base: true }
+  manca: { per: [esercito], base: true, segreto: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
+  territorio: { per: [banda, movimento], base: [banda] }
+  colpo: { per: [banda] }
+  protezioni: { per: [banda] }
+  avversari: { per: [movimento], base: true }
+  limite: { per: [movimento] }

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { leggiModello } from "../src/cuore/modello";
 import { aspetto, foglio, FOGLI, paginaFoglio, titolato } from "../src/cuore/foglio";
+import { BASE } from "../src/cuore/modello-base";
 
 const base = { aspetto: "lettera" as const, testo: "Ciao **tu**", immagine: "", stemma: "" };
 
@@ -20,7 +20,7 @@ test("un documento porta titolo, immagine e stemma al posto giusto", () => {
 });
 
 test("i formati del modello sono quelli che si sanno disegnare", () => {
-  const modello = leggiModello(readFileSync("dati/tipi.yaml", "utf8"), null, []);
+  const modello = leggiModello(BASE, null, []);
   const campo = modello.tipi.find((t) => t.id === "oggetto")!.campi.find((c) => c.chiave === "foglio")!;
   assert.deepEqual(
     campo.opzioni.map((o) => o.valore),

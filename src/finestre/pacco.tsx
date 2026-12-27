@@ -62,16 +62,15 @@ function Scegli({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
       p.pacchi.avvisa(await p.pacchi.condividi(nota, scelte), scelte.length, fuori.length);
       chiudi();
     } catch (e) {
-      new Notice(`Non riesco a preparare il file: ${(e as Error).message}`);
+      new Notice(`Impossibile preparare il file: ${(e as Error).message}`);
       setLavora(false);
     }
   };
   return (
     <div class="gdr">
       <p class="gdr-piano">
-        L'altro master riceve le note come sono, segreti compresi. Partono senza quello che è già successo alla vostra
-        campagna: scene giocate, indizi trovati, atteggiamenti, esiti. Rileggi i testi, se ci hai scritto cose del tuo
-        gruppo.
+        Il file contiene le note complete, segreti compresi. Sono esclusi i progressi della campagna: scene giocate,
+        indizi trovati, atteggiamenti, esiti. Verificare che i testi non contengano riferimenti al proprio gruppo.
       </p>
       {elenco(
         "Nell'avventura",
@@ -83,8 +82,7 @@ function Scegli({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
       )}
       {fuori.length > 0 && (
         <p class="gdr-piano">
-          Restano fuori, perché vengono da un manuale: {fuori.map((x) => x.nota.nome).join(", ")}. Nel testo ne resta il
-          nome.
+          Esclusi, perché tratti da un manuale: {fuori.map((x) => x.nota.nome).join(", ")}. Nel testo ne resta il nome.
         </p>
       )}
       <div class="modal-button-container">
@@ -147,7 +145,7 @@ function Importa({ p, pacco, chiudi }: { p: Nucleo; pacco: Pacco & { sconosciute
       )}
       {doppie.length > 0 && (
         <fieldset class="gdr-origine">
-          <legend>Nomi che hai già</legend>
+          <legend>Nomi già presenti</legend>
           <small class="gdr-piano">
             {doppie.slice(0, 8).join(", ")}
             {doppie.length > 8 && ` e altri ${doppie.length - 8}`}
@@ -157,7 +155,7 @@ function Importa({ p, pacco, chiudi }: { p: Nucleo; pacco: Pacco & { sconosciute
             con il nome dell'avventura accanto
           </label>
           <label>
-            <input type="radio" name="doppie" checked={mie} onChange={() => setMie(true)} /> Sono le stesse: usa le mie
+            <input type="radio" name="doppie" checked={mie} onChange={() => setMie(true)} /> Usa le note esistenti
           </label>
         </fieldset>
       )}

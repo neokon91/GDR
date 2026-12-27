@@ -1,0 +1,134 @@
+nome: Creatura
+icona: paw-print
+cartella: Creature
+famiglia: Abitanti
+orologio: true
+genere: Tipo di creatura
+generi:
+  aberrazione: entità aliena
+  bestia: animale non magico
+  celestiale: creatura dei piani superiori
+  costrutto: creatura artificiale animata
+  drago: rettile magico alato
+  elementale: creatura dei piani elementali
+  folletto: creatura del mondo fatato
+  gigante: umanoide di grande taglia
+  immondo: creatura dei piani inferiori
+  melma: organismo gelatinoso
+  mostruosità: creatura innaturale o ibrida
+  non morto: morto rianimato
+  umanoide: membro di un popolo con lingua e cultura
+  vegetale: pianta o fungo senziente
+scheda:
+  colore: red
+  immagine: ritratto
+  riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
+  legami: [specie_di, si_trova_in, serve, guida]
+  forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
+voce:
+  domande:
+    in_breve: "In una frase, che creatura è?"
+    aspetto: "Che cosa si vede per primo?"
+    comportamento: "Che cosa fa quando incontra qualcuno?"
+    vuole: "Che cosa cerca?"
+    debolezza: "Che cosa la ferma?"
+    dicerie: "Che cosa se ne racconta?"
+    verita: "Che cosa non sa nessuno?"
+  aggiungi:
+    "Dove vive": { tipo: luogo, relazione: si_trova_in }
+    "Una sua variante": { tipo: creatura, relazione: -specie_di }
+    "Chi la caccia": { tipo: personaggio, relazione: -caccia }
+    "Una fazione che la teme": { tipo: fazione, relazione: nemico_di }
+    "Una leggenda": { tipo: leggenda, relazione: -racconta_di }
+pannelli: [conseguenze]
+linguette:
+  Natura: [Natura, Ecologia]
+  Comportamento: [Abitudini, Volontà, Patti e alleanze, trattativa, assi, carattere]
+  Trama: [Nella campagna]
+  Statistiche: [Combattimento, incontro, gioco]
+sezioni:
+  Natura: [unica, aspetto, eta, materia, era, origine, specie_di, -specie_di, -ha_creato]
+  Ecologia: [si_trova_in, viene_da, ambiente, tana, dieta, ritmo, branco, diffusione, segni]
+  Abitudini: [comportamento, istinto, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
+  Volontà: [vuole, piano, mossa, conseguenza, stato, verso_di_voi, ordine, presenza, trattiene, pace]
+  Patti e alleanze: [offre, chiede, vincolo, richiamo, serve, guida, alleato_di, nemico_di]
+  Combattimento: [pericolo, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
+  Nella campagna:
+    [
+      -rapporti,
+      -riguarda,
+      intoccata,
+      ricercato,
+      dicerie,
+      gancio,
+      sapere,
+      verita,
+      -contro,
+      -coinvolge,
+      causa,
+      -colpisce,
+      -porta_a,
+      -partecipa,
+      -racconta_di,
+      legato_a,
+      -in_gioco,
+    ]
+assi:
+  aggressivita: {}
+  intelletto: {}
+  socialita: {}
+  visibilita: {}
+  innaturale: {}
+campi:
+  unica: { base: true }
+  in_breve: { base: true }
+  aspetto: { base: true, aiuto: "Forma, taglia, versi, odore" }
+  comportamento: { base: true }
+  ambiente: { base: true }
+  # Quando ce n'è una sola, ha una volontà sua
+  tana: { per: [unica, drago, gigante], base: [unica] }
+  vuole: { base: [unica], aiuto: "Es. cibo, territorio, prole" }
+  piano: { per: [unica], base: true }
+  mossa: { per: [unica] }
+  stato: { per: [unica], opzioni: [viva, ferita, prigioniera, scomparsa, morta], segreto: true }
+  verso_di_voi: { per: [unica] }
+  # Secondo che cos'è
+  dieta: { per: [bestia, drago, gigante, melma, mostruosità, vegetale], base: [bestia, melma] }
+  ritmo: { per: [bestia, mostruosità, vegetale] }
+  calmarla: { per: [bestia, gigante, mostruosità], base: [bestia] }
+  addestrarla: { per: [bestia, drago, mostruosità] }
+  intoccata: { per: [aberrazione, drago, mostruosità], base: [mostruosità] }
+  orgoglio: { per: [drago, gigante], base: true }
+  eta: { per: [drago], aiuto: "Es. 300 anni" }
+  era: { per: [non morto], base: true, etichetta: Identità in vita, aiuto: "Nome, ruolo, causa della morte" }
+  trattiene: { per: [non morto], base: true }
+  pace: { per: [non morto] }
+  ordine: { per: [costrutto], base: true }
+  materia: { per: [costrutto, elementale, melma], base: [elementale] }
+  rimedio: { per: [costrutto, elementale, melma], base: [costrutto] }
+  presenza: { per: [aberrazione, celestiale, elementale, immondo], base: true }
+  effetto: { per: [aberrazione], base: true, etichetta: Effetti su chi la avvicina }
+  offre: { per: [celestiale, folletto, immondo], base: [immondo] }
+  chiede: { per: [celestiale, folletto, immondo], base: [folletto, immondo] }
+  vincolo: { per: [celestiale, folletto, immondo], base: [folletto] }
+  richiamo: { per: [celestiale, elementale, folletto, immondo] }
+  contatto: { per: [melma, vegetale], base: [vegetale] }
+  usanza: { per: [gigante, umanoide], base: [umanoide] }
+  struttura: { per: [gigante, umanoide], aiuto: "Dimensione dei gruppi e gerarchia" }
+  # Di tutte
+  istinto: {}
+  saldezza: {}
+  ricercato: { per: [unica] }
+  branco: {}
+  segni: { aiuto: "Es. orme, carcasse, silenzio" }
+  diffusione: {}
+  origine: { aiuto: "Provenienza e diffusione" }
+  pericolo: {}
+  tattica: {}
+  debolezza: {}
+  bottino: {}
+  conseguenza: { etichetta: Se non viene fermata }
+  dicerie: {}
+  gancio: {}
+  sapere: {}
+  verita: {}

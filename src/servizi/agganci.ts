@@ -183,7 +183,7 @@ export class Agganci {
     );
     if (v)
       new Notice(
-        `«${n.nome}» ha i numeri di ${v.nome}.${restano ? " Quello che avevi scritto a mano è rimasto." : ""}`,
+        `«${n.nome}» usa le statistiche di ${v.nome}.${restano ? " I valori inseriti a mano sono stati conservati." : ""}`,
       );
   }
   /** Rimuove quello che è scritto a mano: resta solo quello che arriva dal mondo e dal catalogo. */

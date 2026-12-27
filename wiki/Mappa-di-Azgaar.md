@@ -3,7 +3,7 @@ GDR importa i mondi creati con [Fantasy Map Generator](https://azgaar.github.io/
 ## Importazione
 
 1. In Fantasy Map Generator, scegliere «Save» e poi «machine» per scaricare il file `.map`.
-2. In GDR, selezionare «Una mappa fatta con Azgaar» al primo avvio oppure «Mappa di Azgaar» nella nota del mondo.
+2. In GDR, selezionare «Mappa di Azgaar» al primo avvio oppure «Mappa di Azgaar» nella nota del mondo.
 3. Indicare il numero di regni e di città da importare. Gli elementi esclusi restano sulla mappa e possono essere aggiunti in seguito.
 
 Vengono create le note di regni, città, culture, divinità e culti, con stemmi e relazioni. La mappa è associata alla nota del mondo.

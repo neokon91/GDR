@@ -90,7 +90,7 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
           Il mese più freddo
           <select
             class="dropdown"
-            title="Da qui si contano le stagioni, per il tempo che fa"
+            title="Riferimento per le stagioni e il meteo"
             value={b.freddo}
             onChange={(e) => setB({ ...b, freddo: e.currentTarget.value })}
           >
@@ -145,7 +145,8 @@ function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
         </button>
       </section>
       <p class="gdr-piano">
-        Le date già scritte nelle note restano come sono. Se cambi il nome di un mese, correggi quelle che lo usano.
+        Le date già scritte nelle note restano come sono. Dopo aver rinominato un mese occorre correggere quelle che lo
+        usano.
       </p>
       {guai.map((g) => (
         <p key={g} class="gdr-errore">

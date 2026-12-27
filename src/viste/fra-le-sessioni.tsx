@@ -96,11 +96,11 @@ function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: st
   const senza = gruppo.filter((n) => !aperti(n));
   return (
     <Sezione titolo="Progetti dei personaggi">
-      <p class="gdr-piano">Hanno avuto qualche giorno per sé? Un passo per uno a quello che stanno facendo.</p>
+      <p class="gdr-piano">Attività dei personaggi tra una sessione e l'altra: un passo ciascuno.</p>
       {gruppo.filter(aperti).map(uno)}
       {senza.length > 0 && (
         <details>
-          <summary>{senza.length === gruppo.length ? "Nuovo progetto" : "Chi non ne ha uno"}</summary>
+          <summary>{senza.length === gruppo.length ? "Nuovo progetto" : "Personaggi senza attività"}</summary>
           {senza.map(uno)}
         </details>
       )}
@@ -162,7 +162,7 @@ export function FraLeSessioni(props: {
         righe.push(`[[${n.nome}]]: ${r.testo}, ${fine ? "obiettivo raggiunto" : `${r.passi} di ${r.totali}`}.`);
       });
     }
-    new Notice(righe.length ? senzaLink(righe.join("\n")) : "Nessuna fazione si muove.", 8000);
+    new Notice(righe.length ? senzaLink(righe.join("\n")) : "Nessuna fazione ha obiettivi in corso.", 8000);
     annota(["**Turno delle fazioni.**", ...(righe.length ? righe : ["Nessuna si muove."])].join("\n\n"));
   };
   return (
@@ -182,7 +182,7 @@ export function FraLeSessioni(props: {
       )}
       {conDomande.length > 0 && (
         <Sezione titolo="Domande aperte">
-          <p class="gdr-piano">Spunta quelle a cui avete risposto. Clicca il testo per scrivere la risposta.</p>
+          <p class="gdr-piano">Selezionare le domande risolte. Toccare il testo per scrivere la risposta.</p>
           {conDomande.map((n) => (
             <div key={n.file.path} class="gdr-fila">
               <LinkNota p={p} nota={n} da={path} />

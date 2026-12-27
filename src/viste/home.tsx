@@ -193,11 +193,7 @@ function Home({ p }: { p: Nucleo }) {
       <input
         type="search"
         aria-label="Cerca nel mondo"
-        placeholder={
-          Platform.isPhone
-            ? "Cerca, o scrivi un nome nuovo"
-            : "Cerca un nome o una parola del testo, o scrivi un nome nuovo"
-        }
+        placeholder={Platform.isPhone ? "Cerca o crea una nota" : "Cerca per nome o testo, oppure crea una nota"}
         value={cerca}
         onInput={(e) => (setCerca(e.currentTarget.value), setTutte(false))}
         onKeyDown={(e) => {
@@ -235,7 +231,7 @@ function Home({ p }: { p: Nucleo }) {
           {trovate.length > visti.length && (
             <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setTutte(true)}>
               {tutte
-                ? `E altre ${trovate.length - visti.length}: scrivi qualche lettera`
+                ? `E altre ${trovate.length - visti.length}: affinare la ricerca`
                 : `Mostra le altre ${trovate.length - visti.length}`}
             </button>
           )}
@@ -272,7 +268,7 @@ function Home({ p }: { p: Nucleo }) {
                   ))}
                 </ul>
               ) : (
-                <p class="gdr-piano">Nessuna nota. Crea un luogo per cominciare.</p>
+                <p class="gdr-piano">Nessuna nota. Il primo passo consigliato è creare un luogo.</p>
               )}
             </Sezione>
           )}
@@ -290,9 +286,7 @@ function Home({ p }: { p: Nucleo }) {
               </ul>
             )}
             {!minacce.length && !aperto.length && (
-              <p class="gdr-piano">
-                Qui compaiono gli orologi che avanzano e i fili lasciati aperti dall'ultima sessione.
-              </p>
+              <p class="gdr-piano">Mostra gli orologi in corso e le questioni aperte dell'ultima sessione.</p>
             )}
           </Sezione>
           <InArrivo p={p} />

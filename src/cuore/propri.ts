@@ -159,7 +159,7 @@ export const GENERI: Genere[] = [
     aiuto: "A che cosa serve.",
   },
   { id: "condizione", nome: "Condizione", genere: "Condizioni", tipo: "", campi: [], aiuto: "Che cosa comporta." },
-  { id: "regola", nome: "Regola", genere: "Regole", tipo: "", campi: [], aiuto: "La regola, com'è al vostro tavolo." },
+  { id: "regola", nome: "Regola", genere: "Regole", tipo: "", campi: [], aiuto: "Testo della regola." },
 ];
 export const genereDi = (id: string): Genere | null => GENERI.find((g) => g.id === id) ?? null;
 

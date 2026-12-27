@@ -31,7 +31,7 @@ export function PiantaCitta({ p, nota }: { p: Nucleo; nota: Nota }) {
     new Conferma(
       p.app,
       "Ridisegnare la città?",
-      ["I luoghi che hanno già una nota restano, ma i loro numeri non corrisponderanno più a quelli della pianta."],
+      ["Le note dei luoghi restano, ma i loro numeri non corrisponderanno più alla pianta."],
       "Ridisegna",
       () => void fai(),
     ).open();

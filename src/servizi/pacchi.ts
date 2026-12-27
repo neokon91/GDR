@@ -188,7 +188,7 @@ export class Pacchi {
   }
   avvisa(path: string, quante: number, fuori: number) {
     new Notice(
-      `Pronta: «${path}», ${quante} ${quante === 1 ? "nota" : "note"}.${fuori ? ` ${fuori} da un manuale ${fuori === 1 ? "è rimasta" : "sono rimaste"} fuori.` : ""} L'altro master la apre con «Importa un'avventura».`,
+      `Pronta: «${path}», ${quante} ${quante === 1 ? "nota" : "note"}.${fuori ? ` ${fuori} da un manuale ${fuori === 1 ? "è rimasta" : "sono rimaste"} fuori.` : ""} Si apre in un altro vault con «Importa un'avventura».`,
       10000,
     );
   }

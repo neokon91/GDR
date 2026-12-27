@@ -95,7 +95,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     for (const k of Object.keys(d))
       if (!(chiavi as readonly string[]).includes(k)) {
         const suo = forse(k, [...chiavi]);
-        male(`${in_ && `${in_}: `}«${k}» non si riconosce${suo && `. Forse «${suo}»?`}`);
+        male(`${in_ && `${in_}: `}«${k}» non è riconosciuto${suo && `. Forse «${suo}»?`}`);
       }
     return d as Record<K, unknown>;
   };

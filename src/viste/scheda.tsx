@@ -42,8 +42,9 @@ function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
     return (
       <div class="gdr">
         <p class="gdr-errore">
-          Le proprietà in cima a questa nota hanno un errore di scrittura vicino alla riga {rotta}: un valore con i due
-          punti va fra virgolette. Finché non è a posto, la scheda non si vede e non tocco niente.
+          Errore di sintassi nelle proprietà della nota, vicino alla riga {rotta}: i valori che contengono i due punti
+          vanno racchiusi tra virgolette. Fino alla correzione la scheda non è disponibile e la nota non viene
+          modificata.
         </p>
       </div>
     );
@@ -55,7 +56,7 @@ function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
         {simile
           ? `Il tipo di questa nota è scritto «${scritto}».`
           : scritto
-            ? `Il tipo «${scritto}» non esiste, o è in un pacchetto spento nelle impostazioni.`
+            ? `Il tipo «${scritto}» non esiste o appartiene a un pacchetto disattivato nelle impostazioni.`
             : "Questa nota non ha ancora un tipo."}
       </span>
       {simile ? (
@@ -148,9 +149,9 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             icona: "map",
             titolo: p.azgaar.registro ? "Aggiorna la mappa di Azgaar" : "Mappa di Azgaar",
             sotto: p.azgaar.diversa
-              ? "È cambiata: aggiorna le note"
+              ? "Mappa modificata: aggiorna le note"
               : p.azgaar.registro
-                ? "Aggiorna le note, o riporta i cambiamenti nella mappa"
+                ? "Aggiorna le note o riporta le modifiche nella mappa"
                 : "Regni, città, culture e fedi diventano note",
             fai: () => p.finestraAzgaar(),
           },
@@ -174,7 +175,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           {
             icona: "hexagon",
             titolo: "Mappa a esagoni",
-            sotto: "Caselle da esplorare, con il terreno e quello che c'è",
+            sotto: "Esplorazione a caselle, con terreno e contenuti",
             fai: () => new FinestraEsagoni(p, nota).open(),
           },
         ]
@@ -184,7 +185,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           {
             icona: "wand-sparkles",
             titolo: "Creazione guidata",
-            sotto: "Classe, caratteristiche e carattere, un passo alla volta",
+            sotto: "Classe, caratteristiche e carattere, con procedura guidata",
             fai: () => new FinestraCreazione(p, nota).open(),
           },
         ]
@@ -204,7 +205,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           {
             icona: "clock",
             titolo: "Orologio",
-            sotto: "Conto alla rovescia: a ogni passo succede qualcosa",
+            sotto: "Conto alla rovescia con un effetto a ogni passo",
             fai: () => void p.tempo.passi(nota, 6),
           },
         ]
@@ -214,7 +215,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           {
             icona: "shield",
             titolo: "Stemma",
-            sotto: fm.stemma ? "Cambia colori e figura" : "Disegnato qui, da quello che la nota già dice",
+            sotto: fm.stemma ? "Cambia colori e figura" : "Generato dai dati della nota",
             fai: () => new FinestraStemma(p, nota).open(),
           },
         ]
@@ -440,7 +441,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       {!parte && <Svela p={p} path={path} />}
       {senzaTesto && !parte && !dove && (
         <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
-          <Icona nome="pen-line" /> Scrivi qui sotto il testo della nota: descrizione, storia, appunti
+          <Icona nome="pen-line" /> Il testo della nota si scrive qui sotto: descrizione, storia, appunti
         </button>
       )}
     </div>

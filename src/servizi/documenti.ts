@@ -56,7 +56,7 @@ export class Documenti {
   async stampa(n: Nota) {
     const { app } = this.p,
       corpo = await this.foglio(n, true);
-    if (!corpo) return void new Notice("Scrivi prima il testo del documento.");
+    if (!corpo) return void new Notice("Il documento è privo di testo.");
     await this.p.note.cartella(CARTELLA);
     const path = `${CARTELLA}/${nomeFile(n.nome)}.html`;
     await app.vault.adapter.write(path, paginaFoglio(n.nome, corpo, CARATTERI));

@@ -98,8 +98,8 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
       </p>
       {gia && (
         <p class="gdr-piano">
-          In «{gia.nota.nome}» è già il {gia.data}: fino a quel giorno il mondo si è già mosso, e qui orologi e fazioni
-          non avanzano una seconda volta.
+          In «{gia.nota.nome}» è già il {gia.data}: fino a quella data gli eventi del mondo sono già avvenuti. Orologi e
+          fazioni non avanzano una seconda volta.
         </p>
       )}
       {giorni <= 7 && p.meteo.di() && (
@@ -112,7 +112,7 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
         </p>
       )}
       <section class="gdr-sezione" aria-live="polite">
-        <h2 class="gdr-titolo">{compiute ? "Succede questo, e qualcosa si compie" : "Succede questo"}</h2>
+        <h2 class="gdr-titolo">{compiute ? "Avvenimenti, con eventi che si compiono" : "Succede questo"}</h2>
         {righe.length ? (
           <ul>
             {righe.map((r) => (
@@ -123,16 +123,16 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
           </ul>
         ) : (
           <p class="gdr-piano">
-            Niente che sia già scritto. Un orologio avanza da solo se gli dici ogni quanti giorni.
+            Nessun avvenimento previsto. Un orologio avanza automaticamente se è indicato un intervallo in giorni.
           </p>
         )}
         {fermi.length > 0 && (
-          <p class="gdr-piano">Restano da muovere a mano: {fermi.map(({ nota }) => nota.nome).join(", ")}.</p>
+          <p class="gdr-piano">Da aggiornare manualmente: {fermi.map(({ nota }) => nota.nome).join(", ")}.</p>
         )}
         {aTurni.length > 0 && (
           <p class="gdr-piano">
-            Si muovono col turno delle fazioni, quando chiudi la sessione: {aTurni.map((n) => n.nome).join(", ")}. Se
-            vuoi che avanzino coi giorni, scrivilo sotto i loro obiettivi.
+            Avanzano con il turno delle fazioni, alla chiusura della sessione: {aTurni.map((n) => n.nome).join(", ")}.
+            L'avanzamento in base ai giorni si imposta sotto i loro obiettivi.
           </p>
         )}
       </section>

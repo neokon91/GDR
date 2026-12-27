@@ -11,9 +11,9 @@ import CALENDARIO from "../../dati/calendario.yaml";
 import CAIRN from "../../dati/moduli/cairn.yaml";
 import DND55 from "../../dati/moduli/dnd55.yaml";
 import PROFONDO from "../../dati/pacchetti/profondo.yaml";
-import TIPI from "../../dati/tipi.yaml";
 import { leggiAggiunta, scriviAggiunta, type Aggiunta, type BozzaAggiunta } from "../cuore/aggiunte";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
+import { BASE } from "../cuore/modello-base";
 import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
 import { chiaveDi, scriviGioco, type BozzaGioco } from "../cuore/nuovo-gioco";
 import { forse } from "../cuore/regole";
@@ -68,7 +68,7 @@ export class Configurazione {
     const { adapter } = this.p.app.vault;
     const leggi = async (path: string) => ((await adapter.exists(path)) ? adapter.read(path) : null);
     const utente = await leggi(TIPI_MIEI);
-    this.modello = leggiModello(TIPI, utente, guai, this.accesi());
+    this.modello = leggiModello(BASE, utente, guai, this.accesi());
     // Le cartelle che l'utente ha rinominato o spostato.
     for (const t of this.modello.tipi) t.cartella = this.p.dati.cartelle[t.id] ?? t.cartella;
     this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
@@ -113,7 +113,7 @@ export class Configurazione {
       const m = this.unModulo(f, await this.p.app.vault.adapter.read(f), guai);
       if (!m) continue;
       if (dellUtente.has(m.id)) {
-        guai.push(`${f.split("/").pop()!}: c'è già un altro file per il gioco «${m.id}»`);
+        guai.push(`${f.split("/").pop()!}: esiste già un altro file per il gioco «${m.id}»`);
         continue;
       }
       moduli.set(m.id, m);
@@ -127,12 +127,12 @@ export class Configurazione {
       base = chiModifica(scritto),
       diSerie = MODULI.find((x) => testo(oggetto(parse(x)).id) === base);
     if (base && !diSerie) {
-      guai.push(`${file}: modifica «${base}», che non è un gioco di serie`);
+      guai.push(`${file}: modifica «${base}», che non è un gioco incluso nel plugin`);
       return null;
     }
     const m = leggiModulo(diSerie ?? scritto, file, guai, diSerie ? scritto : "");
     // Anche un tipo di un pacchetto spento va bene: qui interessa solo se il nome esiste.
-    const tipi = [...leggiModello(TIPI, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
+    const tipi = [...leggiModello(BASE, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
       (t): string => t.id,
     );
     for (const t of new Set([m?.campi, m?.tiri, m?.schede].flatMap((x) => Object.keys(x ?? {}))))
@@ -149,7 +149,7 @@ export class Configurazione {
     const guai: string[] = [];
     if (path.startsWith(CARTELLA)) this.unModulo(path, scritto, guai);
     else if (path.startsWith(LORO)) leggiAggiunta(scritto, path.split("/").pop()!, guai);
-    else leggiModello(TIPI, scritto, guai, this.accesi());
+    else leggiModello(BASE, scritto, guai, this.accesi());
     return guai;
   }
   /** I file che si possono cambiare dalle impostazioni. */
@@ -231,8 +231,8 @@ export class Configurazione {
     const nome = this.modulo?.nome ?? id;
     return this.prepara(
       `${CARTELLA}/${id}-casa.yaml`,
-      `# Le vostre regole per ${nome}: scrivete solo quello che cambia, il resto resta com'è.
-# Togliete il cancelletto dalle righe che vi servono.
+      `# Regole modificate per ${nome}: indicare solo le differenze.
+# Rimuovere il cancelletto dalle righe necessarie.
 modifica: ${id}
 regole:
   # influenza: { cd: 13 }

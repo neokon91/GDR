@@ -1,0 +1,232 @@
+# `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così
+# le due note non possono contraddirsi. `svelabile`: può comparire nel sito dei giocatori (fra due note svelate).
+# `catena`: si percorre (il molo è nel porto, che è nella città) e non può girare in tondo.
+# `unico`: una nota di questi tipi ne ha una sola, e collegarne un'altra sostituisce la prima.
+# Il motivo di un legame è il testo del link: `[[Voss|gli ha ucciso il fratello]]`.
+# `esclude`: fra le stesse due note non possono stare insieme.
+relazioni:
+  # Di quale campagna è: solo per le note di un gruppo. Il resto del mondo è di tutte.
+  campagna:
+    {
+      etichetta: Campagna,
+      inversa: Ne fanno parte,
+      da: [avventura, sessione, missione, personaggio, scontro, luogo],
+      a: [campagna],
+      unico: [avventura, sessione, missione, personaggio, scontro, luogo],
+      per:
+        {
+          avventura: { inversa: Avventure },
+          sessione: { inversa: Sessioni },
+          missione: { inversa: Missioni },
+          personaggio: { inversa: Personaggi giocanti },
+          scontro: { inversa: Scontri },
+          luogo: { inversa: Rifugi },
+        },
+    }
+  avventura:
+    {
+      etichetta: Avventura,
+      inversa: Ne fanno parte,
+      da: [missione, sessione],
+      a: [avventura],
+      unico: [missione],
+      per: { missione: { inversa: Missioni }, sessione: { inversa: Sessioni } },
+    }
+  # Le diramazioni: quale missione si apre, secondo com'è andata questa.
+  riesce: { etichetta: Apre se riesce, inversa: Aperta dal successo di, da: [missione], a: [missione] }
+  fallisce: { etichetta: Apre se fallisce, inversa: Aperta dal fallimento di, da: [missione], a: [missione] }
+  contro:
+    { etichetta: Ostacolata da, inversa: Ostacola, da: [missione, avventura], a: [personaggio, creatura, fazione] }
+  # Il dettaglio dice come guardano il gruppo: «ostile, influenza 3».
+  rapporti:
+    {
+      etichetta: Come vedono il gruppo,
+      inversa: Rapporto col gruppo in,
+      da: [campagna],
+      a: [personaggio, creatura, fazione, luogo],
+    }
+  si_trova_in:
+    {
+      per:
+        {
+          luogo: { etichetta: Si trova in, inversa: Comprende },
+          pericolo: { inversa: Pericoli },
+          personaggio: { inversa: Personaggi presenti },
+          creatura: { etichetta: Vive in, inversa: Creature },
+          fazione: { etichetta: Attiva in, inversa: Fazioni attive },
+          evento: { etichetta: Si svolge a, inversa: Eventi },
+          avventura: { etichetta: Si svolge a, inversa: Avventure },
+          missione: { etichetta: Si svolge a, inversa: Missioni },
+          oggetto: { inversa: Oggetti },
+          scontro: { etichetta: Si svolge a, inversa: Scontri },
+          indizio: { inversa: Indizi da trovare },
+          tabella: { etichetta: Vale in, inversa: Tabelle },
+        },
+      etichetta: Si trova in,
+      inversa: Contiene,
+      da:
+        [
+          pericolo,
+          luogo,
+          personaggio,
+          creatura,
+          fazione,
+          evento,
+          avventura,
+          missione,
+          oggetto,
+          scontro,
+          indizio,
+          tabella,
+        ],
+      a: [luogo],
+      unico: [luogo, personaggio, oggetto, scontro],
+      catena: true,
+      svelabile: true,
+    }
+  vicino_a: { etichetta: Vicino a, inversa: Vicino a, da: [luogo], a: [luogo], svelabile: true }
+  collega: { etichetta: Conduce a, inversa: Raggiungibile da, da: [luogo], a: [luogo], svelabile: true }
+  capoluogo_di: { etichetta: Capoluogo di, inversa: Ha per capoluogo, da: [luogo], a: [luogo], svelabile: true }
+  # Non svelabile: di una sede spesso non si sa.
+  ha_sede_in: { etichetta: Ha sede in, inversa: Sede di, da: [fazione], a: [luogo], unico: [fazione] }
+  viene_da:
+    { etichetta: Viene da, inversa: Terra di, da: [personaggio, creatura, oggetto], a: [luogo], svelabile: true }
+  specie_di: { etichetta: Specie di, inversa: Varianti, da: [creatura], a: [creatura], unico: [creatura], catena: true }
+  caccia:
+    {
+      tono: ostile,
+      etichetta: Caccia,
+      inversa: Cacciato da,
+      da: [creatura, personaggio, fazione],
+      a: [creatura, personaggio],
+    }
+  # Persone e fazioni
+  guida: { etichetta: Guida, inversa: Guidata da, da: [personaggio, creatura], a: [fazione] }
+  fa_parte_di:
+    {
+      per: { fazione: { inversa: Divisioni } },
+      etichetta: Fa parte di,
+      inversa: Membri,
+      da: [personaggio, fazione],
+      a: [fazione],
+      catena: true,
+    }
+  serve: { etichetta: Serve, inversa: Servito da, da: [personaggio, creatura, fazione], a: [personaggio, fazione] }
+  genitore_di:
+    { etichetta: Genitore di, inversa: Figlio di, da: [personaggio], a: [personaggio], esclude: [parente_di] }
+  parente_di:
+    { etichetta: Parente di, inversa: Parente di, da: [personaggio], a: [personaggio], esclude: [genitore_di] }
+  ama: { tono: amico, etichetta: Ama, inversa: Amato da, da: [personaggio], a: [personaggio] }
+  maestro_di: { etichetta: Maestro di, inversa: Allievo di, da: [personaggio], a: [personaggio] }
+  deve_a: { etichetta: In debito con, inversa: In credito con, da: [personaggio, fazione], a: [personaggio, fazione] }
+  ha_tradito:
+    { tono: ostile, etichetta: Ha tradito, inversa: Tradito da, da: [personaggio, fazione], a: [personaggio, fazione] }
+  alleato_di:
+    {
+      tono: amico,
+      etichetta: Alleato di,
+      inversa: Alleato di,
+      da: [personaggio, creatura, fazione],
+      a: [personaggio, creatura, fazione],
+      esclude: [nemico_di],
+    }
+  nemico_di:
+    {
+      tono: ostile,
+      etichetta: Nemico di,
+      inversa: Nemico di,
+      da: [personaggio, creatura, fazione],
+      a: [personaggio, creatura, fazione],
+      esclude: [alleato_di],
+    }
+  # Chi ha che cosa
+  controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
+  rivendica: { etichetta: Rivendica, inversa: Rivendicato da, da: [personaggio, fazione], a: [luogo, oggetto] }
+  possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
+  cerca:
+    { etichetta: Cerca, inversa: Cercato da, da: [personaggio, fazione], a: [pericolo, oggetto, personaggio, luogo] }
+  ha_creato:
+    {
+      etichetta: Ha creato,
+      inversa: Creato da,
+      da: [personaggio, fazione],
+      a: [pericolo, oggetto, luogo, creatura, fazione],
+    }
+  finanzia:
+    {
+      etichetta: Finanzia,
+      inversa: Finanziato da,
+      da: [personaggio, fazione],
+      a: [personaggio, fazione, evento, missione],
+    }
+  # Che cosa succede
+  coinvolge:
+    {
+      etichetta: Coinvolge,
+      inversa: Coinvolto in,
+      da: [evento, avventura, missione],
+      a: [pericolo, luogo, personaggio, creatura, fazione, oggetto],
+    }
+  affidata_da: { etichetta: Affidata da, inversa: Affida, da: [missione], a: [personaggio, fazione], svelabile: true }
+  causa:
+    {
+      etichetta: Ha causato,
+      inversa: Causato da,
+      da: [pericolo, evento, avventura, missione, fazione, personaggio, creatura, luogo],
+      a: [pericolo, evento, avventura, missione],
+      svelabile: true,
+    }
+  colpisce:
+    {
+      etichetta: Colpisce,
+      inversa: Colpito da,
+      da: [pericolo],
+      a: [personaggio, creatura, fazione, luogo, oggetto],
+      svelabile: true,
+    }
+  # Al tavolo
+  in_gioco:
+    {
+      etichetta: Nella sessione,
+      inversa: Appare in,
+      da: [sessione],
+      a:
+        [
+          pericolo,
+          luogo,
+          personaggio,
+          creatura,
+          fazione,
+          evento,
+          missione,
+          oggetto,
+          scontro,
+          indizio,
+          segreto,
+          tabella,
+        ],
+    }
+  porta_a:
+    {
+      etichetta: Indizio su,
+      inversa: Indizi,
+      da: [indizio],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, indizio, segreto],
+    }
+  riguarda:
+    {
+      etichetta: Riguarda,
+      inversa: Segreti,
+      da: [segreto],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna, segreto],
+    }
+  conosce: { etichetta: Conosce, inversa: Noto a, da: [personaggio, fazione], a: [segreto] }
+  partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
+  # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
+  legato_a:
+    {
+      etichetta: Legato a,
+      inversa: Legato a,
+      da: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna],
+      a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna],
+    }
