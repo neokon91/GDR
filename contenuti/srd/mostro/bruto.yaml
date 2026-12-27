@@ -37,8 +37,8 @@ azioni:
   - id: bruto.balestra-pesante
     nome: Balestra Pesante
     descrizione: |
-      *Tiro per Colpire a Distanza:* [[attacco]], gittata 30/120 m.
-      *Colpito:* 6 ([[danno]]) danni Perforanti.
+      *Tiro per Colpire a Distanza:* +3, gittata 30/120 m.
+      *Colpito:* 6 (1d10 + 1) danni Perforanti.
     attivita:
       - tipo: attacco
         attacco: { categoria: arma-distanza, bonus: { caratteristica: destrezza, competenza: true }, bersagli: 1, usa: dnd.arma.balestra-pesante, gittata: { normale: 30, lunga: 120 } }
