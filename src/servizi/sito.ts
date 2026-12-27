@@ -4,7 +4,7 @@ import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { eImmagine, leggibile, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
-import { ancora, nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import { ancora, nomeSito, perIGiocatori, sito, titoliDi, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
 import type { Carta } from "../cuore/carta";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
@@ -50,13 +50,10 @@ export class Sito {
     }, 150);
   }
 
-  async genera(apri = true): Promise<string | null> {
-    const { app, dati, config } = this.p;
-    const note = this.svelate().sort(perNome);
-    if (!note.length) {
-      new Notice("Nessuna nota è ancora svelata: spunta «Pubblica nel sito dei giocatori» in una nota.");
-      return null;
-    }
+  /** Le pagine di tutto quello che è pubblicato, e come si trovano fra loro. */
+  async raccogli(): Promise<{ pagine: Pagina[]; trova: (link: string, da: string) => string | null }> {
+    const { config } = this.p,
+      note = this.svelate().sort(perNome);
     const svelate = new Set(note.map((n) => n.file.path));
     const pagine: Pagina[] = [];
     for (const t of config.modello.tipi)
@@ -66,6 +63,28 @@ export class Sito {
       const f = this.p.note.risolvi(link, da);
       return f && svelate.has(f.path) ? f.path : null;
     };
+    return { pagine, trova };
+  }
+  /** La sezione «Per i giocatori». Quello che lì dentro è per uno solo («Per Ysolde») non esce per tutti. */
+  perTutti = (t: string): string => {
+    const { indice, schede } = this.p;
+    return perIGiocatori(
+      t,
+      undefined,
+      indice
+        .tutte()
+        .filter(schede.puo)
+        .flatMap((n) => titoliDi(n.nome)),
+    );
+  };
+
+  async genera(apri = true): Promise<string | null> {
+    const { app, dati } = this.p;
+    if (!this.svelate().length) {
+      new Notice("Nessuna nota è ancora svelata: spunta «Pubblica nel sito dei giocatori» in una nota.");
+      return null;
+    }
+    const { pagine, trova } = await this.raccogli();
     const piu = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
     const path = nomeSito(piu ? `${dati.mondo}, ${piu.nome}` : dati.mondo);
     await app.vault.adapter.write(
@@ -98,8 +117,8 @@ export class Sito {
       gruppo: t.cartella.split("/").pop()!,
       testo:
         n.tipo === "sessione"
-          ? `${this.riassunto(n, grezzo, svelato)}\n\n${perIGiocatori(grezzo)}`
-          : perIGiocatori(grezzo),
+          ? `${this.riassunto(n, grezzo, svelato)}\n\n${this.perTutti(grezzo)}`
+          : this.perTutti(grezzo),
       fatti: foglio ? [] : this.fatti(n, t),
       legami: [...legami],
       ...(n.tipo === "sessione" && {
@@ -117,7 +136,7 @@ export class Sito {
     };
   }
   /** La frase della nota del mondo, se è pubblicata. */
-  private premessa(): string {
+  premessa(): string {
     const { indice, config } = this.p,
       n = indice.mondo(),
       c = n?.fm.svelata === true && config.tipo("mondo")?.campi.find((x) => x.chiave === "in_breve");

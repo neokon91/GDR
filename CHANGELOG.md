@@ -5,6 +5,8 @@
 In preparazione.
 
 - Azioni dei mostri senza Atlas, per esempio dal telefono: dallo scontro si aprono attacchi, danni, tiri salvezza e ricarica, con vantaggio, svantaggio e danni critici. Sono compresi i mostri aggiunti dall'utente.
+- Pagina del giocatore: un file per ogni personaggio, consultabile dal telefono, con scheda, incantesimi completi, contatori per punti ferita, slot e risorse, e il sito della campagna.
+- Testi riservati a un solo giocatore: una sezione intitolata «Per» seguito dal nome del personaggio compare solo nella sua pagina.
 - Risorse di classe nella scheda da stampare.
 
 ## 0.7.0

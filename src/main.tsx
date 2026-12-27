@@ -43,6 +43,7 @@ import { Mazzo } from "./servizi/mazzo";
 import { Carte } from "./servizi/carte";
 import { Meteo } from "./servizi/meteo";
 import { Carattere } from "./servizi/carattere";
+import { Pagine } from "./servizi/pagine";
 import { Schede } from "./servizi/schede";
 import { EsagoniDelMondo } from "./servizi/esagoni";
 import { Invia } from "./servizi/invia";
@@ -154,6 +155,7 @@ export default class Nucleo extends Plugin {
   mazzo = new Mazzo(this);
   invia = new Invia(this);
   schede = new Schede(this);
+  pagine = new Pagine(this);
   carattere = new Carattere(this);
   esagoni = new EsagoniDelMondo(this);
   carte = new Carte(this);
@@ -333,6 +335,7 @@ export default class Nucleo extends Plugin {
     comando("master", "Apri lo schermo del master", () => this.master.apri());
     comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
+    comando("pagine", "Crea le pagine personali dei giocatori", () => this.pagine.chiedi(this.pagine.giocanti()));
     this.addCommand({
       id: "tipo",
       name: "Dai un tipo a questa nota",

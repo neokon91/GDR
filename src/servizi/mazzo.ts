@@ -2,7 +2,6 @@
 import { Notice } from "obsidian";
 import { leggibile } from "../cuore/modello";
 import { paginaCarte, type CartaDaGioco } from "../cuore/mazzo";
-import { perIGiocatori } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
@@ -71,7 +70,7 @@ export class Mazzo {
         v = c && !c.segreto ? leggibile(c, n.fm[k]) : "";
       return v ? [k === "in_breve" ? v : `**${c!.etichetta}:** ${v}`] : [];
     });
-    const detto = perIGiocatori(await this.p.app.vault.cachedRead(n.file)).trim(),
+    const detto = this.p.sito.perTutti(await this.p.app.vault.cachedRead(n.file)).trim(),
       f = this.p.note.risolvi(n.fm.immagine, n.file.path);
     return {
       nome: n.nome,

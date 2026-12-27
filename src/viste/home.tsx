@@ -110,7 +110,8 @@ function Home({ p }: { p: Nucleo }) {
     };
   }, [ultima?.file.path, n]);
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
-  const svelate = p.sito.svelate().length;
+  const svelate = p.sito.svelate().length,
+    giocanti = p.pagine.giocanti();
   const q = cerca.trim();
   const trovate = q ? p.indice.cerca(q) : [];
   const daSfogliare = genere ? p.config.tipo(genere) : undefined;
@@ -174,6 +175,11 @@ function Home({ p }: { p: Nucleo }) {
           {svelate > 0 && (
             <button onClick={() => void p.sito.genera()}>
               <Icona nome="share-2" /> Sito dei giocatori <small>{svelate}</small>
+            </button>
+          )}
+          {giocanti.length > 0 && (
+            <button onClick={() => p.pagine.chiedi(giocanti)}>
+              <Icona nome="contact" /> Pagine personali <small>{giocanti.length}</small>
             </button>
           )}
         </div>

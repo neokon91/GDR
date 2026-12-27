@@ -3,7 +3,6 @@
 import { Notice, Platform } from "obsidian";
 import { carta as disegnaCarta } from "../cuore/carta";
 import { destinazione, eImmagine, leggibile } from "../cuore/modello";
-import { perIGiocatori } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import type { Rovescia } from "../cuore/conto-alla-rovescia";
@@ -141,7 +140,7 @@ export class Platea {
       nome: n.nome,
       sotto: intera ? campo("ruolo") || campo("genere") : "",
       frase: intera ? campo("in_breve") : "",
-      testo: intera ? perIGiocatori(await this.p.app.vault.cachedRead(n.file)) : "",
+      testo: intera ? this.p.sito.perTutti(await this.p.app.vault.cachedRead(n.file)) : "",
       immagine,
       carta,
       foglio: "",

@@ -3,8 +3,7 @@ import { risorseDi } from "../cuore/attivita";
 import { MODIFICATO } from "../cuore/propri";
 import { Notice } from "obsidian";
 import { leggibile, nomeFile, senzaLink } from "../cuore/modello";
-import { paginaScheda } from "../cuore/scheda-stampa";
-import { perIGiocatori } from "../cuore/sito";
+import { paginaScheda, type Foglio } from "../cuore/scheda-stampa";
 import { testo } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
@@ -22,9 +21,11 @@ export class Schede {
   constructor(private p: Nucleo) {}
 
   puo = (n: Nota): boolean => n.tipo === "personaggio" && n.fm.genere === "giocante";
+  /** I campi riservati che ha compilati. */
+  riservati = (n: Nota): string[] => RISERVATI.flatMap((k) => (testo(n.fm[k]) ? [this.nome(k).toLowerCase()] : []));
   /** Paure e difetti sono riservati, ma il personaggio è del giocatore: lo decide chi stampa. */
   chiedi(n: Nota) {
-    const scritti = RISERVATI.flatMap((k) => (testo(n.fm[k]) ? [this.nome(k).toLowerCase()] : []));
+    const scritti = this.riservati(n);
     if (!scritti.length) return void this.stampa(n);
     new Conferma(
       this.p.app,
@@ -36,7 +37,7 @@ export class Schede {
     ).open();
   }
   private nome = (k: string) => this.p.config.tipo("personaggio")?.campi.find((c) => c.chiave === k)?.etichetta ?? k;
-  private magia(n: Nota) {
+  magia(n: Nota) {
     const d = this.p.qui.numeri(n),
       m = magiaDi(this.p, d);
     if (!m) return null;
@@ -51,7 +52,8 @@ export class Schede {
       ]),
     };
   }
-  async stampa(n: Nota, riservati = false) {
+  /** Tutto quello che si sa di lui, senza i campi riservati se non si dice altro. */
+  async foglio(n: Nota, riservati = false): Promise<Foglio> {
     const { app, note, qui, config, contenuti, campagne, dati } = this.p;
     const campo = (x: Nota, k: string) => {
       const c = config.tipo(x.tipo)?.campi.find((c) => c.chiave === k);
@@ -62,39 +64,40 @@ export class Schede {
     // Quello che viene da altri dice di chi è.
     const fonti = [n, ...suoi].map((x) => testo(x.fm.fonte)).filter(Boolean),
       raccolte = contenuti.raccolte.filter((r) => r.attribuzione && fonti.some((x) => x.startsWith(r.nome)));
-    const pagina = paginaScheda(
-      {
-        nome: n.nome,
-        dove: campagne.attiva()?.nome ?? dati.mondo,
-        immagine: f
-          ? await suFoglio(app, f, 500).then(
-              (c) => c.toDataURL("image/webp", 0.85),
-              () => "",
-            )
-          : "",
-        frase: campo(n, "in_breve"),
-        numeri: qui.numeri(n),
-        magia: this.magia(n),
-        risorse: risorseDi(contenuti.voci(), qui.numeri(n)).map((r) => [
-          r.dado ? `${r.nome} (${r.dado})` : r.nome,
-          r.quante,
-        ]),
-        carattere: [...DI_LUI, ...(riservati ? RISERVATI : [])].flatMap((k): [string, string][] => {
-          const v = riservati && RISERVATI.includes(k) ? senzaLink(testo(n.fm[k])) : campo(n, k);
-          return v ? [[this.nome(k), v]] : [];
-        }),
-        oggetti: suoi.map((x) => ({
-          nome: x.nome,
-          testo: DI_UN_OGGETTO.map((k) => campo(x, k).replace(/\.$/, ""))
-            .filter(Boolean)
-            .map((t) => `${t}.`)
-            .join(" "),
-        })),
-        storia: perIGiocatori(await app.vault.cachedRead(n.file)).trim(),
-        fonti: [...new Set([...raccolte.map((r) => r.attribuzione), ...fonti.filter((x) => x.startsWith(MODIFICATO))])],
-      },
-      config.modulo,
-    );
+    return {
+      nome: n.nome,
+      dove: campagne.attiva()?.nome ?? dati.mondo,
+      immagine: f
+        ? await suFoglio(app, f, 500).then(
+            (c) => c.toDataURL("image/webp", 0.85),
+            () => "",
+          )
+        : "",
+      frase: campo(n, "in_breve"),
+      numeri: qui.numeri(n),
+      magia: this.magia(n),
+      risorse: risorseDi(contenuti.voci(), qui.numeri(n)).map((r) => [
+        r.dado ? `${r.nome} (${r.dado})` : r.nome,
+        r.quante,
+      ]),
+      carattere: [...DI_LUI, ...(riservati ? RISERVATI : [])].flatMap((k): [string, string][] => {
+        const v = riservati && RISERVATI.includes(k) ? senzaLink(testo(n.fm[k])) : campo(n, k);
+        return v ? [[this.nome(k), v]] : [];
+      }),
+      oggetti: suoi.map((x) => ({
+        nome: x.nome,
+        testo: DI_UN_OGGETTO.map((k) => campo(x, k).replace(/\.$/, ""))
+          .filter(Boolean)
+          .map((t) => `${t}.`)
+          .join(" "),
+      })),
+      storia: this.p.sito.perTutti(await app.vault.cachedRead(n.file)).trim(),
+      fonti: [...new Set([...raccolte.map((r) => r.attribuzione), ...fonti.filter((x) => x.startsWith(MODIFICATO))])],
+    };
+  }
+  async stampa(n: Nota, riservati = false) {
+    const { app, note, config } = this.p,
+      pagina = paginaScheda(await this.foglio(n, riservati), config.modulo);
     await note.cartella(CARTELLA);
     const path = `${CARTELLA}/${nomeFile(n.nome)}, scheda.html`;
     await app.vault.adapter.write(path, pagina);

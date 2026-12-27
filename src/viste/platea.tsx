@@ -276,6 +276,15 @@ export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
           <Icona nome="printer" /> Stampa la scheda
         </button>
       )}
+      {p.schede.puo(nota) && (
+        <button
+          class="gdr-piccolo"
+          title="Un file da mandare al giocatore: la sua scheda, quello che sa solo lui e le note pubblicate"
+          onClick={() => p.pagine.chiedi([nota])}
+        >
+          <Icona nome="contact" /> Pagina del giocatore
+        </button>
+      )}
       {carta && <AlleCarte p={p} id={nota.file.path} />}
     </div>
   );

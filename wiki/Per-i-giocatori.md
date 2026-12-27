@@ -12,6 +12,37 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 
 Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza connessione.
 
+## Pagina del giocatore
+
+«Pagina del giocatore», nella scheda di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella Home, le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
+
+| Sezione             | Contenuto                                                                   |
+| ------------------- | --------------------------------------------------------------------------- |
+| Solo per te         | Testi riservati a quel giocatore                                            |
+| Al tavolo           | Contatori di punti ferita, slot e risorse, con riposo breve e lungo         |
+| Scheda              | Valori, abilità, tratti, equipaggiamento e testo completo degli incantesimi |
+| Sito della campagna | Le note pubblicate per tutti                                                |
+
+I contatori sono salvati nel dispositivo del giocatore e non modificano il vault. Alcuni browser non conservano i dati dei file aperti in locale: in quel caso, alla riapertura si riparte dai valori presenti al momento della creazione. Dopo modifiche importanti, per esempio un avanzamento di livello, occorre creare e inviare di nuovo la pagina.
+
+### Testi riservati a un giocatore
+
+In qualsiasi nota, aggiungere una sezione intitolata «Per» seguito dal nome del personaggio:
+
+```markdown
+## Per i giocatori
+
+Una torre bianca sulla scogliera.
+
+## Per Ysolde
+
+Da bambina hai già visto questo faro.
+```
+
+Il testo compare solo nella pagina di Ysolde. Non occorre pubblicare la nota. Se due personaggi del gruppo hanno lo stesso nome di battesimo, usare il nome completo.
+
+I campi riservati del personaggio e i segreti collegati con la relazione «Conosce» sono inclusi solo dopo conferma: una finestra elenca le informazioni prima di creare il file.
+
 ## Documenti
 
 Gli oggetti e gli indizi di tipo «documento» possono essere impaginati come lettera, bando, avviso di taglia, diario o libro.

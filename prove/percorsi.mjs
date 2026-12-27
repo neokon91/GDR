@@ -2919,6 +2919,44 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
   }
 });
 
+prova("ogni giocatore ha la sua pagina, e quello che sa uno non lo leggono gli altri", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  const m = pagina.locator(".modal");
+  await dentro(async (n) => {
+    const PG = { genere: "giocante" };
+    await n.note.crea("segreto", "Chi ha spento il faro di carta", { in_breve: "È stato il guardiano" });
+    await n.note.crea("personaggio", "Vesna Carta", { ...PG, conosce: ["[[Chi ha spento il faro di carta]]"] });
+    await n.note.crea("personaggio", "Otto Carta", PG);
+    const f = await n.note.crea("luogo", "Faro di carta", { svelata: true });
+    await app.vault.process(
+      f,
+      (t) =>
+        `${t.trimEnd()}\n\n## Per i giocatori\n\nUna torre bianca.\n\n### Per Vesna\n\nQui abitava tuo zio.\n\n## Per Otto\n\nLa porta sul retro è aperta.\n`,
+    );
+  });
+  await attendi(1500);
+  await nota("Vesna Carta");
+  await qui("button", { hasText: "Pagina del giocatore" }).click();
+  await m.getByText("Chi ha spento il faro di carta").waitFor();
+  await m.getByRole("button", { name: "Includile" }).click();
+  await pagina.locator(".notice", { hasText: "chi gioca Vesna Carta" }).waitFor();
+  const leggiPagina = (nome) =>
+    dentro((_, x) => app.vault.adapter.read(`Documenti/${x}, pagina del giocatore.html`), nome);
+  const vesna = await leggiPagina("Vesna Carta");
+  assert.match(vesna, /Una torre bianca/);
+  assert.match(vesna, /Solo per te[^]*Qui abitava tuo zio[^]*È stato il guardiano/);
+  assert.doesNotMatch(vesna, /porta sul retro/);
+
+  await dentro((n) => n.pagine.crea(n.pagine.giocanti(), false));
+  assert.doesNotMatch(await leggiPagina("Vesna Carta"), /guardiano/);
+  const otto = await leggiPagina("Otto Carta");
+  assert.match(otto, /porta sul retro/);
+  assert.doesNotMatch(otto, /tuo zio|guardiano/);
+  const tutti = await o.leggi(await dentro((n) => n.sito.genera(false)));
+  assert.match(tutti, /Una torre bianca/);
+  assert.doesNotMatch(tutti, /tuo zio|porta sul retro|guardiano/);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

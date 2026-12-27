@@ -2,7 +2,6 @@
 import { Notice } from "obsidian";
 import { foglio, paginaFoglio, aspetto } from "../cuore/foglio";
 import { nomeFile } from "../cuore/modello";
-import { perIGiocatori } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import aurore from "../esterni/caratteri/aurore.woff2";
 import fell from "../esterni/caratteri/fell.woff2";
@@ -25,7 +24,7 @@ export class Documenti {
 
   /** Quello che c'è scritto: la sezione «Per i giocatori», o il campo «Testo». */
   async testo(n: Nota): Promise<string> {
-    return perIGiocatori(await this.p.app.vault.cachedRead(n.file)).trim() || testo(n.fm.contenuto);
+    return this.p.sito.perTutti(await this.p.app.vault.cachedRead(n.file)).trim() || testo(n.fm.contenuto);
   }
   /** Lo stemma di chi l'ha scritto o, se è una persona, della sua gente. */
   private stemma(n: Nota): string {

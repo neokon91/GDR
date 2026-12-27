@@ -122,6 +122,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 - **Secondo schermo:** «Mostra ai giocatori» apre una finestra con immagini, mappe, orologi e contatori. Su telefono e tablet è mostrato a schermo intero. Nome e testo compaiono solo se la nota è pubblicata.
 - **Sito:** selezionare «Pubblica nel sito dei giocatori», compilare la sezione «Per i giocatori» e generare il file dalla Home. «Anche la mappa» include la mappa della nota. L'aspetto si sceglie nelle impostazioni.
+- **Pagina del giocatore:** un file per ogni personaggio, con scheda, contatori e sito. Una sezione intitolata «Per» e il nome del personaggio compare solo nella sua pagina.
 - **Mappe:** sono visibili solo i luoghi pubblicati, il percorso compiuto e la posizione del gruppo.
 - **Scontri e dungeon:** in Atlas, «Mostra la mappa attuale nella finestra giocatori».
 
