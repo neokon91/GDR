@@ -168,7 +168,12 @@ export class Impostazioni extends PluginSettingTab {
           .setTooltip("Un file da dare a un altro master. Quello che viene da un manuale resta fuori")
           .onClick(() => void p.contenuti.esportaPropri()),
       )
-      .addButton((b) => b.setButtonText("Aggiungi un file…").onClick(() => p.contenuti.aggiungi(() => this.display())));
+      .addButton((b) =>
+        b
+          .setButtonText("Aggiungi un file…")
+          .setTooltip("Una raccolta di contenuti, o un'avventura di un altro master")
+          .onClick(() => p.contenuti.aggiungi(() => this.display())),
+      );
     for (const r of p.contenuti.raccolte)
       new Setting(el)
         .setName(r.nome)

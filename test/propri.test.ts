@@ -119,6 +119,42 @@ test("un oggetto magico e un mostro incollati hanno i loro numeri", () => {
     ["creatura", "bestia, piccola, GS 1/4", { genere: "bestia" }, 9],
   );
 });
+test("copiando da un PDF il grassetto si perde, e i nomi si ritrovano lo stesso", () => {
+  const c1 = dalTesto(
+    "sottoclasse",
+    "Chi segue il faro.\n3º livello: Lanterna\nFa luce.\nLivello 7: Rotta sicura. Non si perde.",
+  );
+  assert.deepEqual(privilegi(inVoce(x({ genere: "sottoclasse", ...c1 }), "a"), 20), ["Lanterna", "Rotta sicura"]);
+  const s = dalTesto(
+    "specie",
+    "Taglia: Media\nPasso felino. Sali sui muri\ncome sul piano. Anche al buio.\nLingua dei gatti. Li capisci.",
+  );
+  assert.deepEqual(
+    (inVoce(x({ genere: "specie", ...s }), "b").gioco.tratti as { nome: string }[]).map((t) => t.nome),
+    ["Passo felino", "Lingua dei gatti"],
+  );
+  const b = dalTesto(
+    "background",
+    "Punteggi di caratteristica: Forza, Destrezza,\nCarisma\nCompetenze nelle abilità: Atletica e Rapidità di\nMano\nHai vissuto sui moli.",
+  );
+  assert.deepEqual(b, {
+    valori: { caratteristiche: "Forza, Destrezza, Carisma", abilita: "Atletica e Rapidità di Mano" },
+    testo: "Hai vissuto sui moli.",
+  });
+  const o = dalTesto(
+    "oggetto",
+    "Armatura (cuoio borchiato), molto rara (richiede\nsintonia da parte di un mago)\nPesa poco.",
+  );
+  assert.deepEqual(o, {
+    valori: { categoria: "armatura (cuoio borchiato)", rarita: "molto raro", sintonia: "sì" },
+    testo: "Pesa poco.",
+  });
+  assert.equal(dalTesto("oggetto", "Arma (spada), artefatto").valori.categoria, "arma (spada), artefatto");
+  assert.deepEqual(dalTesto("talento", "Talento generale (prerequisito: livello 4)\nTesto.").valori, {
+    categoria: "talento generale",
+    prerequisito: "livello 4",
+  });
+});
 test("quello che si scrive nella nota si rilegge uguale", () => {
   for (const g of GENERI) {
     const p = x({

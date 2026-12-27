@@ -3120,3 +3120,8 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   background: none;
   border-top: 2px dashed var(--text-faint);
 }
+.gdr-parti {
+  display: grid;
+  gap: var(--size-4-1) var(--size-4-3);
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}

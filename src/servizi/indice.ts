@@ -328,7 +328,9 @@ export class Indice {
       { note } = this.leggi();
     for (const [da, verso] of Object.entries(this.app.metadataCache.unresolvedLinks)) {
       if (!note.has(da)) continue;
-      for (const [nome, n] of Object.entries(verso)) if (nome) conta.set(nome, (conta.get(nome) ?? 0) + n);
+      // «[[Magda]] mente, nella [[Casa]]» per Obsidian è un link solo: i due nomi si contano più sotto.
+      for (const [nome, n] of Object.entries(verso))
+        if (nome && !nome.includes("]]")) conta.set(nome, (conta.get(nome) ?? 0) + n);
     }
     // Una scheda può citare un nome dentro una frase: Obsidian quei link non li conta.
     for (const n of note.values())

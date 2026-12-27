@@ -1,6 +1,6 @@
 // CONTENUTI PROPRI: una classe, una specie, un incantesimo scritti da chi usa il vault, o copiati da un manuale che possiede.
 // Ognuno è una nota: nelle proprietà i dati, sotto il testo. Qui la nota diventa una voce del catalogo, uguale alle altre.
-import { leggiBlocco, scriviBlocco } from "./blocco";
+import { chiusa, leggiBlocco, ricuci, scriviBlocco, voceDi } from "./blocco";
 import { piano, type Raccolta, type Voce } from "./catalogo";
 import type { IdTipo } from "./entita";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
@@ -313,30 +313,66 @@ export function inVoce(x: Proprio, id: string): Voce {
 
 // --- Da un testo incollato ---
 const SCUOLE = /\b(abiurazione|ammaliamento|divinazione|evocazione|illusione|invocazione|necromanzia|trasmutazione)\b/i;
+/** Un elenco spezzato: finisce con una virgola, una congiunzione o una parentesi aperta. */
+const CONTINUA = /(?:[,;(]|\s(?:e|o|di|da|a|fra|tra|il|la)|\([^)]*)$/i;
 /** Riconosce i dati in un testo copiato da un manuale: «Gittata: 18 metri». Quello che non riconosce resta nel testo. */
 export function dalTesto(genere: string, incollato: string): { valori: Record<string, string>; testo: string } {
   const g = genereDi(genere),
     valori: Record<string, string> = {},
     resto: string[] = [];
-  for (const riga of incollato.replace(/\r/g, "").split("\n")) {
+  let ultimo = "";
+  const righe = incollato
+    .replace(/\r/g, "")
+    .split("\n")
+    // In cima, una parentesi aperta e chiusa a capo: «molto rara (richiede» / «sintonia)».
+    .reduce<string[]>((o, x) => {
+      if (o.length && o.length < 4 && /\([^)]*$/.test(o.at(-1)!) && x.includes(")")) o[o.length - 1] += ` ${x.trim()}`;
+      else o.push(x);
+      return o;
+    }, []);
+  for (const riga of righe) {
     const nuda = riga.replace(/\*\*/g, "").trim(),
       // «Gittata: 18 m» ovunque; «Gittata 18 m» solo se l'etichetta era in grassetto.
       m = /^([^:.]{2,45}):\s*(.+)$/.exec(nuda) ?? /^\*\*([^*]{2,45})\*\*\s*(.+)$/.exec(riga.trim()),
       campo =
         m && g?.campi.find((x) => !valori[x.chiave] && (x.detto?.test(m[1]!.trim()) || piano(x.nome) === piano(m[1]!)));
     if (m && campo) {
-      valori[campo.chiave] = m[2]!.trim().replace(/\.$/, "");
+      ultimo = campo.chiave;
+      valori[ultimo] = m[2]!.trim().replace(/\.$/, "");
       continue;
     }
-    // «Anello, molto raro (richiede sintonia)».
-    if (genere === "oggetto" && !valori.rarita && nuda.length < 120) {
-      const rarita = /^([^,.]+),\s*(non comune|comune|molto raro|raro|leggendario)\b/i.exec(
-        nuda.replace(/\brara\b/gi, "raro"),
-      );
-      if (rarita) {
-        valori.categoria ??= minuscola(rarita[1]!.trim());
-        valori.rarita = rarita[2]!.toLowerCase();
+    // «Forza, Destrezza,» a capo «Carisma»: l'elenco continua.
+    const prima = ultimo && valori[ultimo];
+    if (prima && nuda && !m && (CONTINUA.test(prima) || /^[a-zà-ù]/.test(nuda))) {
+      valori[ultimo] = `${prima} ${nuda.replace(/\.$/, "")}`;
+      continue;
+    }
+    ultimo = "";
+    // «Anello, molto raro (richiede sintonia)», «Arma (spada lunga), leggendaria».
+    if (genere === "oggetto" && valori.rarita === undefined && nuda.length < 140) {
+      const x =
+        /^([^,.(]+(?:\([^)]*\))?),\s*(?:rarità\s+)?(non comune|comune|molto rar[oa]|rar[oa]|leggendari[oa]|artefatto|variabile)(?![a-zà-ù])/i.exec(
+          nuda,
+        );
+      if (x) {
+        const quale = x[2]!.toLowerCase().replace(/a$/, "o"),
+          suo = RARITA.includes(quale);
+        // Un artefatto, o una rarità che varia, non è fra quelle da scegliere: resta scritto nella categoria.
+        valori.categoria ??= minuscola(x[1]!.trim()) + (suo ? "" : `, ${x[2]!.toLowerCase()}`);
+        valori.rarita = suo ? quale : "";
         valori.sintonia ??= SINTONIA.test(nuda) ? "sì" : "no";
+        continue;
+      }
+    }
+    // «Talento origine», «Talento generale (prerequisito: livello 4)».
+    if (genere === "talento" && !valori.categoria && nuda.length < 140) {
+      const x =
+        /^(talento\b[^(.:]{0,40}|dono \p{L}+|stile di combattimento)\s*(?:\((?:prerequisit[oi]:?\s*)?([^)]+)\))?$/iu.exec(
+          nuda,
+        );
+      if (x) {
+        valori.categoria = x[1]!.trim().toLowerCase();
+        if (x[2]) valori.prerequisito ??= x[2].trim();
         continue;
       }
     }
@@ -363,11 +399,29 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
   }
   return {
     valori,
-    testo: resto
+    testo: coiNomi(genere, resto)
       .join("\n")
       .replace(/\n{3,}/g, "\n\n")
       .trim(),
   };
+}
+/** Copiando da un PDF il grassetto si perde: i nomi dei privilegi e dei tratti lo ritrovano, e così il catalogo li riconosce. */
+function coiNomi(genere: string, righe: string[]): string[] {
+  if (righe.some((r) => /^\s*\*\*[^*]+\*\*/.test(r))) return righe;
+  if (["classe", "sottoclasse"].includes(genere))
+    return righe.map((r) => {
+      const m = /^\s*(?:(\d{1,2})\s*[º°ª]?\s*livello|livello\s+(\d{1,2}))\s*[:.–-]\s*([^.:]{2,70})[.:]?\s*(.*)$/i.exec(
+        r,
+      );
+      return m ? `\n**${m[1] ?? m[2]}º livello: ${m[3]!.trim()}.** ${m[4]!}`.trimEnd() : r;
+    });
+  if (genere !== "specie") return righe;
+  let finita = true;
+  return ricuci(righe).map((r) => {
+    const x = voceDi(r.trim(), finita);
+    finita = !r.trim() || chiusa(r.trim());
+    return x ? `\n**${x.nome}.** ${x.testo}`.trimEnd() : r;
+  });
 }
 /** Una voce del catalogo da cui partire: gli stessi dati, da cambiare. */
 export function daVoce(v: Voce): Proprio | null {

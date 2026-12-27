@@ -93,6 +93,36 @@ test("si legge un mostro come lo scrivono i manuali del 2024", () => {
   );
   assert.deepEqual([g.azioni[0].nome, g.azioni_bonus[0].nome], ["Lama di sale (ricarica 5-6)", "Passo di nebbia"]);
 });
+test("i casi difficili dei manuali: nomi spezzati, titoli col punto, voci senza testo", () => {
+  const { gioco: g } = leggiBlocco(`Dr. Corvo, detto "Ago"
+Umanoide Medio (Umano), Caotico Neutrale
+CA 14 Iniziativa +2 (12)
+PF 30 (4d8 + 12)
+GS 2 (PE 450; BC +2)
+Tratti
+Ultima parola (Tratto Mitico; si ricarica dopo un riposo breve o
+lungo). Se scende a 0 punti ferita, resta a 1.
+Anfibio.
+Resistenza Leggendaria (3/Giorno). Se fallisce, può riuscire.
+Non Puoi Sfuggire alla Legge. Insegue chi scappa.
+All'inizio del suo turno, il Dr. Corvo ride. Poi smette.
+Azioni
+Lama. Tiro per colpire: +4. Colpito: 5 (1d6 + 2) danni.
+Tiro salvezza riuscito a metà. Niente altro.`) as { gioco: Record<string, any> };
+  assert.equal(g.ca, 14);
+  assert.deepEqual(
+    g.tratti.map((x: any) => x.nome),
+    [
+      "Ultima parola (Tratto Mitico; si ricarica dopo un riposo breve o lungo)",
+      "Anfibio",
+      "Resistenza Leggendaria (3/Giorno)",
+      "Non Puoi Sfuggire alla Legge",
+    ],
+  );
+  assert.equal(g.azioni.length, 1);
+  const sciame = leggiBlocco("Sciame medio di bestie minuscole, senza allineamento\nCA 12").gioco;
+  assert.deepEqual([sciame.creatura, sciame.taglia], ["sciame", "media"]);
+});
 test("un testo che non è un blocco non inventa statistiche", () => {
   const { gioco, resto } = leggiBlocco("Una bestia che vive nel faro.\nNessuno l'ha vista.");
   assert.deepEqual(gioco, {});

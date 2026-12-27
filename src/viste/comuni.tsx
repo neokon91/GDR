@@ -1,6 +1,6 @@
 import { Component, getLinkpath, MarkdownRenderer, setIcon } from "obsidian";
-import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { createContext, type ComponentChildren } from "preact";
+import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
@@ -31,10 +31,31 @@ export function Icona({ nome }: { nome: string }) {
   return <span class="gdr-icona" ref={r} aria-hidden="true" />;
 }
 
-/** Ridisegna quando il mondo cambia. */
+/** L'elemento in cui è disegnato tutto il resto: dice se la sua scheda è quella davanti. */
+export const Vista = createContext<HTMLElement | null>(null);
+const inSecondoPiano = (el: HTMLElement | null): boolean => {
+  const foglia = el?.closest<HTMLElement>(".workspace-leaf");
+  return !!foglia && !foglia.isShown();
+};
+/** Ridisegna quando il mondo cambia. In una scheda che non si vede aspetta: lo fa quando torna davanti. */
 export function useMondo(p: Nucleo): number {
-  const [n, setN] = useState(0);
-  useEffect(() => p.ascolta(() => setN((x) => x + 1)), [p]);
+  const [n, setN] = useState(0),
+    el = useContext(Vista);
+  useEffect(() => {
+    let arretrato = false;
+    const ridisegna = () => {
+      arretrato = inSecondoPiano(el);
+      if (!arretrato) setN((x) => x + 1);
+    };
+    const { workspace } = p.app,
+      via = p.ascolta(ridisegna),
+      torna = () => arretrato && ridisegna(),
+      eventi = [workspace.on("active-leaf-change", torna), workspace.on("layout-change", torna)];
+    return () => {
+      via();
+      for (const e of eventi) workspace.offref(e);
+    };
+  }, [p, el]);
   return n;
 }
 

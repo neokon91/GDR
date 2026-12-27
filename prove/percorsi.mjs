@@ -2542,6 +2542,42 @@ prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apr
   );
 });
 
+prova("un'avventura parte con le sue note, senza quelle di un manuale, e arriva in un altro mondo", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    const c = (t, x, f) => n.note.crea(t, x, f);
+    await c("luogo", "Cava di prova", { genere: "natura" });
+    await c("creatura", "Verme di prova", { fonte: "Bestiario di prova, p. 9", si_trova_in: ["[[Cava di prova]]"] });
+    await c("personaggio", "Mina di prova", { genere: "comparsa" });
+    await c("avventura", "Sotto la cava", {
+      stato: "in corso",
+      in_breve: "Il [[Verme di prova]] si sveglia",
+      contro: ["[[Verme di prova]]", "[[Mina di prova]]"],
+      scene: ["[x] L'ingresso della [[Cava di prova]]", "Il pozzo"],
+    });
+  });
+  await attendi(1800);
+  await nota("Sotto la cava");
+  await qui("button", { hasText: "Condividi con un master" }).click();
+  const m = pagina.locator(".modal");
+  await m.getByText("Restano fuori, perché vengono da un manuale: Verme di prova").waitFor();
+  await m.getByRole("button", { name: "Crea il file con 3 note" }).click();
+  await attendi(1500);
+  const json = await dentro(() => app.vault.adapter.read("Documenti/Sotto la cava, avventura.json"));
+  assert.doesNotMatch(json, /Bestiario/);
+  // Torna nello stesso mondo: i nomi ci sono già, e arriva una copia.
+  await dentro((n, j) => n.pacchi.apri(j, "prova.json"), json);
+  await m.getByText("Nomi che hai già").waitFor();
+  await m.getByRole("button", { name: "Aggiungi al mondo" }).click();
+  await attendi(2500);
+  const fm = await dentro(() => app.metadataCache.getFileCache(app.workspace.getActiveFile()).frontmatter);
+  assert.equal(await dentro(() => app.workspace.getActiveFile().basename), "Sotto la cava (Sotto la cava)");
+  assert.equal(fm.stato, "in preparazione");
+  assert.equal(fm.in_breve, "Il Verme di prova si sveglia");
+  assert.deepEqual(fm.contro, ["[[Mina di prova (Sotto la cava)]]"]);
+  assert.deepEqual(fm.scene, ["L'ingresso della [[Cava di prova (Sotto la cava)]]", "Il pozzo"]);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

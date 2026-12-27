@@ -8,7 +8,7 @@ import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
-import { ConLink, Icona, LinkNota, Sezione, useMondo } from "./comuni";
+import { ConLink, Icona, LinkNota, Sezione, useMondo, Vista } from "./comuni";
 import { DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
 import { Riga, Sfoglia } from "./sfoglia";
@@ -44,9 +44,11 @@ export class VistaHome extends ItemView {
   async onOpen() {
     this.contentEl.empty();
     render(
-      <Riparo>
-        <Home p={this.p} />
-      </Riparo>,
+      <Vista.Provider value={this.contentEl}>
+        <Riparo>
+          <Home p={this.p} />
+        </Riparo>
+      </Vista.Provider>,
       this.contentEl,
     );
   }

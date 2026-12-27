@@ -2,6 +2,7 @@
 import { Notice, type TFile } from "obsidian";
 import { alPlurale, leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";
+import { ePacco } from "../cuore/pacco";
 import { esporta, genereDi, inVoce, MIO, SUOI, leggiProprio, proprieta, type Proprio } from "../cuore/propri";
 import { scriviGioco } from "../cuore/gioco";
 import { rendi } from "../cuore/modelli";
@@ -207,7 +208,10 @@ export class Contenuti {
       const f = i.files?.[0];
       if (!f) return;
       try {
-        await this.installa(await f.text(), f.name);
+        const json = await f.text();
+        // Dallo stesso posto si può scegliere anche il file di un'avventura.
+        if (ePacco(json)) return this.p.pacchi.apri(json, f.name);
+        await this.installa(json, f.name);
       } catch (e) {
         new Notice(`«${f.name}»: ${(e as Error).message}.`);
       }

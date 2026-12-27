@@ -14,7 +14,7 @@ const TIPI: [string, RegExp][] = [
   ["gigante", /\bgigant[ei]\b/i],
   ["immondo", /\bimmond[oi]\b/i],
   ["melma", /\bmelm[ae]\b/i],
-  ["mostruosità", /\bmostruosità(?![a-zà-ù])/i],
+  ["mostruosità", /\bmostruosit[àa](?![a-zà-ù])/i],
   ["umanoide", /\bumanoid[ei]\b/i],
   ["vegetale", /\bvegetal[ei]\b/i],
 ];
@@ -50,7 +50,7 @@ const RIGHE: [string, RegExp][] = [
   ["tiri_salvezza", /^Tiri salvezza\b/i],
   ["abilita", /^Abilità(?![a-zà-ù])/i],
   ["vulnerabilita", /^Vulnerabilità(?![a-zà-ù])(?: a[li]? dann[oi])?/i],
-  ["resistenze", /^Resistenz[ae]\b(?: a[li]? dann[oi])?/i],
+  ["resistenze", /^Resistenz[ae]\b(?! (?:leggendari|alla magia|magic))(?: a[li]? dann[oi])?/i],
   ["condizioni", /^Immunità alle condizioni\b/i],
   ["immunita", /^Immunità(?![a-zà-ù])(?: a[li]? dann[oi])?/i],
   ["sensi", /^Sensi\b/i],
@@ -65,7 +65,43 @@ const coppie = (s: string): [string, number][] =>
 const carattere = (s: string) => SEI.find((k) => k.startsWith(s.toLowerCase().slice(0, 3)));
 /** Con che cosa comincia una frase, e non il nome di un'azione. */
 const FRASE =
-  /^(?:il|lo|la|l'|i|gli|le|un|uno|una|un'|se|ogni|quando|finché|dopo|prima|qualsiasi|questo|questa|colpito|mancato|fallimento|successo|altrimenti|inoltre|in|al|alla|a|non|può|per|con|una volta|tutte|tutti|entrambi|ciascuna|essa|esso)(?:\s|$)/i;
+  /^(?:(?:all|dall|nell|sull|dell|un|l)['’]|(?:il|lo|la|i|gli|le|un|uno|una|se|ogni|quando|finché|dopo|prima|qualsiasi|questo|questa|colpito|mancato|fallimento|successo|tiro salvezza|tiro per colpire|altrimenti|inoltre|in|al|alla|a|non|può|per|con|una volta|tutte|tutti|entrambi|ciascuna|essa|esso)(?:\s|$))/i;
+/** «Dr. Hess»: il punto non chiude il nome. */
+const ABBREVIATO = /(?:^|\s)(?:dr|dott|sig|es|ecc|art|pag|p|n)$/i;
+/** «Multiattacco. Il goblin…»: il nome e quello che segue. `finita`: la riga prima si era chiusa. */
+export function voceDi(r: string, finita: boolean): { nome: string; testo: string } | null {
+  if (!finita) return null;
+  const m = /^([A-ZÀ-Ý][^.:?]{1,70}?(?:\([^)]*\))?)\.(?:\s+(\S.*))?$/.exec(r);
+  if (!m || ABBREVIATO.test(m[1]!)) return null;
+  // «Non Puoi Sfuggire alla Legge» comincia come una frase, ma le maiuscole dicono che è un nome.
+  const lunghe = m[1]!
+      .replace(/\([^)]*\)/, "")
+      .split(/[\s'’]+/)
+      .filter((x) => x.length > 4),
+    maiuscole = lunghe.length > 1 && lunghe.every((x) => /^[A-ZÀ-Ý]/.test(x));
+  if (!maiuscole && FRASE.test(m[1]!)) return null;
+  return m[1]!
+    .replace(/\([^)]*\)/, "")
+    .trim()
+    .split(/\s+/).length <= 7
+    ? { nome: m[1]!.trim(), testo: m[2] ?? "" }
+    : null;
+}
+export const chiusa = (r: string): boolean => /[.!?):]\*?$/.test(r);
+/** Un nome con una parentesi spezzata a fine riga: «Ira della natura (si ricarica dopo un riposo» / «breve). Quando…». */
+export const ricuci = (righe: string[]): string[] =>
+  righe.reduce<string[]>((o, x) => {
+    const su = o.at(-1);
+    if (
+      su &&
+      /^\**[A-ZÀ-Ý][^.:(]{1,60}\([^)]*$/.test(su.trim()) &&
+      x.includes(")") &&
+      (o.length < 2 || !o.at(-2)!.trim() || chiusa(o.at(-2)!.trim()) || o.at(-2)!.length < 25)
+    )
+      o[o.length - 1] = `${su.trimEnd()} ${x.trim()}`;
+    else o.push(x);
+    return o;
+  }, []);
 
 /** Le sei caratteristiche, e i tiri salvezza dove il manuale li scrive accanto. */
 function sei(t: string): { valori: Dati; salvezze: Dati; via: string } {
@@ -101,23 +137,14 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
   const pulito = incollato.replace(/\r/g, "").replace(/([a-zà-ù])-\n([a-zà-ù])/g, "$1$2"),
     inGrassetto = /^\s*\*{2,3}[^*\n]+[.]\s*\*{2,3}/m.test(pulito);
   // Prima della prima voce con un nome stanno i dati; il resto è diviso in sezioni.
-  const righe = pulito.split("\n"),
+  const righe = ricuci(pulito.split("\n")),
     sezioneDi = (r: string) => SEZIONI.find(([, re]) => re.test(r.replace(/[#*_:]/g, "").trim()))?.[0];
   const voce = (r: string, finita: boolean): { nome: string; testo: string } | null => {
     const g = /^\*{2,3}([^*]+?)[.]?\s*\*{2,3}\s*[.]?\s*(.*)$/.exec(r);
     // «**Colpito:**» è un pezzo dell'azione, non un'altra azione.
     if (g?.[1]!.trim().endsWith(":")) return null;
     if (g) return { nome: g[1]!.trim(), testo: g[2]! };
-    if (inGrassetto || !finita) return null;
-    const m = /^([A-ZÀ-Ý][^.:!?]{1,70}?(?:\([^)]*\))?)\.\s+(\S.*)$/.exec(r);
-    return m &&
-      !FRASE.test(m[1]!) &&
-      m[1]!
-        .replace(/\([^)]*\)/, "")
-        .trim()
-        .split(/\s+/).length <= 7
-      ? { nome: m[1]!.trim(), testo: m[2]! }
-      : null;
+    return inGrassetto ? null : voceDi(r, finita);
   };
   const primaSezione = righe.findIndex((r) => sezioneDi(r)),
     testa = righe.slice(0, primaSezione < 0 ? undefined : primaSezione),
@@ -147,15 +174,21 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
       dati[ultimo] = liscia.replace(come[1], "").replace(/^[\s:.]+/, "");
       continue;
     }
-    const tipo = TIPI.find(([, re]) => re.test(liscia)),
+    const sciame = /\bsciame\b/i.test(liscia),
+      // Uno sciame senza altro è di bestie.
+      tipo = TIPI.find(([, re]) => re.test(liscia)) ?? (sciame ? TIPI.find(([k]) => k === "bestia") : undefined),
       taglie = TAGLIE.filter(([, re]) => re.test(liscia)).sort((a, b) => liscia.search(a[1]) - liscia.search(b[1]));
     if (!genere && !ultimo && tipo && taglie.length && liscia.length < 120) {
       genere = tipo[0];
-      gioco.creatura = /\bsciame\b/i.test(liscia) ? "sciame" : genere;
-      gioco.taglia = taglie.map(([k]) => k).join(" o ");
+      gioco.creatura = sciame ? "sciame" : genere;
+      // «Sciame medio di bestie minuscole»: conta quella dello sciame.
+      gioco.taglia = (sciame ? taglie.slice(0, 1) : taglie).map(([k]) => k).join(" o ");
       continue;
     }
-    if (entrate.length || voce(r, true)) entrate.push(r);
+    // La prima riga è il nome della creatura, anche se ha un punto: «Dr. Hess».
+    const x = i > 0 || r.startsWith("**") ? voce(r, true) : null;
+    // Un nome senza testo conta solo dopo i dati: prima, «Nessuno l'ha vista.» è una frase.
+    if (entrate.length || (x && (x.testo || Object.keys(dati).length))) entrate.push(r);
     // Una riga di dati andata a capo.
     else if (ultimo && !sezioneDi(r)) dati[ultimo] += ` ${liscia}`;
     // La prima riga è il nome: sta già altrove.
@@ -215,7 +248,7 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
     // «Il drago può effettuare 3 azioni leggendarie…»: l'introduzione della sezione.
     else if (dove === "azioni_leggendarie") qui.push({ nome: "Come si usano", testo: r });
     else resto.push(r);
-    finita = /[.!?):]\*?$/.test(r);
+    finita = chiusa(r);
   }
   for (const [k, v] of Object.entries(suoi)) if (v.length) gioco[k] = v;
   return { gioco, genere, resto: resto.join("\n") };

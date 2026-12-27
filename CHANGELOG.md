@@ -10,6 +10,7 @@ In preparazione.
 - **Carattere a caso:** paure, credenze, legami, difetti, limiti morali e altro, per i personaggi dei giocatori e per i PNG. Si tira tutto insieme o una riga per volta, e pesca anche dal tuo mondo. Una nota Tabella chiamata «Paure» o «Credenze» prende il posto delle voci pronte.
 - **Numeri del gruppo:** una griglia sola per copiare le schede di tutti i giocatori.
 - **Schema delle scene:** in un'avventura, le scene e gli indizi che portano dall'una all'altra diventano un disegno. Segna le scene a cui non porta niente e quelle con un indizio solo, e da lì aggiungi l'indizio che manca. Anche «Da completare» e la stampa dell'avventura ne tengono conto.
+- **Condividi un'avventura:** un file con l'avventura e le sue note, da dare a un altro master. Scegli che cosa parte; restano fuori quello che è già successo al tuo gruppo e quello che viene da un manuale. Si apre con il comando «Importa un'avventura», che avvisa quando un nome c'è già.
 - **Esagoni con fiumi, strade e mare:** si disegnano trascinando, arrivano dalla mappa di Azgaar o nascono a caso. Il terreno a caso può avere una costa, un'isola o un arcipelago. «Collega i luoghi» traccia le strade per il terreno più facile, e il gruppo le segue quando fa prima.
 - **Popola la regione:** una scoperta a caso in un esagono vuoto su tre, da tenere o cambiare.
 - **Nebbia in Atlas:** la mappa a esagoni portata in Atlas nasce coperta, tranne dove il gruppo è stato. «Aggiorna la nebbia in Atlas» scopre gli esagoni nuovi.
@@ -17,6 +18,11 @@ In preparazione.
 - **Varianti:** «Crea una variante» parte da una voce dell'SRD e ti lascia cambiare tutto. L'originale resta, con la sua attribuzione.
 - **Condividi i tuoi contenuti:** dalle impostazioni, un file da dare a un altro master. Quello che viene da un manuale resta fuori.
 - **Campi nuovi:** «Credenza» e «Legame», nella personalità.
+
+**Correzioni**
+
+- Con molte note il vault risponde più in fretta: le schede che non hai davanti si aggiornano quando ci torni. Provato con 5.000 note, anche alla velocità di un telefono.
+- «Note da creare» non propone più come nome solo una frase che comincia e finisce con un link.
 
 ## 0.5.0
 

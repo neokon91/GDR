@@ -3,6 +3,7 @@ import { giaDetto } from "../cuore/avventure";
 import { leggiRighe } from "../cuore/meccaniche";
 import { leggibile } from "../cuore/modello";
 import { testo } from "../cuore/valori";
+import { FinestraCondividi } from "../finestre/pacco";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, ConLink, Icona, LinkNota } from "./comuni";
@@ -98,6 +99,13 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
         onClick={() => void p.riepiloghi.avventura(nota)}
       >
         <Icona nome="printer" /> Stampa l'avventura
+      </button>
+      <button
+        class="gdr-lieve gdr-piccolo"
+        title="Un file con l'avventura e le sue note, da aprire in un altro vault"
+        onClick={() => new FinestraCondividi(p, nota).open()}
+      >
+        <Icona nome="share-2" /> Condividi con un master
       </button>
       {avventure.daChiudere(nota) && !chiude && <p>Le sue missioni sono tutte chiuse. Com'è finita?</p>}
       {chiude ? (

@@ -12,6 +12,7 @@ import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
+import { Pacchi } from "./servizi/pacchi";
 import { Avventure } from "./servizi/avventure";
 import { Annulla } from "./servizi/annulla";
 import { Atlas } from "./servizi/atlas";
@@ -54,6 +55,7 @@ import { TempoReale } from "./servizi/tempo-reale";
 import { Tabelle } from "./servizi/tabelle";
 import { nomeFile } from "./cuore/modello";
 import { BLOCCHI } from "./viste/blocchi";
+import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 
@@ -159,6 +161,7 @@ export default class Nucleo extends Plugin {
   agganci = new Agganci(this);
   qui = new Qui(this);
   avventure = new Avventure(this);
+  pacchi = new Pacchi(this);
   reputazione = new Reputazioni(this);
   dadi = new Dadi(this);
   sito = new Sito(this);
@@ -306,6 +309,7 @@ export default class Nucleo extends Plugin {
       },
     });
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
+    comando("importa-avventura", "Importa un'avventura", () => this.pacchi.scegli());
     comando("contenuto", "Aggiungi un contenuto al catalogo", () => new FinestraProprio(this).open());
     comando("annulla", "Annulla l'ultima modifica di una scheda", () => this.annulla.ultima());
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
@@ -348,7 +352,13 @@ export default class Nucleo extends Plugin {
       e.stopPropagation();
       void this.annulla.ultima();
     });
-    const disegna = (path: string) => render(<Riparo key={path}>{cosa(path)}</Riparo>, el);
+    const disegna = (path: string) =>
+      render(
+        <Vista.Provider value={el}>
+          <Riparo key={path}>{cosa(path)}</Riparo>
+        </Vista.Provider>,
+        el,
+      );
     // Se la nota cambia nome mentre è aperta, Obsidian non rifà i blocchi: resterebbero su quella di prima.
     let path = ctx.sourcePath;
     figlio.registerEvent(

@@ -9,7 +9,7 @@ import { RIQUADRI, VISTA_MASTER, type Riquadro } from "../servizi/master";
 import { FinestraNumeri } from "../finestre/creazione";
 import { TempoVero } from "./al-tavolo";
 import { Breve } from "./breve";
-import { Aggiungi, Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
+import { Aggiungi, Icona, LinkNota, Md, Sezione, useMondo, Vista } from "./comuni";
 import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -34,9 +34,11 @@ export class VistaMaster extends ItemView {
   async onOpen() {
     this.contentEl.empty();
     render(
-      <Riparo>
-        <Schermo p={this.p} />
-      </Riparo>,
+      <Vista.Provider value={this.contentEl}>
+        <Riparo>
+          <Schermo p={this.p} />
+        </Riparo>
+      </Vista.Provider>,
       this.contentEl,
     );
   }
