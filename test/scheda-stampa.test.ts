@@ -62,3 +62,8 @@ test("un incantatore ha sul foglio gli slot da barrare e gli incantesimi pronti"
   assert.match(h, /<b>Trucchetti<\/b> Luce/);
   assert.doesNotMatch(h, /Slot usati|Slot incantesimo/);
 });
+
+test("le risorse di classe si barrano a matita", () => {
+  const h = paginaScheda({ ...vuoto, numeri: { classe: "Barbaro" }, risorse: [["Ira", 3]] }, modulo("dnd55"));
+  assert.match(h, /Ira (?:<i><\/i>){3}<\/span>/);
+});

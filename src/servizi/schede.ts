@@ -1,4 +1,5 @@
 // LA SCHEDA DA STAMPARE: raccoglie i numeri, gli oggetti e quello che i giocatori sanno già. I campi riservati restano fuori.
+import { risorseDi } from "../cuore/attivita";
 import { MODIFICATO } from "../cuore/propri";
 import { Notice } from "obsidian";
 import { leggibile, nomeFile, senzaLink } from "../cuore/modello";
@@ -74,6 +75,10 @@ export class Schede {
         frase: campo(n, "in_breve"),
         numeri: qui.numeri(n),
         magia: this.magia(n),
+        risorse: risorseDi(contenuti.voci(), qui.numeri(n)).map((r) => [
+          r.dado ? `${r.nome} (${r.dado})` : r.nome,
+          r.quante,
+        ]),
         carattere: [...DI_LUI, ...(riservati ? RISERVATI : [])].flatMap((k): [string, string][] => {
           const v = riservati && RISERVATI.includes(k) ? senzaLink(testo(n.fm[k])) : campo(n, k);
           return v ? [[this.nome(k), v]] : [];

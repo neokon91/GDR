@@ -2865,6 +2865,51 @@ prova("una classe spende le sue risorse, un riposo le rende, e un incantesimo si
   });
 });
 
+prova("senza Atlas un avversario si gioca dallo scontro", async () => {
+  const { dentro, attendi, pagina, qui } = o;
+  const m = pagina.locator(".modal");
+  await dentro(async (n) => {
+    for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
+    await new Promise((ok) => setTimeout(ok, 800));
+    await app.plugins.disablePlugin("atlas-vtt");
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    const f = await n.note.crea("scontro", "Agguato sul tetto");
+    await n.scontri.schieraScritto(f.path, "Sacerdote");
+    await n.scontri.schieraScritto(f.path, "Drago rosso adulto");
+    await n.note.apri(f, true);
+  });
+  try {
+    await attendi(2000);
+    await qui('button[aria-label="Sacerdote: azioni"]').click();
+    await m.getByRole("button", { name: "Vantaggio", exact: true }).click();
+    await m.getByRole("button", { name: "Attacco +5" }).first().click();
+    const tiro = () => dentro((n) => ({ f: n.dadi.ultimi[0].formula, nome: n.dadi.ultimi[0].nome }));
+    assert.deepEqual(await tiro(), { f: "2d20kh1+5", nome: "Sacerdote: Mazza, attacco" });
+    // Il vantaggio vale una volta; il critico raddoppia i dadi e non il bonus.
+    await m.getByRole("button", { name: "Attacco +5" }).first().click();
+    assert.equal((await tiro()).f, "1d20+5");
+    await m.getByText("Danni critici").click();
+    await m.getByRole("button", { name: "2d6+3 contundenti" }).click();
+    assert.equal((await tiro()).f, "2d6+3");
+    await pagina.keyboard.press("Escape");
+    await qui('button[aria-label="Drago rosso adulto: azioni"]').click();
+    await m.getByText("Tiro salvezza su destrezza, CD 21").waitFor();
+    await m.getByRole("button", { name: "Ricarica" }).first().click();
+    assert.match(await dentro((n) => n.dadi.ultimi[0].detto), /disponibile/);
+    if (process.env.FOTO) await pagina.screenshot({ path: process.env.FOTO });
+    await pagina.keyboard.press("Escape");
+  } finally {
+    await dentro(async (n) => {
+      n.dati.gioco = n.schermo.prima;
+      await n.config.carica();
+      await app.plugins.enablePlugin("atlas-vtt");
+    });
+    await attendi(3000);
+  }
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

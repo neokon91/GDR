@@ -1,3 +1,5 @@
+import { azioniDi } from "../cuore/azioni";
+import { FinestraAzioni } from "../finestre/azioni";
 import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
@@ -102,6 +104,10 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
   const voce = c.voce ? p.contenuti.voce(c.voce) : null;
   // Un nome che non è nessuno non ha numeri: si propone chi gli somiglia.
   const forse = voce || c.nota ? [] : p.scontri.simili(c.quanti === "1" ? c.nome : `${c.nome} x${c.quanti}`);
+  // Con Atlas si gioca lì, dal token. Senza, sul telefono, le azioni si aprono da qui.
+  const suaNota = c.nota ? p.indice.nota(p.note.risolvi(c.nota, path)?.path ?? "") : null,
+    numeri = p.atlas.api ? {} : (voce?.gioco ?? (suaNota ? p.qui.numeri(suaNota) : {})),
+    gioca = azioniDi(numeri).length > 0;
   const conta = /^\d+$/.test(c.quanti);
   const passo = (di: 1 | -1) => cambia((d) => d.setIn(["combattenti", c.i, "quanti"], cambiaQuanti(c.quanti, di)));
   return (
@@ -158,6 +164,15 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
           </span>
         )}
       </div>
+      {gioca && (
+        <button
+          class="gdr-piccolo"
+          aria-label={`${c.nome}: azioni`}
+          onClick={() => new FinestraAzioni(p, c.nome, numeri, path).open()}
+        >
+          <Icona nome="swords" /> Azioni
+        </button>
+      )}
       <button
         class="gdr-x clickable-icon"
         aria-label={`Rimuovi ${c.nome}`}

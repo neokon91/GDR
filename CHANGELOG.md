@@ -1,5 +1,12 @@
 # Novità
 
+## 0.8.0
+
+In preparazione.
+
+- Azioni dei mostri senza Atlas, per esempio dal telefono: dallo scontro si aprono attacchi, danni, tiri salvezza e ricarica, con vantaggio, svantaggio e danni critici. Sono compresi i mostri aggiunti dall'utente.
+- Risorse di classe nella scheda da stampare.
+
 ## 0.7.0
 
 Personaggi fino al 20º livello, dettagli delle scene, diramazioni delle missioni e nuovi grafici.

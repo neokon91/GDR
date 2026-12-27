@@ -12,8 +12,13 @@ Il vault è compatibile con Obsidian per Android e iOS.
 | Mappe a esagoni e piante            |        Sì        |        Sì        |
 | Immagini per i giocatori            | Seconda finestra | A schermo intero |
 | Atlas VTT                           |        Sì        |        No        |
+| Azioni degli avversari              |     In Atlas     |  Nello scontro   |
 
 Le mappe di Atlas sono visibili nelle schede come immagini, con l'elenco dei luoghi.
+
+## Scontri
+
+Nelle note Scontro, «Azioni» apre la scheda rapida di un avversario: attacchi con vantaggio o svantaggio, danni normali o critici, tiri salvezza e ricarica. I valori sono ricavati dal testo delle azioni, anche per i mostri aggiunti dall'utente. Il pulsante compare quando Atlas non è disponibile.
 
 ## Sincronizzazione
 
