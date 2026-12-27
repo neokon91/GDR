@@ -1,5 +1,6 @@
 // DALLA MAPPA AGLI ESAGONI: un regno di Azgaar, o tutto il mondo, diviso in caselle col terreno che c'è davvero lì sotto.
-import { centro, id, misure, sotto, vicini, type Lettera } from "../esagoni";
+import { centro, id, misure, rive, sotto, type Lettera } from "../esagoni";
+import { aggiungi, intera } from "../percorsi";
 import { MARE } from "./celle";
 import type { Mappa } from "./mappa";
 
@@ -28,6 +29,8 @@ export type Ritaglio = {
   righe: number;
   km: number;
   terreno: Map<string, Lettera>;
+  fiumi: string[][];
+  vie: string[][];
   /** In che esagono cade un punto della mappa, in frazioni; vuoto se sta fuori. */
   dove: (x: number, y: number) => string;
 };
@@ -106,10 +109,31 @@ export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20)
       // In alto mare le celle non ci sono.
       terreno.set(e, quanto > (d.esagono * k * 1.5) ** 2 ? "a" : lettera(chi));
     }
-  // Una pianura sul mare è una costa.
-  const orlo = [...terreno].flatMap(([e, l]) =>
-    l === "p" && vicini(g, e).some((v) => terreno.get(v) === "a") ? [e] : [],
-  );
-  for (const e of orlo) terreno.set(e, "k");
-  return { ...g, km, terreno, dove };
+  rive(g, terreno, () => true);
+  // Fiumi e strade passano dagli esagoni in cui cadono i loro punti; fuori dal ritaglio la linea si interrompe.
+  const inLinea = (punti: ([number, number] | undefined)[]): string[][] =>
+    punti
+      .reduce<string[][]>(
+        (o, p) => {
+          const e = p ? dove(p[0], p[1]) : "";
+          if (!e) o.push([]);
+          else if (o.at(-1)!.at(-1) !== e) o.at(-1)!.push(e);
+          return o;
+        },
+        [[]],
+      )
+      .filter((l) => l.length > 1)
+      .map((l) => intera(g, l));
+  const unite = (tutte: string[][]) =>
+    tutte.sort((a, b) => b.length - a.length).reduce<string[][]>((o, l) => aggiungi(o, l), []);
+  return {
+    ...g,
+    km,
+    terreno,
+    // I rigagnoli di un esagono solo riempirebbero la mappa di trattini.
+    fiumi: unite(m.fiumi.flatMap((f) => inLinea(f.celle.map((c) => t.p[c]))).filter((l) => l.length > 2)),
+    // Le rotte per mare e i sentieri non sono strade.
+    vie: unite(m.strade.filter((s) => /^(?:roads|highways)/.test(s.tipo)).flatMap((s) => inLinea(s.punti))),
+    dove,
+  };
 }

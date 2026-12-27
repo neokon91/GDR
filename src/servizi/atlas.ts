@@ -6,7 +6,15 @@ import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
-import { aEsagoni, conSegnaposti, inScala, iconaDi, leggiSegnaposti, type Posato } from "../cuore/segnaposti";
+import {
+  aEsagoni,
+  conNebbia,
+  conSegnaposti,
+  inScala,
+  iconaDi,
+  leggiSegnaposti,
+  type Posato,
+} from "../cuore/segnaposti";
 import { FinestraSegnaposti } from "../finestre/segnaposti";
 import { notaDellaScena } from "../cuore/pianta";
 import { modelloAtlas } from "../cuore/gioco";
@@ -401,7 +409,9 @@ export class Atlas {
     posati: Posato[],
     larga: number,
     alta: number,
-    altro?: { lungo: number; unita: string } | { esagono: number; x: number; y: number; km: number },
+    altro?:
+      | { lungo: number; unita: string }
+      | { esagono: number; x: number; y: number; km: number; scoperti: Map<string, { x: number; y: number }[]> },
   ): Promise<string | null> {
     let sfondo: string | null = null;
     await this.con(async (api, collectionId) => {
@@ -411,7 +421,9 @@ export class Atlas {
       if (posati.length) await this.riscrivi(scena, (json) => conSegnaposti(json, posati, [], larga, alta));
       if (altro)
         await this.riscrivi(scena, (json) =>
-          "lungo" in altro ? inScala(json, altro.lungo, altro.unita, larga) : aEsagoni(json, altro),
+          "lungo" in altro
+            ? inScala(json, altro.lungo, altro.unita, larga)
+            : conNebbia(aEsagoni(json, altro), altro.scoperti, Date.now(), [larga, alta]),
         );
       sfondo = leggiSegnaposti(await this.p.app.vault.read(scena))?.sfondo ?? null;
       await this.p.note.aggiorna(n.file, (fm) => {
@@ -422,6 +434,9 @@ export class Atlas {
       if (!altro || !("lungo" in altro)) await this.p.note.apri(scena, true);
     });
     return sfondo;
+  }
+  nebbia(scena: TFile, scoperti: Map<string, { x: number; y: number }[]>) {
+    return this.riscrivi(scena, (json) => conNebbia(json, scoperti, Date.now()));
   }
   /** Cambia l'immagine sotto una mappa che c'è già. Falso se la mappa non è più quella. */
   async ridisegna(

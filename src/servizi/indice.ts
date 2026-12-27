@@ -365,7 +365,7 @@ export class Indice {
     return [...new Set(trovati)];
   }
   /** Che cosa manca al mondo per poterci giocare. */
-  daCompletare(senzaNumeri: (n: Nota) => boolean = () => false) {
+  daCompletare(senzaNumeri: (n: Nota) => boolean = () => false, isolate: (n: Nota) => number = () => 0) {
     const orologi = new Map(this.orologi().map((x) => [x.nota.file.path, x.orologio]));
     return lacune(
       this.tutte()
@@ -374,6 +374,7 @@ export class Indice {
           ...n,
           orologio: orologi.get(n.file.path) ?? null,
           senzaNumeri: senzaNumeri(n),
+          isolate: isolate(n),
           indizi: (frase: string) => this.indiziIn(frase, n.file.path).length,
           legami: this.legami(n).map((l) => ({
             id: l.relazione.id,

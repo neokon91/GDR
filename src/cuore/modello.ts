@@ -402,6 +402,7 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
 const PANNELLI = [
   "campagna",
   "avventura",
+  "schema",
   "incontro",
   "influenza",
   "posizione",

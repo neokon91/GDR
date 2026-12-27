@@ -1,4 +1,5 @@
 // LA MAPPA A ESAGONI: nella nota della regione si prepara, al tavolo si percorre. Lo stesso disegno nei due posti.
+import { Notice } from "obsidian";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   cE,
@@ -21,13 +22,21 @@ import { numero, testo, type Dati } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { scriviOre } from "../servizi/esagoni";
+import { aggiungi, intera, senza } from "../cuore/percorsi";
+import { scriviOre, type Linea } from "../servizi/esagoni";
 import { BloccoRotto, BottoneAnnulla, ConLink, Icona, LinkNota, useMondo } from "./comuni";
 import { useLink } from "./link";
 import { Terreno } from "./viaggio";
 
 /** Ogni volta che la nota cambia Obsidian rifà il blocco: come lo si stava usando resta qui. */
-type Uso = { modo: Modo; scelto: string; colore: Lettera | typeof VUOTA };
+type Colore = Lettera | typeof VUOTA | Linea;
+type Uso = { modo: Modo; scelto: string; colore: Colore };
+const LINEE: [Linea, string, string][] = [
+  ["fiumi", "waves", "Fiume"],
+  ["vie", "route", "Strada"],
+  ["gomma", "eraser", "Cancella linee"],
+];
+const eLinea = (c: Colore): c is Linea => LINEE.some(([k]) => k === c);
 const usi = new Map<string, Uso>(),
   dove = new Map<string, { qui: string; x: number; y: number }>();
 
@@ -40,7 +49,7 @@ type PropsMappa = {
   attorno?: number;
   /** Dipingendo: gli esagoni toccati da quando si preme a quando si lascia. */
   dipinto?: (quali: string[]) => void;
-  colore?: Lettera | typeof VUOTA;
+  colore?: Colore;
 };
 const FRECCE: Record<string, (c: number, r: number) => [number, number]> = {
   ArrowLeft: (c, r) => [c - 1, r],
@@ -54,6 +63,11 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore }: PropsMa
   // Quello che si sta dipingendo si vede subito; si scrive una volta sola, alla fine.
   const vista = useMemo(() => {
     if (!bozza.size || !colore) return g;
+    if (colore === "gomma") {
+      const si = (i: string) => bozza.has(i);
+      return { ...g, fiumi: senza(g.fiumi, si), vie: senza(g.vie, si) };
+    }
+    if (eLinea(colore)) return { ...g, [colore]: aggiungi(g[colore], intera(g, [...bozza])) };
     const terreno = new Map(g.terreno);
     for (const i of bozza)
       if (colore === VUOTA) terreno.delete(i);
@@ -319,6 +333,27 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
             </button>
           )}
           <small class="gdr-piano">Scegli un terreno e trascina sulla mappa.</small>
+          <div class="gdr-riga">
+            {LINEE.map(([k, icona, nome]) => (
+              <button key={k} class="gdr-piccolo" aria-pressed={colore === k} onClick={() => setColore(k)}>
+                <Icona nome={icona} /> {nome}
+              </button>
+            ))}
+            {!g.fiumi.length && g.terreno.size > 0 && (
+              <button class="gdr-piccolo" onClick={() => void p.esagoni.scorri(nota, g)}>
+                <Icona nome="dices" /> Fiumi a caso
+              </button>
+            )}
+            {p.esagoni.abitati(nota, g).length > 1 && (
+              <button
+                class="gdr-piccolo"
+                title="Una strada fra i luoghi della mappa, per il terreno più facile"
+                onClick={() => void p.esagoni.unisci(nota, g)}
+              >
+                <Icona nome="waypoints" /> Collega i luoghi
+              </button>
+            )}
+          </div>
         </div>
       )}
       {modo === "misure" && <Misure p={p} nota={nota} g={g} fatto={() => setModo("esplora")} />}
@@ -329,7 +364,8 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
         scelto={modo === "esplora" ? scelto : ""}
         scegli={setScelto}
         {...(modo === "terreno" && {
-          dipinto: (q: string[]) => void p.esagoni.dipingi(nota, g, q, colore),
+          dipinto: (q: string[]) =>
+            void (eLinea(colore) ? p.esagoni.traccia(nota, g, q, colore) : p.esagoni.dipingi(nota, g, q, colore)),
           colore,
         })}
       />
@@ -356,6 +392,24 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
           {p.invia.condivide ? "Condividi" : "Copia come immagine"}
         </button>
+        {g.terreno.size > 0 && (
+          <button
+            class="gdr-lieve gdr-piccolo"
+            title="Una scoperta a caso in un esagono vuoto su tre"
+            onClick={() => popola(p, nota, g)}
+          >
+            <Icona nome="sparkles" /> Popola la regione
+          </button>
+        )}
+        {p.atlas.api && p.esagoni.scena(nota) && (
+          <button
+            class="gdr-lieve gdr-piccolo"
+            title="Nella scena di Atlas si scoprono gli esagoni esplorati. Se è aperta, si chiude e si riapre"
+            onClick={() => void p.esagoni.nebbia(nota, g)}
+          >
+            <Icona nome="cloud-fog" /> Aggiorna la nebbia in Atlas
+          </button>
+        )}
         {p.atlas.api && !testo(nota.fm.mappa) && (
           <button
             class="gdr-lieve gdr-piccolo"
@@ -370,6 +424,19 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
   );
 }
 
+function popola(p: Nucleo, nota: Nota, g: Griglia) {
+  const quali = p.esagoni.daPopolare(g);
+  if (!quali.length) return void new Notice("Non ci sono esagoni vuoti da riempire.");
+  new Conferma(
+    p.app,
+    "Popolare la regione?",
+    [
+      `Aggiungo una scoperta a caso in ${quali.length === 1 ? "un esagono" : `${quali.length} esagoni`}. Quello che hai scritto resta, e puoi annullare.`,
+    ],
+    "Popola",
+    () => void p.esagoni.popola(nota, g, quali),
+  ).open();
+}
 function Misure({ p, nota, g, fatto }: { p: Nucleo; nota: Nota; g: Griglia; fatto: () => void }) {
   const [colonne, setColonne] = useState(String(g.colonne)),
     [righe, setRighe] = useState(String(g.righe)),

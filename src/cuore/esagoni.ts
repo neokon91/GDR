@@ -1,6 +1,7 @@
 // ESAGONI: una regione divisa in caselle da esplorare. Il terreno è scritto a lettere, una riga per ogni fila, così si legge e
 // si corregge anche a mano; il resto è solo dove c'è qualcosa. Puro: disegna e fa i conti, non sa niente di Obsidian.
 import type { Document } from "yaml";
+import { intera } from "./percorsi";
 import { esc } from "./sito";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -49,6 +50,9 @@ export type Esagoni = Gruppo & {
   km: number;
   terreno: Map<string, Lettera>;
   caselle: Map<string, Casella>;
+  /** Linee da un esagono al vicino. */
+  fiumi: string[][];
+  vie: string[][];
 };
 export const MASSIMO = 40;
 
@@ -97,6 +101,8 @@ export function leggiEsagoni(d: Dati, campagna = ""): Esagoni | null {
         return cE(g, i) ? [[i, { luogo: testo(x.luogo), testo: testo(x.testo) }]] : [];
       }),
     ),
+    fiumi: linee(g, d.fiumi),
+    vie: linee(g, d.vie),
     visti,
     qui: cE(g, qui) ? qui : "",
     ore: Math.max(0, numero(suo.ore) ?? 0),
@@ -106,6 +112,18 @@ export function leggiEsagoni(d: Dati, campagna = ""): Esagoni | null {
     passo: PASSI.includes(passo) ? passo : "normale",
   };
 }
+/** «0102 0203 0304», una riga per ogni fiume o strada. */
+const linee = (g: { colonne: number; righe: number }, v: unknown): string[][] =>
+  lista(v)
+    .map((x) =>
+      intera(
+        g,
+        testo(x)
+          .split(/[\s,;>-]+/)
+          .map((i) => i.padStart(4, "0")),
+      ),
+    )
+    .filter((l) => l.length > 1);
 /** Con più campagne ognuna ha la sua esplorazione; finché nessuna ne ha una sua, vale quella scritta prima. */
 function delGruppo(d: Dati, campagna: string): Dati {
   const gruppi = lista(d.gruppi).map(oggetto);
@@ -124,6 +142,7 @@ export function scriviEsagoni(doc: Document, g: Esagoni, campagna = ""): void {
   };
   metti("km", g.km);
   metti("terreno", fileTerreno(g));
+  for (const k of ["fiumi", "vie"] as const) metti(k, g[k].length ? g[k].map((l) => l.join(" ")) : undefined);
   const caselle = [...g.caselle]
     .filter(([i, x]) => cE(g, i) && (x.luogo || x.testo))
     .sort(([a], [b]) => a.localeCompare(b));
@@ -222,7 +241,7 @@ export function ore(km: number, terreno: string, passo: Passo, massimo = ""): nu
 }
 
 // --- Riempire ---
-const caso = (seme: number) => {
+export const caso = (seme: number) => {
   let a = seme >>> 0 || 1;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -238,8 +257,12 @@ export const climaDi = (t: string): Clima =>
     : /\b(gelid|gelat|ghiacc|polar|artic|freddo|rigid.* tutto)/i.test(t)
       ? "freddo"
       : "temperato";
+/** Quanto mare: niente, una costa da un lato, un'isola, un arcipelago. */
+export const MARI = ["niente", "costa", "isola", "arcipelago"] as const;
+export type Mare = (typeof MARI)[number];
+const QUANTO_MARE = { costa: 0.3, isola: 0.45, arcipelago: 0.55 };
 /** Il terreno dove non c'è ancora: a macchie, e d'accordo con quello già messo accanto. */
-export function inventa(g: Esagoni, clima: Clima, seme: number): Map<string, Lettera> {
+export function inventa(g: Esagoni, clima: Clima, seme: number, mare: Mare = "niente"): Map<string, Lettera> {
   const tira = caso(seme),
     /** Un rumore a macchie: la media di qualche punto sparso, pesata da quanto è vicino. */
     macchie = (quante: number) => {
@@ -259,6 +282,23 @@ export function inventa(g: Esagoni, clima: Clima, seme: number): Map<string, Let
     alto = macchie(quante),
     umido = macchie(quante),
     out = new Map(g.terreno);
+  // Il mare prende la sua parte dai posti più bassi: verso un lato, ai bordi, o un po' dappertutto.
+  if (mare !== "niente") {
+    const giro = tira() * 2 * Math.PI,
+      largo = macchie(quante),
+      acqua = (c: number, r: number): number => {
+        const x = (c / Math.max(1, g.colonne - 1)) * 2 - 1,
+          y = (r / Math.max(1, g.righe - 1)) * 2 - 1,
+          n = largo(c, r);
+        if (mare === "costa") return x * Math.cos(giro) + y * Math.sin(giro) + n * 1.2;
+        return mare === "isola" ? Math.hypot(x, y) + n * 0.9 : n + Math.hypot(x, y) * 0.12;
+      },
+      liberi: [string, number][] = [];
+    for (let r = 0; r < g.righe; r++)
+      for (let c = 0; c < g.colonne; c++) if (!out.has(id(c, r))) liberi.push([id(c, r), acqua(c, r)]);
+    liberi.sort((a, b) => b[1] - a[1]);
+    for (const [i] of liberi.slice(0, Math.round(liberi.length * QUANTO_MARE[mare]))) out.set(i, "a");
+  }
   for (let r = 0; r < g.righe; r++)
     for (let c = 0; c < g.colonne; c++) {
       const i = id(c, r);
@@ -290,7 +330,16 @@ export function inventa(g: Esagoni, clima: Clima, seme: number): Map<string, Let
                     : "p",
       );
     }
+  if (mare !== "niente") rive(g, out, (i) => !g.terreno.has(i));
   return out;
+}
+
+/** Una pianura o un deserto sul mare sono una costa. */
+export function rive(g: { colonne: number; righe: number }, t: Map<string, Lettera>, si: (i: string) => boolean): void {
+  const orlo = [...t].flatMap(([i, l]) =>
+    (l === "p" || l === "d") && si(i) && vicini(g, i).some((v) => t.get(v) === "a") ? [i] : [],
+  );
+  for (const i of orlo) t.set(i, "k");
 }
 
 // --- Disegnare ---
@@ -351,6 +400,15 @@ const ANGOLI = Array.from({ length: 6 }, (_, k) => {
   return `${Math.round(R * Math.cos(a) * 100) / 100},${Math.round(R * Math.sin(a) * 100) / 100}`;
 }).join(" ");
 
+/** I sei angoli di un esagono, nel disegno. */
+export const angoli = (i: string): [number, number][] => {
+  const [x, y] = centro(i);
+  return ANGOLI.split(" ").map((a) => {
+    const [dx, dy] = a.split(",").map(Number) as [number, number];
+    return [x + dx, y + dy];
+  });
+};
+
 export type Vista = {
   /** `giocatori`: solo gli esagoni esplorati, e i nomi che conoscono. */
   per: "master" | "giocatori";
@@ -364,6 +422,20 @@ export type Vista = {
   titolo?: string;
 };
 const uno = (n: number) => Math.round(n * 10) / 10;
+/** Una linea che passa per i centri, con le curve morbide. Il fiume si ferma dove il mare comincia. */
+function curva(l: string[], alMare: boolean, serpeggia = false): string {
+  // Un fiume non passa mai per il mezzo esatto: di quanto si scosta dipende dall'esagono, così due fiumi si incontrano.
+  const p = l.map((i): [number, number] => {
+      const [x, y] = centro(i),
+        a = (Number(i) * 2.4) % (2 * Math.PI);
+      return serpeggia ? [x + 9 * Math.cos(a), y + 9 * Math.sin(a)] : [x, y];
+    }),
+    mezzo = (a: [number, number], b: [number, number]) => `${uno((a[0] + b[0]) / 2)} ${uno((a[1] + b[1]) / 2)}`;
+  let d = `M${p[0]!.map(uno).join(" ")}`;
+  for (let i = 1; i < p.length - 1; i++) d += `Q${p[i]!.map(uno).join(" ")} ${mezzo(p[i]!, p[i + 1]!)}`;
+  if (p.length === 2 && alMare) return `${d}L${mezzo(p[0]!, p[1]!)}`;
+  return alMare ? d : `${d}L${p.at(-1)!.map(uno).join(" ")}`;
+}
 
 export function disegna(g: Esagoni, v: Vista): string {
   const giocatori = v.per === "giocatori",
@@ -409,9 +481,30 @@ export function disegna(g: Esagoni, v: Vista): string {
       nomi.push(dove ? `<a href="${esc(dove)}">${t}</a>` : t.replace("<g ", '<g pointer-events="none" '));
     }
   }
+  // Di una linea ai giocatori si mostra il pezzo fra due esagoni esplorati.
+  const pezzi = (tutte: string[][]) => {
+      const conosciuto = (i: string) => si.includes(i) && (!giocatori || g.visti.has(i));
+      return tutte.flatMap((l) =>
+        l
+          .reduce<string[][]>((o, i) => (conosciuto(i) ? o.at(-1)!.push(i) : o.push([]), o), [[]])
+          .filter((x) => x.length > 1),
+      );
+    },
+    segno = (d: string, colore: string, largo: number, altro = "") =>
+      `<path d="${d}" pointer-events="none" fill="none" stroke="${colore}" stroke-width="${largo}" stroke-linecap="round" stroke-linejoin="round"${altro}/>`,
+    percorsi =
+      pezzi(g.fiumi)
+        .map((l) => segno(curva(l, g.terreno.get(l.at(-1)!) === "a", true), "#4f8fa8", 3.4))
+        .join("") +
+      pezzi(g.vie)
+        .map(
+          (l) =>
+            segno(curva(l, false), "#fbf6e8", 4.2) + segno(curva(l, false), "#7a5a3a", 2, ` stroke-dasharray="6 3.5"`),
+        )
+        .join("");
   const visibili = new Set(si),
     // La strada si ferma dove il disegno finisce, e riprende dove rientra.
-    tratti = g.strada
+    orme = g.strada
       .reduce<string[][]>(
         (o, i) => {
           if (visibili.has(i)) o.at(-1)!.push(i);
@@ -425,7 +518,7 @@ export function disegna(g: Esagoni, v: Vista): string {
       const [x, y] = centro(i);
       return `<polygon points="${ANGOLI}" transform="translate(${uno(x)} ${uno(y)}) scale(.95)" pointer-events="none" fill="none" stroke="${colore}" stroke-width="${largo}"/>`;
     };
-  return `<svg class="esagoni" xmlns="http://www.w3.org/2000/svg" viewBox="${uno(x0)} ${uno(y0)} ${larga} ${alta}" width="${larga}" height="${alta}" style="--larga:${larga}px" role="img" aria-label="${esc(v.titolo ?? "Mappa a esagoni")}" font-family="Georgia, serif">${caselle.join("")}${tratti
+  return `<svg class="esagoni" xmlns="http://www.w3.org/2000/svg" viewBox="${uno(x0)} ${uno(y0)} ${larga} ${alta}" width="${larga}" height="${alta}" style="--larga:${larga}px" role="img" aria-label="${esc(v.titolo ?? "Mappa a esagoni")}" font-family="Georgia, serif">${caselle.join("")}${percorsi}${orme
     .map(
       (t) =>
         `<polyline points="${t.map((i) => centro(i).map(uno).join(",")).join(" ")}" pointer-events="none" fill="none" stroke="#8c2f1b" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>`,

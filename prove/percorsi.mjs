@@ -2310,7 +2310,34 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
       (await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"))).terreno.get("0202"),
     );
   assert.equal(await lettera(), "d");
+  // Una strada si traccia trascinando, e la gomma la toglie.
+  const linee = () =>
+    dentro(async (n) => {
+      const g = await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"));
+      return { vie: g.vie, fiumi: g.fiumi.length, piene: [...g.caselle.values()].filter((x) => x.testo).length };
+    });
+  await e.getByRole("button", { name: "Strada", exact: true }).click();
+  const passa = async (...ids) => {
+    for (const [k, i] of ids.entries()) {
+      const b = await e.locator(`[data-id='${i}'] polygon`).first().boundingBox();
+      await pagina.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
+      if (!k) await pagina.mouse.down();
+    }
+    await pagina.mouse.up();
+    await attendi(1200);
+  };
+  await e.locator("[data-id='0405']").first().scrollIntoViewIfNeeded();
+  await passa("0404", "0405", "0406");
+  assert.deepEqual((await linee()).vie, [["0404", "0405", "0406"]]);
+  await e.getByRole("button", { name: "Cancella linee" }).click();
+  await passa("0405");
+  assert.deepEqual((await linee()).vie, []);
   await e.getByRole("button", { name: "Terreno" }).click();
+  const prima = (await linee()).piene;
+  await e.getByRole("button", { name: "Popola la regione" }).click();
+  await pagina.locator(".modal").getByRole("button", { name: "Popola", exact: true }).click();
+  await attendi(1500);
+  assert.ok((await linee()).piene > prima + 20);
 });
 
 prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempie in una griglia", async () => {
@@ -2472,6 +2499,48 @@ prova(
     });
   },
 );
+
+prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apre la strada", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    for (const x of ["Molo di prova", "Grotta di prova", "Cripta di prova"]) await n.note.crea("luogo", x);
+    await n.note.crea("avventura", "La marea di prova", {
+      scene: [
+        "Una cassa sul [[Molo di prova]]",
+        "Il covo nella [[Grotta di prova]]",
+        "Il rito nella [[Cripta di prova]]",
+      ],
+    });
+  });
+  await attendi(1500);
+  await nota("La marea di prova");
+  await qui("[role=tab]", { hasText: "Schema" }).click();
+  await qui("p", { hasText: "2 scene sono irraggiungibili" }).waitFor();
+  // Un indizio nuovo: dove porta lo dice la scena scelta, dove si trova si sceglie.
+  await qui("button.gdr-scena", { hasText: "Il covo nella" }).click();
+  await qui("button", { hasText: "Un indizio che porta qui" }).click();
+  await pagina.locator(".prompt-input").fill("Sabbia nera nella cassa");
+  await pagina.locator(".suggestion-item", { hasText: "Sabbia nera" }).click();
+  await pagina.locator(".suggestion-item", { hasText: "Una cassa sul" }).click();
+  await qui("p", { hasText: "Una scena è irraggiungibile" }).waitFor();
+  await qui("li", { hasText: "si trova in «Una cassa sul Molo di prova»" }).waitFor();
+  const fm = await dentro(() => app.metadataCache.getCache("Indizi/Sabbia nera nella cassa.md").frontmatter);
+  assert.match(String(fm.porta_a), /Grotta di prova/);
+  assert.match(String(fm.si_trova_in), /Molo di prova/);
+  // L'altra succede comunque: resta scritto nella scena, e si legge.
+  await qui("button.gdr-scena", { hasText: "Il rito nella" }).click();
+  await qui("label", { hasText: "Succede comunque" }).locator("input").check();
+  await qui("p", { hasText: "Ogni scena si può raggiungere" }).waitFor();
+  assert.deepEqual(await dentro(() => app.metadataCache.getCache("Avventure/La marea di prova.md").frontmatter.scene), [
+    "Una cassa sul [[Molo di prova]]",
+    "Il covo nella [[Grotta di prova]]",
+    "Il rito nella [[Cripta di prova]] (succede comunque)",
+  ]);
+  assert.equal(
+    await dentro((n) => n.avventure.isolate(n.indice.tutte().find((x) => x.nome === "La marea di prova"))),
+    0,
+  );
+});
 
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(

@@ -1,6 +1,7 @@
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
+import { MARI, type Mare } from "../cuore/esagoni";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Da } from "../servizi/esagoni";
@@ -31,6 +32,7 @@ function Scelte({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
     [colonne, setColonne] = useState("12"),
     [righe, setRighe] = useState("10"),
     [km, setKm] = useState("10"),
+    [mare, setMare] = useState<Mare>("niente"),
     [lavora, setLavora] = useState(false);
   const intero = (v: string, se: number) => Math.max(3, Math.min(40, Math.floor(numero(v) ?? se)));
   const modo = (k: Da, nome: string, sotto: string) => (
@@ -57,17 +59,23 @@ function Scelte({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
           nota.tipo === "mondo" ? "Tutto il mondo" : "Tutta la regione",
           "Terreno e luoghi dalla mappa di Azgaar, a esagoni grandi: per vederla d'insieme",
         )}
-      {modo(
-        "caso",
-        "Terreno a caso",
-        "Macchie di foresta, colline e pianura, secondo il clima della nota. Poi si corregge",
-      )}
+      {modo("caso", "Terreno a caso", "Foreste, colline e fiumi, secondo il clima della nota. Poi si corregge")}
       {modo("vuota", "Vuota", "Il terreno lo disegni tu")}
       {suMisura(da) && (
         <div class="gdr-riga">
           <Numero nome="Colonne" v={colonne} metti={setColonne} />
           <Numero nome="Righe" v={righe} metti={setRighe} />
           <Numero nome="Km per esagono" v={km} metti={setKm} />
+          {da === "caso" && (
+            <label class="gdr-numero-scelta">
+              <small class="gdr-piano">Mare</small>
+              <select class="dropdown" value={mare} onChange={(e) => setMare(e.currentTarget.value as Mare)}>
+                {MARI.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       )}
       {suMisura(da) && (
@@ -83,7 +91,7 @@ function Scelte({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
           onClick={() => {
             setLavora(true);
             void p.esagoni
-              .comincia(nota, da, intero(colonne, 12), intero(righe, 10), Math.max(0.1, numero(km) ?? 10))
+              .comincia(nota, da, intero(colonne, 12), intero(righe, 10), Math.max(0.1, numero(km) ?? 10), mare)
               .finally(chiudi);
           }}
         >

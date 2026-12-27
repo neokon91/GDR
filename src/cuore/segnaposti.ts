@@ -90,6 +90,40 @@ export function aEsagoni(json: string, e: { esagono: number; x: number; y: numbe
   return JSON.stringify({ ...tutto, state: { ...stato, grid } }, null, 2);
 }
 
+type Punto = { x: number; y: number };
+const NEBBIA = "fog_gdr_";
+/** La nebbia sopra una mappa a esagoni: copre tutto, e si apre dove il gruppo è stato. Quella messa dal master resta com'è.
+ * `misure`: solo quando la scena nasce. Dopo, se il master ha tolto la nebbia, non torna. */
+export function conNebbia(
+  json: string,
+  scoperti: Map<string, Punto[]>,
+  quando: number,
+  misure?: [number, number],
+): string {
+  const { tutto, stato, oggetti } = parti(json),
+    fog = { ...oggetto(oggetti.fog) },
+    tutta = `${NEBBIA}tutto`;
+  if (misure)
+    fog[tutta] = {
+      id: tutta,
+      kind: "fog",
+      type: "rectangle",
+      ...{ x: 0, y: 0, width: misure[0], height: misure[1] },
+      isErasing: false,
+      timestamp: quando,
+    };
+  if (!fog[tutta]) return json;
+  for (const k of Object.keys(fog))
+    if (k.startsWith(NEBBIA) && k !== tutta && !scoperti.has(k.slice(NEBBIA.length))) delete fog[k];
+  let n = 0;
+  for (const [i, points] of scoperti) {
+    const id = `${NEBBIA}${i}`;
+    // Chi c'era resta al suo posto: dopo, il master può averci rimesso la nebbia.
+    fog[id] ??= { id, kind: "fog", type: "lasso", points, isErasing: true, timestamp: quando + ++n };
+  }
+  return JSON.stringify({ ...tutto, state: { ...stato, objects: { ...oggetti, fog } } }, null, 2);
+}
+
 /** Dal nome, l'icona di Atlas che gli somiglia. L'ordine conta: «Torre del tempio» è una torre. */
 const DAL_NOME: [RegExp, string][] = [
   [/\b(locanda|taverna|osteria)/, "inn"],

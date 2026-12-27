@@ -3,7 +3,12 @@ import { aChePunto, CHIUSE, FINITE, nomeDaFrase } from "../cuore/avventure";
 import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
+import { citati } from "../cuore/meccaniche";
+import { conNota, eLibera, senzaNota, trama, type Nodo, type Trama } from "../cuore/trama";
 import type { Nota } from "./indice";
+
+/** Una scena dello schema: il suo testo, la nota in cui è scritta, le note che nomina. */
+export type Scena = Nodo & { testo: string; di: Nota; note: Nota[] };
 
 export class Avventure {
   constructor(private p: Nucleo) {}
@@ -53,6 +58,117 @@ export class Avventure {
       if (ultima && stato === "conclusa")
         await this.p.sessioni.annota(ultima, `Si conclude [[${n.nome}]]${esito && `: ${esito}`}`);
     });
+  }
+
+  // --- Lo schema: scene, e indizi che portano dall'una all'altra ---
+  /** Le scene dell'avventura e poi quelle delle sue missioni. Una missione senza scene è una scena lei stessa. */
+  scene(n: Nota): Scena[] {
+    const { note, indice, qui } = this.p;
+    const di = (x: Nota): Scena[] =>
+      leggiRighe(x.fm.scene).map((r, i) => {
+        const nomina = [
+          ...new Set(
+            citati(r.testo).flatMap((l) => {
+              const f = note.risolvi(l, x.file.path),
+                y = f && indice.nota(f.path);
+              return y && y.fm.genere !== "giocante" ? [y] : [];
+            }),
+          ),
+        ];
+        return {
+          id: `${x.file.path}#${i}`,
+          testo: senzaNota(r.testo),
+          di: x,
+          note: nomina.filter((y) => y.tipo !== "indizio"),
+          tappe: nomina.filter((y) => y.tipo !== "indizio").map((y) => y.file.path),
+          indizi: nomina.filter((y) => y.tipo === "indizio").map((y) => y.file.path),
+          fatta: r.fatta,
+          libera: eLibera(r.testo),
+        };
+      });
+    if (n.tipo !== "avventura") return di(n);
+    return [
+      ...di(n),
+      ...this.missioni(n).flatMap((m): Scena[] => {
+        const sue = di(m);
+        // Un indizio sulla missione porta alla sua prima scena.
+        if (sue.length) return sue.map((s, i) => (i ? s : { ...s, tappe: [...s.tappe, m.file.path] }));
+        const dove = qui.verso(m, "si_trova_in");
+        return [
+          {
+            id: m.file.path,
+            testo: note.link(m.file, n.file.path),
+            di: m,
+            note: [m, ...dove],
+            tappe: [m, ...dove].map((x) => x.file.path),
+            indizi: [],
+            fatta: CHIUSE.includes(testo(m.fm.status)),
+            libera: false,
+          },
+        ];
+      }),
+    ];
+  }
+  schema(n: Nota): Trama & { scene: Scena[] } {
+    const { indice, note, qui } = this.p,
+      scene = this.scene(n),
+      vie: [string, string][] = [];
+    for (const l of new Map(scene.flatMap((s) => s.note).map((x) => [x.file.path, x])).values()) {
+      if (l.tipo !== "luogo") continue;
+      for (const x of qui.verso(l, "collega")) vie.push([l.file.path, x.file.path]);
+      for (const x of qui.verso(l, "si_trova_in")) vie.push([x.file.path, l.file.path]);
+    }
+    const fili = indice.alTavolo("indizio").map((x) => {
+      const porta = qui.verso(x, "porta_a");
+      return {
+        id: x.file.path,
+        svelato: x.fm.svelato === true,
+        // «Dove» può nominare chi ce l'ha, non solo un luogo.
+        trovato: [
+          ...qui.verso(x, "si_trova_in").map((y) => y.file.path),
+          ...citati(testo(x.fm.dove)).flatMap((l) => note.risolvi(l, x.file.path)?.path ?? []),
+        ],
+        // Un indizio che porta a un altro indizio porta dove quello si trova.
+        porta: porta.flatMap((y) => [
+          y.file.path,
+          ...(y.tipo === "indizio" ? qui.verso(y, "si_trova_in").map((z) => z.file.path) : []),
+        ]),
+      };
+    });
+    return { ...trama(scene, fili, vie), scene };
+  }
+  /** Quante scene il gruppo non può raggiungere: niente ci porta. */
+  isolate(n: Nota): number {
+    if (n.tipo !== "avventura" || this.finita(n)) return 0;
+    const s = this.schema(n);
+    return s.isolate.length + s.lontane.length;
+  }
+  /** Riscrive il testo di una scena nella sua nota. */
+  cambiaScena(s: Scena, nuovo: (t: string) => string) {
+    return this.p.note.cambiaFm(s.di.file, (fm) => {
+      fm.scene = leggiRighe(fm.scene).map((r) =>
+        scriviRiga(senzaNota(r.testo) === s.testo ? { ...r, testo: nuovo(r.testo) } : r),
+      );
+    });
+  }
+  succedeComunque = (s: Scena, si: boolean) => this.cambiaScena(s, (t) => conNota(t, si));
+  /** Un indizio che porta a una scena: è un indizio sul primo luogo, persona o missione che la scena nomina. */
+  async portaA(indizio: Nota, s: Scena) {
+    const relazione = this.p.config.modello.relazioni.find((r) => r.id === "porta_a"),
+      meta = s.note.find((x) => relazione?.a.includes(x.tipo));
+    if (meta && relazione) await this.p.legami.lega(indizio, meta, { relazione, inversa: false });
+  }
+  /** Dove si trova: nel luogo della scena, o nella scena stessa se non ne nomina uno. */
+  async siTrova(indizio: Nota, s: Scena) {
+    const relazione = this.p.config.modello.relazioni.find((r) => r.id === "si_trova_in"),
+      luogo = s.note.find((x) => x.tipo === "luogo"),
+      soloQui = luogo && this.scene(s.di).filter((x) => x.tappe.includes(luogo.file.path)).length === 1;
+    if (relazione && luogo) await this.p.legami.lega(indizio, luogo, { relazione, inversa: false });
+    // Se nello stesso luogo ci sono più scene, è questa a dire che si trova qui.
+    if (!soloQui && s.id !== s.di.file.path)
+      await this.cambiaScena(s, (t) =>
+        conNota(`${senzaNota(t)} ${this.p.note.link(indizio.file, s.di.file.path)}`, eLibera(t)),
+      );
   }
 
   /** Quello che una missione o un'avventura lascia dietro di sé diventa un evento del mondo, coi suoi legami. */

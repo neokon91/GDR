@@ -1,9 +1,10 @@
 // ESAGONI: la mappa da esplorare di una regione. Sta in un blocco della sua nota; qui si muove il gruppo, si scrive che cosa
 // c'è in ogni casella e si prepara quello che vedono i giocatori.
-import { Notice } from "obsidian";
+import { Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { ritaglia } from "../cuore/azgaar/esagoni";
 import {
+  angoli,
   cE,
   centro,
   climaDi,
@@ -13,8 +14,6 @@ import {
   inventa,
   leggiEsagoni,
   misure,
-  ore,
-  percorso,
   racconta,
   scriviEsagoni,
   senzaEsagoni,
@@ -23,8 +22,10 @@ import {
   type Casella,
   type Esagoni as Griglia,
   type Lettera,
+  type Mare,
   type Vista,
 } from "../cuore/esagoni";
+import { aggiungi, fiumi, intera, senza, strade, viaggio } from "../cuore/percorsi";
 import { iconaDi } from "../cuore/segnaposti";
 import { testo } from "../cuore/valori";
 import { ScegliNota, eVoce } from "../finestre/scegli";
@@ -32,6 +33,8 @@ import type Nucleo from "../main";
 import { disegnaPng } from "./invia";
 import type { Nota } from "./indice";
 
+/** Che cosa si traccia trascinando: un fiume, una strada, o la gomma. */
+export type Linea = "fiumi" | "vie" | "gomma";
 export type Da = "vuota" | "caso" | "azgaar" | "dintorni";
 /** I dintorni di un posto: esagoni che si attraversano in un paio d'ore. */
 const DINTORNI = { km: 10, colonne: 15, righe: 12 };
@@ -88,7 +91,7 @@ export class EsagoniDelMondo {
     }
     return null;
   }
-  async comincia(n: Nota, da: Da, colonne = 12, righe = 10, km = 10) {
+  async comincia(n: Nota, da: Da, colonne = 12, righe = 10, km = 10, mare: Mare = "niente") {
     const { p } = this;
     let g: Griglia = {
       colonne,
@@ -96,6 +99,8 @@ export class EsagoniDelMondo {
       km,
       terreno: new Map(),
       caselle: new Map(),
+      fiumi: [],
+      vie: [],
       visti: new Set(),
       qui: "",
       ore: 0,
@@ -111,7 +116,7 @@ export class EsagoniDelMondo {
         centro ? { ...DINTORNI, x: centro.x * a.mappa.larga, y: centro.y * a.mappa.alta } : (this.regno(n) ?? null),
       );
       if (!t) return void new Notice("Da questa mappa non riesco a ricavare il terreno.");
-      g = { ...g, colonne: t.colonne, righe: t.righe, km: t.km, terreno: t.terreno };
+      g = { ...g, colonne: t.colonne, righe: t.righe, km: t.km, terreno: t.terreno, fiumi: t.fiumi, vie: t.vie };
       const note = p.azgaar.note(),
         dentro = new Set(this.sotto(n).map((x) => x.file.path));
       for (const [chiave, cosa] of Object.entries(p.azgaar.registro?.cose ?? {})) {
@@ -125,11 +130,15 @@ export class EsagoniDelMondo {
         if (c) c.testo = [c.testo, p.note.link(x.file, n.file.path)].filter(Boolean).join(", ");
         else if (i) g.caselle.set(i, { luogo: p.note.link(x.file, n.file.path), testo: "" });
       }
-    } else if (da === "caso") g.terreno = inventa(g, climaDi(this.clima(n)), Date.now() % 1e9);
+    } else if (da === "caso") {
+      const seme = Date.now() % 1e9;
+      g.terreno = inventa(g, climaDi(this.clima(n)), seme, mare);
+      g.fiumi = fiumi(g, seme);
+    }
     const righeYaml = [`km: ${g.km}`, "terreno:", ...fileTerreno(g).map((x) => `  - "${x}"`)].join("\n");
     await p.annulla.insieme(async () => {
       await p.note.cambiaTesto(n.file.path, (t) => conEsagoni(t, righeYaml));
-      if (g.caselle.size) await this.scrivi(n, g);
+      if (g.caselle.size || g.fiumi.length || g.vie.length) await this.scrivi(n, g);
       await p.note.cambiaFm(n.file, (fm) => void (fm.esagoni = true));
     });
   }
@@ -158,6 +167,41 @@ export class EsagoniDelMondo {
       else terreno.set(i, l);
     return this.scrivi(n, { ...g, terreno });
   }
+  /** Una linea disegnata sulla mappa, o una passata di gomma. */
+  traccia(n: Nota, g: Griglia, quali: string[], che: Linea) {
+    if (che === "gomma") {
+      const via = new Set(quali),
+        si = (i: string) => via.has(i);
+      return this.scrivi(n, { ...g, fiumi: senza(g.fiumi, si), vie: senza(g.vie, si) });
+    }
+    return this.scrivi(n, { ...g, [che]: aggiungi(g[che], intera(g, quali)) });
+  }
+  /** Gli esagoni con un luogo dentro. */
+  abitati = (n: Nota, g: Griglia): string[] => [...g.caselle.keys()].filter((i) => this.luogo(n, g, i));
+  unisci(n: Nota, g: Griglia) {
+    return this.scrivi(n, { ...g, vie: strade(g, this.abitati(n, g)) });
+  }
+  scorri(n: Nota, g: Griglia) {
+    return this.scrivi(n, { ...g, fiumi: fiumi(g, Date.now() % 1e9) });
+  }
+  /** Gli esagoni di terra dove non c'è ancora niente: uno su tre riceve una scoperta. */
+  daPopolare(g: Griglia): string[] {
+    const vuoti = [...g.terreno].flatMap(([i, l]) =>
+      l !== "a" && !g.visti.has(i) && !g.caselle.get(i)?.luogo && !g.caselle.get(i)?.testo ? [i] : [],
+    );
+    for (let k = vuoti.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [vuoti[k], vuoti[j]] = [vuoti[j]!, vuoti[k]!];
+    }
+    return vuoti.slice(0, Math.ceil(vuoti.length / 3));
+  }
+  popola(n: Nota, g: Griglia, quali: string[]) {
+    const { qui } = this.p,
+      che = qui.generatori.find((x) => x.id === "scoperta")!,
+      caselle = new Map(g.caselle);
+    for (const i of quali) caselle.set(i, { luogo: "", testo: testo(qui.genera(che).campi.in_breve) });
+    return this.scrivi(n, { ...g, caselle });
+  }
   riempi(n: Nota, g: Griglia) {
     return this.scrivi(n, { ...g, terreno: inventa(g, climaDi(this.clima(n)), Date.now() % 1e9) });
   }
@@ -179,6 +223,8 @@ export class EsagoniDelMondo {
       visti: new Set([...g.visti].filter(resta)),
       qui: resta(g.qui) ? g.qui : "",
       strada: g.strada.filter(resta),
+      fiumi: senza(g.fiumi, (i) => !resta(i)),
+      vie: senza(g.vie, (i) => !resta(i)),
     });
   }
   esplorato(n: Nota, g: Griglia, i: string, si: boolean) {
@@ -220,19 +266,18 @@ export class EsagoniDelMondo {
   }
 
   // --- Viaggiare ---
-  private oreDi(g: Griglia, i: string): number {
-    const t = terrenoDi(g.terreno.get(i) ?? "");
-    return ore(g.km, t, g.passo, this.p.config.modulo?.regole.viaggio.terreni[t]?.passo);
+  private strada(g: Griglia, a: string): { via: string[]; ore: number } {
+    return viaggio(g, g.qui, a, g.passo, (t) => this.p.config.modulo?.regole.viaggio.terreni[t]?.passo);
   }
   /** Quante ore ci vogliono da dove sono a lì. */
   quanto(g: Griglia, i: string): number {
-    return g.qui && g.qui !== i ? percorso(g.qui, i).reduce((s, x) => s + this.oreDi(g, x), 0) : 0;
+    return g.qui && g.qui !== i ? this.strada(g, i).ore : 0;
   }
   /** Il gruppo va in un esagono. La prima volta ci si trova; poi conta le ore, e scopre quello che attraversa. */
   async vai(n: Nota, g: Griglia, i: string, prendi?: (t: string) => void) {
     const { p } = this,
       primo = !g.qui,
-      via = primo ? [i] : percorso(g.qui, i),
+      via = primo ? [i] : this.strada(g, i).via,
       quante = this.quanto(g, i),
       x = this.luogo(n, g, i),
       r = p.config.modello.relazioni.find((y) => y.id === "si_trova_in"),
@@ -261,7 +306,7 @@ export class EsagoniDelMondo {
     if (!n || !g) return;
     const i = [...g.caselle.keys()].find((x) => this.luogo(n, g, x)?.file === luogo.file);
     if (!i || i === g.qui) return;
-    const via = g.qui ? percorso(g.qui, i) : [i];
+    const via = g.qui ? this.strada(g, i).via : [i];
     await this.scrivi(n, {
       ...g,
       visti: new Set([...g.visti, ...via]),
@@ -321,9 +366,24 @@ export class EsagoniDelMondo {
       posati,
       Math.round(m.larga + 2) * FITTO,
       Math.round((m.alta + 2) * FITTO),
-      { esagono: m.esagono * FITTO, x: FITTO, y: FITTO, km: g.km },
+      { esagono: m.esagono * FITTO, x: FITTO, y: FITTO, km: g.km, scoperti: this.scoperti(g) },
     );
-    new Notice("In Atlas c'è tutto il terreno: prima di mostrarla ai giocatori, accendi la nebbia.", 8000);
+    new Notice("In Atlas la nebbia copre quello che il gruppo non ha ancora esplorato.", 6000);
+  }
+  /** Gli esagoni esplorati, coi loro angoli in punti della scena. */
+  private scoperti = (g: Griglia) =>
+    new Map([...g.visti].map((i) => [i, angoli(i).map(([x, y]) => ({ x: (x + 1) * FITTO, y: (y + 1) * FITTO }))]));
+  /** La scena di Atlas nata da questa mappa. */
+  scena(n: Nota): TFile | null {
+    const f = typeof n.fm.esagoni === "string" ? this.p.note.risolvi(n.fm.esagoni, n.file.path) : null;
+    return f?.extension === "atlasmap" ? f : null;
+  }
+  /** Toglie la nebbia dagli esagoni esplorati da quando la scena è nata. Quella messa a mano non si tocca. */
+  async nebbia(n: Nota, g: Griglia) {
+    const f = this.scena(n);
+    if (!f) return;
+    await this.p.atlas.nebbia(f, this.scoperti(g));
+    new Notice("La nebbia di Atlas segue gli esagoni esplorati.");
   }
 }
 const frazione = (g: Griglia, i: string) => {

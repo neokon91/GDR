@@ -110,6 +110,7 @@ export class Riepiloghi {
   async avventura(a: Nota, apri = true): Promise<string | null> {
     const { avventure, qui, dati, config } = this.p,
       missioni = avventure.missioni(a),
+      schema = avventure.schema(a),
       tutte = [a, ...missioni];
     const legate = (id: IdRelazione, inversa = false) => [...new Set(tutte.flatMap((n) => qui.verso(n, id, inversa)))];
     const campo = (n: Nota, k: string): [string, string][] => {
@@ -162,7 +163,14 @@ export class Riepiloghi {
       mondo: dati.mondo,
       premessa: testo(a.fm.in_breve),
       trama: ["gancio", "posta", "verita", "conseguenza"].flatMap((k) => campo(a, k)),
-      scene: aperte(a, "scene"),
+      // Accanto a ogni scena, gli indizi che ci portano.
+      scene: schema.scene
+        .filter((s) => s.di.file === a.file && !s.fatta)
+        .map((s) => {
+          const fili = new Set(schema.passi.filter((x) => x.b === s.id && x.filo).map((x) => x.filo)),
+            come = s.libera ? "succede comunque" : nomi([...fili].flatMap((f) => this.p.indice.nota(f) ?? []));
+          return come ? `${s.testo} (${s.libera ? come : `ci porta: ${come}`})` : s.testo;
+        }),
       domande: tutte.flatMap((n) => aperte(n, "domande")),
       missioni: missioni.map((n) => ({
         nome: n.nome,

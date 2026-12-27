@@ -381,7 +381,13 @@ campi:
       aiuto: "Una domanda a cui risponde il gioco",
     }
   scene:
-    { etichetta: Scene pronte, tipo: righe, segno: spunta, segreto: true, aiuto: "Una scena che potrebbe succedere" }
+    {
+      etichetta: Scene pronte,
+      tipo: righe,
+      segno: spunta,
+      segreto: true,
+      aiuto: "Una scena possibile, col suo [[luogo]] o una [[persona]]",
+    }
   finali:
     {
       etichetta: Finali possibili,
@@ -1440,6 +1446,7 @@ tipi:
     pannelli: [avventura]
     linguette:
       Al tavolo: [Al tavolo, assi]
+      Schema: [schema]
       Trama: [Trama, Conclusione]
     sezioni:
       Al tavolo: [stato, scene, -avventura, contro, si_trova_in, coinvolge]
@@ -1495,7 +1502,7 @@ tipi:
     linguette:
       Incarico: [Incarico, Svolgimento, assi]
       Sviluppi: [Ostacoli, Conclusione]
-      Trama: [Nella campagna]
+      Trama: [Nella campagna, schema]
     sezioni:
       Incarico: [avventura, affidata_da, obiettivo, status, kind, entro, durata, rewards]
       Svolgimento: [scene, rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]

@@ -15,6 +15,8 @@ export type Guardata = {
   indizi: (testo: string) => number;
   /** Il gioco scelto ha dei valori per questo tipo, e qui non ce n'è nessuno. */
   senzaNumeri?: boolean;
+  /** In un'avventura, le scene a cui non porta niente. */
+  isolate?: number;
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
 
@@ -35,6 +37,7 @@ const REGOLE: Regola[] = [
     "Avventure senza missioni",
     (n) => n.tipo === "avventura" && !FINITE.includes(testo(n.fm.stato)) && !ha(n, "avventura", true, ["missione"]),
   ],
+  ["Avventure con scene a cui non porta nessun indizio", (n) => (n.isolate ?? 0) > 0],
   ["Missioni senza committente", (n) => aperta(n) && !ha(n, "affidata_da")],
   [
     "Rivelazioni con meno di tre indizi",
