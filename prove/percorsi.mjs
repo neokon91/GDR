@@ -2618,8 +2618,10 @@ prova("una scena scritta coi nomi crea le sue note, e conta come giocata solo qu
   assert.equal(await scene(), "[x] La casa di [[Fumonero di prova]]");
   // Il riassunto non dice da quale avventura viene.
   await qui("[role=tab]", { hasText: "Chiudi" }).click();
-  const testo = await qui(".gdr-sezione", { hasText: "Riassunto per i giocatori" }).first().innerText();
-  assert.match(testo, /La casa di/);
+  const riassunto = qui(".gdr-sezione", { hasText: "Riassunto per i giocatori" }).first();
+  // Obsidian disegna il testo un momento dopo.
+  await riassunto.getByText("La casa di").first().waitFor();
+  const testo = await riassunto.innerText();
   assert.doesNotMatch(testo, /Il conto di prova/);
 });
 
