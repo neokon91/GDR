@@ -1,0 +1,33 @@
+name: wiki
+
+# Le guide stanno in `wiki/`: quando cambiano su main, cioè quando esce una versione, il wiki di GitHub diventa uguale alla
+# cartella. Quello che si scrive dal sito viene sostituito: si cambia qui.
+on:
+  push:
+    branches: [main]
+    paths: ["wiki/**", ".github/workflows/wiki.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: wiki
+
+jobs:
+  copia:
+    # Dal sito si può avviare da ogni branch: le guide pubbliche vengono solo da main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --quiet --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" ../sito
+          rsync -a --delete --exclude .git wiki/ ../sito/
+          cd ../sito
+          git add -A
+          if git diff --cached --quiet; then echo "Il wiki era già uguale."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Guide da ${GITHUB_SHA::8}"
+          git push --quiet
+        env:
+          GH_TOKEN: ${{ github.token }}
