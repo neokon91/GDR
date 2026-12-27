@@ -1,35 +1,37 @@
-_Crea → Avventura_ raccoglie missioni, avversari, luoghi, scene e finali possibili. Se giocate una missione alla volta non ti serve.
+Una nota Avventura (_Crea → Avventura_) raccoglie missioni, avversari, luoghi, scene e possibili conclusioni. Il suo uso è facoltativo: le missioni possono essere giocate anche singolarmente.
 
-## Lo schema delle scene _(0.6)_
+## Schema delle scene
 
-Nella nota dell'avventura, linguetta «Schema». Scrivi le scene una per riga, ognuna col suo `[[luogo]]` o una `[[persona]]`: il disegno si fa da solo.
+La linguetta «Schema» rappresenta le scene dell'avventura e gli indizi che le collegano. Ogni scena occupa una riga e deve citare almeno un luogo o un personaggio tra doppie parentesi quadre, per esempio `Il banco del [[Mercante di braci]]`. Se la nota citata non esiste, può essere creata selezionando la scena.
 
-![Lo schema delle scene](immagini/schema.webp)
+![Schema delle scene](immagini/schema.webp)
 
-- **Una freccia** è un indizio che si trova in una scena e porta a un'altra. **Una linea tratteggiata** è una via fra due luoghi.
-- **In rosso** le scene a cui non porta niente. Il gruppo non ci arriverà mai.
-- **In arancione** quelle con un indizio solo. Se lo mancano, la perdono: tre indizi per scena sono una buona regola.
+| Elemento           | Significato                                                      |
+| ------------------ | ---------------------------------------------------------------- |
+| Linea continua     | Un indizio trovato in una scena conduce a un'altra               |
+| Linea tratteggiata | I luoghi delle due scene sono collegati                          |
+| Bordo rosso        | Nessun indizio conduce alla scena                                |
+| Bordo arancione    | Un solo indizio conduce alla scena. Se ne consigliano almeno tre |
 
-Tocca una scena, poi «Un indizio che porta qui»: gli dai un nome e scegli dove si trova.
+Per aggiungere un indizio, selezionare la scena di destinazione e premere «Un indizio che porta qui», quindi indicare la scena in cui si trova. Gli eventi che non dipendono dai giocatori si contrassegnano con «Succede comunque».
 
-Un evento che accade da sé, come una tempesta o un assalto, non ha bisogno di indizi: segna «Succede comunque».
+## Svolgimento
 
-## Giocarla
+«Comincia l'avventura» rende disponibili le scene tra le proposte della sessione. Una scena risulta giocata quando viene contrassegnata nella linguetta «Gioca». Completate le missioni, «Concludi» registra l'esito nella cronologia.
 
-«Comincia l'avventura» la mette nelle proposte della sessione. Quando le missioni sono chiuse, «Concludi» chiede com'è finita e lo scrive nella storia del mondo.
+«Stampa l'avventura» genera un documento completo per il master, compresi i segreti.
 
-«Stampa l'avventura» ne fa una pagina sola, segreti compresi.
+## Condivisione
 
-## Passarla a un altro master _(0.6)_
+«Condividi con un master» esporta l'avventura in un file nella cartella `Documenti`.
 
-«Condividi con un master» crea un file nella cartella `Documenti`.
+![Selezione delle note da esportare](immagini/condividi.webp)
 
-![Che cosa parte](immagini/condividi.webp)
+L'esportazione comprende le note necessarie al gioco, selezionabili singolarmente. Sono esclusi:
 
-- **Parte** quello che serve per giocarla. Aggiungi o togli note con le spunte.
-- **Non parte** quello che è già successo al tuo gruppo: scene giocate, indizi trovati, esiti.
-- **Non parte** quello che viene da un manuale. Nel testo ne resta il nome.
+- lo stato della campagna: scene giocate, indizi trovati, esiti;
+- i contenuti provenienti da un manuale, di cui resta solo il nome.
 
-I testi partono come li hai scritti: rileggili, se parlano del tuo gruppo.
+I testi vengono esportati senza modifiche: prima della condivisione è opportuno verificare eventuali riferimenti al proprio gruppo.
 
-Chi riceve il file apre la tavolozza dei comandi (Ctrl+P) e sceglie «Importa un'avventura». Se ha già note con gli stessi nomi, sceglie se tenere le sue o entrambe.
+Per importare il file, eseguire il comando «Importa un'avventura» dalla tavolozza dei comandi (Ctrl+P). In caso di nomi già presenti si può scegliere se mantenere le note esistenti o conservare entrambe.

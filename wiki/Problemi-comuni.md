@@ -1,25 +1,35 @@
-**Le note mostrano righe come `gdr-scheda` invece della scheda.**
-I plugin sono spenti. _Impostazioni → Plugin di terze parti_: esci dalla modalità limitata e attiva _GDR Nucleo_ e _Atlas VTT_.
+## Installazione
 
-**Al posto della scheda c'è un avviso.**
-Il tipo della nota manca o non è riconosciuto, oppure le proprietà hanno un errore: l'avviso dice quale, e da lì si rimedia.
-
-**Ho note scritte prima di usare GDR.**
-Crea dalla Home una nota del tipo giusto e spostaci il testo: la scheda nasce con lei.
-
-**Ho cambiato qualcosa per sbaglio.**
-La freccia accanto a «Modifica», oppure Ctrl+Z dentro la scheda. Il tempo che passa non si annulla.
-
-**Un incantesimo o un mostro non c'è.**
-Il catalogo contiene l'SRD, che non ha tutto quello dei manuali. [[Aggiungilo tu|Contenuti-tuoi]].
+**Le note mostrano il testo `gdr-scheda` al posto della scheda.**
+I plugin non sono attivi. In _Impostazioni → Plugin di terze parti_, disattivare la modalità limitata e abilitare _GDR Nucleo_ e _Atlas VTT_.
 
 **Il catalogo è vuoto.**
-Controlla il gioco scelto in _Impostazioni → GDR Nucleo_: l'SRD si vede con D&D 5.5e.
+L'SRD è visibile solo con D&D 5.5e. Verificare il regolamento selezionato in _Impostazioni → GDR Nucleo_.
 
-**Un blocco si è rotto dopo una modifica a mano.**
-Al suo posto compare il motivo. Di solito manca una virgoletta o uno spazio in testa alla riga; il testo non va perso.
+## Note e schede
 
-**In Atlas la mappa cambiata non si aggiorna.**
-Chiudi la scena e riaprila: Atlas tiene in memoria quella di prima.
+**La scheda è sostituita da un avviso.**
+Il tipo della nota è assente o non riconosciuto, oppure le proprietà contengono un errore. L'avviso indica la causa e, quando possibile, la correzione.
 
-**Non trovi la risposta?** [Apri una segnalazione](https://github.com/neokon91/GDR/issues), con la versione di GDR (è nelle impostazioni) e quello che stavi facendo.
+**Un blocco non è più leggibile dopo una modifica manuale.**
+Il messaggio riporta l'errore di sintassi YAML, in genere una virgoletta mancante o un rientro errato. Il contenuto della nota non viene alterato.
+
+**Annullare una modifica.**
+Usare la freccia accanto a «Modifica» oppure Ctrl+Z all'interno della scheda. L'avanzamento del tempo non è annullabile.
+
+**Importare note esistenti.**
+Creare una nota del tipo corrispondente dalla Home e copiarvi il testo.
+
+## Contenuti
+
+**Un incantesimo o un mostro non è presente.**
+Il catalogo contiene solo l'SRD. Gli altri contenuti si possono [[aggiungere manualmente|Contenuti-tuoi]].
+
+## Atlas VTT
+
+**Le modifiche a una mappa non sono visibili.**
+Chiudere e riaprire la scena in Atlas.
+
+## Segnalazioni
+
+Per problemi non elencati, [aprire una segnalazione](https://github.com/neokon91/GDR/issues) indicando la versione di GDR, riportata nelle impostazioni, e i passaggi per riprodurre l'errore.

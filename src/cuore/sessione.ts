@@ -1,6 +1,8 @@
 // SESSIONE: le voci da spuntare e il riassunto per i giocatori.
 import { rendi } from "./modelli";
 import { senzaLink } from "./modello";
+import { senzaMandanti } from "./sito";
+import { senzaIndizi } from "./trama";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type VoceSessione = { testo: string; si: boolean; i: number; semplice: boolean };
@@ -25,11 +27,21 @@ Avete scoperto che:
 {{/each}}
 {{/if}}`;
 
-/** Il riassunto per i giocatori: solo ciò che il DM ha spuntato. */
-export const riassumi = (titolo: string, dati: Dati, indizi: string[] = []) =>
+/**
+ * Il riassunto per i giocatori: solo ciò che il DM ha spuntato. Di una scena restano fuori l'indizio che ci si poteva trovare e,
+ * se `svelata` non dice altro, il nome di chi c'è dietro.
+ */
+export const riassumi = (
+  titolo: string,
+  dati: Dati,
+  indizi: string[] = [],
+  svelata: (link: string) => boolean = () => false,
+) =>
   rendi(RIASSUNTO, {
     titolo,
-    fatte: voci(dati.scene, "fatta").filter((s) => s.si),
+    fatte: voci(dati.scene, "fatta")
+      .filter((s) => s.si)
+      .map((s) => ({ ...s, testo: senzaMandanti(senzaIndizi(s.testo), svelata) })),
     svelati: [...voci(dati.segreti, "svelato").filter((s) => s.si), ...indizi.map((testo) => ({ testo }))],
   }).trim();
 

@@ -1,36 +1,36 @@
-![GDR: crea il tuo mondo, poi giocalo](immagini/copertina.webp)
+![GDR](immagini/copertina.webp)
 
-**GDR** è un vault di Obsidian in italiano per creare mondi e giocarci: note che sanno che cosa sono, una pagina per ogni sessione, e [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt) per mappe e combattimenti. Funziona con qualunque gioco; con D&D 5.5e ha già il catalogo in italiano.
+GDR è un vault di Obsidian in italiano per il worldbuilding e la gestione di campagne di gioco di ruolo. Funziona con qualsiasi regolamento e include un catalogo dell'SRD 5.2.1 per D&D 5.5e. Mappe e combattimenti sono gestiti da [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt), già presente nel vault.
 
-> Queste guide descrivono la versione **0.6**, in arrivo. Quello che è nuovo rispetto alla 0.5 è segnato con _(0.6)_.
+Per installarlo, vedere [[Installazione|Installare]].
 
-## Per cominciare
+## Primi passi
 
-|                                                                                                                                          |                                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [![Una nota di luogo](immagini/nota.webp)](https://github.com/neokon91/GDR/wiki/La-prima-serata)                                         | [![Un personaggio nuovo](immagini/personaggio-nuovo.webp)](https://github.com/neokon91/GDR/wiki/Personaggi)                      |
-| **[La prima serata](https://github.com/neokon91/GDR/wiki/La-prima-serata)**<br>Un luogo, una persona, un guaio: venti minuti e si gioca. | **[I personaggi](https://github.com/neokon91/GDR/wiki/Personaggi)**<br>Classe, caratteristiche e carattere, un passo alla volta. |
+|                                                                                                                  |                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [![Scheda di un luogo](immagini/nota.webp)](https://github.com/neokon91/GDR/wiki/La-prima-serata)                | [![Creazione di un personaggio](immagini/personaggio-nuovo.webp)](https://github.com/neokon91/GDR/wiki/Personaggi)   |
+| **[Guida rapida](https://github.com/neokon91/GDR/wiki/La-prima-serata)**<br>Dal primo luogo alla prima sessione. | **[Personaggi](https://github.com/neokon91/GDR/wiki/Personaggi)**<br>Creazione guidata, tratti caratteriali, schede. |
 
-Non hai ancora il vault? Parti da **[[Installare|Installare]]**.
+## Preparazione
 
-## Preparare
+|                                                                                                                                          |                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [![Schema delle scene](immagini/schema.webp)](https://github.com/neokon91/GDR/wiki/Avventure-e-indizi)                                   | [![Mappa a esagoni](immagini/esagoni.webp)](https://github.com/neokon91/GDR/wiki/Esagoni)                                    |
+| **[Avventure e indizi](https://github.com/neokon91/GDR/wiki/Avventure-e-indizi)**<br>Scene, indizi e condivisione delle avventure.       | **[Mappe a esagoni](https://github.com/neokon91/GDR/wiki/Esagoni)**<br>Esplorazione di una regione.                          |
+| [![Inserimento di un mostro](immagini/contenuto.webp)](https://github.com/neokon91/GDR/wiki/Contenuti-tuoi)                              | [![Pianta di una città](immagini/pianta.webp)](https://github.com/neokon91/GDR/wiki/Mappe-e-citta)                           |
+| **[Contenuti personalizzati](https://github.com/neokon91/GDR/wiki/Contenuti-tuoi)**<br>Classi, mostri, oggetti e incantesimi aggiuntivi. | **[Città, stemmi e rapporti](https://github.com/neokon91/GDR/wiki/Mappe-e-citta)**<br>Contenuti grafici generati dalle note. |
 
-|                                                                                                                                               |                                                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [![Lo schema delle scene](immagini/schema.webp)](https://github.com/neokon91/GDR/wiki/Avventure-e-indizi)                                     | [![Una regione a esagoni](immagini/esagoni.webp)](https://github.com/neokon91/GDR/wiki/Esagoni)                      |
-| **[Avventure e indizi](https://github.com/neokon91/GDR/wiki/Avventure-e-indizi)**<br>Scene, indizi, e dove il gruppo può fermarsi.            | **[Mappe a esagoni](https://github.com/neokon91/GDR/wiki/Esagoni)**<br>Una regione da esplorare un pezzo alla volta. |
-| [![Un mostro incollato da un testo](immagini/contenuto.webp)](https://github.com/neokon91/GDR/wiki/Contenuti-tuoi)                            | [![La pianta di una città](immagini/pianta.webp)](https://github.com/neokon91/GDR/wiki/Mappe-e-citta)                |
-| **[Contenuti tuoi](https://github.com/neokon91/GDR/wiki/Contenuti-tuoi)**<br>Le tue classi, i tuoi mostri, e quelli dei manuali che possiedi. | **[Città, stemmi e rapporti](https://github.com/neokon91/GDR/wiki/Mappe-e-citta)**<br>Quello che GDR disegna per te. |
+Per importare un mondo da Fantasy Map Generator, vedere [[Mappe di Azgaar|Mappa-di-Azgaar]].
 
-Se il mondo è su Fantasy Map Generator: **[[Una mappa di Azgaar|Mappa-di-Azgaar]]**.
+## Al tavolo
 
-## Giocare
+|                                                                                                                                    |                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [![Pagina di una sessione](immagini/sessione.webp)](https://github.com/neokon91/GDR/wiki/Al-tavolo)                                | [![Mappa con nebbia di guerra](immagini/atlas.webp)](https://github.com/neokon91/GDR/wiki/Atlas-VTT)                    |
+| **[Gestione della sessione](https://github.com/neokon91/GDR/wiki/Al-tavolo)**<br>Appunti, schermo del master, chiusura.            | **[Atlas VTT](https://github.com/neokon91/GDR/wiki/Atlas-VTT)**<br>Mappe, nebbia, token e iniziativa.                   |
+| [![Documento per i giocatori](immagini/lettera.webp)](https://github.com/neokon91/GDR/wiki/Per-i-giocatori)                        | [![Interfaccia su telefono](immagini/telefono.webp)](https://github.com/neokon91/GDR/wiki/Dal-telefono)                 |
+| **[Materiale per i giocatori](https://github.com/neokon91/GDR/wiki/Per-i-giocatori)**<br>Secondo schermo, sito, documenti e carte. | **[Dispositivi mobili](https://github.com/neokon91/GDR/wiki/Dal-telefono)**<br>Funzioni disponibili e sincronizzazione. |
 
-|                                                                                                                                   |                                                                                                              |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [![La pagina della sessione](immagini/sessione.webp)](https://github.com/neokon91/GDR/wiki/Al-tavolo)                             | [![Una scena di Atlas sotto la nebbia](immagini/atlas.webp)](https://github.com/neokon91/GDR/wiki/Atlas-VTT) |
-| **[Al tavolo](https://github.com/neokon91/GDR/wiki/Al-tavolo)**<br>Appunti, orologi e regole a portata di mano.                   | **[Atlas VTT](https://github.com/neokon91/GDR/wiki/Atlas-VTT)**<br>Mappe, nebbia, pedine e iniziativa.       |
-| [![Una lettera da consegnare](immagini/lettera.webp)](https://github.com/neokon91/GDR/wiki/Per-i-giocatori)                       | [![L'app sul telefono](immagini/telefono.webp)](https://github.com/neokon91/GDR/wiki/Dal-telefono)           |
-| **[Per i giocatori](https://github.com/neokon91/GDR/wiki/Per-i-giocatori)**<br>Lettere, schermo, sito: solo quello che decidi tu. | **[Dal telefono](https://github.com/neokon91/GDR/wiki/Dal-telefono)**<br>Preparare e giocare senza computer. |
+## Supporto
 
-Qualcosa non va? **[[Problemi comuni|Problemi-comuni]]**. Vuoi metterci le mani? **[[Per chi sviluppa|Per-chi-sviluppa]]**.
+Le soluzioni ai problemi più frequenti sono in [[Risoluzione dei problemi|Problemi-comuni]]. La documentazione tecnica inizia da [[Sviluppo|Sviluppo]].

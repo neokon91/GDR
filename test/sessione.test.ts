@@ -37,3 +37,14 @@ test("i messaggi incollati perdono orari ed elenchi, non le parole", () => {
     ["Marta: Vesna mente!", "Teo: secondo me no", "la chiave ce l'ho io", "12 lupi - forse 13", "21.30 ci vediamo"],
   );
 });
+
+test("il riassunto non anticipa l'indizio da trovare né chi c'è dietro", () => {
+  const dati = {
+    scene: [{ testo: "Il banco (indizio: [[Carbone]]) ([[Il conto]])", fatta: true }],
+  };
+  assert.doesNotMatch(riassumi("Sessione 1", dati), /Carbone|conto/);
+  assert.match(
+    riassumi("Sessione 1", dati, [], () => true),
+    /Il banco \(\[\[Il conto\]\]\)/,
+  );
+});

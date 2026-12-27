@@ -1,11 +1,20 @@
-Il vault funziona con Obsidian per Android e iPhone.
+Il vault è compatibile con Obsidian per Android e iOS.
 
-![Home, nota e sessione sul telefono](immagini/telefono.webp)
+![Home, scheda e sessione su telefono](immagini/telefono.webp)
 
-**Che cosa si può fare:** creare e leggere note, giocare la sessione, tirare i dadi, usare il catalogo e lo schermo del master, muovere il gruppo sugli esagoni, mostrare un'immagine girando il telefono.
+## Funzioni disponibili
 
-**Che cosa no:** Atlas funziona solo sul computer. Le mappe si vedono lo stesso nelle schede, e i luoghi si aprono con un tocco.
+| Funzione                            |     Computer     |     Telefono     |
+| ----------------------------------- | :--------------: | :--------------: |
+| Creazione e modifica delle note     |        Sì        |        Sì        |
+| Sessione, dadi, schermo del master  |        Sì        |        Sì        |
+| Catalogo e contenuti personalizzati |        Sì        |        Sì        |
+| Mappe a esagoni e piante            |        Sì        |        Sì        |
+| Immagini per i giocatori            | Seconda finestra | A schermo intero |
+| Atlas VTT                           |        Sì        |        No        |
 
-## Portare il vault sul telefono
+Le mappe di Atlas sono visibili nelle schede come immagini, con l'elenco dei luoghi.
 
-Il vault è una cartella: per averlo uguale su computer e telefono serve un servizio che la tenga sincronizzata, come Obsidian Sync. Con altri servizi, lascia finire la sincronizzazione prima di aprire Obsidian dall'altra parte: due modifiche alla stessa nota possono creare un doppione.
+## Sincronizzazione
+
+Il vault è una cartella di file e può essere sincronizzato con Obsidian Sync o con un servizio equivalente. Prima di aprire Obsidian su un altro dispositivo occorre attendere il completamento della sincronizzazione, per evitare copie in conflitto della stessa nota.

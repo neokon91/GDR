@@ -147,6 +147,22 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
     abilita,
     voci: { classe: vClasse, specie: vSpecie, background: vBackground },
   };
+  // Si può creare lo stesso: ma chi salta qualcosa deve saperlo adesso, non alla prima prova di abilità.
+  const somma = (x: number[]) => x.reduce((y, z) => y + z, 0),
+    nelCatalogo = (nome: string, v: Voce | null, vv: Voce[]) => (nome.trim() && !v && vv.length ? [nome.trim()] : []),
+    sconosciuti = conClasse
+      ? [
+          ...nelCatalogo(classe, vClasse, classi),
+          ...nelCatalogo(laSpecie, vSpecie, specie),
+          ...nelCatalogo(ilBackground, vBackground, background),
+        ]
+      : [],
+    mancanti = [
+      ...(metodo && somma(Object.values(aumenti)) < somma(modoOra) ? ["gli aumenti del background"] : []),
+      ...(metodo && sceglie && abilita.length < sceglie.quante
+        ? [sceglie.quante - abilita.length === 1 ? "un'abilità" : `${sceglie.quante - abilita.length} abilità`]
+        : []),
+    ];
   const fai = async () => {
     const pulito = nomeFile(nome);
     if (!pulito) return void new Notice("Scrivi il nome del personaggio.");
@@ -245,6 +261,12 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
                   onInput={(e) => setLivello(e.currentTarget.value)}
                 />
               </label>
+              {sconosciuti.length > 0 && (
+                <p class="gdr-piano" aria-live="polite">
+                  {sconosciuti.map((x) => `«${x}»`).join(", ")}: non {sconosciuti.length === 1 ? "è" : "sono"} nel
+                  catalogo, e la scheda ne tiene solo il nome.
+                </p>
+              )}
               <small class="gdr-piano">
                 Quello che scegli dal catalogo riempie la scheda da solo. Se una classe, una specie o un background non
                 c'è, aggiungili con «Catalogo», «Aggiungi un contenuto».
@@ -406,6 +428,11 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
         </>
       )}
       {passo === "carattere" && <Tratti p={p} genere={genere} tratti={tratti} cambia={setTratti} />}
+      {passo !== "chi" && mancanti.length > 0 && (
+        <p class="gdr-piano" aria-live="polite">
+          Da scegliere: {mancanti.join(" e ")}. Puoi farlo anche dopo, nella scheda.
+        </p>
+      )}
       <div class="modal-button-container">
         {dopo && <button onClick={() => setPasso(dopo.chiave)}>Avanti: {dopo.nome}</button>}
         <button class="mod-cta" disabled={salva || !nomeFile(nome) || troppo} onClick={() => void fai()}>

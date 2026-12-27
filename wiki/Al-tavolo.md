@@ -1,28 +1,37 @@
-## La pagina della sessione
+## Preparazione
 
-![La sessione, linguetta «Gioca»](immagini/sessione.webp)
+La linguetta «Prepara» riporta la conclusione della sessione precedente e propone elementi ricavati dal mondo: scene delle avventure in corso, orologi, missioni attive, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 
-Linguetta «Gioca»: appunti in cima, sotto le persone che i giocatori hanno davanti, il viaggio, gli scontri. «Dividi lo schermo» tiene la sessione da una parte e le note dall'altra.
+## Gioco
 
-**Quando i giocatori ti sorprendono** apri «Improvvisa»: una persona, una locanda, una diceria, una complicazione. Il dado accanto a una riga cambia solo quella; «Crea la nota» la mette nel mondo.
+La linguetta «Gioca» raccoglie appunti, personaggi in scena, scene, scontri e viaggio. I nomi delle note esistenti diventano collegamenti durante la scrittura.
 
-## Lo schermo del master
+![Linguetta «Gioca»](immagini/sessione.webp)
 
-Una pagina con quello che si cerca di continuo: regole, condizioni, il gruppo, orologi, viaggio, tabelle.
+- **Improvvisa:** genera persone, locande, botteghe, dicerie, incontri e complicazioni. Ogni riga può essere rigenerata singolarmente; «Crea la nota» aggiunge il risultato al mondo.
+- **Dividi lo schermo:** affianca la sessione e le note consultate.
+- **Prove lunghe e contatori:** registrano successi, fallimenti e tempo reale trascorso, per esempio la durata di una torcia.
 
-![Lo schermo del master](immagini/schermo-master.webp)
+## Schermo del master
 
-- Cerca una regola o una nota: resta fissata lì.
-- Nei PF scrivi il numero nuovo, oppure `-7` e `+5`.
-- «Riquadri» toglie quello che non ti serve. «Stampa» ne fa un foglio A5.
+Lo schermo del master riunisce regole, condizioni, valori del gruppo, orologi, viaggio e tabelle.
 
-## Dadi nel testo
+![Schermo del master](immagini/schermo-master.webp)
 
-`` `dado: 2d6+3` `` in una nota diventa un pulsante per tirare. `` `voce: palla di fuoco` `` apre la voce del catalogo.
+- Le regole e le note cercate restano fissate nella pagina.
+- I punti ferita accettano un valore assoluto o una variazione, per esempio `-7` o `+5`.
+- «Riquadri» seleziona le sezioni visibili; «Stampa» genera un foglio A5.
 
-## Chiudere la serata
+## Dadi e catalogo nelle note
 
-- **Riassunto:** scegli quali appunti leggono i giocatori, poi «Copia per la chat».
-- **Appunti dei giocatori:** incolla i messaggi della chat. Restano separati dai tuoi.
-- **Ricompense:** esperienza e monete si sommano e vanno nelle schede in una volta sola.
-- **Il tempo:** «Avanza il tempo» mostra che cosa succederebbe, prima di farlo succedere.
+| Sintassi                     | Risultato                           |
+| ---------------------------- | ----------------------------------- |
+| `` `dado: 2d6+3` ``          | Pulsante per eseguire il tiro       |
+| `` `voce: palla di fuoco` `` | Collegamento alla voce del catalogo |
+
+## Chiusura
+
+- **Riassunto per i giocatori:** comprende le scene giocate, gli indizi trovati e gli appunti selezionati. «Copia per la chat» lo copia come testo semplice.
+- **Appunti dei giocatori:** si possono incollare dalla chat e restano separati da quelli del master.
+- **Ricompense:** esperienza e monete sono calcolate dagli scontri e dalle missioni e assegnate con un'unica operazione.
+- **Avanza il tempo:** mostra in anteprima gli effetti su orologi, scadenze e festività prima di applicarli.

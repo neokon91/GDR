@@ -1,15 +1,21 @@
-Se disegni il mondo con [Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/), puoi partire da lì.
+GDR importa i mondi creati con [Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) e mantiene allineate le note e la mappa.
 
-1. Sul sito: «Save», poi «machine». Si scarica un file `.map`.
-2. In GDR: al primo avvio spunta «Una mappa fatta con Azgaar», oppure premi «Mappa di Azgaar» nella nota del mondo.
-3. Di' quanti regni e quante città vuoi. Meglio pochi: gli altri restano sulla mappa e si prendono quando servono.
+## Importazione
 
-Nascono regni con gli stemmi, città, culture, divinità e culti, già collegati. La mappa va nella nota del mondo.
+1. In Fantasy Map Generator, scegliere «Save» e poi «machine» per scaricare il file `.map`.
+2. In GDR, selezionare «Una mappa fatta con Azgaar» al primo avvio oppure «Mappa di Azgaar» nella nota del mondo.
+3. Indicare il numero di regni e di città da importare. Gli elementi esclusi restano sulla mappa e possono essere aggiunti in seguito.
 
-## Tenerli al passo
+Vengono create le note di regni, città, culture, divinità e culti, con stemmi e relazioni. La mappa è associata alla nota del mondo.
 
-- **Hai cambiato la mappa sul sito:** salvala sopra il file nella cartella `Mappe`. Un avviso propone di aggiornare le note. Quello che hai scritto tu non si tocca.
-- **Hai cambiato le note:** nome e frase «In breve» tornano nella mappa con un clic. La versione di prima resta in `_gdr/copie`.
-- **Confini, strade e terreno** si cambiano solo sul sito.
+## Sincronizzazione
 
-Con una mappa di Azgaar «Sposta il gruppo» misura la strada e dice quanti giorni ci vogliono. Dalla stessa mappa nascono anche gli [[esagoni|Esagoni]] di un regno.
+| Modifica                                   | Effetto                                                                                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mappa modificata nel generatore            | Salvare il file nella cartella `Mappe` sostituendo il precedente. Un avviso propone l'aggiornamento delle note; i testi inseriti dall'utente non vengono modificati |
+| Nome o descrizione breve modificati in GDR | Possono essere riportati nel file della mappa. La versione precedente è conservata in `_gdr/copie`                                                                  |
+| Confini, strade e terreno                  | Modificabili solo in Fantasy Map Generator                                                                                                                          |
+
+## Utilizzo in gioco
+
+«Sposta il gruppo» calcola la distanza sulla mappa e propone i giorni di viaggio. Dalla stessa mappa si possono generare le [[mappe a esagoni|Esagoni]] di una regione.

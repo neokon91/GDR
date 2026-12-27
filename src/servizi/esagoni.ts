@@ -199,7 +199,13 @@ export class EsagoniDelMondo {
     const { qui } = this.p,
       che = qui.generatori.find((x) => x.id === "scoperta")!,
       caselle = new Map(g.caselle);
-    for (const i of quali) caselle.set(i, { luogo: "", testo: testo(qui.genera(che).campi.in_breve) });
+    for (const i of quali) {
+      let t = "";
+      // Una regione non trova notizie di sé stessa.
+      for (let prove = 0; prove < 8 && (!t || t.includes(`[[${n.nome}`)); prove++)
+        t = testo(qui.genera(che).campi.in_breve);
+      caselle.set(i, { luogo: "", testo: t });
+    }
     return this.scrivi(n, { ...g, caselle });
   }
   riempi(n: Nota, g: Griglia) {

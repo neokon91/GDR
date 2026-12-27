@@ -1,32 +1,38 @@
-Bastano venti minuti di preparazione. Tutto quello che non trovi qui è facoltativo.
+Questa guida descrive il percorso dalla creazione delle prime note alla conclusione della prima sessione.
 
-![La Home di un mondo già cominciato](immagini/home.webp)
+![Pagina iniziale](immagini/home.webp)
 
-## 1. Un luogo, una persona, un guaio
+## 1. Creare le note
 
-Premi «Crea» e scegli il tipo. Bastano i nomi: ogni nota fa qualche domanda, e rispondi a quelle che vuoi.
+Premere «Crea» nella Home, inserire un nome e scegliere il tipo. Per iniziare sono sufficienti un luogo, un personaggio che ci vive e un problema da risolvere, per esempio una missione o un'avventura.
 
-![Una nota: in alto l'essenziale, in mezzo il testo, in fondo i legami](immagini/nota.webp)
+![Scheda di un luogo](immagini/nota.webp)
 
-- **Per collegare due note** scrivi `[[` nel testo e il nome. In fondo alla nota scegli come sono collegate; il legame inverso si aggiorna da solo.
-- **Per creare una nota già collegata** usa i pulsanti «Crea o collega»: chi ci vive, dove sta, una fazione.
+Ogni nota è divisa in tre parti: le informazioni principali in alto, il testo al centro, dettagli e relazioni in basso. Le domande mostrate nelle note nuove corrispondono a campi facoltativi.
 
-## 2. Il gruppo
+Le note si collegano in due modi:
 
-Dalla Home, sotto «Il gruppo». Vedi [[Creare i personaggi|Personaggi]].
+- **Dal testo:** digitare `[[` e il nome della nota. Il tipo di relazione si sceglie in fondo alla pagina; la relazione inversa è aggiunta automaticamente.
+- **Da «Crea o collega»:** i pulsanti creano una nota già collegata, per esempio un abitante del luogo o una fazione.
 
-## 3. La sessione
+## 2. Aggiungere il gruppo
 
-«Prepara la prima sessione», nella Home.
+Nella Home, sezione «Il gruppo», si creano i personaggi dei giocatori. Le opzioni sono descritte in [[Personaggi|Personaggi]].
 
-![Una sessione mentre si gioca](immagini/sessione.webp)
+## 3. Gestire la sessione
 
-- **Prepara:** in cima ci sono le proposte dal mondo. Prendine due o tre, scrivi la scena iniziale e basta.
-- **Gioca:** scrivi gli appunti in cima. Chi ha già una nota diventa un link mentre scrivi.
-- **Chiudi:** scegli che cosa entra nel riassunto per i giocatori, trasforma in note i nomi nuovi, fai passare il tempo.
+Premere «Prepara la prima sessione». La pagina ha tre linguette:
 
-## 4. La volta dopo
+- **Prepara:** scena iniziale, scene previste e suggerimenti ricavati dal mondo.
+- **Gioca:** appunti, personaggi in scena, scontri, viaggio e generatori.
+- **Chiudi:** riassunto per i giocatori, ricompense e avanzamento del tempo.
 
-La Home ti dice da dove riprendere: le note appena abbozzate, gli orologi che avanzano, l'avventura in corso, come sta il gruppo.
+![Pagina di una sessione](immagini/sessione.webp)
 
-![Tutta la Home](immagini/home-intera.webp)
+I dettagli sono in [[Gestione della sessione|Al-tavolo]].
+
+## 4. Continuare la campagna
+
+La Home riporta le note incomplete, gli orologi attivi, l'avventura in corso e lo stato del gruppo.
+
+![Pagina iniziale completa](immagini/home-intera.webp)

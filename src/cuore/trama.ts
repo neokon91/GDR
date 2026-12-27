@@ -33,6 +33,22 @@ export const eLibera = (t: string): boolean => LIBERA.test(t);
 export const senzaNota = (t: string): string => t.replace(LIBERA, "");
 export const conNota = (t: string, si: boolean): string => senzaNota(t) + (si ? " (succede comunque)" : "");
 
+/** «Il banco del mercante (indizio: [[Una ricevuta]])»: dice che si trova proprio in quella scena. */
+export const conIndizio = (t: string, link: string): string =>
+  conNota(`${senzaNota(t)} (indizio: ${link})`, eLibera(t));
+export const senzaIndizi = (t: string): string => t.replace(/\s*\(indizio: \[\[[^\]]+\]\]\)/gi, "");
+
+/** La scena di un'avventura come la scrive la scaletta di una sessione: in fondo dice da dove viene. */
+export const inScaletta = (nota: string, t: string): string => (t.includes(`[[${nota}`) ? t : `${t} ([[${nota}]])`);
+/** Un indizio aggiunto dopo non ne fa un'altra scena. */
+export const stessaScena = (a: string, b: string): boolean => {
+  const nuda = (t: string) =>
+    senzaIndizi(t)
+      .replace(/\s*\(succede comunque\)/i, "")
+      .trim();
+  return nuda(a) === nuda(b);
+};
+
 export function trama(nodi: Nodo[], fili: Filo[], vie: [string, string][]): Trama {
   const passi: Passo[] = [],
     sospesi: string[] = [],

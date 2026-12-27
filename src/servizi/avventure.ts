@@ -4,7 +4,7 @@ import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { citati } from "../cuore/meccaniche";
-import { conNota, eLibera, senzaNota, trama, type Nodo, type Trama } from "../cuore/trama";
+import { conIndizio, conNota, eLibera, senzaNota, trama, type Nodo, type Trama } from "../cuore/trama";
 import type { Nota } from "./indice";
 
 /** Una scena dello schema: il suo testo, la nota in cui è scritta, le note che nomina. */
@@ -169,9 +169,7 @@ export class Avventure {
     if (relazione && luogo) await this.p.legami.lega(indizio, luogo, { relazione, inversa: false });
     // Se nello stesso luogo ci sono più scene, è questa a dire che si trova qui.
     if (!soloQui && s.id !== s.di.file.path)
-      await this.cambiaScena(s, (t) =>
-        conNota(`${senzaNota(t)} ${this.p.note.link(indizio.file, s.di.file.path)}`, eLibera(t)),
-      );
+      await this.cambiaScena(s, (t) => conIndizio(t, this.p.note.link(indizio.file, s.di.file.path)));
   }
 
   /** Quello che una missione o un'avventura lascia dietro di sé diventa un evento del mondo, coi suoi legami. */

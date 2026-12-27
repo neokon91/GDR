@@ -1,28 +1,30 @@
-Una regione da esplorare a pezzi: il gruppo vede solo dove è stato.
+Le mappe a esagoni permettono di esplorare una regione mostrando ai giocatori solo le zone visitate. Si creano con «Mappa a esagoni» nella nota di una regione, di un luogo naturale o del mondo.
 
-Nella nota di una regione, di un luogo naturale o del mondo, premi «Mappa a esagoni».
+![Mappa a esagoni](immagini/esagoni.webp)
 
-![Una mappa a esagoni](immagini/esagoni.webp)
+## Creazione
 
-## Da dove nasce il terreno
+Il terreno può essere:
 
-- **Dalla mappa di Azgaar**, se ne hai una: tutta la regione, o i dintorni di una città. Arrivano anche fiumi e strade _(0.6)_.
-- **A caso**, secondo il clima della nota. Puoi volere una costa, un'isola o un arcipelago _(0.6)_.
-- **Vuota:** la disegni tu.
+- **importato da Azgaar**, per un'intera regione o per i dintorni di una città, con fiumi e strade;
+- **generato** in base al clima indicato nella nota, con costa, isola o arcipelago facoltativi;
+- **vuoto**, da disegnare manualmente.
 
-## Prepararla
+La dimensione predefinita di 10 km per esagono corrisponde a circa due ore di marcia.
 
-- **Terreno:** scegli un tipo e trascina sulla mappa.
-- **Fiumi e strade** _(0.6)_: scegli «Fiume» o «Strada» e trascina. «Collega i luoghi» traccia le strade per il terreno più facile.
-- **Che cosa c'è:** tocca un esagono e scrivi, o aggiungi un luogo. «Popola la regione» _(0.6)_ mette una scoperta a caso in un esagono vuoto su tre.
+## Modifica
 
-Dieci chilometri per esagono sono circa due ore di marcia.
+- **Terreno, fiumi e strade:** selezionare lo strumento e trascinare sulla mappa. «Collega i luoghi» traccia le strade lungo il percorso più agevole.
+- **Contenuto degli esagoni:** selezionare un esagono per inserire una descrizione o associare un luogo. «Popola la regione» assegna una scoperta casuale a circa un terzo degli esagoni vuoti.
 
-## Al tavolo
+## Viaggio
 
-Tocca un esagono, poi «Sposta qui il gruppo». Le ore si contano da sole; se c'è una strada più svelta, il gruppo prende quella. Dopo otto ore compare l'avviso, e «Accampatevi» fa passare la notte.
+Selezionare un esagono e premere «Sposta qui il gruppo». Il percorso tiene conto delle strade e aggiorna le ore di viaggio. Il superamento delle otto ore giornaliere è segnalato; «Accampatevi» fa trascorrere la notte.
 
-- **Ai giocatori:** «Mostra ai giocatori», «Copia come immagine» o il sito. Vedono gli esagoni esplorati e i luoghi che hai pubblicato, nient'altro.
-- **In Atlas:** «Porta in Atlas» ne fa una scena con la griglia allineata, sotto la nebbia _(0.6)_. Dopo aver viaggiato, «Aggiorna la nebbia in Atlas» scopre gli esagoni nuovi.
+## Visualizzazione per i giocatori
 
-![La stessa regione in Atlas, sotto la nebbia](immagini/atlas.webp)
+La mappa si può mostrare sul secondo schermo, copiare come immagine o pubblicare nel sito. Sono visibili soltanto gli esagoni esplorati e i luoghi pubblicati.
+
+«Porta in Atlas» crea una scena con griglia allineata, coperta dalla nebbia. «Aggiorna la nebbia in Atlas» rende visibili gli esagoni esplorati successivamente.
+
+![Mappa a esagoni in Atlas VTT](immagini/atlas.webp)

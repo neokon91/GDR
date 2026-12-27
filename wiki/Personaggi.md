@@ -1,33 +1,35 @@
-## Creazione guidata _(0.6)_
+## Creazione guidata
 
-Dalla Home, sotto «Il gruppo», oppure dalla nota di un personaggio. Ogni passo si può saltare.
+La creazione guidata si avvia dalla Home, sezione «Il gruppo», o dalla nota di un personaggio. Tutti i passaggi sono facoltativi.
 
-**Chi è.** Classe, specie e background si scelgono dal catalogo e riempiono la scheda. Se quello che cerchi non c'è, [[aggiungilo tu|Contenuti-tuoi]].
+| Passaggio       | Contenuto                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Chi è           | Nome, giocatore, classe, specie, background e livello. Le voci selezionate dal catalogo compilano la scheda.         |
+| Caratteristiche | Serie standard, acquisto a punti o tiro dei dadi; aumenti del background e abilità.                                  |
+| Carattere       | Tratti generati casualmente: paure, credenze, legami, difetti e altri. Ogni riga può essere rigenerata o modificata. |
 
-**Caratteristiche.** Serie standard, acquisto a punti o tiro dei dadi. I punteggi alti vanno dove servono alla classe; poi li sposti come vuoi.
+![Passaggi «Caratteristiche» e «Carattere»](immagini/personaggio-nuovo.webp)
 
-**Carattere.** Paure, credenze, legami, difetti. Tira tutto o una riga per volta, e cancella quello che non ti serve.
+Punti ferita, classe armatura senza armatura, iniziativa, tiri salvezza e abilità sono calcolati automaticamente. Le scelte in sospeso sono indicate prima della conferma. Gli aumenti di caratteristica successivi al 1º livello vanno inseriti manualmente nella linguetta «Statistiche».
 
-![Caratteristiche e carattere](immagini/personaggio-nuovo.webp)
+![Statistiche di un personaggio](immagini/scheda.webp)
 
-PF, CA, iniziativa, tiri salvezza e abilità si calcolano da soli. Trovi tutto nella nota, linguetta «Statistiche».
+Classi, specie e background non inclusi nell'SRD si possono aggiungere al catalogo: vedere [[Contenuti personalizzati|Contenuti-tuoi]].
 
-![Le statistiche di un personaggio](immagini/scheda.webp)
+## Personaggi non giocanti
 
-## I personaggi del mondo
+La scheda di un PNG comprende descrizione, obiettivi, paure, relazioni e segreti. I campi contrassegnati dall'occhio barrato sono riservati al master e non compaiono nel materiale per i giocatori.
 
-Un PNG ha bisogno di poco: una frase, che cosa vuole, di che cosa ha paura. L'occhio barrato segna quello che sai solo tu.
+![Scheda di un PNG](immagini/personaggio.webp)
 
-![La nota di un PNG](immagini/personaggio.webp)
+## Schede esistenti
 
-## I giocatori hanno già la loro scheda
+«Numeri del gruppo», nella Home, permette di inserire in un'unica griglia i valori necessari al master quando i giocatori usano già una propria scheda.
 
-«Numeri del gruppo» _(0.6)_, nella Home, è una griglia sola per copiare i numeri di tutti: quelli che servono a te al tavolo.
+## Tabelle dei tratti
 
-## Tabelle tue per il carattere
+Per sostituire le voci predefinite, creare una nota di tipo Tabella con uno dei nomi seguenti e una voce per riga: Credenze, Legami, Paure, Difetti, Limiti, Questioni in sospeso, Eventi del passato, Istinti, Frasi tipiche, Aspetti, Modi di fare, Obiettivi.
 
-Crea una nota Tabella chiamata «Paure», «Credenze», «Legami» o «Difetti», una voce per riga: prende il posto delle voci pronte.
+## Stampa
 
-## La scheda su carta
-
-«Stampa la scheda», nella nota del personaggio, prepara un foglio A4. I campi riservati restano fuori, a meno che tu non scelga il contrario.
+«Stampa la scheda» genera un foglio A4. I campi riservati sono esclusi, salvo diversa indicazione.

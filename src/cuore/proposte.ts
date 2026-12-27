@@ -7,7 +7,7 @@ export type Proposta<T> = {
   perche: string;
   /** La scena da aggiungere; senza, si aggiunge la nota fra quelle utili. */
   scena: string;
-  /** È una scena preparata nella nota: quando si prende, lì si spunta. */
+  /** È una scena preparata nella nota: quando si gioca, si spunta anche lì. */
   pronta?: string;
   peso: number;
 };

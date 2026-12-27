@@ -17,6 +17,7 @@ import {
   motivo,
   relazioniFra,
   riguarda,
+  daCreare,
   senzaLink,
   eMappa,
 } from "../src/cuore/modello";
@@ -310,4 +311,10 @@ test("in vista i campi di base e quelli già usati; gli altri si cercano", () =>
   assert.deepEqual(inVista(liberi, [], new Set()), liberi.slice(0, 2));
   // Per cercarne due non vale la pena di nasconderli.
   assert.deepEqual(inVista(liberi.slice(0, 2), [], new Set()), liberi.slice(0, 2));
+});
+
+test("i nomi fra parentesi quadre senza una nota si possono creare, una volta sola", () => {
+  const ce = (l: string) => l.includes("Porto");
+  assert.deepEqual(daCreare("Da [[Porto]] a [[Miniera|la miniera]], poi ancora [[Miniera]]", ce), ["Miniera"]);
+  assert.deepEqual(daCreare("Nessun nome", ce), []);
 });

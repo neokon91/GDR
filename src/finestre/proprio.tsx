@@ -51,7 +51,13 @@ const DEL_BLOCCO = [
   ["reazioni", "reazioni"],
   ["azioni_leggendarie", "azioni leggendarie"],
 ] as const;
-const VALE = (k: string, v: unknown) => (Array.isArray(v) ? `(${v.length})` : k === "forza" ? "" : String(v));
+/** L'introduzione delle azioni leggendarie non è un'azione. */
+const VALE = (k: string, v: unknown) =>
+  Array.isArray(v)
+    ? `(${v.filter((x) => (x as { nome?: string }).nome !== "Come si usano").length})`
+    : k === "forza"
+      ? ""
+      : String(v);
 type Props = { p: Nucleo; da: Proprio | null; file: TFile | null; chiudi: (salvato: boolean) => void };
 function Scrivi({ p, da, file, chiudi }: Props) {
   const [genere, setGenere] = useState(

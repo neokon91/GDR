@@ -1,25 +1,26 @@
-Niente esce da solo: i giocatori vedono quello che pubblichi tu.
+Il materiale per i giocatori comprende solo le informazioni pubblicate dal master. I campi contrassegnati dall'occhio barrato sono sempre esclusi.
 
-## Lo schermo
+## Secondo schermo
 
-«Mostra ai giocatori», in una scheda o nella sessione, apre una finestra da portare sulla TV o sul secondo monitor. Ci vanno un'immagine, una mappa, orologi e torce.
+«Mostra ai giocatori», disponibile nelle schede e nella sessione, apre una finestra da visualizzare su un televisore o un secondo monitor. Può contenere un'immagine, una mappa, orologi e contatori.
 
-## Il sito
+## Sito della campagna
 
-1. In una nota spunta «Pubblica nel sito dei giocatori».
-2. Scrivi la sezione «Per i giocatori»: esce solo quella.
-3. Dalla Home crea il file e mandalo al gruppo. Si apre in qualunque browser, anche senza internet.
+1. Nelle note da pubblicare, selezionare «Pubblica nel sito dei giocatori».
+2. Scrivere il testo nella sezione «Per i giocatori».
+3. Generare il file dalla Home e condividerlo con il gruppo.
 
-I campi con l'occhio barrato sono riservati e non escono mai.
+Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza connessione.
 
-## Per la chat
+## Documenti
 
-«Copia come immagine», in un documento o in una mappa, mette l'immagine negli appunti. Il riassunto della sessione si copia come testo.
+Gli oggetti e gli indizi di tipo «documento» possono essere impaginati come lettera, bando, avviso di taglia, diario o libro.
 
-## Su carta
+![Lettera con sigillo](immagini/lettera.webp)
 
-![Una lettera col sigillo di chi la manda](immagini/lettera.webp)
+«Copia come immagine» li copia negli appunti per la condivisione in chat. Lo stesso comando è disponibile per le mappe.
 
-- **Documenti:** un oggetto di tipo «documento» diventa una lettera, un bando, un avviso di taglia, una pagina di diario.
-- **Carte:** oggetti, incantesimi e personaggi, nove per foglio.
-- **Schede:** un foglio A4 per personaggio.
+## Stampa
+
+- **Carte:** oggetti, incantesimi, personaggi e creature, nove per foglio.
+- **Schede dei personaggi:** un foglio A4 per personaggio.

@@ -811,6 +811,10 @@ export function conMotivo(link: string, perche: string): string {
   return `[[${dove}${pulito && `|${pulito}`}]]`;
 }
 
+/** I nomi fra doppie parentesi quadre che non sono ancora una nota. */
+export const daCreare = (t: string, ce: (link: string) => boolean): string[] => [
+  ...new Set((t.match(/\[\[[^\]]+\]\]/g) ?? []).filter((l) => !ce(l)).map(destinazione)),
+];
 /** Il testo coi `[[link]]` ridotti al loro nome: per copiarlo fuori da Obsidian. */
 export const senzaLink = (t: string): string =>
   t.replace(/!?\[\[([^\]]+)\]\]/g, (_, l: string) => {

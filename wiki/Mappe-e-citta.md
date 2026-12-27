@@ -1,36 +1,29 @@
-Quello che GDR disegna da solo, partendo da ciò che hai scritto.
+## Piante di città
 
-## La pianta di una città
+Nelle note di tipo insediamento, linguetta «Ambiente», il pulsante «Disegna la pianta» genera una pianta in base a dimensione, acqua, mura e rilievi.
 
-In un insediamento, linguetta «Ambiente», «Disegna la pianta».
+![Pianta di una città portuale](immagini/pianta.webp)
 
-![La pianta di un porto](immagini/pianta.webp)
+Ogni numero corrisponde a un luogo, da cui si può creare una nota collegata. Poiché rigenerando la pianta la numerazione cambia, è consigliabile sceglierla prima di creare le note. «Porta in Atlas» crea una scena con i relativi segnaposti.
 
-- Scegli dimensione, acqua, mura e rilievi. Se il disegno non ti piace, chiedine un altro.
-- Ogni numero è un luogo. Toccalo, e «Crea la nota» ne fa una nota già collegata.
-- Cambiando disegno i numeri vanno ad altri luoghi: fallo prima di creare le note.
-- «Porta in Atlas» ne fa una scena, coi segnaposti.
+La pianta, o la mappa associata al luogo, è usata come copertina della nota.
 
-La pianta diventa anche la **copertina** della nota _(0.6)_. Lo stesso vale per una mappa a esagoni, o per la mappa che scegli tu.
+![Pianta usata come copertina](immagini/nota.webp)
 
-![La pianta in cima alla nota](immagini/nota.webp)
+## Stemmi
 
-## Gli stemmi
+Nelle note di tipo fazione, selezionare il riquadro accanto al nome per comporre lo stemma: scudo, colori, figura. Se il campo «Simbolo» è compilato, viene proposto uno stemma corrispondente.
 
-In una fazione tocca il quadrato accanto al nome. GDR parte dal campo «Simbolo», se c'è; poi scegli scudo, colori e figura.
+![Scheda di una fazione](immagini/fazione.webp)
 
-![Una fazione col suo stemma](immagini/fazione.webp)
+Lo stemma è riportato nella mappa dei rapporti e, come sigillo, nei [[documenti per i giocatori|Per-i-giocatori]].
 
-Lo stemma torna nei [[documenti|Per-i-giocatori]], come sigillo, e nella mappa dei rapporti.
+## Mappa dei rapporti
 
-## La mappa dei rapporti
+«Rapporti», nella Home, mostra alleanze e ostilità tra fazioni e personaggi in base alle relazioni registrate nelle note. Selezionando un elemento si visualizzano solo i suoi collegamenti.
 
-Nella Home, «Rapporti»: chi sta con chi, e chi contro.
+![Mappa dei rapporti](immagini/rapporti.webp)
 
-![Alleati e nemici](immagini/rapporti.webp)
+## Ritratti e immagini
 
-Tocca un nome per vedere solo i suoi. Si riempie da sola con i legami che scrivi nelle note.
-
-## I ritratti
-
-«Immagine», in fondo a una scheda, ne prende una dal vault o dal computer. Finché non c'è, al suo posto trovi le iniziali _(0.6)_.
+«Immagine», in fondo alla scheda, associa un file del vault o del computer. In assenza di un ritratto sono mostrate le iniziali.

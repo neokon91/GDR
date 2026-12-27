@@ -2,32 +2,50 @@
 
 ## 0.6.0
 
-In preparazione.
+Creazione guidata dei personaggi, contenuti personalizzati nel catalogo, schema delle avventure e nuovo aspetto dell'interfaccia.
 
-**Novità**
+**Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.6.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati.
 
-- **Creazione guidata di un personaggio:** dalla Home o dalla sua nota. Classe, specie e background dal catalogo; punteggi con la serie standard, con l'acquisto a punti o tirando i dadi. PF, CA, tiri salvezza, abilità e tratti si calcolano da soli. Funziona anche con Cairn, coi suoi tiri.
-- **Carattere a caso:** paure, credenze, legami, difetti, limiti morali e altro, per i personaggi dei giocatori e per i PNG. Si tira tutto insieme o una riga per volta, e pesca anche dal tuo mondo. Una nota Tabella chiamata «Paure» o «Credenze» prende il posto delle voci pronte.
-- **Numeri del gruppo:** una griglia sola per copiare le schede di tutti i giocatori.
-- **Schema delle scene:** in un'avventura, le scene e gli indizi che portano dall'una all'altra diventano un disegno. Segna le scene a cui non porta niente e quelle con un indizio solo, e da lì aggiungi l'indizio che manca. Anche «Da completare» e la stampa dell'avventura ne tengono conto.
-- **Condividi un'avventura:** un file con l'avventura e le sue note, da dare a un altro master. Scegli che cosa parte; restano fuori quello che è già successo al tuo gruppo e quello che viene da un manuale. Si apre con il comando «Importa un'avventura», che avvisa quando un nome c'è già.
-- **Esagoni con fiumi, strade e mare:** si disegnano trascinando, arrivano dalla mappa di Azgaar o nascono a caso. Il terreno a caso può avere una costa, un'isola o un arcipelago. «Collega i luoghi» traccia le strade per il terreno più facile, e il gruppo le segue quando fa prima.
-- **Popola la regione:** una scoperta a caso in un esagono vuoto su tre, da tenere o cambiare.
-- **Nebbia in Atlas:** la mappa a esagoni portata in Atlas nasce coperta, tranne dove il gruppo è stato. «Aggiorna la nebbia in Atlas» scopre gli esagoni nuovi.
-- **Contenuti tuoi nel catalogo:** aggiungi classi, sottoclassi, specie, background, talenti, incantesimi, mostri, oggetti, condizioni e regole, inventati da te o copiati da un manuale che possiedi. Il blocco delle statistiche di un mostro si incolla intero, nel formato del 2014 o del 2024, e si legge da solo. Le voci si usano come quelle di serie: nella creazione guidata, negli scontri, nello schermo del master e nelle carte.
-- **Varianti:** «Crea una variante» parte da una voce dell'SRD e ti lascia cambiare tutto. L'originale resta, con la sua attribuzione.
-- **Condividi i tuoi contenuti:** dalle impostazioni, un file da dare a un altro master. Quello che viene da un manuale resta fuori.
-- **Campi nuovi:** «Credenza» e «Legame», nella personalità.
-- **Una Home più bella:** in cima il nome del mondo, con la sua mappa sullo sfondo. Sotto, le note da riprendere hanno il loro ritratto o il loro stemma, e il gruppo mostra i punti ferita con una barra.
-- **Copertine:** la nota di un luogo si apre con la sua immagine, la pianta della città o la mappa a esagoni. Chi non ha un ritratto ha le sue iniziali.
-- **Rapporti coi volti:** nella mappa dei rapporti ognuno ha il suo ritratto o il suo stemma.
-- **Caratteri antichi:** i nomi grandi sono scritti come in un vecchio libro. Si spengono nelle impostazioni.
+La documentazione illustrata è disponibile nel [wiki](https://github.com/neokon91/GDR/wiki).
+
+**Personaggi**
+
+- Creazione guidata con classe, specie e background dal catalogo. Punteggi con serie standard, acquisto a punti o tiro dei dadi; punti ferita, tiri salvezza, abilità e tratti sono calcolati. Le scelte in sospeso e le voci assenti dal catalogo sono segnalate prima della conferma.
+- Generatore di tratti caratteriali per personaggi e PNG: paure, credenze, legami, difetti e altri. Le voci si possono sostituire con proprie note Tabella.
+- «Numeri del gruppo»: griglia per inserire i valori di tutti i personaggi.
+- Nuovi campi «Credenza» e «Legame».
+
+**Avventure**
+
+- Schema delle scene e degli indizi che le collegano, con segnalazione delle scene irraggiungibili o collegate da un solo indizio. Le note citate nelle scene si possono creare dallo schema.
+- Esportazione e importazione delle avventure. Lo stato della campagna e i contenuti dei manuali sono esclusi.
+
+**Catalogo**
+
+- Aggiunta di classi, sottoclassi, specie, background, talenti, incantesimi, mostri, oggetti, condizioni e regole. Il blocco delle statistiche di un mostro è interpretato automaticamente.
+- Varianti delle voci esistenti, con attribuzione dell'originale.
+- Esportazione dei contenuti personalizzati, esclusi quelli contrassegnati come provenienti da un manuale.
+
+**Mappe a esagoni**
+
+- Fiumi, strade e mare, disegnati, importati da Azgaar o generati. «Collega i luoghi» traccia le strade lungo il percorso più agevole.
+- «Popola la regione» assegna scoperte casuali agli esagoni vuoti.
+- Le mappe portate in Atlas sono coperte dalla nebbia, tranne gli esagoni esplorati.
+
+**Interfaccia**
+
+- Home ridisegnata, con la mappa del mondo, ritratti, stemmi e punti ferita del gruppo.
+- Copertina nelle note dei luoghi; iniziali al posto dei ritratti mancanti.
+- Ritratti e stemmi nella mappa dei rapporti.
+- Carattere d'epoca per i titoli, disattivabile nelle impostazioni.
 
 **Correzioni**
 
-- Con molte note il vault risponde più in fretta: le schede che non hai davanti si aggiornano quando ci torni. Provato con 5.000 note, anche alla velocità di un telefono.
-- In una mappa a esagoni i nomi vicini al bordo non si tagliano più.
-- «Note da creare» non propone più come nome solo una frase che comincia e finisce con un link.
+- Una scena inserita nella scaletta di una sessione non risulta più giocata nell'avventura finché non viene contrassegnata in «Gioca».
+- Il riassunto per i giocatori non riporta più l'avventura o il personaggio da cui proviene una scena, se non sono pubblicati.
+- Prestazioni migliorate con un numero elevato di note, verificate con 5.000.
+- I nomi vicini al bordo delle mappe a esagoni non vengono più troncati.
+- «Note da creare» non propone più frasi racchiuse tra due collegamenti.
 
 ## 0.5.0
 

@@ -1,21 +1,23 @@
-[Atlas VTT](https://github.com/atlas-vtt/atlas-vtt), di Fabian Urbanek, è già nel vault, non modificato. Tiene mappe, nebbia, pedine e iniziativa. Funziona solo sul computer.
+[Atlas VTT](https://github.com/atlas-vtt/atlas-vtt), di Fabian Urbanek, è incluso nel vault senza modifiche. Gestisce mappe, nebbia di guerra, token e iniziativa. È disponibile solo su computer.
 
-## Un combattimento
+## Scontri
 
-![Uno scontro preparato](immagini/scontro.webp)
+![Preparazione di uno scontro](immagini/scontro.webp)
 
-1. Prepara uno scontro: `goblin x3`, oppure `lupo x2d4`. Con D&D 5.5e vedi subito se è facile, moderato o difficile.
-2. «Porta in Atlas» apre la mappa e prepara le pedine. Premi Invio, poi clicca dove metterle. Senza una mappa scegli il foglio a quadretti.
-3. In Atlas clicca una pedina, poi la barra dei PF, e scrivi `-7` o `+5`. Le condizioni sono nel tasto destro.
-4. «Lo scontro è finito» legge chi è a terra e riporta i PF nelle schede.
+1. Creare una nota Scontro e aggiungere i partecipanti, per esempio `goblin x3` o `lupo x2d4`. Con D&D 5.5e la difficoltà è calcolata in base al gruppo.
+2. Premere «Porta in Atlas» e scegliere la mappa o il foglio a quadretti.
+3. Nel pannello di Atlas, premere Invio e fare clic sul punto della mappa in cui collocare i token.
+4. Per modificare i punti ferita, selezionare un token, fare clic sulla barra e digitare una variazione, per esempio `-7`. Le condizioni si applicano dal menu contestuale.
+5. Al termine, premere «Lo scontro è finito» nella nota: GDR rileva i token a zero punti ferita e aggiorna le schede dei personaggi.
 
 ## Mappe
 
-- **I luoghi sulla mappa:** «Metti i luoghi sulla mappa» li aggiunge come segnaposti. Un doppio clic apre la nota.
-- **Un dungeon:** «Genera la mappa in Atlas» lo disegna e riporta le stanze nella nota, con gli stessi numeri.
-- **Una città:** vedi [[Città, stemmi e rapporti|Mappe-e-citta]].
-- **Una regione a esagoni:** vedi [[Mappe a esagoni|Esagoni]].
+- **Segnaposti:** «Metti i luoghi sulla mappa» colloca i luoghi collegati alla nota. Un doppio clic sul segnaposto apre la nota corrispondente.
+- **Dungeon:** «Genera la mappa in Atlas» crea la pianta e riporta le stanze nella nota con la stessa numerazione.
+- **Città e regioni:** vedere [[Città, stemmi e rapporti|Mappe-e-citta]] e [[Mappe a esagoni|Esagoni]].
 
-I giocatori vedono la mappa nella finestra di Atlas, con la sua nebbia: «Mostra la mappa attuale nella finestra giocatori».
+![Regione a esagoni in Atlas VTT](immagini/atlas.webp)
 
-![Una regione in Atlas](immagini/atlas.webp)
+## Finestra dei giocatori
+
+In Atlas, «Mostra la mappa attuale nella finestra giocatori» apre una vista separata che rispetta la nebbia di guerra. Dalla sessione, «Apri sulla mappa» sovrappone scene, orologi e personaggi alla sola vista del master.

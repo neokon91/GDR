@@ -387,6 +387,9 @@ await foto("personaggio-nuovo", async () => {
   await finestra.getByLabel("Background").fill("Soldato");
   await finestra.getByRole("tab", { name: "Caratteristiche" }).click();
   await finestra.getByRole("radio", { name: /Serie/ }).click();
+  await finestra.getByLabel("Dove va il +2").selectOption("forza");
+  await finestra.getByLabel("Dove va il +1").selectOption("costituzione");
+  for (const x of ["Percezione", "Storia"]) await finestra.getByLabel(x, { exact: true }).check();
   await attendi(500);
   const uno = await scatto(finestra);
   await finestra.getByRole("tab", { name: "Carattere" }).click();
@@ -566,7 +569,7 @@ const copertina = async (computer, telefono) => {
         #copertina .c{left:760px;top:84px;width:790px}
         #copertina .t{left:690px;top:232px;width:182px;border-radius:24px;border:5px solid #1d1a18}
         </style><div class="m">${svg}</div><div class="v"></div>
-        <h1>GDR</h1><p>Crea il tuo mondo. Poi giocalo.</p><small>Un vault di Obsidian in italiano, con Atlas VTT già dentro</small>
+        <h1>GDR</h1><p>Worldbuilding e campagne di gioco</p><small>Vault di Obsidian in italiano, con Atlas VTT</small>
         <img class="c" src="data:image/png;base64,${computer}"><img class="t" src="data:image/png;base64,${telefono}">`;
       await Promise.all([...d.querySelectorAll("img")].map((i) => i.decode()));
       await document.fonts.ready;

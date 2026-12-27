@@ -68,8 +68,11 @@ const FRASE =
   /^(?:(?:all|dall|nell|sull|dell|un|l)['’]|(?:il|lo|la|i|gli|le|un|uno|una|se|ogni|quando|finché|dopo|prima|qualsiasi|questo|questa|colpito|mancato|fallimento|successo|tiro salvezza|tiro per colpire|altrimenti|inoltre|in|al|alla|a|non|può|per|con|una volta|tutte|tutti|entrambi|ciascuna|essa|esso)(?:\s|$))/i;
 /** «Dr. Hess»: il punto non chiude il nome. */
 const ABBREVIATO = /(?:^|\s)(?:dr|dott|sig|es|ecc|art|pag|p|n)$/i;
-/** «Multiattacco. Il goblin…»: il nome e quello che segue. `finita`: la riga prima si era chiusa. */
-export function voceDi(r: string, finita: boolean): { nome: string; testo: string } | null {
+/**
+ * «Multiattacco. Il goblin…»: il nome e quello che segue. `finita`: la riga prima si era chiusa. `prima`: è la prima di una
+ * sezione, dove un nome ci vuole: «Il conto è aperto. Ogni creatura…».
+ */
+export function voceDi(r: string, finita: boolean, prima = false): { nome: string; testo: string } | null {
   if (!finita) return null;
   const m = /^([A-ZÀ-Ý][^.:?]{1,70}?(?:\([^)]*\))?)\.(?:\s+(\S.*))?$/.exec(r);
   if (!m || ABBREVIATO.test(m[1]!)) return null;
@@ -79,7 +82,8 @@ export function voceDi(r: string, finita: boolean): { nome: string; testo: strin
       .split(/[\s'’]+/)
       .filter((x) => x.length > 4),
     maiuscole = lunghe.length > 1 && lunghe.every((x) => /^[A-ZÀ-Ý]/.test(x));
-  if (!maiuscole && FRASE.test(m[1]!)) return null;
+  const nome = prima && !!m[2] && m[1]!.split(/\s+/).length <= 5;
+  if (!maiuscole && !nome && FRASE.test(m[1]!)) return null;
   return m[1]!
     .replace(/\([^)]*\)/, "")
     .trim()
@@ -139,12 +143,12 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
   // Prima della prima voce con un nome stanno i dati; il resto è diviso in sezioni.
   const righe = ricuci(pulito.split("\n")),
     sezioneDi = (r: string) => SEZIONI.find(([, re]) => re.test(r.replace(/[#*_:]/g, "").trim()))?.[0];
-  const voce = (r: string, finita: boolean): { nome: string; testo: string } | null => {
+  const voce = (r: string, finita: boolean, prima = false): { nome: string; testo: string } | null => {
     const g = /^\*{2,3}([^*]+?)[.]?\s*\*{2,3}\s*[.]?\s*(.*)$/.exec(r);
     // «**Colpito:**» è un pezzo dell'azione, non un'altra azione.
     if (g?.[1]!.trim().endsWith(":")) return null;
     if (g) return { nome: g[1]!.trim(), testo: g[2]! };
-    return inGrassetto ? null : voceDi(r, finita);
+    return inGrassetto ? null : voceDi(r, finita, prima);
   };
   const primaSezione = righe.findIndex((r) => sezioneDi(r)),
     testa = righe.slice(0, primaSezione < 0 ? undefined : primaSezione),
@@ -230,7 +234,8 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
 
   // --- Tratti, azioni, reazioni ---
   let dove = "tratti",
-    finita = true;
+    finita = true,
+    appena = false;
   const suoi: Record<string, { nome: string; testo: string }[]> = {};
   for (const cruda of [...entrate, ...(primaSezione < 0 ? [] : righe.slice(primaSezione))]) {
     const r = cruda.trim(),
@@ -238,11 +243,12 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
     if (!r) continue;
     if (s) {
       dove = s;
-      finita = true;
+      finita = appena = true;
       continue;
     }
-    const x = voce(r, finita),
-      qui = (suoi[dove] ??= []);
+    const qui = (suoi[dove] ??= []),
+      x = voce(r, finita, appena && dove !== "azioni_leggendarie");
+    appena = false;
     if (x) qui.push(x);
     else if (qui.length) qui.at(-1)!.testo += `${finita ? "\n" : " "}${r}`;
     // «Il drago può effettuare 3 azioni leggendarie…»: l'introduzione della sezione.

@@ -21,9 +21,12 @@ type PropsElenco = {
 export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children }: PropsElenco) {
   const cambia = (fn: Parameters<Nucleo["note"]["cambiaBlocco"]>[2]) => void p.note.cambiaBlocco(path, "sessione", fn);
   const segna = (v: VoceSessione, si: boolean) =>
-    cambia((d) => {
-      if (v.semplice) d.setIn([chiave, v.i], d.createNode({ testo: v.testo, [spunta]: si }));
-      else d.setIn([chiave, v.i, spunta], si);
+    void p.annulla.insieme(async () => {
+      await p.note.cambiaBlocco(path, "sessione", (d) => {
+        if (v.semplice) d.setIn([chiave, v.i], d.createNode({ testo: v.testo, [spunta]: si }));
+        else d.setIn([chiave, v.i, spunta], si);
+      });
+      if (chiave === "scene") await p.sessioni.giocata(v.testo, si);
     });
   return (
     <Sezione titolo={titolo}>

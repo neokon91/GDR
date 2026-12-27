@@ -1325,7 +1325,9 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await qui(".gdr-proposta", { hasText: "Piove cenere" }).locator("button").click();
   await attendi(1000);
   assert.match(await leggi(sessione), /testo: Piove cenere sul mercato/);
-  assert.match(await leggi("Avventure/La valle di cenere.md"), /\[x\] Piove cenere sul mercato/);
+  // Nell'avventura si spunta quando si gioca, e intanto non si ripropone.
+  assert.match(await leggi("Avventure/La valle di cenere.md"), /scene:\n\s+- Piove cenere sul mercato/);
+  assert.equal(await qui(".gdr-proposta", { hasText: "Piove cenere" }).count(), 0);
   // Una missione completata lascia un segno nel mondo.
   await dentro(async (n) => {
     const m = n.indice.tutte().find((x) => x.nome === "Salvare i carbonai");
@@ -2576,6 +2578,49 @@ prova("un'avventura parte con le sue note, senza quelle di un manuale, e arriva 
   assert.equal(fm.in_breve, "Il Verme di prova si sveglia");
   assert.deepEqual(fm.contro, ["[[Mina di prova (Sotto la cava)]]"]);
   assert.deepEqual(fm.scene, ["L'ingresso della [[Cava di prova (Sotto la cava)]]", "Il pozzo"]);
+});
+
+prova("una scena scritta coi nomi crea le sue note, e conta come giocata solo quando si gioca", async () => {
+  const { dentro, attendi, pagina, qui, nota, leggi } = o;
+  await dentro(async (n) => {
+    for (const x of n.avventure.inCorso()) await n.note.cambiaFm(x.file, (fm) => void (fm.stato = "conclusa"));
+    await n.note.crea("avventura", "Il conto di prova", {
+      stato: "in corso",
+      scene: ["La casa di [[Fumonero di prova]]", "Il banco dell'[[Esattore di prova]] (succede comunque)"],
+    });
+  });
+  await attendi(1500);
+  await nota("Il conto di prova");
+  await qui("[role=tab]", { hasText: "Schema" }).click();
+  for (const [scena, nome, tipo] of [
+    ["La casa di", "Fumonero di prova", "Luogo"],
+    ["Il banco", "Esattore di prova", "Personaggio"],
+  ]) {
+    await qui("button.gdr-scena", { hasText: scena }).click();
+    await qui("button", { hasText: `Crea la nota «${nome}»` }).click();
+    await pagina.locator(".prompt-input").fill(tipo);
+    await pagina.locator(".suggestion-item", { hasText: tipo }).first().click();
+    await attendi(1200);
+  }
+  assert.ok(await leggi("Luoghi/Fumonero di prova.md"));
+  assert.ok(await leggi("Personaggi/Esattore di prova.md"));
+
+  await dentro((n) => n.sessioni.nuova());
+  await attendi(2000);
+  await qui(".gdr-proposta", { hasText: "La casa di" }).getByRole("button").click();
+  await attendi(1200);
+  const scene = () => dentro(() => app.metadataCache.getCache("Avventure/Il conto di prova.md").frontmatter.scene[0]);
+  assert.equal(await scene(), "La casa di [[Fumonero di prova]]");
+  assert.equal(await qui(".gdr-proposta", { hasText: "La casa di" }).count(), 0, "in scaletta non si ripropone");
+  await qui("[role=tab]", { hasText: "Gioca" }).click();
+  await qui(".gdr-voce", { hasText: "La casa di" }).locator("input").check();
+  await attendi(1200);
+  assert.equal(await scene(), "[x] La casa di [[Fumonero di prova]]");
+  // Il riassunto non dice da quale avventura viene.
+  await qui("[role=tab]", { hasText: "Chiudi" }).click();
+  const testo = await qui(".gdr-sezione", { hasText: "Riassunto per i giocatori" }).first().innerText();
+  assert.match(testo, /La casa di/);
+  assert.doesNotMatch(testo, /Il conto di prova/);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

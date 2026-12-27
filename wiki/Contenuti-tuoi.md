@@ -1,28 +1,30 @@
-_(0.6)_ Il catalogo contiene l'SRD 5.2.1 di D&D in italiano. Puoi aggiungere quello che inventi e quello che possiedi: classi, sottoclassi, specie, background, talenti, incantesimi, mostri, oggetti, condizioni e regole.
+Il catalogo comprende l'SRD 5.2.1 di D&D in italiano. Si può estendere con classi, sottoclassi, specie, background, talenti, incantesimi, mostri, oggetti, condizioni e regole, originali o tratti da manuali in proprio possesso.
 
-## Aggiungere
+## Aggiungere un contenuto
 
-«Catalogo», poi «Aggiungi un contenuto».
+Aprire «Catalogo» e scegliere «Aggiungi un contenuto».
 
-![Un mostro incollato, e com'è nel catalogo](immagini/contenuto.webp)
+![Inserimento di un mostro e voce risultante](immagini/contenuto.webp)
 
-- **Un mostro:** incolla il blocco delle statistiche intero, in italiano, nel formato del 2014 o del 2024. Sotto il testo leggi che cosa è stato riconosciuto.
-- **Tutto il resto:** incolla il testo e premi «Riconosci i dati nel testo». Righe come «Gittata: 18 m» finiscono nelle loro caselle.
-- **Da una voce di serie:** aprila e premi «Crea una variante». L'originale resta.
+- **Mostri:** incollare il blocco delle statistiche completo, in italiano, nel formato del 2014 o del 2024. I dati riconosciuti sono elencati sotto il testo.
+- **Altri contenuti:** incollare il testo e premere «Riconosci i dati nel testo». Le righe nel formato `Gittata: 18 m` compilano i campi corrispondenti.
+- **Varianti:** aprire una voce esistente e scegliere «Crea una variante». La voce originale non viene modificata.
 
-La voce si usa come le altre: nella creazione dei personaggi, negli scontri, nello schermo del master, nelle carte.
+I contenuti aggiunti sono disponibili nella creazione dei personaggi, negli scontri, nello schermo del master e nelle carte da stampare.
 
-## Perché sia riconosciuto
+## Formato del testo
 
-- **Classi e sottoclassi:** ogni privilegio comincia con il livello, per esempio «3º livello: Lanterna».
-- **Specie:** ogni tratto comincia con il suo nome e un punto, per esempio «Passo felino. Sali sui muri…».
-- **Da un PDF a due colonne** il testo può arrivare mescolato: copia una colonna per volta.
+| Contenuto            | Formato                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| Classi e sottoclassi | Ogni privilegio inizia con il livello: `3º livello: Lanterna`         |
+| Specie               | Ogni tratto inizia con il nome seguito da un punto: `Passo felino. …` |
+| Testi da PDF         | Con impaginazione a due colonne, copiare una colonna alla volta       |
 
-## Tuo o di un manuale
+## Provenienza e condivisione
 
-- **Contenuto mio:** puoi darlo ad altri. _Impostazioni → GDR Nucleo → Condividi i tuoi_ crea un file, che l'altro master apre con «Aggiungi un file…».
-- **Da un manuale che possiedo:** scrivi titolo e pagina. Resta nel tuo vault, e viene lasciato fuori da ogni file che condividi.
+- **Contenuto mio:** può essere condiviso. _Impostazioni → GDR Nucleo → Condividi i tuoi_ genera un file che si importa con «Aggiungi un file…».
+- **Da un manuale che possiedo:** richiede titolo e pagina. Il contenuto resta nel vault ed è escluso da ogni esportazione.
 
-Se porti nel mondo un mostro preso da un manuale diventa una nota normale: ricordatene prima di pubblicare il sito dei giocatori.
+Le note del mondo create da un contenuto di un manuale riportano la fonte. Prima di pubblicare il sito dei giocatori è opportuno verificare che non ne riproducano il testo.
 
-Ogni contenuto è una nota nella cartella `Catalogo`. Cancellarla lo toglie dal catalogo.
+I contenuti aggiunti sono note nella cartella `Catalogo`. Per rimuoverli è sufficiente eliminare la nota.

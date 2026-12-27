@@ -1,0 +1,50 @@
+Il modello è definito in `dati/tipi.yaml`. I test ne verificano la coerenza. Gli utenti possono estenderlo con `_gdr/tipi.yaml`, che contiene solo le differenze e si applica con _Impostazioni → GDR Nucleo → Rileggi_.
+
+## Campi e relazioni
+
+- Un **campo** contiene un valore; una **relazione** indica un'altra nota. Un dato che può avere una nota propria va definito come relazione.
+- Ogni campo è definito una sola volta nel vocabolario `campi`. Un tipo può modificarne etichetta, esempio, opzioni e riservatezza, non la struttura.
+- Ruolo, motivo e durata di una relazione sono scritti nel testo del collegamento: `[[Corsari|capitano, fino al 1015]]`. Una relazione è considerata conclusa se inizia con «ex» o se la data è trascorsa.
+
+Proprietà delle relazioni:
+
+| Proprietà   | Effetto                                                                |
+| ----------- | ---------------------------------------------------------------------- |
+| `unico`     | È ammesso un solo valore                                               |
+| `esclude`   | Incompatibile con un'altra relazione                                   |
+| `catena`    | Transitiva, senza cicli; per esempio luogo contenuto in un altro luogo |
+| `per`       | Nome diverso in base al tipo di origine                                |
+| `svelabile` | Può comparire nel materiale per i giocatori                            |
+
+## Definizione di un tipo
+
+| Chiave      | Descrizione                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `per`       | Campi disponibili solo per alcuni generi. Il prefisso `-` indica un'esclusione            |
+| `base`      | Campi mostrati inizialmente. Gli altri si aggiungono dalla rispettiva sezione             |
+| `sezioni`   | Raggruppamento tematico di campi e relazioni. Ogni elemento appartiene a una sola sezione |
+| `linguette` | Raggruppamento delle sezioni, fino a quattro oltre a «Panoramica»                         |
+| `assi`      | Scale da 1 a 5 tra due estremi, riservate al master                                       |
+| `pannelli`  | Meccaniche mostrate nella scheda, implementate in `src/viste/meccaniche.tsx`              |
+| `scheda`    | Immagine, dati brevi e relazioni in evidenza                                              |
+| `voce`      | Il testo è mostrato al centro, tra il riepilogo e i dettagli                              |
+| `domande`   | Campi proposti finché la nota è incompleta                                                |
+| `aggiungi`  | Note collegate che si possono creare dalla scheda                                         |
+| `orologio`  | Abilita il conto alla rovescia                                                            |
+| `famiglia`  | Categoria mostrata nella Home                                                             |
+
+I campi di tipo `righe` sono elenchi con stato, salvati come testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`.
+
+## Casi particolari
+
+- **Campagne:** le informazioni relative a un gruppo sono nella nota `campagna` (`rapporti`, `svelate`, `scoperti`, `oggi`), quelle comuni nella nota del mondo. `Indice.sovrapponi` le unisce in lettura; la scrittura avviene tramite `Campagne.segna`.
+- **Avventure:** missioni e sessioni fanno riferimento all'avventura con la relazione `avventura` e restano note indipendenti.
+- **Stanze:** sono salvate nel blocco `gdr-stanze` del luogo. Una stanza può diventare una nota di genere `stanza`.
+- **Bottino:** `spartito` registra l'assegnazione degli oggetti; `cassa` i fondi del gruppo.
+- **Ereditarietà:** usanze, divieti e leggi sono letti da cultura, popolo, divinità e luoghi superiori tramite `servizi/eredita.ts`, senza essere copiati.
+
+## Migrazioni
+
+`cuore/migrazioni.ts` contiene i passaggi tra le versioni del modello. Per rinominare un campo si aggiunge un passaggio in coda. All'avvio il plugin aggiorna le note e conserva una copia delle precedenti in `_gdr/copie/`, in formato `.txt`.
+
+I collegamenti contenuti in campi di testo e blocchi sono aggiornati da `servizi/manutenzione.ts`. Le viste di `Tutto il mondo.base` sono rigenerate dal modello finché l'utente non le modifica.

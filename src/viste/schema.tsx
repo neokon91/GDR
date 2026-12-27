@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { senzaLink } from "../cuore/modello";
+import { conNota, eLibera, senzaIndizi, senzaNota } from "../cuore/trama";
+import { daCreare, senzaLink } from "../cuore/modello";
 import { ScegliNota, Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Scena } from "../servizi/avventure";
@@ -42,6 +43,7 @@ function freccia(a: { x: number; y: number }, b: { x: number; y: number }, larga
     y: (y1 + y2) / 2,
   };
 }
+const TAPPE = ["luogo", "personaggio", "creatura", "fazione"];
 /** La scena scelta resta scelta anche quando Obsidian ridisegna la nota. */
 const scelte = new Map<string, string>();
 
@@ -91,10 +93,10 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
         class={`gdr-scena ${tono && `gdr-${tono}`} ${x.fatta ? "gdr-fatta" : ""}`}
         style={stile}
         aria-pressed={x.id === scelta?.id}
-        title={senzaLink(x.testo)}
+        title={nomeScena(x)}
         onClick={() => scegli(x.id)}
       >
-        <span>{senzaLink(x.testo)}</span>
+        <span>{nomeScena(x)}</span>
         {stato && <small>{stato}</small>}
       </button>
     );
@@ -221,7 +223,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-const nomeScena = (x: Scena) => senzaLink(x.testo);
+const nomeScena = (x: Scena) => senzaLink(senzaIndizi(x.testo));
 const dove = (p: Nucleo, indizio: Nota, scene: Scena[]) =>
   new Scegli(
     p.app,
@@ -255,12 +257,25 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
       })();
     }).open();
   const luogo = () =>
-    new ScegliNota(p, new Set(["luogo", "personaggio", "creatura", "fazione"]), "", (v) => {
+    new ScegliNota(p, new Set(TAPPE), "", (v) => {
       void (async () => {
         const file = typeof v === "string" ? await p.note.crea("luogo", v) : "file" in v ? v.file : null;
-        if (file) await p.avventure.cambiaScena(scena, (t) => `${t} ${p.note.link(file, scena.di.file.path)}`);
+        if (file)
+          await p.avventure.cambiaScena(scena, (t) =>
+            conNota(`${senzaNota(t)} ${p.note.link(file, scena.di.file.path)}`, eLibera(t)),
+          );
       })();
     }).open();
+  // I nomi scritti fra parentesi quadre che non hanno ancora una nota: si crea da qui, senza perdere lo schema.
+  const mancano = daCreare(scena.testo, (l) => !!p.note.risolvi(l, scena.di.file.path)),
+    crea = (nome: string) =>
+      new Scegli(
+        p.app,
+        p.config.modello.tipi.filter((t) => TAPPE.includes(t.id)),
+        (t) => t.nome,
+        (t) => void p.note.crea(t.id, nome),
+        `Che cos'è «${nome}»?`,
+      ).open();
   const strade = (ff: Freccia[], verso: "a" | "b") => (
     <ul>
       {ff.flatMap((f) => {
@@ -292,7 +307,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
     <div ref={r} class="gdr-schema-dettaglio">
       <p>
         <strong>
-          <ConLink p={p} testo={scena.testo} da={scena.di.file.path} />
+          <ConLink p={p} testo={senzaIndizi(scena.testo)} da={scena.di.file.path} />
         </strong>
         {scena.di.file !== nota.file && !eMissione && <small> · {scena.di.nome}</small>}
       </p>
@@ -308,12 +323,23 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
           {strade(esce, "b")}
         </>
       )}
+      {mancano.length > 0 && (
+        <div class="gdr-riga">
+          {mancano.map((x) => (
+            <button key={x} class="gdr-piccolo" onClick={() => crea(x)}>
+              <Icona nome="plus" /> Crea la nota «{x}»
+            </button>
+          ))}
+        </div>
+      )}
       {!inizio && (
         <div class="gdr-riga">
           {scena.note.length ? (
             <button class="gdr-piccolo" onClick={indizio}>
               <Icona nome="plus" /> Un indizio che porta qui
             </button>
+          ) : mancano.length ? (
+            <small class="gdr-piano">Poi aggiungi da qui gli indizi che ci portano.</small>
           ) : (
             <>
               <button class="gdr-piccolo" onClick={luogo}>

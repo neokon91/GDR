@@ -213,7 +213,11 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   const conStemma = scheda.immagine === "stemma",
     ritratto = scheda.immagine === "ritratto" || conStemma,
     componi = () => new FinestraStemma(p, nota).open();
-  const copertina = useCopertina(p, dove !== "sotto" && nota.tipo === "luogo" ? nota : null);
+  // La mappa a esagoni è già nella nota, intera: in cima sarebbe un doppione.
+  const copertina = useCopertina(
+    p,
+    dove !== "sotto" && nota.tipo === "luogo" && (!fm.esagoni || fm.citta) ? nota : null,
+  );
   const conTesto = sezioni.length > 0;
   return (
     <>

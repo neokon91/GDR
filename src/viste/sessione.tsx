@@ -2,7 +2,6 @@ import { Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
-import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
@@ -199,11 +198,6 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     p.annulla.insieme(async () => {
       if (!x.scena) return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
       await p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }));
-      // Presa una volta, dalla nota non si ripropone.
-      if (x.pronta)
-        await p.note.cambiaFm(x.nota.file, (fm) => {
-          fm.scene = leggiRighe(fm.scene).map((r) => scriviRiga({ ...r, fatta: r.fatta || r.testo === x.pronta }));
-        });
     });
   return (
     <>
@@ -555,7 +549,10 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
     // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
     aggiungi(d, "scene", { testo: t.replace(/ \((?:\[\[[^\]]*scontro[^\]]*\]\]|esagono \d{4})\)$/i, ""), fatta: true });
   };
-  const riassunto = riassumi(nota.nome, dati, trovati);
+  const riassunto = riassumi(nota.nome, dati, trovati, (l) => {
+    const f = p.note.risolvi(l, nota.file.path);
+    return !!f && p.indice.nota(f.path)?.fm.svelata === true;
+  });
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };
   const restano = [...aperte.scene, ...aperte.segreti];
   return (

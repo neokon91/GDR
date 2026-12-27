@@ -1,27 +1,33 @@
 **[[GDR|Home]]**
 
-Per cominciare
+**Primi passi**
 
-- [[Installare|Installare]]
-- [[La prima serata|La-prima-serata]]
+- [[Installazione|Installare]]
+- [[Guida rapida|La-prima-serata]]
 - [[Personaggi|Personaggi]]
 
-Preparare
+**Preparazione**
 
 - [[Avventure e indizi|Avventure-e-indizi]]
-- [[Mappa di Azgaar|Mappa-di-Azgaar]]
-- [[Esagoni|Esagoni]]
+- [[Mappe di Azgaar|Mappa-di-Azgaar]]
+- [[Mappe a esagoni|Esagoni]]
 - [[Città, stemmi e rapporti|Mappe-e-citta]]
-- [[Contenuti tuoi|Contenuti-tuoi]]
+- [[Contenuti personalizzati|Contenuti-tuoi]]
 
-Giocare
+**Al tavolo**
 
-- [[Al tavolo|Al-tavolo]]
+- [[Gestione della sessione|Al-tavolo]]
 - [[Atlas VTT|Atlas-VTT]]
-- [[Per i giocatori|Per-i-giocatori]]
-- [[Dal telefono|Dal-telefono]]
+- [[Materiale per i giocatori|Per-i-giocatori]]
+- [[Dispositivi mobili|Dal-telefono]]
 
-Se serve
+**Supporto**
 
-- [[Problemi comuni|Problemi-comuni]]
-- [[Per chi sviluppa|Per-chi-sviluppa]]
+- [[Risoluzione dei problemi|Problemi-comuni]]
+
+**Documentazione tecnica**
+
+- [[Sviluppo|Sviluppo]]
+- [[Architettura|Architettura]]
+- [[Modello dati|Modello-dati]]
+- [[Moduli di gioco|Moduli-di-gioco]]

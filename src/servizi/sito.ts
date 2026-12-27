@@ -4,7 +4,7 @@ import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { eImmagine, leggibile, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
-import { ancora, nomeSito, perIGiocatori, senzaMandanti, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import { ancora, nomeSito, perIGiocatori, sito, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
 import type { Carta } from "../cuore/carta";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
@@ -98,7 +98,7 @@ export class Sito {
       gruppo: t.cartella.split("/").pop()!,
       testo:
         n.tipo === "sessione"
-          ? `${senzaMandanti(this.riassunto(n, grezzo), svelato)}\n\n${perIGiocatori(grezzo)}`
+          ? `${this.riassunto(n, grezzo, svelato)}\n\n${perIGiocatori(grezzo)}`
           : perIGiocatori(grezzo),
       fatti: foglio ? [] : this.fatti(n, t),
       legami: [...legami],
@@ -132,9 +132,9 @@ export class Sito {
     });
   }
   /** Quello che è successo e che hanno scoperto, senza il titolo; niente se il blocco è rotto. */
-  private riassunto(n: Nota, grezzo: string): string {
+  private riassunto(n: Nota, grezzo: string, svelato: (link: string) => boolean): string {
     try {
-      return riassumi(n.nome, bloccoSano(grezzo, "sessione")).split("\n").slice(1).join("\n");
+      return riassumi(n.nome, bloccoSano(grezzo, "sessione"), [], svelato).split("\n").slice(1).join("\n");
     } catch {
       return "";
     }

@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { conNota, eLibera, senzaNota, trama, type Filo, type Nodo } from "../src/cuore/trama";
+import {
+  conIndizio,
+  conNota,
+  eLibera,
+  inScaletta,
+  stessaScena,
+  senzaIndizi,
+  senzaNota,
+  trama,
+  type Filo,
+  type Nodo,
+} from "../src/cuore/trama";
 
 const n = (id: string, tappe: string[], piu: Partial<Nodo> = {}): Nodo => ({
   id,
@@ -49,4 +60,17 @@ test("«succede comunque» si scrive e si toglie dal testo", () => {
   assert.ok(eLibera(t));
   assert.equal(conNota(t, true), t);
   assert.equal(senzaNota(t), "L'assalto");
+});
+
+test("un indizio trovato in una scena si scrive fra parentesi, e non cambia il suo nome", () => {
+  const t = conIndizio("L'assalto (succede comunque)", "[[Una ricevuta]]");
+  assert.equal(t, "L'assalto (indizio: [[Una ricevuta]]) (succede comunque)");
+  assert.equal(senzaIndizi(senzaNota(t)), "L'assalto");
+});
+
+test("la scena in scaletta resta quella dell'avventura, anche se poi ci si aggiunge un indizio", () => {
+  const s = inScaletta("Il conto", "Il banco (succede comunque)");
+  assert.equal(s, "Il banco (succede comunque) ([[Il conto]])");
+  assert.ok(stessaScena(s, inScaletta("Il conto", conIndizio("Il banco", "[[Una ricevuta]]"))));
+  assert.ok(!stessaScena(s, inScaletta("Un altro conto", "Il banco")));
 });

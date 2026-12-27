@@ -146,3 +146,14 @@ test("ogni mostro dell'SRD, scritto per esteso e riletto, è lo stesso", { skip:
   }
   assert.deepEqual(guai.slice(0, 25), [], `${guai.length} differenze`);
 });
+
+test("il primo tratto di una sezione ha un nome, anche se comincia come una frase", () => {
+  const { gioco, resto } = leggiBlocco(
+    "Esattore\nNon morto Medio, legale malvagio\nCA 16\nPF 97 (13d8 + 39)\nVelocità 9 m\nFOR 14 (+2) DES 18 (+4) COS 16 (+3) INT 13 (+1) SAG 15 (+2) CAR 18 (+4)\nGS 7 (PE 2.900)\nTratti\nIl conto è aperto. Ogni creatura vicina perde 5 (1d10) punti ferita.\nAzioni\nArtiglio. Tiro per colpire in mischia: +7.\nAzioni leggendarie\nL'esattore può effettuare 3 azioni leggendarie.\nPasso. Si muove.",
+  );
+  assert.deepEqual(gioco.tratti, [
+    { nome: "Il conto è aperto", testo: "Ogni creatura vicina perde 5 (1d10) punti ferita." },
+  ]);
+  assert.equal((gioco.azioni_leggendarie as { nome: string }[])[0]!.nome, "Come si usano");
+  assert.equal(resto, "");
+});

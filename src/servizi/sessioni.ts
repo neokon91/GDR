@@ -4,7 +4,8 @@ import { stringify } from "yaml";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
-import { inCorsoOra, leggiRighe, prossimaRitorsione, siFaVivo } from "../cuore/meccaniche";
+import { inCorsoOra, leggiRighe, prossimaRitorsione, scriviRiga, siFaVivo, type Riga } from "../cuore/meccaniche";
+import { inScaletta, stessaScena } from "../cuore/trama";
 import { prossimo } from "../cuore/tempo";
 import { comeSiChiama } from "../cuore/nomi";
 import { mettiLink, nominati } from "../cuore/ricerca";
@@ -66,6 +67,18 @@ export class Sessioni {
     await this.p.note.apri(f);
   }
 
+  /** Una scena giocata si spunta anche nell'avventura o nella missione da cui viene. */
+  async giocata(scena: string, si: boolean) {
+    const { indice, note } = this.p;
+    for (const n of [...indice.alTavolo("avventura"), ...indice.alTavolo("missione")]) {
+      const sua = (r: Riga) => stessaScena(inScaletta(n.nome, r.testo), scena);
+      if (!leggiRighe(n.fm.scene).some((r) => sua(r) && r.fatta !== si)) continue;
+      await note.cambiaFm(n.file, (fm) => {
+        fm.scene = leggiRighe(fm.scene).map((r) => scriviRiga(sua(r) ? { ...r, fatta: si } : r));
+      });
+    }
+  }
+
   /** Che cosa può succedere nella prossima sessione: orologi, avversari, missioni e indizi alla portata del gruppo. */
   proposte(sessione: Nota, scene: string[]): Proposta<Nota>[] {
     const { indice, tempo } = this.p,
@@ -108,12 +121,15 @@ export class Sessioni {
     const { avventure } = this.p,
       attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
     const pronte = (nota: Nota, peso: number) => {
-      const libere = leggiRighe(nota.fm.scene).filter((r) => !r.fatta);
+      // Quelle già in scaletta lasciano il posto alle seguenti.
+      const libere = leggiRighe(nota.fm.scene).filter(
+        (r) => !r.fatta && !scene.some((s) => stessaScena(s, inScaletta(nota.nome, r.testo))),
+      );
       for (const r of libere.slice(0, 2))
         out.push({
           nota,
           perche: "scena pronta",
-          scena: r.testo.includes(`[[${nota.nome}`) ? r.testo : `${r.testo} ([[${nota.nome}]])`,
+          scena: inScaletta(nota.nome, r.testo),
           pronta: r.testo,
           peso,
         });
