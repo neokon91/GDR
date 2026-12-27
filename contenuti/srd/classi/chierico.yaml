@@ -82,7 +82,7 @@ tabella_progressione:
     incanalare_divinita: 3
     trucchetti_conosciuti: 4
     incantesimi_preparati: 14
-    slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 2, livello6: 0, livello7: 0, livello8: 0, livello9: 0}
+    slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 1, livello6: 0, livello7: 0, livello8: 0, livello9: 0}
   - livello: 10
     privilegi: [intervento-divino]
     incanalare_divinita: 3
@@ -133,13 +133,13 @@ tabella_progressione:
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 2, livello6: 1, livello7: 1, livello8: 1, livello9: 1}
   - livello: 18
     privilegi: []
-    incanalare_divinita: 3
+    incanalare_divinita: 4
     trucchetti_conosciuti: 5
     incantesimi_preparati: 20
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 3, livello6: 1, livello7: 1, livello8: 1, livello9: 1}
   - livello: 19
     privilegi: [dono-epico]
-    incanalare_divinita: 3
+    incanalare_divinita: 4
     trucchetti_conosciuti: 5
     incantesimi_preparati: 21
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 3, livello6: 2, livello7: 1, livello8: 1, livello9: 1}

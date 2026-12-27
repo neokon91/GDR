@@ -1,4 +1,4 @@
-import type { ComponentChildren } from "preact";
+import { Fragment, type ComponentChildren } from "preact";
 import { aggiungi } from "../cuore/blocchi";
 import type { VoceSessione } from "../cuore/sessione";
 import type Nucleo from "../main";
@@ -16,9 +16,11 @@ type PropsElenco = {
   /** Se c'è, le voci si possono aggiungere e togliere. */
   nuova?: string;
   children?: ComponentChildren;
+  /** Quello che sta sotto una voce. */
+  sotto?: (v: VoceSessione) => ComponentChildren;
 };
 /** Le voci da spuntare di una sessione. */
-export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children }: PropsElenco) {
+export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children, sotto }: PropsElenco) {
   const cambia = (fn: Parameters<Nucleo["note"]["cambiaBlocco"]>[2]) => void p.note.cambiaBlocco(path, "sessione", fn);
   const segna = (v: VoceSessione, si: boolean) =>
     void p.annulla.insieme(async () => {
@@ -31,28 +33,31 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
   return (
     <Sezione titolo={titolo}>
       {tutte.map((v) => (
-        <div key={v.i} class={`gdr-voce ${v.si ? "gdr-fatta" : ""}`}>
-          <input
-            type="checkbox"
-            checked={v.si}
-            aria-label={v.testo}
-            onChange={(e) => segna(v, e.currentTarget.checked)}
-          />
-          <Md p={p} testo={v.testo} path={path} />
-          {nuova && (
-            <button
-              class="gdr-x clickable-icon"
-              aria-label={`Rimuovi: ${v.testo}`}
-              onClick={() =>
-                cambia((d) => {
-                  d.deleteIn([chiave, v.i]);
-                })
-              }
-            >
-              <Icona nome="x" />
-            </button>
-          )}
-        </div>
+        <Fragment key={v.i}>
+          <div class={`gdr-voce ${v.si ? "gdr-fatta" : ""}`}>
+            <input
+              type="checkbox"
+              checked={v.si}
+              aria-label={v.testo}
+              onChange={(e) => segna(v, e.currentTarget.checked)}
+            />
+            <Md p={p} testo={v.testo} path={path} />
+            {nuova && (
+              <button
+                class="gdr-x clickable-icon"
+                aria-label={`Rimuovi: ${v.testo}`}
+                onClick={() =>
+                  cambia((d) => {
+                    d.deleteIn([chiave, v.i]);
+                  })
+                }
+              >
+                <Icona nome="x" />
+              </button>
+            )}
+          </div>
+          {sotto?.(v)}
+        </Fragment>
       ))}
       {children || (!tutte.length && !nuova && <p class="gdr-piano">Nessuna voce.</p>)}
       {nuova && (

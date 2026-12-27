@@ -147,12 +147,13 @@ export class Avventure {
     return s.isolate.length + s.lontane.length;
   }
   /** Riscrive il testo di una scena nella sua nota. */
-  cambiaScena(s: Scena, nuovo: (t: string) => string) {
-    return this.p.note.cambiaFm(s.di.file, (fm) => {
+  async cambiaScena(s: Scena, nuovo: (t: string) => string) {
+    await this.p.note.cambiaFm(s.di.file, (fm) => {
       fm.scene = leggiRighe(fm.scene).map((r) =>
         scriviRiga(senzaNota(r.testo) === s.testo ? { ...r, testo: nuovo(r.testo) } : r),
       );
     });
+    await this.p.scene.rinomina(s.di.file, s.testo, nuovo(s.testo));
   }
   succedeComunque = (s: Scena, si: boolean) => this.cambiaScena(s, (t) => conNota(t, si));
   /** Un indizio che porta a una scena: è un indizio sul primo luogo, persona o missione che la scena nomina. */

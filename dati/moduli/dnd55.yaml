@@ -41,8 +41,18 @@ atlas:
 campi:
   personaggio: &numeri
     livello: { etichetta: Livello, tipo: numero, per: [giocante] }
-    classe: { etichetta: Classe, tipo: testo, per: [giocante], aiuto: "Es. guerriero (campione)" }
+    classe: { etichetta: Classe, tipo: testo, per: [giocante], aiuto: "Es. guerriero" }
+    sottoclasse: { etichetta: Sottoclasse, tipo: testo, per: [giocante], aiuto: "Es. campione" }
     background: { etichetta: Background, tipo: testo, per: [giocante], aiuto: "Es. soldato" }
+    armatura: { etichetta: Armatura, tipo: testo, per: [giocante], aiuto: "Es. cotta di maglia" }
+    scudo: { etichetta: Scudo, tipo: si_no, per: [giocante] }
+    # Gli slot che ha a ogni livello e quelli già spesi, e i nomi degli incantesimi pronti.
+    slot: { etichetta: Slot incantesimo, tipo: coppie, per: [giocante] }
+    slot_usati: { etichetta: Slot usati, tipo: coppie, per: [giocante] }
+    preparati: { etichetta: Incantesimi, tipo: lista, per: [giocante] }
+    # Quelle in più oltre alle risorse della classe, e quanto se n'è speso.
+    risorse: { etichetta: Risorse, tipo: coppie, per: [giocante] }
+    risorse_usate: { etichetta: Risorse usate, tipo: coppie, per: [giocante] }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
     # Atlas lo legge nello statblock; per una creatura segue il suo tipo.
@@ -279,7 +289,7 @@ regole:
   # La scheda di chi gioca: che cosa si scrive, in che ordine, e come si abbrevia.
   giocante:
     righe:
-      - [classe, livello, background]
+      - [classe, sottoclasse, livello, background]
       - [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
       - [pf, pf_max, ca, iniziativa, bc, velocita, pe]
     sigle:
@@ -310,6 +320,26 @@ regole:
         stregone: 6,
         warlock: 8,
       }
+  # Come cresce: i livelli in cui aumentano le caratteristiche se la classe non lo dice, quello della sottoclasse e del dono.
+  livelli:
+    aumenti: [4, 8, 12, 16]
+    sottoclasse: 3
+    dono: 19
+    massimo: 20
+  # Chi lancia incantesimi, con che cosa, e chi recupera gli slot con un riposo breve. `come` dà a una classe scritta da chi
+  # gioca gli slot di una di queste.
+  magia:
+    caratteristica:
+      bardo: carisma
+      chierico: saggezza
+      druido: saggezza
+      mago: intelligenza
+      paladino: carisma
+      ranger: saggezza
+      stregone: carisma
+      warlock: carisma
+    breve: [warlock]
+    come: { pieno: mago, mezzo: paladino, patto: warlock }
   # Come nasce un personaggio: i punteggi pronti, a punti o tirati, e quello che ne segue.
   creazione:
     caratteristiche: [forza, destrezza, costituzione, intelligenza, saggezza, carisma]

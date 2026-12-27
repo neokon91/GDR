@@ -113,7 +113,7 @@ tabella_progressione:
     incantesimi_preparati: 12
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 2, livello5: 0}
   - livello: 17
-    privilegi: [aumento-punteggi-caratteristica]
+    privilegi: []
     incanalare_divinita: 3
     incantesimi_preparati: 14
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 1}

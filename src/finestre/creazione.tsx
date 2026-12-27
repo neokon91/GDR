@@ -18,11 +18,21 @@ import {
   type Tirato,
 } from "../cuore/creazione";
 import { conSegno, modificatore } from "../cuore/giocante";
+import {
+  aumentiFra,
+  completa,
+  eArmatura,
+  eSottoclasse,
+  sommati,
+  sottoclassi,
+  type Aumento,
+} from "../cuore/progressione";
 import { nomeFile } from "../cuore/modello";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import { SUOI } from "../cuore/propri";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { intero, pulito, SceltaAumento } from "../viste/aumento";
 import { Icona } from "../viste/comuni";
 import { Linguette } from "../viste/linguette";
 
@@ -56,7 +66,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
     c = m?.regole.creazione ?? null,
     gia: Dati = nota ? p.qui.numeri(nota) : {},
     voci = useMemo(() => p.contenuti.voci(), []),
-    classi = voci.filter((v) => v.genere === "Classi" && !v.riga.startsWith("sottoclasse")),
+    classi = voci.filter((v) => v.genere === "Classi" && !eSottoclasse(v)),
     specie = voci.filter((v) => v.genere === "Origini" && v.riga.startsWith("specie")),
     background = voci.filter((v) => v.genere === "Origini" && v.riga === "background"),
     trova = (vv: Voce[], nome: string) => vv.find((v) => v.nome.toLowerCase() === nome.trim().toLowerCase()) ?? null;
@@ -83,7 +93,11 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
     [aMano, setAMano] = useState(false),
     [modo, setModo] = useState(0),
     [dove, setDove] = useState<string[]>([]),
-    [abilita, setAbilita] = useState<string[]>([]);
+    [abilita, setAbilita] = useState<string[]>([]),
+    [sottoclasse, setSottoclasse] = useState(testo(gia.sottoclasse)),
+    [saliti, setSaliti] = useState<Record<number, Aumento>>({}),
+    [armatura, setArmatura] = useState(testo(gia.armatura)),
+    [scudo, setScudo] = useState(gia.scudo === true);
   const vClasse = trova(classi, classe),
     vSpecie = trova(specie, laSpecie),
     vBackground = trova(background, ilBackground);
@@ -119,6 +133,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
   const cambiaClasse = (v: string) => {
     setClasse(v);
     setAbilita([]);
+    setSottoclasse("");
     // Finché nessuno li ha spostati, i punteggi seguono la classe.
     if (c && metodo && metodo !== "punti" && !aMano) setBase(distribuisci(c, Object.values(base), v, trova(classi, v)));
   };
@@ -128,11 +143,18 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
     fra = b?.caratteristiche.length ? b.caratteristiche : (c?.caratteristiche ?? []),
     modoOra = c?.aumenti[modo] ?? [],
     aumenti: Record<string, number> = {};
+  const delFondo: Record<string, number> = {};
   modoOra.forEach((quanto, i) => {
     // Quando le caratteristiche sono tante quanti gli aumenti e gli aumenti sono uguali, non c'è niente da scegliere.
     const k = dove[i] ?? (new Set(modoOra).size === 1 && fra.length === modoOra.length ? fra[i] : "");
-    if (k && fra.includes(k)) aumenti[k] = (aumenti[k] ?? 0) + quanto;
+    if (k && fra.includes(k)) aumenti[k] = delFondo[k] = (aumenti[k] ?? 0) + quanto;
   });
+  const quale = Math.max(1, numero(livello) ?? 1),
+    daSalire = m && metodo ? aumentiFra(m.regole, vClasse, 0, quale) : [],
+    sceltiSalendo = daSalire.map((l) => pulito(saliti[l] ?? { dove: [], talento: "" })),
+    conSottoclasse = !!vClasse && quale >= (m?.regole.livelli?.sottoclasse || 99),
+    armature = voci.filter(eArmatura);
+  for (const [k, n] of Object.entries(sommati(sceltiSalendo))) aumenti[k] = (aumenti[k] ?? 0) + n;
   const finiti = c ? finali(c, { base, aumenti }) : {},
     sceglie = c && vClasse ? daScegliere(c, vClasse) : null,
     sa = b?.abilita ?? [];
@@ -158,7 +180,9 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
         ]
       : [],
     mancanti = [
-      ...(metodo && somma(Object.values(aumenti)) < somma(modoOra) ? ["gli aumenti del background"] : []),
+      ...(conSottoclasse && !sottoclasse ? ["la sottoclasse"] : []),
+      ...daSalire.filter((l) => !intero(saliti[l])).map((l) => `l'aumento del ${l}º livello`),
+      ...(metodo && somma(Object.values(delFondo)) < somma(modoOra) ? ["gli aumenti del background"] : []),
       ...(metodo && sceglie && abilita.length < sceglie.quante
         ? [sceglie.quante - abilita.length === 1 ? "un'abilità" : `${sceglie.quante - abilita.length} abilità`]
         : []),
@@ -188,7 +212,11 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
           di.fonte = `${da.raccolta.nome} (${da.raccolta.licenza})`;
         await p.note.cambiaFm(file, (fm) => void Object.assign(fm, di));
         const n: Nota = nota ?? { file, nome: file.basename, tipo: "personaggio", fm: { genere: "giocante" } };
-        if (m?.regole.creazione) await p.agganci.tutti(n, conQuello(gia, componi(m.regole, scelte)));
+        if (m?.regole.creazione) {
+          const nuovi = componi(m.regole, scelte),
+            suoi = { sottoclasse: conSottoclasse ? sottoclasse : "", aumenti: sceltiSalendo, armatura, scudo };
+          await p.agganci.tutti(n, conQuello(gia, conClasse ? completa(m.regole, voci, nuovi, suoi) : nuovi));
+        }
         if (!nota) await p.note.apri(file);
       });
       chiudi();
@@ -261,6 +289,19 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
                   onInput={(e) => setLivello(e.currentTarget.value)}
                 />
               </label>
+              {conSottoclasse && (
+                <label>
+                  <span>Sottoclasse</span>
+                  <select class="dropdown" value={sottoclasse} onChange={(e) => setSottoclasse(e.currentTarget.value)}>
+                    <option value="">scegli…</option>
+                    {sottoclassi(voci, classe).map((x) => (
+                      <option key={x.id} value={x.nome}>
+                        {x.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {sconosciuti.length > 0 && (
                 <p class="gdr-piano" aria-live="polite">
                   {sconosciuti.map((x) => `«${x}»`).join(", ")}: non {sconosciuti.length === 1 ? "è" : "sono"} nel
@@ -402,6 +443,35 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
               ))}
             </div>
           )}
+          {daSalire.map((l) => (
+            <SceltaAumento
+              key={l}
+              p={p}
+              c={c}
+              livello={l}
+              dono={l === m?.regole.livelli?.dono}
+              valore={saliti[l] ?? { dove: [], talento: "" }}
+              cambia={(x) => setSaliti({ ...saliti, [l]: x })}
+            />
+          ))}
+          {metodo && conClasse && armature.length > 0 && (
+            <div class="gdr-riga">
+              <label>
+                Armatura{" "}
+                <select class="dropdown" value={armatura} onChange={(e) => setArmatura(e.currentTarget.value)}>
+                  <option value="">nessuna</option>
+                  {armature.map((x) => (
+                    <option key={x.id} value={x.nome}>
+                      {x.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <input type="checkbox" checked={scudo} onChange={(e) => setScudo(e.currentTarget.checked)} /> Scudo
+              </label>
+            </div>
+          )}
           {metodo && sceglie && sceglie.quante > 0 && (
             <fieldset class="gdr-abilita">
               <legend>
@@ -428,7 +498,7 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
         </>
       )}
       {passo === "carattere" && <Tratti p={p} genere={genere} tratti={tratti} cambia={setTratti} />}
-      {passo !== "chi" && mancanti.length > 0 && (
+      {(passo !== "chi" || (conSottoclasse && !sottoclasse)) && mancanti.length > 0 && (
         <p class="gdr-piano" aria-live="polite">
           Da scegliere: {mancanti.join(" e ")}. Puoi farlo anche dopo, nella scheda.
         </p>

@@ -29,17 +29,26 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo, comp
   const conPassi = campo.segno === "passi",
     righe = leggiRighe(nota.fm[campo.chiave], conPassi ? TOTALI : 0);
   // Si rilegge dalla nota nel momento in cui si scrive: due clic vicini non si cancellano.
-  const cambia = async (fn: (r: Riga[]) => Riga[]) => {
+  const cambia = (fn: (r: Riga[]) => Riga[]) => p.annulla.insieme(() => scrivi(fn));
+  const scrivi = async (fn: (r: Riga[]) => Riga[]) => {
     const finite: string[] = [];
+    let mutata: [string, string] | null = null;
     await p.note.cambiaFm(nota.file, (fm) => {
       const prima = leggiRighe(fm[campo.chiave], conPassi ? TOTALI : 0),
         dopo = fn(prima).filter((r) => r.testo);
+      // Se di una scena cambia il testo, i suoi dettagli la seguono.
+      const i =
+        campo.chiave === "scene" && prima.length === dopo.length
+          ? prima.findIndex((r, k) => r.testo !== dopo[k]!.testo)
+          : -1;
+      if (i >= 0) mutata = [prima[i]!.testo, dopo[i]!.testo];
       for (const t of compiuta ? compiuti(prima, dopo) : []) finite.push(t);
       if (campo.chiave === "progetti")
         for (const t of compiuti(prima, dopo)) ricorda(fm, p.tempo.adesso(), `obiettivo raggiunto, ${t}`);
       if (dopo.length) fm[campo.chiave] = dopo.map(scriviRiga);
       else delete fm[campo.chiave];
     });
+    if (mutata) await p.scene.rinomina(nota.file, mutata[0], mutata[1]);
     for (const t of finite) compiuta?.(t);
   };
   const una = (i: number, nuova: (r: Riga) => Riga) => void cambia((x) => x.map((r, k) => (k === i ? nuova(r) : r)));

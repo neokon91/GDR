@@ -2,6 +2,7 @@ import { puoSalire } from "../cuore/livelli";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { salgono as sali } from "../finestre/livello";
 import { Icona } from "./comuni";
 
 /** A chi bastano i punti per il livello dopo, e il clic che glielo dà. */
@@ -17,14 +18,7 @@ export function PossonoSalire({ p, chi }: { p: Nucleo; chi: Nota[] }) {
       <span>
         <Icona nome="chevrons-up" /> {salgono.map(({ n, a }) => `${n.nome} può salire al ${a}`).join(", ")}.
       </span>
-      <button
-        class="gdr-piccolo"
-        onClick={() =>
-          void p.annulla.insieme(async () => {
-            for (const { n, a } of salgono) await p.agganci.aMano(n, "livello", a);
-          })
-        }
-      >
+      <button class="gdr-piccolo" onClick={() => void sali(p, salgono)}>
         {salgono.length > 1 ? "Salgono" : "Sale"}
       </button>
     </div>
@@ -44,13 +38,24 @@ export function Livello({
   const livelli = chi.map((n) => numero(p.qui.numeri(n).livello)),
     scritti = livelli.filter((x) => x !== undefined),
     uguali = new Set(scritti).size < 2;
-  const scrivi = (dai: (ora: number | undefined) => number | undefined) =>
-    void p.annulla.insieme(async () => {
-      for (const [i, n] of chi.entries()) {
-        const v = dai(livelli[i]);
-        if (v !== undefined && v !== livelli[i]) await p.agganci.aMano(n, "livello", v);
-      }
-    });
+  const scrivi = (dai: (ora: number | undefined) => number | undefined) => {
+    const cambiano = chi.flatMap((n, i) => {
+        const a = dai(livelli[i]);
+        return a !== undefined && a !== livelli[i] ? [{ n, a, sale: a > (livelli[i] ?? 99) }] : [];
+      }),
+      altri = cambiano.filter((x) => !x.sale);
+    // Chi sale sceglie; a chi scende, o non aveva un livello, basta il numero.
+    void p.annulla
+      .insieme(async () => {
+        for (const { n, a } of altri) await p.agganci.aMano(n, "livello", a);
+      })
+      .then(() =>
+        sali(
+          p,
+          cambiano.filter((x) => x.sale),
+        ),
+      );
+  };
   const sale = !solo && <PossonoSalire p={p} chi={chi} />;
   if (uguali)
     return (

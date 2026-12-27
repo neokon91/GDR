@@ -1,0 +1,81 @@
+// I DETTAGLI DELLE SCENE: si scrivono nella nota della loro avventura, si leggono mentre si gioca.
+import { nomeDaFrase } from "../cuore/avventure";
+import { bloccoSano } from "../cuore/blocchi";
+import { chiCe, conScene, dettagli, type CampoScena, type Dettaglio } from "../cuore/scene";
+import { inScaletta, senzaIndizi, senzaNota, stessaScena } from "../cuore/trama";
+import { leggiRighe } from "../cuore/meccaniche";
+import { senzaLink } from "../cuore/modello";
+import { lista } from "../cuore/valori";
+import type { TFile } from "obsidian";
+import type Nucleo from "../main";
+import type { Nota } from "./indice";
+
+export class Scene {
+  constructor(private p: Nucleo) {}
+
+  async di(n: Nota): Promise<Dettaglio[]> {
+    return dettagli(bloccoSano(await this.p.app.vault.cachedRead(n.file), "scene"));
+  }
+  /** Scrive un campo; vuoto, lo toglie, e una scena senza più niente sparisce dal blocco. */
+  async scrivi(f: TFile, scena: string, campo: CampoScena | "scontro", valore: string) {
+    if (valore) await this.p.note.cambiaTesto(f.path, conScene);
+    const nuda = senzaNota(senzaIndizi(scena)).trim();
+    await this.p.note.cambiaBlocco(f.path, "scene", (d) => {
+      const tutte = lista(d.getIn(["scene"]) ? (d.toJS() as { scene: unknown }).scene : []) as Record<
+          string,
+          unknown
+        >[],
+        i = tutte.findIndex((x) => stessaScena(String(x.scena ?? ""), scena));
+      if (i < 0) {
+        if (!valore) return;
+        const nuova = { scena: nuda, [campo]: valore };
+        if (tutte.length) d.addIn(["scene"], d.createNode(nuova));
+        else d.set("scene", d.createNode([nuova]));
+      } else if (valore) d.setIn(["scene", i, campo], valore);
+      else {
+        d.deleteIn(["scene", i, campo]);
+        if (Object.keys(tutte[i]!).every((k) => k === "scena" || k === campo)) d.deleteIn(["scene", i]);
+      }
+    });
+  }
+  /** La scena ha cambiato testo: i suoi dettagli la seguono. */
+  async rinomina(f: TFile, prima: string, dopo: string) {
+    if (stessaScena(prima, dopo)) return;
+    await this.p.note.cambiaBlocco(f.path, "scene", (d) => {
+      const i = dettagli(d.toJS() as Record<string, unknown>).find((x) => stessaScena(x.scena, prima))?.i;
+      if (i === undefined) return;
+      if (dopo) d.setIn(["scene", i, "scena"], senzaNota(senzaIndizi(dopo)).trim());
+      else d.deleteIn(["scene", i]);
+    });
+  }
+  /** La nota da cui viene una scena della scaletta, e il testo che ha lì. */
+  origine(scaletta: string): { nota: Nota; scena: string } | null {
+    const { indice } = this.p;
+    for (const nota of [...indice.alTavolo("avventura"), ...indice.alTavolo("missione")])
+      for (const r of leggiRighe(nota.fm.scene))
+        if (stessaScena(inScaletta(nota.nome, r.testo), scaletta)) return { nota, scena: r.testo };
+    return null;
+  }
+  /** Gli avversari della scena diventano uno scontro, pronto per Atlas. Se si sta giocando, sta fra le note della sessione. */
+  async scontro(f: TFile, d: Dettaglio, sessione: Nota | null) {
+    const { note, indice, scontri, annulla } = this.p;
+    const base = nomeDaFrase(senzaLink(d.scena)) || "Scontro",
+      usati = new Set(indice.tutte().map((n) => n.nome.toLowerCase()));
+    let nome = base;
+    for (let n = 2; usati.has(nome.toLowerCase()); n++) nome = `${base} ${n}`;
+    let nato: TFile | null = null;
+    await annulla.insieme(async () => {
+      nato = await note.crea("scontro", nome);
+      if (!nato) return;
+      // Finché l'indice non la conosce, chi partecipa non si può collegare.
+      for (let i = 0; i < 20 && !indice.nota(nato.path); i++) await new Promise((ok) => window.setTimeout(ok, 100));
+      for (const x of chiCe(d.avversari)) await scontri.schieraScritto(nato.path, x);
+      await this.scrivi(f, d.scena, "scontro", note.link(nato, f.path));
+      if (sessione)
+        await note.cambiaFm(sessione.file, (fm) => {
+          fm.in_gioco = [...lista(fm.in_gioco), note.link(nato!, sessione.file.path)];
+        });
+    });
+    if (nato) await note.apri(nato);
+  }
+}

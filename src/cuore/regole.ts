@@ -1,6 +1,7 @@
 // REGOLE: i numeri di un gioco che non sono di una nota. Si leggono una volta sola, qui, e da qui escono già controllati:
 // chi scrive le regole della casa e sbaglia una parola lo viene a sapere, invece di giocare con quelle di serie.
 import type { Creazione } from "./creazione";
+import type { Livelli, Magia } from "./progressione";
 import { tira } from "./dadi";
 import { EFFETTI, type Effetto } from "./meteo";
 import type { Tipico } from "./misura";
@@ -61,6 +62,8 @@ export type Regole = {
   sapere: { cd: number; prove: Record<string, string> };
   /** Come nasce un personaggio; null se il gioco non lo dice. */
   creazione: Creazione | null;
+  livelli: Livelli | null;
+  magia: Magia | null;
 };
 
 /** `5.900` e `1/4` si leggono come si scrivono sui manuali. */
@@ -125,6 +128,8 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
 
   return {
     creazione: leggiCreazione(r.creazione),
+    livelli: leggiLivelli(r.livelli),
+    magia: leggiMagia(r.magia),
     giocante: {
       righe: lista(giocante.righe).map(parole),
       sigle: testi(giocante.sigle),
@@ -214,6 +219,21 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
       ca: testi(c.ca),
     };
   }
+  function leggiLivelli(x: unknown): Livelli | null {
+    if (!Object.keys(oggetto(x)).length) return null;
+    const l = solo(oggetto(x), ["aumenti", "sottoclasse", "dono", "massimo"], "livelli");
+    return {
+      aumenti: elenco(l.aumenti, "livelli, aumenti"),
+      sottoclasse: conta(l.sottoclasse, "livelli, sottoclasse", 0),
+      dono: conta(l.dono, "livelli, dono", 0),
+      massimo: conta(l.massimo, "livelli, massimo", 20),
+    };
+  }
+  function leggiMagia(x: unknown): Magia | null {
+    if (!Object.keys(oggetto(x)).length) return null;
+    const m = solo(oggetto(x), ["caratteristica", "breve", "come"], "magia");
+    return { caratteristica: testi(m.caratteristica), breve: parole(m.breve), come: testi(m.come) };
+  }
   function leggiSfida(x: unknown): Regole["sfida"] {
     if (!Object.keys(oggetto(x)).length) return null;
     const s = solo(oggetto(x), ["nomi", "oltre", "livelli", "gradi", "tipici"], "sfida"),
@@ -282,6 +302,8 @@ const CHIAVI = [
   "viaggio",
   "sapere",
   "creazione",
+  "livelli",
+  "magia",
 ] as const satisfies readonly (keyof Regole)[];
 
 /** Quelle di chi gioca senza un modulo: tutte vuote. */

@@ -74,7 +74,7 @@ tabella_progressione:
   - livello: 9
     privilegi: [movimento-acrobatico]
     arti_marziali: 1d8
-    concentrazione: 10
+    concentrazione: 9
     movimento_senza_armatura: "+6 m"
   - livello: 10
     privilegi: [autorigenerazione, concentrazione-intensificata]

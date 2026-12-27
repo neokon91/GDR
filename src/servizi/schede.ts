@@ -8,6 +8,8 @@ import { testo } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
+import { conSegno } from "../cuore/giocante";
+import { cdDi, comeSiDice, magiaDi } from "../viste/magia";
 import type { Nota } from "./indice";
 
 const CARTELLA = "Documenti",
@@ -33,6 +35,21 @@ export class Schede {
     ).open();
   }
   private nome = (k: string) => this.p.config.tipo("personaggio")?.campi.find((c) => c.chiave === k)?.etichetta ?? k;
+  private magia(n: Nota) {
+    const d = this.p.qui.numeri(n),
+      m = magiaDi(this.p, d);
+    if (!m) return null;
+    const cd = cdDi(d, m.l),
+      gradi = [...new Set(m.suoi.map((x) => x.livello))].sort((a, b) => (a ?? 99) - (b ?? 99));
+    return {
+      cd: cd ? `CD del tiro salvezza ${cd.cd}, per colpire ${conSegno(cd.colpire)}` : "",
+      slot: m.slot.map(([l, q]): [string, number] => [`${l}º`, q]),
+      pronti: gradi.map((g): [string, string[]] => [
+        comeSiDice(g),
+        m.suoi.filter((x) => x.livello === g).map((x) => x.nome),
+      ]),
+    };
+  }
   async stampa(n: Nota, riservati = false) {
     const { app, note, qui, config, contenuti, campagne, dati } = this.p;
     const campo = (x: Nota, k: string) => {
@@ -56,6 +73,7 @@ export class Schede {
           : "",
         frase: campo(n, "in_breve"),
         numeri: qui.numeri(n),
+        magia: this.magia(n),
         carattere: [...DI_LUI, ...(riservati ? RISERVATI : [])].flatMap((k): [string, string][] => {
           const v = riservati && RISERVATI.includes(k) ? senzaLink(testo(n.fm[k])) : campo(n, k);
           return v ? [[this.nome(k), v]] : [];

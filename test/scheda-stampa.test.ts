@@ -13,6 +13,7 @@ const vuoto = {
   carattere: [["Credenza", "Tutto <si> paga"]] as [string, string][],
   storia: "",
   fonti: [],
+  magia: null,
 };
 const modulo = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
 
@@ -45,4 +46,19 @@ test("vale per ogni gioco, e anche senza", () => {
     paginaScheda({ ...vuoto, numeri: {}, storia: "Nata sul molo." }, null),
     /Credenza\.<\/b> Tutto &#60;si[^]*Nata sul molo/,
   );
+});
+
+test("un incantatore ha sul foglio gli slot da barrare e gli incantesimi pronti", () => {
+  const h = paginaScheda(
+    {
+      ...vuoto,
+      numeri: { classe: "Mago", slot: { 1: 4 }, slot_usati: { 1: 2 }, preparati: ["Luce"] },
+      magia: { cd: "CD 14", slot: [["1º", 4]], pronti: [["Trucchetti", ["Luce"]]] },
+    },
+    modulo("dnd55"),
+  );
+  // Quelli spesi oggi non si stampano: si parte riposati.
+  assert.match(h, /1º (?:<i><\/i>){4}<\/span>/);
+  assert.match(h, /<b>Trucchetti<\/b> Luce/);
+  assert.doesNotMatch(h, /Slot usati|Slot incantesimo/);
 });

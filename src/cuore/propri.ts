@@ -49,6 +49,8 @@ export const GENERI: Genere[] = [
         "Es. armature leggere, scudi",
         /^(?:addestramento n[a-z']+ |competenz[ae] n[a-z']+ )?armature$/i,
       ),
+      { ...c("incantatore", "Incantatore", ""), opzioni: ["no", "pieno", "mezzo", "patto"] },
+      c("lancia", "Caratteristica da incantatore", "Es. saggezza"),
     ],
     aiuto: "**1º livello: Nome del privilegio.** Che cosa fa.",
   },

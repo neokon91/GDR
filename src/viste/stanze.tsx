@@ -226,7 +226,7 @@ function Insidie({ p, path, s }: { p: Nucleo; path: string; s: Stanza }) {
 }
 
 /** Un testo dentro il blocco. Scrivere ricrea il blocco: il cursore va dove l'utente stava andando. */
-function Riga({
+export function Riga({
   p,
   id,
   nome,

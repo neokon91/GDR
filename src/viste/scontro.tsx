@@ -132,7 +132,9 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
         ) : (
           <Md
             p={p}
-            testo={!c.nota ? c.nome : c.nota.includes(c.nome) ? c.nota : `[[${destinazione(c.nota)}|${c.nome}]]`}
+            testo={
+              !c.nota ? c.nome : destinazione(c.nota) === c.nome ? c.nota : `[[${destinazione(c.nota)}|${c.nome}]]`
+            }
             path={path}
           />
         )}

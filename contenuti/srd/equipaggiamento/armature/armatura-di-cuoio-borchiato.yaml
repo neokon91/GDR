@@ -7,4 +7,4 @@ peso: {valore: 6.5, unita: kg}
 attivita:
   - tipo: passivo
     effetti:
-      - {bersaglio: ca, operazione: aumento, formula: {base: 12, caratteristiche: [destrezza], max_modificatore: 2}}
+      - {bersaglio: ca, operazione: aumento, formula: {base: 12, caratteristiche: [destrezza]}}

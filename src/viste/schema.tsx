@@ -6,6 +6,8 @@ import type Nucleo from "../main";
 import type { Scena } from "../servizi/avventure";
 import type { Nota } from "../servizi/indice";
 import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { DettagliScena } from "./scene";
+import { useBlocco } from "./sessione";
 import { Aggiungi, ConLink, Icona, LinkNota, Segreto, useMondo } from "./comuni";
 
 const LARGO = 200,
@@ -300,6 +302,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
       })}
     </ul>
   );
+  const scritti = useBlocco(p, scena.di.file.path, "scene");
   // Sotto un disegno lungo non si vedrebbe che è comparso.
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => r.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [scena.id]);
@@ -332,6 +335,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
           ))}
         </div>
       )}
+      {!eMissione && <DettagliScena p={p} nota={scena.di} scena={scena.testo} dati={scritti ?? {}} />}
       {!inizio && (
         <div class="gdr-riga">
           {scena.note.length ? (

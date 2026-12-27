@@ -2625,6 +2625,137 @@ prova("una scena scritta coi nomi crea le sue note, e conta come giocata solo qu
   assert.doesNotMatch(testo, /Il conto di prova/);
 });
 
+prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e diventano uno scontro", async () => {
+  const { dentro, attendi, pagina, qui, nota, leggi } = o;
+  await dentro(async (n) => {
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    for (const x of n.avventure.inCorso()) await n.note.cambiaFm(x.file, (fm) => void (fm.stato = "conclusa"));
+    await n.note.crea("luogo", "Pozzo di prova");
+    await n.note.crea("avventura", "La forgia di prova", {
+      stato: "in corso",
+      scene: ["La miniera di [[Pozzo di prova]]", "La forgia"],
+    });
+  });
+  await attendi(1500);
+  await nota("La forgia di prova");
+  await qui("[role=tab]", { hasText: "Schema" }).click();
+  await qui("button.gdr-scena", { hasText: "La miniera" }).click();
+  const metti = async (campo, testo) => {
+    const c = qui(".gdr-schema-dettaglio").getByRole("textbox", { name: new RegExp(campo) });
+    await c.fill(testo);
+    await c.blur();
+    await attendi(1200);
+  };
+  await metti("testo da leggere", "Il pozzo respira.");
+  await metti("note per il master", "La forgia è spenta da un'ora.");
+  await metti("avversari", "scheletri x3, goblin");
+  await metti("tesoro", "40 mo, un anello di prova");
+  assert.match(
+    await leggi("Avventure/La forgia di prova.md"),
+    /```gdr-scene\nscene:\n {2}- scena: La miniera di \[\[Pozzo di prova\]\]/,
+  );
+
+  // Cambiare il testo della scena non li perde.
+  await dentro(async (n) => {
+    const a = n.indice.tutte().find((x) => x.nome === "La forgia di prova"),
+      s = n.avventure.scene(a)[0];
+    await n.avventure.cambiaScena(s, () => "La miniera allagata di [[Pozzo di prova]]");
+  });
+  await attendi(1200);
+  assert.match(await leggi("Avventure/La forgia di prova.md"), /- scena: La miniera allagata di/);
+
+  await dentro((n) => n.sessioni.nuova());
+  await attendi(2000);
+  await qui(".gdr-proposta", { hasText: "La miniera allagata" }).getByRole("button").click();
+  await attendi(1200);
+  await qui("[role=tab]", { hasText: "Gioca" }).click();
+  await qui(".gdr-scena-in-gioco blockquote", { hasText: "Il pozzo respira." }).waitFor();
+  const sessione = await dentro((n) => n.indice.ultimaSessione().file.path);
+  await qui("button", { hasText: "Prepara lo scontro" }).click();
+  await qui(".gdr-gruppo, .gdr-scontro, .gdr", { hasText: "4 partecipanti" }).first().waitFor();
+  const scontro = await dentro(() => app.workspace.getActiveFile().path);
+  assert.match(await leggi(scontro), /Scheletro[^]*quanti: "3"[^]*goblin/i);
+  assert.match(await leggi(sessione), /in_gioco:[^]*La miniera allagata/);
+
+  // Giocata la scena, resta il tesoro da dividere.
+  await dentro((_, f) => app.workspace.openLinkText(f, "", false), sessione);
+  await attendi(1500);
+  await qui("[role=tab]", { hasText: "Gioca" }).click();
+  await qui(".gdr-voce", { hasText: "La miniera allagata" }).locator("input").check();
+  await attendi(1500);
+  assert.equal(await qui(".gdr-scena-in-gioco blockquote").count(), 0);
+  assert.match(await qui(".gdr-scena-in-gioco").first().innerText(), /anello di prova/i);
+  await dentro(async (n) => {
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+});
+
+prova("un mago sale di livello, sceglie gli incantesimi e spende gli slot", async () => {
+  const { dentro, attendi, pagina, qui, nota } = o;
+  const m = pagina.locator(".modal");
+  await dentro(async (n) => {
+    n.schermo.prima = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.config.carica();
+    app.commands.executeCommandById("gdr-nucleo:personaggio");
+  });
+  // Uno nuovo di quinto: sottoclasse, un aumento già preso, l'armatura.
+  await m.getByLabel("Nome", { exact: true }).fill("Ysolde di prova");
+  await m.getByLabel("Classe").fill("Mago");
+  await m.getByLabel("Livello").fill("5");
+  await m.getByLabel("Sottoclasse").selectOption("Invocatore");
+  await m.getByRole("tab", { name: "Caratteristiche" }).click();
+  await m.getByRole("radio", { name: /Serie/ }).click();
+  await m.getByLabel("4º livello: caratteristica").selectOption("intelligenza");
+  await m.getByRole("button", { name: "Crea il personaggio" }).click();
+  await attendi(2500);
+  const numeri = () =>
+    dentro((n) => {
+      const g = n.qui.numeri(n.indice.tutte().find((x) => x.nome === "Ysolde di prova"));
+      return JSON.parse(JSON.stringify(g));
+    });
+  const prima = await numeri();
+  assert.deepEqual([prima.intelligenza, prima.sottoclasse, prima.slot], [17, "Invocatore", { 1: 4, 2: 3, 3: 2 }]);
+
+  await nota("Ysolde di prova");
+  await qui("[role=tab]", { hasText: "Statistiche" }).click();
+  await qui("button", { hasText: "Scegli incantesimi" }).click();
+  await m.getByRole("checkbox", { name: /^Palla di fuoco/i }).check();
+  await m.getByRole("checkbox", { name: /^Luce/i }).check();
+  await m.getByText("Preparati 1 di 9").waitFor();
+  await m.getByRole("button", { name: "Salva" }).click();
+  await attendi(1200);
+  await qui(".gdr-slot").getByRole("button", { name: "Usa uno slot di 3º livello" }).first().click();
+  await attendi(900);
+  const poi = await numeri();
+  assert.deepEqual([poi.preparati, poi.slot_usati], [["Luce", "Palla di fuoco"], { 3: 1 }]);
+  await qui("button", { hasText: "Riposo: recupera gli slot" }).click();
+  await attendi(900);
+  assert.equal((await numeri()).slot_usati, undefined);
+
+  await qui("button", { hasText: "Sali al 6º livello" }).click();
+  await m.getByRole("button", { name: "Media" }).click();
+  await m.getByRole("button", { name: "Conferma il 6º livello" }).click();
+  await attendi(1500);
+  const dopo = await numeri();
+  assert.deepEqual([dopo.livello, dopo.slot[3], dopo.pf_max - prima.pf_max > 0], [6, 3, true]);
+  // L'armatura cambia la CA, e toglierla la riporta com'era.
+  const veste = qui(".gdr-indossa select");
+  await veste.selectOption("Armatura di Cuoio");
+  await attendi(900);
+  assert.equal((await numeri()).ca, dopo.ca + 1);
+  await veste.selectOption("");
+  await attendi(900);
+  assert.equal((await numeri()).ca, dopo.ca);
+  await dentro(async (n) => {
+    n.dati.gioco = n.schermo.prima;
+    await n.config.carica();
+  });
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

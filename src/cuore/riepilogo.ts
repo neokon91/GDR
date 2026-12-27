@@ -72,7 +72,7 @@ export type Copione = {
   premessa: string;
   /** Come comincia, che cosa c'è in gioco, che cosa c'è sotto. */
   trama: [string, string][];
-  scene: string[];
+  scene: { titolo: string; righe: [string, string][] }[];
   domande: string[];
   missioni: { nome: string; che: string; righe: [string, string][]; daFare: string[] }[];
   indizi: Riepilogo["indizi"];
@@ -87,7 +87,7 @@ export function copione(c: Copione): string {
   const coppie = (rr: [string, string][]) => rr.map(([k, v]) => `<p><b>${t(k)}.</b> ${t(v)}</p>`).join("");
   const corpo = [
     sezione("La storia", (c.premessa && `<p><em>${t(c.premessa)}</em></p>`) + coppie(c.trama)),
-    sezione("Scene pronte", daSpuntare(c.scene)),
+    sezione("Scene", c.scene.map((s) => `<article><h3>☐ ${t(s.titolo)}</h3>${coppie(s.righe)}</article>`).join("")),
     sezione(
       "Missioni",
       c.missioni

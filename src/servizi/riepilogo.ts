@@ -10,6 +10,8 @@ import { copione, riepilogo, type Persona } from "../cuore/riepilogo";
 import { combattenti } from "../cuore/scontro";
 import { voci } from "../cuore/sessione";
 import { stanze } from "../cuore/stanze";
+import { diScena } from "../cuore/scene";
+import { senzaIndizi } from "../cuore/trama";
 import { prossimo } from "../cuore/tempo";
 import { numero, pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -158,6 +160,7 @@ export class Riepiloghi {
     const nemici = [...new Set([...contro, ...combattono])].filter(gente),
       altri = [...legate("affidata_da"), ...legate("coinvolge")].filter((n) => gente(n) && !nemici.includes(n));
 
+    const scritte = await this.p.scene.di(a);
     const pagina = copione({
       titolo: a.nome,
       mondo: dati.mondo,
@@ -169,7 +172,20 @@ export class Riepiloghi {
         .map((s) => {
           const fili = new Set(schema.passi.filter((x) => x.b === s.id && x.filo).map((x) => x.filo)),
             come = s.libera ? "succede comunque" : nomi([...fili].flatMap((f) => this.p.indice.nota(f) ?? []));
-          return come ? `${s.testo} (${s.libera ? come : `ci porta: ${come}`})` : s.testo;
+          const nudo = senzaIndizi(s.testo),
+            d = diScena(scritte, s.testo),
+            righe: [string, string][] = d
+              ? [
+                  ["Da leggere", d.leggi],
+                  ["Per il master", d.master],
+                  ["Avversari", d.avversari],
+                  ["Tesoro", d.bottino],
+                ]
+              : [];
+          return {
+            titolo: come ? `${nudo} (${s.libera ? come : `ci porta: ${come}`})` : nudo,
+            righe: righe.filter(([, v]) => v),
+          };
         }),
       domande: tutte.flatMap((n) => aperte(n, "domande")),
       missioni: missioni.map((n) => ({

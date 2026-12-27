@@ -35,6 +35,7 @@ import { Scontri } from "./servizi/scontri";
 import { Sessioni } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import { Scene } from "./servizi/scene";
 import { Azgaar } from "./servizi/azgaar";
 import { Documenti } from "./servizi/documenti";
 import { Mazzo } from "./servizi/mazzo";
@@ -172,6 +173,7 @@ export default class Nucleo extends Plugin {
   sito = new Sito(this);
   riepiloghi = new Riepiloghi(this);
   stanze = new Stanze(this);
+  scene = new Scene(this);
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
 

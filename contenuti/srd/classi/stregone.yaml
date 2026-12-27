@@ -144,7 +144,7 @@ tabella_progressione:
     privilegi: [apoteosi-arcana]
     punti_stregoneria: 20
     trucchetti_conosciuti: 6
-    incantesimi_preparati: 21
+    incantesimi_preparati: 22
     slot_incantesimo: {livello1: 4, livello2: 3, livello3: 3, livello4: 3, livello5: 3, livello6: 2, livello7: 2, livello8: 1, livello9: 1}
 privilegi:
 - livello: 1

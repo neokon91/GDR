@@ -21,6 +21,55 @@ const privilegi = (ps, livello = (p) => p.livello ?? p.Livello) =>
     .map((p) => [livello(p), p])
     .sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))
     .map(([l, p]) => `**${l ? `${l}º livello: ` : ""}${p.nome}.** ${prosa(p.descrizione)}`);
+/**
+ * Le risorse che si spendono e tornano riposando: quante a ogni livello, e quante ne rende un riposo breve. Un nome di
+ * caratteristica vuol dire «quanto il suo modificatore, almeno una».
+ */
+const RISORSE = {
+  numero_ira: ["Ira", 1],
+  incanalare_divinita: ["Incanalare Divinità", 1],
+  forma_selvatica: ["Forma Selvatica", 1],
+  recuperare_energie: ["Recuperare Energie", 1],
+  concentrazione: ["Punti Concentrazione", "tutte"],
+  punti_stregoneria: ["Punti Stregoneria", 0],
+  nemico_prescelto: ["Nemico Prescelto", 0],
+};
+const risorse = (bb) => [
+  ...Object.entries(RISORSE).flatMap(([k, [nome, breve]]) =>
+    bb.some((l) => l[k]) ? [{ nome, breve, quante: bb.map((l) => l[k] ?? 0) }] : [],
+  ),
+  // Dal 5º livello l'ispirazione torna anche con un riposo breve.
+  ...(bb.some((l) => l.dado_bardico)
+    ? [
+        {
+          nome: "Ispirazione Bardica",
+          breve: "tutte",
+          breve_dal: 5,
+          quante: "carisma",
+          dado: bb.map((l) => l.dado_bardico),
+        },
+      ]
+    : []),
+];
+/** Quello che cresce col livello, in poco spazio: una voce per livello, gli slot separati da spazi. */
+function crescita(c) {
+  const bb = c.tabella_progressione.benefici,
+    slot = bb.map((l) => {
+      const n = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => l.slot_incantesimo?.[`livello${i}`] ?? 0);
+      while (n.length && !n.at(-1)) n.pop();
+      return n.join(" ");
+    });
+  const di = (p) => bb.filter((l) => l.privilegi?.some((x) => x.startsWith(p))).map((l) => l.livello);
+  return {
+    aumenti: di("aumento-punteggi"),
+    ...(risorse(bb).length && { risorse: risorse(bb) }),
+    ...(slot.some(Boolean) && {
+      slot,
+      trucchetti: bb.map((l) => l.trucchetti_conosciuti ?? 0),
+      preparati: bb.map((l) => l.incantesimi_preparati ?? 0),
+    }),
+  };
+}
 export function classe(c) {
   const dove = {};
   for (const l of c.tabella_progressione.benefici) for (const p of l.privilegi ?? []) dove[p] ??= l.livello;
@@ -52,6 +101,7 @@ export function classe(c) {
     nome: c.nome,
     genere: "Classi",
     riga: `d${c.dado_vita}`,
+    gioco: { progressione: crescita(c) },
     testo: [
       dati,
       prosa(c.descrizione),

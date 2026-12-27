@@ -81,7 +81,7 @@ export const compra = (c: Creazione): Record<string, number> => {
 };
 
 // --- I fatti del catalogo ---
-const riga = (v: Voce | null, che: string): string =>
+export const riga = (v: Voce | null, che: string): string =>
   new RegExp(`^\\*\\*${che}\\*\\* (.+)$`, "m").exec(v?.testo ?? "")?.[1]?.trim() ?? "";
 const parole = (t: string) =>
   t

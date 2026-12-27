@@ -1,6 +1,7 @@
 import { Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { ScenaInGioco } from "./scene";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { nomiPropri } from "../cuore/nomi";
@@ -350,7 +351,17 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
       <SchermoDeiGiocatori p={p} note={presenti} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
       <Incarichi p={p} path={path} inGioco={presenti} note={dati.note} annota={annota} />
-      {scene.length > 0 && <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} />}
+      {scene.length > 0 && (
+        <Elenco
+          p={p}
+          path={path}
+          titolo="Scene"
+          chiave="scene"
+          spunta="fatta"
+          tutte={scene}
+          sotto={(v) => <ScenaInGioco p={p} sessione={nota} scaletta={v.testo} fatta={v.si} />}
+        />
+      )}
       {segreti.length + indizi.length + vicini.length > 0 && (
         <Elenco p={p} path={path} titolo="Segreti e indizi" chiave="segreti" spunta="svelato" tutte={segreti}>
           {indizi.length + vicini.length > 0 && (
