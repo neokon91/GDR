@@ -4,6 +4,12 @@
 
 In preparazione.
 
+Mappa politica nel tempo, appunto rapido dal telefono e Atlas VTT 0.25.
+
+**Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.10.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati. Atlas VTT si aggiorna a parte, da _Impostazioni → Plugin di terze parti_.
+
+**Novità**
+
 - Appunto rapido: un comando apre un campo di testo da qualunque nota e salva nella sessione in corso. Si può aggiungere alla barra di navigazione di Obsidian.
 - Mappa politica: nelle mappe a esagoni, «Politica» mostra i territori di chi controlla i luoghi, in un anno a scelta. L'estensione è regolabile e il mare fa da confine.
 - Atlas VTT 0.25: nuovi anelli per i token, inventari e più turni per round. Nel menu di un token, «Apri la nota» apre la nota del personaggio o della creatura.
@@ -11,6 +17,7 @@ In preparazione.
 
 **Correzioni**
 
+- Nel giorno di un passaggio di potere risultava in carica anche il predecessore.
 - Nella Cronologia, il cursore dell'anno non raggiungeva la fine della barra.
 - Passando il puntatore su orologi, mappe a esagoni e mappa dei rapporti, Obsidian registrava un errore nella console.
 - L'impostazione «Caratteri antichi» era visibile solo con più raccolte di Atlas.

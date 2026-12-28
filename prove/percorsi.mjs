@@ -2369,6 +2369,8 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   await tiene.filter({ hasText: "Lega dei Guadi" }).waitFor();
   assert.equal(await tiene.count(), 1);
   assert.ok((await e.locator("[data-id] polygon[fill-opacity='.38']").count()) > 6);
+  await e.locator("[data-id='0704']").click();
+  await e.locator(".gdr-esagono", { hasText: "Territorio: Lega dei Guadi" }).waitFor();
   await e.getByLabel("Estensione dei territori").selectOption("0");
   await attendi(300);
   assert.equal(await e.locator("[data-id] polygon[fill-opacity='.38']").count(), 1);

@@ -163,8 +163,10 @@ function Dettaglio(props: {
   i: string;
   prendi?: (t: string) => void;
   breve?: boolean;
+  /** Di chi è il territorio, quando si guarda la mappa politica. */
+  di?: Nota | null;
 }) {
-  const { p, nota, g, i, prendi, breve } = props,
+  const { p, nota, g, i, prendi, breve, di } = props,
     c = g.caselle.get(i),
     luogo = p.esagoni.luogo(nota, g, i),
     t = terrenoDi(g.terreno.get(i) ?? ""),
@@ -191,6 +193,11 @@ function Dettaglio(props: {
           </small>
         ) : null}
       </div>
+      {di && (
+        <span>
+          <span class="gdr-piano">Territorio:</span> <LinkNota p={p} nota={di} da={nota.file.path} />
+        </span>
+      )}
       {breve
         ? c?.testo && (
             <p>
@@ -461,7 +468,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
       />
       {(modo === "esplora" || (politica && scelto)) &&
         (scelto && cE(g, scelto) ? (
-          <Dettaglio key={scelto} p={p} nota={nota} g={g} i={scelto} />
+          <Dettaglio key={scelto} p={p} nota={nota} g={g} i={scelto} di={chi?.di(scelto) ?? null} />
         ) : (
           <p class="gdr-piano">Selezionare un esagono per descriverlo, aggiungere un luogo o spostare il gruppo.</p>
         ))}

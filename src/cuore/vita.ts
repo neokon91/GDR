@@ -87,7 +87,16 @@ export function inCarica<T extends { arco: Arco; periodo: Periodo }>(c: Calendar
     if (vale === "no" || esisteva(c, x.arco, d) === "no" || (vale === "forse" && x.periodo.ex)) return "no";
     return vale;
   });
-  const certi = chi.filter((_, i) => come[i] === "si");
+  const certi = chi
+    .filter((_, i) => come[i] === "si")
+    // Il giorno del passaggio è già di chi arriva.
+    .filter(
+      (x, _, tutti) =>
+        d.precisione !== "giorno" ||
+        !tutti.some(
+          (y) => y !== x && x.periodo.al && leggiData(c, y.periodo.dal)?.giorno === leggiData(c, x.periodo.al)?.giorno,
+        ),
+    );
   return certi.length ? certi : chi.filter((_, i) => come[i] === "forse");
 }
 

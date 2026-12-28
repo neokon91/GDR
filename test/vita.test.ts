@@ -115,6 +115,11 @@ test("chi c'era in una data, e chi guidava", () => {
   assert.deepEqual(guide(chi("dal 790 all'805"), chi("regina")), ["dal 790 all'805"]);
   assert.deepEqual(guide(chi("fino al 790"), chi("regina")), ["regina"]);
   assert.deepEqual(guide(chi("regina", a("805")), chi("ex capitano")), []);
+  // Il giorno del passaggio comanda già chi arriva; dell'anno intero si nominano tutti e due.
+  const passaggio = [chi("dal 780 al 20 marzo 811"), chi("dal 20 marzo 811")],
+    quel = (quando: string) => inCarica(c, passaggio, leggiData(c, quando)!).map((y) => y.motivo);
+  assert.deepEqual([quel("20 marzo 811"), quel("19 marzo 811")], [["dal 20 marzo 811"], ["dal 780 al 20 marzo 811"]]);
+  assert.equal(quel("811").length, 2);
 });
 test("un periodo fuori dalla vita di chi lo ha si segnala", () => {
   const re = una("re", "personaggio", { nascita: "980", morte: "1010" }),

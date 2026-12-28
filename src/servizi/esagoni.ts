@@ -43,8 +43,8 @@ const DINTORNI = { km: 10, colonne: 15, righe: 12 };
 const POSTI = ["regione", "natura", "piano"];
 /** Quanti punti del PNG per ogni punto del disegno, quando va in Atlas. */
 const FITTO = 3;
-/** Sulla carta chiara della mappa, in ogni tema. */
-const TINTE = ["#7b3fa0", "#c2410c", "#1d4ed8", "#be185d", "#0f766e", "#a16207", "#334155", "#4d7c0f"];
+/** Sulla carta chiara della mappa, in ogni tema. Il blu è ultimo: è anche il colore della scelta. */
+const TINTE = ["#7b3fa0", "#c2410c", "#0f766e", "#be185d", "#a16207", "#334155", "#4d7c0f", "#1d4ed8"];
 
 export class EsagoniDelMondo {
   constructor(private p: Nucleo) {}
@@ -303,8 +303,10 @@ export class EsagoniDelMondo {
       sedi.set(i, di);
       quanti.set(di, (quanti.get(di) ?? 0) + 1);
     }
+    const suoli = territori(g, sedi, raggio);
     return {
-      territori: new Map([...territori(g, sedi, raggio)].map(([i, di]) => [i, colore.get(di)!])),
+      territori: new Map([...suoli].map(([i, di]) => [i, colore.get(di)!])),
+      di: (i: string): Nota | null => poteri.find((x) => x.nota.file.path === suoli.get(i))?.nota ?? null,
       chi: poteri.map((x) => ({ ...x, luoghi: quanti.get(x.nota.file.path) ?? 0 })),
     };
   }

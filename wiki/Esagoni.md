@@ -31,6 +31,8 @@ Selezionare un esagono e premere «Sposta qui il gruppo». Il percorso tiene con
 - **Estensione:** numero di esagoni attribuiti attorno a ogni luogo. Tra due territori vicini il confine è a metà strada; il mare non viene attraversato.
 - **Luoghi senza un proprio controllore:** seguono il luogo più grande di cui fanno parte, se si trova nella stessa regione.
 
+Selezionando un esagono si legge a chi appartiene. Se nello stesso anno un luogo cambia controllore, è mostrato l'ultimo.
+
 La mappa politica è visibile solo al master.
 
 ## Visualizzazione per i giocatori
