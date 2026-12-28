@@ -47,9 +47,15 @@ test("una nota passa solo dai passi che le mancano, e l'originale non si tocca",
 test("un legame finito si riconosce da come è scritto", () => {
   const passata = (d: string) => d !== "2000";
   assert.deepEqual(
-    ["ex capitano", "capitano, fino al 1015", "capitano, fino al 2000", "esperto", "capitano"].map((m) =>
-      finito(m, passata),
-    ),
-    [true, true, false, false, false],
+    [
+      "ex capitano",
+      "capitano, fino al 1015",
+      "capitano, fino al 2000",
+      "esperto",
+      "capitano",
+      "re, dal 790 al 805",
+      "dal 790 al 2000",
+    ].map((m) => finito(m, passata)),
+    [true, true, false, false, false, true, false],
   );
 });

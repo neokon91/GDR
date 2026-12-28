@@ -143,21 +143,23 @@ export class Legami {
   }
   /** Chiede ruolo, motivo o durata di questo legame. Quello che si scrive sta nel link, dalla parte che lo ha scritto. */
   chiediMotivo(l: Legame) {
-    const scrivi = (t: string) =>
-      void this.p.note.cambiaFm(l.da, (fm) => {
-        fm[l.relazione.id] = lista(fm[l.relazione.id]).map((x) =>
-          destinazione(x) === l.link ? conMotivo(testo(x), t) : x,
-        );
-      });
     new Domanda(
       this.p.app,
       `${l.da.basename} · ${l.relazione.etichetta} · ${l.link.split("/").pop()}`,
       // La distanza scritta qui la legge «Sposta il gruppo».
-      ["vicino_a", "collega"].includes(l.relazione.id) ? "Es. due giorni di marcia" : "Es. capitano, fino al 1015",
+      ["vicino_a", "collega"].includes(l.relazione.id) ? "Es. due giorni di marcia" : "Es. capitano, dal 1002 al 1015",
       "Salva",
-      scrivi,
+      (t) => void this.motiva(l, t),
       l.motivo,
     ).open();
+  }
+  /** Scrive il dettaglio di un legame, nella nota che lo ha. */
+  motiva(l: Legame, t: string) {
+    return this.p.note.cambiaFm(l.da, (fm) => {
+      fm[l.relazione.id] = lista(fm[l.relazione.id]).map((x) =>
+        destinazione(x) === l.link ? conMotivo(testo(x), t) : x,
+      );
+    });
   }
   /** Rimuove il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
   scollega(l: Legame) {

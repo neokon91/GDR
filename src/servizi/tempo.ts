@@ -1,16 +1,35 @@
 // TEMPO: che giorno è nel mondo, gli orologi, e che cosa si muove quando i giorni passano.
 import { Notice } from "obsidian";
-import { conAnno, distanza, leggiData, scriviData } from "../cuore/calendario";
-import { dubbi, eta, inAnni, leggiArco, type Arco, type Datata, type Dubbio } from "../cuore/vita";
+import { conAnno, distanza, leggiData, scriviData, type Data } from "../cuore/calendario";
+import {
+  anni,
+  chiudi,
+  comincia,
+  dubbi,
+  esisteva,
+  eta,
+  inAnni,
+  inCarica,
+  leggiArco,
+  periodo,
+  type Arco,
+  type Datata,
+  type Dubbio,
+  type Periodo,
+} from "../cuore/vita";
 import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
 import { ricorda } from "../cuore/meccaniche";
 import { aggiungi } from "../cuore/blocchi";
-import { lista, numero, testo, type Dati } from "../cuore/valori";
+import { lista, numero, perNome, testo, type Dati } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { FinestraTempo } from "../finestre/tempo";
 import type Nucleo from "../main";
-import type { Nota } from "./indice";
+import type { IdRelazione } from "../cuore/entita";
+import { conMotivo } from "../cuore/modello";
+import type { Legame, Nota } from "./indice";
 
+/** Chi ha avuto un posto: chi guidava una fazione, chi controllava un luogo. */
+export type Carica = { nota: Nota; arco: Arco; periodo: Periodo; legame: Legame };
 export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; anni?: number };
 
 export class Tempo {
@@ -83,6 +102,72 @@ export class Tempo {
       });
     });
   }
+  /** Chi ha avuto questo posto, dal primo: `guida` per una fazione, `controlla` per un luogo. */
+  cariche(n: Nota, relazione: IdRelazione): Carica[] {
+    const giorno = (x: Carica) =>
+      leggiData(this.c, x.periodo.dal)?.giorno ?? leggiData(this.c, x.periodo.al)?.giorno ?? Infinity;
+    return this.p.indice
+      .legami(n)
+      .flatMap((l) =>
+        l.relazione.id === relazione && l.inversa && l.altra
+          ? [{ nota: l.altra, arco: this.arco(l.altra), periodo: periodo(l.motivo), legame: l }]
+          : [],
+      )
+      .sort((a, b) => Number(b.legame.finito) - Number(a.legame.finito) || giorno(a) - giorno(b));
+  }
+  /** Da oggi il posto è di un altro: chi c'era finisce, chi arriva comincia. */
+  async subentra(n: Nota, relazione: IdRelazione, chi: Nota) {
+    const r = this.p.config.modello.relazioni.find((x) => x.id === relazione);
+    if (!r) return;
+    if (this.cariche(n, relazione).some((x) => x.nota.file === chi.file)) {
+      new Notice(`«${chi.nome}» è già in elenco: per un nuovo periodo modificare il suo dettaglio.`);
+      return;
+    }
+    const oggi = this.p.dati.oggi,
+      prima = this.cariche(n, relazione).filter((x) => !x.legame.finito);
+    await this.p.annulla.insieme(async () => {
+      for (const x of prima) {
+        // Chi è morto prima ha finito quel giorno, non quando si trova il successore.
+        const vita = this.p.config.tipo(x.nota.tipo)?.vita,
+          fine = x.arco.fine && this.adessoData && x.arco.fine.giorno < this.adessoData.giorno && vita;
+        await this.p.legami.motiva(x.legame, chiudi(x.legame.motivo, fine ? testo(x.nota.fm[fine.fine]) : oggi));
+      }
+      await this.p.note.cambiaFm(chi.file, (fm) => {
+        fm[relazione] = [...lista(fm[relazione]), conMotivo(this.p.note.link(n.file, chi.file.path), comincia(oggi))];
+      });
+    });
+  }
+  /** Il mondo in una certa data: chi c'era, quanti anni aveva, chi guidava che cosa. */
+  nel(d: Data) {
+    const senza = new Map<string, number>(),
+      vivi = (tipo: string) =>
+        this.p.indice.tutte().flatMap((nota) => {
+          if (nota.tipo !== tipo) return [];
+          const arco = this.arco(nota),
+            come = esisteva(this.c, arco, d);
+          if (come === "forse") senza.set(tipo, (senza.get(tipo) ?? 0) + 1);
+          return come === "si" ? [{ nota, arco, anni: anni(this.c, arco.inizio, d) }] : [];
+        }),
+      vecchi = <T extends { nota: Nota; anni: number | null }>(xx: T[]) =>
+        xx.sort((a, b) => (b.anni ?? -1) - (a.anni ?? -1) || perNome(a.nota, b.nota));
+    const fazioni = this.p.indice
+      .tutte()
+      .filter((n) => n.tipo === "fazione" && esisteva(this.c, this.arco(n), d) !== "no")
+      .map((nota) => ({
+        nota,
+        anni: anni(this.c, this.arco(nota).inizio, d),
+        guida: inCarica(this.c, this.cariche(nota, "guida"), d),
+      }))
+      // Una fazione senza date né guida nota a quel tempo non dice niente.
+      .filter((x) => x.anni !== null || x.guida.length);
+    const personaggi = vecchi(vivi("personaggio")),
+      luoghi = vecchi(vivi("luogo")).map((x) => ({
+        ...x,
+        di: inCarica(this.c, this.cariche(x.nota, "controlla"), d),
+      })),
+      epoche = vivi("epoca").map((x) => x.nota);
+    return { epoche, fazioni: vecchi(fazioni), personaggi, luoghi, senza };
+  }
   /** Le date che si contraddicono: in tutto il mondo, o solo quelle che toccano una nota. */
   dubbi(di?: Nota): (Dubbio<Nota & Datata> & { chiave: string })[] {
     const tutte = new Map<string, Nota & Datata>(),
@@ -101,9 +186,17 @@ export class Tempo {
       .map((n) => ({ n, x: carta(n) }))
       .filter(({ x }) => datata(x))
       .map(({ n, x }) => {
-        x.legami = this.p.indice
-          .legami(n)
-          .flatMap((l) => (l.altra && !l.inversa ? [{ id: l.relazione.id, altra: carta(l.altra) }] : []));
+        x.legami = this.p.indice.legami(n).flatMap((l) => {
+          if (!l.altra || l.inversa) return [];
+          const { dal, al } = periodo(l.motivo);
+          return [
+            {
+              id: l.relazione.id,
+              altra: carta(l.altra),
+              ...((dal || al) && { durata: { inizio: leggiData(this.c, dal), fine: leggiData(this.c, al) } }),
+            },
+          ];
+        });
         return x;
       });
     return dubbi(this.c, da, this.adessoData)

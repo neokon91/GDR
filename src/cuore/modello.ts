@@ -1,4 +1,5 @@
 // MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
+import { periodo } from "./vita";
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
 import type { IdRelazione, IdTipo } from "./entita";
@@ -434,6 +435,7 @@ const PANNELLI = [
   "carattere",
   "conseguenze",
   "famiglia",
+  "cariche",
 ];
 function voce(v: Dati, id: string, campi: Campo[], guai: string[]): PaginaVoce {
   return {
@@ -745,9 +747,12 @@ export function nomeDa(r: Relazione, tipo: string, inversa: boolean): string {
   const suo = r.per[tipo] ?? r;
   return inversa ? suo.inversa : suo.etichetta;
 }
-/** Se il motivo di un legame dice che è finito: «ex capitano», «guardia, fino al 1015». */
+/** Se il motivo di un legame dice che è finito: «ex capitano», «guardia, fino al 1015», «re, dal 790 all'805». */
 export function finito(motivo: string, passata: (data: string) => boolean): boolean {
   if (/^ex\b/i.test(motivo)) return true;
+  // «dal 790 all'805»: senza «fino», conta solo se finisce con un numero.
+  const { al } = periodo(motivo);
+  if (al) return passata(al);
   const fine = /\bfino a(?:l|ll'|llo|lla|i)?\s*(.+)$/i.exec(motivo)?.[1];
   return !!fine && passata(fine);
 }

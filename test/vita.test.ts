@@ -3,7 +3,18 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { leggiCalendario, leggiData } from "../src/cuore/calendario";
 import type { Dati } from "../src/cuore/valori";
-import { dubbi, eta, inAnni, leggiArco, type Datata } from "../src/cuore/vita";
+import {
+  chiudi,
+  comincia,
+  dubbi,
+  esisteva,
+  eta,
+  inAnni,
+  inCarica,
+  leggiArco,
+  periodo,
+  type Datata,
+} from "../src/cuore/vita";
 
 const c = leggiCalendario(readFileSync("dati/calendario.yaml", "utf8"), null, []),
   oggi = leggiData(c, "10 marzo 1021"),
@@ -59,4 +70,58 @@ test("l'età scritta si confronta con quella calcolata", () => {
   assert.deepEqual(che(una("a", "personaggio", { nascita: "980", eta: "40 anni" })), []);
   assert.match(che(una("a", "personaggio", { nascita: "980", eta: "60 anni" }))[0]!, /60 anni.*41 anni/);
   assert.match(che(una("a", "personaggio", { nascita: "980", morte: "1010", stato: "vivo" }))[0]!, /in vita/);
+});
+
+test("il periodo di un legame si legge dal suo dettaglio", () => {
+  const p = (t: string) => {
+    const { dal, al, ruolo } = periodo(t);
+    return [dal, al, ruolo];
+  };
+  assert.deepEqual(p("capitano, dal 790 all'805"), ["790", "805", "capitano"]);
+  assert.deepEqual(p("dal 12 marzo 790 al 3 aprile 805"), ["12 marzo 790", "3 aprile 805", ""]);
+  assert.deepEqual(p("990–1010"), ["990", "1010", ""]);
+  assert.deepEqual(p("re (990-1010)"), ["990", "1010", "re"]);
+  assert.deepEqual(p("guardia, fino al 1015"), ["", "1015", "guardia"]);
+  assert.deepEqual(p("dall'811"), ["811", "", ""]);
+  assert.deepEqual(p("ex capitano"), ["", "", "capitano"]);
+  for (const t of [
+    "gli ha ucciso il fratello",
+    "a 3 giorni di marcia",
+    "×3",
+    "devoto al padre",
+    "da bambini, amici",
+    "alleati, anni 805",
+  ])
+    assert.deepEqual(p(t), ["", "", t]);
+});
+test("un posto passa di mano: si chiude un periodo e se ne apre un altro", () => {
+  assert.equal(chiudi("capitano, dal 790", "805"), "capitano, dal 790 all'805");
+  assert.equal(chiudi("capitano", "3 aprile 805"), "capitano, fino al 3 aprile 805");
+  assert.equal(chiudi("", "805"), "fino all'805");
+  assert.equal(chiudi("dal 790 all'800", "805"), "dal 790 all'800", "chi ha già finito resta com'è");
+  assert.equal(chiudi("capitano", ""), "ex capitano");
+  assert.equal(comincia("811"), "dall'811");
+  assert.equal(periodo(chiudi(comincia("790"), "8 marzo 805")).al, "8 marzo 805");
+});
+test("chi c'era in una data, e chi guidava", () => {
+  const a = (nascita: string, morte = "") => leggiArco(c, { nascita, morte }, VITA),
+    nel = leggiData(c, "800")!;
+  assert.deepEqual(
+    [a("780"), a("780", "790"), a("810"), a("800"), a("")].map((x) => esisteva(c, x, nel)),
+    ["si", "no", "no", "si", "forse"],
+  );
+  const chi = (motivo: string, arco = a("")) => ({ motivo, arco, periodo: periodo(motivo) }),
+    guide = (...x: ReturnType<typeof chi>[]) => inCarica(c, x, nel).map((y) => y.motivo);
+  assert.deepEqual(guide(chi("dal 790 all'805"), chi("regina")), ["dal 790 all'805"]);
+  assert.deepEqual(guide(chi("fino al 790"), chi("regina")), ["regina"]);
+  assert.deepEqual(guide(chi("regina", a("805")), chi("ex capitano")), []);
+});
+test("un periodo fuori dalla vita di chi lo ha si segnala", () => {
+  const re = una("re", "personaggio", { nascita: "980", morte: "1010" }),
+    regno = una("regno", "fazione");
+  const dal = (inizio: string, fine: string) => {
+    re.legami = [{ id: "guida", altra: regno, durata: { inizio: leggiData(c, inizio), fine: leggiData(c, fine) } }];
+    return che(re).length;
+  };
+  assert.deepEqual([dal("1000", "1010"), dal("970", "1010"), dal("1000", "1015"), dal("1005", "1000")], [0, 1, 1, 1]);
 });

@@ -6,6 +6,7 @@ import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
 import { numero, type Dati } from "../cuore/valori";
 import { Campi } from "./campi";
 import { ChiArriva } from "./chi-arriva";
+import { Turni } from "./turni";
 import { Legami } from "./legami";
 import { Mappa } from "./mappa";
 import { Difficolta, DopoLoScontro } from "./sfida";
@@ -40,6 +41,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </button>
         )}
       </header>
+      <Turni p={p} path={path} cc={cc} dati={dati} />
       <h2 class="gdr-titolo">Partecipanti</h2>
       {cc.map((c) => (
         <Riga key={c.i} p={p} path={path} c={c} cambia={cambia} />

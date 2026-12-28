@@ -41,7 +41,7 @@ voce:
     Un segreto: { tipo: segreto, relazione: -riguarda }
 pannelli: [obiettivi, conseguenze]
 linguette:
-  Struttura: [Identità, Scopi, Organizzazione, assi]
+  Struttura: [Identità, Scopi, Organizzazione, cariche, assi]
   Potere: [Dottrina, Risorse, Territorio, posizione]
   Rapporti: [Rapporti, reputazione, Conflitti]
   Trama: [Storia, Nella campagna]

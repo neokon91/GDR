@@ -49,7 +49,7 @@ voce:
 pannelli: [bottega, rifugio, tesoro, conseguenze]
 linguette:
   Ambiente: [Ambiente, Posizione e accessi, mappa]
-  Società: [Abitanti e presenze, Attività, Potere, reputazione, assi]
+  Società: [Abitanti e presenze, Attività, Potere, cariche, reputazione, assi]
   Trama: [Pericoli, Storia, Nella campagna]
 sezioni:
   Ambiente:

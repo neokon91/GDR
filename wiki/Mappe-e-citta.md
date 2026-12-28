@@ -40,6 +40,16 @@ In «Cronologia», nella Home, «Linea del tempo» dispone le note con una data 
 
 «Nascite, morti e fondazioni» aggiunge o esclude le date dei personaggi, dei luoghi, delle fazioni e degli oggetti.
 
+## Il mondo in una data
+
+«In una data», nella Cronologia, descrive il mondo in un anno, un mese o un giorno a scelta: epoche in corso, eventi più vicini, personaggi in vita con la loro età, fazioni con chi le guidava, luoghi con chi li controllava. Il cursore scorre tra la prima e l'ultima data registrata. Le note senza date sono escluse e indicate in fondo.
+
+## Guide e controllo nel tempo
+
+Il periodo di una relazione si scrive nel suo dettaglio: `capitano, dal 790 all'805`, `reggente, fino al 760`, `990–1010`. Al termine del periodo la relazione risulta conclusa.
+
+Nella linguetta «Struttura» di una fazione è elencato chi l'ha guidata; nella linguetta «Società» di un luogo, chi l'ha controllato. «Cambia guida» e «Cambia controllo» concludono il periodo di chi è in carica e aprono quello del successore alla data corrente.
+
 ## Date ed età
 
 I personaggi hanno i campi «Nascita» e «Morte»; luoghi, fazioni e oggetti una data di fondazione o creazione e una di fine. Sono accettati un anno (`980`), un mese (`marzo 980`) o un giorno (`12 marzo 980`), secondo il calendario del mondo. L'età è calcolata dalla data corrente e aggiornata con l'avanzare del tempo.

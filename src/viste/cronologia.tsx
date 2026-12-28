@@ -3,6 +3,7 @@ import { cronologia } from "../cuore/tempo";
 import type Nucleo from "../main";
 import type { NotaDatata } from "../servizi/tempo";
 import { Icona, LinkNota, Sezione } from "./comuni";
+import { InData } from "./in-data";
 import { Linea } from "./linea";
 
 /** Con poche date basta un elenco; con molte si divide per anni, o per secoli. */
@@ -10,7 +11,7 @@ const FILA = 25;
 /** Tutto quello che ha una data, in fila, con «oggi» al suo posto. */
 export function Cronologia({ p }: { p: Nucleo }) {
   const [tipo, setTipo] = useState(""),
-    [linea, setLinea] = useState(false),
+    [modo, setModo] = useState<"" | "linea" | "data">(""),
     accadute = p.indice.nelTempo(),
     vite = p.tempo.vite(),
     // Con tante persone le nascite coprirebbero la storia: allora si chiedono.
@@ -58,15 +59,18 @@ export function Cronologia({ p }: { p: Nucleo }) {
     <>
       {datate.length > 1 && (
         <div class="gdr-riga" role="group" aria-label="Visualizzazione">
-          <button class="gdr-piccolo" aria-pressed={!linea} onClick={() => setLinea(false)}>
+          <button class="gdr-piccolo" aria-pressed={!modo} onClick={() => setModo("")}>
             <Icona nome="list" /> Elenco
           </button>
-          <button class="gdr-piccolo" aria-pressed={linea} onClick={() => setLinea(true)}>
+          <button class="gdr-piccolo" aria-pressed={modo === "linea"} onClick={() => setModo("linea")}>
             <Icona nome="chart-gantt" /> Linea del tempo
+          </button>
+          <button class="gdr-piccolo" aria-pressed={modo === "data"} onClick={() => setModo("data")}>
+            <Icona nome="calendar-search" /> In una data
           </button>
         </div>
       )}
-      {vite.length > 0 && (
+      {modo !== "data" && vite.length > 0 && (
         <label class="gdr-spunta">
           <input
             type="checkbox"
@@ -79,7 +83,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
           Nascite, morti e fondazioni
         </label>
       )}
-      {tipi.length > 1 && (
+      {modo !== "data" && tipi.length > 1 && (
         <div class="gdr-riga">
           <span class="gdr-piano">Mostra solo</span>
           {tipi.map((t) => (
@@ -94,8 +98,9 @@ export function Cronologia({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
-      {linea && <Linea p={p} datate={datate} />}
-      {[...(linea ? [] : periodi)]
+      {modo === "linea" && <Linea p={p} datate={datate} />}
+      {modo === "data" && <InData p={p} datate={cronologia(p.config.calendario, [...accadute, ...vite]).datate} />}
+      {[...(modo ? [] : periodi)]
         .sort((a, b) => a[0] - b[0])
         .map(([k, voci]) => {
           const prima = voci.filter((x) => oggi === null || x.data.giorno <= oggi),
@@ -119,7 +124,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
             <div key={k}>{elenco}</div>
           );
         })}
-      {senza.length > 0 && (
+      {modo !== "data" && senza.length > 0 && (
         <Sezione titolo="Senza una data">
           <ul class="gdr-cronologia">{senza.map((n) => riga(n, n.data))}</ul>
         </Sezione>

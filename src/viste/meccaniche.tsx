@@ -34,6 +34,7 @@ import { RegoleAlTavolo, Tracce } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Conseguenze } from "./conseguenze";
 import { Diramazioni } from "./diramazioni";
+import { Cariche } from "./cariche";
 import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
@@ -576,6 +577,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   carattere: Carattere,
   conseguenze: Conseguenze,
   famiglia: Famiglia,
+  cariche: Cariche,
 };
 export const Pannelli = ({ nomi, ...props }: Props & { nomi: string[] }) => (
   <>

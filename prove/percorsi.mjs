@@ -2921,6 +2921,17 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
     await secondo.press("Enter");
     await qui(".gdr-caduto").waitFor();
     assert.equal(await secondo.inputValue(), "0");
+    // I turni: tirano gli avversari, i giocatori dicono il loro.
+    await qui("button", { hasText: "Avvia i turni" }).click();
+    const lupo = qui('input[aria-label="Iniziativa di Lupo"]');
+    await lupo.waitFor();
+    assert.match(await lupo.inputValue(), /^-?\d+$/);
+    await lupo.fill("40");
+    await lupo.press("Enter");
+    await qui("button", { hasText: "Primo turno" }).click();
+    await qui('.gdr-turni li[aria-current="true"]', { hasText: "Lupo" }).waitFor();
+    await qui("button", { hasText: "Termina i turni" }).click();
+    await qui("button", { hasText: "Avvia i turni" }).waitFor();
   } finally {
     await dentro(async (n) => {
       n.dati.gioco = n.schermo.prima;
@@ -2995,6 +3006,41 @@ prova("le date di nascita danno l'età, e quelle che non tornano si segnalano", 
   await qui(".gdr-dubbi").first().waitFor({ state: "detached" });
   const vite = await dentro((n) => n.tempo.vite().map((x) => `${x.nome}, ${x.cosa}`));
   assert.ok(vite.includes("Madre di gesso, nascita"));
+});
+
+prova("una fazione cambia guida, e di un anno passato si sa chi c'era", async () => {
+  const { dentro, leggi, attendi, pagina, qui, nota } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 marzo 1021";
+    await n.note.crea("fazione", "Casa di creta", { genere: "famiglia", inizio: "900" });
+    await n.note.crea("personaggio", "Vecchia di creta", {
+      nascita: "960",
+      guida: ["[[Casa di creta|matriarca, dal 990]]"],
+    });
+    await n.note.crea("personaggio", "Erede di creta", { nascita: "1000" });
+  });
+  await attendi(1500);
+  await nota("Casa di creta");
+  await qui("[role=tab]", { hasText: "Struttura" }).click();
+  await qui("button", { hasText: "Cambia guida" }).click();
+  await pagina.locator(".prompt-input").fill("Erede di creta");
+  await pagina.locator(".suggestion-item", { hasText: "Erede di creta" }).first().click();
+  await qui(".gdr-cariche .gdr-ora", { hasText: "Erede di creta" }).waitFor();
+  assert.match(await leggi("Personaggi/Vecchia di creta.md"), /matriarca, dal 990 al 10 marzo 1021/);
+  assert.match(await leggi("Personaggi/Erede di creta.md"), /Casa di creta\|dal 10 marzo 1021/);
+
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:home"));
+  await pagina.locator(".gdr-filtri button", { hasText: "Cronologia" }).click();
+  await pagina.locator(".gdr-home button", { hasText: "In una data" }).click();
+  await pagina.getByLabel("Data da mostrare").fill("995");
+  const allora = pagina.locator(".gdr-in-data");
+  await allora.locator("li", { hasText: "Casa di creta" }).filter({ hasText: "Vecchia di creta" }).waitFor();
+  await allora.locator("li", { hasText: "Vecchia di creta" }).filter({ hasText: "35 anni" }).first().waitFor();
+  assert.equal(
+    await allora.locator("section", { hasText: "Personaggi in vita" }).getByText("Erede di creta").count(),
+    0,
+  );
+  await pagina.locator(".gdr-filtri button", { hasText: "Cronologia" }).click();
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

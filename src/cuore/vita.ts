@@ -38,6 +38,59 @@ export function eta(c: Calendario, { inizio, fine }: Arco, oggi: Data | null): n
 }
 export const inAnni = (n: number): string => (n === 0 ? "meno di un anno" : n === 1 ? "1 anno" : `${n} anni`);
 
+/** Da quando a quando vale un legame, scritto nel suo dettaglio: «capitano, dal 790 all'805», «990–1010», «ex capitano». */
+export type Periodo = { dal: string; al: string; ruolo: string; ex: boolean };
+const DA_ANNO_A_ANNO = /(?:^|[\s,(])(-?\d{2,6})\s*[–—-]\s*(\d{2,6})(?=[\s,;)]|$)/,
+  ESTREMO =
+    /(?:^|[\s,(])((?:fino\s+a|d?a)ll['’]\s*|(?:fino\s+al?|d?al?)\s+)((?:(?!\s(?:fino|dal|da|al|a)\s|\s(?:d?all)['’])[^,;()])*?-?\d{1,6})(?=\s*(?:[,;)]|$|fino\b|al\b|all['’]|a\b))/gi;
+export function periodo(motivo: string): Periodo {
+  let dal = "",
+    al = "",
+    resto = motivo;
+  const anni = DA_ANNO_A_ANNO.exec(motivo);
+  if (anni) {
+    [, dal = "", al = ""] = anni;
+    resto = motivo.replace(anni[0], " ");
+  } else
+    resto = motivo.replace(ESTREMO, (_, parola: string, data: string) => {
+      if (/^d/i.test(parola)) dal ||= data.trim();
+      else al ||= data.trim();
+      return " ";
+    });
+  const pulito = resto
+    .replace(/[()]/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;]+|[\s,;]+$/g, "");
+  return { dal, al, ruolo: pulito.replace(/^ex\s+/i, ""), ex: /^ex\b/i.test(pulito) };
+}
+/** «al 790», ma «all'811». */
+const alla = (data: string): string => (/^(8\d*|11|11\d{3})\b/.test(data) ? `all'${data}` : `al ${data}`);
+/** Il dettaglio di un legame che finisce, e quello di uno che comincia. */
+export function chiudi(motivo: string, data: string): string {
+  const { dal, al, ex } = periodo(motivo);
+  if (al || ex) return motivo;
+  if (!data) return motivo ? `ex ${motivo}` : "ex";
+  return dal ? `${motivo} ${alla(data)}` : `${motivo && `${motivo}, `}fino ${alla(data)}`;
+}
+export const comincia = (data: string): string => (data ? `d${alla(data)}` : "");
+
+/** Se c'era in quella data. «forse» quando non c'è scritto né quando comincia né quando finisce. */
+export function esisteva(c: Calendario, a: Arco, d: Data): "si" | "no" | "forse" {
+  if (prima(c, a.fine, d) || prima(c, d, a.inizio)) return "no";
+  return a.inizio || a.fine ? "si" : "forse";
+}
+/** Chi aveva questo posto in quella data. Con qualcuno di certo, chi non ha un periodo non si nomina. */
+export function inCarica<T extends { arco: Arco; periodo: Periodo }>(c: Calendario, chi: T[], d: Data): T[] {
+  const come = chi.map((x) => {
+    const suo = { inizio: leggiData(c, x.periodo.dal), fine: leggiData(c, x.periodo.al) },
+      vale = esisteva(c, suo, d);
+    if (vale === "no" || esisteva(c, x.arco, d) === "no" || (vale === "forse" && x.periodo.ex)) return "no";
+    return vale;
+  });
+  const certi = chi.filter((_, i) => come[i] === "si");
+  return certi.length ? certi : chi.filter((_, i) => come[i] === "forse");
+}
+
 /** Una nota coi suoi legami scritti: le inverse sono già dall'altra parte. */
 export type Datata = {
   nome: string;
@@ -46,7 +99,7 @@ export type Datata = {
   arco: Arco;
   /** Il giorno di quello che accade una volta sola. */
   quando: Data | null;
-  legami: { id: string; altra: Datata }[];
+  legami: { id: string; altra: Datata; durata?: Arco }[];
 };
 export type Dubbio<T> = { note: T[]; testo: string };
 
@@ -76,8 +129,17 @@ export function dubbi<T extends Datata>(c: Calendario, note: T[], oggi: Data | n
       if (testo(n.fm.stato) === "vivo" && prima(c, fine, oggi))
         dubbio("risulta in vita, ma la data di morte è passata");
     }
-    for (const { id, altra } of n.legami) {
+    for (const { id, altra, durata } of n.legami) {
       const suo = altra.arco;
+      if (durata && (durata.inizio || durata.fine)) {
+        const fuori = (a: Arco) =>
+          prima(c, durata.inizio, a.inizio) || prima(c, a.fine, durata.fine) || prima(c, a.fine, durata.inizio);
+        if (prima(c, durata.fine, durata.inizio))
+          dubbio("il periodo del collegamento finisce prima di cominciare", altra);
+        else if (fuori(n.arco) || fuori(suo))
+          dubbio("il periodo del collegamento non rientra nelle date delle due note", altra);
+        continue;
+      }
       let quanti: number | null;
       if (id === "genitore_di") {
         if (prima(c, suo.inizio, inizio)) dubbio("il figlio è nato prima del genitore", altra);

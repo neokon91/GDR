@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cambiaQuanti, nuoviPf, combattenti, contaQuanti, incontro, leggiQuanti } from "../src/cuore/scontro";
+import {
+  cambiaQuanti,
+  nuoviPf,
+  giraTurno,
+  leggiTurni,
+  combattenti,
+  contaQuanti,
+  incontro,
+  leggiQuanti,
+} from "../src/cuore/scontro";
 
 test("scontro: chi c'è e quanti, anche coi dadi", () => {
   assert.deepEqual(leggiQuanti("Goblin x3"), { nome: "Goblin", quanti: "3" });
@@ -49,4 +58,32 @@ test("i punti ferita si scrivono interi o come differenza, tra zero e il massimo
   assert.equal(nuoviPf("+90", 30, 75), 75);
   assert.equal(nuoviPf("-90", 30, 75), 0);
   assert.equal(nuoviPf("boh", 30, 75), undefined);
+});
+
+test("i turni vanno dal tiro più alto, saltano chi è a terra e contano i round", () => {
+  const dati = {
+    turni: {
+      round: 1,
+      ora: "",
+      ordine: [
+        { nome: "Lupo", tiro: 9 },
+        { nome: "Pip", tiro: 15 },
+        { nome: "Andato", tiro: 20 },
+      ],
+    },
+  };
+  let t = leggiTurni(dati, ["Lupo", "Pip", "Ombra"])!;
+  assert.deepEqual(
+    t.ordine.map((x) => x.nome),
+    ["Pip", "Lupo", "Ombra"],
+    "chi se n'è andato non c'è più, chi arriva è in fondo",
+  );
+  const giro = [];
+  for (let i = 0; i < 4; i++) giro.push(`${(t = giraTurno(t, 1, (n) => n === "Lupo")).round} ${t.ora}`);
+  assert.deepEqual(giro, ["1 Pip", "1 Ombra", "2 Pip", "2 Ombra"]);
+  t = giraTurno(giraTurno(t, -1), -1);
+  assert.equal(`${t.round} ${t.ora}`, "2 Pip");
+  t = giraTurno(t, -1);
+  assert.equal(`${t.round} ${t.ora}`, "1 Ombra");
+  assert.equal(leggiTurni({}, ["Lupo"]), null);
 });

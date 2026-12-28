@@ -1,5 +1,5 @@
 // SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa. Senza Atlas, `pf` tiene
-// i punti ferita di ognuno.
+// i punti ferita di ognuno e `turni` l'ordine.
 import { tira } from "./dadi";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -44,6 +44,31 @@ export function nuoviPf(scritto: string, adesso?: number, max?: number): number 
   if (n === undefined) return undefined;
   const poi = /^[+-]/.test(t) ? (adesso ?? max ?? 0) + n : n;
   return Math.max(0, max === undefined ? poi : Math.min(poi, max));
+}
+
+/** I turni senza Atlas, nel blocco: `turni: { round, ora, ordine: [{ nome, tiro }] }`. Un gruppo uguale tira una volta. */
+export type Turni = { round: number; ora: string; ordine: { nome: string; tiro: number | undefined }[] };
+/** Chi c'è adesso, dal tiro più alto. Chi arriva a scontro iniziato entra in fondo, finché non ha un tiro. */
+export function leggiTurni(d: Dati, presenti: string[]): Turni | null {
+  const t = oggetto(d.turni);
+  if (numero(t.round) === undefined) return null;
+  const tiri = new Map(lista(t.ordine).map((x) => [testo(oggetto(x).nome), numero(oggetto(x).tiro)])),
+    primi = [...tiri.keys()];
+  const posto = (n: string) => (primi.includes(n) ? primi.indexOf(n) : primi.length);
+  const ordine = [...new Set(presenti)]
+    .map((nome) => ({ nome, tiro: tiri.get(nome) }))
+    .sort((a, b) => (b.tiro ?? -Infinity) - (a.tiro ?? -Infinity) || posto(a.nome) - posto(b.nome));
+  return { round: Math.max(1, numero(t.round)!), ora: testo(t.ora), ordine };
+}
+/** Il turno dopo, o quello prima. Chi è fuori si salta; finito il giro comincia un altro round. */
+export function giraTurno(t: Turni, di: 1 | -1, fuori: (nome: string) => boolean = () => false): Turni {
+  const chi = t.ordine.map((x) => x.nome).filter((n) => n === t.ora || !fuori(n)),
+    i = chi.indexOf(t.ora);
+  if (!chi.length) return t;
+  if (i < 0) return { ...t, ora: chi[0]! };
+  const poi = i + di;
+  if (poi < 0) return t.round > 1 ? { ...t, round: t.round - 1, ora: chi.at(-1)! } : t;
+  return poi < chi.length ? { ...t, ora: chi[poi]! } : { ...t, round: t.round + 1, ora: chi[0]! };
 }
 
 /** Uno in più o in meno: conta solo dove c'è un numero, i dadi restano come sono. Sotto l'uno non scende. */
