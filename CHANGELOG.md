@@ -2,8 +2,6 @@
 
 ## 0.10.0
 
-In preparazione.
-
 Mappa politica nel tempo, appunto rapido dal telefono e Atlas VTT 0.25.
 
 **Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.10.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati. Atlas VTT si aggiorna a parte, da _Impostazioni → Plugin di terze parti_.
