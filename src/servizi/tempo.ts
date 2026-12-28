@@ -30,7 +30,7 @@ import type { Legame, Nota } from "./indice";
 
 /** Chi ha avuto un posto: chi guidava una fazione, chi controllava un luogo. */
 export type Carica = { nota: Nota; arco: Arco; periodo: Periodo; legame: Legame };
-export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; anni?: number };
+export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; campo?: string; anni?: number };
 
 export class Tempo {
   constructor(private p: Nucleo) {}
@@ -98,7 +98,7 @@ export class Tempo {
       return [inizio, fine].flatMap((k) => {
         const data = k ? testo(n.fm[k]) : "",
           cosa = t.campi.find((c) => c.chiave === k)?.etichetta.toLowerCase() ?? "";
-        return data && this.riconosce(data) ? [{ ...n, data, scade: false, cosa }] : [];
+        return data && this.riconosce(data) ? [{ ...n, data, scade: false, cosa, campo: k }] : [];
       });
     });
   }
@@ -210,6 +210,12 @@ export class Tempo {
     await this.p.salva();
   }
 
+  /** Se a oggi è già cominciata: di un anno intero basta il primo giorno. Senza un oggi non si sa, e allora sì. */
+  successo(scritta: string): boolean {
+    const d = leggiData(this.c, scritta),
+      oggi = this.oggi();
+    return !!d && (oggi === null || d.giorno <= oggi);
+  }
   /** Se è già passata. Una data che non si riconosce, o senza un oggi, vale come passata: chi scrive «fino a» parla di prima. */
   passata(scritta: string): boolean {
     const d = leggiData(this.c, scritta),
@@ -220,6 +226,12 @@ export class Tempo {
   /** Come si data una cosa che succede adesso: il giorno nel mondo, o la sessione se non si sa. */
   adesso(): string {
     return this.p.dati.oggi || this.p.indice.ultimaSessione()?.nome || "";
+  }
+  /** Quanti giorni mancano perché nel mondo sia questa data; 0 se ci si è già, o se non si sa. */
+  mancano(scritta: string): number {
+    const d = leggiData(this.c, scritta),
+      oggi = this.oggi();
+    return d?.precisione === "giorno" && oggi !== null ? Math.max(0, d.giorno - oggi) : 0;
   }
   /** `giorni`: quanti proporne, e `perche`. */
   chiedi(giorni = 1, perche = "") {

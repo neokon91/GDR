@@ -4,12 +4,23 @@ import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { eImmagine, leggibile, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
-import { ancora, nomeSito, perIGiocatori, sito, titoliDi, TITOLO_SEZIONE, type Pagina } from "../cuore/sito";
+import {
+  ancora,
+  nomeSito,
+  perIGiocatori,
+  sito,
+  titoliDi,
+  TITOLO_SEZIONE,
+  type Momento,
+  type Pagina,
+} from "../cuore/sito";
+import { cronologia } from "../cuore/tempo";
 import type { Carta } from "../cuore/carta";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
 import { CARATTERI } from "./documenti";
 import type { Nota } from "./indice";
+import type { NotaDatata } from "./tempo";
 
 const LATO_MASSIMO = 900;
 /** Su una mappa si leggono i nomi. */
@@ -93,6 +104,7 @@ export class Sito {
         aspetto: dati.aspettoSito,
         premessa: senzaLink(this.premessa()),
         caratteri: CARATTERI,
+        storia: this.storia(),
         mondoId: this.p.indice.mondo()?.file.path ?? "",
       }),
     );
@@ -134,6 +146,30 @@ export class Sito {
       ...(foglio && { foglio }),
       immagine: foglio ? "" : await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
     };
+  }
+  /** Quello che si sa della storia: solo note pubblicate, solo campi pubblici, e niente che debba ancora accadere. */
+  storia(): Momento[] {
+    const { indice, tempo, config } = this.p,
+      note = new Set(this.svelate().map((n) => n.file.path)),
+      pubblico = (n: Nota, chiave: string) => {
+        const c = config.tipo(n.tipo)?.campi.find((x) => x.chiave === chiave);
+        return c && !c.segreto ? testo(n.fm[chiave]) : "";
+      };
+    const fatti: NotaDatata[] = indice.nelTempo().filter((n) => {
+      const quando = config.tipo(n.tipo)?.data ?? "";
+      return !n.scade && n.tipo !== "sessione" && !!pubblico(n, quando);
+    });
+    const vite = tempo.vite().filter((n) => pubblico(n, n.campo ?? ""));
+    return cronologia(config.calendario, [...fatti, ...vite])
+      .datate.filter((x) => note.has(x.nota.file.path) && tempo.successo(x.nota.data))
+      .map(({ nota: n }) => ({
+        id: n.file.path,
+        nome: n.nome,
+        quando: n.data,
+        cosa: n.cosa ?? "",
+        frase: n.cosa ? "" : pubblico(n, "in_breve"),
+        epoca: n.tipo === "epoca",
+      }));
   }
   /** La frase della nota del mondo, se è pubblicata. */
   premessa(): string {

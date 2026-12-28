@@ -71,6 +71,7 @@ test("un indizio trovato in una scena si scrive fra parentesi, e non cambia il s
 test("la scena in scaletta resta quella dell'avventura, anche se poi ci si aggiunge un indizio", () => {
   const s = inScaletta("Il conto", "Il banco (succede comunque)");
   assert.equal(s, "Il banco ([[Il conto]])");
+  assert.equal(inScaletta("Il conto", "Il banco (succede comunque) ([[Il conto]])"), s, "una sessione vecchia");
   assert.ok(stessaScena(s, inScaletta("Il conto", conIndizio("Il banco", "[[Una ricevuta]]"))));
   assert.ok(!stessaScena(s, inScaletta("Un altro conto", "Il banco")));
 });

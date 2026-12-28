@@ -59,3 +59,12 @@ test("senza note pubblicate la pagina è solo la scheda; il sito di tutti resta 
   assert.match(da(pagina()), /<title>Ysolde/);
   assert.doesNotMatch(da(null), /class="io"|gdr "/);
 });
+test("la storia ha un posto suo, e con un momento solo non c'è", () => {
+  const m = { id: "a", nome: "L'assedio", quando: "1003", cosa: "", frase: "Con [[Voss]] alle porte", epoca: false },
+    con = (storia: (typeof m)[]) => sito("Brina", [], () => null, { storia });
+  assert.match(
+    con([m, { ...m, id: "b", epoca: true }]),
+    /href="#storia"[\s\S]*<article id="storia">[\s\S]*Con Voss alle porte/,
+  );
+  assert.doesNotMatch(con([m]), /id="storia"/);
+});

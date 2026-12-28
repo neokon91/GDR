@@ -167,6 +167,8 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
 
 /** Che giorno è nel mondo quando la sessione comincia. */
 function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
+  // Chi scrive qui un giorno più avanti sposta la sessione, non il mondo: orologi e scadenze restano fermi finché non lo dice.
+  const mancano = p.indice.ultimaSessione()?.file === nota.file ? p.tempo.mancano(testo(nota.fm.quando)) : 0;
   return (
     <div class="gdr-riga gdr-quando-sessione">
       <span class="gdr-piano">Nel mondo è il</span>
@@ -179,6 +181,15 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
         }
       />
       {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
+      {mancano > 0 && (
+        <button
+          class="gdr-piccolo"
+          title={`Nel mondo è ancora il ${p.dati.oggi}`}
+          onClick={() => p.tempo.chiedi(mancano, `Fino alla data di ${nota.nome}`)}
+        >
+          <Icona nome="hourglass" /> Avanza il tempo fino a questa data
+        </button>
+      )}
       {p.avventure.di(nota) && <LinkNota p={p} nota={p.avventure.di(nota)!} da={nota.file.path} />}
     </div>
   );

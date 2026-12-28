@@ -790,6 +790,28 @@ prova("il sito dei giocatori non contiene segreti", async () => {
   assert.doesNotMatch(pagina, /Affondare la flotta|Corrompe/);
 });
 
+prova("i giocatori leggono la storia che conoscono: niente segreti, morti o cose che devono accadere", async () => {
+  const { dentro, leggi, attendi } = o;
+  const [prima, dopo] = await dentro(async (n) => {
+    const prima = n.dati.oggi;
+    n.dati.oggi = "10 marzo 1021";
+    const crea = (tipo, nome, fm) => n.note.crea(tipo, nome, { svelata: true, ...fm });
+    await crea("evento", "Assedio di gesso", { quando: "1003", in_breve: "Tre inverni di fame" });
+    await crea("evento", "Incoronazione di gesso", { quando: "12 aprile 1030" });
+    await crea("evento", "Congiura di gesso", { quando: "1010", svelata: false });
+    await crea("fazione", "Ordine di gesso", { inizio: "890" });
+    await crea("personaggio", "Regina di gesso", { nascita: "985", morte: "1019" });
+    return [prima, n.dati.oggi];
+  });
+  assert.ok(dopo);
+  await attendi(1500);
+  const pagina = await leggi(await dentro((n) => n.sito.genera(false))),
+    storia = /<article id="storia">[\s\S]*?<\/article>/.exec(pagina)?.[0] ?? "";
+  assert.match(storia, /890, fondazione[\s\S]*Ordine di gesso[\s\S]*985, nascita[\s\S]*1003[\s\S]*Tre inverni di fame/);
+  assert.doesNotMatch(storia, /Incoronazione|Congiura|1019/);
+  await dentro((n, prima) => void (n.dati.oggi = prima), prima);
+});
+
 prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e quello che sa", async () => {
   const { dentro, pagina, qui, leggi, attendi, nota } = o;
   const mese = await dentro((n) => n.config.calendario.mesi[2].nome);
@@ -3041,6 +3063,22 @@ prova("una fazione cambia guida, e di un anno passato si sa chi c'era", async ()
     0,
   );
   await pagina.locator(".gdr-filtri button", { hasText: "Cronologia" }).click();
+});
+
+prova("la sessione è più avanti del mondo: un bottone ce lo porta", async () => {
+  const { dentro, pagina, qui, nota, attendi } = o;
+  const nome = await dentro(async (n) => {
+    n.dati.oggi = "10 marzo 1021";
+    const s = n.indice.ultimaSessione();
+    await n.note.cambiaFm(s.file, (fm) => void (fm.quando = "14 marzo 1021"));
+    return s.nome;
+  });
+  await attendi(1200);
+  await nota(nome);
+  await qui("button", { hasText: "fino a questa data" }).click();
+  await pagina.locator(".modal", { hasText: "14 marzo 1021" }).getByRole("button", { name: "Avanza il tempo" }).click();
+  await qui("button", { hasText: "fino a questa data" }).waitFor({ state: "detached" });
+  assert.equal(await dentro((n) => n.dati.oggi), "14 marzo 1021");
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

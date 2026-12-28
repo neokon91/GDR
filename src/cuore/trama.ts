@@ -27,7 +27,8 @@ export type Trama = {
   sospesi: string[];
 };
 
-const LIBERA = /\s*\(succede comunque\)\s*$/i;
+/** In fondo, o prima del nome dell'avventura da cui viene la scena. */
+const LIBERA = /\s*\(succede comunque\)(?=\s*(?:\(\[\[[^\]]*\]\]\)\s*)?$)/i;
 /** «L'assalto alla locanda (succede comunque)»: si legge anche nella nota, e si può scrivere a mano. */
 export const eLibera = (t: string): boolean => LIBERA.test(t);
 export const senzaNota = (t: string): string => t.replace(LIBERA, "");

@@ -2,7 +2,7 @@
 import { rendi } from "./modelli";
 import { senzaLink } from "./modello";
 import { senzaMandanti } from "./sito";
-import { senzaIndizi } from "./trama";
+import { senzaIndizi, senzaNota } from "./trama";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type VoceSessione = { testo: string; si: boolean; i: number; semplice: boolean };
@@ -41,7 +41,7 @@ export const riassumi = (
     titolo,
     fatte: voci(dati.scene, "fatta")
       .filter((s) => s.si)
-      .map((s) => ({ ...s, testo: senzaMandanti(senzaIndizi(s.testo), svelata) })),
+      .map((s) => ({ ...s, testo: senzaMandanti(senzaNota(senzaIndizi(s.testo)), svelata) })),
     svelati: [...voci(dati.segreti, "svelato").filter((s) => s.si), ...indizi.map((testo) => ({ testo }))],
   }).trim();
 

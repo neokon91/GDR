@@ -82,6 +82,7 @@ export class Pagine {
       aspetto: dati.aspettoSito,
       premessa: senzaLink(this.p.sito.premessa()),
       caratteri: CARATTERI,
+      storia: this.p.sito.storia(),
       mondoId: this.p.indice.mondo()?.file.path ?? "",
       prima: personale(
         {

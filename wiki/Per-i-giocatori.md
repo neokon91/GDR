@@ -10,6 +10,10 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 2. Scrivere il testo nella sezione «Per i giocatori».
 3. Generare il file dalla Home e condividerlo con il gruppo.
 
+![Sito dei giocatori e storia del mondo](immagini/storia.webp)
+
+«Storia del mondo» raccoglie in ordine di data gli eventi, le epoche, le nascite e le fondazioni delle note pubblicate. Sono esclusi i fatti successivi alla data corrente del mondo e le date di morte.
+
 Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza connessione.
 
 ## Pagina del giocatore

@@ -8,8 +8,14 @@ In preparazione.
 - Cronologia: nascite, morti e fondazioni compaiono accanto agli eventi e si possono escludere. L'albero genealogico riporta gli anni.
 - Il mondo in una data: nella Cronologia si sceglie un anno e si consultano le epoche in corso, i personaggi in vita con la loro età, le fazioni con chi le guidava, i luoghi con chi li controllava e gli eventi più vicini.
 - Guide e controllo nel tempo: ogni fazione elenca chi l'ha guidata e ogni luogo chi l'ha controllato. «Cambia guida» chiude il periodo precedente e apre quello nuovo alla data corrente.
+- Storia del mondo nel sito dei giocatori e nelle pagine personali: una cronologia con le sole note pubblicate, fino alla data corrente. Gli eventi futuri, i campi riservati e le date di morte sono esclusi.
 - Turni senza Atlas, per esempio dal telefono: iniziativa, round e punti ferita dei personaggi nella nota dello scontro.
 - Date da verificare: in «Da completare» e nella scheda sono elencate le date che si contraddicono, per esempio un figlio nato prima del genitore o un evento che coinvolge un personaggio già morto. Ogni segnalazione si può ignorare.
+- Se la data dell'ultima sessione è successiva a quella del mondo, un pulsante avanza il tempo fino a quel giorno.
+
+**Correzioni**
+
+- L'indicazione «succede comunque» non compare più nel riassunto e nelle scene riportate da sessioni create con versioni precedenti.
 
 ## 0.8.0
 

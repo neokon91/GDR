@@ -5,7 +5,7 @@ import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
 import { scegliProposte, type Proposta } from "../cuore/proposte";
 import { inCorsoOra, leggiRighe, prossimaRitorsione, scriviRiga, siFaVivo, type Riga } from "../cuore/meccaniche";
-import { inScaletta, stessaScena } from "../cuore/trama";
+import { inScaletta, senzaNota, stessaScena } from "../cuore/trama";
 import { prossimo } from "../cuore/tempo";
 import { comeSiChiama } from "../cuore/nomi";
 import { mettiLink, nominati } from "../cuore/ricerca";
@@ -47,7 +47,7 @@ export class Sessioni {
   async nuova(resto: Resto = { scene: [], segreti: [] }, avventura?: Nota) {
     const n = Math.max(0, ...this.p.indice.alTavolo("sessione").map((s) => numero(s.fm.numero) ?? 0)) + 1;
     const d: Dati = {};
-    if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: v.testo, fatta: false }));
+    if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: senzaNota(v.testo), fatta: false }));
     if (resto.segreti.length) d.segreti = resto.segreti.map((v) => ({ testo: v.testo, svelato: false }));
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
     // Con più campagne i numeri si ripetono: la nota porta anche il nome della sua.

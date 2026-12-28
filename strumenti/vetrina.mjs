@@ -355,6 +355,24 @@ await dentro(async (n) => {
   });
   await new Promise((ok) => setTimeout(ok, 800));
   const trova = (x) => n.indice.tutte().find((y) => y.nome === x);
+  // Le date di chi c'era: danno l'età, gli anni nell'albero, e chi guidava la casata.
+  for (const [nome, f] of Object.entries({
+    "Ottavia Morel": { nascita: "915", morte: "984", guida: ["[[Casa Morel|dal 940 al 984]]"] },
+    "Dario Lume": { nascita: "908", morte: "971" },
+    "Corrado Morel": { nascita: "941", guida: ["[[Casa Morel|dal 984 al 1012]]"] },
+    "Agnese Ferro": { nascita: "950" },
+    "Zelda Morel": { nascita: "946" },
+    "Livia Morel": { nascita: "4 novembre 979", guida: ["[[Casa Morel|dal 1012]]"] },
+    "Elio Morel": { nascita: "986" },
+    "Bastiano Ferro": { nascita: "962" },
+    "Casa Morel": { inizio: "851" },
+    "Gilda del sale": { inizio: "930" },
+    "Ordine della Lanterna": { inizio: "860" },
+    "Porto Morgana": { inizio: "845" },
+  })) {
+    const chi = trova(nome);
+    if (chi) await n.note.cambiaFm(chi.file, (fm) => void Object.assign(fm, f));
+  }
   await n.stemmi.salva(trova("Casa Morel"), {
     ...{ scudo: "gotico", campo: "partito", colori: ["azzurro", "argento"], pezza: "", colore_pezza: "oro" },
     ...{ figura: "torre", colore_figura: "oro", quante: 1 },
@@ -485,7 +503,25 @@ await foto("cronologia", async () => {
   await qui("button", { hasText: "Cronologia" }).first().click();
   await qui("button", { hasText: "Linea del tempo" }).click();
   await attendi(900);
+  await qui(".gdr-linea").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await attendi(400);
   return scatto(qui(".gdr-linea"), 10);
+});
+await foto("in-una-data", async () => {
+  await schermo(1180, 1500);
+  await comando("home");
+  await attendi(800);
+  if (!(await qui(".gdr-in-data").count())) {
+    if (!(await qui("button", { hasText: "In una data" }).count()))
+      await qui("button", { hasText: "Cronologia" }).first().click();
+    await qui("button", { hasText: "In una data" }).click();
+  }
+  await qui('input[aria-label="Data da mostrare"]').fill("980");
+  await qui(".gdr-in-data").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await attendi(700);
+  const x = await scatto(qui(".gdr-in-data"), 14);
+  await schermo(1180, 860);
+  return x;
 });
 const incantatore = async () => {
   await dentro(async (n) => {
@@ -685,6 +721,40 @@ const copertina = async (computer, telefono) => {
   await salva("copertina", [await scatto()], { fondo: false });
   await dentro(() => document.getElementById("copertina").remove());
 };
+/** Una pagina per i giocatori, a tutto schermo come nel loro browser. */
+const inPagina = async (dove) => {
+  await dentro(async (_, dove) => {
+    const f = document.body.createEl("iframe", { attr: { id: "pagina" } });
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#fff";
+    const letto = new Promise((ok) => (f.onload = ok));
+    f.src = URL.createObjectURL(new Blob([await app.vault.adapter.read(dove)], { type: "text/html" }));
+    await letto;
+    f.contentDocument.documentElement.style.scrollbarWidth = "none";
+  }, dove);
+  await attendi(500);
+};
+await foto("storia", async () => {
+  await dentro(async (n) => {
+    const chi = n.indice
+      .tutte()
+      .filter((x) => ["evento", "epoca", "fazione"].includes(x.tipo) || x.nome === "Porto Morgana");
+    for (const x of chi) await n.note.cambiaFm(x.file, (fm) => void (fm.svelata = true));
+  });
+  await attendi(1500);
+  await schermo(390, 844);
+  const dove = await dentro((n) => n.sito.genera(false));
+  await inPagina(dove);
+  const uno = await scatto();
+  await dentro(() => {
+    const w = document.getElementById("pagina").contentWindow;
+    w.document.querySelector('a[href="#storia"]').click();
+  });
+  await attendi(700);
+  const due = await scatto();
+  await dentro(() => document.getElementById("pagina").remove());
+  await schermo(1180, 860);
+  return [uno, due];
+});
 await foto("pagina-giocatore", async () => {
   await incantatore();
   const dove = await dentro(async (n) => {
@@ -697,14 +767,7 @@ await foto("pagina-giocatore", async () => {
     return (await n.pagine.crea([chi], false, false))[0];
   });
   await schermo(390, 844);
-  await dentro(async (_, dove) => {
-    const f = document.body.createEl("iframe", { attr: { id: "pagina" } });
-    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#fff";
-    const letto = new Promise((ok) => (f.onload = ok));
-    f.srcdoc = await app.vault.adapter.read(dove);
-    await letto;
-    f.contentDocument.documentElement.style.scrollbarWidth = "none";
-  }, dove);
+  await inPagina(dove);
   await attendi(800);
   const uno = await scatto();
   await dentro(() => {
@@ -771,6 +834,19 @@ await foto("telefono-scontro", async () => {
     await pagina.keyboard.press("Enter");
     await attendi(900);
   }
+  await qui("button", { hasText: "Avvia i turni" }).click();
+  await attendi(900);
+  for (const [chi, tiro] of [
+    ["Tobia Quercia", "17"],
+    ["Isolde Fumo", "12"],
+    ["Nerina dei Pozzi", "8"],
+  ]) {
+    await qui(`input[aria-label="Iniziativa di ${chi}"]`).fill(tiro);
+    await pagina.keyboard.press("Enter");
+    await attendi(700);
+  }
+  await qui("button", { hasText: "Primo turno" }).click();
+  await attendi(700);
   const uno = await scatto();
   await qui('button[aria-label="Lupo invernale: azioni"]').click();
   await attendi(700);

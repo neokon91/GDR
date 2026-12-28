@@ -42,6 +42,8 @@ In «Cronologia», nella Home, «Linea del tempo» dispone le note con una data 
 
 ## Il mondo in una data
 
+![Il mondo nell'anno 980](immagini/in-una-data.webp)
+
 «In una data», nella Cronologia, descrive il mondo in un anno, un mese o un giorno a scelta: epoche in corso, eventi più vicini, personaggi in vita con la loro età, fazioni con chi le guidava, luoghi con chi li controllava. Il cursore scorre tra la prima e l'ultima data registrata. Le note senza date sono escluse e indicate in fondo.
 
 ## Guide e controllo nel tempo
