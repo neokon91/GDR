@@ -1,7 +1,7 @@
 // Apre il vault costruito in un Obsidian vero, senza schermo, e lo guida come farebbe una persona.
 // La prima volta scarica Obsidian in `.obsidian-prova/`. Serve Linux con `xvfb-run`.
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
@@ -33,6 +33,10 @@ export async function apri(esistente = "") {
   const lavoro = mkdtempSync(join(tmpdir(), "gdr-prova-"));
   const vault = esistente || join(lavoro, "vault");
   if (!esistente) cpSync("dist/vault", vault, { recursive: true });
+  // Il giorno in cui esce un Atlas nuovo il suo avviso coprirebbe i pulsanti: le prove non devono dipendere da questo.
+  const suo = join(vault, ".obsidian", "plugins", "atlas-vtt", "data.json"),
+    impostazioni = existsSync(suo) ? JSON.parse(readFileSync(suo, "utf8")) : {};
+  writeFileSync(suo, JSON.stringify({ ...impostazioni, checkForUpdates: false }));
   mkdirSync(join(lavoro, "cfg", "obsidian"), { recursive: true });
   writeFileSync(
     join(lavoro, "cfg", "obsidian", "obsidian.json"),
