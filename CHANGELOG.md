@@ -1,5 +1,16 @@
 # Novità
 
+## 0.10.0
+
+In preparazione.
+
+- Appunto rapido: un comando apre un campo di testo da qualunque nota e salva nella sessione in corso. Si può aggiungere alla barra di navigazione di Obsidian.
+- Collegamenti per il telefono, nelle impostazioni: aprono l'appunto rapido, la sessione in corso o lo schermo del master da un'icona della schermata Home. Il testo ricevuto da un collegamento è salvato solo dopo la conferma.
+
+**Correzioni**
+
+- L'impostazione «Caratteri antichi» era visibile solo con più raccolte di Atlas.
+
 ## 0.9.0
 
 La storia del mondo: date, età, successioni e una cronologia per i giocatori. Sul telefono, scontri con turni e iniziativa.

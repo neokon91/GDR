@@ -28,6 +28,16 @@ Nelle note Scontro, «Azioni» apre la scheda rapida di un avversario: attacchi 
 
 Sotto ogni avversario sono elencati i punti ferita di ciascun esemplare: `-7` sottrae danni, `+5` cura, un numero senza segno sostituisce il valore. Gli esemplari a 0 sono barrati.
 
+## Appunto rapido
+
+Il comando «Appunto rapido nella sessione in corso» apre un campo di testo da qualunque nota. L'appunto è salvato nell'ultima sessione, senza aprirla, e i nomi delle note diventano collegamenti.
+
+- **Barra di navigazione:** da Obsidian 1.16, in «Impostazioni → Interfaccia → Navigazione», è possibile aggiungere il comando alla barra in basso.
+- **Schermata Home, iOS:** nelle impostazioni del plugin, «Collegamenti per il telefono» copia l'indirizzo. Nell'app Comandi rapidi si crea un comando con l'azione «Apri URL», si incolla l'indirizzo e si sceglie «Aggiungi a schermata Home».
+- **Schermata Home, Android:** occorre un'app che crei icone da un indirizzo.
+
+Con lo stesso metodo si aprono la sessione in corso e lo schermo del master. Un comando può aggiungere un testo dettato con `&testo=` in fondo all'indirizzo: il testo compare nel campo ed è salvato solo dopo la conferma.
+
 ## Sincronizzazione
 
 Il vault è una cartella di file e può essere sincronizzato con Obsidian Sync o con un servizio equivalente. Prima di aprire Obsidian su un altro dispositivo occorre attendere il completamento della sincronizzazione, per evitare copie in conflitto della stessa nota.

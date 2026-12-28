@@ -2,6 +2,7 @@
 // Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
 import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, TFile, TFolder } from "obsidian";
 import { render, type ComponentChild } from "preact";
+import { FinestraAppunto } from "./finestre/appunto";
 import { FinestraCrea } from "./finestre/crea";
 import { Impostazioni } from "./impostazioni";
 import { Campagne } from "./servizi/campagne";
@@ -309,7 +310,26 @@ export default class Nucleo extends Plugin {
     this.documenti.caratteri(activeDocument);
     activeDocument.body.toggleClass("gdr-antico", this.dati.antico);
   }
+  /** Quello che si può aprire da fuori: un'icona sul telefono, un comando rapido. Aprono soltanto: niente si scrive da solo. */
+  readonly daFuori: Record<string, { nome: string; fai: (testo: string) => unknown }> = {
+    appunto: { nome: "Appunto rapido", fai: (t) => new FinestraAppunto(this, t).open() },
+    sessione: { nome: "Sessione in corso", fai: () => this.sessioneInCorso() },
+    master: { nome: "Schermo del master", fai: () => this.master.apri() },
+    home: { nome: "Home", fai: () => this.apriHome() },
+  };
+  /** Il collegamento da mettere sul telefono: `obsidian://gdr?vault=…&apri=appunto`. */
+  collegamento = (che: string): string =>
+    `obsidian://gdr?vault=${encodeURIComponent(this.app.vault.getName())}&apri=${che}`;
+  private async sessioneInCorso() {
+    const s = this.indice.ultimaSessione();
+    await (s ? this.note.apri(s.file) : this.sessioni.nuova());
+  }
   private comandi() {
+    this.registerObsidianProtocolHandler("gdr", ({ apri = "home", testo = "" }) => {
+      const che = Object.hasOwn(this.daFuori, apri) ? this.daFuori[apri] : undefined;
+      if (che) this.app.workspace.onLayoutReady(() => void che.fai(testo));
+      else new Notice(`Collegamento non riconosciuto: «${apri}».`);
+    });
     const comando = (id: string, name: string, callback: () => unknown) =>
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
@@ -317,6 +337,8 @@ export default class Nucleo extends Plugin {
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
     comando("personaggio", "Creazione guidata di un personaggio", () => new FinestraCreazione(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
+    comando("appunto", "Appunto rapido nella sessione in corso", () => new FinestraAppunto(this).open());
+    comando("gioca", "Apri la sessione in corso", () => this.sessioneInCorso());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Avanza il tempo", () => this.tempo.chiedi());
     this.addCommand({

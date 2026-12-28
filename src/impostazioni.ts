@@ -1,4 +1,4 @@
-import { PluginSettingTab, requestUrl, Setting } from "obsidian";
+import { Notice, PluginSettingTab, requestUrl, Setting } from "obsidian";
 import { ASPETTI } from "./cuore/sito";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
@@ -146,29 +146,43 @@ export class Impostazioni extends PluginSettingTab {
           void p.salva();
         });
       });
+    new Setting(el)
+      .setName("Caratteri antichi")
+      .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
+      .addToggle((t) =>
+        t.setValue(p.dati.antico).onChange((v) => {
+          p.dati.antico = v;
+          p.vesti();
+          void p.salva();
+        }),
+      );
     const raccolte = p.atlas.raccolte();
     if (raccolte.length > 1)
       new Setting(el)
-        .setName("Caratteri antichi")
-        .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
-        .addToggle((t) =>
-          t.setValue(p.dati.antico).onChange((v) => {
-            p.dati.antico = v;
-            p.vesti();
+        .setName("Raccolta di Atlas")
+        .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
+        .addDropdown((d) => {
+          d.addOption("", "Quella predefinita di Atlas");
+          for (const r of raccolte) d.addOption(r.id, r.name);
+          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
+            p.dati.raccolta = v;
             void p.salva();
-          }),
-        );
-    new Setting(el)
-      .setName("Raccolta di Atlas")
-      .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
-      .addDropdown((d) => {
-        d.addOption("", "Quella predefinita di Atlas");
-        for (const r of raccolte) d.addOption(r.id, r.name);
-        d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
-          p.dati.raccolta = v;
-          void p.salva();
+          });
         });
-      });
+    const daFuori = new Setting(el)
+      .setName("Collegamenti per il telefono")
+      .setClass("gdr-a-capo")
+      .setDesc("Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.");
+    for (const [id, x] of Object.entries(p.daFuori).filter(([id]) => id !== "home"))
+      daFuori.addButton((b) =>
+        b
+          .setButtonText(x.nome)
+          .setTooltip(`Copia il collegamento a «${x.nome}»`)
+          .onClick(async () => {
+            await navigator.clipboard.writeText(p.collegamento(id));
+            new Notice(`Collegamento a «${x.nome}» copiato.`);
+          }),
+      );
     new Setting(el)
       .setName("Contenuti")
       .setDesc(

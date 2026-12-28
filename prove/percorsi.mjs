@@ -3081,6 +3081,37 @@ prova("la sessione è più avanti del mondo: un bottone ce lo porta", async () =
   assert.equal(await dentro((n) => n.dati.oggi), "14 marzo 1021");
 });
 
+prova("un appunto rapido, dal comando o da un collegamento, va nella sessione in corso", async () => {
+  const { dentro, pagina, leggi, attendi } = o;
+  await dentro(async (n) => {
+    if (!n.indice.ultimaSessione()) await n.sessioni.nuova();
+    await n.note.crea("personaggio", "Barcaiolo di gesso", { genere: "comparsa" });
+  });
+  await attendi(1200);
+  const s = await dentro((n) => n.indice.ultimaSessione().file.path);
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:appunto"));
+  const campo = pagina.getByLabel("Appunto", { exact: true });
+  await campo.fill("Il portone era già aperto");
+  await pagina.getByRole("button", { name: "Salva e scrivi un altro" }).click();
+  await attendi(600);
+  assert.equal(await campo.inputValue(), "");
+  await campo.fill("Barcaiolo di gesso torna al porto");
+  await campo.press("Enter");
+  await campo.waitFor({ state: "detached" });
+  await attendi(600);
+  assert.match(await leggi(s), /Il portone era già aperto[\s\S]*\[\[Barcaiolo di gesso\]\] torna al porto/);
+  // Da fuori si apre e si propone: senza una conferma non si scrive niente.
+  const prima = await leggi(s);
+  await dentro((n) => {
+    const url = new URL(n.collegamento("appunto") + "&testo=" + encodeURIComponent("Dettato dal telefono"));
+    window.OBS_ACT({ action: url.hostname, ...Object.fromEntries(url.searchParams) });
+  });
+  await campo.waitFor();
+  assert.equal(await campo.inputValue(), "Dettato dal telefono");
+  assert.equal(await leggi(s), prima);
+  await pagina.keyboard.press("Escape");
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

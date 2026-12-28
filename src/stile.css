@@ -3924,3 +3924,14 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   background: var(--background-secondary);
   border: 1px solid var(--background-modifier-border-hover);
 }
+.gdr-appunto {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-appunto textarea {
+  width: 100%;
+  resize: vertical;
+}
+.gdr-a-capo .setting-item-control {
+  flex-wrap: wrap;
+}
