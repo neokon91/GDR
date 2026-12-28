@@ -2,7 +2,11 @@
 
 ## 0.9.0
 
-In preparazione.
+La storia del mondo: date, età, successioni e una cronologia per i giocatori. Sul telefono, scontri con turni e iniziativa.
+
+**Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.9.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati.
+
+**Novità**
 
 - Date di nascita e morte per i personaggi, di fondazione e fine per luoghi, fazioni e oggetti. L'età è calcolata dalla data corrente del mondo.
 - Cronologia: nascite, morti e fondazioni compaiono accanto agli eventi e si possono escludere. L'albero genealogico riporta gli anni.
