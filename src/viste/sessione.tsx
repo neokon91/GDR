@@ -174,7 +174,9 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
         p={p}
         campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
         valore={nota.fm.quando}
-        scrivi={(v) => void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v))}
+        scrivi={(v) =>
+          void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v && p.tempo.conAnno(testo(v), "quando")))
+        }
       />
       {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
       {p.avventure.di(nota) && <LinkNota p={p} nota={p.avventure.di(nota)!} da={nota.file.path} />}

@@ -3,13 +3,13 @@ import { FinestraAzioni } from "../finestre/azioni";
 import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
-import type { Dati } from "../cuore/valori";
+import { numero, type Dati } from "../cuore/valori";
 import { Campi } from "./campi";
 import { ChiArriva } from "./chi-arriva";
 import { Legami } from "./legami";
 import { Mappa } from "./mappa";
 import { Difficolta, DopoLoScontro } from "./sfida";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, useMondo } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, useMondo } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
 
@@ -87,7 +87,9 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
                   {
                     icona: "map",
                     titolo: "Mappa",
-                    sotto: luogo?.fm.mappa ? `Senza, si usa quella di ${luogo.nome}` : "Dove si gioca lo scontro",
+                    sotto: luogo?.fm.mappa
+                      ? `Senza, si usa quella di ${luogo.nome}`
+                      : "Mappa su cui si svolge lo scontro",
                     fai: () => p.note.scegliMappa(nota.file),
                   },
                 ]
@@ -109,6 +111,13 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
     numeri = p.atlas.api ? {} : (voce?.gioco ?? (suaNota ? p.qui.numeri(suaNota) : {})),
     gioca = azioniDi(numeri).length > 0;
   const conta = /^\d+$/.test(c.quanti);
+  // Senza Atlas i punti ferita di ognuno si tengono qui: con Atlas sono del suo token.
+  const max = p.atlas.api || !conta ? undefined : numero(numeri.pf_max ?? numeri.pf),
+    segna = (k: number, poi: number) =>
+      cambia((d) => {
+        const tutti = Array.from({ length: Number(c.quanti) }, (_, j) => (j === k ? poi : (c.pf[j] ?? max)));
+        d.setIn(["combattenti", c.i, "pf"], d.createNode(tutti, { flow: true }));
+      });
   const passo = (di: 1 | -1) => cambia((d) => d.setIn(["combattenti", c.i, "quanti"], cambiaQuanti(c.quanti, di)));
   return (
     <div class="gdr-combattente">
@@ -155,7 +164,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
         )}
         {forse.length > 0 && (
           <span class="gdr-riga gdr-simili">
-            <span class="gdr-piano">Forse</span>
+            <span class="gdr-piano">Simili:</span>
             {forse.map((x) => (
               <button key={x} class="gdr-lieve gdr-piccolo" onClick={() => void p.scontri.sostituisci(path, c.i, x)}>
                 {x}
@@ -184,6 +193,20 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
       >
         <Icona nome="x" />
       </button>
+      {max !== undefined && (
+        <div class="gdr-riga gdr-feriti">
+          {Array.from({ length: Number(c.quanti) }, (_, k) => {
+            const nome = c.quanti === "1" ? c.nome : `${c.nome} ${k + 1}`,
+              ora = c.pf[k] ?? max;
+            return (
+              <label key={k} class={ora ? "" : "gdr-caduto"}>
+                <span>{c.quanti === "1" ? "PF" : k + 1}</span>
+                <PuntiFerita nome={nome} adesso={ora} max={max} scrivi={(poi) => segna(k, poi)} />
+              </label>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

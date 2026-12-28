@@ -66,7 +66,7 @@ function Azioni({ p, nome, dati, path }: { p: Nucleo; nome: string; dati: Dati; 
               </button>
             );
           })}
-          {a.salvezza && a.meta && <small class="gdr-piano">chi riesce subisce la metà</small>}
+          {a.salvezza && a.meta && <small class="gdr-piano">metà danni se riuscito</small>}
           {a.ricarica && (
             <button
               class="gdr-lieve"

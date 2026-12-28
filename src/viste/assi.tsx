@@ -77,7 +77,7 @@ export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Ti
   return (
     <section class="gdr-tema gdr-assi">
       <h3>
-        Com'è, da 1 a 5
+        Profilo, da 1 a 5
         {vuoti.length > 0 && !tutti && (
           <button class="gdr-x clickable-icon" aria-label="Mostra tutti gli assi" onClick={() => setAperti(!aperti)}>
             <Icona nome={aperti ? "chevron-up" : "plus"} />

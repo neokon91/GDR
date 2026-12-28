@@ -79,7 +79,7 @@ function NuovoGioco({ p, fatto }: { p: Nucleo; fatto: (id: string) => void }) {
     <form class="gdr gdr-avvio" onSubmit={(e) => void crea(e)}>
       {riga("nome", "Nome del gioco", "Es. Pathfinder")}
       <label htmlFor="gdr-gioco-modo">
-        <b>Come si tira</b>
+        <b>Metodo di tiro</b>
         <select
           id="gdr-gioco-modo"
           class="dropdown"

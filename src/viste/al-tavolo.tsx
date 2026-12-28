@@ -72,7 +72,7 @@ function UnaProva({ p, path, x }: { p: Nucleo; path: string; x: ProvaLunga }) {
     </div>
   );
   return (
-    <div class="gdr-traccia gdr-prova">
+    <div class="gdr-traccia gdr-prova-lunga">
       <div class="gdr-testa">
         <b>{x.nome}</b>
         <button class="gdr-x clickable-icon" aria-label={`Rimuovi ${x.nome}`} onClick={() => togli(false)}>

@@ -38,8 +38,12 @@ export const conIndizio = (t: string, link: string): string =>
   conNota(`${senzaNota(t)} (indizio: ${link})`, eLibera(t));
 export const senzaIndizi = (t: string): string => t.replace(/\s*\(indizio: \[\[[^\]]+\]\]\)/gi, "");
 
-/** La scena di un'avventura come la scrive la scaletta di una sessione: in fondo dice da dove viene. */
-export const inScaletta = (nota: string, t: string): string => (t.includes(`[[${nota}`) ? t : `${t} ([[${nota}]])`);
+/** La scena di un'avventura come la scrive la scaletta di una sessione: in fondo dice da dove viene. Che succeda
+ *  comunque riguarda lo schema, non chi gioca. */
+export const inScaletta = (nota: string, t: string): string => {
+  const scena = senzaNota(t);
+  return scena.includes(`[[${nota}`) ? scena : `${scena} ([[${nota}]])`;
+};
 /** Un indizio aggiunto dopo non ne fa un'altra scena. */
 export const stessaScena = (a: string, b: string): boolean => {
   const nuda = (t: string) =>

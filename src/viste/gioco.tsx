@@ -312,7 +312,7 @@ function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; sc
             <textarea
               rows={2}
               aria-label={`${x.nome}: che cosa fa`}
-              placeholder="Che cosa fa"
+              placeholder="Effetto"
               defaultValue={x.testo}
               onChange={(e) => metti(i, "testo", e.currentTarget.value)}
             />

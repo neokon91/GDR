@@ -110,7 +110,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
       {avventure.daChiudere(nota) && !chiude && <p>Tutte le missioni sono concluse. Qual è l'esito dell'avventura?</p>}
       {chiude ? (
         <>
-          <p>Com'è finita?</p>
+          <p>Esito dell'avventura</p>
           <div class="gdr-riga">
             {finali.map((f) => (
               <button key={f} onClick={() => concludi(f)}>

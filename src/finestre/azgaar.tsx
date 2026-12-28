@@ -102,7 +102,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       </div>
     );
   const numero = (nome: string, k: "regni" | "citta", max: number, aiuto: string) => (
-    <label class="gdr-quanti">
+    <label class="gdr-importa-quanti">
       <b>{nome}</b>
       <input
         type="range"

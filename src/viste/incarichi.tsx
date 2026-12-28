@@ -9,13 +9,13 @@ import { LinkNota, Quando, Sezione } from "./comuni";
 /** Da qui a dove può andare una missione al tavolo, e la riga che resta nella sessione. */
 const MOSSE: Record<string, [stato: string, bottone: string, riga: (link: string) => string][]> = {
   active: [
-    ["done", "Completata", (x) => `Completano la missione ${x}`],
-    ["failed", "Fallita", (x) => `La missione ${x} è fallita`],
+    ["done", "Completata", (x) => `Missione completata: ${x}`],
+    ["failed", "Fallita", (x) => `Missione fallita: ${x}`],
   ],
   done: [],
   failed: [],
 };
-const PRIMA: (typeof MOSSE)[string] = [["active", "La accettano", (x) => `Accettano la missione ${x}`]];
+const PRIMA: (typeof MOSSE)[string] = [["active", "Accettata", (x) => `Missione accettata: ${x}`]];
 
 /** Lo stato di una missione cambia mentre si gioca: un clic, senza aprirne la nota. */
 export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; annota: (t: string) => void }) {

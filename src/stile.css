@@ -1444,13 +1444,31 @@ button.gdr-dado {
 }
 .gdr-combattente {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
   gap: var(--gdr-spazio);
   align-items: center;
   padding: var(--size-4-2);
   border-radius: var(--radius-s);
   background: var(--background-primary);
   border: 1px solid var(--gdr-bordo);
+}
+.gdr-combattente > :nth-child(3):not(.gdr-piccolo) {
+  grid-column: 4;
+}
+.gdr-feriti {
+  grid-column: 1 / -1;
+  /* Non allarga le colonne sopra: va a capo. */
+  width: 0;
+  min-width: 100%;
+}
+.gdr-feriti label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+.gdr-caduto {
+  opacity: 0.55;
+  text-decoration: line-through;
 }
 .gdr-quanti {
   display: flex;
@@ -1465,6 +1483,16 @@ button.gdr-dado {
   font-weight: var(--font-semibold);
 }
 @container (max-width: 26rem) {
+  .gdr-combattente {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .gdr-combattente > .gdr-piccolo {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: start;
+  }
+  .gdr-combattente > .gdr-x {
+    grid-area: 1 / 3;
+  }
   .gdr-con-immagine,
   .gdr-fitti > div,
   .gdr-campi > div,
@@ -2382,21 +2410,21 @@ button.gdr-dado {
   vertical-align: middle;
 }
 .gdr-crea fieldset small,
-.gdr-quanti small {
+.gdr-importa-quanti small {
   color: var(--text-muted);
 }
-.gdr-quanti {
+.gdr-importa-quanti {
   display: grid;
   grid-template-columns: 5rem 1fr auto;
   gap: var(--size-4-1) var(--size-4-3);
   align-items: center;
 }
-.gdr-quanti span {
+.gdr-importa-quanti span {
   min-width: 5.5rem;
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
-.gdr-quanti small {
+.gdr-importa-quanti small {
   grid-column: 2 / -1;
 }
 /* Il bottone è l'etichetta: quello del browser parlerebbe la lingua del computer. */
@@ -2654,8 +2682,8 @@ button.gdr-dado {
   padding: 0;
 }
 @container (max-width: 26rem) {
-  .gdr-testata .gdr-quando-sessione {
-    flex-wrap: nowrap;
+  .gdr-testata .gdr-quando-sessione > .gdr-cresce {
+    flex: 1 1 8rem;
   }
   .gdr-comandi-testa {
     margin-left: 0;
@@ -2866,7 +2894,7 @@ button.gdr-segnaposto::after {
   border-color: var(--color-green);
   background: var(--color-green);
 }
-.gdr-prova {
+.gdr-prova-lunga {
   margin-block: var(--size-4-2);
 }
 .gdr-rovescia b {
@@ -3236,15 +3264,15 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 .gdr-fissata[open] {
   padding-bottom: var(--size-4-2);
 }
-.gdr-riquadri {
+.gdr-scegli-riquadri {
   position: relative;
 }
-.gdr-riquadri > summary {
+.gdr-scegli-riquadri > summary {
   color: var(--text-muted);
   font-size: var(--font-ui-small);
   cursor: pointer;
 }
-.gdr-riquadri > div {
+.gdr-scegli-riquadri > div {
   position: absolute;
   z-index: var(--layer-popover);
   inset-inline-end: 0;
@@ -3256,10 +3284,10 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   box-shadow: var(--shadow-s);
   white-space: nowrap;
 }
-.is-mobile .gdr-riquadri > div {
+.is-mobile .gdr-scegli-riquadri > div {
   inset-inline: 0 auto;
 }
-.gdr-riquadri label {
+.gdr-scegli-riquadri label {
   display: block;
   padding-block: var(--size-4-1);
 }
@@ -3281,7 +3309,8 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 .gdr-pf {
   white-space: nowrap;
 }
-.gdr-in-breve .gdr-pf input {
+.gdr-in-breve .gdr-pf input,
+.gdr-feriti .gdr-pf input {
   width: 3.2rem;
   text-align: end;
 }

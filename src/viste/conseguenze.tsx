@@ -35,7 +35,7 @@ export function Conseguenze({ p, nota }: { p: Nucleo; nota: Nota }) {
   if (!finitoDavvero(nota.fm.stato)) return null;
   const chi = colpite(p, nota);
   if (!chi.length) return null;
-  return <Elenco p={p} nota={nota} chi={chi} titolo="Che cosa ne segue" />;
+  return <Elenco p={p} nota={nota} chi={chi} titolo="Conseguenze registrate" />;
 }
 
 function Elenco({ p, nota, chi, titolo }: { p: Nucleo; nota: Nota; chi: Colpita[]; titolo: string }) {

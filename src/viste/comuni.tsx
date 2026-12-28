@@ -2,6 +2,7 @@ import { Component, getLinkpath, MarkdownRenderer, setIcon } from "obsidian";
 import { createContext, type ComponentChildren } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
+import { nuoviPf } from "../cuore/scontro";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
@@ -318,4 +319,44 @@ export function Quando({ p, data }: { p: Nucleo; data: string }) {
     );
   const quanto = p.tempo.quanto(data);
   return quanto ? <small>{quanto}</small> : null;
+}
+
+/** I punti ferita: un numero nuovo, o quanto cambia. «-7» toglie, «+5» cura; mai sotto zero né oltre il massimo. */
+export function PuntiFerita({
+  nome,
+  adesso,
+  max,
+  scrivi,
+}: {
+  nome: string;
+  adesso?: number;
+  max?: number;
+  scrivi: (poi: number) => void;
+}) {
+  const cambia = (t: string) => {
+    const poi = nuoviPf(t, adesso, max);
+    if (poi !== undefined) scrivi(poi);
+  };
+  return (
+    <span class="gdr-pf">
+      <input
+        key={adesso}
+        type="text"
+        inputMode="text"
+        aria-label={`PF di ${nome}`}
+        title="Nuovo valore, oppure -7 per i danni e +5 per le cure"
+        defaultValue={adesso === undefined ? "" : String(adesso)}
+        onFocus={(e) => e.currentTarget.select()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+        onBlur={(e) => {
+          const t = e.currentTarget.value.trim();
+          if (t !== String(adesso ?? "")) cambia(t);
+          e.currentTarget.value = adesso === undefined ? "" : String(adesso);
+        }}
+      />
+      {max !== undefined && <small>/{max}</small>}
+    </span>
+  );
 }

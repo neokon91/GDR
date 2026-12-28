@@ -86,7 +86,7 @@ function Regola({ crea }: { crea: (b: BozzaAggiunta) => Promise<void> }) {
         <span>Comincia piena e si consuma</span>
       </label>
       <label htmlFor="gdr-regola-soglie">
-        <b>Che cosa succede</b>
+        <b>Effetti</b>
         <textarea
           id="gdr-regola-soglie"
           rows={3}

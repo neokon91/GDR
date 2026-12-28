@@ -54,7 +54,7 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
         ref={campoNome}
         type="text"
         aria-label="Nome"
-        placeholder="Come si chiama?"
+        placeholder="Nome della nota"
         value={n}
         autoFocus
         onInput={(e) => setN(e.currentTarget.value)}

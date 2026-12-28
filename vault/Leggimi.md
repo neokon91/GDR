@@ -41,7 +41,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 - **Struttura:** informazioni principali in alto, testo al centro, dettagli e relazioni in basso. Un valore si modifica selezionandolo; «Modifica» mostra tutti i campi della linguetta.
 - **Annullamento:** freccia accanto a «Modifica» o Ctrl+Z nella scheda. L'avanzamento del tempo non è annullabile.
 - **Campi riservati:** contrassegnati dall'occhio barrato, sono visibili solo al master.
-- **Com'è, da 1 a 5:** scale tra due estremi, per esempio Menzogna – Sincerità. Il dado compila i valori mancanti.
+- **Profilo, da 1 a 5:** scale tra due estremi, per esempio Menzogna – Sincerità. Il dado compila i valori mancanti.
 - **Meccaniche**, facoltative e indipendenti dal regolamento:
   - *Personaggi e creature:* reazione, morale, influenza e favori. «Creatura unica» aggiunge tana e piano.
   - *Fazioni:* obiettivi, ritorsioni, posizione e relativo storico.

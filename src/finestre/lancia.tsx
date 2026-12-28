@@ -70,7 +70,7 @@ function Lancia({ p, nota, v, chiudi }: { p: Nucleo; nota: Nota; v: Voce; chiudi
           </button>
         ))}
         {volte > 1 && <small class="gdr-piano">{volte} attacchi, danni da tirare per ciascuno</small>}
-        {l.meta && <small class="gdr-piano">chi riesce subisce la metà</small>}
+        {l.meta && <small class="gdr-piano">metà danni se riuscito</small>}
       </div>
       {livello > 0 && (
         <div class="gdr-riga">

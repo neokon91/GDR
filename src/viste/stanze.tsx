@@ -170,7 +170,7 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
       {!nota && (!chiusa || apri) && (
         <div class="gdr-dentro" ref={chiusa && apri ? prontoDentro : null}>
           <Icona nome="eye" />
-          {campo("vista", "che cosa si vede", "Che cosa si vede entrando")}
+          {campo("vista", "descrizione", "Descrizione all'ingresso")}
           <Icona nome="eye-off" />
           {campo("nasconde", "contenuto nascosto", "Segreti, trappole")}
           <Icona nome="gem" />

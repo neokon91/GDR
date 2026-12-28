@@ -112,7 +112,7 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
         </p>
       )}
       <section class="gdr-sezione" aria-live="polite">
-        <h2 class="gdr-titolo">{compiute ? "Avvenimenti, con eventi che si compiono" : "Succede questo"}</h2>
+        <h2 class="gdr-titolo">{compiute ? "Avvenimenti ed eventi compiuti" : "Avvenimenti"}</h2>
         {righe.length ? (
           <ul>
             {righe.map((r) => (

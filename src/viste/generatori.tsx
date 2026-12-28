@@ -68,7 +68,7 @@ export function Tieni(props: {
         ref={pronta}
         type="text"
         aria-label="Nome"
-        placeholder="Come si chiama?"
+        placeholder="Nome della nota"
         value={nome}
         onInput={(e) => setNome(e.currentTarget.value)}
       />

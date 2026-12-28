@@ -51,7 +51,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
   return (
     <>
       {datate.length > 1 && (
-        <div class="gdr-riga" role="group" aria-label="Come si vede">
+        <div class="gdr-riga" role="group" aria-label="Visualizzazione">
           <button class="gdr-piccolo" aria-pressed={!linea} onClick={() => setLinea(false)}>
             <Icona nome="list" /> Elenco
           </button>

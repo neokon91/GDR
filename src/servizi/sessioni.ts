@@ -187,7 +187,7 @@ export class Sessioni {
     // Se nessuno ha scritto dove sta il gruppo: i posti dell'ultima sessione, o all'inizio uno da cui cominciare.
     const ultima = this.precedente(sessione);
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
-    for (const nota of lasciati) out.push({ nota, perche: "dove eravate rimasti", scena: "", peso: 65 });
+    for (const nota of lasciati) out.push({ nota, perche: "luogo della sessione precedente", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
       // Si comincia da dove c'è gente: un paese, non un regno intero né il fondo di un dungeon.
       for (const nota of indice

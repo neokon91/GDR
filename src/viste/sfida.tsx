@@ -251,7 +251,13 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
             if (typeof t === "string" && t.trim()) void p.scontri.finito(nota, t.trim());
           }}
         >
-          <input ref={pronta} name="esito" type="text" aria-label="Com'è finita" placeholder="Com'è finita?" />
+          <input
+            ref={pronta}
+            name="esito"
+            type="text"
+            aria-label="Esito dello scontro"
+            placeholder="Esito dello scontro"
+          />
           <button type="submit" class="mod-cta">
             Segna come giocato
           </button>

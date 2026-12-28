@@ -123,7 +123,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
       ))}
       {storia.length > 0 && (
         <details>
-          <summary>Che cosa è successo ({storia.length})</summary>
+          <summary>Avvenimenti ({storia.length})</summary>
           <ul>
             {storia.map((r, k) => (
               <li key={k}>
@@ -146,7 +146,7 @@ export function Farebbe({ p, nota }: { p: Nucleo; nota: Nota }) {
   if (!assi.length) return null;
   return (
     <div class="gdr-riga">
-      <span class="gdr-piano">Che cosa farebbe?</span>
+      <span class="gdr-piano">Reazione</span>
       {assi.map(({ c, v }) => (
         <button
           key={c.chiave}

@@ -1,9 +1,17 @@
-// SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa.
+// SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa. Senza Atlas, `pf` tiene
+// i punti ferita di ognuno.
 import { tira } from "./dadi";
-import { lista, oggetto, testo, type Dati } from "./valori";
+import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 /** `quanti` è un numero o dei dadi (`2d4`), come sui manuali. */
-export type Combattente = { nome: string; quanti: string; nota: string; voce: string; i: number };
+export type Combattente = {
+  nome: string;
+  quanti: string;
+  nota: string;
+  voce: string;
+  i: number;
+  pf: (number | undefined)[];
+};
 
 const QUANTI = /^(.*?)\s*[x×*]\s*(\d{1,2}|\d{0,2}d\d{1,3}(?:\s*[+-]\s*\d{1,2})?)$/i;
 
@@ -16,6 +24,7 @@ export function combattenti(d: Dati): Combattente[] {
       nota: testo(c.nota),
       voce: testo(c.voce),
       i,
+      pf: lista(c.pf).map(numero),
     };
   });
 }
@@ -26,6 +35,15 @@ export function leggiQuanti(scritto: string): { nome: string; quanti: string } {
   if (!m) return { nome: scritto.trim(), quanti: "1" };
   const quanti = m[2]!.replace(/\s+/g, "").toLowerCase();
   return { nome: m[1]!.trim(), quanti: /^0+$/.test(quanti) ? "1" : quanti };
+}
+
+/** I punti ferita dopo quello che si scrive: «12» è il valore nuovo, «-7» e «+5» sono danni e cure. */
+export function nuoviPf(scritto: string, adesso?: number, max?: number): number | undefined {
+  const t = scritto.trim().replace("−", "-"),
+    n = numero(t);
+  if (n === undefined) return undefined;
+  const poi = /^[+-]/.test(t) ? (adesso ?? max ?? 0) + n : n;
+  return Math.max(0, max === undefined ? poi : Math.min(poi, max));
 }
 
 /** Uno in più o in meno: conta solo dove c'è un numero, i dadi restano come sono. Sotto l'uno non scende. */

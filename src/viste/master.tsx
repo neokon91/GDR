@@ -1,6 +1,6 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render, type ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { cerca, conDadi, piano, type Voce } from "../cuore/catalogo";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -9,7 +9,7 @@ import { RIQUADRI, VISTA_MASTER, type Riquadro } from "../servizi/master";
 import { FinestraNumeri } from "../finestre/creazione";
 import { TempoVero } from "./al-tavolo";
 import { Breve } from "./breve";
-import { Aggiungi, Icona, LinkNota, Md, Sezione, useMondo, Vista } from "./comuni";
+import { Aggiungi, Icona, LinkNota, Md, PuntiFerita, Sezione, useMondo, Vista } from "./comuni";
 import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -67,6 +67,17 @@ function Schermo({ p }: { p: Nucleo }) {
     viaggio: <Viaggio p={p} prendi={annota} />,
     tabelle: <TabelleRapide p={p} prendi={annota} />,
   };
+  // Un menu si chiude quando si tocca altro.
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const el = menu.current,
+      doc = el?.ownerDocument,
+      chiudi = (e: PointerEvent) => {
+        if (el?.open && !el.contains(e.target as Node)) el.open = false;
+      };
+    doc?.addEventListener("pointerdown", chiudi);
+    return () => doc?.removeEventListener("pointerdown", chiudi);
+  }, []);
   const colonna = (...rr: Riquadro[]) => (
     <div>{rr.map((r) => (master.siVede(r) ? <Riparo key={r}>{riquadri[r]}</Riparo> : null))}</div>
   );
@@ -75,7 +86,7 @@ function Schermo({ p }: { p: Nucleo }) {
       <header class="gdr-testa">
         <h1>Schermo del master</h1>
         <div class="gdr-riga">
-          <details class="gdr-riquadri">
+          <details class="gdr-scegli-riquadri" ref={menu}>
             <summary>Riquadri</summary>
             <div>
               {(Object.keys(RIQUADRI) as Riquadro[]).map((r) => (
@@ -278,39 +289,13 @@ function GruppoInBreve({ p }: { p: Nucleo }) {
     </Sezione>
   );
 }
-/** Un numero nuovo, o quanto cambia: «-7» toglie, «+5» cura. */
 function Pf({ p, nota }: { p: Nucleo; nota: Nota }) {
   const g = p.qui.numeri(nota),
     ora = numero(g.pf),
     max = numero(g.pf_max),
     adesso = ora ?? max;
-  const scrivi = (t: string) => {
-    const n = numero(t.replace("−", "-"));
-    if (n === undefined) return;
-    const poi = /^\s*[+\-−]/.test(t) ? (adesso ?? 0) + n : n;
-    void p.agganci.aMano(nota, "pf", Math.max(0, max === undefined ? poi : Math.min(poi, max)));
-  };
   return (
-    <span class="gdr-pf">
-      <input
-        key={adesso}
-        type="text"
-        inputMode="text"
-        aria-label={`PF di ${nota.nome}`}
-        title="Nuovo valore, oppure -7 per i danni e +5 per le cure"
-        defaultValue={adesso === undefined ? "" : String(adesso)}
-        onFocus={(e) => e.currentTarget.select()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-        }}
-        onBlur={(e) => {
-          const t = e.currentTarget.value.trim();
-          if (t !== String(adesso ?? "")) scrivi(t);
-          e.currentTarget.value = adesso === undefined ? "" : String(adesso);
-        }}
-      />
-      {max !== undefined && <small>/{max}</small>}
-    </span>
+    <PuntiFerita nome={nota.nome} adesso={adesso} max={max} scrivi={(poi) => void p.agganci.aMano(nota, "pf", poi)} />
   );
 }
 

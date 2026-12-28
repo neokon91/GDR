@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cambiaQuanti, combattenti, contaQuanti, incontro, leggiQuanti } from "../src/cuore/scontro";
+import { cambiaQuanti, nuoviPf, combattenti, contaQuanti, incontro, leggiQuanti } from "../src/cuore/scontro";
 
 test("scontro: chi c'è e quanti, anche coi dadi", () => {
   assert.deepEqual(leggiQuanti("Goblin x3"), { nome: "Goblin", quanti: "3" });
@@ -40,4 +40,13 @@ test("un incontro di Atlas ha una pedina per ogni partecipante, su caselle diver
   assert.equal(x.tokens.length, 9);
   assert.equal(new Set(x.tokens.map((p) => `${p.cell.q},${p.cell.r}`)).size, 9);
   assert.equal(contaQuanti("boh"), 1);
+});
+
+test("i punti ferita si scrivono interi o come differenza, tra zero e il massimo", () => {
+  assert.equal(nuoviPf("12", 30, 75), 12);
+  assert.equal(nuoviPf("-7", 30, 75), 23);
+  assert.equal(nuoviPf("−7", undefined, 75), 68);
+  assert.equal(nuoviPf("+90", 30, 75), 75);
+  assert.equal(nuoviPf("-90", 30, 75), 0);
+  assert.equal(nuoviPf("boh", 30, 75), undefined);
 });

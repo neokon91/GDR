@@ -163,7 +163,7 @@ export function Bottino({ p, scontro, nemici, resta }: { p: Nucleo; scontro: Not
       <Aggiungi
         p={p}
         id={scontro.file.path + "bottino"}
-        etichetta="Che cosa trovano: es. 200 mo, una spada d'argento"
+        etichetta="Ricompense: es. 200 mo, una spada d'argento"
         fatto={(t) => void p.annulla.insieme(() => aggiungi(t))}
       />
     </div>

@@ -5,10 +5,17 @@
 In preparazione.
 
 - Azioni dei mostri senza Atlas, per esempio dal telefono: dallo scontro si aprono attacchi, danni, tiri salvezza e ricarica, con vantaggio, svantaggio e danni critici. Sono compresi i mostri aggiunti dall'utente.
+- Punti ferita degli avversari senza Atlas: un contatore per ogni esemplare, con danni e cure scritti come `-7` e `+5`.
 - Pagina del giocatore: un file per ogni personaggio, consultabile dal telefono, con scheda, incantesimi completi, contatori per punti ferita, slot e risorse, e il sito della campagna.
 - Testi riservati a un solo giocatore: una sezione intitolata «Per» seguito dal nome del personaggio compare solo nella sua pagina.
 - Risorse di classe nella scheda da stampare.
 - Testi dell'applicazione rivisti: avvisi, spiegazioni, errori ed etichette dei campi più brevi e uniformi. Le proprietà delle note non cambiano.
+
+**Correzioni**
+
+- Sul telefono la riga dei partecipanti a uno scontro e la data della sessione erano illeggibili.
+- La data di una sessione scritta senza anno viene completata, come negli altri campi.
+- Una scena proposta alla sessione non riporta più l'indicazione «succede comunque», che compariva nel riassunto per i giocatori.
 
 ## 0.7.0
 

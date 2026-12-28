@@ -320,7 +320,7 @@ prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce 
   assert.match(await leggi("Segreti/Il carico falso.md"), /svelato: true/);
   assert.match(await qui(".gdr-fondo").innerText(), /La Dogana chiude il porto/);
   await nota("Clelia");
-  assert.match(await qui(".gdr-fondo").innerText(), /Che cosa ne segue[\s\S]*Dogana[\s\S]*resta senza una guida/);
+  assert.match(await qui(".gdr-fondo").innerText(), /Conseguenze registrate[\s\S]*Dogana[\s\S]*resta senza una guida/);
   // Un segreto non finisce mai nel sito, nemmeno il suo nome.
   assert.ok(!(await dentro((n) => n.sito.svelate().some((x) => x.tipo === "segreto"))));
   assert.equal(await pagina.locator(".modal").count(), 0);
@@ -1052,13 +1052,13 @@ prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo
   assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /entro: 3 marzo 813/);
   await nota("La lanterna");
   await qui('.gdr-sessione [role="tab"]', { hasText: "Gioca" }).click();
-  await qui("button", { hasText: "La accettano" }).click();
+  await qui("button", { hasText: "Accettata" }).click();
   await attendi(1200);
   assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: active/);
   await qui('button[aria-label="Riaccendere la lanterna: Completata"]').click();
   await attendi(1200);
   assert.match(await leggi("Missioni/Riaccendere la lanterna.md"), /status: done/);
-  assert.match(await leggi("Sessioni/La lanterna.md"), /Accettano la missione[\s\S]*Completano la missione/);
+  assert.match(await leggi("Sessioni/La lanterna.md"), /Missione accettata[\s\S]*Missione completata/);
   await dentro(async () => {
     for (const x of [
       "Sessioni/La lanterna",
@@ -2788,6 +2788,7 @@ prova("una missione ne apre un'altra secondo com'è andata", async () => {
     await pagina.locator(".suggestion-item", { hasText: nome }).first().click();
     await qui("button.gdr-missione", { hasText: nome }).waitFor();
   }
+  await qui(".gdr-ramo").nth(1).waitFor({ state: "attached" });
   assert.equal(await qui(".gdr-ramo").count(), 2);
   assert.match(await qui("button.gdr-missione", { hasText: "La piena di prova" }).innerText(), /in attesa/);
   const scritta = await leggi("Missioni/Aprire le chiuse.md");
@@ -2909,6 +2910,17 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
     assert.match(await dentro((n) => n.dadi.ultimi[0].detto), /disponibile/);
     if (process.env.FOTO) await pagina.screenshot({ path: process.env.FOTO });
     await pagina.keyboard.press("Escape");
+    // Ognuno coi suoi punti ferita: danni e cure come differenza, e i caduti si vedono.
+    await dentro((n) => n.scontri.schieraScritto("Scontri/Agguato sul tetto.md", "Lupo x3"));
+    const secondo = qui('input[aria-label="PF di Lupo 2"]');
+    await secondo.fill("-4");
+    await secondo.press("Enter");
+    await attendi(900);
+    assert.match(await o.leggi("Scontri/Agguato sul tetto.md"), /pf: \[ 11, 7, 11 \]/);
+    await secondo.fill("-30");
+    await secondo.press("Enter");
+    await qui(".gdr-caduto").waitFor();
+    assert.equal(await secondo.inputValue(), "0");
   } finally {
     await dentro(async (n) => {
       n.dati.gioco = n.schermo.prima;
