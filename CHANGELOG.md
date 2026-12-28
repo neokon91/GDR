@@ -2,7 +2,11 @@
 
 ## 0.8.0
 
-In preparazione.
+Pagina personale per ogni giocatore e scontri giocabili dal telefono, senza Atlas.
+
+**Per aggiornare** creare una copia della cartella del vault, chiudere Obsidian, estrarre `gdr-aggiornamento-0.8.0.zip` nel vault e riaprire. Vengono sostituiti il plugin e il catalogo; note, impostazioni e il file Leggimi restano invariati.
+
+**Novità**
 
 - Azioni dei mostri senza Atlas, per esempio dal telefono: dallo scontro si aprono attacchi, danni, tiri salvezza e ricarica, con vantaggio, svantaggio e danni critici. Sono compresi i mostri aggiunti dall'utente.
 - Punti ferita degli avversari senza Atlas: un contatore per ogni esemplare, con danni e cure scritti come `-7` e `+5`.
