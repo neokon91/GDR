@@ -50,11 +50,11 @@ Lo schema è disponibile anche nella singola missione, che mostra la propria cat
 
 «Comincia l'avventura» rende disponibili le scene tra le proposte della sessione. Una scena risulta giocata quando viene contrassegnata nella linguetta «Gioca». Completate le missioni, «Concludi» registra l'esito nella cronologia.
 
-«Stampa l'avventura» genera un documento completo per il master, compresi i segreti.
+«Stampa l'avventura», nel menu «⋯» dell'avventura, genera un documento completo per il master, compresi i segreti.
 
 ## Condivisione
 
-«Condividi con un master» esporta l'avventura in un file nella cartella `Documenti`.
+«Condividi con un master», nello stesso menu, esporta l'avventura in un file nella cartella `Documenti`.
 
 ![Selezione delle note da esportare](immagini/condividi.webp)
 

@@ -26,7 +26,17 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { aggiungi, intera, senza } from "../cuore/percorsi";
 import { scriviOre, type Linea } from "../servizi/esagoni";
-import { BloccoRotto, BottoneAnnulla, ConLink, Icona, LinkNota, useMondo, useNome } from "./comuni";
+import {
+  BloccoRotto,
+  BottoneAnnulla,
+  ConLink,
+  Icona,
+  LinkNota,
+  useMondo,
+  useNome,
+  AltreAzioni,
+  type AltraAzione,
+} from "./comuni";
 import { SceltaAnno } from "./in-data";
 import { useLink } from "./link";
 import { Terreno } from "./viaggio";
@@ -385,6 +395,61 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
       <Icona nome={icona} /> {nome}
     </button>
   );
+  const altre: AltraAzione[] = [
+    ...(mostrati
+      ? []
+      : [
+          {
+            icona: "monitor",
+            titolo: "Mostra ai giocatori",
+            sotto: "Solo gli esagoni esplorati e i luoghi pubblicati",
+            fai: () => void p.platea.mostra(nota, "esagoni"),
+          },
+        ]),
+    {
+      icona: p.invia.condivide ? "share-2" : "copy",
+      titolo: p.invia.condivide ? "Condividi" : "Copia come immagine",
+      sotto: "La mappa dei giocatori, per la chat",
+      fai: () => void p.invia.esagoni(nota),
+    },
+    ...(p.atlas.api && !testo(nota.fm.mappa)
+      ? [
+          {
+            icona: "map",
+            titolo: "Porta in Atlas",
+            sotto: "Terreno e luoghi, con la griglia a esagoni",
+            fai: () => void p.esagoni.inAtlas(nota, g),
+          },
+        ]
+      : []),
+    ...(p.atlas.api && p.esagoni.scena(nota)
+      ? [
+          {
+            icona: "cloud-fog",
+            titolo: "Aggiorna la nebbia in Atlas",
+            sotto: "Scopre gli esagoni esplorati",
+            fai: () => void p.esagoni.nebbia(nota, g),
+          },
+        ]
+      : []),
+    ...(g.terreno.size
+      ? [
+          {
+            icona: "sparkles",
+            titolo: "Popola la regione",
+            sotto: "Una scoperta in un esagono vuoto su tre",
+            fai: () => popola(p, nota, g),
+          },
+        ]
+      : []),
+    {
+      icona: "settings-2",
+      titolo: "Dimensioni",
+      sotto: "Colonne, righe, chilometri per esagono",
+      attiva: modo === "misure",
+      fai: () => setModo(modo === "misure" ? "esplora" : "misure"),
+    },
+  ];
   return (
     <div class="gdr gdr-esagoni">
       <div class="gdr-testa">
@@ -396,7 +461,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           <BottoneAnnulla p={p} path={path} />
           {(poteri.length > 0 || politica) && linguetta("politica", "flag", "Politica")}
           {linguetta("terreno", "paintbrush", "Terreno")}
-          {linguetta("misure", "settings-2", "Dimensioni")}
+          <AltreAzioni voci={altre} />
         </span>
       </div>
       {modo === "terreno" && (
@@ -473,48 +538,11 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           <p class="gdr-piano">Selezionare un esagono per descriverlo, aggiungere un luogo o spostare il gruppo.</p>
         ))}
       <Marcia p={p} nota={nota} g={g} />
-      <div class="gdr-riga">
-        <button
-          class="gdr-lieve gdr-piccolo"
-          aria-pressed={mostrati}
-          title="Solo gli esagoni esplorati, e i luoghi pubblicati"
-          onClick={() => void (mostrati ? p.platea.togli() : p.platea.mostra(nota, "esagoni"))}
-        >
-          <Icona nome={mostrati ? "monitor-off" : "monitor"} />{" "}
-          {mostrati ? "Rimuovi dallo schermo" : "Mostra ai giocatori"}
+      {mostrati && (
+        <button class="gdr-piccolo gdr-inizio" aria-pressed="true" onClick={() => p.platea.togli()}>
+          <Icona nome="monitor-off" /> Rimuovi dallo schermo
         </button>
-        <button class="gdr-lieve gdr-piccolo" onClick={() => void p.invia.esagoni(nota)}>
-          <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
-          {p.invia.condivide ? "Condividi" : "Copia come immagine"}
-        </button>
-        {g.terreno.size > 0 && (
-          <button
-            class="gdr-lieve gdr-piccolo"
-            title="Genera una scoperta in un esagono vuoto su tre"
-            onClick={() => popola(p, nota, g)}
-          >
-            <Icona nome="sparkles" /> Popola la regione
-          </button>
-        )}
-        {p.atlas.api && p.esagoni.scena(nota) && (
-          <button
-            class="gdr-lieve gdr-piccolo"
-            title="Nella scena di Atlas si scoprono gli esagoni esplorati. Se è aperta, si chiude e si riapre"
-            onClick={() => void p.esagoni.nebbia(nota, g)}
-          >
-            <Icona nome="cloud-fog" /> Aggiorna la nebbia in Atlas
-          </button>
-        )}
-        {p.atlas.api && !testo(nota.fm.mappa) && (
-          <button
-            class="gdr-lieve gdr-piccolo"
-            title="Il terreno e i luoghi, con la griglia a esagoni di Atlas"
-            onClick={() => void p.esagoni.inAtlas(nota, g)}
-          >
-            <Icona nome="map" /> Porta in Atlas
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

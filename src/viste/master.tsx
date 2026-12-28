@@ -148,7 +148,7 @@ function Regole({ p }: { p: Nucleo }) {
   };
   return (
     <div class="gdr-regole-fissate">
-      <Sezione titolo="Regole e note">
+      <Sezione p={p} titolo="Regole e note">
         <input
           type="search"
           aria-label="Cerca una regola o una nota da fissare"
@@ -219,7 +219,7 @@ function Regole({ p }: { p: Nucleo }) {
         ))}
       </Sezione>
       {condizioni.length > 0 && (
-        <Sezione titolo="Condizioni">
+        <Sezione p={p} titolo="Condizioni">
           <div class="gdr-riga">
             {condizioni.map((v) => (
               <button
@@ -303,7 +303,7 @@ function Orologi({ p }: { p: Nucleo }) {
   const minacce = p.tempo.daSeguire();
   if (!minacce.length) return null;
   return (
-    <Sezione titolo="Orologi">
+    <Sezione p={p} titolo="Orologi">
       {minacce.map(({ nota, orologio }) => (
         <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
       ))}

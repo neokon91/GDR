@@ -123,7 +123,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
   const annota = (x: Succede) =>
     prendi?.(`${NOMI[x.che]}${x.nota ? ` ([[${x.nota.nome}]])` : ""}: ${x.testo.replace(/\.$/, "")}.`);
   return (
-    <Sezione titolo="Viaggio ed esplorazione">
+    <Sezione p={p} titolo="Viaggio ed esplorazione">
       <div class="gdr-riga">
         {luogo ? (
           <span>
@@ -204,7 +204,7 @@ export function MosseDelPosto({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
   const posti = p.qui.giro().filter((n) => lista(n.fm.mosse).length || testo(n.fm.indole));
   if (!posti.length) return null;
   return (
-    <Sezione titolo="Il posto">
+    <Sezione p={p} titolo="Il posto">
       {posti.slice(0, 3).map((n) => (
         <div key={n.file.path}>
           <LinkNota p={p} nota={n} /> {testo(n.fm.indole) && <small>tende a {senzaLink(testo(n.fm.indole))}</small>}

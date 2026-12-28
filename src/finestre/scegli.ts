@@ -1,4 +1,4 @@
-import { FuzzySuggestModal, SuggestModal, type App, type FuzzyMatch } from "obsidian";
+import { FuzzySuggestModal, setIcon, SuggestModal, type App, type FuzzyMatch } from "obsidian";
 import { cerca, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
@@ -27,7 +27,8 @@ export class Scegli<T> extends FuzzySuggestModal<T> {
   }
 }
 
-export type Azione = { titolo: string; sotto: string; fai: () => void; icona?: string };
+/** `spicca`: è il momento giusto per proporla, senza che la si debba cercare. */
+export type Azione = { titolo: string; sotto: string; fai: () => void; icona?: string; spicca?: boolean };
 /** Che cosa aggiungere a una nota: si cerca per nome, e sotto c'è scritto di che si tratta. */
 export class ScegliAzione extends FuzzySuggestModal<Azione> {
   constructor(
@@ -45,8 +46,14 @@ export class ScegliAzione extends FuzzySuggestModal<Azione> {
     return a.titolo;
   }
   renderSuggestion(m: FuzzyMatch<Azione>, el: HTMLElement) {
-    super.renderSuggestion(m, el.createDiv());
-    if (m.item.sotto) el.createEl("small", { text: m.item.sotto });
+    const { icona, sotto } = m.item;
+    if (icona) {
+      el.addClass("gdr-scelta-con-icona");
+      setIcon(el.createSpan(), icona);
+    }
+    const testo = el.createDiv();
+    super.renderSuggestion(m, testo.createDiv());
+    if (sotto) testo.createEl("small", { text: sotto });
   }
   onChooseItem(a: Azione) {
     a.fai();

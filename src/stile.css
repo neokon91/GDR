@@ -2233,16 +2233,11 @@ button.gdr-dado {
   min-width: 0;
 }
 /* Sono possibilità, non passi da fare: restano leggere finché non ci si passa sopra. */
-.gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-piccolo {
-  border: 1px dashed var(--background-modifier-border-hover);
-  border-radius: 99px;
-  background: none;
-  box-shadow: none;
+.gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-lieve {
   color: var(--text-muted);
 }
-.gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-piccolo:hover {
-  border-style: solid;
-  border-color: var(--gdr-tinta, var(--gdr-accento));
+.gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-lieve:hover,
+.gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-lieve[aria-pressed="true"] {
   color: var(--text-normal);
 }
 .gdr-nuova {
@@ -3962,4 +3957,71 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 }
 .gdr-senza-luoghi {
   opacity: 0.55;
+}
+
+/* Una parte che si può richiudere: il titolo è il suo pulsante. */
+.gdr .gdr-titolo > button.gdr-ripiega {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+  text-align: start;
+  cursor: pointer;
+}
+.gdr-ripiega .gdr-icona {
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.gdr-ripiega:hover .gdr-icona,
+.gdr-ripiega:focus-visible .gdr-icona,
+.gdr-ripiegata .gdr-ripiega .gdr-icona,
+.is-mobile .gdr-ripiega .gdr-icona {
+  opacity: 1;
+}
+.gdr-ripiegata .gdr-titolo {
+  color: var(--text-muted);
+}
+.gdr-si-aprono > .gdr-sezione {
+  flex: 1 0 100%;
+}
+.gdr-spiega {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr .gdr-altre {
+  color: var(--text-muted);
+}
+.gdr .gdr-altre:hover,
+.gdr .gdr-altre:focus-visible {
+  color: var(--text-normal);
+}
+.gdr-dedicata h3:has(> button) {
+  display: flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+/* Il modulo per una nota nuova vuole tutta la riga. */
+.gdr-testa > .gdr-aggiungi-qui:has(.gdr-nuova) {
+  flex: 1 0 100%;
+}
+.gdr-scelta-con-icona {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-scelta-con-icona .svg-icon {
+  flex: none;
+  align-self: center;
+  color: var(--text-faint);
 }

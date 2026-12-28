@@ -26,9 +26,16 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 4. **Giocare.** La linguetta «Gioca» raccoglie appunti, personaggi in scena, scontri, viaggio e generatori.
 5. **Chiudere.** La linguetta «Chiudi» compone il riassunto, assegna le ricompense e fa avanzare il tempo.
 
+## Schermate
+
+- **Aggiungi**, in ogni scheda, cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Accanto sono proposti al massimo tre elementi mancanti.
+- **⋯** raccoglie le azioni meno frequenti: stampa, condivisione, schermo dei giocatori, carte.
+- **Sezioni:** in Home, sessione e schermo del master un clic sul titolo le richiude o le riapre. La scelta è conservata.
+- **Tipi di nota:** «Crea» mostra quelli principali e quelli già in uso; «Altri tipi» elenca il resto, per esempio culture, leggi e lingue.
+
 ## Mondo
 
-- **Creazione:** da «Crea», oppure selezionando un `[[nome]]` senza nota. «Crea o collega» aggiunge note già collegate a quella aperta.
+- **Creazione:** da «Crea», oppure selezionando un `[[nome]]` senza nota. «Aggiungi», in una scheda, crea note già collegate a quella aperta.
 - **Ricerca:** la Home cerca nei nomi e nei testi. Ogni tipo si può sfogliare per luogo, fazione, data o in ordine alfabetico. «Archivio» mostra le note in forma di tabella.
 - **Relazioni:** citare una nota nel testo con `[[` e scegliere il tipo di relazione in fondo alla pagina. La relazione inversa è automatica. La matita permette di indicare ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Nota del mondo:** contiene premessa, caratteristiche, conoscenze comuni e argomenti esclusi. La sua mappa e la sua immagine compaiono nella Home.

@@ -91,6 +91,8 @@ type DatiPlugin = {
   master: { fissate: string[]; nascosti: string[] };
   /** Le date che sembrano contraddirsi e vanno bene così. */
   dateBuone: string[];
+  /** Le parti che chi gioca ha aperto o richiuso, per titolo: vero se è richiusa. */
+  ripiegate: Record<string, boolean>;
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
   /** I nomi grandi coi caratteri da libro antico. */
@@ -127,6 +129,7 @@ export default class Nucleo extends Plugin {
     mazzo: [],
     master: { fissate: [], nascosti: [] },
     dateBuone: [],
+    ripiegate: {},
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -192,6 +195,8 @@ export default class Nucleo extends Plugin {
     linguette: new Map<string, string>(),
     vivi: new Map<string, unknown>(),
     fuoco: "",
+    /** Il campo che si è scelto di scrivere: lo apre la metà di scheda in cui sta. */
+    chiede: null as { path: string; chiave: string } | null,
     /** Le righe cominciate e non ancora mandate, per casella. */
     bozze: new Map<string, string>(),
   };

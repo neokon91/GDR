@@ -13,7 +13,9 @@ Ogni nota è divisa in tre parti: le informazioni principali in alto, il testo a
 Le note si collegano in due modi:
 
 - **Dal testo:** digitare `[[` e il nome della nota. Il tipo di relazione si sceglie in fondo alla pagina; la relazione inversa è aggiunta automaticamente.
-- **Da «Crea o collega»:** i pulsanti creano una nota già collegata, per esempio un abitante del luogo o una fazione.
+- **Da «Aggiungi»:** crea una nota già collegata, per esempio un abitante del luogo o una fazione.
+
+«Aggiungi» cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Accanto sono proposti al massimo tre elementi mancanti. Il pulsante «⋯», nelle schede, nella Home e nella sessione, raccoglie le azioni meno frequenti, come stampa e condivisione.
 
 ## 2. Aggiungere il gruppo
 

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
-import { ScegliAzione, type Azione } from "../finestre/scegli";
+import { ScegliAzione } from "../finestre/scegli";
 import {
   aParte,
   cheCose,
@@ -33,7 +33,7 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
 /** Dicono che cos'è la nota, prima di ogni tema. */
 const IN_TESTA = ["genere", "in_breve"];
 /** Che cos'è un campo, detto a chi lo sta cercando fra gli altri: la sua sezione, se è riservato, un esempio. */
-const sottoCampo = (tipo: Tipo, c: Campo) =>
+export const sottoCampo = (tipo: Tipo, c: Campo) =>
   [
     tipo.sezioni.find((a) => a.campi.includes(c.chiave))?.titolo,
     c.segreto && "riservato al master",
@@ -42,29 +42,13 @@ const sottoCampo = (tipo: Tipo, c: Campo) =>
     .filter(Boolean)
     .join(" · ");
 /** L'elenco da cui si aggiunge un campo, una sezione dopo l'altra. */
-export function scegliCampo(p: Nucleo, tipo: Tipo, campi: Campo[], fai: (c: Campo) => void) {
-  const ordinati = perSezione(tipo, campi).flatMap((x) => x.campi);
+export function scegliCampo(p: Nucleo, tipo: Tipo, campi: Campo[], fai: (c: Campo) => void, ordina = true) {
+  const ordinati = ordina ? perSezione(tipo, campi).flatMap((x) => x.campi) : campi;
   new ScegliAzione(
     p.app,
     ordinati.map((c) => ({ titolo: c.etichetta, sotto: sottoCampo(tipo, c), fai: () => fai(c) })),
   ).open();
 }
-/** Quello che una nota può avere e non è un campo: un'immagine, una mappa, un orologio. */
-export const Altro = ({ altro }: { altro: Azione[] }) => (
-  <>
-    {altro.length > 0 && (
-      <div class="gdr-riga gdr-mancano">
-        <span class="gdr-piano">Aggiungi</span>
-        {altro.map((a) => (
-          <button key={a.titolo} class="gdr-lieve gdr-piccolo" title={a.sotto} onClick={a.fai}>
-            <Icona nome={a.icona ?? "plus"} /> {a.titolo}
-          </button>
-        ))}
-      </div>
-    )}
-  </>
-);
-
 /**
  * I campi di una nota, divisi per sezione: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
  * stanno dietro il «+» della loro sezione, o tutti insieme sotto «Altri campi». Un campo scritto resta in vista anche se
@@ -74,14 +58,12 @@ export function Campi({
   p,
   nota,
   tipo,
-  altro = [],
   children,
   parte,
 }: {
   p: Nucleo;
   nota: Nota;
   tipo: Tipo;
-  altro?: Azione[];
   children?: ComponentChildren;
   /** La linguetta aperta; `null` è la Panoramica, niente vuol dire che questa scheda non ha linguette. */
   parte?: Linguetta | null;
@@ -208,7 +190,6 @@ export function Campi({
           </button>
         </div>
       )}
-      {!parte && <Altro altro={altro} />}
     </>
   );
 }

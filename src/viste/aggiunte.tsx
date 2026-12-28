@@ -150,7 +150,7 @@ export function TracceDelGruppo({ p }: { p: Nucleo }) {
     dove = p.aggiunte.tracce("gruppo").length ? p.cassa.dove() : null;
   if (!gruppo.length && !dove) return null;
   return (
-    <Sezione titolo="Stato del gruppo">
+    <Sezione p={p} titolo="Stato del gruppo">
       {dove && <Tracce p={p} nota={dove} />}
       {gruppo.map((n) => (
         <div key={n.file.path} class="gdr-suo-stato">
@@ -174,7 +174,7 @@ export function Bilancio({ p, path, dati }: { p: Nucleo; path: string; dati: Rec
       if (i >= 0) doc.deleteIn(["si", i]);
     });
   return (
-    <Sezione titolo="Domande di fine sessione">
+    <Sezione p={p} titolo="Domande di fine sessione">
       {con.map((a) => {
         const quanti = a.domande.filter((d) => si.includes(d)).length;
         return (

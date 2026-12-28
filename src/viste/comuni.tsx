@@ -1,9 +1,10 @@
-import { Component, getLinkpath, MarkdownRenderer, setIcon } from "obsidian";
+import { Component, getLinkpath, MarkdownRenderer, Menu, setIcon } from "obsidian";
 import { createContext, type ComponentChildren } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import { motivo, senzaLink } from "../cuore/modello";
 import { nuoviPf } from "../cuore/scontro";
 import { testo } from "../cuore/valori";
+import type { Azione } from "../finestre/scegli";
 import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
 import { useLink } from "./link";
@@ -270,12 +271,75 @@ export function Aggiungi({
   );
 }
 
-export const Sezione = ({ titolo, children }: { titolo: string; children: ComponentChildren }) => (
-  <section class="gdr-sezione">
-    <h2 class="gdr-titolo">{titolo}</h2>
-    {children}
-  </section>
-);
+/**
+ * Una parte col suo titolo. Con `p` si può richiudere, e resta come la si è lasciata, dovunque ricompaia; `chiusa` dice
+ * come si presenta a chi non ha ancora scelto.
+ */
+export function Sezione(props: {
+  titolo: string;
+  children: ComponentChildren;
+  p?: Nucleo;
+  chiusa?: boolean;
+  azioni?: ComponentChildren;
+}) {
+  const { titolo, children, p, chiusa = false, azioni } = props,
+    [, ridisegna] = useState(0),
+    aperta = !p || !(p.dati.ripiegate[titolo] ?? chiusa);
+  const cambia = () => {
+    if (!p) return;
+    p.dati.ripiegate = { ...p.dati.ripiegate, [titolo]: aperta };
+    ridisegna((n) => n + 1);
+    void p.salva();
+  };
+  return (
+    <section class={`gdr-sezione ${aperta ? "" : "gdr-ripiegata"}`}>
+      <div class="gdr-testa">
+        <h2 class="gdr-titolo">
+          {p ? (
+            <button class="gdr-ripiega" aria-expanded={aperta} onClick={cambia}>
+              {titolo} <Icona nome={aperta ? "chevron-down" : "chevron-right"} />
+            </button>
+          ) : (
+            titolo
+          )}
+        </h2>
+        {aperta && azioni}
+      </div>
+      {aperta && children}
+    </section>
+  );
+}
+
+export type AltraAzione = Azione & { attiva?: boolean };
+/** Quello che serve ogni tanto: un pulsante solo, e un menu con la spiegazione accanto a ogni voce. */
+export function AltreAzioni({ voci, nome = "Altre azioni" }: { voci: AltraAzione[]; nome?: string }) {
+  if (!voci.length) return null;
+  return (
+    <button
+      class="gdr-x clickable-icon gdr-altre"
+      aria-label={nome}
+      aria-haspopup="menu"
+      onClick={(e) => {
+        const m = new Menu().setUseNativeMenu(false),
+          { left, bottom } = e.currentTarget.getBoundingClientRect();
+        for (const v of voci)
+          m.addItem((i) => {
+            const detto = createFragment((f) => {
+              f.appendText(v.titolo);
+              if (v.sotto) f.createEl("small", { text: v.sotto, cls: "gdr-spiega" });
+            });
+            i.setTitle(detto)
+              .setIcon(v.icona ?? null)
+              .setChecked(v.attiva ?? null)
+              .onClick(v.fai);
+          });
+        m.showAtPosition({ x: left, y: bottom + 4 }, e.currentTarget.ownerDocument);
+      }}
+    >
+      <Icona nome="more-horizontal" />
+    </button>
+  );
+}
 
 /** Annulla l'ultima modifica, se è di questa nota: su un telefono non c'è Ctrl+Z. */
 export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>

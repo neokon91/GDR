@@ -121,12 +121,6 @@ export class Impostazioni extends PluginSettingTab {
           void p.salva().then(() => this.display());
         });
       });
-    new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
-      t.setValue(p.dati.homeAllAvvio).onChange((v) => {
-        p.dati.homeAllAvvio = v;
-        void p.salva();
-      }),
-    );
     new Setting(el)
       .setName("Calendario")
       .setDesc("Mesi, giorni della settimana e feste del mondo.")
@@ -136,6 +130,23 @@ export class Impostazioni extends PluginSettingTab {
         .setName(k.nome)
         .setDesc(k.descrizione + " La disattivazione non elimina le note.")
         .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
+    new Setting(el).setName("Aspetto").setHeading();
+    new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
+      t.setValue(p.dati.homeAllAvvio).onChange((v) => {
+        p.dati.homeAllAvvio = v;
+        void p.salva();
+      }),
+    );
+    new Setting(el)
+      .setName("Caratteri antichi")
+      .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
+      .addToggle((t) =>
+        t.setValue(p.dati.antico).onChange((v) => {
+          p.dati.antico = v;
+          p.vesti();
+          void p.salva();
+        }),
+      );
     new Setting(el)
       .setName("Aspetto del sito dei giocatori")
       .setDesc("Applicato al prossimo aggiornamento del sito.")
@@ -147,42 +158,17 @@ export class Impostazioni extends PluginSettingTab {
         });
       });
     new Setting(el)
-      .setName("Caratteri antichi")
-      .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
-      .addToggle((t) =>
-        t.setValue(p.dati.antico).onChange((v) => {
-          p.dati.antico = v;
-          p.vesti();
-          void p.salva();
+      .setName("Sezioni richiuse")
+      .setDesc("Home, sessione e schermo del master ricordano quali sezioni sono aperte.")
+      .addButton((b) =>
+        b.setButtonText("Ripristina").onClick(async () => {
+          p.dati.ripiegate = {};
+          await p.salva();
+          p.avvisa();
+          new Notice("Sezioni ripristinate.");
         }),
       );
-    const raccolte = p.atlas.raccolte();
-    if (raccolte.length > 1)
-      new Setting(el)
-        .setName("Raccolta di Atlas")
-        .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
-        .addDropdown((d) => {
-          d.addOption("", "Quella predefinita di Atlas");
-          for (const r of raccolte) d.addOption(r.id, r.name);
-          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
-            p.dati.raccolta = v;
-            void p.salva();
-          });
-        });
-    const daFuori = new Setting(el)
-      .setName("Collegamenti per il telefono")
-      .setClass("gdr-a-capo")
-      .setDesc("Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.");
-    for (const [id, x] of Object.entries(p.daFuori).filter(([id]) => id !== "home"))
-      daFuori.addButton((b) =>
-        b
-          .setButtonText(x.nome)
-          .setTooltip(`Copia il collegamento a «${x.nome}»`)
-          .onClick(async () => {
-            await navigator.clipboard.writeText(p.collegamento(id));
-            new Notice(`Collegamento a «${x.nome}» copiato.`);
-          }),
-      );
+    new Setting(el).setName("Contenuti").setHeading();
     new Setting(el)
       .setName("Contenuti")
       .setDesc(
@@ -216,6 +202,43 @@ export class Impostazioni extends PluginSettingTab {
             this.display();
           }),
         );
+    new Setting(el).setName("Giochi e regole").setHeading();
+    new Setting(el)
+      .setName("Un altro gioco")
+      .setDesc("Definisce tiri e valori di un nuovo gioco, oppure importa il file di un gioco esistente.")
+      .addButton((b) => b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()))
+      .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco()));
+    if (p.dati.gioco) this.regole(el);
+    const miei = el.createDiv();
+    void this.mieiFile(miei);
+    new Setting(el).setName("Collegamenti e versione").setHeading();
+    const daFuori = new Setting(el)
+      .setName("Collegamenti per il telefono")
+      .setClass("gdr-a-capo")
+      .setDesc("Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.");
+    for (const [id, x] of Object.entries(p.daFuori).filter(([id]) => id !== "home"))
+      daFuori.addButton((b) =>
+        b
+          .setButtonText(x.nome)
+          .setTooltip(`Copia il collegamento a «${x.nome}»`)
+          .onClick(async () => {
+            await navigator.clipboard.writeText(p.collegamento(id));
+            new Notice(`Collegamento a «${x.nome}» copiato.`);
+          }),
+      );
+    const raccolte = p.atlas.raccolte();
+    if (raccolte.length > 1)
+      new Setting(el)
+        .setName("Raccolta di Atlas")
+        .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
+        .addDropdown((d) => {
+          d.addOption("", "Quella predefinita di Atlas");
+          for (const r of raccolte) d.addOption(r.id, r.name);
+          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
+            p.dati.raccolta = v;
+            void p.salva();
+          });
+        });
     const versione = new Setting(el)
       .setName(`Versione ${p.manifest.version}`)
       .setDesc("Il controllo contatta GitHub solo alla pressione del pulsante.")
@@ -226,15 +249,6 @@ export class Impostazioni extends PluginSettingTab {
           b.setDisabled(false);
         }),
       );
-    new Setting(el).setName("Giochi e regole").setHeading();
-    new Setting(el)
-      .setName("Un altro gioco")
-      .setDesc("Definisce tiri e valori di un nuovo gioco, oppure importa il file di un gioco esistente.")
-      .addButton((b) => b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()))
-      .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco()));
-    if (p.dati.gioco) this.regole(el);
-    const miei = el.createDiv();
-    void this.mieiFile(miei);
     if (p.config.guai.length) {
       new Setting(el).setName("Da correggere").setHeading();
       const ul = el.createEl("ul");

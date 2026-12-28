@@ -53,6 +53,13 @@ export class Configurazione {
     return this.modello.tipi.find((t) => t.id === id);
   }
 
+  private readonly diBase = new Set<string>(leggiModello(BASE, null, [], []).tipi.map((t) => t.id));
+  private readonly deiPacchetti = new Set<string>(
+    Object.values(PACCHETTI).flatMap((y) => leggiModello(BASE, null, [], [y]).tipi.map((t) => t.id)),
+  );
+  /** Se un tipo viene da un pacchetto di approfondimento: utile, ma non a chi comincia. */
+  approfondito = (id: string): boolean => !this.diBase.has(id) && this.deiPacchetti.has(id);
+
   /** I tipi divisi per famiglia, nell'ordine del modello. */
   famiglie(): { nome: string; tipi: Tipo[] }[] {
     const tipi = this.modello.tipi.filter((t) => !t.uno);

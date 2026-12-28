@@ -1,30 +1,29 @@
 import { useEffect, useState } from "preact/hooks";
 import { proprietaRotte } from "../cuore/blocchi";
 import type Nucleo from "../main";
-import { chiaveLegame, destinazione } from "../cuore/modello";
-import type { Tipo } from "../cuore/modello";
+import { aParte, cheCose, chiaveLegame, destinazione, diBase, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
-import { BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
+import { AltreAzioni, BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
 import { Tracce } from "./aggiunte";
 import { FinestraStemma } from "../finestre/stemma";
 import { PiantaCitta } from "./citta";
 import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
 import { Linguette } from "./linguette";
-import { AggiungiQui, DaQuesteParti } from "./voce";
+import { AggiungiQui, DaQuesteParti, daChiedere } from "./voce";
 import { Ricordi } from "./ricordi";
 import { Pannelli } from "./meccaniche";
 import { Mappa } from "./mappa";
-import { Lettura, scritto } from "./lettura";
+import { inAlto, Lettura, scritto } from "./lettura";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
 import { Riparo } from "./riparo";
 import { Documento } from "./documento";
 import { FinestraCarattere, FinestraCreazione } from "../finestre/creazione";
 import { FinestraEsagoni } from "../finestre/esagoni";
-import { MostraAiGiocatori } from "./platea";
+import { Mostrata, perIGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
@@ -176,6 +175,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             icona: "hexagon",
             titolo: "Mappa a esagoni",
             sotto: "Esplorazione a caselle, con terreno e contenuti",
+            spicca: true,
             fai: () => new FinestraEsagoni(p, nota).open(),
           },
         ]
@@ -186,6 +186,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             icona: "wand-sparkles",
             titolo: "Creazione guidata",
             sotto: "Classe, caratteristiche e carattere, con procedura guidata",
+            spicca: !!p.config.modulo && !testo(p.qui.numeri(nota).classe),
             fai: () => new FinestraCreazione(p, nota).open(),
           },
         ]
@@ -322,7 +323,36 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
         <Icona nome={compila ? "check" : "pencil"} /> {compila ? "Fatto" : "Modifica"}
       </button>
+      <AltreAzioni voci={perIGiocatori(p, nota)} />
     </span>
+  );
+  const che = cheCose(tipo.campi, fm),
+    vuoti = tipo.campi.filter((c) => !aParte(c) && c.chiave !== "genere" && !scritto(c, fm) && riguarda(c, che)),
+    // Le domande sono già in vista per conto loro.
+    chieste = new Set(["in_breve", ...(dove ? daChiedere(tipo, fm).map((d) => d.campo) : [])]);
+  const scriviCampo = (c: Campo) => {
+    if (dove && !inAlto(p, nota, tipo, c)) {
+      const sua = tipo.linguette.find((l) =>
+        tipo.sezioni.some((x) => l.sezioni.includes(x.titolo) && x.campi.includes(c.chiave)),
+      );
+      p.schermo.linguette.set(path, sua?.titolo ?? "");
+      setAperta(sua?.titolo ?? "");
+    }
+    p.schermo.chiede = { path, chiave: c.chiave };
+    p.avvisa();
+  };
+  /** Mentre si modifica i campi sono già tutti lì: restano le note e il resto. */
+  const aggiungi = (
+    <AggiungiQui
+      p={p}
+      nota={nota}
+      tipo={tipo}
+      campi={compila ? [] : vuoti}
+      mancano={compila ? [] : vuoti.filter((c) => diBase(c, che) && !chieste.has(c.chiave))}
+      altro={altro}
+      scrivi={scriviCampo}
+      soloCampi={!dove}
+    />
   );
   const tinta = colore && { "--gdr-tinta": `var(--color-${colore})` };
   const lettura = (
@@ -331,7 +361,6 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       nota={nota}
       tipo={tipo}
       img={src}
-      altro={altro}
       comando={comando}
       mappa={mappa}
       parte={parte}
@@ -349,7 +378,6 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           nota={nota}
           tipo={tipo}
           img={src}
-          altro={[]}
           comando={
             <span class="gdr-comandi">
               <BottoneAnnulla p={p} path={path} />
@@ -368,7 +396,10 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   if (suiLegami)
     return (
       <div class="gdr gdr-scheda gdr-fondo" style={tinta}>
-        <AggiungiQui p={p} nota={nota} tipo={tipo} />
+        <div class="gdr-testa">
+          {aggiungi}
+          {comando}
+        </div>
         {barra}
         <Legami p={p} path={path} dentro />
         <Citate p={p} nota={nota} />
@@ -381,7 +412,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     >
       {dove && (
         <div class="gdr-testa">
-          <AggiungiQui p={p} nota={nota} tipo={tipo} />
+          {aggiungi}
           {comando}
         </div>
       )}
@@ -399,7 +430,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <div class={src && !parte ? "gdr-con-immagine" : ""}>
             {src && !parte && <img src={src} alt={nota.nome} />}
             <div>
-              <Campi p={p} nota={nota} tipo={tipo} altro={altro} parte={parte} />
+              <Campi p={p} nota={nota} tipo={tipo} parte={parte} />
             </div>
           </div>
           {!parte && parti}
@@ -444,7 +475,8 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <Documento p={p} nota={nota} />
         </Riparo>
       )}
-      {!parte && <MostraAiGiocatori p={p} nota={nota} />}
+      {!dove && aggiungi}
+      <Mostrata p={p} nota={nota} />
       {!parte && <Svela p={p} path={path} />}
       {senzaTesto && !parte && !dove && (
         <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>

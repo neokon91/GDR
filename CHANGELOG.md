@@ -1,5 +1,24 @@
 # Novità
 
+## 0.11.0
+
+In preparazione.
+
+Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi e dati delle note non cambiano.
+
+**Novità**
+
+- «Aggiungi»: un solo pulsante in ogni scheda, con ricerca, per note collegate, campi, immagini, mappe e orologi. Sostituisce «Crea o collega», «Da scrivere» e «Aggiungi». Accanto compaiono al massimo tre proposte, scelte fra ciò che manca. Un campo si apre nella sua linguetta, pronto da compilare.
+- Menu «⋯» per le azioni meno frequenti in schede, Home, sessione, scontri, avventure, gruppo e mappe a esagoni.
+- Sezioni richiudibili in Home, sessione e schermo del master. La disposizione è conservata e si ripristina dalle impostazioni.
+- Le note già avviate mostrano una domanda alla volta. Nelle linguette i temi vuoti sono ridotti al nome.
+- «Crea» elenca i tipi principali e quelli in uso; gli altri si aprono con «Altri tipi».
+- Impostazioni divise per argomento.
+
+**Correzioni**
+
+- Un campo che si legge nella parte alta della scheda, scelto dalla parte bassa, non si apriva.
+
 ## 0.10.0
 
 Mappa politica nel tempo, appunto rapido dal telefono e Atlas VTT 0.25.

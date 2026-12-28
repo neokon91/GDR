@@ -14,6 +14,23 @@ before(
 after(() => o?.chiudi());
 const prova = (nome, fn) => test(nome, { timeout: 120000 }, fn);
 
+/** Le azioni secondarie stanno nel menu «⋯» più vicino. */
+const daMenu = async (dove, voce) => {
+  await dove.locator(".gdr-altre").first().click();
+  await o.pagina.locator(".menu-item", { hasText: voce }).first().click();
+};
+/** Apre una sezione, se è richiusa. */
+const apriSezione = async (titolo) => {
+  const b = o.qui(".gdr-ripiega", { hasText: titolo }).first();
+  if ((await b.getAttribute("aria-expanded")) === "false") await b.click();
+};
+/** Quello che si aggiunge a una nota si cerca dietro «Aggiungi». */
+const aggiungiA = async (voce, dove = "") => {
+  await o.qui(`${dove} .gdr-tutto`.trim()).first().click();
+  await o.pagina.locator(".prompt-input").fill(voce);
+  await o.pagina.locator(".suggestion-item", { hasText: voce }).first().click();
+};
+
 prova("il primo avvio crea un mondo già collegato", async () => {
   const { pagina, leggi, attendi } = o;
   await pagina.fill("#gdr-mondo", "Astaria");
@@ -400,7 +417,7 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   await attendi(900);
   assert.match(await leggi("Fazioni/Casa Tarsi.md"), /^influenza: 4$[\s\S]*^tenuta: debole$/m);
   await linguetta("Rapporti");
-  await qui(".gdr-mancano button", { hasText: "Ritorsioni" }).click();
+  await aggiungiA("Ritorsioni");
   await qui('.gdr-righe input[placeholder*="lieve"]').fill("Bruciano il molo");
   await pagina.keyboard.press("Enter");
   await attendi(900);
@@ -435,7 +452,7 @@ prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
   await dentro((n) => n.note.crea("luogo", "Salina", { genere: "insediamento", appartiene_a: ["[[Gente del sale]]"] }));
   await attendi(1200);
   await nota("Salina");
-  await qui(".gdr-aggiungi-qui button", { hasText: "Un luogo qui dentro" }).click();
+  await aggiungiA("Un luogo qui dentro");
   await pagina.keyboard.type("Locanda");
   await pagina.keyboard.press("Tab");
   await pagina.keyboard.type("Si paga in acqua");
@@ -486,7 +503,9 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
   await dentro((n) => n.finestraCrea());
   await pagina.locator(".gdr-crea input").first().fill("Legge del sale");
   await pagina.locator(".gdr-crea input").nth(1).fill("Chi versa acqua paga");
-  await pagina.locator(".gdr-crea button", { hasText: "Legge" }).last().click();
+  // I tipi di approfondimento si chiedono, e da lì in poi restano in elenco.
+  await pagina.locator(".gdr-crea button", { hasText: /^\s*Altri \d+ tipi/ }).click();
+  await pagina.locator(".gdr-crea .gdr-tipo", { hasText: /^\s*Legge$/ }).click();
   await attendi(1200);
   assert.match(await leggi("Leggi/Legge del sale.md"), /contenuto: "?Chi versa acqua paga/);
 });
@@ -495,7 +514,7 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
   const { dentro, pagina, nota, qui, leggi, attendi } = o;
   // Prima il tipo, poi il nome e Invio.
   await dentro((n) => n.finestraCrea());
-  await pagina.locator(".gdr-crea button", { hasText: "Oggetto" }).click();
+  await pagina.locator(".gdr-crea .gdr-tipo", { hasText: "Oggetto" }).click();
   await pagina.keyboard.type("chiave della torre");
   await pagina.keyboard.press("Enter");
   await attendi(1200);
@@ -503,7 +522,7 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
   await attendi(700);
   await qui(".gdr-generi button", { hasText: "strumento" }).click();
   await attendi(700);
-  await qui(".gdr-aggiungi-qui button", { hasText: "Chi lo possiede" }).click();
+  await aggiungiA("Chi lo possiede");
   await pagina.keyboard.type("ottavia");
   assert.match(await qui(".gdr-nuova").innerText(), /Collega Ottavia Merli[\s\S]*Crea «ottavia»/);
   await pagina.keyboard.press("Enter");
@@ -669,7 +688,7 @@ prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce
   await pagina.keyboard.type("Nessuna mappa dura un anno.");
   await attendi(2600);
   assert.match(await leggi("Mondo/Astaria.md"), /\nNessuna mappa dura un anno\.\n+```gdr-legami/);
-  await qui(".gdr-aggiungi-qui button", { hasText: "Una fazione" }).click();
+  await aggiungiA("Una fazione");
   await pagina.keyboard.type("Lega dei Timonieri");
   await pagina.keyboard.press("Enter");
   await attendi(1200);
@@ -1077,7 +1096,7 @@ prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo
   await attendi(900);
   assert.match(await leggi("Fazioni/I Palombari.md"), /Svuotare il relitto/);
   await nota("Riaccendere la lanterna");
-  await qui(".gdr-legami button", { hasText: "Un indizio" }).click();
+  await aggiungiA("Un indizio", ".gdr-legami");
   await pagina.keyboard.type("Olio sul molo");
   await pagina.keyboard.press("Enter");
   await attendi(1200);
@@ -1351,7 +1370,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
     assert.match(await leggi(`Missioni/${m}.md`), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/, m);
   // Un elenco vuoto, appena aperto, ha già il cursore.
   await qui('[role="tab"]', { hasText: "Al tavolo" }).click();
-  await qui("button", { hasText: "Scene pronte" }).click();
+  await aggiungiA("Scene pronte");
   await attendi(400);
   await pagina.keyboard.type("Piove cenere sul mercato");
   await pagina.keyboard.press("Enter");
@@ -1856,6 +1875,7 @@ prova("il caso risponde sì o no, e il progetto di un personaggio finisce negli 
   await attendi(1800);
   await nota("Sessione dei progetti");
   await qui(".gdr-sessione [role=tab]", { hasText: "Gioca" }).click();
+  await apriSezione("Improvvisa");
   await qui("[aria-label='Domanda con risposta sì o no']").fill("La porta è chiusa?");
   await qui(".gdr-al-caso button", { hasText: "Probabile" }).click();
   await qui(".gdr-al-caso button", { hasText: "agli appunti" }).click();
@@ -1885,7 +1905,7 @@ prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è 
   await attendi(1800);
   await nota("La Spia Velata");
   const nuova = pagina.context().waitForEvent("page");
-  await qui("button", { hasText: "Mostra ai giocatori" }).click();
+  await daMenu(qui(".gdr-fondo"), "Mostra ai giocatori");
   const schermo = await nuova;
   await schermo.locator(".gdr-davanti img").waitFor();
   assert.ok(await schermo.locator(".gdr-davanti img").evaluate((i) => i.decode().then(() => i.naturalWidth > 0)));
@@ -2120,8 +2140,8 @@ prova("le carte da stampare si raccolgono dalle schede, senza i campi riservati"
   );
   await attendi(1500);
   await nota("Chiave d'osso");
-  await qui("button", { hasText: "Aggiungi alle carte" }).click();
-  await qui("button", { hasText: "Fra le carte da stampare" }).waitFor();
+  await daMenu(qui(".gdr-fondo"), "Aggiungi alle carte");
+  await attendi(600);
   await dentro(() => app.commands.executeCommandById("gdr-nucleo:carte"));
   await pagina.locator(".modal li", { hasText: "Chiave d'osso" }).waitFor();
   await pagina.locator(".modal button", { hasText: "Stampa" }).click();
@@ -2253,7 +2273,7 @@ prova("al gruppo si mandano fogli, riassunto e scheda, e quello che scrivono lor
   assert.ok(peso > 20000, `un foglio disegnato davvero, non ${peso} byte`);
 
   await nota("Nives del foglio");
-  await qui("button", { hasText: "Stampa la scheda" }).click();
+  await daMenu(qui(".gdr-fondo"), "Stampa la scheda");
   await attendi(1500);
   const h = await dentro(() => app.vault.adapter.read("Documenti/Nives del foglio, scheda.html"));
   assert.match(h, /Cerca la sorella[^]*Lettera da mandare/);
@@ -2261,6 +2281,7 @@ prova("al gruppo si mandano fogli, riassunto e scheda, e quello che scrivono lor
 
   await nota("Sessione da raccontare");
   await qui("[role=tab]", { hasText: "Chiudi" }).click();
+  await apriSezione("Appunti dei giocatori");
   await qui("textarea[aria-label^='Appunti dei giocatori']").fill(
     "[27/12/26, 21:04] Marta: Ondina ci ha mentito\n[27/12/26, 21:05] Leo: compriamo una corda",
   );
@@ -2402,7 +2423,7 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   assert.deepEqual((await linee()).vie, []);
   await e.getByRole("button", { name: "Terreno" }).click();
   const prima = (await linee()).piene;
-  await e.getByRole("button", { name: "Popola la regione" }).click();
+  await daMenu(e, "Popola la regione");
   await pagina.locator(".modal").getByRole("button", { name: "Popola", exact: true }).click();
   await attendi(1500);
   assert.ok((await linee()).piene > prima + 20);
@@ -2457,7 +2478,7 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   await dentro((n) => n.note.crea("personaggio", "Tobia senza numeri", { genere: "giocante" }));
   await attendi(1200);
   await dentro(() => app.commands.executeCommandById("gdr-nucleo:home"));
-  await qui("button", { hasText: "Numeri del gruppo" }).click();
+  await daMenu(qui(".gdr-sezione", { hasText: "Il gruppo" }), "Numeri del gruppo");
   await m.getByLabel("PF massimi di Tobia senza numeri").fill("22");
   await m.getByLabel("CA di Tobia senza numeri").fill("16");
   await m.getByLabel("Percezione di Tobia senza numeri").fill("+4");
@@ -2476,7 +2497,7 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   await attendi(1500);
   assert.equal(await dentro((n) => n.carattere.tira("teme")), "Il mare che non torna");
   await nota("Nerina dei Pozzi");
-  await qui("button", { hasText: "Stampa la scheda" }).click();
+  await daMenu(qui(".gdr-fondo"), "Stampa la scheda");
   await m.getByRole("button", { name: "Escludili" }).click();
   await attendi(1500);
   const h = await dentro(() => app.vault.adapter.read("Documenti/Nerina dei Pozzi, scheda.html"));
@@ -2626,7 +2647,7 @@ prova("un'avventura parte con le sue note, senza quelle di un manuale, e arriva 
   });
   await attendi(1800);
   await nota("Sotto la cava");
-  await qui("button", { hasText: "Condividi con un master" }).click();
+  await daMenu(qui(".gdr-meccanica"), "Condividi con un master");
   const m = pagina.locator(".modal");
   await m.getByText("Esclusi, perché tratti da un manuale: Verme di prova").waitFor();
   await m.getByRole("button", { name: "Crea il file con 3 note" }).click();
@@ -3025,7 +3046,7 @@ prova("ogni giocatore ha la sua pagina, e quello che sa uno non lo leggono gli a
   });
   await attendi(1500);
   await nota("Vesna Carta");
-  await qui("button", { hasText: "Pagina del giocatore" }).click();
+  await daMenu(qui(".gdr-fondo"), "Pagina del giocatore");
   await m.getByText("Chi ha spento il faro di carta").waitFor();
   await m.getByRole("button", { name: "Includile" }).click();
   await pagina.locator(".notice", { hasText: "chi interpreta Vesna Carta" }).waitFor();
@@ -3154,6 +3175,45 @@ prova("un appunto rapido, dal comando o da un collegamento, va nella sessione in
   assert.equal(await campo.inputValue(), "Dettato dal telefono");
   assert.equal(await leggi(s), prima);
   await pagina.keyboard.press("Escape");
+});
+
+prova("in vista c'è poco, e il resto si raggiunge: Aggiungi, menu, sezioni che ricordano", async () => {
+  const { dentro, pagina, qui, leggi, attendi, nota } = o;
+  await dentro((n) => n.note.crea("fazione", "Compagnia del Vetro", { genere: "gilda" }));
+  await attendi(1200);
+  await nota("Compagnia del Vetro");
+  // Accanto ad «Aggiungi» al massimo tre proposte; dietro, tutto il resto.
+  assert.ok((await qui(".gdr-aggiungi-qui > .gdr-riga > button").count()) <= 4);
+  await qui(".gdr-tutto").click();
+  assert.ok((await pagina.locator(".suggestion-item").count()) > 25);
+  await pagina.keyboard.press("Escape");
+  // Un campo di un'altra linguetta: ci si arriva col cursore pronto.
+  await qui('[role="tab"]', { hasText: "Collegamenti" }).click();
+  await aggiungiA("Motto");
+  await attendi(700);
+  await pagina.keyboard.type("Fragili mai");
+  await pagina.keyboard.press("Tab");
+  await attendi(1000);
+  assert.match(await leggi("Fazioni/Compagnia del Vetro.md"), /motto: "?Fragili mai/);
+  // Uno che si legge in alto si scrive in alto.
+  await aggiungiA("Descrizione breve");
+  await attendi(700);
+  assert.ok(await dentro(() => !!activeDocument.activeElement?.closest(".gdr-pagina")));
+  await pagina.keyboard.press("Escape");
+  // Una sezione della Home resta come la si lascia, anche riaprendola.
+  const dadi = pagina.locator(".gdr-home .gdr-ripiega", { hasText: "Dadi" });
+  const apri = async () => {
+    await dentro(() => app.workspace.getLeavesOfType("gdr-home").forEach((l) => l.detach()));
+    await attendi(500);
+    await dentro((n) => n.apriHome());
+    await dadi.waitFor();
+  };
+  await apri();
+  assert.equal(await dadi.getAttribute("aria-expanded"), "false");
+  await dadi.click();
+  await pagina.locator(".gdr-home").getByLabel("Formula dei dadi").waitFor();
+  await apri();
+  assert.equal(await dadi.getAttribute("aria-expanded"), "true");
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

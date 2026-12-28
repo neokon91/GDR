@@ -54,7 +54,7 @@ export function DaContinuare({ p }: { p: Nucleo }) {
   const voci = p.indice.abbozzi().slice(0, INVITI);
   if (!voci.length) return null;
   return (
-    <Sezione titolo="Da continuare">
+    <Sezione p={p} titolo="Da continuare">
       <ul class="gdr-voci">
         {voci.map((n) => {
           const tipo = p.config.tipo(n.tipo)!;

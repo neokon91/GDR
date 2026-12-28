@@ -51,7 +51,7 @@ La scheda di un PNG comprende descrizione, obiettivi, paure, relazioni e segreti
 
 ## Schede esistenti
 
-«Numeri del gruppo», nella Home, permette di inserire in un'unica griglia i valori necessari al master quando i giocatori usano già una propria scheda.
+«Numeri del gruppo», nel menu «⋯» accanto a «Il gruppo» nella Home, permette di inserire in un'unica griglia i valori necessari al master quando i giocatori usano già una propria scheda.
 
 ## Tabelle dei tratti
 
@@ -59,4 +59,4 @@ Per sostituire le voci predefinite, creare una nota di tipo Tabella con uno dei 
 
 ## Stampa
 
-«Stampa la scheda» genera un foglio A4. I campi riservati sono esclusi, salvo diversa indicazione.
+«Stampa la scheda», nel menu «⋯» del personaggio, genera un foglio A4. I campi riservati sono esclusi, salvo diversa indicazione.

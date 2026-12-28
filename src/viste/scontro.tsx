@@ -8,9 +8,10 @@ import { Campi } from "./campi";
 import { ChiArriva } from "./chi-arriva";
 import { Turni } from "./turni";
 import { Legami } from "./legami";
+import { scritto } from "./lettura";
 import { Mappa } from "./mappa";
 import { Difficolta, DopoLoScontro } from "./sfida";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, useMondo } from "./comuni";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, useMondo, AltreAzioni, Sezione } from "./comuni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
 
@@ -42,7 +43,49 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
         )}
       </header>
       <Turni p={p} path={path} cc={cc} dati={dati} />
-      <h2 class="gdr-titolo">Partecipanti</h2>
+      <div class="gdr-testa">
+        <h2 class="gdr-titolo">Partecipanti</h2>
+        <AltreAzioni
+          voci={[
+            {
+              icona: "user-plus",
+              titolo: "Aggiungi dal mondo",
+              sotto: "Personaggi e creature già nelle note",
+              fai: () => p.scontri.scegliChi(path),
+            },
+            ...(p.contenuti.voci().length
+              ? [
+                  {
+                    icona: "book-open",
+                    titolo: "Aggiungi dal catalogo",
+                    sotto: "Mostri con le loro statistiche",
+                    fai: () => p.contenuti.consulta(),
+                  },
+                ]
+              : []),
+            ...(p.atlas.api && gruppo.length
+              ? [
+                  {
+                    icona: "users",
+                    titolo: "Porta il gruppo in Atlas",
+                    sotto: "I token dei personaggi",
+                    fai: () => void p.atlas.gruppo(gruppo),
+                  },
+                ]
+              : []),
+            ...(nota && !nota.fm.mappa
+              ? [
+                  {
+                    icona: "map",
+                    titolo: "Scegli la mappa",
+                    sotto: luogo?.fm.mappa ? `Senza, si usa quella di ${luogo.nome}` : "Su cui si svolge lo scontro",
+                    fai: () => p.note.scegliMappa(nota.file),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
       {cc.map((c) => (
         <Riga key={c.i} p={p} path={path} c={c} cambia={cambia} />
       ))}
@@ -59,44 +102,13 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
         fatto={(t) => void p.scontri.schieraScritto(path, t)}
         simili={(t) => p.scontri.simili(t)}
       />
-      <div class="gdr-riga">
-        <button onClick={() => p.scontri.scegliChi(path)}>
-          <Icona nome="user-plus" /> Aggiungi dal mondo
-        </button>
-        {p.contenuti.voci().length > 0 && (
-          <button onClick={() => p.contenuti.consulta()}>
-            <Icona nome="book-open" /> Aggiungi dal catalogo
-          </button>
-        )}
-        {p.atlas.api && gruppo.length > 0 && (
-          <button onClick={() => void p.atlas.gruppo(gruppo)}>
-            <Icona nome="users" /> Porta il gruppo in Atlas
-          </button>
-        )}
-      </div>
       <ChiArriva p={p} path={path} luogo={luogo ?? null} />
       <Difficolta p={p} path={path} cc={cc} />
       <DopoLoScontro p={p} path={path} dati={dati} />
       {nota && tipo && (
-        <Campi
-          p={p}
-          nota={nota}
-          tipo={tipo}
-          altro={
-            nota.fm.mappa
-              ? []
-              : [
-                  {
-                    icona: "map",
-                    titolo: "Mappa",
-                    sotto: luogo?.fm.mappa
-                      ? `Senza, si usa quella di ${luogo.nome}`
-                      : "Mappa su cui si svolge lo scontro",
-                    fai: () => p.note.scegliMappa(nota.file),
-                  },
-                ]
-          }
-        />
+        <Sezione p={p} titolo="Obiettivi, scena ed esito" chiusa={!tipo.campi.some((c) => scritto(c, nota.fm))}>
+          <Campi p={p} nota={nota} tipo={tipo} />
+        </Sezione>
       )}
       <Mappa p={p} path={path} />
       <Legami p={p} path={path} senza={["partecipa"]} />

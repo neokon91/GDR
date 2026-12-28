@@ -9,8 +9,7 @@ import { html } from "../cuore/sito";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { VISTA_PLATEA, type Vetrina } from "../servizi/platea";
-import { AlleCarte } from "./carta";
-import { Icona, Sezione, useMondo } from "./comuni";
+import { Icona, Sezione, useMondo, type AltraAzione } from "./comuni";
 import { Foglio } from "./documento";
 import { Spicchi } from "./orologio";
 import { Riparo } from "./riparo";
@@ -163,7 +162,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
   const orologi = p.tempo.daSeguire(),
     conti = p.tempoReale.tutti();
   return (
-    <Sezione titolo="Schermo dei giocatori">
+    <Sezione p={p} titolo="Schermo dei giocatori">
       <div class="gdr-riga">
         <span>
           {ora ? (
@@ -229,62 +228,68 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
   );
 }
 
-/** Nella scheda: questa nota, o la sua mappa, sullo schermo dei giocatori. */
-export function MostraAiGiocatori({ p, nota }: { p: Nucleo; nota: Nota }) {
+/** Quello che di una nota va ai giocatori: sullo schermo, in chat, su carta. Un documento ha i suoi pulsanti sul foglio. */
+export function perIGiocatori(p: Nucleo, nota: Nota): AltraAzione[] {
   const { platea } = p,
-    // Un documento ha il suo pulsante sopra il foglio; uno fatto solo di un'immagine passa di qui.
-    aiGiocatori = (["nota", "mappa"] as const).filter(
+    puo = (["nota", "mappa"] as const).filter(
       (x) => platea.puo(nota, x) && !(x === "nota" && p.documenti.e(nota) && !nota.fm.immagine),
-    ),
-    carta = p.mazzo.puo(nota);
-  if (!aiGiocatori.length && !carta) return null;
+    );
+  return [
+    ...puo
+      .filter((x) => !platea.mostrata(nota, x))
+      .map((x) => ({
+        icona: "monitor",
+        titolo: x === "mappa" ? "Mostra la mappa ai giocatori" : "Mostra ai giocatori",
+        sotto: platea.soloImmagine(nota)
+          ? "Solo l'immagine: il nome compare quando la nota è pubblicata"
+          : "Sullo schermo dei giocatori",
+        fai: () => void platea.mostra(nota, x),
+      })),
+    ...(puo.includes("mappa")
+      ? [
+          {
+            icona: p.invia.condivide ? "share-2" : "copy",
+            titolo: p.invia.condivide ? "Condividi la mappa" : "Copia la mappa come immagine",
+            sotto: "Con i soli luoghi pubblicati, per la chat del gruppo",
+            fai: () => void p.invia.mappa(nota),
+          },
+        ]
+      : []),
+    ...(p.schede.puo(nota)
+      ? [
+          {
+            icona: "printer",
+            titolo: "Stampa la scheda",
+            sotto: "Foglio A4 per il giocatore, senza i campi riservati",
+            fai: () => p.schede.chiedi(nota),
+          },
+          {
+            icona: "contact",
+            titolo: "Pagina del giocatore",
+            sotto: "File con scheda, testi riservati a lui e note pubblicate",
+            fai: () => p.pagine.chiedi([nota]),
+          },
+        ]
+      : []),
+    ...(p.mazzo.puo(nota)
+      ? [
+          {
+            icona: "wallet-cards",
+            titolo: "Aggiungi alle carte",
+            sotto: "Fra le carte da stampare",
+            attiva: p.mazzo.ha(nota.file.path),
+            fai: () => void p.mazzo.cambia(nota.file.path),
+          },
+        ]
+      : []),
+  ];
+}
+/** Finché i giocatori la vedono, lo si dice e si può togliere: non sta in un menu. */
+export function Mostrata({ p, nota }: { p: Nucleo; nota: Nota }) {
+  if (!(["nota", "mappa"] as const).some((x) => p.platea.mostrata(nota, x))) return null;
   return (
-    <div class="gdr-riga">
-      {aiGiocatori.map((x) =>
-        platea.mostrata(nota, x) ? (
-          <button key={x} class="gdr-piccolo" aria-pressed="true" onClick={() => platea.togli()}>
-            <Icona nome="monitor-off" /> Rimuovi dallo schermo
-          </button>
-        ) : (
-          <button
-            key={x}
-            class="gdr-piccolo"
-            title={platea.soloImmagine(nota) ? "Solo l'immagine: il nome compare quando la nota è pubblicata" : ""}
-            onClick={() => void platea.mostra(nota, x)}
-          >
-            <Icona nome="monitor" /> {x === "mappa" ? "Mostra la mappa ai giocatori" : "Mostra ai giocatori"}
-          </button>
-        ),
-      )}
-      {aiGiocatori.includes("mappa") && (
-        <button
-          class="gdr-piccolo"
-          title="La mappa con i soli luoghi pubblicati, per la chat del gruppo"
-          onClick={() => void p.invia.mappa(nota)}
-        >
-          <Icona nome={p.invia.condivide ? "share-2" : "copy"} />{" "}
-          {p.invia.condivide ? "Condividi la mappa" : "Copia la mappa come immagine"}
-        </button>
-      )}
-      {p.schede.puo(nota) && (
-        <button
-          class="gdr-piccolo"
-          title="Foglio A4 per il giocatore, senza i campi riservati"
-          onClick={() => p.schede.chiedi(nota)}
-        >
-          <Icona nome="printer" /> Stampa la scheda
-        </button>
-      )}
-      {p.schede.puo(nota) && (
-        <button
-          class="gdr-piccolo"
-          title="File per il giocatore: scheda, testi riservati a lui e note pubblicate"
-          onClick={() => p.pagine.chiedi([nota])}
-        >
-          <Icona nome="contact" /> Pagina del giocatore
-        </button>
-      )}
-      {carta && <AlleCarte p={p} id={nota.file.path} />}
-    </div>
+    <button class="gdr-piccolo gdr-inizio" aria-pressed="true" onClick={() => p.platea.togli()}>
+      <Icona nome="monitor-off" /> Rimuovi dallo schermo
+    </button>
   );
 }

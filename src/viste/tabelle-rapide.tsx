@@ -16,7 +16,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
   if (!tt.length) return null;
   const e = p.tabelle.esiti.get(ultima);
   return (
-    <Sezione titolo="Tabelle">
+    <Sezione p={p} titolo="Tabelle" chiusa>
       <div class="gdr-riga">
         {tt.map((t) => (
           <button

@@ -68,7 +68,7 @@ export function Incarichi(props: {
   ];
   if (!missioni.length) return null;
   return (
-    <Sezione titolo="Missioni">
+    <Sezione p={p} titolo="Missioni">
       {missioni.map((n) => (
         <div key={n.file.path} class="gdr-fila">
           <div class="gdr-riga">

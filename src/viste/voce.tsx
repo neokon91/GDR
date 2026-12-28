@@ -1,15 +1,30 @@
 // LA VOCE: la pagina di un'enciclopedia. Sopra l'essenziale, in mezzo il testo di chi scrive, sotto tutto il resto.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
-import { cheCose, leggibile, riguarda, type Campo, type Domanda, type Partenza, type Tipo } from "../cuore/modello";
+import {
+  cheCose,
+  leggibile,
+  perSezione,
+  riguarda,
+  type Campo,
+  type Domanda,
+  type Partenza,
+  type Tipo,
+} from "../cuore/modello";
 import { testo, type Dati } from "../cuore/valori";
+import { ScegliAzione, type Azione } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, ConLink } from "./comuni";
+import { sottoCampo } from "./campi";
 import { useLink } from "./link";
 
-/** Quante domande alla volta: di più sono un modulo. */
+/** Quante domande alla volta: di più sono un modulo. Una nota già avviata ne porta una sola. */
 const ALLA_VOLTA = 3;
+const avviata = (tipo: Tipo, fm: Dati) =>
+  tipo.campi.some(
+    (c) => !["genere", "in_breve"].includes(c.chiave) && !(c.chiave in tipo.nasce) && leggibile(c, fm[c.chiave]),
+  );
 
 /** Come si chiede il genere: è la prima domanda, le altre dipendono da quello. */
 const chiedeGenere = (c: Campo) => (c.etichetta === "Tipo" ? "Che cos'è?" : c.etichetta);
@@ -69,7 +84,7 @@ export function Domande(props: {
   if (!visibili.length && !senzaTesto) return null;
   return (
     <section class="gdr-domande">
-      {visibili.slice(0, ALLA_VOLTA).map(({ domanda, c }) => (
+      {visibili.slice(0, senzaTesto && !avviata(tipo, fm) ? ALLA_VOLTA : 1).map(({ domanda, c }) => (
         <div key={c.chiave}>
           {scrive === c.chiave ? (
             <>
@@ -88,29 +103,91 @@ export function Domande(props: {
   );
 }
 
-/** Da una voce ne nasce un'altra, già collegata: un nome, se si vuole una frase, e si resta qui. */
-export function AggiungiQui({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Tipo }) {
+const IN_VISTA = 3,
+  CAMPI_IN_VISTA = 2;
+/**
+ * Tutto quello che una nota può avere, dietro un pulsante solo: note da creare o collegare, campi, immagini, orologi.
+ * Accanto, le poche cose che le mancano adesso.
+ */
+export function AggiungiQui(props: {
+  p: Nucleo;
+  nota: Nota;
+  tipo: Tipo;
+  /** I campi ancora vuoti che la riguardano, e quali proporre. */
+  campi?: Campo[];
+  mancano?: Campo[];
+  altro?: Azione[];
+  scrivi?: (c: Campo) => void;
+  soloCampi?: boolean;
+}) {
+  const { p, nota, tipo, campi = [], mancano = [], altro = [], scrivi, soloCampi } = props;
   const [che, setChe] = useState<Partenza | null>(null),
     [fatte, setFatte] = useState<Nota[]>([]),
     casa = useRef<HTMLElement>(null);
-  const partenze = tipo.aggiungi.filter(
-    (x) => p.config.tipo(x.tipo) && (!x.per.length || x.per.includes(testo(nota.fm.genere))),
-  );
-  if (!partenze.length) return null;
+  const partenze = soloCampi
+    ? []
+    : tipo.aggiungi.filter((x) => p.config.tipo(x.tipo) && (!x.per.length || x.per.includes(testo(nota.fm.genere))));
+  if (!partenze.length && !campi.length && !altro.length) return null;
+  const legami = p.indice.legami(nota),
+    ce = (x: Partenza) =>
+      legami.some((l) => l.relazione.id === x.relazione && l.inversa === x.inversa && l.altra?.tipo === x.tipo);
+  const spicca = altro.filter((x) => x.spicca).slice(0, 1),
+    scelti = mancano.slice(0, CAMPI_IN_VISTA - spicca.length),
+    proposte = partenze
+      .filter((x) => !ce(x) && x.nome !== che?.nome)
+      .slice(0, IN_VISTA - scelti.length - spicca.length);
+  const comincia = (x: Partenza) => {
+    // Già aperto: chi lo sceglie di nuovo vuole aggiungerne un'altra, e si rimette a scrivere.
+    if (che?.nome === x.nome) casa.current?.querySelector("input")?.focus();
+    else setChe(x);
+  };
+  const tutto = () =>
+    new ScegliAzione(
+      p.app,
+      [
+        ...partenze.map((x) => {
+          const t = p.config.tipo(x.tipo)!;
+          return {
+            icona: t.icona,
+            titolo: x.nome,
+            sotto: `Crea o collega: ${t.nome.toLowerCase()}`,
+            fai: () => comincia(x),
+          };
+        }),
+        ...perSezione(tipo, campi)
+          .flatMap((x) => x.campi)
+          .map((c) => ({
+            icona: "pencil-line",
+            titolo: c.etichetta,
+            sotto: sottoCampo(tipo, c),
+            fai: () => scrivi?.(c),
+          })),
+        ...altro,
+      ],
+      "Cerca che cosa aggiungere",
+    ).open();
   return (
     <section class="gdr-aggiungi-qui" ref={casa}>
       <div class="gdr-riga">
-        <span class="gdr-piano">Crea o collega</span>
-        {partenze.map((x) => (
+        <button class="gdr-piccolo gdr-tutto" onClick={tutto}>
+          <Icona nome="plus" /> Aggiungi
+        </button>
+        {spicca.map((x) => (
+          <button key={x.titolo} class="gdr-lieve gdr-piccolo" title={x.sotto} onClick={x.fai}>
+            <Icona nome={x.icona ?? "plus"} /> {x.titolo}
+          </button>
+        ))}
+        {scelti.map((c) => (
+          <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => scrivi?.(c)}>
+            {c.etichetta}
+          </button>
+        ))}
+        {[...(che ? [che] : []), ...proposte].map((x) => (
           <button
             key={x.nome}
-            class="gdr-piccolo"
+            class="gdr-lieve gdr-piccolo"
             aria-pressed={che?.nome === x.nome}
-            onClick={() => {
-              // Già aperto: chi preme di nuovo vuole aggiungerne un'altra, e si rimette a scrivere.
-              if (che?.nome === x.nome) casa.current?.querySelector("input")?.focus();
-              else setChe(x);
-            }}
+            onClick={() => comincia(x)}
           >
             <Icona nome={p.config.tipo(x.tipo)!.icona} /> {x.nome}
           </button>

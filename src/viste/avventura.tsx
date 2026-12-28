@@ -6,7 +6,7 @@ import { testo } from "../cuore/valori";
 import { FinestraCondividi } from "../finestre/pacco";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Aggiungi, ConLink, Icona, LinkNota } from "./comuni";
+import { Aggiungi, ConLink, Icona, LinkNota, AltreAzioni } from "./comuni";
 
 /** Che cosa lascia dietro di sé quello che è appena finito: si legge al tavolo, e può diventare un fatto del mondo. */
 export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: unknown; annota?: (t: string) => void }) {
@@ -61,6 +61,24 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
     setChiude(false);
     void avventure.concludi(nota, esito);
   };
+  const altre = (
+    <AltreAzioni
+      voci={[
+        {
+          icona: "printer",
+          titolo: "Stampa l'avventura",
+          sotto: "Storia, missioni, avversari, luoghi e finali. Contiene i segreti",
+          fai: () => void p.riepiloghi.avventura(nota),
+        },
+        {
+          icona: "share-2",
+          titolo: "Condividi con un master",
+          sotto: "Un file con l'avventura e le sue note, da aprire in un altro vault",
+          fai: () => new FinestraCondividi(p, nota).open(),
+        },
+      ]}
+    />
+  );
   return (
     <section class="gdr-meccanica">
       {(missioni.length > 0 || sessioni.length > 0) && (
@@ -93,20 +111,6 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
           )}
         </div>
       )}
-      <button
-        class="gdr-lieve gdr-piccolo"
-        title="Una pagina con storia, missioni, avversari, luoghi e finali. Contiene i segreti."
-        onClick={() => void p.riepiloghi.avventura(nota)}
-      >
-        <Icona nome="printer" /> Stampa l'avventura
-      </button>
-      <button
-        class="gdr-lieve gdr-piccolo"
-        title="Un file con l'avventura e le sue note, da aprire in un altro vault"
-        onClick={() => new FinestraCondividi(p, nota).open()}
-      >
-        <Icona nome="share-2" /> Condividi con un master
-      </button>
       {avventure.daChiudere(nota) && !chiude && <p>Tutte le missioni sono concluse. Qual è l'esito dell'avventura?</p>}
       {chiude ? (
         <>
@@ -157,9 +161,11 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
                 </button>
               </>
             )}
+            {altre}
           </div>
         )
       )}
+      {finita && altre}
       {finita && (
         <Effetto
           p={p}

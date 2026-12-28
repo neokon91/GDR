@@ -8,7 +8,17 @@ import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
-import { ConLink, DateDubbie, Icona, LinkNota, Sezione, useMondo, Vista } from "./comuni";
+import {
+  ConLink,
+  DateDubbie,
+  Icona,
+  LinkNota,
+  Sezione,
+  useMondo,
+  Vista,
+  AltreAzioni,
+  type AltraAzione,
+} from "./comuni";
 import { useCopertina } from "./volto";
 import { VoceConVolto, DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
@@ -150,6 +160,54 @@ function Home({ p }: { p: Nucleo }) {
       .recenti(8 + INVITI)
       .filter((n) => !invitate.has(n.file.path))
       .slice(0, 8);
+  const strumenti: AltraAzione[] = [
+    ...(p.contenuti.voci().length
+      ? [
+          {
+            icona: "book-open",
+            titolo: "Catalogo",
+            sotto: "Mostri, incantesimi, oggetti e regole",
+            fai: () => p.contenuti.consulta(),
+          },
+        ]
+      : []),
+    {
+      icona: "table",
+      titolo: "Archivio",
+      sotto: "Tutte le note in tabella",
+      fai: () => void p.apriTabelle(daSfogliare ? nomeVista(daSfogliare) : ""),
+    },
+    ...(svelate
+      ? [
+          {
+            icona: "share-2",
+            titolo: "Sito dei giocatori",
+            sotto: svelate === 1 ? "Una nota pubblicata" : `${svelate} note pubblicate`,
+            fai: () => void p.sito.genera(),
+          },
+        ]
+      : []),
+    ...(giocanti.length
+      ? [
+          {
+            icona: "contact",
+            titolo: "Pagine personali",
+            sotto: "Un file per ogni giocatore",
+            fai: () => p.pagine.chiedi(giocanti),
+          },
+        ]
+      : []),
+    ...(p.mazzo.tutte.length
+      ? [
+          {
+            icona: "wallet-cards",
+            titolo: "Carte da stampare",
+            sotto: p.mazzo.tutte.length === 1 ? "Una carta" : `${p.mazzo.tutte.length} carte`,
+            fai: () => new FinestraMazzo(p).open(),
+          },
+        ]
+      : []),
+  ];
   return (
     <div class="gdr gdr-home">
       <header class={copertina ? "gdr-con-copertina" : ""}>
@@ -170,27 +228,8 @@ function Home({ p }: { p: Nucleo }) {
           <button onClick={() => p.finestraCrea()}>
             <Icona nome="plus" /> Crea
           </button>
-          {p.contenuti.voci().length > 0 && (
-            <button onClick={() => p.contenuti.consulta()}>
-              <Icona nome="book-open" /> Catalogo
-            </button>
-          )}
           <ScegliCampagna p={p} />
-          {p.mazzo.tutte.length > 0 && (
-            <button onClick={() => new FinestraMazzo(p).open()}>
-              <Icona nome="wallet-cards" /> Carte da stampare <small>{p.mazzo.tutte.length}</small>
-            </button>
-          )}
-          {svelate > 0 && (
-            <button onClick={() => void p.sito.genera()}>
-              <Icona nome="share-2" /> Sito dei giocatori <small>{svelate}</small>
-            </button>
-          )}
-          {giocanti.length > 0 && (
-            <button onClick={() => p.pagine.chiedi(giocanti)}>
-              <Icona nome="contact" /> Pagine personali <small>{giocanti.length}</small>
-            </button>
-          )}
+          <AltreAzioni voci={strumenti} />
         </div>
       </header>
       {!q && conMappa?.fm.mappa !== undefined && (
@@ -227,9 +266,6 @@ function Home({ p }: { p: Nucleo }) {
               <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
             </button>
           )}
-          <button class="gdr-piccolo" onClick={() => void p.apriTabelle(daSfogliare ? nomeVista(daSfogliare) : "")}>
-            <Icona nome="table" /> Archivio
-          </button>
         </div>
       )}
       {q ? (
@@ -269,7 +305,7 @@ function Home({ p }: { p: Nucleo }) {
         <div class="gdr-riquadri">
           <DaContinuare p={p} />
           {(recenti.length > 0 || !invitate.size) && (
-            <Sezione titolo="Ultime note">
+            <Sezione p={p} titolo="Ultime note">
               {recenti.length ? (
                 <ul class="gdr-voci">
                   {recenti.map((x) => (
@@ -281,7 +317,7 @@ function Home({ p }: { p: Nucleo }) {
               )}
             </Sezione>
           )}
-          <Sezione titolo="Orologi e questioni aperte">
+          <Sezione p={p} titolo="Orologi e questioni aperte">
             {minacce.map(({ nota, orologio }) => (
               <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
             ))}
@@ -301,7 +337,7 @@ function Home({ p }: { p: Nucleo }) {
           <InArrivo p={p} />
           <Gruppo p={p} />
           {daScrivere.length > 0 && (
-            <Sezione titolo="Note da creare">
+            <Sezione p={p} titolo="Note da creare" chiusa>
               <div class="gdr-riga">
                 {daScrivere.map((d) => (
                   <button key={d.nome} onClick={() => p.finestraCrea(d.nome)}>

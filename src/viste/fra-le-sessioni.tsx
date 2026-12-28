@@ -30,7 +30,7 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
   );
   if (!rapporti.length) return null;
   return (
-    <Sezione titolo="Rapporti del gruppo">
+    <Sezione p={p} titolo="Rapporti del gruppo">
       {debiti.length > 0 && (
         <ul>
           {debiti.map(({ pg, l }, i) => {
@@ -95,7 +95,7 @@ function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: st
   );
   const senza = gruppo.filter((n) => !aperti(n));
   return (
-    <Sezione titolo="Progetti dei personaggi">
+    <Sezione p={p} titolo="Progetti dei personaggi" chiusa={!gruppo.some(aperti)}>
       <p class="gdr-piano">Attività dei personaggi tra una sessione e l'altra: un passo ciascuno.</p>
       {gruppo.filter(aperti).map(uno)}
       {senza.length > 0 && (
@@ -168,7 +168,7 @@ export function FraLeSessioni(props: {
   return (
     <>
       {attive.length > 0 && (
-        <Sezione titolo="Missioni attive">
+        <Sezione p={p} titolo="Missioni attive">
           {attive.map((n) => (
             <div key={n.file.path} class="gdr-fila">
               <div class="gdr-riga">
@@ -181,7 +181,7 @@ export function FraLeSessioni(props: {
         </Sezione>
       )}
       {conDomande.length > 0 && (
-        <Sezione titolo="Domande aperte">
+        <Sezione p={p} titolo="Domande aperte">
           <p class="gdr-piano">Selezionare le domande risolte. Toccare il testo per scrivere la risposta.</p>
           {conDomande.map((n) => (
             <div key={n.file.path} class="gdr-fila">
@@ -192,7 +192,7 @@ export function FraLeSessioni(props: {
         </Sezione>
       )}
       {fazioni.length > 0 && (
-        <Sezione titolo="Turno delle fazioni">
+        <Sezione p={p} titolo="Turno delle fazioni">
           {aDado.length > 0 && (
             <button class="gdr-piccolo" onClick={() => void turno()}>
               <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
@@ -212,7 +212,7 @@ export function FraLeSessioni(props: {
       <Progetti p={p} path={path} annota={annota} />
       <Affetti p={p} path={path} />
       {rifugi.map((n) => (
-        <Sezione key={n.file.path} titolo="Rifugio">
+        <Sezione key={n.file.path} p={p} titolo="Rifugio" chiusa>
           <LinkNota p={p} nota={n} da={path} />
           <Rifugio p={p} nota={n} tipo={p.config.tipo(n.tipo)!} />
         </Sezione>

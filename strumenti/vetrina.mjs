@@ -79,6 +79,8 @@ const incornicia = (immagini, { fondo = true } = {}) =>
   );
 /** `largo`: quanto margine lasciare attorno. */
 const scatto = async (dove, largo = 0) => {
+  // Un avviso che passa in quel momento non è parte della schermata.
+  await dentro(() => document.querySelectorAll(".notice").forEach((x) => x.remove()));
   // In un angolo vuoto: né un suggerimento né un'anteprima.
   await pagina.mouse.move(700, 20);
   await attendi(500);
@@ -447,7 +449,8 @@ await foto("schema", async () => {
 await foto("condividi", async () => {
   await nota("Il faro spento");
   await linguetta("Panoramica");
-  await qui("button", { hasText: "Condividi con un master" }).click();
+  await qui(".gdr-meccanica .gdr-altre").first().click();
+  await pagina.locator(".menu-item", { hasText: "Condividi con un master" }).click();
   await attendi(500);
   return scatto(finestra);
 });

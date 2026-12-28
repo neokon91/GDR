@@ -8,7 +8,7 @@ export function Dadi({ p }: { p: Nucleo }) {
   const base = p.config.modulo?.dado ?? "1d20",
     [f, setF] = useState(base);
   return (
-    <Sezione titolo="Dadi">
+    <Sezione p={p} titolo="Dadi" chiusa>
       <form
         class="gdr-riga"
         onSubmit={(e) => {

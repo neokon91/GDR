@@ -22,6 +22,8 @@ import {
   Sezione,
   useMondo,
   useNome,
+  AltreAzioni,
+  type AltraAzione,
 } from "./comuni";
 import { Elenco, Indizio } from "./elenco";
 import { CampoNota } from "./campo";
@@ -108,6 +110,40 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
     p.sessioni.ricordaFase(path, k);
     setFase(k);
   };
+  const strumenti: AltraAzione[] = [
+    {
+      icona: "layout-dashboard",
+      titolo: "Schermo del master",
+      sotto: "Regole, gruppo, orologi e tabelle in una pagina sola",
+      fai: () => void p.master.apri(),
+    },
+    ...(p.contenuti.voci().length
+      ? [
+          {
+            icona: "book-open",
+            titolo: "Catalogo",
+            sotto: "Mostri, incantesimi, oggetti e regole",
+            fai: () => p.contenuti.consulta(),
+          },
+        ]
+      : []),
+    ...(!Platform.isPhone && !p.note.affiancata()
+      ? [
+          {
+            icona: "columns-2",
+            titolo: "Dividi lo schermo",
+            sotto: "Sessione e note affiancate",
+            fai: () => void p.note.affianca(nota.file, p.qui.luogo()?.file ?? null),
+          },
+        ]
+      : []),
+    {
+      icona: "printer",
+      titolo: "Stampa",
+      sotto: "Pagina per il master, con i segreti",
+      fai: () => void p.riepiloghi.genera(nota),
+    },
+  ];
   return (
     <div class="gdr gdr-sessione" style={{ "--gdr-tinta": "var(--color-cyan)" }}>
       <header class="gdr-testata">
@@ -117,39 +153,12 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
           </span>
           <span class="gdr-riga gdr-comandi-testa">
             <BottoneAnnulla p={p} path={path} />
-            <button
-              class="gdr-lieve gdr-piccolo"
-              title="Pagina da stampare per il master, con i segreti"
-              onClick={() => void p.riepiloghi.genera(nota)}
-            >
-              <Icona nome="printer" /> Stampa
-            </button>
-            {!Platform.isPhone && !p.note.affiancata() && (
-              <button
-                class="gdr-lieve gdr-piccolo"
-                title="Sessione e note affiancate"
-                onClick={() => void p.note.affianca(nota.file, p.qui.luogo()?.file ?? null)}
-              >
-                <Icona nome="columns-2" /> Dividi lo schermo
-              </button>
-            )}
-            {p.contenuti.voci().length > 0 && (
-              <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.consulta()}>
-                <Icona nome="book-open" /> Catalogo
-              </button>
-            )}
-            <button
-              class="gdr-lieve gdr-piccolo"
-              title="Regole, gruppo, orologi e tabelle in una pagina sola"
-              onClick={() => void p.master.apri()}
-            >
-              <Icona nome="layout-dashboard" /> Schermo del master
-            </button>
             {p.atlas.api && (
               <button class="gdr-piccolo" onClick={() => void p.atlas.regia()}>
                 <Icona nome="map" /> Apri sulla mappa
               </button>
             )}
+            <AltreAzioni voci={strumenti} />
           </span>
         </div>
         <Data p={p} nota={nota} />
@@ -216,7 +225,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   return (
     <>
       <Ripresa p={p} nota={nota} inizio={testo(dati.apertura) ? null : apertura} />
-      <Sezione titolo="Proposte dal mondo">
+      <Sezione p={p} titolo="Proposte dal mondo">
         {!proposte.length && (
           <p class="gdr-piano">
             Propone luoghi, conflitti, segreti e missioni del mondo. Al momento non ci sono altri elementi.
@@ -228,7 +237,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
               <LinkNota p={p} nota={x.nota} da={path} /> <small>{x.perche}</small>
               {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
             </div>
-            <button class="gdr-piccolo" onClick={() => void prendi(x)}>
+            <button class="gdr-lieve gdr-piccolo" onClick={() => void prendi(x)}>
               <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
             </button>
           </div>
@@ -247,7 +256,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
         )}
       </Sezione>
       <Rapporti p={p} path={path} scene={scene.map((s) => s.testo)} scena={scena} />
-      <Sezione titolo="Scena iniziale">
+      <Sezione p={p} titolo="Scena iniziale">
         <Apertura p={p} valore={testo(dati.apertura)} scrivi={apertura} />
       </Sezione>
       <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} nuova="Scena possibile" />
@@ -260,7 +269,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
         tutte={segreti}
         nuova="Informazione che il gruppo può scoprire"
       />
-      <Sezione titolo="Note utili">
+      <Sezione p={p} titolo="Note utili">
         <div class="gdr-riga">
           {inGioco.map((l) => (
             <span key={l.link} class="gdr-pastiglia">
@@ -306,7 +315,7 @@ function Apertura({ p, valore, scrivi }: { p: Nucleo; valore: string; scrivi: (t
 function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
   const pronti = p.scontri.pronti(nota);
   return (
-    <Sezione titolo="Scontri">
+    <Sezione p={p} titolo="Scontri">
       {pronti.map((n) => (
         <div key={n.file.path} class="gdr-riga">
           <LinkNota p={p} nota={n} da={path} />
@@ -381,14 +390,16 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
         </Elenco>
       )}
       {minacce.length > 0 && (
-        <Sezione titolo="Orologi">
+        <Sezione p={p} titolo="Orologi">
           {minacce.map(({ nota: n, orologio }) => (
             <Minaccia key={n.file.path} p={p} nota={n} o={orologio} />
           ))}
         </Sezione>
       )}
-      <ProveLunghe p={p} path={path} dati={dati} />
-      <TempoVero p={p} />
+      <div class="gdr-riga gdr-si-aprono">
+        <ProveLunghe p={p} path={path} dati={dati} />
+        <TempoVero p={p} />
+      </div>
       <ScontriPronti p={p} path={path} nota={nota} />
       <Viaggio p={p} prendi={annota} />
       <MosseDelPosto p={p} prendi={annota} />
@@ -410,7 +421,7 @@ function Limiti({ p }: { p: Nucleo }) {
   });
   if (!n || !righe.length) return null;
   return (
-    <Sezione titolo="Limiti del tavolo">
+    <Sezione p={p} titolo="Limiti del tavolo" chiusa>
       {righe.map((r) => (
         <p key={r}>{r}.</p>
       ))}
@@ -432,7 +443,7 @@ function Ripresa({ p, nota, inizio }: { p: Nucleo; nota: Nota; inizio: ((t: stri
   }, [prima?.file.path]);
   if (!prima || !righe.length) return null;
   return (
-    <Sezione titolo="Dalla sessione precedente">
+    <Sezione p={p} titolo="Dalla sessione precedente">
       <ul class="gdr-ripresa">
         {righe.map((r, i) => (
           <li key={i}>
@@ -459,7 +470,7 @@ function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] 
   const nuovi = nomiPropri(righe).filter((n) => !p.indice.cerca(n).length);
   if (!nuovi.length) return null;
   return (
-    <Sezione titolo="Nomi nuovi">
+    <Sezione p={p} titolo="Nomi nuovi">
       {nuovi.map((n) => (
         <div key={n} class="gdr-riga">
           <b>{n}</b> <span class="gdr-piano">crea come</span>
@@ -505,7 +516,7 @@ function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string
       if (nelRiassunto) aggiungi(d, "scene", { testo: riga, fatta: true });
     });
   return (
-    <Sezione titolo="Appunti dei giocatori">
+    <Sezione p={p} titolo="Appunti dei giocatori" chiusa={!righe.length}>
       <textarea
         rows={t ? 5 : 2}
         aria-label="Appunti dei giocatori da aggiungere"
@@ -613,7 +624,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
         </Sezione>
       )}
       <DaiGiocatori p={p} nota={nota} righe={lista(dati.giocatori).map(testo).filter(Boolean)} />
-      <Sezione titolo="Orologi">
+      <Sezione p={p} titolo="Orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Avanza il tempo
         </button>
@@ -628,7 +639,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
         fatto={appunti.some((n) => n.startsWith("**Turno delle fazioni"))}
         annota={annota}
       />
-      <Sezione titolo="Questioni aperte">
+      <Sezione p={p} titolo="Questioni aperte">
         {restano.length ? (
           <ul>
             {restano.map((v, i) => (

@@ -164,7 +164,7 @@ export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => v
   };
   const inRiga = g && `**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`;
   return (
-    <Sezione titolo="Improvvisa">
+    <Sezione p={p} titolo="Improvvisa" chiusa>
       <AlCaso prendi={prendi} />
       <div class="gdr-riga">
         {p.qui.generatori.map((x) => (

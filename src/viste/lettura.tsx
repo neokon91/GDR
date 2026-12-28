@@ -18,9 +18,8 @@ import {
 } from "../cuore/modello";
 import { salienti } from "../cuore/assi";
 import { lista, testo, type Dati, perNome } from "../cuore/valori";
-import type { Azione } from "../finestre/scegli";
 import type { Legame, Nota } from "../servizi/indice";
-import { Altro, scegliCampo } from "./campi";
+import { scegliCampo } from "./campi";
 import { Assi } from "./assi";
 import { RigheDi } from "./rivelazioni";
 import { NonAncora } from "./campagna";
@@ -33,12 +32,16 @@ const CARTE = 4;
 export const scritto = (c: Campo, fm: Dati): boolean =>
   c.tipo === "si_no" ? fm[c.chiave] === true : leggibile(c, fm[c.chiave]) !== "";
 
+/** Se un campo si legge nella metà di sopra di una voce, coi dati e le domande, invece che fra gli approfondimenti. */
+export const inAlto = (p: Nucleo, nota: Nota, tipo: Tipo, c: Campo): boolean =>
+  ["genere", "in_breve", tipo.scheda.citazione, ...tipo.scheda.riga].includes(c.chiave) ||
+  (!p.indice.lettere(nota) && !!tipo.voce?.domande.some((d) => d.campo === c.chiave));
+
 type Props = {
   p: Nucleo;
   nota: Nota;
   tipo: Tipo;
   img: string | null;
-  altro: Azione[];
   /** Il bottone che passa a «Modifica». */
   comando: ComponentChildren;
   /** L'orologio: sta fra le carte e le sezioni. */
@@ -56,7 +59,7 @@ type Props = {
  * Una nota da leggere: solo quello che c'è scritto, nella forma del suo tipo (`scheda` nel modello). Un tocco su un
  * valore lo modifica lì dov'è; quello che manca è una riga di nomi, non un modulo da riempire.
  */
-export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, parte, barra, dove }: Props) {
+export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, barra, dove }: Props) {
   const [scrive, setScrive] = useState("");
   // Quello che si è appena scritto si vede subito, senza aspettare che Obsidian rilegga la nota.
   const [appena, setAppena] = useState<Dati>({});
@@ -73,6 +76,15 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   };
   /** Un sì si spunta e basta; il resto si apre. */
   const comincia = (c: Campo) => (c.tipo === "si_no" ? salva(c, fm[c.chiave] !== true) : setScrive(c.chiave));
+
+  // Un campo scelto da «Aggiungi»: lo apre la metà della scheda in cui sta.
+  useEffect(() => {
+    const { chiede } = p.schermo,
+      c = chiede?.path === path && tipo.campi.find((x) => x.chiave === chiede.chiave);
+    if (!c || (dove && inAlto(p, nota, tipo, c) !== (dove === "sopra"))) return;
+    p.schermo.chiede = null;
+    comincia(c);
+  });
 
   // Ogni campo compare una volta: chi lo prende per primo lo toglie agli altri.
   const presi = new Set(["genere"]);
@@ -93,9 +105,7 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
     riga = prendi(scheda.riga),
     risposte = inVoce ? prendi((tipo.voce?.domande ?? []).map((d) => d.campo)) : [],
     carte = inVoce ? prendi(scheda.forte, CARTE) : carteSubito,
-    resto = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && visto(c)),
-    liberi = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && !visto(c) && riguarda(c, che)),
-    mancano = liberi.filter((c) => diBase(c, che));
+    resto = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && visto(c));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const legami = p.indice.legami(nota);
   /** Le note collegate con queste relazioni, un gruppo per nome: «Contiene» si divide in luoghi, persone, oggetti. */
@@ -213,8 +223,6 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
   const conRacconto = inVoce && p.indice.lettere(nota) > 0;
   const lette = risposte.filter((c) => !risponde(c));
   const risposteLette = lette.length > 0 && <div class="gdr-risposte">{elenco(lette)}</div>;
-  const chieste = new Set(inVoce ? daChiedere(tipo, fm).map((d) => d.campo) : []);
-  const daRiempire = mancano.filter((c) => !(abbozzo && (chieste.has(c.chiave) || c.chiave === "in_breve")));
   const conStemma = scheda.immagine === "stemma",
     ritratto = scheda.immagine === "ritratto" || conStemma,
     componi = () => new FinestraStemma(p, nota).open();
@@ -224,6 +232,23 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
     dove !== "sotto" && nota.tipo === "luogo" && (!fm.esagoni || fm.citta) ? nota : null,
   );
   const conTesto = sezioni.length > 0;
+  /** I temi della linguetta aperta: quelli vuoti si riducono al loro nome. */
+  const temi = (parte?.sezioni ?? []).map((titolo) => {
+      const sua = tipo.sezioni.find((x) => x.titolo === titolo)!,
+        suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []),
+        vuoti = suoi.filter((c) => !visto(c) && riguarda(c, che)),
+        consueti = inVista(vuoti, che, p.indice.usati(tipo.id));
+      return {
+        titolo,
+        scritti: suoi.filter(visto),
+        // Prima quelli che si usano di solito.
+        vuoti: [...consueti, ...vuoti.filter((c) => !consueti.includes(c))],
+        note: collegate(sua.relazioni, true),
+      };
+    }),
+    daAprire = temi.filter((x) => !x.scritti.length && !x.note.length && x.vuoti.length),
+    aggiungiFra = (vuoti: Campo[]) =>
+      vuoti.length === 1 ? comincia(vuoti[0]!) : scegliCampo(p, tipo, vuoti, comincia, false);
   return (
     <>
       {dove !== "sotto" && (
@@ -319,18 +344,21 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
       {barra}
       {dove === "sopra" ? null : parte ? (
         <div class="gdr-dedicata">
-          {parte.sezioni.map((titolo) => {
-            const sua = tipo.sezioni.find((x) => x.titolo === titolo)!;
-            const suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []);
-            const scritti = suoi.filter(visto),
-              vuoti = suoi.filter((c) => !visto(c) && riguarda(c, che)),
-              consueti = inVista(vuoti, che, p.indice.usati(tipo.id)),
-              altri = vuoti.filter((c) => !consueti.includes(c)),
-              note = collegate(sua.relazioni, true);
-            if (!scritti.length && !vuoti.length && !note.length) return null;
-            return (
+          {temi.map(({ titolo, scritti, vuoti, note }) =>
+            scritti.length + note.length ? (
               <section key={titolo}>
-                <h3>{titolo}</h3>
+                <h3>
+                  {titolo}
+                  {vuoti.length > 0 && (
+                    <button
+                      class="gdr-x clickable-icon"
+                      aria-label={`${titolo}: aggiungi un campo`}
+                      onClick={() => aggiungiFra(vuoti)}
+                    >
+                      <Icona nome="plus" />
+                    </button>
+                  )}
+                </h3>
                 {scritti.length > 0 && elenco(scritti)}
                 {note.length > 0 && (
                   <div class="gdr-collegate gdr-affiancate">
@@ -339,27 +367,23 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
                     ))}
                   </div>
                 )}
-                {vuoti.length > 0 && (
-                  <div class="gdr-riga gdr-mancano">
-                    {consueti.map((c) => (
-                      <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
-                        <Icona nome="plus" /> {c.etichetta}
-                      </button>
-                    ))}
-                    {altri.length > 0 && (
-                      <button
-                        class="gdr-lieve gdr-piccolo"
-                        title={altri.map((c) => c.etichetta).join(", ")}
-                        onClick={() => scegliCampo(p, tipo, altri, comincia)}
-                      >
-                        <Icona nome="search" /> Altri {altri.length}
-                      </button>
-                    )}
-                  </div>
-                )}
               </section>
-            );
-          })}
+            ) : null,
+          )}
+          {daAprire.length > 0 && (
+            <div class="gdr-riga gdr-mancano">
+              {daAprire.map(({ titolo, vuoti }) => (
+                <button
+                  key={titolo}
+                  class="gdr-lieve gdr-piccolo"
+                  title={vuoti.map((c) => c.etichetta).join(", ")}
+                  onClick={() => aggiungiFra(vuoti)}
+                >
+                  <Icona nome="plus" /> {titolo}
+                </button>
+              ))}
+            </div>
+          )}
           {parte.pezzi.includes("assi") && <Assi p={p} nota={nota} tipo={tipo} tutti />}
           {mappa}
         </div>
@@ -413,22 +437,6 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
             </div>
           )}
           {mappa}
-          {(daRiempire.length > 0 || (parte === undefined && liberi.length > 0)) && (
-            <div class="gdr-riga gdr-mancano">
-              {daRiempire.length > 0 && <span class="gdr-piano">Da scrivere</span>}
-              {daRiempire.map((c) => (
-                <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => comincia(c)}>
-                  <Icona nome="plus" /> {c.etichetta}
-                </button>
-              ))}
-              {parte === undefined && liberi.length > 0 && (
-                <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, liberi, comincia)}>
-                  <Icona nome="plus" /> Altri campi
-                </button>
-              )}
-            </div>
-          )}
-          <Altro altro={altro} />
         </>
       )}
     </>

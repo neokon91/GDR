@@ -1,4 +1,4 @@
-Le mappe a esagoni permettono di esplorare una regione mostrando ai giocatori solo le zone visitate. Si creano con «Mappa a esagoni» nella nota di una regione, di un luogo naturale o del mondo.
+Le mappe a esagoni permettono di esplorare una regione mostrando ai giocatori solo le zone visitate. Si creano con «Mappa a esagoni», in «Aggiungi», nella nota di una regione, di un luogo naturale o del mondo.
 
 ![Mappa a esagoni](immagini/esagoni.webp)
 
@@ -15,7 +15,8 @@ La dimensione predefinita di 10 km per esagono corrisponde a circa due ore di ma
 ## Modifica
 
 - **Terreno, fiumi e strade:** selezionare lo strumento e trascinare sulla mappa. «Collega i luoghi» traccia le strade lungo il percorso più agevole.
-- **Contenuto degli esagoni:** selezionare un esagono per inserire una descrizione o associare un luogo. «Popola la regione» assegna una scoperta casuale a circa un terzo degli esagoni vuoti.
+- **Dimensioni:** nel menu «⋯», insieme alle azioni di condivisione e ad «Aggiorna la nebbia in Atlas».
+- **Contenuto degli esagoni:** selezionare un esagono per inserire una descrizione o associare un luogo. «Popola la regione», nel menu «⋯», assegna una scoperta casuale a circa un terzo degli esagoni vuoti.
 
 ## Viaggio
 

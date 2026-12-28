@@ -2,7 +2,7 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 
 ## Secondo schermo
 
-«Mostra ai giocatori», disponibile nelle schede e nella sessione, apre una finestra da visualizzare su un televisore o un secondo monitor. Può contenere un'immagine, una mappa, orologi e contatori.
+«Mostra ai giocatori», disponibile nel menu «⋯» delle schede e nella sessione, apre una finestra da visualizzare su un televisore o un secondo monitor. Può contenere un'immagine, una mappa, orologi e contatori.
 
 ## Sito della campagna
 
@@ -18,7 +18,7 @@ Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza c
 
 ## Pagina del giocatore
 
-«Pagina del giocatore», nella scheda di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella Home, le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
+«Pagina del giocatore», nel menu «⋯» di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella Home, le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
 
 ![Pagina del giocatore: contatori e incantesimi](immagini/pagina-giocatore.webp)
 

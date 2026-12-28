@@ -38,12 +38,12 @@ export function InArrivo({ p }: { p: Nucleo }) {
   return (
     <>
       {p.avventure.inCorso().length > 0 && (
-        <Sezione titolo="Avventura in corso">
+        <Sezione p={p} titolo="Avventura in corso">
           <InCorso p={p} />
         </Sezione>
       )}
       {missioni.length > 0 && (
-        <Sezione titolo="Missioni">
+        <Sezione p={p} titolo="Missioni">
           <ul class="gdr-cronologia">
             {missioni.map((n) => (
               <li key={n.file.path}>
@@ -63,7 +63,7 @@ export function InArrivo({ p }: { p: Nucleo }) {
         </Sezione>
       )}
       {eventi.length + conti.length > 0 && (
-        <Sezione titolo="Prossime date">
+        <Sezione p={p} titolo="Prossime date">
           <ul class="gdr-cronologia">
             {conti.map(({ nota, detto, giorno }) => (
               <li key={nota.file.path}>
