@@ -27,7 +27,7 @@ import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
 import { useCopertina, Volto } from "./volto";
-import { ConLink, Icona, LinkNota, prontoDentro, Prova, Quando, Segreto } from "./comuni";
+import { Anni, ConLink, Icona, LinkNota, prontoDentro, Prova, Quando, Segreto } from "./comuni";
 
 const CARTE = 4;
 export const scritto = (c: Campo, fm: Dati): boolean =>
@@ -180,10 +180,15 @@ export function Lettura({ p, nota, tipo, img, altro, comando, children, mappa, p
           <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} />
         )}
         {c.chiave === "stato" && testo(fm.stato_dal) && <small> dal {testo(fm.stato_dal)}</small>}
-        {c.chiave === tipo.data && (
+        {c.chiave === tipo.data ? (
           <>
             {" "}
             <Quando p={p} data={testo(fm[c.chiave])} />
+          </>
+        ) : (
+          <>
+            {" "}
+            <Anni p={p} nota={nota} campo={c.chiave} />
           </>
         )}
       </Valore>

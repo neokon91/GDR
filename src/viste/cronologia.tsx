@@ -10,8 +10,12 @@ const FILA = 25;
 /** Tutto quello che ha una data, in fila, con «oggi» al suo posto. */
 export function Cronologia({ p }: { p: Nucleo }) {
   const [tipo, setTipo] = useState(""),
-    [linea, setLinea] = useState(false);
-  const note = p.indice.nelTempo();
+    [linea, setLinea] = useState(false),
+    accadute = p.indice.nelTempo(),
+    vite = p.tempo.vite(),
+    // Con tante persone le nascite coprirebbero la storia: allora si chiedono.
+    [conVite, setConVite] = useState(accadute.length + vite.length <= FILA * 2);
+  const note: NotaDatata[] = conVite ? [...accadute, ...vite] : accadute;
   const tipi = [...new Set(note.map((n) => n.tipo))].flatMap((id) => p.config.tipo(id) ?? []);
   const { datate, senza } = cronologia(p.config.calendario, tipo ? note.filter((n) => n.tipo === tipo) : note);
   const oggi = p.tempo.oggi();
@@ -29,16 +33,18 @@ export function Cronologia({ p }: { p: Nucleo }) {
   }
   const adessoIn = oggi === null ? null : divisa ? periodo(oggi) : 0;
   if (adessoIn !== null && !periodi.has(adessoIn)) periodi.set(adessoIn, []);
-  if (!note.length)
+  if (!note.length && !vite.length)
     return (
       <p class="gdr-piano">
-        Nessuna data. Compilare «Quando» in un evento o «Entro quando» in una missione, per esempio 12 marzo 1021.
+        Nessuna data. Compilare la data di un evento, la nascita di un personaggio o la fondazione di un luogo, per
+        esempio 12 marzo 1021.
       </p>
     );
   const riga = (n: NotaDatata, quando: string) => (
-    <li key={n.file.path}>
+    <li key={n.file.path + (n.cosa ?? "")}>
       <span class="gdr-quando">{quando}</span>
       <LinkNota p={p} nota={n} />
+      {n.cosa && <small>{n.cosa}</small>}
       {p.tempo.quanto(n.data) && <small>{p.tempo.quanto(n.data)}</small>}
     </li>
   );
@@ -59,6 +65,19 @@ export function Cronologia({ p }: { p: Nucleo }) {
             <Icona nome="chart-gantt" /> Linea del tempo
           </button>
         </div>
+      )}
+      {vite.length > 0 && (
+        <label class="gdr-spunta">
+          <input
+            type="checkbox"
+            checked={conVite}
+            onChange={(e) => {
+              setConVite(e.currentTarget.checked);
+              setTipo("");
+            }}
+          />{" "}
+          Nascite, morti e fondazioni
+        </label>
       )}
       {tipi.length > 1 && (
         <div class="gdr-riga">

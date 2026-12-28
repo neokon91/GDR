@@ -85,6 +85,8 @@ export type Tipo = {
   campi: Campo[];
   /** La proprietà che dice quando: mette la nota nella cronologia. */
   data: string;
+  /** Le proprietà con l'inizio e la fine: nascita e morte, fondazione e scioglimento. */
+  vita: { inizio: string; fine: string } | null;
   /** Se può avere un orologio che avanza. */
   orologio: boolean;
   /** I generi che possono elencare le loro stanze. */
@@ -400,6 +402,15 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   };
 }
 
+/** `vita: [nascita, morte]`: due campi del tipo. */
+function arco(x: unknown, id: string, suoi: Campo[], guai: string[]): Tipo["vita"] {
+  const [inizio = "", fine = ""] = lista(x).map(testo);
+  if (!inizio) return null;
+  for (const k of [inizio, fine])
+    if (k && !suoi.some((c) => c.chiave === k)) guai.push(`${id}: in «vita» il campo «${k}» non esiste`);
+  return { inizio, fine };
+}
+
 const PANNELLI = [
   "campagna",
   "avventura",
@@ -500,6 +511,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       generi,
       campi: suoi,
       data: testo(t.data),
+      vita: arco(t.vita, id, suoi, guai),
       orologio: t.orologio === true,
       stanze: lista(t.stanze).map(testo),
       scheda: forma(t.scheda, id, oggetto(t.campi), guai),

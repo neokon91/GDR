@@ -3,6 +3,7 @@ icona: flag
 cartella: Fazioni
 famiglia: Abitanti
 orologio: true
+vita: [inizio, fine]
 generi:
   regno: stato con un territorio
   famiglia: "casata, clan, dinastia"
@@ -83,7 +84,7 @@ sezioni:
   Territorio: [ha_sede_in, si_trova_in, territorio, controlla, rivendica]
   Rapporti: [verso_di_voi, offre, chiede, alleato_di, serve, -serve, deve_a, -deve_a]
   Conflitti: [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, ritorsioni, tattica, morale, divisione, debolezza]
-  Storia: [origine, dicerie, -ha_creato, -racconta_di]
+  Storia: [inizio, fine, origine, dicerie, -ha_creato, -racconta_di]
   Nella campagna:
     [
       -rapporti,
@@ -111,6 +112,8 @@ assi:
   unita: {}
   tradizione: {}
 campi:
+  inizio: { etichetta: Fondazione }
+  fine: { etichetta: Scioglimento }
   in_breve: { base: true }
   obiettivo: { base: true, segreto: true }
   metodi: { base: true }

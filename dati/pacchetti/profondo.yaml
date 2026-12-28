@@ -10,8 +10,6 @@ campi:
   vita: { etichetta: Longevità, aiuto: "Es. 60 anni" }
   ambito: { etichetta: Domini, aiuto: "Es. mare, tempeste, viaggi" }
   silenzio: { etichetta: Argomento taciuto, segreto: true, aiuto: "Domanda a cui non risponde" }
-  inizio: { etichetta: Inizio, aiuto: "Es. 980" }
-  fine: { etichetta: Fine, aiuto: "Es. 1021" }
   suono: { etichetta: Pronuncia, aiuto: "Suoni caratteristici" }
   scrittura: { etichetta: Scrittura, aiuto: "Alfabeto e supporti" }
   parole: { etichetta: Vocaboli, tipo: lista, aiuto: "Es. seth = mare, oru = casa" }
@@ -218,6 +216,7 @@ tipi:
     cartella: Epoche
     famiglia: Storia e sapere
     data: inizio
+    vita: [inizio, fine]
     scheda:
       colore: orange
       riga: [inizio, fine]

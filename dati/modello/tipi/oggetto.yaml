@@ -2,6 +2,7 @@ nome: Oggetto
 icona: gem
 cartella: Oggetti
 famiglia: Luoghi e cose
+vita: [inizio, fine]
 generi:
   arma: da mischia o a distanza
   protezione: "armatura, scudo, veste"
@@ -42,7 +43,7 @@ sezioni:
   Uso: [uso, potere, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
   Rischi: [prezzo, rimedio, autenticita, -colpisce]
   Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
-  Storia: [origine, viene_da, -ha_creato, dicerie, -racconta_di]
+  Storia: [inizio, fine, origine, viene_da, -ha_creato, dicerie, -racconta_di]
   Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
 assi:
   eccezionalita: {}
@@ -50,6 +51,8 @@ assi:
   legalita: { gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero] }
   notorieta: {}
 campi:
+  inizio: { etichetta: Creazione }
+  fine: { etichetta: Distruzione }
   in_breve: { base: true }
   aspetto: { base: true }
   uso: { per: [strumento, sostanza], base: true }

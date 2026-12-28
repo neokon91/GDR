@@ -1,5 +1,13 @@
 # Novità
 
+## 0.9.0
+
+In preparazione.
+
+- Date di nascita e morte per i personaggi, di fondazione e fine per luoghi, fazioni e oggetti. L'età è calcolata dalla data corrente del mondo.
+- Cronologia: nascite, morti e fondazioni compaiono accanto agli eventi e si possono escludere. L'albero genealogico riporta gli anni.
+- Date da verificare: in «Da completare» e nella scheda sono elencate le date che si contraddicono, per esempio un figlio nato prima del genitore o un evento che coinvolge un personaggio già morto. Ogni segnalazione si può ignorare.
+
 ## 0.8.0
 
 Pagina personale per ogni giocatore e scontri giocabili dal telefono, senza Atlas.

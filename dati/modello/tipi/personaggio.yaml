@@ -3,6 +3,7 @@ icona: user
 cartella: Personaggi
 famiglia: Abitanti
 orologio: true
+vita: [nascita, morte]
 genere: Ruolo nella storia
 generi:
   giocante: personaggio di un giocatore
@@ -12,7 +13,7 @@ generi:
 scheda:
   colore: blue
   immagine: ritratto
-  riga: [ruolo, titolo, eta, pronomi, giocatore, stato, verso_di_voi]
+  riga: [ruolo, titolo, eta, nascita, morte, pronomi, giocatore, stato, verso_di_voi]
   legami: [si_trova_in, guida, fa_parte_di, serve]
   citazione: frase
   forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
@@ -42,7 +43,8 @@ linguette:
   Trama: [Piani, Storia, Nella campagna]
   Statistiche: [Combattimento, incontro, gioco]
 sezioni:
-  Identità: [ruolo, titolo, eta, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
+  Identità:
+    [ruolo, titolo, eta, nascita, morte, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
   Personalità:
     [vuole, crede, tiene, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
   Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
@@ -138,6 +140,8 @@ campi:
   frase: { base: [comparsa] }
   titolo: {}
   eta: {}
+  nascita: { base: [principale] }
+  morte: {}
   pronomi: {}
   abitudini: {}
   addosso: {}

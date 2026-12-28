@@ -5,7 +5,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Volto } from "./volto";
 
-const MISURA = { larga: 104, alta: 104, aria: 16, salto: 44 };
+const MISURA = { larga: 104, alta: 116, aria: 16, salto: 44 };
 
 /** L'albero di famiglia, disegnato dai legami: i figli sotto i genitori, le coppie unite. Un clic apre un parente. */
 export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
@@ -25,6 +25,12 @@ export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
     if (el.current) el.current.scrollLeft = lui + MISURA.larga / 2 - el.current.clientWidth / 2;
   }, [lui]);
   if (!a || !s) return null;
+  /** «980–1021»: gli anni, senza giorno né mese. */
+  const anno = (v: unknown) => (p.tempo.riconosce(testo(v)) ? (/-?\d+$/.exec(testo(v))?.[0] ?? "") : ""),
+    anniDi = (n: Nota) => {
+      const [da, a] = [anno(n.fm.nascita), anno(n.fm.morte)];
+      return da || a ? `${da || "?"}–${a || (testo(n.fm.stato).startsWith("mort") ? "?" : "")}` : "";
+    };
   const chiE = (n: Nota) =>
     a.nonni.includes(n)
       ? "nonni"
@@ -66,6 +72,7 @@ export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
                   {n.nome}
                   {morto && "\u00a0†"}
                 </span>
+                {anniDi(n) && <small>{anniDi(n)}</small>}
               </button>
             );
           })}

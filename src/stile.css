@@ -2112,7 +2112,7 @@ button.gdr-dado {
 .gdr-parente > .gdr-volto > svg {
   position: static;
 }
-.gdr-parente > span:last-child {
+.gdr-parente > .gdr-volto + span {
   display: -webkit-box;
   overflow: hidden;
   font-size: var(--font-ui-smaller);
@@ -3841,4 +3841,24 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 .gdr :is(.gdr-parti, p) + h4,
 .modal .gdr h4 {
   font-size: var(--font-ui-medium);
+}
+.gdr-dubbi {
+  display: grid;
+  gap: var(--size-4-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gdr-dubbi li {
+  display: flex;
+  gap: var(--gdr-spazio);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.gdr-dubbi button {
+  flex: none;
+}
+.gdr-parente small {
+  display: block;
+  color: var(--text-muted);
 }

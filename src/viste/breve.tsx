@@ -4,7 +4,7 @@ import { salienti } from "../cuore/assi";
 import { leggibile, type Campo } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import { ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
+import { Anni, ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
 
 const PROVE = 60;
 /** La scheda intera nella sua nota; quella breve quando la nota è incorporata in un'altra, o nell'anteprima di un link. */
@@ -50,7 +50,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
         {c.chiave === "sapere" && <Prova p={p} nota={nota} />}
       </dt>
       <dd>
-        <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} />
+        <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} /> <Anni p={p} nota={nota} campo={c.chiave} />
       </dd>
     </div>
   );

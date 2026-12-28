@@ -1,6 +1,7 @@
 // TEMPO: che giorno è nel mondo, gli orologi, e che cosa si muove quando i giorni passano.
 import { Notice } from "obsidian";
 import { conAnno, distanza, leggiData, scriviData } from "../cuore/calendario";
+import { dubbi, eta, inAnni, leggiArco, type Arco, type Datata, type Dubbio } from "../cuore/vita";
 import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
 import { ricorda } from "../cuore/meccaniche";
 import { aggiungi } from "../cuore/blocchi";
@@ -50,6 +51,70 @@ export class Tempo {
     const d = leggiData(this.c, scritta);
     const oggi = this.oggi();
     return d && oggi !== null ? distanza(this.c, d, oggi) : "";
+  }
+
+  private arco(n: Nota): Arco {
+    return leggiArco(this.c, n.fm, this.p.config.tipo(n.tipo)?.vita ?? null);
+  }
+  private get adessoData() {
+    const giorno = this.oggi();
+    return giorno === null ? null : ({ giorno, precisione: "giorno" } as const);
+  }
+  /** Gli anni di qualcuno o di qualcosa, e se sono finiti; vuoto se non si può dire. */
+  anni(n: Nota): { quanti: string; finito: boolean } | null {
+    const a = this.arco(n),
+      quanti = eta(this.c, a, this.adessoData);
+    if (quanti === null) return null;
+    return {
+      quanti: inAnni(quanti),
+      finito: !!a.fine && (!this.adessoData || a.fine.giorno <= this.adessoData.giorno),
+    };
+  }
+  /** Inizi e fini come momenti della cronologia: una nascita, una fondazione. I tipi che hanno già una data ci sono da sé. */
+  vite(): NotaDatata[] {
+    return this.p.indice.tutte().flatMap((n) => {
+      const t = this.p.config.tipo(n.tipo);
+      if (!t?.vita || t.data) return [];
+      const { inizio, fine } = t.vita;
+      return [inizio, fine].flatMap((k) => {
+        const data = k ? testo(n.fm[k]) : "",
+          cosa = t.campi.find((c) => c.chiave === k)?.etichetta.toLowerCase() ?? "";
+        return data && this.riconosce(data) ? [{ ...n, data, scade: false, cosa }] : [];
+      });
+    });
+  }
+  /** Le date che si contraddicono: in tutto il mondo, o solo quelle che toccano una nota. */
+  dubbi(di?: Nota): (Dubbio<Nota & Datata> & { chiave: string })[] {
+    const tutte = new Map<string, Nota & Datata>(),
+      carta = (n: Nota) => {
+        const gia = tutte.get(n.file.path);
+        if (gia) return gia;
+        const t = this.p.config.tipo(n.tipo),
+          una = n.tipo === "evento" && n.fm.genere !== "ricorrenza" && t?.data,
+          x = { ...n, arco: this.arco(n), quando: una ? leggiData(this.c, n.fm[una]) : null, legami: [] };
+        tutte.set(n.file.path, x);
+        return x;
+      };
+    const datata = (x: Datata) => !!(x.arco.inizio || x.arco.fine || x.quando),
+      vicine = di ? [di, ...this.p.indice.legami(di).flatMap((l) => l.altra ?? [])] : this.p.indice.tutte();
+    const da = [...new Set(vicine)]
+      .map((n) => ({ n, x: carta(n) }))
+      .filter(({ x }) => datata(x))
+      .map(({ n, x }) => {
+        x.legami = this.p.indice
+          .legami(n)
+          .flatMap((l) => (l.altra && !l.inversa ? [{ id: l.relazione.id, altra: carta(l.altra) }] : []));
+        return x;
+      });
+    return dubbi(this.c, da, this.adessoData)
+      .filter((d) => !di || d.note.some((n) => n.file.path === di.file.path))
+      .map((d) => ({ ...d, chiave: [...d.note.map((n) => n.file.path), d.testo].join("|") }))
+      .filter((d) => !this.p.dati.dateBuone.includes(d.chiave));
+  }
+  /** Va bene così: è un non morto, un viaggio nel tempo, una leggenda. */
+  async vaBene(chiave: string) {
+    this.p.dati.dateBuone = [...this.p.dati.dateBuone, chiave];
+    await this.p.salva();
   }
 
   /** Se è già passata. Una data che non si riconosce, o senza un oggi, vale come passata: chi scrive «fino a» parla di prima. */

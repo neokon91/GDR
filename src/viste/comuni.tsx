@@ -321,6 +321,47 @@ export function Quando({ p, data }: { p: Nucleo; data: string }) {
   return quanto ? <small>{quanto}</small> : null;
 }
 
+/** Accanto a una nascita l'età, accanto a una morte a quanti anni; per il resto, da quanto esiste e quanto è durato. */
+export function Anni({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: string }) {
+  const vita = p.config.tipo(nota.tipo)?.vita,
+    data = testo(nota.fm[campo]);
+  if (!vita || !data || (campo !== vita.inizio && campo !== vita.fine)) return null;
+  if (!p.tempo.riconosce(data)) return <Quando p={p} data={data} />;
+  const a = p.tempo.anni(nota);
+  if (!a || a.finito !== (campo === vita.fine)) return null;
+  return <small>{a.finito ? `${nota.tipo === "personaggio" ? "a" : "dopo"} ${a.quanti}` : a.quanti}</small>;
+}
+/** Le date che si contraddicono, con le note da correggere. */
+export function DateDubbie({ p, dubbi, di }: { p: Nucleo; dubbi: ReturnType<Nucleo["tempo"]["dubbi"]>; di?: Nota }) {
+  return (
+    <ul class="gdr-dubbi">
+      {dubbi.map((d) => (
+        <li key={d.chiave}>
+          <span>
+            {d.note
+              .filter((n) => n.file.path !== di?.file.path)
+              .map((n, i) => (
+                <>
+                  {i > 0 && ", "}
+                  <LinkNota key={n.file.path} p={p} nota={n} />
+                </>
+              ))}
+            {d.note.some((n) => n.file.path !== di?.file.path) ? ": " : ""}
+            {d.testo}
+          </span>
+          <button
+            class="gdr-lieve gdr-piccolo"
+            title="Non segnalare più: la data è corretta"
+            onClick={() => void p.tempo.vaBene(d.chiave)}
+          >
+            Ignora
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** I punti ferita: un numero nuovo, o quanto cambia. «-7» toglie, «+5» cura; mai sotto zero né oltre il massimo. */
 export function PuntiFerita({
   nome,

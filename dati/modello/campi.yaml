@@ -169,6 +169,8 @@ campi:
   ruolo: { etichetta: Occupazione, aiuto: "Es. guardiano del faro" }
   titolo: { etichetta: Titolo, aiuto: "Es. Capitano della Guardia" }
   eta: { etichetta: Età, aiuto: "Es. 40 anni" }
+  nascita: { etichetta: Nascita, aiuto: "Es. 980, oppure 12 marzo 980" }
+  morte: { etichetta: Morte, segreto: true, aiuto: "Es. 1021" }
   pronomi: { etichetta: Pronomi, aiuto: "Es. lei" }
   modi: { etichetta: Voce e modi, segreto: true, aiuto: "Tono, gesti, modo di parlare" }
   frase: { etichetta: Frase tipica, segreto: true, aiuto: "Una battuta da usare al tavolo" }
@@ -214,6 +216,8 @@ campi:
   mezzi: { etichetta: Mezzi, segreto: true, aiuto: "Denaro, uomini, contatti" }
   mestiere: { etichetta: Specializzazione, aiuto: "Es. lavorazione del vetro, alchimia" }
   morale: { etichetta: Morale, tipo: scelta, opzioni: [saldo, incerto, a pezzi], segreto: true }
+  inizio: { etichetta: Inizio, aiuto: "Es. 980" }
+  fine: { etichetta: Fine, aiuto: "Es. 1021" }
   quando: { etichetta: Data, aiuto: "Es. 12 marzo 1021, oppure 1021" }
   perche: { etichetta: Causa reale, segreto: true, aiuto: "Motivo reale dell'evento" }
   posta: { etichetta: Posta in gioco, aiuto: "Es. controllo dello stretto" }

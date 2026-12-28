@@ -28,7 +28,7 @@ Lo stemma è riportato nella mappa dei rapporti e, come sigillo, nei [[documenti
 
 ## Albero genealogico
 
-Le relazioni «Genitore di» e «Ama» producono l'albero genealogico, nella linguetta «Rapporti» dei personaggi. Comprende due generazioni di antenati e due di discendenti; i personaggi non più in vita sono in grigio.
+Le relazioni «Genitore di» e «Ama» producono l'albero genealogico, nella linguetta «Rapporti» dei personaggi. Comprende due generazioni di antenati e due di discendenti; i personaggi non più in vita sono in grigio. Se compilate, sono riportate le date di nascita e di morte.
 
 ![Albero genealogico](immagini/famiglia.webp)
 
@@ -37,6 +37,21 @@ Le relazioni «Genitore di» e «Ama» producono l'albero genealogico, nella lin
 In «Cronologia», nella Home, «Linea del tempo» dispone le note con una data su un asse. Le epoche sono rappresentate come fasce; gli intervalli lunghi senza eventi sono abbreviati. Una linea punteggiata unisce un evento a quelli che ha causato, secondo la relazione «Ha causato».
 
 ![Linea del tempo](immagini/cronologia.webp)
+
+«Nascite, morti e fondazioni» aggiunge o esclude le date dei personaggi, dei luoghi, delle fazioni e degli oggetti.
+
+## Date ed età
+
+I personaggi hanno i campi «Nascita» e «Morte»; luoghi, fazioni e oggetti una data di fondazione o creazione e una di fine. Sono accettati un anno (`980`), un mese (`marzo 980`) o un giorno (`12 marzo 980`), secondo il calendario del mondo. L'età è calcolata dalla data corrente e aggiornata con l'avanzare del tempo.
+
+Le date che si contraddicono sono elencate in «Da completare», nella Home, e nelle schede interessate:
+
+- fine precedente all'inizio, o età indicata diversa da quella calcolata;
+- figlio nato prima del genitore, quando questi aveva meno di dieci anni o oltre un anno dopo la sua morte;
+- relazioni tra personaggi o fazioni non vissuti nello stesso periodo;
+- eventi che coinvolgono chi non esisteva ancora o non esiste più, esterni alla propria epoca o precedenti alla loro causa.
+
+«Ignora» esclude una segnalazione, per esempio nel caso di un non morto. Le date imprecise sono segnalate solo se la contraddizione è certa.
 
 ## Ritratti e immagini
 

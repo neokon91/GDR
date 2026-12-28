@@ -8,7 +8,7 @@ import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
-import { ConLink, Icona, LinkNota, Sezione, useMondo, Vista } from "./comuni";
+import { ConLink, DateDubbie, Icona, LinkNota, Sezione, useMondo, Vista } from "./comuni";
 import { useCopertina } from "./volto";
 import { VoceConVolto, DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
@@ -60,10 +60,18 @@ export class VistaHome extends ItemView {
 
 const PRIME = 12;
 const POCHE = 6;
+type Lacune = ReturnType<Nucleo["indice"]["daCompletare"]>;
+type Dubbi = ReturnType<Nucleo["tempo"]["dubbi"]>;
 /** Quello che manca per giocare, raggruppato per mancanza: un tocco porta alla nota. */
-function DaCompletare({ p, lacune }: { p: Nucleo; lacune: ReturnType<Nucleo["indice"]["daCompletare"]> }) {
+function DaCompletare({ p, lacune, dubbi }: { p: Nucleo; lacune: Lacune; dubbi: Dubbi }) {
   return (
     <div class="gdr-riquadri">
+      {dubbi.length > 0 && (
+        <Sezione titolo="Date da verificare">
+          <DateDubbie p={p} dubbi={dubbi.slice(0, PRIME)} />
+          {dubbi.length > PRIME && <p class="gdr-piano">e altre {dubbi.length - PRIME}</p>}
+        </Sezione>
+      )}
       {lacune.map(({ titolo, note }) => (
         <Sezione key={titolo} titolo={titolo}>
           <div class="gdr-elenco">
@@ -127,7 +135,8 @@ function Home({ p }: { p: Nucleo }) {
             (n) => p.qui.senzaNumeri(n),
             (n) => p.avventure.isolate(n),
           ),
-    quanteLacune = lacune.reduce((n, x) => n + x.note.length, 0);
+    dubbi = p.tempo.dubbi(),
+    quanteLacune = lacune.reduce((n, x) => n + x.note.length, dubbi.length);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),
     // Quelle da continuare sono già elencate prima.
@@ -254,8 +263,8 @@ function Home({ p }: { p: Nucleo }) {
         <Cronologia p={p} />
       ) : vista === "rete" ? (
         <Rete p={p} />
-      ) : vista === "manca" && lacune.length ? (
-        <DaCompletare p={p} lacune={lacune} />
+      ) : vista === "manca" && quanteLacune ? (
+        <DaCompletare p={p} lacune={lacune} dubbi={dubbi} />
       ) : (
         <div class="gdr-riquadri">
           <DaContinuare p={p} />

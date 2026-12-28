@@ -68,7 +68,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 ## Tempo
 
-- **Data:** si imposta nella Home. La Cronologia ordina eventi, missioni, sessioni ed epoche in un elenco o in una linea del tempo.
+- **Data:** si imposta nella Home. La Cronologia ordina eventi, missioni, sessioni ed epoche in un elenco o in una linea del tempo, con nascite, morti e fondazioni.
 - **Orologi:** contatori a segmenti per eventi, fazioni, missioni, luoghi, personaggi e creature, con avanzamento manuale o periodico.
 - **Avanza il tempo:** mostra in anteprima gli effetti su orologi, scadenze, festività e meteo. Per periodi lunghi propone notizie da insediamenti e casate.
 - **Festività:** eventi di tipo «ricorrenza», annuali o con cadenza personalizzata, per esempio «ogni sette anni».

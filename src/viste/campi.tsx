@@ -18,7 +18,7 @@ import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { RigheDi } from "./rivelazioni";
-import { Icona, prontoDentro, Quando, Segreto } from "./comuni";
+import { Anni, Icona, prontoDentro, Quando, Segreto } from "./comuni";
 
 const VUOTO: Record<Campo["tipo"], unknown> = {
   testo: "",
@@ -152,7 +152,11 @@ export function Campi({
             <Icona nome="dices" />
           </button>
         )}
-        {c.chiave === tipo.data && <Quando p={p} data={testo(fm[c.chiave])} />}
+        {c.chiave === tipo.data ? (
+          <Quando p={p} data={testo(fm[c.chiave])} />
+        ) : (
+          <Anni p={p} nota={nota} campo={c.chiave} />
+        )}
         {c.chiave === "genere" && <small>{tipo.generi.find((g) => g.nome === fm.genere)?.descrizione}</small>}
         {!fisso(c) && !leggibile(c, fm[c.chiave]) && (
           <button

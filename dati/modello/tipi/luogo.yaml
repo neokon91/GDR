@@ -3,6 +3,7 @@ icona: map-pin
 cartella: Luoghi
 famiglia: Luoghi e cose
 orologio: true
+vita: [inizio, fine]
 generi:
   regione: territorio che comprende altri luoghi
   insediamento: "villaggio, città, metropoli"
@@ -100,7 +101,7 @@ sezioni:
       -vale_in,
     ]
   Pericoli: [indole, mosse, minaccia, pericolo, evitare, occupanti, reazione, tabu, bottino, -colpisce]
-  Storia: [stato, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
+  Storia: [stato, inizio, fine, origine, era, caduta, resta, dicerie, -ha_creato, -racconta_di]
   Nella campagna:
     [
       campagna,
@@ -173,6 +174,12 @@ campi:
   retro: { per: [edificio] }
   accesso: { per: [edificio, rifugio, dungeon, stanza, rovina, piano], base: true }
   difese: { per: [insediamento, edificio, dungeon, rifugio] }
+  inizio: { per: [regione, insediamento, quartiere, edificio, rifugio, dungeon, rovina, via], etichetta: Fondazione }
+  fine:
+    {
+      per: [regione, insediamento, quartiere, edificio, rifugio, dungeon, rovina, via],
+      etichetta: Abbandono o distruzione,
+    }
   origine: { per: [edificio, rifugio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
   # Che cosa si esplora
   era: { per: [rovina], base: true }

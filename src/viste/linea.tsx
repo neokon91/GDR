@@ -14,6 +14,8 @@ const CARTA = 172,
   EPOCA = 26,
   ASSE = 56;
 const TINTE = ["orange", "cyan", "purple", "pink", "yellow", "blue"];
+/** Una persona può nascere e morire sulla stessa linea: il nome non basta a distinguere i due momenti. */
+const id = (n: NotaDatata) => n.file.path + (n.cosa ? `#${n.cosa}` : "");
 type Datate = ReturnType<typeof cronologia<NotaDatata>>["datate"];
 
 /**
@@ -64,15 +66,15 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
       ...su.posti.map((q) => ({ ...q, y: asse - ASSE / 2 - (q.corsia + 1) * PASSO + 8, su: true })),
       ...giu.posti.map((q) => ({ ...q, y: asse + ASSE / 2 + q.corsia * PASSO, su: false })),
     ],
-    dove = new Map(carte.map((q) => [q.cosa.file.path, q]));
+    dove = new Map(carte.map((q) => [id(q.cosa), q]));
   const cause = carte.flatMap(({ cosa, x }) =>
     p.qui.verso(cosa, "causa").flatMap((n) => {
       const b = dove.get(n.file.path);
-      return b && b.x !== x ? [{ a: cosa.file.path, b: n.file.path, da: x + MARGINE, al: b.x + MARGINE }] : [];
+      return b && b.x !== x ? [{ a: id(cosa), b: n.file.path, da: x + MARGINE, al: b.x + MARGINE }] : [];
     }),
   );
   const legati = new Set(cause.flatMap((k) => (k.a === sopra ? [k.b] : k.b === sopra ? [k.a] : []))),
-    lontano = (id: string) => (legati.size && id !== sopra && !legati.has(id) ? "gdr-lontano" : "");
+    lontano = (chi: string) => (legati.size && chi !== sopra && !legati.has(chi) ? "gdr-lontano" : "");
   // Si apre su oggi: quello che è successo da poco è quello che serve.
   useEffect(() => {
     if (el.current && xOggi !== null) el.current.scrollLeft = xOggi - el.current.clientWidth * 0.6;
@@ -116,7 +118,7 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
         <div class="gdr-asse" style={{ top: `${asse - 1.5}px` }} />
         <svg width={larga} height={alta} aria-hidden="true">
           {carte.map(({ cosa: n, x, y, su: alto }) => (
-            <g key={n.file.path} style={tinta(n)} class={lontano(n.file.path)}>
+            <g key={id(n)} style={tinta(n)} class={lontano(id(n))}>
               <path d={`M${x + MARGINE} ${alto ? y + ALTA : y}V${asse}`} />
               <circle cx={x + MARGINE} cy={asse} r="6" />
             </g>
@@ -141,8 +143,8 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
         )}
         {carte.map(({ cosa: n, x, y }) => (
           <button
-            key={n.file.path}
-            class={`gdr-momento ${lontano(n.file.path)}`}
+            key={id(n)}
+            class={`gdr-momento ${lontano(id(n))}`}
             data-tipo={n.tipo}
             style={{
               ...tinta(n),
@@ -152,16 +154,19 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
               height: `${ALTA}px`,
             }}
             title={testo(n.fm.in_breve) || n.nome}
-            onPointerEnter={(e) => e.pointerType === "mouse" && setSopra(n.file.path)}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setSopra(id(n))}
             onPointerLeave={() => setSopra("")}
-            onFocus={() => setSopra(n.file.path)}
+            onFocus={() => setSopra(id(n))}
             onBlur={() => setSopra("")}
             onClick={() => void p.note.apri(n.file)}
           >
             <Icona nome={p.config.tipo(n.tipo)?.icona ?? "circle"} />
             <span>
               <b>{n.nome}</b>
-              <small>{n.data}</small>
+              <small>
+                {n.data}
+                {n.cosa && `, ${n.cosa}`}
+              </small>
             </span>
           </button>
         ))}

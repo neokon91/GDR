@@ -2969,6 +2969,34 @@ prova("ogni giocatore ha la sua pagina, e quello che sa uno non lo leggono gli a
   assert.doesNotMatch(tutti, /tuo zio|porta sul retro|guardiano/);
 });
 
+prova("le date di nascita danno l'età, e quelle che non tornano si segnalano", async () => {
+  const { dentro, attendi, qui, nota } = o;
+  await dentro(async (n) => {
+    n.dati.oggi = "10 marzo 1021";
+    await n.note.crea("personaggio", "Figlia di gesso", { genere: "comparsa", nascita: "970" });
+    await n.note.crea("personaggio", "Madre di gesso", {
+      genere: "comparsa",
+      nascita: "980",
+      genitore_di: ["[[Figlia di gesso]]"],
+    });
+  });
+  await attendi(1500);
+  await nota("Madre di gesso");
+  await qui(".gdr-scheda", { hasText: "41 anni" }).first().waitFor();
+  await qui(".gdr-dubbi li", { hasText: "il figlio è nato prima del genitore" }).first().waitFor();
+  // Corretta la data, la segnalazione cambia; una che va bene così si ignora.
+  await dentro(() =>
+    app.fileManager.processFrontMatter(
+      app.vault.getAbstractFileByPath("Personaggi/Figlia di gesso.md"),
+      (fm) => void (fm.nascita = "985"),
+    ),
+  );
+  await qui(".gdr-dubbi li", { hasText: "aveva 5 anni" }).getByRole("button", { name: "Ignora" }).click();
+  await qui(".gdr-dubbi").first().waitFor({ state: "detached" });
+  const vite = await dentro((n) => n.tempo.vite().map((x) => `${x.nome}, ${x.cosa}`));
+  assert.ok(vite.includes("Madre di gesso, nascita"));
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

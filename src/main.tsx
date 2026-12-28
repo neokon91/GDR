@@ -88,6 +88,8 @@ type DatiPlugin = {
   mazzo: string[];
   /** Lo schermo del master: regole e note fissate, riquadri che non servono. */
   master: { fissate: string[]; nascosti: string[] };
+  /** Le date che sembrano contraddirsi e vanno bene così. */
+  dateBuone: string[];
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
   /** I nomi grandi coi caratteri da libro antico. */
@@ -123,6 +125,7 @@ export default class Nucleo extends Plugin {
     raccolta: "",
     mazzo: [],
     master: { fissate: [], nascosti: [] },
+    dateBuone: [],
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },

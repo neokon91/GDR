@@ -7,7 +7,7 @@ import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
-import { BottoneAnnulla, Icona, useMondo } from "./comuni";
+import { BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
 import { Tracce } from "./aggiunte";
 import { FinestraStemma } from "../finestre/stemma";
 import { PiantaCitta } from "./citta";
@@ -248,7 +248,8 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   /** Dove sta un pezzo: nella linguetta che lo nomina, altrimenti in Panoramica. */
   const qui = (pezzo: string) =>
     parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
-  const legami = p.indice.legami(nota);
+  const legami = p.indice.legami(nota),
+    dubbi = dove === "sopra" ? [] : p.tempo.dubbi(nota);
   const suiLegami = !!dove && !tipo.uno && aperta === LEGAMI;
   const barra = conLinguette && (
     <Linguette
@@ -431,6 +432,12 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           <Nominate p={p} nota={nota} />
           <Citate p={p} nota={nota} />
         </>
+      )}
+      {!parte && dubbi.length > 0 && (
+        <section class="gdr-meccanica">
+          <h3>Date da verificare</h3>
+          <DateDubbie p={p} dubbi={dubbi} di={nota} />
+        </section>
       )}
       {!parte && p.documenti.e(nota) && (
         <Riparo>
