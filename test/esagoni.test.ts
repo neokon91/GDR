@@ -15,6 +15,7 @@ import {
   scriviEsagoni,
   senzaEsagoni,
   sotto,
+  territori,
   vicini,
 } from "../src/cuore/esagoni";
 
@@ -113,4 +114,24 @@ test("il blocco si aggiunge sotto la scheda e si toglie senza lasciare segni", (
   assert.match(con, /gdr-scheda\n```\n\n```gdr-esagoni\nkm: 5\n```\n\nTesto mio/);
   assert.equal(conEsagoni(con, "km: 9"), con);
   assert.equal(senzaEsagoni(con), nota);
+});
+
+test("un territorio arriva a metà strada fra due padroni, e si ferma al mare", () => {
+  // Una fila sola: le sedi alle due punte, il mare dopo la quinta casella nella seconda prova.
+  const fila = (terreno: string) => leggiEsagoni({ terreno: [terreno] })!,
+    sedi = new Map([
+      ["0101", "nord"],
+      ["0801", "sud"],
+    ]),
+    di = (terreno: string, raggio: number) => {
+      const t = territori(fila(terreno), sedi, raggio);
+      return Array.from({ length: 8 }, (_, k) => (t.get(`0${k + 1}01`) ?? "-")[0]).join("");
+    };
+  assert.equal(di("pppppppp", 0), "n------s");
+  assert.equal(di("pppppppp", 2), "nnn--sss");
+  assert.equal(di("pppppppp", 9), "nnnnssss");
+  assert.equal(di("ppaapppp", 9), "nn--ssss");
+  const svg = disegna(fila("pppppppp"), { per: "master", territori: new Map([["0101", "#123456"]]) });
+  assert.match(svg, /fill="#123456"/);
+  assert.match(svg, /stroke="#123456"/);
 });

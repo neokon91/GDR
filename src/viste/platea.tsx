@@ -1,6 +1,7 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { muto } from "../cuore/esagoni";
 import { STILE_CARTA } from "../cuore/carta";
 import { quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
 import { senzaLink } from "../cuore/modello";
@@ -84,7 +85,7 @@ function Davanti({ p }: { p: Nucleo }) {
           {v.foglio ? (
             <Foglio p={p} html={v.foglio} />
           ) : v.carta ? (
-            <div class="gdr-carta" dangerouslySetInnerHTML={{ __html: v.carta }} />
+            <div class="gdr-carta" dangerouslySetInnerHTML={{ __html: muto(v.carta) }} />
           ) : (
             v.immagine && <img src={v.immagine} alt={v.nome} />
           )}

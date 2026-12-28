@@ -2334,6 +2334,28 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
       (await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"))).terreno.get("0202"),
     );
   assert.equal(await lettera(), "d");
+  // Chi controlla la rocca colora i dintorni, e solo negli anni in cui la controllava.
+  await dentro(async (n) => {
+    await n.note.crea("fazione", "Casa Corvina", { controlla: ["[[Rocca segreta|dal 700 al 750]]"] });
+    await n.note.crea("fazione", "Lega dei Guadi", { controlla: ["[[Rocca segreta|dal 750]]"] });
+  });
+  await e.getByRole("button", { name: "Politica" }).click();
+  const anno = e.getByLabel("Data da mostrare");
+  await anno.fill("720");
+  const tiene = e.locator(".gdr-poteri li", { hasText: "1 luogo" });
+  await tiene.filter({ hasText: "Casa Corvina" }).waitFor();
+  assert.equal(await tiene.count(), 1);
+  await anno.fill("800");
+  await tiene.filter({ hasText: "Lega dei Guadi" }).waitFor();
+  assert.equal(await tiene.count(), 1);
+  assert.ok((await e.locator("[data-id] polygon[fill-opacity='.38']").count()) > 6);
+  await e.getByLabel("Estensione dei territori").selectOption("0");
+  await attendi(300);
+  assert.equal(await e.locator("[data-id] polygon[fill-opacity='.38']").count(), 1);
+  await anno.fill("600");
+  await attendi(300);
+  assert.equal(await tiene.count(), 0);
+  await e.getByRole("button", { name: "Terreno" }).click();
   // Una strada si traccia trascinando, e la gomma la toglie.
   const linee = () =>
     dentro(async (n) => {

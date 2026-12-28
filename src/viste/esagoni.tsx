@@ -8,6 +8,7 @@ import {
   GIORNATA,
   id,
   LETTERE,
+  muto,
   PASSI,
   posto,
   TERRENI,
@@ -18,19 +19,21 @@ import {
   type Lettera,
   type Passo,
 } from "../cuore/esagoni";
+import { leggiData } from "../cuore/calendario";
 import { numero, testo, type Dati } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { aggiungi, intera, senza } from "../cuore/percorsi";
 import { scriviOre, type Linea } from "../servizi/esagoni";
-import { BloccoRotto, BottoneAnnulla, ConLink, Icona, LinkNota, useMondo } from "./comuni";
+import { BloccoRotto, BottoneAnnulla, ConLink, Icona, LinkNota, useMondo, useNome } from "./comuni";
+import { SceltaAnno } from "./in-data";
 import { useLink } from "./link";
 import { Terreno } from "./viaggio";
 
 /** Ogni volta che la nota cambia Obsidian rifà il blocco: come lo si stava usando resta qui. */
 type Colore = Lettera | typeof VUOTA | Linea;
-type Uso = { modo: Modo; scelto: string; colore: Colore };
+type Uso = { modo: Modo; scelto: string; colore: Colore; data?: string; raggio?: number };
 const LINEE: [Linea, string, string][] = [
   ["fiumi", "waves", "Fiume"],
   ["vie", "route", "Strada"],
@@ -50,6 +53,7 @@ type PropsMappa = {
   /** Dipingendo: gli esagoni toccati da quando si preme a quando si lascia. */
   dipinto?: (quali: string[]) => void;
   colore?: Colore;
+  territori?: Map<string, string>;
 };
 const FRECCE: Record<string, (c: number, r: number) => [number, number]> = {
   ArrowLeft: (c, r) => [c - 1, r],
@@ -57,7 +61,7 @@ const FRECCE: Record<string, (c: number, r: number) => [number, number]> = {
   ArrowUp: (c, r) => [c, r - 1],
   ArrowDown: (c, r) => [c, r + 1],
 };
-function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore }: PropsMappa) {
+function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore, territori }: PropsMappa) {
   const [bozza, setBozza] = useState<Set<string>>(new Set()),
     preso = useRef<Set<string> | null>(null);
   // Quello che si sta dipingendo si vede subito; si scrive una volta sola, alla fine.
@@ -92,8 +96,10 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore }: PropsMa
   const svg = p.esagoni.disegna(nota, vista, {
     per: "master",
     scelto,
+    ...(territori && { territori }),
     ...(attorno && g.qui && { attorno: { di: g.qui, passi: attorno } }),
   });
+  const [chiama, nome] = useNome(`Mappa a esagoni di ${nota.nome}. Le frecce spostano la scelta.`);
   const chi = (e: Event, x?: number, y?: number) => {
     const el =
       x === undefined || y === undefined
@@ -112,37 +118,40 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore }: PropsMa
     preso.current = null;
   };
   return (
-    <div
-      ref={el}
-      class={`gdr-esagoni-mappa ${dipinto ? "gdr-si-dipinge" : ""} ${attorno ? "gdr-attorno" : ""}`}
-      onScroll={(e) =>
-        !attorno && dove.set(chiave, { qui: g.qui, x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })
-      }
-      tabIndex={0}
-      role="application"
-      aria-label={`Mappa a esagoni di ${nota.nome}. Le frecce spostano la scelta.`}
-      onClick={(e) => {
-        const i = !dipinto && chi(e);
-        if (i) scegli(i);
-      }}
-      onPointerDown={(e) => {
-        if (!dipinto || e.button) return;
-        preso.current = new Set();
-        passa(e);
-      }}
-      onPointerMove={passa}
-      onPointerUp={lascia}
-      onPointerLeave={lascia}
-      onPointerCancel={lascia}
-      onKeyDown={(e) => {
-        const f = FRECCE[e.key];
-        if (!f) return;
-        e.preventDefault();
-        const i = id(...f(...posto(centro || id(0, 0))));
-        if (cE(g, i)) scegli(i);
-      }}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <>
+      {nome}
+      <div
+        ref={el}
+        class={`gdr-esagoni-mappa ${dipinto ? "gdr-si-dipinge" : ""} ${attorno ? "gdr-attorno" : ""}`}
+        onScroll={(e) =>
+          !attorno && dove.set(chiave, { qui: g.qui, x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })
+        }
+        tabIndex={0}
+        role="application"
+        {...chiama}
+        onClick={(e) => {
+          const i = !dipinto && chi(e);
+          if (i) scegli(i);
+        }}
+        onPointerDown={(e) => {
+          if (!dipinto || e.button) return;
+          preso.current = new Set();
+          passa(e);
+        }}
+        onPointerMove={passa}
+        onPointerUp={lascia}
+        onPointerLeave={lascia}
+        onPointerCancel={lascia}
+        onKeyDown={(e) => {
+          const f = FRECCE[e.key];
+          if (!f) return;
+          e.preventDefault();
+          const i = id(...f(...posto(centro || id(0, 0))));
+          if (cE(g, i)) scegli(i);
+        }}
+        dangerouslySetInnerHTML={{ __html: muto(svg) }}
+      />
+    </>
   );
 }
 
@@ -274,7 +283,69 @@ function Marcia({ p, nota, g }: { p: Nucleo; nota: Nota; g: Griglia }) {
   );
 }
 
-type Modo = "esplora" | "terreno" | "misure";
+type Modo = "esplora" | "politica" | "terreno" | "misure";
+/** Quanti esagoni attorno a un luogo segue chi lo controlla, finché non si sceglie altro. */
+const RAGGIO = 2,
+  RAGGI = [0, 1, 2, 3, 5, 8];
+/** Chi controlla che cosa, in un anno a scelta. */
+function Politica(props: {
+  p: Nucleo;
+  chi: { nota: Nota; colore: string; luoghi: number }[];
+  anni: number[];
+  quando: string;
+  vai: (x: string) => void;
+  raggio: number;
+  estendi: (r: number) => void;
+}) {
+  const { p, chi, anni, quando, vai, raggio, estendi } = props,
+    c = p.config.calendario,
+    data = leggiData(c, quando),
+    [min = 0, max = 0] = anni;
+  return (
+    <>
+      {anni.length > 0 && (
+        <SceltaAnno
+          scritta={quando}
+          vai={vai}
+          anno={data ? Math.floor(data.giorno / c.anno) : max}
+          min={min}
+          max={max}
+        />
+      )}
+      {quando && !data && (
+        <p class="gdr-errore">Data non riconosciuta dal calendario: è mostrata la situazione attuale.</p>
+      )}
+      <div class="gdr-riga">
+        <ul class="gdr-poteri">
+          {chi.map((x) => (
+            <li key={x.nota.file.path} class={x.luoghi ? "" : "gdr-senza-luoghi"}>
+              <i style={{ background: x.colore }} />
+              <LinkNota p={p} nota={x.nota} />
+              <small class="gdr-piano">
+                {x.luoghi > 1 ? `${x.luoghi} luoghi` : x.luoghi ? "1 luogo" : "nessun luogo"}
+              </small>
+            </li>
+          ))}
+        </ul>
+        <label title="Esagoni attorno a ogni luogo controllato. Dove due territori si incontrano il confine è a metà">
+          <span class="gdr-piano">Estensione</span>{" "}
+          <select
+            class="dropdown"
+            aria-label="Estensione dei territori"
+            value={String(raggio)}
+            onChange={(e) => estendi(Number(e.currentTarget.value))}
+          >
+            {RAGGI.map((x) => (
+              <option key={x} value={String(x)}>
+                {x === 0 ? "solo i luoghi" : x === 1 ? "1 esagono" : `${x} esagoni`}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </>
+  );
+}
 /** Nella nota della regione. */
 export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
@@ -286,7 +357,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
         return usi.get(path)!;
       }),
     setModo = (modo: Modo) => usa({ modo }),
-    setScelto = (scelto: string) => usa({ scelto, modo: "esplora" }),
+    setScelto = (scelto: string) => usa({ scelto, modo: modo === "politica" ? modo : "esplora" }),
     setColore = (colore: Uso["colore"]) => usa({ colore });
   const nota = p.indice.nota(path),
     attiva = p.campagne.attiva()?.file.path,
@@ -296,6 +367,12 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
   if (!g) return <p class="gdr-piano">Mappa vuota: mancano le righe del terreno.</p>;
   const mostrati = p.platea.mostrata(nota, "esagoni"),
     vuote = g.colonne * g.righe - g.terreno.size;
+  const politica = modo === "politica",
+    poteri = p.esagoni.poteri(nota, g),
+    quando = uso.data ?? p.dati.oggi,
+    raggio = uso.raggio ?? RAGGIO,
+    data = leggiData(p.config.calendario, quando),
+    chi = politica ? p.esagoni.politica(nota, g, data, raggio) : null;
   const linguetta = (k: Modo, icona: string, nome: string) => (
     <button class="gdr-piccolo" aria-pressed={modo === k} onClick={() => setModo(modo === k ? "esplora" : k)}>
       <Icona nome={icona} /> {nome}
@@ -310,6 +387,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
         </span>
         <span class="gdr-riga">
           <BottoneAnnulla p={p} path={path} />
+          {(poteri.length > 0 || politica) && linguetta("politica", "flag", "Politica")}
           {linguetta("terreno", "paintbrush", "Terreno")}
           {linguetta("misure", "settings-2", "Dimensioni")}
         </span>
@@ -356,12 +434,24 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           </div>
         </div>
       )}
+      {chi && (
+        <Politica
+          p={p}
+          chi={chi.chi}
+          anni={p.esagoni.anni(nota, g)}
+          quando={quando}
+          vai={(data) => usa({ data })}
+          raggio={raggio}
+          estendi={(raggio) => usa({ raggio })}
+        />
+      )}
       {modo === "misure" && <Misure p={p} nota={nota} g={g} fatto={() => setModo("esplora")} />}
       <Mappa
         p={p}
         nota={nota}
         g={g}
-        scelto={modo === "esplora" ? scelto : ""}
+        scelto={modo === "esplora" || politica ? scelto : ""}
+        {...(chi && { territori: chi.territori })}
         scegli={setScelto}
         {...(modo === "terreno" && {
           dipinto: (q: string[]) =>
@@ -369,7 +459,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           colore,
         })}
       />
-      {modo === "esplora" &&
+      {(modo === "esplora" || (politica && scelto)) &&
         (scelto && cE(g, scelto) ? (
           <Dettaglio key={scelto} p={p} nota={nota} g={g} i={scelto} />
         ) : (

@@ -240,6 +240,28 @@ export function ore(km: number, terreno: string, passo: Passo, massimo = ""): nu
   return Math.max(0.5, Math.round((km / VELOCE[va]) * 2) / 2);
 }
 
+// --- Territori ---
+/** Fin dove arriva chi controlla un posto: gli esagoni più vicini a una sua sede che a quelle di altri. Il mare li ferma. */
+export function territori(
+  g: Pick<Esagoni, "colonne" | "righe" | "terreno">,
+  sedi: Map<string, string>,
+  raggio: number,
+): Map<string, string> {
+  const out = new Map(sedi);
+  let giro = [...sedi.keys()].sort();
+  for (let k = 0; k < raggio && giro.length; k++) {
+    const dopo: string[] = [];
+    for (const i of giro)
+      for (const x of vicini(g, i)) {
+        if (out.has(x) || g.terreno.get(x) === "a") continue;
+        out.set(x, out.get(i)!);
+        dopo.push(x);
+      }
+    giro = dopo;
+  }
+  return out;
+}
+
 // --- Riempire ---
 export const caso = (seme: number) => {
   let a = seme >>> 0 || 1;
@@ -420,6 +442,8 @@ export type Vista = {
   /** Solo questo esagono e quelli attorno, fino a tanti passi. */
   attorno?: { di: string; passi: number };
   titolo?: string;
+  /** Il colore di chi controlla ogni esagono. */
+  territori?: Map<string, string>;
 };
 const uno = (n: number) => Math.round(n * 10) / 10;
 /** Una linea che passa per i centri, con le curve morbide. Il fiume si ferma dove il mare comincia. */
@@ -435,6 +459,23 @@ function curva(l: string[], alMare: boolean, serpeggia = false): string {
   for (let i = 1; i < p.length - 1; i++) d += `Q${p[i]!.map(uno).join(" ")} ${mezzo(p[i]!, p[i + 1]!)}`;
   if (p.length === 2 && alMare) return `${d}L${mezzo(p[0]!, p[1]!)}`;
   return alMare ? d : `${d}L${p.at(-1)!.map(uno).join(" ")}`;
+}
+
+/** La tinta di un esagono, e il confine sui lati dove comincia qualcun altro. */
+function suolo(chi: Map<string, string>, g: Esagoni, i: string): string {
+  const colore = chi.get(i)!,
+    [x, y] = centro(i),
+    lati = vicini(g, i)
+      .filter((j) => chi.get(j) !== colore)
+      .map((j) => {
+        const [a, b] = centro(j),
+          n = Math.hypot(a - x, b - y),
+          // Il lato in comune sta a metà fra i due centri; un filo più dentro, così due confini non si coprono.
+          [mx, my] = [(a - x) * 0.46, (b - y) * 0.46],
+          [px, py] = [(-(b - y) / n) * R * 0.47, ((a - x) / n) * R * 0.47];
+        return `M${uno(mx - px)} ${uno(my - py)}L${uno(mx + px)} ${uno(my + py)}`;
+      });
+  return `<polygon points="${ANGOLI}" fill="${colore}" fill-opacity=".38"/>${lati.length ? `<path d="${lati.join("")}" stroke="${colore}" stroke-width="3" stroke-linecap="round"/>` : ""}`;
 }
 
 export function disegna(g: Esagoni, v: Vista): string {
@@ -471,7 +512,7 @@ export function disegna(g: Esagoni, v: Vista): string {
         l && !nascosto
           ? `<path d="${SEGNI[l]}" fill="none" stroke="#4d4636" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`
           : ""
-      }${!giocatori && !visto ? `<polygon points="${ANGOLI}" fill="#f7f2e4" fill-opacity=".45"/>` : ""}${
+      }${!giocatori && !visto ? `<polygon points="${ANGOLI}" fill="#f7f2e4" fill-opacity=".45"/>` : ""}${v.territori?.has(i) ? suolo(v.territori, g, i) : ""}${
         giocatori
           ? ""
           : `<text y="-17" text-anchor="middle" font-size="7" fill="#4d4636" fill-opacity=".75">${i}</text>`
@@ -532,6 +573,9 @@ export function disegna(g: Esagoni, v: Vista): string {
       "",
     )}${v.scelto && visibili.has(v.scelto) ? attorno(v.scelto, "#1f5fbf", 2.6) : ""}${g.qui && visibili.has(g.qui) ? attorno(g.qui, "#8c2f1b", 3.4) : ""}${nomi.join("")}</svg>`;
 }
+
+/** Dentro Obsidian il nome lo dice chi la contiene: su un SVG `aria-label` manda in errore i suoi suggerimenti. */
+export const muto = (svg: string): string => svg.replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
 
 // --- Il blocco nella nota ---
 /** Mette la mappa a esagoni sotto la scheda. Se c'è già, la nota resta com'è. */

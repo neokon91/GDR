@@ -137,6 +137,32 @@ export class Tempo {
       });
     });
   }
+  /** Un luogo e i posti in cui sta, dal più vicino. */
+  private attornoA(luogo: Nota): Nota[] {
+    const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
+    return [luogo, ...(r ? this.p.indice.catena(luogo, r) : [])];
+  }
+  /** Tutti quelli che hanno controllato un luogo, o un posto in cui sta, più piccolo di `fino`. */
+  padroni(luogo: Nota, fino: Nota): Carica[] {
+    const giro = this.attornoA(luogo),
+      k = giro.findIndex((x) => x.file === fino.file);
+    return (k < 0 ? giro : giro.slice(0, k)).flatMap((x) => this.cariche(x, "controlla"));
+  }
+  /** Chi controllava un luogo in una data; senza data, adesso. Una città senza padrone segue la sua contea. */
+  padrone(luogo: Nota, fino: Nota, d: Data | null): Nota | null {
+    if (d && esisteva(this.c, this.arco(luogo), d) === "no") return null;
+    const tutte = this.padroni(luogo, fino);
+    return (d ? inCarica(this.c, tutte, d) : tutte.filter((x) => !x.legame.finito))[0]?.nota ?? null;
+  }
+  /** Le date in cui un luogo nasce, finisce o cambia padrone. */
+  passaggi(luogo: Nota, fino: Nota): Data[] {
+    const a = this.arco(luogo);
+    return [
+      a.inizio,
+      a.fine,
+      ...this.padroni(luogo, fino).flatMap((x) => [leggiData(this.c, x.periodo.dal), leggiData(this.c, x.periodo.al)]),
+    ].filter((d): d is Data => !!d);
+  }
   /** Il mondo in una certa data: chi c'era, quanti anni aveva, chi guidava che cosa. */
   nel(d: Data) {
     const senza = new Map<string, number>(),

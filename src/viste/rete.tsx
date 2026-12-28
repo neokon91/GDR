@@ -4,7 +4,7 @@ import { nomeDa } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { iniziali } from "./volto";
-import { Icona, LinkNota } from "./comuni";
+import { Icona, LinkNota, useNome } from "./comuni";
 
 const TIPI = ["fazione", "personaggio"];
 /** Su un foglio stretto ci stanno meno nomi, scritti più grandi. */
@@ -99,6 +99,7 @@ export function Rete({ p }: { p: Nucleo }) {
         })),
     };
   }, [chiave]);
+  const [chiama, nome] = useNome("Mappa dei rapporti");
   const quanti = new Set(tutti.flatMap((x) => [x.a, x.b])).size,
     acceso = centro || sopra,
     vicini = new Set(archi.flatMap((x) => (x.a === acceso ? [x.b] : x.b === acceso ? [x.a] : []))),
@@ -189,13 +190,14 @@ export function Rete({ p }: { p: Nucleo }) {
           <i class="gdr-amico" /> alleati <i class="gdr-ostile" /> nemici <i /> altri rapporti
         </span>
       </div>
+      {nome}
       {archi.length ? (
         <svg
           viewBox={`-8 -8 ${mappa.w + 16} ${mappa.h + 16}`}
           class={acceso ? "gdr-acceso" : ""}
           style={{ maxHeight: `${Math.round((mappa.h + 16) * 1.25)}px` }}
           role="group"
-          aria-label="Mappa dei rapporti"
+          {...chiama}
           onClick={() => setCentro("")}
         >
           {mappa.isole.map(

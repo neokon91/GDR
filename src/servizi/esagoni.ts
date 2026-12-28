@@ -18,6 +18,7 @@ import {
   scriviEsagoni,
   senzaEsagoni,
   terrenoDi,
+  territori,
   VUOTA,
   type Casella,
   type Esagoni as Griglia,
@@ -27,7 +28,8 @@ import {
 } from "../cuore/esagoni";
 import { aggiungi, fiumi, intera, senza, strade, viaggio } from "../cuore/percorsi";
 import { iconaDi } from "../cuore/segnaposti";
-import { testo } from "../cuore/valori";
+import type { Data } from "../cuore/calendario";
+import { perNome, testo } from "../cuore/valori";
 import { ScegliNota, eVoce } from "../finestre/scegli";
 import type Nucleo from "../main";
 import { disegnaPng } from "./invia";
@@ -41,6 +43,8 @@ const DINTORNI = { km: 10, colonne: 15, righe: 12 };
 const POSTI = ["regione", "natura", "piano"];
 /** Quanti punti del PNG per ogni punto del disegno, quando va in Atlas. */
 const FITTO = 3;
+/** Sulla carta chiara della mappa, in ogni tema. */
+const TINTE = ["#7b3fa0", "#c2410c", "#1d4ed8", "#be185d", "#0f766e", "#a16207", "#334155", "#4d7c0f"];
 
 export class EsagoniDelMondo {
   constructor(private p: Nucleo) {}
@@ -269,6 +273,40 @@ export class EsagoniDelMondo {
         await this.casella(n, g, i, { luogo: p.note.link(f, n.file.path), ...(nuova && { testo: "" }) });
       });
     }).open();
+  }
+
+  // --- Chi comanda ---
+  /** Chi ha controllato almeno un luogo di questa mappa, in qualunque anno: a ognuno il suo colore, sempre lo stesso. */
+  poteri(n: Nota, g: Griglia): { nota: Nota; colore: string }[] {
+    const chi = new Map<string, Nota>();
+    for (const i of this.abitati(n, g))
+      for (const c of this.p.tempo.padroni(this.luogo(n, g, i)!, n)) chi.set(c.nota.file.path, c.nota);
+    return [...chi.values()].sort(perNome).map((nota, k) => ({ nota, colore: TINTE[k % TINTE.length]! }));
+  }
+  /** Il primo e l'ultimo anno in cui qui qualcosa passa di mano; oggi, se è più avanti. */
+  anni(n: Nota, g: Griglia): number[] {
+    const { tempo, config } = this.p,
+      oggi = tempo.oggi(),
+      giorni = this.abitati(n, g).flatMap((i) => tempo.passaggi(this.luogo(n, g, i)!, n).map((d) => d.giorno)),
+      anni = [...giorni, ...(oggi === null ? [] : [oggi])].map((x) => Math.floor(x / config.calendario.anno));
+    return anni.length ? [Math.min(...anni), Math.max(...anni)] : [];
+  }
+  /** Di chi è ogni esagono in una data, e quanti luoghi tiene ognuno, anche chi non ne ha più. Senza una data, adesso. */
+  politica(n: Nota, g: Griglia, d: Data | null, raggio: number) {
+    const poteri = this.poteri(n, g),
+      colore = new Map(poteri.map((x) => [x.nota.file.path, x.colore])),
+      sedi = new Map<string, string>(),
+      quanti = new Map<string, number>();
+    for (const i of this.abitati(n, g)) {
+      const di = this.p.tempo.padrone(this.luogo(n, g, i)!, n, d)?.file.path;
+      if (!di) continue;
+      sedi.set(i, di);
+      quanti.set(di, (quanti.get(di) ?? 0) + 1);
+    }
+    return {
+      territori: new Map([...territori(g, sedi, raggio)].map(([i, di]) => [i, colore.get(di)!])),
+      chi: poteri.map((x) => ({ ...x, luoghi: quanti.get(x.nota.file.path) ?? 0 })),
+    };
   }
 
   // --- Viaggiare ---

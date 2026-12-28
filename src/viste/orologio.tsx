@@ -14,12 +14,8 @@ export function Spicchi({ o }: { o: Orologio }) {
     return `${50 + 46 * Math.cos(a)} ${50 + 46 * Math.sin(a)}`;
   };
   return (
-    <svg
-      class={`gdr-orologio ${o.fermato ? "gdr-fermo" : ""}`}
-      viewBox="0 0 100 100"
-      role="img"
-      aria-label={`${o.passi} passi su ${o.totali}${o.fermato ? ", fermato" : ""}`}
-    >
+    <svg class={`gdr-orologio ${o.fermato ? "gdr-fermo" : ""}`} viewBox="0 0 100 100" role="img">
+      <title>{`${o.passi} passi su ${o.totali}${o.fermato ? ", fermato" : ""}`}</title>
       {o.totali === 1 ? (
         <circle cx="50" cy="50" r="46" class={o.passi ? "pieno" : ""} />
       ) : (

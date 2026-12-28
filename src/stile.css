@@ -3866,7 +3866,7 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   display: grid;
   gap: var(--gdr-spazio);
 }
-.gdr .gdr-in-data > .gdr-riga > input[type="text"] {
+.gdr .gdr-scelta-anno > input[type="text"] {
   flex: none;
   width: 9rem;
   text-align: center;
@@ -3934,4 +3934,28 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
 }
 .gdr-a-capo .setting-item-control {
   flex-wrap: wrap;
+}
+.gdr-poteri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1) var(--size-4-3);
+}
+.gdr .gdr-poteri {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gdr .gdr-poteri > li {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+  margin: 0;
+}
+.gdr-poteri i {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 2px;
+}
+.gdr-senza-luoghi {
+  opacity: 0.55;
 }

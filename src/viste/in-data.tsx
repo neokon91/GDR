@@ -17,6 +17,45 @@ const NOMI: Record<string, [string, string]> = {
   epoca: ["epoca", "epoche"],
 };
 
+/** Un anno, un mese o un giorno: si scrive, o si scorre. */
+export function SceltaAnno(props: {
+  scritta: string;
+  vai: (x: string) => void;
+  anno: number;
+  min: number;
+  max: number;
+}) {
+  const { scritta, vai, anno, min, max } = props;
+  return (
+    <div class="gdr-riga gdr-scelta-anno">
+      <button class="gdr-x clickable-icon" aria-label="Anno precedente" onClick={() => vai(String(anno - 1))}>
+        <Icona nome="chevron-left" />
+      </button>
+      <input
+        type="text"
+        aria-label="Data da mostrare"
+        title="Un anno, un mese o un giorno del calendario"
+        value={scritta}
+        onInput={(e) => vai(e.currentTarget.value)}
+      />
+      <button class="gdr-x clickable-icon" aria-label="Anno successivo" onClick={() => vai(String(anno + 1))}>
+        <Icona nome="chevron-right" />
+      </button>
+      {max > min && (
+        <input
+          type="range"
+          class="gdr-cresce"
+          aria-label="Anno"
+          min={min}
+          max={max}
+          value={anno}
+          onInput={(e) => vai(e.currentTarget.value)}
+        />
+      )}
+    </div>
+  );
+}
+
 /** Il mondo in un anno qualsiasi: chi era in vita e quanti anni aveva, chi guidava ogni fazione, che cosa era appena successo. */
 export function InData({ p, datate }: { p: Nucleo; datate: ReturnType<typeof cronologia<NotaDatata>>["datate"] }) {
   const c = p.config.calendario,
@@ -67,32 +106,7 @@ export function InData({ p, datate }: { p: Nucleo; datate: ReturnType<typeof cro
     : [];
   return (
     <div class="gdr-in-data">
-      <div class="gdr-riga">
-        <button class="gdr-x clickable-icon" aria-label="Anno precedente" onClick={() => vai(String(anno - 1))}>
-          <Icona nome="chevron-left" />
-        </button>
-        <input
-          type="text"
-          aria-label="Data da mostrare"
-          title="Un anno, un mese o un giorno del calendario"
-          value={scritta}
-          onInput={(e) => vai(e.currentTarget.value)}
-        />
-        <button class="gdr-x clickable-icon" aria-label="Anno successivo" onClick={() => vai(String(anno + 1))}>
-          <Icona nome="chevron-right" />
-        </button>
-        {max > min && (
-          <input
-            type="range"
-            class="gdr-cresce"
-            aria-label="Anno"
-            min={min}
-            max={max}
-            value={anno}
-            onInput={(e) => vai(e.currentTarget.value)}
-          />
-        )}
-      </div>
+      <SceltaAnno scritta={scritta} vai={vai} anno={anno} min={min} max={max} />
       {!mondo ? (
         <p class="gdr-errore">
           Data non riconosciuta dal calendario. Es. {anno} oppure {p.tempo.esempio()}
