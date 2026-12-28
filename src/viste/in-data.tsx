@@ -44,7 +44,6 @@ export function SceltaAnno(props: {
       {max > min && (
         <input
           type="range"
-          class="gdr-cresce"
           aria-label="Anno"
           min={min}
           max={max}

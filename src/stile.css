@@ -3866,6 +3866,10 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-hea
   display: grid;
   gap: var(--gdr-spazio);
 }
+.gdr-scelta-anno > input[type="range"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
 .gdr .gdr-scelta-anno > input[type="text"] {
   flex: none;
   width: 9rem;

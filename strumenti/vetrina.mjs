@@ -583,6 +583,26 @@ await foto("esagoni", async () => {
   await attendi(600);
   return scatto(x, 14);
 });
+await foto("politica", async () => {
+  await schermo(1180, 1300);
+  await dentro(async (n) => {
+    const trova = (x) => n.indice.tutte().find((y) => y.nome === x);
+    for (const [chi, che] of [
+      ["Gilda del sale", ["[[Porto Morgana|dal 940]]"]],
+      ["Corsari di Cenere", ["[[Grotte di cenere|dal 1003]]"]],
+      ["Casa Morel", ["[[Taverna del Rombo|dal 880]]", "[[Porto Morgana|dal 880 al 940]]"]],
+    ])
+      await n.note.cambiaFm(trova(chi).file, (fm) => void (fm.controlla = che));
+    await new Promise((ok) => setTimeout(ok, 1200));
+  });
+  await nota("Costa Bassa");
+  const x = qui(".gdr-esagoni");
+  await x.getByRole("button", { name: "Politica" }).click();
+  await x.getByLabel("Estensione dei territori").selectOption("3");
+  await x.scrollIntoViewIfNeeded();
+  await attendi(600);
+  return scatto(x, 14);
+});
 await schermo(1180, 860);
 await foto("contenuto", async () => {
   await comando("contenuto");

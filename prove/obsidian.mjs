@@ -33,11 +33,6 @@ export async function apri(esistente = "") {
   const lavoro = mkdtempSync(join(tmpdir(), "gdr-prova-"));
   const vault = esistente || join(lavoro, "vault");
   if (!esistente) cpSync("dist/vault", vault, { recursive: true });
-  // La visita guidata di Atlas coprirebbe lo schermo alla prima mappa.
-  writeFileSync(
-    join(vault, ".obsidian", "plugins", "atlas-vtt", "data.json"),
-    JSON.stringify({ onboarding: { enabled: false, completed: { welcome: true }, tokenImported: false } }),
-  );
   mkdirSync(join(lavoro, "cfg", "obsidian"), { recursive: true });
   writeFileSync(
     join(lavoro, "cfg", "obsidian", "obsidian.json"),

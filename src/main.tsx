@@ -253,6 +253,7 @@ export default class Nucleo extends Plugin {
       this.registerEvent(
         this.app.workspace.on(e as "quit", () => {
           void this.atlas.preparaModelli();
+          this.atlas.menuDeiToken();
           this.avvisa();
         }),
       );
@@ -285,6 +286,7 @@ export default class Nucleo extends Plugin {
       await this.manutenzione.aggiornaModello();
       await this.manutenzione.aggiornaTabelle();
       await this.atlas.preparaModelli();
+      this.atlas.menuDeiToken();
       await this.contenuti.avvisaSeVecchio();
       await this.azgaar.carica();
       this.pronto = true;
@@ -294,6 +296,7 @@ export default class Nucleo extends Plugin {
   }
   onunload() {
     this.atlas.chiudiRegia();
+    this.atlas.togliMenu();
     window.clearTimeout(this.attesa);
     this.agganci.ferma();
     this.manutenzione.ferma();

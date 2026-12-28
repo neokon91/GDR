@@ -24,7 +24,7 @@ Questi punti vanno verificati a ogni aggiornamento di Atlas, la cui API è ancor
 Suddivisione delle responsabilità:
 
 - **GDR** gestisce il mondo, la preparazione, il calcolo della difficoltà, le resistenze e le ricompense.
-- **Atlas** gestisce iniziativa, turni, punti ferita e condizioni durante il combattimento. L'API 0.24 non espone questi dati: a fine scontro GDR li legge dal file della scena.
+- **Atlas** gestisce iniziativa, turni, punti ferita e condizioni durante il combattimento. L'API di Atlas 0.25 non espone questi dati: a fine scontro GDR li legge dal file della scena.
 - **Statblock:** i personaggi di D&D sono statblock nativi di Atlas. Le proprietà in italiano sono lette da entrambi i plugin tramite il modello in `dati/atlas/`.
 - **Missioni:** usano le stesse proprietà di Atlas e nascono nascoste ai giocatori.
 - **Dadi:** i tiri usano i dadi 3D di Atlas, se disponibile. I tiri con esito di successo o fallimento sono eseguiti dal plugin.

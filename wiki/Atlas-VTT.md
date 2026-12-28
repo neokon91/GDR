@@ -8,7 +8,8 @@
 2. Premere «Porta in Atlas» e scegliere la mappa o il foglio a quadretti.
 3. Nel pannello di Atlas, premere Invio e fare clic sul punto della mappa in cui collocare i token.
 4. Per modificare i punti ferita, selezionare un token, fare clic sulla barra e digitare una variazione, per esempio `-7`. Le condizioni si applicano dal menu contestuale.
-5. Al termine, premere «Concludi lo scontro» nella nota: GDR rileva i token a zero punti ferita e aggiorna le schede dei personaggi.
+5. Nel menu contestuale di un token, «Apri la nota» apre la nota del personaggio o della creatura.
+6. Al termine, premere «Concludi lo scontro» nella nota: GDR rileva i token a zero punti ferita e aggiorna le schede dei personaggi.
 
 ## Mappe
 

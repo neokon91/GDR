@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       versione:
-        description: "Versione di Atlas, per esempio 0.25.0. Vuoto: l'ultima, anche beta"
+        description: "Versione di Atlas, per esempio 0.26.0. Vuoto: l'ultima, anche beta"
 
 permissions:
   contents: read

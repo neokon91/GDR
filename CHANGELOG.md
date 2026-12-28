@@ -5,10 +5,14 @@
 In preparazione.
 
 - Appunto rapido: un comando apre un campo di testo da qualunque nota e salva nella sessione in corso. Si può aggiungere alla barra di navigazione di Obsidian.
+- Mappa politica: nelle mappe a esagoni, «Politica» mostra i territori di chi controlla i luoghi, in un anno a scelta. L'estensione è regolabile e il mare fa da confine.
+- Atlas VTT 0.25: nuovi anelli per i token, inventari e più turni per round. Nel menu di un token, «Apri la nota» apre la nota del personaggio o della creatura.
 - Collegamenti per il telefono, nelle impostazioni: aprono l'appunto rapido, la sessione in corso o lo schermo del master da un'icona della schermata Home. Il testo ricevuto da un collegamento è salvato solo dopo la conferma.
 
 **Correzioni**
 
+- Nella Cronologia, il cursore dell'anno non raggiungeva la fine della barra.
+- Passando il puntatore su orologi, mappe a esagoni e mappa dei rapporti, Obsidian registrava un errore nella console.
 - L'impostazione «Caratteri antichi» era visibile solo con più raccolte di Atlas.
 
 ## 0.9.0

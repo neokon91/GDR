@@ -141,6 +141,14 @@ prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra
   await attendi(1500);
   const pedine = await dentro((n) => n.atlas.api.tokens.list().map((t) => t.name));
   assert.deepEqual(pedine.sort(), ["Corsaro", "Corsaro", "Corsaro", "Voss"]);
+  // Dal menu di un token si apre la sua nota.
+  await pagina.keyboard.press("Escape");
+  await pagina.mouse.click(mappa.x + mappa.width / 2, mappa.y + mappa.height / 2, { button: "right" });
+  await pagina.getByText("Apri la nota", { exact: true }).last().click();
+  await attendi(1200);
+  assert.match(await dentro(() => app.workspace.getActiveFile()?.path ?? ""), /(Corsaro|Voss)\.md$/);
+  await dentro(async (n, scena) => n.note.apri(app.vault.getAbstractFileByPath(scena), true), scena);
+  await attendi(1500);
   await dentro((n) => n.atlas.regia());
   const regia = pagina.locator(".gdr-regia");
   await regia.waitFor();

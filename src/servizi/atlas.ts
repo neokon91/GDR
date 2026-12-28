@@ -38,6 +38,9 @@ type CosaDisegna = {
   art: { src: string | null; onChoose: () => void };
   onChange: (values: Dati) => void;
 };
+/** Un token sulla mappa. `assetId` è quello della libreria da cui viene, da Atlas 0.25. */
+type SullaMappa = { id: string; name: string; assetId?: string };
+type VoceMenu = { title: string; icon?: string; onClick(token: SullaMappa): void };
 type Raccolta = { id: string; name: string; systemId?: string | null };
 /** Lo strato che Atlas mette sopra una sua mappa per i pannelli degli altri plugin. */
 type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
@@ -47,7 +50,8 @@ type Api = {
   collections: { list(): readonly Raccolta[]; defaultId(): string | null };
   tokens?: {
     cellSize?(): number | null;
-    list(): readonly { id: string; name: string }[];
+    list(): readonly SullaMappa[];
+    addMenuItem?(voce: VoceMenu): () => void;
     onChange(f: () => void): () => void;
   };
   statblocks?: { sheet(el: HTMLElement, cosa: CosaDisegna): StatblockAtlas };
@@ -583,11 +587,34 @@ export class Atlas {
     const via = [api?.playerView.onHandoutChange?.(f), api?.tokens?.onChange(f)];
     return () => via.forEach((x) => x?.());
   }
+  private viaMenu: (() => void) | null = null;
+  /** Nel menu di ogni token, la sua nota. Si richiama quando Atlas arriva o se ne va. */
+  menuDeiToken() {
+    this.togliMenu();
+    this.viaMenu =
+      this.api?.tokens?.addMenuItem?.({
+        title: "Apri la nota",
+        icon: "file-text",
+        onClick: (t) => void this.apriDi(t),
+      }) ?? null;
+  }
+  togliMenu() {
+    this.viaMenu?.();
+    this.viaMenu = null;
+  }
+  /** La nota di un token: quella del suo statblock, o quella che porta il suo nome. */
+  private async apriDi(t: SullaMappa) {
+    let path = "";
+    for (const r of t.assetId ? this.raccolte() : [])
+      path ||= (await this.api?.libraryTokens.list(r.id))?.find((x) => x.id === t.assetId)?.statblockPath ?? "";
+    const nota = this.p.note.file(path) ?? this.conNome([t])[0]?.file;
+    if (nota) await this.p.note.apri(nota, true);
+    else new Notice(`Nessuna nota collegata a «${t.name}».`);
+  }
   /** Le note di chi sta sulla mappa aperta, riconosciute dal nome del token: «Goblin 2» è il Goblin. */
-  sullaMappa(): Nota[] {
-    const nomi = new Set(
-      (this.api?.tokens?.list() ?? []).flatMap((t) => [piano(t.name), piano(t.name.replace(/\s*#?\d+$/, ""))]),
-    );
+  sullaMappa = (): Nota[] => this.conNome(this.api?.tokens?.list() ?? []);
+  private conNome(token: readonly SullaMappa[]): Nota[] {
+    const nomi = new Set(token.flatMap((t) => [piano(t.name), piano(t.name.replace(/\s*#?\d+$/, ""))]));
     return this.p.indice
       .tutte()
       .filter(
