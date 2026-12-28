@@ -487,8 +487,7 @@ await foto("cronologia", async () => {
   await attendi(900);
   return scatto(qui(".gdr-linea"), 10);
 });
-await foto("incantesimo", async () => {
-  await schermo(1180, 860);
+const incantatore = async () => {
   await dentro(async (n) => {
     const t = n.indice.tutte().find((x) => x.nome === "Tobia Quercia");
     await n.agganci.tutti(t, {
@@ -497,6 +496,10 @@ await foto("incantesimo", async () => {
     });
   });
   await attendi(900);
+};
+await foto("incantesimo", async () => {
+  await schermo(1180, 860);
+  await incantatore();
   await nota("Tobia Quercia");
   await linguetta("Statistiche");
   await qui(".gdr-magia")
@@ -682,6 +685,41 @@ const copertina = async (computer, telefono) => {
   await salva("copertina", [await scatto()], { fondo: false });
   await dentro(() => document.getElementById("copertina").remove());
 };
+await foto("pagina-giocatore", async () => {
+  await incantatore();
+  const dove = await dentro(async (n) => {
+    const chi = n.indice.gruppo().find((x) => x.nome === "Tobia Quercia");
+    await app.vault.process(
+      app.vault.getAbstractFileByPath("Luoghi/Porto Morgana.md"),
+      (t) => `${t.trimEnd()}\n\n## Per Tobia\n\nIl simbolo sul molo è lo stesso inciso sul medaglione di tua madre.\n`,
+    );
+    await new Promise((ok) => setTimeout(ok, 1500));
+    return (await n.pagine.crea([chi], false, false))[0];
+  });
+  await schermo(390, 844);
+  await dentro(async (_, dove) => {
+    const f = document.body.createEl("iframe", { attr: { id: "pagina" } });
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#fff";
+    const letto = new Promise((ok) => (f.onload = ok));
+    f.srcdoc = await app.vault.adapter.read(dove);
+    await letto;
+    f.contentDocument.documentElement.style.scrollbarWidth = "none";
+  }, dove);
+  await attendi(800);
+  const uno = await scatto();
+  await dentro(() => {
+    const d = document.getElementById("pagina").contentDocument,
+      magia = [...d.querySelectorAll("details")].find((x) => /^\s*Incantesimi/.test(x.innerText));
+    magia.open = true;
+    magia.querySelector("details").open = true;
+    magia.scrollIntoView();
+  });
+  await attendi(500);
+  const due = await scatto();
+  await dentro(() => document.getElementById("pagina").remove());
+  await schermo(1180, 860);
+  return [uno, due];
+});
 let computer = "";
 await foto("copertina", async () => {
   await casa();
@@ -709,6 +747,34 @@ await foto("telefono", async () => {
     await copertina(computer, viste[0]);
   }
   return viste;
+});
+await foto("telefono-scontro", async () => {
+  await dentro(() => app.emulateMobile(true));
+  await attendi(8000);
+  // Su un telefono vero Atlas non c'è: qui si spegne.
+  await dentro(() => app.plugins.disablePluginAndSave("atlas-vtt"));
+  await attendi(1500);
+  await schermo(390, 844);
+  await pagina.addStyleTag({ content: ".status-bar{display:none!important}" });
+  await dentro(async (n) => {
+    const f = await n.note.crea("scontro", "Lupi al valico");
+    await n.scontri.schieraScritto(f.path, "Lupo invernale x2");
+    await n.scontri.schieraScritto(f.path, "Lupo x3");
+    await app.workspace.getLeaf().openFile(f);
+  });
+  await attendi(2000);
+  for (const [chi, quanto] of [
+    ["Lupo invernale 1", "-23"],
+    ["Lupo 2", "-11"],
+  ]) {
+    await qui(`input[aria-label="PF di ${chi}"]`).fill(quanto);
+    await pagina.keyboard.press("Enter");
+    await attendi(900);
+  }
+  const uno = await scatto();
+  await qui('button[aria-label="Lupo invernale: azioni"]').click();
+  await attendi(700);
+  return [uno, await scatto()];
 });
 console.log(o.errori.filter((e) => /gdr-nucleo/.test(e)).join("\n"));
 await o.chiudi();

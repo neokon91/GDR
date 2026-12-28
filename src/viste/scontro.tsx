@@ -200,7 +200,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
               ora = c.pf[k] ?? max;
             return (
               <label key={k} class={ora ? "" : "gdr-caduto"}>
-                <span>{c.quanti === "1" ? "PF" : k + 1}</span>
+                <span>{c.quanti === "1" ? "PF" : `n. ${k + 1}`}</span>
                 <PuntiFerita nome={nome} adesso={ora} max={max} scrivi={(poi) => segna(k, poi)} />
               </label>
             );

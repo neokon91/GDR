@@ -16,6 +16,8 @@ Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza c
 
 «Pagina del giocatore», nella scheda di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella Home, le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
 
+![Pagina del giocatore: contatori e incantesimi](immagini/pagina-giocatore.webp)
+
 | Sezione             | Contenuto                                                                   |
 | ------------------- | --------------------------------------------------------------------------- |
 | Solo per te         | Testi riservati a quel giocatore                                            |
