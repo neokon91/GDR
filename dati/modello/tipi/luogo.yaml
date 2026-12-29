@@ -119,26 +119,44 @@ sezioni:
       -in_gioco,
     ]
 assi:
+  # Dove vive una comunità
   ordine_sociale: { per: [regione, insediamento, quartiere] }
   apertura: { per: [regione, insediamento, quartiere] }
-  tradizione: { per: [regione, insediamento, quartiere] }
-  selvaggio: { per: [regione, rovina, natura, via] }
+  innovazione: { per: [regione, insediamento, quartiere] }
   fortificazione: { per: [insediamento] }
+  sicurezza: { per: [regione, insediamento, quartiere, natura, via, piano] }
+  # Quanto è rimasto alla natura
+  civilta:
+    per: [regione, rovina, natura, via]
+    generi:
+      regione: [mai abitata, rari accampamenti, villaggi sparsi, ben abitata, ogni palmo coltivato]
+      rovina: [inghiottita dalla vegetazione, invasa dai rovi, erba tra le pietre, sgombrata, curata come un giardino]
+      natura: [mai esplorato, rari passaggi, qualche riparo, sfruttato, trasformato dall'uomo]
+      via: [traccia appena visibile, sentiero di caccia, pista battuta, strada con locande, strada cittadina]
   integrita:
     per: [edificio, rifugio, dungeon, stanza, rovina, via]
     generi:
+      stanza: [crollata, pericolante, danneggiata, solida, intatta]
       via: [interrotta, quasi impraticabile, dissestata, ben tenuta, lastricata e sorvegliata]
       rovina: [poche pietre, muri isolati, struttura riconoscibile, in parte agibile, sorprendentemente intatta]
   affollamento:
     per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via]
     generi:
       insediamento: [abbandonato, più case che abitanti, abitato il giusto, affollato, trabocca oltre le mura]
+      quartiere: [case vuote, strade quiete, vivace, affollato, ressa continua]
+      edificio: [vuoto, pochi frequentatori, viavai regolare, sempre pieno, si fatica a entrare]
+      rifugio: [nessuno, solo il gruppo, qualche ospite, al completo, sovraffollato]
       dungeon:
         [nessuno da secoli, qualche creatura isolata, alcune zone occupate, presidiato, una guarnigione per piano]
+      stanza: [vuota, una sola presenza, qualche presenza, piena, stipata]
+      rovina: [nessuno, visite rare, qualche occupante, abitata stabilmente, un villaggio fra le macerie]
       via: [nessuno in vista, un viandante al giorno, traffico moderato, carri in fila, ressa continua]
-  sicurezza: { per: [regione, insediamento, quartiere, natura, via] }
   sovrannaturale: {}
-  notorieta: {}
+  # Una stanza la conosce chi conosce l'edificio.
+  notorieta:
+    gradi:
+      [nessuno sa che esiste, lo conoscono in pochi, ne parlano i viaggiatori, celebre nella regione, celebre ovunque]
+    per: [-stanza]
 campi:
   in_breve: { base: true }
   atmosfera: { base: true }

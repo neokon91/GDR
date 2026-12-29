@@ -77,11 +77,24 @@ assi:
   aggressivita: {}
   intelletto:
     generi:
-      costrutto: [esegue un solo ordine, segue istruzioni, si adatta, ragiona, ha una volontà propria]
+      costrutto:
+        {
+          poli: [Automatismo, Volontà],
+          gradi: [esegue un solo ordine, segue istruzioni, si adatta, ragiona, ha una volontà propria],
+        }
       non morto: [solo fame, ripete i gesti di un tempo, ricorda qualcosa, ragiona e parla, più lucido che in vita]
-  socialita: {}
+      umanoide: [solo istinto, poche parole, astuzia pratica, cultura e strategia, mente superiore]
+  socialita:
+    generi:
+      costrutto:
+        {
+          poli: [Esemplare unico, In serie],
+          gradi: [esemplare unico, una coppia, una squadra, un reparto, un esercito],
+        }
+      umanoide: [vive in disparte, un nucleo familiare, un clan, una tribù organizzata, un popolo]
   visibilita: {}
-  innaturale: {}
+  # Un costrutto non è naturale per definizione, e per un popolo la domanda non si pone.
+  innaturale: { per: [-costrutto, -umanoide] }
 campi:
   unica: { base: true }
   in_breve: { base: true }

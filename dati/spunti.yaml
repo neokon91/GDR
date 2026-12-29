@@ -88,7 +88,7 @@ luogo:
     - "[ordine_sociale<3] il pozzo è custodito da chi lo ha preso per ultimo"
     - "[ordine_sociale>3] un nome cancellato dal registro, e nessuno osa chiedere"
     - "[apertura<3] un matrimonio con una persona venuta da fuori"
-    - "[tradizione<3] il vecchio rito va celebrato, ma manca chi lo sa fare"
+    - "[innovazione<3] il vecchio rito va celebrato, ma manca chi lo sa fare"
     - "[sicurezza<3] le guardie hanno smesso di uscire di notte"
   servizi:
     - l'unico guado sicuro per tre giorni di cammino
@@ -146,8 +146,8 @@ fazione:
     - raccogliere tutte le copie di un libro
     - "[ideale>3] che nessuno debba più chiedere il permesso di esistere"
     - "[ideale<3] il monopolio di una merce che tutti credono abbondante"
-    - "[tradizione<3] restaurare una carica abolita da cent'anni"
-    - "[segretezza<3] che il proprio nome non compaia mai, nemmeno nella vittoria"
+    - "[innovazione<3] restaurare una carica abolita da cent'anni"
+    - "[notorieta<3] che il proprio nome non compaia mai, nemmeno nella vittoria"
   metodi:
     - favori piccoli, registrati con cura
     - matrimoni, prestiti e testimoni compiacenti
@@ -159,8 +159,8 @@ fazione:
     - "[durezza>3] un esempio pubblico, scelto con cura"
     - "[durezza<3] una lettera cortese, seguita da una seconda"
     - "[durezza<3] sposano i figli giusti"
-    - "[segretezza<3] fanno in modo che l'idea sembri di qualcun altro"
-    - "[segretezza>3] cortei, manifesti, e un banchetto per chi applaude"
+    - "[notorieta<3] fanno in modo che l'idea sembri di qualcun altro"
+    - "[notorieta>3] cortei, manifesti, e un banchetto per chi applaude"
     - "[legalita>3] un'ispezione, con tutti i timbri"
     - "[legalita<3] casse che cambiano etichetta fra un molo e l'altro"
     - "[opulenza>3] comprano, e basta"
@@ -174,15 +174,15 @@ fazione:
     - "[gerarchia>3] sette gradi, ognuno conosce solo quello superiore"
     - "[gerarchia<3] chi parla per ultimo decide, e si parla a turno"
     - "[unita<3] due sedi, due casse, un solo nome"
-    - "[segretezza<3] cellule di tre persone, che comunicano con oggetti lasciati in vista"
+    - "[notorieta<3] cellule di tre persone, che comunicano con oggetti lasciati in vista"
   volto:
     - un'usciera gentile che ricorda ogni nome
     - un reclutatore che offre da bere e ascolta
     - un notaio che chiede la firma prima di parlare
     - "{personaggio}, che non ha mai ammesso di farne parte"
     - un ragazzo con un messaggio e l'ordine di aspettare risposta
-    - "[segretezza<3] un negoziante qualunque, che ricorda troppi nomi"
-    - "[segretezza>3] un oratore con la voce rovinata"
+    - "[notorieta<3] un negoziante qualunque, che ricorda troppi nomi"
+    - "[notorieta>3] un oratore con la voce rovinata"
     - "[durezza>3] due persone in silenzio, una delle quali sorride"
   dicerie:
     - pagano bene chi non fa domande, e malissimo chi le fa
@@ -190,7 +190,7 @@ fazione:
     - hanno un uomo in ogni locanda fra qui e {luogo}
     - chi li lascia cambia nome
     - si riuniscono solo quando piove
-    - "[segretezza<3] che non esistano, e chi lo ripete è pagato"
+    - "[notorieta<3] che non esistano, e chi lo ripete è pagato"
     - "[opulenza<3] che non paghino la servitù da un anno"
     - "[influenza>3] che il prossimo governatore lo abbiano già scelto loro"
   verita:
@@ -219,7 +219,7 @@ evento:
     - i bambini nati quell'anno hanno tutti lo stesso nome
     - "[gravita>3] si contano gli anni a partire da quel giorno"
     - "[gravita<3] una canzone, e qualche causa in tribunale"
-    - "[reversibile>3] un quartiere resta vuoto, e nessuno lo ricostruisce"
+    - "[irreversibile>3] un quartiere resta vuoto, e nessuno lo ricostruisce"
     - "[volontarieta>3] chi l'ha preparato scopre di non poterlo fermare"
   resta:
     - una pietra con i nomi, di cui uno cancellato
@@ -469,8 +469,8 @@ cultura:
     - gli anni si contano per inverni superati
     - "[apertura>3] l'ultimo arrivato racconta una storia della propria terra"
     - "[apertura<3] ai forestieri si parla attraverso una tenda"
-    - "[tradizione<3] si litiga in versi, secondo un metro antico"
-    - "[tradizione>3] ogni dieci anni si cambia un'usanza, per sorteggio"
+    - "[innovazione<3] si litiga in versi, secondo un metro antico"
+    - "[innovazione>3] ogni dieci anni si cambia un'usanza, per sorteggio"
     - "[divino>3] prima di ogni affare si consulta il volo degli uccelli"
   tabu:
     - contare i bambini ad alta voce

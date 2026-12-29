@@ -32,7 +32,7 @@ export type Campo = {
   /** È un asse: nella nota sta scritto il numero del gradino, da 1 a 5. */
   asse: boolean;
   /** Di un asse: gli stessi cinque valori con le parole di un genere. La gerarchia di un culto non è quella di una banda. */
-  generi: Record<string, string[]>;
+  generi: Record<string, { poli: string[]; gradi: string[] }>;
   /** Nelle righe: che cosa sta davanti a ognuna. */
   segno: "spunta" | "passi" | "";
   /** Lo mostra e lo scrive un pannello, non l'elenco dei campi. */
@@ -346,10 +346,13 @@ function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Camp
     return [[chiave, campo] as const];
   });
   return campi(Object.fromEntries(grezzi), dove, guai).map((c) => {
-    const generi: Record<string, string[]> = {};
+    const generi: Campo["generi"] = {};
     for (const [g, x] of Object.entries(oggetto(oggetto(oggetto(v)[c.chiave]).generi))) {
-      const gradi = lista(x).map(testo);
-      if (gradi.length === GRADINI) generi[g] = gradi;
+      // Di solito cambiano solo i gradi; per qualcuno anche gli estremi.
+      const gradi = (Array.isArray(x) ? x : lista(oggetto(x).gradi)).map(testo),
+        poli = Array.isArray(x) ? [] : lista(oggetto(x).poli).map(testo);
+      if (gradi.length === GRADINI && (!poli.length || poli.length === 2))
+        generi[g] = { gradi, poli: poli.length ? poli : c.poli };
       else guai.push(`${dove}, asse «${c.chiave}»: per «${g}» servono ${GRADINI} gradi`);
     }
     return { ...c, asse: true, generi };
@@ -358,7 +361,7 @@ function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Camp
 /** Un asse con le parole di questo genere, se ne ha di sue. */
 export const perGenere = (c: Campo, genere: string): Campo => {
   const sue = c.generi[genere];
-  return sue ? { ...c, opzioni: c.opzioni.map((o, i) => ({ ...o, nome: sue[i]! })) } : c;
+  return sue ? { ...c, poli: sue.poli, opzioni: c.opzioni.map((o, i) => ({ ...o, nome: sue.gradi[i]! })) } : c;
 };
 const CONDIZIONE = /^([a-z_]+)\s*([<>])\s*([1-5])$/;
 /** Le etichette di un tipo. Una che nasce da un asse solo, o da uno che il tipo non ha, non vale. */
@@ -408,12 +411,14 @@ const campoGenere = (generi: Genere[], domanda: string): Campo => ({
  */
 export const pubblico = (tipo: string, c: Campo): boolean =>
   !c.segreto && !(tipo === "personaggio" && c.chiave === "genere");
-/** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
-export const riguarda = (c: Campo, che: string[]): boolean => {
-  const no = c.per.filter((x) => x.startsWith("-")),
-    si = c.per.filter((x) => !x.startsWith("-"));
+/** Un elenco di generi ammessi; con `-` davanti, di quelli esclusi. Vuoto, vanno bene tutti. */
+export const ammette = (per: string[], che: string[]): boolean => {
+  const no = per.filter((x) => x.startsWith("-")),
+    si = per.filter((x) => !x.startsWith("-"));
   return !no.some((x) => che.includes(x.slice(1))) && (!si.length || si.some((x) => che.includes(x)));
 };
+/** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
+export const riguarda = (c: Campo, che: string[]): boolean => ammette(c.per, che);
 /** Che cos'è una nota: il suo genere, e i sì che ha spuntato (`unica`). Da questo dipende quali campi ha. */
 export const cheCose = (campi: Campo[], fm: Dati): string[] =>
   [testo(fm.genere), ...campi.flatMap((c) => (c.tipo === "si_no" && fm[c.chiave] === true ? [c.chiave] : []))].filter(

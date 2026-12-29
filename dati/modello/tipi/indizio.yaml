@@ -25,10 +25,13 @@ sezioni:
   Significato: [verita, esame, porta_a, -porta_a]
   Fonte: [affidabilita, autenticita, reticenza]
 assi:
-  evidenza: {}
+  # Una voce, un racconto o un sogno non stanno nascosti sotto un tappeto.
+  evidenza: { per: [traccia, documento] }
   chiarezza:
     generi:
       testimonianza: [delirio, contraddittoria, piena di omissioni, precisa, confermata da altri]
+      documento: [illeggibile, in codice, lacunoso, leggibile, inequivocabile]
+      voce: [versioni opposte, vaga, un fondo preciso, dettagliata, con nomi e date]
       visione: [solo sensazioni, immagini confuse, simboli ricorrenti, scena riconoscibile, un messaggio esplicito]
   importanza: {}
 campi:

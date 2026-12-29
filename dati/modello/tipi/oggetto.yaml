@@ -53,8 +53,12 @@ assi:
     generi:
       documento: [lettura innocua, imbarazzante, costa una carriera, costa la libertà, si uccide per averlo]
       sostanza: [nessun effetto indesiderato, sonnolenza, dipendenza, avvelena lentamente, letale]
-  legalita: { gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero] }
-  notorieta: {}
+  legalita:
+    gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero]
+    generi:
+      documento: [messo al rogo, circola di nascosto, consultazione su permesso, tollerato, libero]
+  notorieta:
+    { gradi: [nessuno sa che esiste, lo conoscono in pochi, se ne parla, celebre nella regione, celebre ovunque] }
 campi:
   inizio: { etichetta: Creazione }
   fine: { etichetta: Distruzione }

@@ -66,15 +66,23 @@ tipi:
       Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, legato_a, -in_gioco]
     assi:
       apertura: {}
-      tradizione: {}
-      gerarchia: {}
-      durezza: {}
+      innovazione: {}
+      gerarchia: { gradi: [nessuno comanda, guide per consenso, consiglio di anziani, ceti e ranghi, caste immutabili] }
+      durezza:
+        {
+          gradi:
+            [
+              la violenza è una vergogna,
+              si cerca la mediazione,
+              ritorsioni misurate,
+              onore e duelli,
+              la guerra è una virtù,
+            ],
+        }
       collettivita: {}
       divino:
-        {
-          gradi: [non credono in nulla, fede di facciata, riti nelle feste, fede quotidiana, ogni gesto è sacro],
-          poli: [Laicità, Devozione],
-        }
+        poli: [Laicità, Devozione]
+        gradi: [non credono in nulla, fede di facciata, riti nelle feste, fede quotidiana, ogni gesto è sacro]
     campi:
       in_breve: { base: true }
       valori: { base: true }
@@ -126,9 +134,25 @@ tipi:
       Storia: [origine, dicerie, -racconta_di]
       Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
-      apertura: {}
-      intelletto: {}
-      socialita: {}
+      apertura:
+        {
+          gradi:
+            [
+              evitano gli altri,
+              solo scambi necessari,
+              convivono,
+              si mescolano volentieri,
+              chi arriva diventa uno di loro,
+            ],
+        }
+      # Non quanto è intelligente un popolo, che non vorrebbe dire niente: che sapere coltiva.
+      intelletto:
+        poli: [Sapere pratico, Sapere teorico]
+        gradi:
+          [sapere tutto nelle mani, mestieri tramandati, pratica e studio, scuole e libri, la conoscenza prima di tutto]
+      socialita:
+        poli: [In disparte, In comunità]
+        gradi: [famiglie isolate, piccoli nuclei, villaggi, grandi comunità, città affollate]
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
@@ -185,17 +209,13 @@ tipi:
         [silenzio, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       altruismo:
-        {
-          poli: [Crudeltà, Benevolenza],
-          gradi: [gode del dolore, indifferente ai mortali, giusta ma severa, generosa coi fedeli, veglia su tutti],
-        }
+        poli: [Crudeltà, Benevolenza]
+        gradi: [gode del dolore, indifferente ai mortali, giusta ma severa, generosa coi fedeli, veglia su tutti]
       divino:
-        {
-          poli: [Distante, Presente],
-          gradi: [non risponde più, segni rari, parla ai sacerdoti, interviene spesso, cammina fra i mortali],
-        }
+        poli: [Distante, Presente]
+        gradi: [non risponde più, segni rari, parla ai sacerdoti, interviene spesso, cammina fra i mortali]
       impulso: {}
-      notorieta: {}
+      notorieta: { gradi: [nome perduto, pochi fedeli, culto locale, venerata nella regione, venerata ovunque] }
     campi:
       in_breve: { base: true }
       ambito: { base: true }
@@ -338,9 +358,12 @@ tipi:
       Profezia: [stato, condizioni, segni]
       Nella campagna: [-riguarda, sapere, verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
-      veridicita: {}
-      notorieta: {}
-      importanza: {}
+      veridicita:
+        generi:
+          profezia: [pura invenzione, quasi tutta falsa, ambigua, in parte già avverata, infallibile]
+      notorieta:
+        { gradi: [quasi perduta, la sanno in pochi, la si racconta, nota in tutta la regione, la conoscono tutti] }
+      importanza: { gradi: [un passatempo, una morale, guida le usanze, giustifica un potere, regge un'intera fede] }
     campi:
       in_breve: { base: true }
       contenuto: { base: true, aiuto: "Versione più nota" }
@@ -389,13 +412,15 @@ tipi:
       Applicazione: [stato, quando, -emana, vale_in]
       Nella campagna: [interesse, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
-      severita: {}
-      rispetto: {}
+      # Privilegi e trattati non hanno una pena.
+      severita: { per: [legge, divieto] }
+      rispetto:
+        generi:
+          trattato: [carta straccia, violato di nascosto, rispettato a tratti, onorato, inviolabile]
+          privilegio: [nessuno lo riconosce, spesso negato, concesso a tratti, quasi sempre riconosciuto, inviolabile]
       giustizia:
-        {
-          poli: [Iniqua, Giusta],
-          gradi: [colpisce i deboli, favorisce pochi, discutibile, ragionevole, protegge tutti],
-        }
+        poli: [Iniqua, Giusta]
+        gradi: [colpisce i deboli, favorisce pochi, discutibile, ragionevole, protegge tutti]
     campi:
       contenuto: { base: true, etichetta: Disposizione, aiuto: "Es. vietato accendere fuochi sui moli di notte" }
       pena: { per: [legge, divieto], base: true }
@@ -443,7 +468,17 @@ tipi:
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
       Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
-      rischio: {}
+      rischio:
+        {
+          gradi:
+            [
+              nessun effetto indesiderato,
+              qualche fastidio,
+              va maneggiata con cura,
+              danni seri a chi la usa,
+              distrugge chi la usa,
+            ],
+        }
       legalita: { gradi: [vietata ovunque, solo di contrabbando, serve un permesso, tollerata, libera] }
       importanza: { gradi: [superflua, comoda, utile, strategica, senza si muore] }
     campi:
@@ -489,7 +524,17 @@ tipi:
       Nella campagna:
         [-riguarda, dicerie, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
-      rischio: {}
+      rischio:
+        {
+          gradi:
+            [
+              nessun effetto indesiderato,
+              qualche fastidio,
+              un prezzo da pagare,
+              danni seri a chi la usa,
+              distrugge chi la usa,
+            ],
+        }
       legalita: { gradi: [punita con la morte, perseguitata, serve un permesso, tollerata, libera] }
       accessibilita: {}
     campi:

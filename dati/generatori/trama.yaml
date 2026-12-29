@@ -465,7 +465,7 @@ malattia:
     decorso:
       - "[rapidita>3] un giorno di debolezza, il secondo è l'ultimo"
       - "[rapidita<3] anni, e i primi sono quasi piacevoli"
-      - "[reversibile>3] guarisce, ma qualcosa resta indietro"
+      - "[irreversibile>3] guarisce, ma qualcosa resta indietro"
       - tre crisi, e chi supera la seconda sopravvive
       - peggiora vicino a chi si ama
     rimedio:
@@ -522,7 +522,7 @@ maledizione:
     decorso:
       - "[rapidita>3] si compie alla prossima alba"
       - "[rapidita<3] peggiora di una generazione all'altra"
-      - "[reversibile>3] ogni uso della magia la rende più salda"
+      - "[irreversibile>3] ogni uso della magia la rende più salda"
       - si calma quando si dice la verità
       - segue la luna
     rimedio:

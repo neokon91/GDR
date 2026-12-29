@@ -46,12 +46,25 @@ sezioni:
 assi:
   gravita:
     generi:
-      ricorrenza:
-        [quasi nessuno la osserva, festa di famiglia, si ferma il lavoro, si ferma la città, ogni volta cambia qualcosa]
       conflitto: [screzi, scontri isolati, campagna militare, guerra totale, guerra di sterminio]
+      calamità: [un allarme, danni lievi, un raccolto perduto, città colpite, popolazioni decimate]
+      intrigo: [una ripicca, un favore comprato, una nomina pilotata, un colpo di stato, la fine di un regno]
+      ricorrenza:
+        {
+          poli: [Trascurabile, Sentita],
+          gradi:
+            [
+              quasi nessuno la osserva,
+              festa di famiglia,
+              si ferma il lavoro,
+              si ferma la città,
+              ogni volta cambia qualcosa,
+            ],
+        }
   notorieta: {}
-  reversibile: { per: [fatto, conflitto, calamità, intrigo] }
-  volontarieta: { per: [fatto, conflitto, calamità, intrigo] }
+  irreversibile: { per: [fatto, conflitto, calamità, intrigo] }
+  # Un intrigo è sempre voluto, e una festa cade quando cade.
+  volontarieta: { per: [fatto, conflitto, calamità] }
 campi:
   in_breve: { base: true }
   quando: { base: true }

@@ -2,7 +2,7 @@
 // `GDR_PRIMA` indica un altro `gdr-vault-….zip` da cui partire.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -60,6 +60,7 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
         const fm = Object.fromEntries(campi.map((c) => [c.chiave, `${c.etichetta} di prova, con [[Aster]]`]));
         await n.note.crea(tipo.id, `Prova ${tipo.id}`, fm);
       }
+      await n.note.crea("fazione", "Prova degli assi", { segretezza: 1, tradizione: 5, influenza: 5, motto: "Resta" });
       return n.config.modello.tipi.length;
     });
     await o.attendi(2500);
@@ -92,7 +93,18 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     assert.deepEqual(o.errori, []);
     await o.attendi(1500);
     // Quando un passo di `cuore/migrazioni.ts` cambia davvero le note, qui si dice quali e come.
-    assert.deepEqual(note(vault), prima);
+    const dopo = note(vault),
+      assi = (tutte) => tutte.find(([p]) => p.endsWith("Prova degli assi.md"))[1],
+      resto = (tutte) => tutte.filter(([p]) => !p.endsWith("Prova degli assi.md"));
+    assert.deepEqual(resto(dopo), resto(prima));
+    if (!assi(prima).includes("segretezza")) return;
+    // Dalla 0.12 gli assi hanno un nome concorde col valore, e la combinazione il suo tag.
+    assert.match(assi(dopo), /notorieta: 1/);
+    assert.match(assi(dopo), /innovazione: 5/);
+    assert.match(assi(dopo), /motto: "?Resta/);
+    assert.match(assi(dopo), /profilo\/potere-occulto/);
+    assert.doesNotMatch(assi(dopo), /segretezza|tradizione/);
+    assert.ok(existsSync(join(vault, "_gdr/copie/modello-6/Fazioni/Prova degli assi.md.txt")));
   } finally {
     await o?.chiudi();
     rmSync(lavoro, { recursive: true, force: true });

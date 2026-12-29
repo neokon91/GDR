@@ -3653,7 +3653,7 @@ prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano
 prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto", async () => {
   const { dentro, leggi, nota, qui, attendi, pagina } = o;
   await dentro((n) =>
-    n.note.crea("fazione", "Lega del profilo", { genere: "culto", tags: ["mio"], segretezza: 1, influenza: 5 }),
+    n.note.crea("fazione", "Lega del profilo", { genere: "culto", tags: ["mio"], notorieta: 1, influenza: 5 }),
   );
   await attendi(4000);
   const path = "Fazioni/Lega del profilo.md";
@@ -3661,7 +3661,10 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
   await nota("Lega del profilo");
   await qui('[role="tab"]', { hasText: "Struttura" }).first().click();
   const assi = qui(".gdr-assi").first();
-  assert.match(await assi.innerText(), /potere occulto[^]*religione di stato[^]*Quale autorità ufficiale/);
+  assert.match(
+    await assi.innerText(),
+    /potere occulto[^]*nessuno regna senza la sua benedizione[^]*Quale autorità ufficiale/,
+  );
   // Cambiando un asse cambia l'etichetta, e il tag la segue.
   await assi
     .getByRole("radiogroup", { name: /Debolezza/ })
@@ -3675,7 +3678,7 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
   // Solo voci di chi si nasconde, mai quelle di chi si mostra.
   const volti = await dentro(async (n) => {
     const out = new Set();
-    for (let i = 0; i < 60; i++) out.add(await n.carattere.tira("volto", "", "fazione", { segretezza: 1 }));
+    for (let i = 0; i < 60; i++) out.add(await n.carattere.tira("volto", "", "fazione", { notorieta: 1 }));
     return [...out];
   });
   assert.ok(volti.some((x) => /ricorda troppi nomi/.test(x)));

@@ -1,6 +1,6 @@
 // IL PROFILO: che cosa dicono gli assi di una nota messi insieme. Le regole sono in `dati/modello/profili.yaml`; qui si
 // sceglie quali valgono. È un calcolo: nella nota ne resta al massimo un tag, che il plugin tiene aggiornato.
-import { cheCose, perGenere, riguarda, type Campo, type Tipo } from "./modello";
+import { ammette, cheCose, perGenere, riguarda, type Campo, type Tipo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 
 export type Etichetta = { nome: string; chiede: string; assi: { campo: Campo; valore: number }[] };
@@ -8,21 +8,34 @@ export type Etichetta = { nome: string; chiede: string; assi: { campo: Campo; va
 const QUANTE = 2;
 
 export function etichette(tipo: Tipo, fm: Dati): Etichetta[] {
-  const genere = testo(fm.genere);
+  const genere = testo(fm.genere),
+    che = cheCose(tipo.campi, fm);
   const buone = tipo.profili.flatMap((r) => {
-    if (r.per.length && !r.per.includes(genere)) return [];
+    if (!ammette(r.per, [genere])) return [];
     const assi = r.se.flatMap(({ asse, verso, soglia }) => {
       const valore = numero(fm[asse]),
         campo = tipo.campi.find((c) => c.chiave === asse);
-      return campo && valore !== undefined && (verso === ">" ? valore > soglia : valore < soglia)
+      // Un valore rimasto da quando la nota era di un altro genere non conta più.
+      return campo &&
+        riguarda(campo, che) &&
+        valore !== undefined &&
+        (verso === ">" ? valore > soglia : valore < soglia)
         ? [{ campo: perGenere(campo, genere), valore }]
         : [];
     });
     if (assi.length !== r.se.length) return [];
-    return [{ nome: r.nome, chiede: r.chiede, assi, quanto: assi.reduce((n, x) => n + Math.abs(x.valore - 3), 0) }];
+    return [
+      {
+        nome: r.nome,
+        chiede: r.chiede,
+        sua: r.per.some((g) => !g.startsWith("-")),
+        assi,
+        quanto: assi.reduce((n, x) => n + Math.abs(x.valore - 3), 0),
+      },
+    ];
   });
-  // Prima quella che spiega più assi, poi quella coi valori più estremi; a parità, l'ordine del file.
-  buone.sort((a, b) => b.assi.length - a.assi.length || b.quanto - a.quanto);
+  // Prima quella che spiega più assi, poi quella coi valori più estremi, poi quella scritta per il suo genere.
+  buone.sort((a, b) => b.assi.length - a.assi.length || b.quanto - a.quanto || Number(b.sua) - Number(a.sua));
   const out: Etichetta[] = [],
     presi = new Set<string>();
   for (const { nome, chiede, assi } of buone) {
@@ -37,11 +50,12 @@ export function etichette(tipo: Tipo, fm: Dati): Etichetta[] {
 /** I valori che le etichette non hanno già detto, dai più estremi: «forza quando serve, regole incerte». */
 export function restanti(tipo: Tipo, fm: Dati, dette: Etichetta[], quanti = 3): string[] {
   const presi = new Set(dette.flatMap((e) => e.assi.map((x) => x.campo.chiave))),
-    genere = testo(fm.genere);
+    genere = testo(fm.genere),
+    che = cheCose(tipo.campi, fm);
   return tipo.campi
     .flatMap((c) => {
       const v = numero(fm[c.chiave]);
-      if (!c.asse || v === undefined || v === 3 || presi.has(c.chiave)) return [];
+      if (!c.asse || v === undefined || v === 3 || presi.has(c.chiave) || !riguarda(c, che)) return [];
       const nome = perGenere(c, genere).opzioni.find((o) => o.valore === String(v))?.nome;
       return nome ? [{ nome, quanto: Math.abs(v - 3) }] : [];
     })

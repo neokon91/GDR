@@ -7,7 +7,7 @@ In preparazione.
 **Novità**
 
 - Etichette del profilo: le combinazioni di assi ricevono un nome, per esempio «potere occulto» o «regia nell'ombra», con i valori da cui deriva e una domanda. Diventano anche tag nel ramo `profilo/`, disattivabili dalle impostazioni.
-- Assi: parole adatte al tipo di nota, per esempio per la gerarchia di un regno, di un culto o di una banda. Dieci assi nuovi, tra cui idealismo, socievolezza, sicurezza e ricchezza. I valori generati restano vicini a quelli delle note collegate.
+- Assi: solo quelli pertinenti, con parole adatte al tipo di nota, per esempio per la gerarchia di un regno, di un culto o di una banda. Dieci assi nuovi, tra cui idealismo, socievolezza, sicurezza e ricchezza. I valori generati restano vicini a quelli delle note collegate.
 - Confronto tra due profili, con attriti e affinità; «Mappa dei profili» e raggruppamento per etichetta nella Home.
 - Generatori: da 7 a 53, in una finestra dedicata con ricerca. Stabiliscono prima il profilo e scelgono voci coerenti.
 - «Completa con suggerimenti», nel menu di una scheda: una proposta per ogni campo vuoto.
@@ -22,6 +22,11 @@ In preparazione.
 - Una creatura creata da uno scontro si apre sulle statistiche, già pronte da compilare.
 - Scene: riscrivere il testo di una scena direttamente nella nota ne conserva i dettagli e il collegamento con le sessioni ancora da giocare.
 - «Ripristina la scheda» e «Assegna un tipo» sono disponibili anche nel menu della nota. La prima voce riporta la scheda in una nota da cui il blocco è stato cancellato.
+
+**Modifiche ai dati**
+
+- Quattro assi avevano un nome contrario al loro valore: `tradizione: 5` indicava la massima innovazione. Le chiavi diventano `innovazione`, `civilta`, `irreversibile` e, per le fazioni, `notorieta`. Le note esistenti si aggiornano all'avvio; i valori non cambiano. Chi usa questi assi in `_gdr/tipi.yaml` deve aggiornarne il nome.
+- L'asse «Intelletto» dei popoli indica ora il tipo di sapere, da pratico a teorico.
 
 **Correzioni**
 

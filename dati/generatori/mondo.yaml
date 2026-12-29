@@ -136,7 +136,7 @@ fazione:
       - "[influenza>3] il credito: metà della città le deve qualcosa"
       - "[influenza<3] una stanza in affitto e molta convinzione"
       - "[influenza<3] l'ostinazione di dodici persone"
-      - "[segretezza<3] messaggeri che non sanno di esserlo"
+      - "[notorieta<3] messaggeri che non sanno di esserlo"
       - una rete di osti e lavandaie
       - un archivio più preciso di quello pubblico
       - la protezione di {personaggio}
@@ -149,8 +149,8 @@ fazione:
       - il fondatore è ancora vivo, e non approva
     divisione:
       - "[unita>3] nessuna, e chi dissente ha già lasciato la città"
-      - "[tradizione<3] i giovani vogliono riscrivere il giuramento"
-      - "[tradizione>3] gli anziani tengono una seconda assemblea, segreta"
+      - "[innovazione<3] i giovani vogliono riscrivere il giuramento"
+      - "[innovazione>3] gli anziani tengono una seconda assemblea, segreta"
       - chi viene da {luogo} contro tutti gli altri
       - due candidati alla guida, uno dei quali non lo sa
       - chi vuole la vendetta e chi si accontenta del denaro
@@ -496,7 +496,7 @@ conflitto:
       - "{personaggio} ha venduto la stessa terra due volte"
       - un debito dichiarato estinto da una parte sola
     danni:
-      - "[reversibile>3] i pozzi sono stati salati"
+      - "[irreversibile>3] i pozzi sono stati salati"
       - ponti tagliati, prezzi triplicati
       - due villaggi vuoti e uno pieno di profughi
       - una generazione che sa soltanto combattere

@@ -4,9 +4,18 @@ Assi, etichette, tabelle e generatori lavorano insieme: il profilo di una nota n
 
 Un asse è una scala da 1 a 5 tra due estremi, per esempio _Diplomazia – Violenza_. Il profilo si trova nella linguetta della scheda che riguarda carattere, struttura o società. Il valore 3 è neutro. Un secondo clic sullo stesso valore lo rimuove.
 
-Le parole dipendono dal tipo di nota. Il valore 5 di _Uguaglianza – Gerarchia_ è «monarca assoluto» per un regno, «un solo profeta» per un culto e «la parola del capo è legge» per una banda.
+Ogni nota mostra solo gli assi pertinenti: un regno non ha un grado di segretezza, un trattato non ha una pena. Anche le parole dipendono dal tipo di nota:
+
+| Valore 5 di _Uguaglianza – Gerarchia_ | Descrizione                |
+| ------------------------------------- | -------------------------- |
+| Regno                                 | potere assoluto            |
+| Culto                                 | un solo profeta            |
+| Banda                                 | la parola del capo è legge |
+| Cultura                               | caste immutabili           |
 
 Il dado accanto al titolo genera i valori mancanti. Se la nota è collegata a una cultura, a un luogo o a una fazione con un proprio profilo, i valori generati restano vicini a quelli.
+
+Nelle proprietà della nota ogni asse è un numero, e la chiave indica che cosa cresce: `innovazione: 5` corrisponde alla massima innovazione, `notorieta: 1` a una fazione segreta.
 
 Il profilo è riservato al master e non compare nel materiale per i giocatori.
 
@@ -14,21 +23,23 @@ Il profilo è riservato al master e non compare nel materiale per i giocatori.
 
 Quando due o più assi si allontanano dal centro, la loro combinazione riceve un nome:
 
-| Valori                                       | Etichetta        |
-| -------------------------------------------- | ---------------- |
-| Fazione: segretezza alta, influenza alta     | potere occulto   |
-| Fazione: gerarchia rigida, poca unità        | trono conteso    |
-| Personaggio: ambizione alta, poco coraggio   | regia nell'ombra |
-| Insediamento: chiuso ai forestieri, ordinato | porte sbarrate   |
-| Creatura: aggressiva, intelligente           | stratega         |
+| Valori                                  | Etichetta        |
+| --------------------------------------- | ---------------- |
+| Fazione segreta e influente             | potere occulto   |
+| Regno con gerarchia rigida e poca unità | trono conteso    |
+| Gilda con gerarchia rigida e poca unità | vertice conteso  |
+| Personaggio ambizioso e poco coraggioso | regia nell'ombra |
+| Festa molto sentita e molto nota        | grande festa     |
+| Conflitto molto grave e molto noto      | guerra aperta    |
 
 Ogni etichetta indica i valori da cui deriva e pone una domanda, per esempio «Chi sono i due pretendenti, e chi li finanzia?».
 
 Criteri di assegnazione:
 
-- servono almeno due assi, tutti diversi da 3;
-- prevale l'etichetta che spiega più assi, poi quella con i valori più estremi;
-- una nota ha al massimo due etichette, che non condividono assi.
+- servono almeno due assi pertinenti, tutti diversi da 3;
+- prevale l'etichetta che spiega più assi, poi quella con i valori più estremi, poi quella specifica per il tipo di nota;
+- una nota ha al massimo due etichette, che non condividono assi;
+- un valore rimasto da un tipo precedente non viene considerato.
 
 ### Tag
 

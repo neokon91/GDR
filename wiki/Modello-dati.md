@@ -42,10 +42,10 @@ I campi di tipo `righe` sono elenchi con stato, salvati come testo: `[x] Brucian
 ```yaml
 profili:
   fazione:
-    potere occulto: { se: [segretezza<3, influenza>3], chiede: Quale autorità ufficiale obbedisce senza saperlo? }
+    potere occulto: { se: [notorieta<3, influenza>3], chiede: Quale autorità ufficiale obbedisce senza saperlo? }
 ```
 
-`se` richiede almeno due condizioni; `per` limita l'etichetta ad alcuni generi. In `_gdr/tipi.yaml` la stessa chiave ne aggiunge altre; un'etichetta lasciata vuota viene rimossa. Le etichette sono calcolate in `src/cuore/profilo.ts`; nella nota resta solo il tag, aggiornato da `src/servizi/profili.ts`.
+`se` richiede almeno due condizioni; `per` limita l'etichetta ad alcuni generi o, con il prefisso `-`, ne esclude. I criteri di assi ed etichette sono in testa ai rispettivi file; `test/profilo.test.ts` verifica che ogni combinazione estrema, in ogni genere, abbia un'etichetta. In `_gdr/tipi.yaml` la stessa chiave ne aggiunge altre; un'etichetta lasciata vuota viene rimossa. Le etichette sono calcolate in `src/cuore/profilo.ts`; nella nota resta solo il tag, aggiornato da `src/servizi/profili.ts`.
 
 ## Casi particolari
 

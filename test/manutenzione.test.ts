@@ -6,6 +6,19 @@ import { cambiaBlocchi, cambiaValore } from "../src/cuore/rinomina";
 
 const cambia = (d: string) => (d === "Aster" ? "Porto d'Aster" : null);
 
+test("gli assi con un nome contrario al loro verso cambiano chiave, e tengono il valore", () => {
+  assert.deepEqual(migra({ tipo: "fazione", segretezza: 1, tradizione: "4", durezza: 5 }, 6), {
+    tipo: "fazione",
+    durezza: 5,
+    notorieta: 1,
+    innovazione: 4,
+  });
+  // Un testo con quel nome è di chi scrive; una nota già a posto non si riscrive.
+  assert.equal(migra({ tradizione: "Si brucia un fantoccio" }, 6), null);
+  assert.equal(migra({ segretezza: 1 }, 7), null);
+  assert.equal(MODELLO, 7);
+});
+
 test("rinominare aggiorna i link in una frase, negli elenchi e lascia stare gli altri", () => {
   const fm = { mossa: "corrompe [[Aster|la città]] e [[Voss]]", dentro: { a: ["[[Aster#Moli]]", 3] }, n: 1 };
   assert.deepEqual(cambiaValore(fm, cambia), {

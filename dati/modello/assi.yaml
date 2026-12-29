@@ -1,7 +1,14 @@
 # GLI ASSI: scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Nella nota si scrive il numero. Come i
-# campi, un asse si definisce una volta sola e vuol dire la stessa cosa ovunque; un tipo può cambiarne le etichette.
+# campi, un asse si definisce una volta sola e vuol dire la stessa cosa ovunque; un tipo può cambiarne le parole.
 # Sono del master: non vanno nel sito dei giocatori, a meno di `segreto: false`. Anche una scelta può avere due `poli`,
 # se le sue opzioni sono cinque e in ordine: allora si mostra come un asse, ma nella nota resta la parola.
+#
+# Criteri:
+# 1. La chiave dice che cosa cresce: 5 è molto di quello, 1 è poco. `innovazione: 5` è molta innovazione.
+# 2. I cinque gradi misurano una cosa sola, in ordine, e quello di mezzo non prende parte.
+# 3. Le parole vanno bene per l'entità: un tipo riscrive i `gradi` che non le si addicono, e in `generi` quelli di un genere.
+# 4. Dove un asse non ha senso, `per` lo toglie: nessuno si chiede se un regno sia nascosto.
+# 5. Quello che si dice di una persona vale per chiunque: verbi e nomi, non aggettivi da accordare.
 assi:
   # Di chi ha un carattere
   altruismo:
@@ -9,26 +16,33 @@ assi:
     gradi: [sfrutta chiunque, pensa prima a sé, ricambia i favori, aiuta volentieri, si sacrifica per gli altri]
   sincerita:
     poli: [Menzogna, Sincerità]
-    gradi: [mente per abitudine, omette e svia, sincero se conviene, quasi sempre sincero, dice tutto in faccia]
+    gradi: [mente per abitudine, omette e svia, dice la verità se conviene, raramente mente, dice tutto in faccia]
   coraggio:
     poli: [Viltà, Audacia]
-    gradi: [fugge subito, evita i rischi, prudente, affronta il pericolo, temerario]
+    gradi: [fugge subito, evita i rischi, valuta i rischi, affronta il pericolo, sfida la morte]
   impulso:
     poli: [Autocontrollo, Impulsività]
-    gradi: [imperturbabile, riflessivo, misurato, irascibile, esplosivo]
+    gradi:
+      [non si scompone mai, riflette prima di agire, si controlla quasi sempre, perde la pazienza, esplode per un nulla]
   ambizione:
     poli: [Rinuncia, Ambizione]
-    gradi: [non chiede nulla, si accontenta, vuole migliorare, determinato, disposto a tutto]
+    gradi: [non chiede nulla, si accontenta, vuole migliorare, punta in alto, farebbe qualunque cosa]
   fiducia:
     poli: [Diffidenza, Fiducia]
-    gradi: [sospetta di tutti, guardingo, cauto, aperto, si fida di chiunque]
+    gradi: [sospetta di tutti, sta in guardia, si fida con cautela, si apre facilmente, si fida di chiunque]
   lealta:
     poli: [Opportunismo, Lealtà]
     gradi:
-      [tradisce per un vantaggio, cambia parte facilmente, leale finché conviene, affidabile, fedele fino alla morte]
+      [
+        tradisce per un vantaggio,
+        cambia parte facilmente,
+        leale finché conviene,
+        mantiene gli impegni,
+        fedele fino alla morte,
+      ]
   idealismo:
     poli: [Cinismo, Idealismo]
-    gradi: [non crede in niente, disincanto, pragmatico, crede in qualcosa, morirebbe per un'idea]
+    gradi: [non crede in niente, crede solo a ciò che vede, bada al concreto, crede in qualcosa, morirebbe per un'idea]
   socievolezza:
     poli: [Riservatezza, Socievolezza]
     gradi: [evita chiunque, parla lo stretto necessario, cordiale, cerca compagnia, al centro di ogni stanza]
@@ -38,8 +52,15 @@ assi:
     gradi: [nessuna legge, legge del più forte, regole incerte, leggi rispettate, controllo ferreo]
   apertura:
     poli: [Chiusura, Apertura]
-    gradi: [forestieri respinti, forestieri sorvegliati, forestieri tollerati, forestieri benvenuti, forestieri contesi]
-  tradizione:
+    gradi:
+      [
+        forestieri respinti,
+        forestieri sorvegliati,
+        forestieri tollerati,
+        forestieri benvenuti,
+        chi arriva diventa uno di loro,
+      ]
+  innovazione:
     poli: [Tradizione, Innovazione]
     gradi: [tutto come un tempo, novità malviste, vecchio e nuovo convivono, novità ricercate, tutto cambia di continuo]
   gerarchia:
@@ -50,13 +71,10 @@ assi:
     gradi: [solo trattative, pressioni discrete, minacce credibili, forza quando serve, violenza come regola]
   unita:
     poli: [Divisione, Unità]
-    gradi: [sull'orlo della scissione, correnti ostili, dissensi contenuti, compatta, una sola volontà]
+    gradi: [sull'orlo della scissione, correnti ostili, dissensi contenuti, fronte compatto, una sola volontà]
   legalita:
     poli: [Illegalità, Legalità]
-    gradi: [fuori legge, tollerata di nascosto, zona grigia, riconosciuta, è lei la legge]
-  segretezza:
-    poli: [Segretezza, Notorietà]
-    gradi: [nessuno sa che esiste, la conoscono in pochi, attività nascoste, agisce in pubblico, si fa vedere ovunque]
+    gradi: [fuori legge, attività clandestine, zona grigia, riconoscimento ufficiale, al di sopra della legge]
   influenza:
     poli: [Debolezza, Potenza]
     gradi: [sopravvive a stento, influenza limitata, peso locale, potenza regionale, quasi intoccabile]
@@ -85,7 +103,7 @@ assi:
   liberta:
     poli: [Guidata, Aperta]
     gradi: [un solo percorso, poche deviazioni, tappe in ordine libero, molte strade, il gruppo decide tutto]
-  selvaggio:
+  civilta:
     poli: [Selvaggio, Civilizzato]
     gradi: [mai abitato, rari passaggi, insediamenti sparsi, ben abitato, trasformato dall'uomo]
   integrita:
@@ -140,13 +158,13 @@ assi:
   gravita:
     poli: [Trascurabile, Catastrofico]
     gradi: [passa inosservato, qualche disagio, danni seri, svolta storica, nulla sarà come prima]
-  reversibile:
+  irreversibile:
     poli: [Rimediabile, Irreversibile]
     gradi:
       [si risolve da sé, basta intervenire, serve uno sforzo comune, lascia danni permanenti, non si torna indietro]
   volontarieta:
     poli: [Caso, Disegno]
-    gradi: [puro caso, negligenza, conseguenza prevedibile, provocato, pianificato nei dettagli]
+    gradi: [puro caso, negligenza, conseguenza prevedibile, provocazione, piano dettagliato]
   difficolta:
     poli: [Facile, Disperata]
     gradi: [routine, qualche ostacolo, impegnativa, rischio di morte, quasi impossibile]

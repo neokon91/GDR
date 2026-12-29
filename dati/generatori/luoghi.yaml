@@ -66,8 +66,8 @@ insediamento:
       - "[ordine_sociale<3] il più armato, finché non ne arriva un altro"
       - "[ordine_sociale>3] un magistrato che annota ogni ingresso e ogni uscita"
       - "[ordine_sociale>3] un governatore militare, con il coprifuoco"
-      - "[tradizione<3] gli anziani di sei famiglie, sempre le stesse"
-      - "[tradizione>3] un'assemblea eletta l'anno scorso, per la prima volta"
+      - "[innovazione<3] gli anziani di sei famiglie, sempre le stesse"
+      - "[innovazione>3] un'assemblea eletta l'anno scorso, per la prima volta"
       - un consiglio di mestieri in cui decide chi possiede il mulino
       - una vedova che tutti chiamano sindaco e che nessuno ha mai nominato
       - un sacerdote, in attesa che si trovi qualcun altro
@@ -84,7 +84,7 @@ insediamento:
       - manca un bambino, e la lista dei sospetti è già troppo lunga
       - il raccolto è buono, e non si trova chi lo mieta
     usanza:
-      - "[tradizione<3] le porte dipinte di rosso non si aprono mai per prime"
+      - "[innovazione<3] le porte dipinte di rosso non si aprono mai per prime"
       - "[apertura<3] i forestieri mangiano per ultimi, e su un tavolo a parte"
       - "[apertura>3] chi arriva riceve pane e sale prima di qualunque domanda"
       - a mezzogiorno ci si ferma, qualunque cosa si stia facendo
@@ -230,8 +230,8 @@ regione:
     governo:
       - "[ordine_sociale<3] cinque signori della guerra e un titolo vuoto"
       - "[ordine_sociale>3] un viceré che risponde per lettera entro il giorno"
-      - "[tradizione<3] il sangue di una casata che si sta estinguendo"
-      - "[tradizione>3] una lega di città, in disaccordo su tutto tranne le tasse"
+      - "[innovazione<3] il sangue di una casata che si sta estinguendo"
+      - "[innovazione>3] una lega di città, in disaccordo su tutto tranne le tasse"
       - un vescovo, un generale e la loro corrispondenza
       - chi controlla i ponti, e in questo momento è {fazione}
     coesione:
@@ -531,8 +531,8 @@ natura:
       ]
     atmosfera:
       - "[sovrannaturale>3] la luce viene dal basso, e le ombre si allungano verso l'alto"
-      - "[selvaggio<3] nessun sentiero, nessun taglio, nessun rumore d'uomo"
-      - "[selvaggio>3] ceppi numerati e un capanno chiuso con il lucchetto"
+      - "[civilta<3] nessun sentiero, nessun taglio, nessun rumore d'uomo"
+      - "[civilta>3] ceppi numerati e un capanno chiuso con il lucchetto"
       - rami fitti, un silenzio che si apre al passaggio
       - pietre tiepide e vapore al mattino
       - l'acqua è trasparente fino a una profondità che inquieta
@@ -619,7 +619,7 @@ trappola:
       - "[rapidita>3] il pavimento sparisce sotto metà del gruppo"
       - "[rapidita<3] l'acqua sale di un palmo a ogni minuto"
       - "[rapidita<3] l'aria diventa pesante, poi dolce"
-      - "[reversibile>3] la mano resta dentro"
+      - "[irreversibile>3] la mano resta dentro"
       - le uscite si chiudono e un segnale avvisa chi sta sotto
       - una rete solleva i primi due
       - la luce si spegne e il corridoio ruota

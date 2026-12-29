@@ -1,328 +1,473 @@
 # I PROFILI: come si chiama una nota i cui assi, messi insieme, dicono qualcosa che nessuno dice da solo.
 #
-# Criteri: ogni etichetta nasce da almeno due assi, tutti lontani dal centro (3 non dice niente, e un solo asse ha già il suo
-# grado); vale più quella che ne spiega di più, poi quella coi valori più estremi; due etichette non si dividono lo stesso asse.
-# Non si scrive nella nota: si calcola. `chiede` è la domanda che quella combinazione lascia aperta. `per` la limita ad alcuni
-# generi, come nei campi. Le parole vanno bene per qualunque nome, maschile o femminile.
+# Criteri:
+# 1. Almeno due assi, tutti lontani dal centro: 3 non dice niente, e un asse solo ha già il suo grado.
+# 2. Il nome dice quello che dicono gli assi, e niente di più: segreta e potente non vuol dire anche malvagia.
+# 3. Deve andare bene per ogni genere a cui si applica. Dove non va, `per` lo limita, o con `-` ne esclude uno; un'etichetta
+#    scritta per un genere preciso vince su quella che vale per tutti.
+# 4. Le parole vanno bene per qualunque nome, maschile o femminile.
+# 5. `chiede` è la domanda che quella combinazione lascia aperta: la risposta deve servire a chi scrive il mondo.
+#
+# Vale di più l'etichetta che spiega più assi, poi quella coi valori più estremi; due etichette non si dividono lo stesso asse.
 profili:
   personaggio:
-    testa calda: { se: [coraggio>3, impulso>3], chiede: Chi ha pagato l'ultima volta che non si è fermato? }
-    sangue freddo: { se: [coraggio>3, impulso<3], chiede: Che cosa riuscirebbe a fargli perdere la calma? }
-    preda facile: { se: [coraggio<3, fiducia>3], chiede: Chi se ne sta già approfittando? }
-    nervi scoperti: { se: [coraggio<3, impulso>3], chiede: Che cosa fa quando non può scappare? }
-    arrivista: { se: [ambizione>3, lealta<3], chiede: Chi ha già lasciato indietro? }
-    braccio destro: { se: [ambizione<3, lealta>3], chiede: "Fino a dove obbedirebbe, e dove si fermerebbe?" }
-    capofila: { se: [ambizione>3, lealta>3], chiede: Che cosa sceglierebbe fra i suoi e il traguardo? }
-    regia nell'ombra: { se: [ambizione>3, coraggio<3], chiede: Chi manda avanti al suo posto? }
-    bugia pietosa: { se: [altruismo>3, sincerita<3], chiede: Quale verità sta nascondendo per il bene di qualcuno? }
-    brutale franchezza: { se: [altruismo<3, sincerita>3], chiede: Chi non gli ha ancora perdonato una frase? }
-    lupo travestito: { se: [altruismo<3, sincerita<3], chiede: Che cosa perderebbe chi gli crede? }
-    persona di parola: { se: [sincerita>3, lealta>3], chiede: Quale promessa rimpiange? }
-    mano tesa: { se: [altruismo>3, fiducia>3], chiede: Che cosa accade a chi tradisce la sua fiducia? }
-    guardia sempre alta: { se: [fiducia<3, lealta<3], chiede: Chi è stato il primo a voltargli le spalle? }
-    un solo amico: { se: [fiducia<3, lealta>3], chiede: "Chi è l'eccezione, e lo merita?" }
-    causa persa: { se: [idealismo>3, coraggio>3], chiede: Chi trascinerebbe con sé? }
-    sogno nel cassetto: { se: [idealismo>3, coraggio<3], chiede: Che cosa servirebbe per farlo agire? }
+    testa calda: { se: [coraggio>3, impulso>3], chiede: "Chi ha pagato, l'ultima volta?" }
+    sangue freddo: { se: [coraggio>3, impulso<3], chiede: "Che cosa basterebbe a incrinare tanta calma?" }
+    preda facile: { se: [coraggio<3, fiducia>3], chiede: "Chi se ne sta già approfittando?" }
+    nervi scoperti: { se: [coraggio<3, impulso>3], chiede: "Che cosa succede quando non può scappare?" }
+    vita tranquilla: { se: [coraggio<3, ambizione<3], chiede: "Quale notizia metterebbe fine alla routine?" }
+    arrivista: { se: [ambizione>3, lealta<3], chiede: "Chi ha già lasciato indietro?" }
+    braccio destro: { se: [ambizione<3, lealta>3], chiede: "Quale ordine rifiuterebbe?" }
+    capofila: { se: [ambizione>3, lealta>3], chiede: "Fra i suoi e il traguardo, che cosa sceglierebbe?" }
+    regia nell'ombra: { se: [ambizione>3, coraggio<3], chiede: "Chi manda avanti al proprio posto?" }
+    scalata solitaria: { se: [ambizione>3, altruismo<3], chiede: "Chi ha fatto da gradino?" }
+    visione generosa: { se: [ambizione>3, altruismo>3], chiede: "Chi non vuole essere aiutato?" }
+    missione personale: { se: [ambizione>3, idealismo>3], chiede: "Che cosa resta, se la causa vince?" }
+    bugia pietosa: { se: [altruismo>3, sincerita<3], chiede: "Quale verità nasconde, e per il bene di chi?" }
+    brutale franchezza: { se: [altruismo<3, sincerita>3], chiede: "Quale frase non è mai stata perdonata?" }
+    lupo travestito: { se: [altruismo<3, sincerita<3], chiede: "Che cosa perderebbe chi ci crede?" }
+    buone intenzioni: { se: [altruismo>3, coraggio<3], chiede: "Quando non sono bastate?" }
+    si salvi chi può: { se: [altruismo<3, coraggio<3], chiede: "Chi è rimasto dall'altra parte della porta?" }
+    mano tesa: { se: [altruismo>3, fiducia>3], chiede: "Che cosa accade a chi ne abusa?" }
+    casa sempre aperta: { se: [altruismo>3, socievolezza>3], chiede: "Chi ci si nasconde, in questo momento?" }
+    bontà silenziosa: { se: [altruismo>3, socievolezza<3], chiede: "Chi non sa ancora di essere in debito?" }
+    zelo freddo: { se: [idealismo>3, altruismo<3], chiede: "Quante persone vale, l'idea?" }
+    persona di parola: { se: [sincerita>3, lealta>3], chiede: "Quale promessa rimpiange?" }
+    doppio gioco: { se: [sincerita<3, lealta<3], chiede: "Chi sono le due parti, e quale sospetta?" }
+    bocca cucita: { se: [sincerita<3, lealta>3], chiede: "Quale segreto custodisce, e per conto di chi?" }
+    guardia sempre alta: { se: [fiducia<3, lealta<3], chiede: "Da quale tradimento è cominciato tutto?" }
+    un solo legame: { se: [fiducia<3, lealta>3], chiede: "Chi è l'eccezione, e la merita?" }
+    prima linea: { se: [idealismo>3, coraggio>3], chiede: "Chi verrebbe trascinato dietro?" }
+    sogno nel cassetto: { se: [idealismo>3, coraggio<3], chiede: "Che cosa servirebbe per passare all'azione?" }
     fuoco spento: { se: [idealismo<3, ambizione<3], chiede: "In che cosa credeva, prima?" }
-    calcolo puro: { se: [idealismo<3, impulso<3], chiede: Che cosa non ha previsto? }
-    anima della festa: { se: [socievolezza>3, impulso>3], chiede: Che cosa si vede quando gli altri se ne vanno? }
-    faccia pubblica: { se: [socievolezza>3, sincerita<3], chiede: Chi conosce quella privata? }
-    porta chiusa: { se: [socievolezza<3, fiducia<3], chiede: Chi possiede l'unica chiave? }
-    bontà silenziosa: { se: [socievolezza<3, altruismo>3], chiede: Chi non sa ancora di dovergli qualcosa? }
-    tiranno in erba:
-      { se: [ambizione>3, altruismo<3, impulso>3], chiede: Chi potrebbe fermarlo oggi e non potrà più domani? }
+    calcolo puro: { se: [idealismo<3, impulso<3], chiede: "Che cosa non ha previsto?" }
+    anima della festa: { se: [socievolezza>3, impulso>3], chiede: "Che cosa si vede quando gli altri se ne vanno?" }
+    faccia pubblica: { se: [socievolezza>3, sincerita<3], chiede: "Chi conosce quella privata?" }
+    porta chiusa: { se: [socievolezza<3, fiducia<3], chiede: "Chi possiede l'unica chiave?" }
+    tirannia in erba:
+      { se: [ambizione>3, altruismo<3, impulso>3], chiede: "Chi potrebbe intervenire oggi, e domani non più?" }
     mente criminale:
-      { se: [ambizione>3, sincerita<3, impulso<3], chiede: Qual è il passo che nessuno ha ancora collegato? }
-    eroe di professione: { se: [altruismo>3, coraggio>3, sincerita>3], chiede: Quando ha perso l'ultima volta? }
-    martire designato: { se: [altruismo>3, coraggio>3, idealismo>3], chiede: Chi ha bisogno che resti in vita? }
+      { se: [ambizione>3, sincerita<3, impulso<3], chiede: "Quale passo nessuno ha ancora collegato agli altri?" }
+    stoffa da eroe: { se: [altruismo>3, coraggio>3, sincerita>3], chiede: "Qual è la sconfitta che non racconta?" }
+    vocazione al martirio: { se: [altruismo>3, coraggio>3, idealismo>3], chiede: "Chi ha bisogno che resti in vita?" }
   fazione:
-    potere occulto: { se: [segretezza<3, influenza>3], chiede: Quale autorità ufficiale obbedisce senza saperlo? }
-    cellula nascosta: { se: [segretezza<3, influenza<3], chiede: Che cosa aspettano per uscire allo scoperto? }
-    colosso alla luce del sole: { se: [segretezza>3, influenza>3], chiede: Chi osa ancora dire di no? }
-    molto rumore: { se: [segretezza>3, influenza<3], chiede: Chi li prende sul serio? }
-    impero criminale: { se: [legalita<3, influenza>3], chiede: Chi viene pagato per non vedere? }
-    braccio della legge: { se: [legalita>3, durezza>3], chiede: Chi giudica chi applica la pena? }
-    burocrazia: { se: [legalita>3, durezza<3], chiede: Che cosa accade a chi non ha il documento giusto? }
-    banda armata: { se: [legalita<3, durezza>3], chiede: Di chi sono i morti dell'ultimo mese? }
-    mercato nero: { se: [legalita<3, durezza<3], chiede: Che cosa si rifiutano di vendere? }
-    catena di ferro: { se: [gerarchia>3, unita>3], chiede: Che cosa succede se il capo sparisce? }
-    trono conteso: { se: [gerarchia>3, unita<3], chiede: "Chi sono i due pretendenti, e chi li finanzia?" }
-    fratellanza: { se: [gerarchia<3, unita>3], chiede: Come si entra? }
-    assemblea litigiosa: { se: [gerarchia<3, unita<3], chiede: Su quale voto si spaccherà? }
-    guardia del passato: { se: [tradizione<3, gerarchia>3], chiede: Quale regola non ha più senso e nessuno abolisce? }
-    avanguardia: { se: [tradizione>3, ideale>3], chiede: Che cosa sono disposti a distruggere per ricostruire? }
-    vecchia fede: { se: [tradizione<3, ideale>3], chiede: Che cosa considerano un'eresia? }
-    casa di affari: { se: [ideale<3, opulenza>3], chiede: "Qual è l'investimento che non deve essere scoperto?" }
-    soldati di ventura: { se: [ideale<3, durezza>3], chiede: Chi ha appena alzato l'offerta? }
-    fuoco sacro: { se: [ideale>3, durezza>3], chiede: Chi è il prossimo colpevole? }
-    causa dei poveri: { se: [ideale>3, opulenza<3], chiede: Chi offre denaro in cambio di un favore? }
-    facciata dorata: { se: [opulenza>3, unita<3], chiede: Chi sta già portando via i beni? }
-    nobiltà decaduta: { se: [opulenza<3, tradizione<3], chiede: "Che cosa resta da vendere, e a chi?" }
-    setta di sangue: { se: [segretezza<3, durezza>3, ideale>3], chiede: "Chi è stato scelto, e per quando?" }
-    stato nello stato: { se: [influenza>3, gerarchia>3, legalita>3], chiede: Che cosa resta da governare al governo? }
-    resistenza: { se: [legalita<3, ideale>3, segretezza<3], chiede: Chi fra loro ha già parlato? }
+    # Chi si vede, e quanto pesa. Un regno non si può nascondere: quell'asse non lo ha.
+    potere occulto: { se: [notorieta<3, influenza>3], chiede: "Quale autorità ufficiale obbedisce senza saperlo?" }
+    cellula nascosta: { se: [notorieta<3, influenza<3], chiede: "Che cosa aspettano per uscire allo scoperto?" }
+    potenza dichiarata: { se: [notorieta>3, influenza>3], chiede: "Chi osa ancora dire di no?" }
+    molto rumore: { se: [notorieta>3, influenza<3], chiede: "Chi li prende sul serio?" }
+    # Rapporto con la legge
+    istituzione rispettabile:
+      {
+        se: [legalita>3, durezza<3],
+        per: [-regno, -banda],
+        chiede: "Che cosa succede in ufficio dopo l'orario di chiusura?",
+      }
+    forza legittima:
+      { se: [legalita>3, durezza>3], per: [-regno, -banda, -culto, -ordine], chiede: "Chi risponde degli abusi?" }
+    inquisizione:
+      { se: [legalita>3, durezza>3], per: [culto, ordine], chiede: "Chi è stato denunciato per ultimo, e da chi?" }
+    pugno di ferro: { se: [legalita>3, durezza>3], per: [regno], chiede: "Quale provincia sta per ribellarsi?" }
+    corona saggia:
+      { se: [legalita>3, durezza<3], per: [regno], chiede: "Quale vicino scambia la pazienza per debolezza?" }
+    corona di carta:
+      { se: [legalita<3, durezza<3], per: [regno], chiede: "Chi ne riconosce l'autorità, e a quale prezzo?" }
+    dominio di conquista: { se: [legalita<3, durezza>3], per: [regno], chiede: "Chi governava prima, e dov'è adesso?" }
+    protezione comprata:
+      { se: [legalita>3, durezza<3], per: [banda], chiede: "Chi, fra le guardie, è sul loro libro paga?" }
+    lavoro per conto terzi:
+      { se: [legalita>3, durezza>3], per: [banda], chiede: "Quale autorità li manda, e lo negherà?" }
+    violenza senza legge:
+      { se: [legalita<3, durezza>3], per: [-regno], chiede: "Di chi sono i morti dell'ultimo mese?" }
+    disobbedienza pacifica:
+      {
+        se: [legalita<3, durezza<3],
+        per: [-regno, -famiglia, -esercito, -gilda, -banda],
+        chiede: "Chi li protegge, fra chi dovrebbe arrestarli?",
+      }
+    mercato nero: { se: [legalita<3, durezza<3], per: [gilda, banda], chiede: "Che cosa si rifiutano di vendere?" }
+    mani pulite: { se: [legalita<3, durezza<3], per: [famiglia], chiede: "Chi si è preso la colpa al posto loro?" }
+    armata fantasma: { se: [legalita<3, durezza<3], per: [esercito], chiede: "Che cosa aspettano per tornare a casa?" }
+    potere fuorilegge:
+      {
+        se: [legalita<3, influenza>3],
+        per: [-regno, -banda, -gilda, -famiglia],
+        chiede: "Chi viene pagato per non vedere?",
+      }
+    impero criminale:
+      { se: [legalita<3, influenza>3], per: [banda, gilda, famiglia], chiede: "Quale attività onesta fa da copertura?" }
+    corona usurpata: { se: [legalita<3, influenza>3], per: [regno], chiede: "Dov'è chi avrebbe diritto al trono?" }
+    # Chi comanda, e su chi
+    catena di ferro: { se: [gerarchia>3, unita>3], chiede: "Che cosa succede se il vertice sparisce?" }
+    vertice conteso: { se: [gerarchia>3, unita<3], chiede: "Chi sono i due contendenti, e chi li appoggia?" }
+    trono conteso:
+      { se: [gerarchia>3, unita<3], per: [regno, famiglia], chiede: "Chi sono i due pretendenti, e chi li finanzia?" }
+    fratellanza: { se: [gerarchia<3, unita>3], per: [-regno], chiede: "Come si entra, e come si esce?" }
+    patto fra liberi: { se: [gerarchia<3, unita>3], per: [regno], chiede: "Che cosa accade a chi vuole uscirne?" }
+    assemblea litigiosa: { se: [gerarchia<3, unita<3], chiede: "Su quale voto si spaccherà?" }
+    guardia del passato:
+      { se: [innovazione<3, gerarchia>3], chiede: "Quale regola non ha più senso, e nessuno abolisce?" }
+    cantiere aperto: { se: [innovazione>3, gerarchia<3], chiede: "Chi ha smesso di seguire i cambiamenti?" }
+    # Perché lo fanno
+    avanguardia: { se: [innovazione>3, ideale>3], chiede: "Che cosa sono disposti a distruggere per ricostruire?" }
+    custodi dell'idea: { se: [innovazione<3, ideale>3], chiede: "Che cosa considerano un tradimento?" }
+    vecchia fede: { se: [innovazione<3, ideale>3], per: [culto, ordine], chiede: "Che cosa considerano un'eresia?" }
+    macchina da soldi: { se: [ideale<3, opulenza>3], chiede: "Qual è l'affare che non deve venire a galla?" }
+    tempio dei mercanti:
+      { se: [ideale<3, opulenza>3], per: [culto, ordine], chiede: "Chi, fra i fedeli, tiene il conto delle offerte?" }
+    forza in vendita: { se: [ideale<3, durezza>3], chiede: "Chi ha appena alzato l'offerta?" }
+    fanatismo: { se: [ideale>3, durezza>3], chiede: "Chi è il prossimo colpevole?" }
+    coscienza critica: { se: [ideale>3, durezza<3], per: [-regno, -esercito], chiede: "Chi vorrebbe farli tacere?" }
+    causa senza mezzi: { se: [ideale>3, opulenza<3], chiede: "Chi offre denaro in cambio di un favore?" }
+    facciata dorata: { se: [opulenza>3, unita<3], chiede: "Chi sta già portando via i beni?" }
+    gloria passata: { se: [opulenza<3, innovazione<3], chiede: "Che cosa ricordano meglio di come fu?" }
+    nobiltà decaduta:
+      { se: [opulenza<3, innovazione<3], per: [famiglia], chiede: "Che cosa resta da vendere, e a chi?" }
+    setta violenta:
+      {
+        se: [notorieta<3, durezza>3, ideale>3],
+        per: [culto, ordine, movimento],
+        chiede: "Chi è stato scelto, e per quando?",
+      }
+    stato nello stato:
+      { se: [influenza>3, gerarchia>3, legalita>3], per: [-regno], chiede: "Che cosa resta da governare al governo?" }
+    resistenza: { se: [legalita<3, ideale>3, notorieta<3], chiede: "Chi, fra loro, ha già parlato?" }
   luogo:
-    porto franco:
+    # Dove si vive
+    zona franca: { se: [apertura>3, ordine_sociale<3], chiede: "Chi garantisce che gli affari si concludano?" }
+    crocevia ordinato: { se: [apertura>3, ordine_sociale>3], chiede: "Che cosa bisogna dichiarare all'ingresso?" }
+    porte sbarrate: { se: [apertura<3, ordine_sociale>3], chiede: "Che cosa non vogliono che si veda?" }
+    terra di nessuno: { se: [apertura<3, ordine_sociale<3], chiede: "Quale errore costa caro ai forestieri?" }
+    mondo a parte: { se: [apertura<3, innovazione<3], chiede: "Che cosa ignorano di ciò che è accaduto fuori?" }
+    laboratorio chiuso: { se: [apertura<3, innovazione>3], chiede: "Che cosa stanno provando, lontano dagli occhi?" }
+    cantiere del futuro: { se: [apertura>3, innovazione>3], chiede: "Che cosa è stato demolito per fare posto?" }
+    ospitalità antica: { se: [apertura>3, innovazione<3], chiede: "Quale regola dell'ospite non va infranta?" }
+    memoria illustre: { se: [innovazione<3, notorieta>3], chiede: "Chi vive di quella fama, e chi la paga?" }
+    formicaio: { se: [affollamento>3, ordine_sociale<3], chiede: "Dove si va per non essere sentiti?" }
+    ingranaggio perfetto: { se: [affollamento>3, ordine_sociale>3], chiede: "Che cosa lo farebbe inceppare?" }
+    ultimo baluardo: { se: [fortificazione>3, sicurezza<3], chiede: "Quanto durano le scorte?" }
+    preda esposta: { se: [fortificazione<3, sicurezza<3], chiede: "Perché nessuno se n'è ancora andato?" }
+    pace armata: { se: [fortificazione>3, sicurezza>3], chiede: "Contro chi furono costruite le mura?" }
+    porte senza chiave:
+      { se: [fortificazione<3, sicurezza>3], chiede: "Chi se ne accorgerà per primo, quando cambierà?" }
+    # Terre e strade
+    frontiera ostile:
       {
-        se: [apertura>3, ordine_sociale<3],
-        per: [regione, insediamento, quartiere],
-        chiede: Chi garantisce che gli affari si concludano?,
-      }
-    crocevia ordinato:
-      {
-        se: [apertura>3, ordine_sociale>3],
-        per: [regione, insediamento, quartiere],
-        chiede: "Che cosa bisogna dichiarare, all'ingresso?",
-      }
-    porte sbarrate:
-      {
-        se: [apertura<3, ordine_sociale>3],
-        per: [regione, insediamento, quartiere],
-        chiede: Che cosa non vogliono che si veda?,
-      }
-    terra di nessuno:
-      {
-        se: [apertura<3, ordine_sociale<3],
-        per: [regione, insediamento, quartiere],
-        chiede: Quale errore costa la vita ai forestieri?,
-      }
-    mondo a parte:
-      {
-        se: [apertura<3, tradizione<3],
-        per: [regione, insediamento, quartiere],
-        chiede: "Che cosa ignorano di ciò che è accaduto fuori?",
-      }
-    cantiere del futuro:
-      {
-        se: [apertura>3, tradizione>3],
-        per: [regione, insediamento, quartiere],
-        chiede: Che cosa è stato demolito per farle posto?,
-      }
-    antico splendore:
-      {
-        se: [tradizione<3, notorieta>3],
-        per: [regione, insediamento, quartiere],
-        chiede: "Chi vive ancora di quella fama, e chi la paga?",
-      }
-    formicaio:
-      {
-        se: [affollamento>3, ordine_sociale<3],
-        per: [insediamento, quartiere],
-        chiede: Dove si va per non essere sentiti?,
-      }
-    macchina perfetta:
-      { se: [affollamento>3, ordine_sociale>3], per: [insediamento, quartiere], chiede: Che cosa la farebbe inceppare? }
-    ultimo baluardo: { se: [fortificazione>3, sicurezza<3], per: [insediamento], chiede: Quanto durano le scorte? }
-    preda esposta:
-      {
-        se: [fortificazione<3, sicurezza<3],
-        per: [insediamento],
-        chiede: "Chi paga perché nessuno attacchi, e quanto?",
-      }
-    pace armata:
-      { se: [fortificazione>3, sicurezza>3], per: [insediamento], chiede: Contro chi sono state costruite le mura? }
-    confine selvaggio:
-      {
-        se: [selvaggio<3, sicurezza<3],
+        se: [civilta<3, sicurezza<3],
         per: [regione, natura, via],
         chiede: "Chi ci è passato per ultimo, e che cosa ha lasciato?",
       }
-    natura incontaminata: { se: [selvaggio<3, sicurezza>3], per: [regione, natura, via], chiede: Chi la protegge? }
+    natura intatta: { se: [civilta<3, sicurezza>3], per: [regione, natura], chiede: "Chi la protegge?" }
+    via dimenticata: { se: [civilta<3, sicurezza>3], per: [via], chiede: "Dove portava, quando serviva a qualcuno?" }
     terra addomesticata:
-      { se: [selvaggio>3, sicurezza>3], per: [regione, natura, via], chiede: Che cosa c'era al posto dei campi? }
+      { se: [civilta>3, sicurezza>3], per: [regione, natura], chiede: "Che cosa c'era prima dei campi?" }
+    strada maestra: { se: [civilta>3, sicurezza>3], per: [via], chiede: "Chi incassa il pedaggio?" }
+    terra di briganti:
+      { se: [civilta>3, sicurezza<3], per: [regione, natura, via], chiede: "Chi, fra i notabili, divide il bottino?" }
+    strada fantasma:
+      { se: [integrita>3, affollamento<3], per: [via], chiede: "Chi continua a ripararla, se non la usa nessuno?" }
+    collo di bottiglia: { se: [integrita<3, affollamento>3], per: [via], chiede: "A chi conviene che resti così?" }
+    traccia perduta: { se: [integrita<3, affollamento<3], per: [via], chiede: "Chi la ricorda ancora?" }
+    # Costruzioni
     guscio vuoto:
+      { se: [integrita>3, affollamento<3], per: [-via], chiede: "Perché se ne sono andati lasciandolo intatto?" }
+    cuore pulsante:
       {
-        se: [integrita>3, affollamento<3],
-        per: [edificio, rifugio, dungeon, stanza, rovina, via],
-        chiede: Perché se ne sono andati lasciandolo intatto?,
+        se: [integrita>3, affollamento>3],
+        per: [edificio, rifugio],
+        chiede: "Chi ci viene ogni giorno senza un motivo dichiarato?",
       }
-    rovina abitata:
-      {
-        se: [integrita<3, affollamento>3],
-        per: [edificio, rifugio, dungeon, stanza, rovina, via],
-        chiede: "Chi decide chi può restare, fra quelle mura?",
-      }
+    macchina da guerra: { se: [integrita>3, affollamento>3], per: [dungeon], chiede: "Per chi si stanno preparando?" }
+    seconda vita:
+      { se: [integrita>3, affollamento>3], per: [rovina], chiede: "Chi ha deciso di tornare, e perché adesso?" }
+    sala animata:
+      { se: [integrita>3, affollamento>3], per: [stanza], chiede: "Chi, fra i presenti, non dovrebbe esserci?" }
+    vita fra le crepe: { se: [integrita<3, affollamento>3], per: [-via], chiede: "Chi decide chi può restare?" }
     silenzio di polvere:
-      {
-        se: [integrita<3, affollamento<3],
-        per: [edificio, rifugio, dungeon, stanza, rovina, via],
-        chiede: Che cosa è rimasto dove nessuno ha guardato?,
-      }
-    luogo di pellegrinaggio:
+      { se: [integrita<3, affollamento<3], per: [-via], chiede: "Che cosa è rimasto dove nessuno ha guardato?" }
+    ritorno del bosco: { se: [integrita<3, civilta<3], per: [rovina], chiede: "Che cosa ci abita, adesso?" }
+    monumento curato:
+      { se: [integrita>3, civilta>3], per: [rovina], chiede: "Chi paga perché si visiti, e che cosa non mostra?" }
+    # Ovunque
+    meta di pellegrinaggio:
       { se: [sovrannaturale>3, notorieta>3], chiede: "Che cosa cerca chi arriva, e chi ci guadagna?" }
-    soglia nascosta: { se: [sovrannaturale>3, notorieta<3], chiede: Chi altro sa che si apre? }
-    niente di strano:
-      { se: [sovrannaturale<3, notorieta<3], chiede: "Allora perché qualcuno lo ha cancellato dalle mappe?" }
-    infestazione:
+    soglia nascosta: { se: [sovrannaturale>3, notorieta<3], chiede: "Chi altro sa che si apre?" }
+    angolo dimenticato: { se: [sovrannaturale<3, notorieta<3], chiede: "Chi avrebbe un motivo per tornarci?" }
+    vanto locale: { se: [sovrannaturale<3, notorieta>3], chiede: "Quale rivale sostiene di avere di meglio?" }
+    vuoto inquieto: { se: [sovrannaturale>3, affollamento<3], chiede: "Che cosa ha allontanato gli altri?" }
+    prodigio quotidiano: { se: [sovrannaturale>3, affollamento>3], chiede: "Che cosa succede il giorno in cui smette?" }
+    regole proprie:
+      { se: [sovrannaturale>3, sicurezza<3], per: [natura, piano, via], chiede: "Qual è la prima regola da imparare?" }
+    rifugio incantato:
       {
-        se: [sovrannaturale>3, affollamento<3],
-        per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via],
-        chiede: Che cosa ha allontanato gli altri?,
+        se: [sovrannaturale>3, sicurezza>3],
+        per: [natura, piano, via],
+        chiede: "Che cosa chiede, in cambio della pace?",
       }
   creatura:
     predatore solitario:
-      { se: [aggressivita>3, socialita<3], chiede: Che cosa caccia quando non trova la preda abituale? }
+      { se: [aggressivita>3, socialita<3], chiede: "Che cosa caccia quando manca la preda abituale?" }
     orda: { se: [aggressivita>3, socialita>3], chiede: "Chi o che cosa la spinge avanti?" }
-    gigante gentile: { se: [aggressivita<3, socialita<3], chiede: Che cosa la farebbe infuriare? }
-    branco pacifico: { se: [aggressivita<3, socialita>3], chiede: Chi vive di loro? }
-    stratega: { se: [intelletto>3, aggressivita>3], chiede: Che cosa ha già capito del gruppo? }
-    antica saggezza: { se: [intelletto>3, aggressivita<3], chiede: Che cosa pretende in cambio di una risposta? }
-    furia cieca: { se: [intelletto<3, aggressivita>3], chiede: Che cosa la attira? }
-    occhi nel buio: { se: [visibilita<3, intelletto>3], chiede: "Da quanto tempo li osserva?" }
-    agguato: { se: [visibilita<3, aggressivita>3], chiede: Quale segno la tradisce? }
-    presenza schiva: { se: [visibilita<3, aggressivita<3], chiede: Chi giura di averla vista? }
-    errore del mondo: { se: [innaturale>3, visibilita>3], chiede: Che cosa cambia attorno a lei? }
-    incubo discreto: { se: [innaturale>3, visibilita<3], chiede: Che cosa è già cambiato senza che nessuno lo notasse? }
-    società aliena: { se: [innaturale>3, socialita>3], chiede: Che cosa stanno costruendo? }
-    bestia comune: { se: [innaturale<3, intelletto<3], chiede: Che cosa rappresenta per chi ci vive accanto? }
+    solitudine mansueta: { se: [aggressivita<3, socialita<3], chiede: "Che cosa la farebbe infuriare?" }
+    comunità pacifica: { se: [aggressivita<3, socialita>3], chiede: "Chi vive grazie a loro?" }
+    stratega: { se: [intelletto>3, aggressivita>3], chiede: "Che cosa ha già capito del gruppo?" }
+    antica saggezza: { se: [intelletto>3, aggressivita<3], chiede: "Che cosa pretende in cambio di una risposta?" }
+    furia cieca: { se: [intelletto<3, aggressivita>3], chiede: "Che cosa la attira, e che cosa la distrae?" }
+    indole docile: { se: [intelletto<3, aggressivita<3], chiede: "Chi se ne serve?" }
+    occhi nel buio: { se: [visibilita<3, intelletto>3], chiede: "Da quanto tempo osserva?" }
+    agguato: { se: [visibilita<3, aggressivita>3], chiede: "Quale segno la tradisce?" }
+    presenza schiva: { se: [visibilita<3, aggressivita<3], chiede: "Chi giura di averla vista?" }
+    terrore dichiarato: { se: [visibilita>3, aggressivita>3], chiede: "Che cosa abbandona, chi la vede arrivare?" }
+    anomalia vistosa: { se: [innaturale>3, visibilita>3], chiede: "Che cosa cambia attorno a lei?" }
+    corruzione silenziosa:
+      { se: [innaturale>3, visibilita<3], chiede: "Che cosa è già cambiato, senza che nessuno lo notasse?" }
+    società aliena: { se: [innaturale>3, socialita>3], chiede: "Che cosa stanno costruendo?" }
+    parte del paesaggio: { se: [innaturale<3, aggressivita<3], chiede: "Che cosa accadrebbe se sparisse?" }
   evento:
-    svolta epocale: { se: [gravita>3, reversibile>3], chiede: "Che cosa si diceva di impossibile, il giorno prima?" }
-    ferita aperta: { se: [gravita>3, reversibile<3], chiede: Chi impedisce di rimediare? }
-    catastrofe annunciata: { se: [gravita>3, notorieta>3], chiede: Chi aveva avvertito? }
-    disastro taciuto: { se: [gravita>3, notorieta<3], chiede: Chi paga per il silenzio? }
-    grande diceria: { se: [gravita<3, notorieta>3], chiede: Che cosa distrae tutti dal resto? }
-    dettaglio trascurato: { se: [gravita<3, notorieta<3], chiede: Perché qualcuno ne tiene nota? }
-    piano riuscito: { se: [volontarieta>3, reversibile>3], chiede: Che cosa non aveva previsto chi l'ha voluto? }
-    colpo di mano: { se: [volontarieta>3, gravita>3], chiede: Chi ne ha tratto vantaggio per primo? }
-    brutto scherzo del caso: { se: [volontarieta<3, gravita>3], chiede: A chi conviene dare la colpa? }
-    segreto di stato: { se: [volontarieta>3, notorieta<3, gravita>3], chiede: Chi è l'ultimo testimone? }
+    svolta epocale: { se: [gravita>3, irreversibile>3], chiede: "Che cosa sembrava impossibile, il giorno prima?" }
+    ferita aperta: { se: [gravita>3, irreversibile<3], chiede: "Chi impedisce di rimediare?" }
+    piccola perdita: { se: [gravita<3, irreversibile>3], chiede: "Per chi non fu affatto piccola?" }
+    pagina di storia: { se: [gravita>3, notorieta>3], per: [-ricorrenza], chiede: "Chi la racconta in un altro modo?" }
+    guerra aperta:
+      { se: [gravita>3, notorieta>3], per: [conflitto], chiede: "Chi è rimasto neutrale, e per quanto ancora?" }
+    complotto scoperto:
+      { se: [gravita>3, notorieta>3], per: [intrigo], chiede: "Chi manca all'elenco degli arrestati?" }
+    disastro taciuto: { se: [gravita>3, notorieta<3], per: [-ricorrenza], chiede: "Chi paga per il silenzio?" }
+    guerra segreta: { se: [gravita>3, notorieta<3], per: [conflitto], chiede: "Come si spiegano i morti?" }
+    congiura invisibile:
+      { se: [gravita>3, notorieta<3], per: [intrigo], chiede: "Chi ha visto un pezzo del disegno, senza capirlo?" }
+    tempesta in un bicchiere: { se: [gravita<3, notorieta>3], per: [-ricorrenza], chiede: "Da che cosa distrae?" }
+    dettaglio trascurato:
+      { se: [gravita<3, notorieta<3], per: [-ricorrenza], chiede: "Perché qualcuno ne ha preso nota?" }
+    grande festa: { se: [gravita>3, notorieta>3], per: [ricorrenza], chiede: "Chi quest'anno non può partecipare?" }
+    rito segreto:
+      { se: [gravita>3, notorieta<3], per: [ricorrenza], chiede: "Che cosa accadrebbe se nessuno lo celebrasse?" }
+    folclore: { se: [gravita<3, notorieta>3], per: [ricorrenza], chiede: "Che cosa significava, in origine?" }
+    usanza di pochi:
+      { se: [gravita<3, notorieta<3], per: [ricorrenza], chiede: "Chi è l'ultima persona a ricordarsene?" }
+    opera di qualcuno: { se: [volontarieta>3, gravita>3], chiede: "Chi ne ha tratto vantaggio per primo?" }
+    piano riuscito: { se: [volontarieta>3, irreversibile>3], chiede: "Che cosa non aveva previsto chi l'ha voluto?" }
+    scherzo del caso: { se: [volontarieta<3, gravita>3], chiede: "A chi conviene dare la colpa?" }
+    verità di comodo: { se: [volontarieta>3, notorieta<3], chiede: "Quale versione ufficiale è stata data?" }
+    segreto di stato: { se: [volontarieta>3, notorieta<3, gravita>3], chiede: "Chi è l'ultimo testimone?" }
   missione:
-    corsa disperata: { se: [difficolta>3, urgenza>3], chiede: Che cosa sono disposti a lasciare indietro? }
-    lungo assedio: { se: [difficolta>3, urgenza<3], chiede: Chi può aiutarli a prepararsi? }
-    favore al volo: { se: [difficolta<3, urgenza>3], chiede: Perché lo chiedono proprio a loro? }
-    passeggiata: { se: [difficolta<3, urgenza<3], chiede: Che cosa non è stato detto? }
-    lavoro sporco: { se: [giustizia<3, approccio>3], chiede: Chi c'è dall'altra parte? }
-    inganno elegante: { se: [giustizia<3, approccio<3], chiede: Chi crederà alla bugia? }
-    guerra giusta: { se: [giustizia>3, approccio>3], chiede: Chi pagherà il prezzo della vittoria? }
-    ambasciata: { se: [giustizia>3, approccio<3], chiede: Che cosa si può offrire? }
-    crociata: { se: [giustizia>3, difficolta>3], chiede: Chi ci ha già provato? }
-    trappola ben pagata: { se: [giustizia<3, difficolta>3], chiede: Chi vuole che falliscano? }
+    corsa disperata: { se: [difficolta>3, urgenza>3], chiede: "Che cosa sono disposti a lasciare indietro?" }
+    impresa da preparare: { se: [difficolta>3, urgenza<3], chiede: "Chi può aiutarli, e a quale prezzo?" }
+    favore al volo: { se: [difficolta<3, urgenza>3], chiede: "Perché lo chiedono proprio a loro?" }
+    ordinaria amministrazione: { se: [difficolta<3, urgenza<3], chiede: "Che cosa non è stato detto?" }
+    lavoro sporco: { se: [giustizia<3, approccio>3], chiede: "Chi c'è dall'altra parte?" }
+    inganno elegante: { se: [giustizia<3, approccio<3], chiede: "Chi crederà alla bugia?" }
+    buona battaglia: { se: [giustizia>3, approccio>3], chiede: "Chi pagherà il prezzo della vittoria?" }
+    missione di pace: { se: [giustizia>3, approccio<3], chiede: "Che cosa si può offrire?" }
+    impresa nobile: { se: [giustizia>3, difficolta>3], chiede: "Chi ci ha già provato?" }
+    trappola ben pagata: { se: [giustizia<3, difficolta>3], chiede: "Chi vuole che falliscano?" }
+    prova di forza: { se: [approccio>3, difficolta>3], chiede: "Dove si può combattere in vantaggio?" }
+    lingua sciolta: { se: [approccio<3, difficolta>3], chiede: "Che cosa teme chi sta dall'altra parte del tavolo?" }
   avventura:
     contro il tempo: { se: [urgenza>3, difficolta>3], chiede: "Che cosa accade a ogni giorno perso?" }
-    lungo respiro: { se: [urgenza<3, liberta>3], chiede: Che cosa li richiama verso la trama? }
-    rotta segnata: { se: [liberta<3, urgenza>3], chiede: Dove possono davvero scegliere? }
-    campo aperto: { se: [liberta>3, difficolta>3], chiede: Da che cosa si accorgono di essere troppo avanti? }
-    intreccio di palazzo: { se: [approccio<3, urgenza<3], chiede: "Chi mente, e chi lo sa?" }
-    guerra dichiarata: { se: [approccio>3, difficolta>3], chiede: Quale battaglia si può evitare? }
-    racconto da camino: { se: [difficolta<3, urgenza<3], chiede: Quale personaggio ricorderanno? }
-  oggetto:
-    tesoro maledetto: { se: [eccezionalita>3, rischio>3], chiede: "Chi lo possedeva prima, e come è finita?" }
-    dono prezioso: { se: [eccezionalita>3, rischio<3], chiede: Perché nessuno lo sta usando? }
-    trappola quotidiana: { se: [eccezionalita<3, rischio>3], chiede: Quanti ne circolano già? }
-    contrabbando: { se: [legalita<3, notorieta>3], chiede: Chi stabilisce il prezzo? }
-    segreto proibito: { se: [legalita<3, notorieta<3], chiede: Chi ne ha appena scoperto l'esistenza? }
-    simbolo: { se: [eccezionalita>3, notorieta>3], chiede: Chi lo rivendica? }
-    meraviglia ignorata: { se: [eccezionalita>3, notorieta<3], chiede: Per che cosa viene scambiato? }
-    arma vietata: { se: [legalita<3, rischio>3], chiede: Quale fatto ne ha causato il divieto? }
-  pericolo:
-    morte improvvisa: { se: [evidenza<3, rapidita>3], chiede: Quale indizio renderebbe giusta la sorpresa? }
-    lenta condanna: { se: [rapidita<3, reversibile>3], chiede: Quando se ne accorgono? }
-    male sottile: { se: [evidenza<3, rapidita<3], chiede: Chi ne mostra già i segni? }
-    sfida aperta: { se: [evidenza>3, rapidita>3], chiede: "Che cosa c'è dall'altra parte, che valga il rischio?" }
-    monito: { se: [evidenza>3, reversibile>3], chiede: Chi non ha ascoltato? }
-    spavento: { se: [rapidita>3, reversibile<3], chiede: "Che cosa ha rivelato, della posizione del gruppo?" }
-    fastidio cronico: { se: [rapidita<3, reversibile<3], chiede: Chi ci convive da anni? }
-  segreto:
-    bomba a orologeria: { se: [gravita>3, evidenza>3], chiede: Chi ci arriverà per primo? }
-    tomba di famiglia: { se: [gravita>3, evidenza<3], chiede: Dove è rimasta l'unica prova? }
-    segreto di Pulcinella: { se: [gravita<3, evidenza>3], chiede: Perché tutti fingono di non saperlo? }
-    vecchia vergogna: { se: [gravita<3, evidenza<3], chiede: Per chi conta ancora? }
-  indizio:
-    prova regina: { se: [chiarezza>3, importanza>3], chiede: Chi vuole farla sparire? }
-    chiave cifrata: { se: [chiarezza<3, importanza>3], chiede: Chi sa interpretarla? }
-    falsa pista: { se: [evidenza>3, importanza<3], chiede: "L'ha lasciata qualcuno, o il caso?" }
-    ago nel pagliaio: { se: [evidenza<3, importanza>3], chiede: "In quale altro modo ci si arriva, se sfugge?" }
-    sotto gli occhi di tutti: { se: [evidenza>3, chiarezza<3], chiede: Che cosa le darebbe senso? }
-    conferma: { se: [chiarezza>3, importanza<3], chiede: Quale sospetto rafforza? }
-  mondo:
-    crepuscolo degli dèi: { se: [speranza<3, divino<3], chiede: Chi prega ancora? }
-    età degli eroi: { se: [speranza>3, sfumature<3], chiede: Chi racconta le loro storie? }
-    fiaba nera: { se: [speranza<3, magia_diffusa>3], chiede: Chi paga il prezzo dei prodigi? }
-    giochi di potere: { se: [sfumature>3, intrigo>3], chiede: Chi crede di aver già vinto? }
-    ferro e fango: { se: [speranza<3, letalita>3], chiede: Per che cosa vale la pena sopravvivere? }
-    dèi fra noi: { se: [divino>3, magia_diffusa>3], chiede: Che cosa resta da fare ai mortali? }
-    alba delle macchine: { se: [progresso>3, magia_diffusa<3], chiede: Chi rimpiange i vecchi misteri? }
-    arcano industriale: { se: [progresso>3, magia_diffusa>3], chiede: Da dove viene l'energia? }
-    terra giovane: { se: [progresso<3, divino>3], chiede: Che cosa non ha ancora un nome? }
-    mondo in rovina: { se: [speranza<3, progresso<3], chiede: Che cosa sapevano fare gli antichi? }
-    grande avventura: { se: [speranza>3, letalita<3], chiede: Che cosa si vede oltre l'orizzonte? }
-  campagna:
-    cupa e spietata: { se: [speranza<3, letalita>3], chiede: Che cosa fa da respiro fra una perdita e l'altra? }
-    epica luminosa: { se: [speranza>3, sfumature<3], chiede: Qual è il sacrificio che la rende credibile? }
-    rete di sospetti: { se: [intrigo>3, sfumature>3], chiede: Di chi possono fidarsi? }
-    scanzonata: { se: [leggerezza>3, letalita<3], chiede: Che cosa prendono sul serio? }
-    commedia nera: { se: [leggerezza>3, speranza<3], chiede: Quando smettono di ridere? }
-    tragedia: { se: [leggerezza<3, speranza<3], chiede: Che cosa si poteva evitare? }
-    senza tregua: { se: [intrigo<3, letalita>3], chiede: Dove recuperano le forze? }
-    azione e risate: { se: [intrigo<3, leggerezza>3], chiede: Chi è il rivale ricorrente? }
-  cultura:
-    casa aperta: { se: [apertura>3, durezza<3], chiede: Che cosa non perdonano a un ospite? }
-    conquistatori: { se: [apertura>3, durezza>3], chiede: Che cosa hanno preso ai popoli vinti? }
-    popolo eremita: { se: [apertura<3, durezza<3], chiede: Che cosa stanno aspettando? }
-    guardiani gelosi: { se: [apertura<3, durezza>3], chiede: Quale confine non si attraversa due volte? }
-    teocrazia: { se: [gerarchia>3, divino>3], chiede: Chi interpreta la volontà divina? }
-    ragione di stato: { se: [gerarchia>3, divino<3], chiede: Che cosa ha preso il posto della fede? }
-    anima collettiva: { se: [collettivita>3, gerarchia<3], chiede: Che cosa accade a chi si distingue? }
-    ognuno per sé: { se: [collettivita<3, gerarchia<3], chiede: Che cosa li fa ancora chiamare con lo stesso nome? }
-    alveare: { se: [collettivita>3, gerarchia>3], chiede: Chi ha deciso il ruolo di ciascuno? }
-    memoria vivente: { se: [tradizione<3, collettivita>3], chiede: Quale ricordo è sbagliato? }
-    febbre del nuovo: { se: [tradizione>3, collettivita<3], chiede: Che cosa hanno già dimenticato? }
-    fede antica: { se: [tradizione<3, divino>3], chiede: Quale rito nessuno sa più spiegare? }
-  popolo:
-    diaspora: { se: [apertura>3, socialita>3], chiede: Dove si ritrovano? }
-    ultimi della specie: { se: [apertura<3, socialita<3], chiede: Quanti ne restano? }
-    maestri appartati: { se: [apertura<3, intelletto>3], chiede: Che cosa si rifiutano di insegnare? }
-    grande tribù: { se: [socialita>3, intelletto<3], chiede: Chi parla per tutti? }
-    viaggiatori curiosi: { se: [apertura>3, intelletto>3], chiede: Che cosa stanno catalogando? }
-  divinita:
-    grazia terribile: { se: [altruismo>3, impulso>3], chiede: Quale miracolo è costato più di quanto abbia dato? }
-    tempesta capricciosa: { se: [altruismo<3, impulso>3], chiede: Che cosa la placa? }
-    giudice lontano: { se: [altruismo<3, impulso<3], chiede: Qual è la colpa imperdonabile? }
-    provvidenza: { se: [altruismo>3, impulso<3], chiede: Perché allora il male accade? }
-    culto dimenticato: { se: [notorieta<3, divino<3], chiede: Chi tiene accesa l'ultima candela? }
-    presenza ovunque: { se: [notorieta>3, divino>3], chiede: "Che cosa vede, e che cosa finge di non vedere?" }
-    segreto divino: { se: [notorieta<3, divino>3], chiede: Perché non vuole essere conosciuta? }
-    nome vuoto: { se: [notorieta>3, divino<3], chiede: Chi risponde al suo posto? }
-  epoca:
-    età dell'oro: { se: [speranza>3, progresso>3], chiede: Chi ne era escluso? }
-    secolo buio: { se: [speranza<3, progresso<3], chiede: Che cosa si è salvato? }
-    corsa verso l'abisso: { se: [speranza<3, progresso>3], chiede: Quale invenzione fu di troppo? }
-    alba ingenua: { se: [speranza>3, progresso<3], chiede: Che cosa non potevano ancora sapere? }
-    pugno di ferro: { se: [ordine_sociale>3, speranza<3], chiede: Chi rimpiange ancora quella disciplina? }
-    fermento: { se: [ordine_sociale<3, progresso>3], chiede: "Chi ne approfittò, prima che tornassero le regole?" }
-  leggenda:
-    verità sepolta: { se: [veridicita>3, notorieta<3], chiede: Chi può ancora dimostrarla? }
-    favola per bambini: { se: [veridicita<3, notorieta>3], chiede: Chi l'ha inventata per primo? }
-    mito fondante: { se: [notorieta>3, importanza>3], chiede: Che cosa crollerebbe se fosse smentita? }
-    storia vera: { se: [veridicita>3, notorieta>3], chiede: Quale parte viene sempre omessa? }
-    mappa nascosta: { se: [veridicita>3, importanza>3], chiede: Quale verso va preso alla lettera? }
-  legge:
-    terrore: { se: [severita>3, rispetto>3], chiede: Chi è stato l'esempio? }
-    lettera morta: { se: [rispetto<3, severita<3], chiede: Perché è ancora scritta? }
-    minaccia a vuoto: { se: [rispetto<3, severita>3], chiede: Chi sarà il primo a pagarla davvero? }
-    buon senso: { se: [rispetto>3, giustizia>3], chiede: Quale caso non aveva previsto? }
-    abuso legale: { se: [giustizia<3, rispetto>3], chiede: Chi la fa rispettare senza crederci? }
-    rigore giusto: { se: [severita>3, giustizia>3], chiede: Quale innocente ha condannato? }
-  magia:
-    fuoco rubato: { se: [legalita<3, accessibilita>3], chiede: Chi la insegna di nascosto? }
-    arte proibita: { se: [legalita<3, rischio>3], chiede: Quale disastro ha portato al divieto? }
-    mestiere come un altro: { se: [accessibilita>3, rischio<3], chiede: Che cosa ha smesso di essere necessario? }
-    potere per pochi: { se: [accessibilita<3, legalita>3], chiede: Chi sceglie gli allievi? }
-    arma nelle mani di tutti: { se: [accessibilita>3, rischio>3], chiede: Perché il mondo è ancora in piedi? }
-    dono pesante: { se: [accessibilita<3, rischio>3], chiede: "Chi lo possiede, lo ha voluto?" }
-  lingua:
-    codice segreto: { se: [chiarezza<3, notorieta<3], chiede: Che cosa si vuole nascondere? }
-    lingua dei dotti: { se: [chiarezza<3, notorieta>3], chiede: Chi finge di capirla? }
-    lingua di strada: { se: [chiarezza>3, notorieta>3], chiede: Quale parola la tradisce come straniera? }
-    ultima voce: { se: [chiarezza>3, notorieta<3], chiede: Chi è l'ultima persona che la sogna? }
-  risorsa:
-    oro nero: { se: [importanza>3, legalita<3], chiede: Quale esercito ne dipende? }
-    male necessario: { se: [importanza>3, rischio>3], chiede: "Chi la raccoglie, e quanto vive?" }
-    vizio di lusso: { se: [importanza<3, legalita<3], chiede: Chi non può più farne a meno? }
-    pane quotidiano: { se: [importanza>3, rischio<3], chiede: Che cosa accade se manca per un mese? }
-    curiosità pericolosa: { se: [importanza<3, rischio>3], chiede: Chi ne ha trovato un uso nuovo? }
+    lungo respiro: { se: [urgenza<3, liberta>3], chiede: "Che cosa li richiama verso la trama?" }
+    rotta segnata: { se: [liberta<3, urgenza>3], chiede: "Dove possono davvero scegliere?" }
+    racconto guidato: { se: [liberta<3, urgenza<3], chiede: "Che cosa succede se tirano dritto?" }
+    mare aperto: { se: [liberta>3, difficolta>3], chiede: "Quale segnale avverte che è troppo presto?" }
+    partita di parole: { se: [approccio<3, urgenza<3], chiede: "Chi mente, e chi lo sa?" }
+    commedia degli equivoci: { se: [approccio<3, urgenza>3], chiede: "Quale malinteso si chiarisce per ultimo?" }
+    scontro frontale: { se: [approccio>3, difficolta>3], chiede: "Quale battaglia si può evitare?" }
+    trattativa impossibile: { se: [approccio<3, difficolta>3], chiede: "Che cosa vogliono entrambe le parti?" }
+    racconto da camino: { se: [difficolta<3, urgenza<3], chiede: "Quale personaggio ricorderanno?" }
+    esplorazione armata: { se: [liberta>3, approccio>3], chiede: "Chi controlla il territorio?" }
   scontro:
     ultima difesa: { se: [difficolta>3, approccio>3], chiede: "Dove si può arretrare, e che cosa costa?" }
-    prova di nervi: { se: [difficolta>3, approccio<3], chiede: Che cosa vogliono sentirsi dire? }
-    riscaldamento: { se: [difficolta<3, approccio>3], chiede: "Che cosa rivela, su chi arriverà dopo?" }
-    malinteso: { se: [difficolta<3, approccio<3], chiede: Chi alza la voce per primo? }
+    prova di nervi: { se: [difficolta>3, approccio<3], chiede: "Che cosa vogliono sentirsi dire?" }
+    scaramuccia: { se: [difficolta<3, approccio>3], chiede: "Che cosa rivela, su chi arriverà dopo?" }
+    malinteso: { se: [difficolta<3, approccio<3], chiede: "Chi alza la voce per primo?" }
+  oggetto:
+    meraviglia pericolosa: { se: [eccezionalita>3, rischio>3], chiede: "Chi lo possedeva prima, e come è finita?" }
+    parola che uccide:
+      { se: [eccezionalita>3, rischio>3], per: [documento], chiede: "Chi lo ha letto, ed è ancora vivo?" }
+    dono prezioso: { se: [eccezionalita>3, rischio<3], chiede: "Perché nessuno lo sta usando?" }
+    insidia comune: { se: [eccezionalita<3, rischio>3], chiede: "Quanti ne circolano già?" }
+    cosa da poco: { se: [eccezionalita<3, rischio<3], chiede: "Per chi non ha prezzo?" }
+    merce di contrabbando: { se: [legalita<3, notorieta>3], chiede: "Chi stabilisce il prezzo?" }
+    segreto proibito: { se: [legalita<3, notorieta<3], chiede: "Chi ne ha appena scoperto l'esistenza?" }
+    simbolo conteso: { se: [eccezionalita>3, notorieta>3], chiede: "Chi lo rivendica?" }
+    meraviglia ignorata: { se: [eccezionalita>3, notorieta<3], chiede: "Per che cosa viene scambiato?" }
+    pericolo bandito: { se: [legalita<3, rischio>3], chiede: "Quale fatto ne ha causato il divieto?" }
+    arma vietata: { se: [legalita<3, rischio>3], per: [arma], chiede: "Chi continua a fabbricarla?" }
+    veleno proibito: { se: [legalita<3, rischio>3], per: [sostanza], chiede: "Chi lo sa ancora preparare?" }
+    libro al rogo: { se: [legalita<3, rischio>3], per: [documento], chiede: "Chi ne ha salvata una copia?" }
+  pericolo:
+    colpo a sorpresa: { se: [evidenza<3, rapidita>3], chiede: "Quale indizio renderebbe giusta la sorpresa?" }
+    lenta condanna: { se: [rapidita<3, irreversibile>3], chiede: "Quando se ne accorgono?" }
+    male sottile: { se: [evidenza<3, rapidita<3], chiede: "Chi ne mostra già i segni?" }
+    sfida aperta:
+      {
+        se: [evidenza>3, rapidita>3],
+        per: [trappola, ambiente],
+        chiede: "Che cosa c'è dall'altra parte, che valga il rischio?",
+      }
+    epidemia fulminante: { se: [evidenza>3, rapidita>3], per: [malattia], chiede: "Chi chiuderà le porte per primo?" }
+    marchio visibile: { se: [evidenza>3, rapidita>3], per: [maledizione], chiede: "Come reagisce chi lo riconosce?" }
+    monito: { se: [evidenza>3, irreversibile>3], chiede: "Chi non ha ascoltato?" }
+    falso allarme: { se: [evidenza>3, irreversibile<3], chiede: "Chi ha interesse a farlo sembrare più grave?" }
+    spavento: { se: [rapidita>3, irreversibile<3], per: [trappola, ambiente], chiede: "Chi ha sentito il rumore?" }
+    febbre passeggera: { se: [rapidita>3, irreversibile<3], per: [malattia], chiede: "Chi non se la può permettere?" }
+    malocchio:
+      { se: [rapidita>3, irreversibile<3], per: [maledizione], chiede: "Quale piccola offesa lo ha provocato?" }
+    fastidio cronico: { se: [rapidita<3, irreversibile<3], chiede: "Chi ci convive da anni?" }
+    punto di non ritorno:
+      { se: [rapidita>3, irreversibile>3], chiede: "Qual è l'ultimo momento utile per tornare indietro?" }
+  segreto:
+    bomba a orologeria: { se: [gravita>3, evidenza>3], chiede: "Chi ci arriverà per primo?" }
+    verità sepolta: { se: [gravita>3, evidenza<3], chiede: "Dove è rimasta l'unica prova?" }
+    segreto di Pulcinella: { se: [gravita<3, evidenza>3], chiede: "Perché tutti fingono di non saperlo?" }
+    vecchia vergogna: { se: [gravita<3, evidenza<3], chiede: "Per chi conta ancora?" }
+  indizio:
+    prova regina: { se: [chiarezza>3, importanza>3], chiede: "Chi vuole farla sparire?" }
+    soffiata:
+      { se: [chiarezza>3, importanza>3], per: [voce], chiede: "Chi l'ha messa in giro, e che cosa ci guadagna?" }
+    rivelazione: { se: [chiarezza>3, importanza>3], per: [visione], chiede: "Chi l'ha mandata?" }
+    tassello illeggibile: { se: [chiarezza<3, importanza>3], chiede: "Chi sa interpretarlo?" }
+    messaggio cifrato: { se: [chiarezza<3, importanza>3], per: [documento], chiede: "Dov'è la chiave?" }
+    presagio oscuro:
+      { se: [chiarezza<3, importanza>3], per: [visione], chiede: "Quale dettaglio si capirà troppo tardi?" }
+    conferma: { se: [chiarezza>3, importanza<3], chiede: "Quale sospetto rafforza?" }
+    rumore di fondo: { se: [chiarezza<3, importanza<3], chiede: "Quale dettaglio, fra tanti, tornerà utile?" }
+    distrazione: { se: [evidenza>3, importanza<3], chiede: "È un caso, o qualcuno voleva che si notasse?" }
+    ago nel pagliaio: { se: [evidenza<3, importanza>3], chiede: "In quale altro modo ci si arriva, se sfugge?" }
+    sotto gli occhi di tutti: { se: [evidenza>3, chiarezza<3], chiede: "Che cosa gli darebbe senso?" }
+  mondo:
+    mondo orfano: { se: [speranza<3, divino<3], chiede: "Chi prega ancora?" }
+    dèi crudeli: { se: [speranza<3, divino>3], chiede: "Che cosa chiedono, per fermarsi?" }
+    età degli eroi: { se: [speranza>3, sfumature<3], chiede: "Chi racconta le loro storie?" }
+    fiaba nera: { se: [speranza<3, magia_diffusa>3], chiede: "Chi paga il prezzo dei prodigi?" }
+    giochi di potere: { se: [sfumature>3, intrigo>3], chiede: "Chi crede di aver già vinto?" }
+    ferro e fango: { se: [speranza<3, letalita>3], chiede: "Per che cosa vale la pena sopravvivere?" }
+    dèi fra noi: { se: [divino>3, magia_diffusa>3], chiede: "Che cosa resta da fare ai mortali?" }
+    ragione e meccanica: { se: [progresso>3, magia_diffusa<3], chiede: "Chi rimpiange i vecchi misteri?" }
+    arcano industriale: { se: [progresso>3, magia_diffusa>3], chiede: "Da dove viene l'energia?" }
+    terra giovane: { se: [progresso<3, divino>3], chiede: "Che cosa non ha ancora un nome?" }
+    lunga notte: { se: [speranza<3, progresso<3], chiede: "Quale luce resta accesa, e dove?" }
+    grande avventura: { se: [speranza>3, letalita<3], chiede: "Che cosa si vede oltre l'orizzonte?" }
+    lame e gloria: { se: [intrigo<3, letalita>3], chiede: "Quante leggende sono finite male?" }
+  campagna:
+    cupa e spietata: { se: [speranza<3, letalita>3], chiede: "Che cosa fa da respiro fra una perdita e l'altra?" }
+    epica luminosa: { se: [speranza>3, sfumature<3], chiede: "Quale sacrificio la rende credibile?" }
+    rete di sospetti: { se: [intrigo>3, sfumature>3], chiede: "Di chi possono fidarsi?" }
+    scanzonata: { se: [leggerezza>3, letalita<3], chiede: "Che cosa prendono sul serio?" }
+    commedia nera: { se: [leggerezza>3, speranza<3], chiede: "Quando smettono di ridere?" }
+    tragedia: { se: [leggerezza<3, speranza<3], chiede: "Che cosa si poteva evitare?" }
+    grande epopea: { se: [leggerezza<3, speranza>3], chiede: "Che cosa ne diranno fra cent'anni?" }
+    senza tregua: { se: [intrigo<3, letalita>3], chiede: "Dove recuperano le forze?" }
+    azione e risate: { se: [intrigo<3, leggerezza>3], chiede: "Chi è il rivale ricorrente?" }
+    veleno a corte: { se: [intrigo>3, letalita>3], chiede: "Chi assaggia per primo?" }
+  cultura:
+    casa aperta: { se: [apertura>3, durezza<3], chiede: "Che cosa non perdonano a un ospite?" }
+    popolo di conquista: { se: [apertura>3, durezza>3], chiede: "Che cosa hanno preso dai vinti?" }
+    gente appartata: { se: [apertura<3, durezza<3], chiede: "Che cosa stanno aspettando?" }
+    guardiani gelosi: { se: [apertura<3, durezza>3], chiede: "Quale confine non si attraversa due volte?" }
+    teocrazia: { se: [gerarchia>3, divino>3], chiede: "Chi interpreta la volontà divina?" }
+    ordine senza dèi: { se: [gerarchia>3, divino<3], chiede: "Che cosa ha preso il posto della fede?" }
+    fede di ciascuno: { se: [gerarchia<3, divino>3], chiede: "Che cosa accade quando due visioni si contraddicono?" }
+    anima collettiva: { se: [collettivita>3, gerarchia<3], chiede: "Che cosa accade a chi si distingue?" }
+    ognuno per sé: { se: [collettivita<3, gerarchia<3], chiede: "Che cosa li fa ancora chiamare con lo stesso nome?" }
+    alveare: { se: [collettivita>3, gerarchia>3], chiede: "Chi ha deciso il ruolo di ciascuno?" }
+    corsa al titolo: { se: [collettivita<3, gerarchia>3], chiede: "Chi è salito di rango, e su chi?" }
+    memoria vivente: { se: [innovazione<3, collettivita>3], chiede: "Quale ricordo è sbagliato?" }
+    febbre del nuovo: { se: [innovazione>3, collettivita<3], chiede: "Che cosa hanno già dimenticato?" }
+    fede antica: { se: [innovazione<3, divino>3], chiede: "Quale rito nessuno sa più spiegare?" }
+  popolo:
+    diaspora: { se: [apertura>3, socialita<3], chiede: "Quando si ritrovano, e dove?" }
+    grande famiglia: { se: [apertura>3, socialita>3], chiede: "Che cosa cambia, per chi viene accolto?" }
+    ultimi focolari: { se: [apertura<3, socialita<3], chiede: "Quanti ne restano?" }
+    città chiuse: { se: [apertura<3, socialita>3], chiede: "Che cosa si compra soltanto da loro?" }
+    custodi del sapere: { se: [apertura<3, intelletto>3], chiede: "Che cosa si rifiutano di insegnare?" }
+    viaggiatori curiosi: { se: [apertura>3, intelletto>3], chiede: "Che cosa stanno cercando?" }
+    maestri d'opera: { se: [apertura>3, intelletto<3], chiede: "Quale loro lavoro si riconosce ovunque?" }
+    mestiere di famiglia: { se: [socialita<3, intelletto<3], chiede: "Quale tecnica rischia di andare perduta?" }
+    accademie e biblioteche: { se: [socialita>3, intelletto>3], chiede: "Quale domanda hanno smesso di porsi?" }
+  divinita:
+    grazia travolgente: { se: [altruismo>3, impulso>3], chiede: "Quale miracolo è costato più di quanto abbia dato?" }
+    tempesta capricciosa: { se: [altruismo<3, impulso>3], chiede: "Che cosa la placa?" }
+    fredda indifferenza: { se: [altruismo<3, impulso<3], chiede: "Che cosa ne attira l'attenzione?" }
+    provvidenza: { se: [altruismo>3, impulso<3], chiede: "Perché allora il male accade?" }
+    ultima candela: { se: [notorieta<3, divino<3], chiede: "Chi la tiene accesa?" }
+    presenza ovunque: { se: [notorieta>3, divino>3], chiede: "Che cosa finge di non vedere?" }
+    segreto divino: { se: [notorieta<3, divino>3], chiede: "Perché non vuole essere conosciuta?" }
+    nome vuoto: { se: [notorieta>3, divino<3], chiede: "Chi risponde al suo posto?" }
+    flagello vicino: { se: [altruismo<3, divino>3], chiede: "Chi la adora, e per paura di che cosa?" }
+    guida costante: { se: [altruismo>3, divino>3], chiede: "Che cosa i fedeli hanno smesso di decidere da soli?" }
+  epoca:
+    età dell'oro: { se: [speranza>3, progresso>3], chiede: "Chi ne era escluso?" }
+    secolo buio: { se: [speranza<3, progresso<3], chiede: "Che cosa si è salvato?" }
+    corsa verso l'abisso: { se: [speranza<3, progresso>3], chiede: "Quale invenzione fu di troppo?" }
+    alba ingenua: { se: [speranza>3, progresso<3], chiede: "Che cosa non potevano ancora sapere?" }
+    pace dei vinti: { se: [ordine_sociale>3, speranza<3], chiede: "Chi non aveva più la forza di combattere?" }
+    lunga estate: { se: [ordine_sociale>3, speranza>3], chiede: "Quale segno nessuno volle vedere?" }
+    anni di sangue: { se: [ordine_sociale<3, speranza<3], chiede: "Chi ne uscì più ricco?" }
+    guerra delle invenzioni: { se: [ordine_sociale<3, progresso>3], chiede: "Quale arma cambiò le regole?" }
+  lingua:
+    codice segreto: { se: [chiarezza<3, notorieta<3], per: [parlata, gergo], chiede: "Che cosa si vuole nascondere?" }
+    lingua dei misteri:
+      { se: [chiarezza<3, notorieta<3], per: [dotta, sacra], chiede: "Chi può ancora pronunciarla come si deve?" }
+    lingua di prestigio: { se: [chiarezza<3, notorieta>3], chiede: "Chi finge di capirla?" }
+    lingua di strada:
+      { se: [chiarezza>3, notorieta>3], per: [parlata, gergo], chiede: "Quale parola non ha traduzione altrove?" }
+    ultima voce:
+      { se: [chiarezza>3, notorieta<3], per: [parlata, gergo], chiede: "Chi è l'ultima persona che la parla in casa?" }
+    chiave dimenticata:
+      { se: [chiarezza>3, notorieta<3], per: [dotta, sacra], chiede: "Quale testo aspetta che qualcuno la ricordi?" }
+    ponte fra le genti:
+      {
+        se: [chiarezza>3, notorieta>3],
+        per: [dotta, sacra],
+        chiede: "Quale frase tutti sanno a memoria, senza capirla?",
+      }
+  leggenda:
+    cronaca perduta: { se: [veridicita>3, notorieta<3], per: [-profezia], chiede: "Chi può ancora dimostrarla?" }
+    favola per bambini: { se: [veridicita<3, notorieta>3], per: [-profezia], chiede: "Chi l'ha inventata, e perché?" }
+    storia vera: { se: [veridicita>3, notorieta>3], per: [-profezia], chiede: "Quale parte viene sempre omessa?" }
+    verità scomoda:
+      { se: [veridicita>3, importanza>3], per: [-profezia], chiede: "Chi ci perderebbe, se fosse creduta?" }
+    pia menzogna: { se: [veridicita<3, importanza>3], chiede: "Che cosa crollerebbe se fosse smentita?" }
+    mito fondante:
+      { se: [notorieta>3, importanza>3], per: [-profezia], chiede: "Chi si proclama erede del protagonista?" }
+    attesa collettiva:
+      { se: [notorieta>3, importanza>3], per: [profezia], chiede: "Che cosa si è smesso di fare, nel frattempo?" }
+    favola dimenticata: { se: [veridicita<3, notorieta<3], chiede: "Chi la racconta ancora, e a chi?" }
+    destino annunciato:
+      { se: [veridicita>3, notorieta>3], per: [profezia], chiede: "Chi si sta preparando, e chi vuole impedirlo?" }
+    avvertimento ignorato:
+      { se: [veridicita>3, notorieta<3], per: [profezia], chiede: "Chi l'ha ascoltata e non è stato creduto?" }
+    falso presagio: { se: [veridicita<3, notorieta>3], per: [profezia], chiede: "Chi la usa per i propri scopi?" }
+    ora che si avvicina: { se: [veridicita>3, importanza>3], per: [profezia], chiede: "Quale condizione manca ancora?" }
+  legge:
+    terrore: { se: [severita>3, rispetto>3], chiede: "Chi è stato l'esempio?" }
+    lettera morta: { se: [severita<3, rispetto<3], chiede: "Perché è ancora scritta?" }
+    minaccia a vuoto: { se: [severita>3, rispetto<3], chiede: "Chi sarà il primo a pagarla davvero?" }
+    regola condivisa: { se: [severita<3, rispetto>3], chiede: "Chi la insegna ai bambini?" }
+    buon senso: { se: [rispetto>3, giustizia>3], chiede: "Quale caso non aveva previsto?" }
+    accordo solido:
+      { se: [rispetto>3, giustizia>3], per: [trattato], chiede: "Che cosa accade alla morte di chi lo ha firmato?" }
+    abuso legale: { se: [rispetto>3, giustizia<3], chiede: "Chi la fa rispettare senza crederci?" }
+    pace ingiusta: { se: [rispetto>3, giustizia<3], per: [trattato], chiede: "Chi aspetta il momento di stracciarlo?" }
+    buona intenzione: { se: [rispetto<3, giustizia>3], chiede: "Chi ha interesse a farla ignorare?" }
+    ingiustizia contestata: { se: [rispetto<3, giustizia<3], chiede: "Chi ha disobbedito per primo?" }
+    rigore giusto: { se: [severita>3, giustizia>3], chiede: "Quale innocente ha condannato?" }
+    crudeltà di stato: { se: [severita>3, giustizia<3], chiede: "Chi ne è esente?" }
+  risorsa:
+    necessità proibita: { se: [importanza>3, legalita<3], chiede: "Chi la procura a chi l'ha vietata?" }
+    male necessario: { se: [importanza>3, rischio>3], chiede: "Chi la raccoglie, e quanto vive?" }
+    vizio clandestino: { se: [importanza<3, legalita<3], chiede: "Chi non può più farne a meno?" }
+    pane quotidiano: { se: [importanza>3, rischio<3], chiede: "Che cosa accade se manca per un mese?" }
+    curiosità pericolosa: { se: [importanza<3, rischio>3], chiede: "Chi ne ha trovato un uso nuovo?" }
+    piccolo piacere: { se: [importanza<3, rischio<3], chiede: "Chi ne ha fatto una moda?" }
+    veleno di contrabbando: { se: [legalita<3, rischio>3], chiede: "Quale carico è andato perduto?" }
+  magia:
+    fuoco rubato: { se: [legalita<3, accessibilita>3], chiede: "Chi la insegna di nascosto?" }
+    arte proibita: { se: [legalita<3, rischio>3], chiede: "Quale disastro ha portato al divieto?" }
+    innocenza perseguitata: { se: [legalita<3, rischio<3], chiede: "Chi ne ha davvero paura?" }
+    mestiere come un altro: { se: [accessibilita>3, rischio<3], chiede: "Che cosa ha smesso di essere necessario?" }
+    privilegio di pochi: { se: [accessibilita<3, legalita>3], chiede: "Chi sceglie gli allievi?" }
+    sapere braccato: { se: [accessibilita<3, legalita<3], chiede: "Chi è l'ultima persona a conoscerla?" }
+    arma nelle mani di tutti: { se: [accessibilita>3, rischio>3], chiede: "Che cosa ha impedito il peggio, finora?" }
+    dono pesante: { se: [accessibilita<3, rischio>3], chiede: "Chi lo possiede, lo ha voluto?" }

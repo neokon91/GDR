@@ -9,7 +9,8 @@ sezioni:
   Nella campagna: [campagna, partecipa, -in_gioco]
 assi:
   difficolta: {}
-  approccio: { gradi: [si può evitare, si può trattare, si può aggirare, difficile da evitare, inevitabile] }
+  approccio:
+    { gradi: [si può risolvere parlando, si può trattare la resa, si può aggirare, difficile da evitare, inevitabile] }
 campi:
   obiettivo:
     { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }

@@ -29,8 +29,12 @@ sezioni:
   Coinvolti: [riguarda, -riguarda, -conosce]
   Tracce: [svelato, -porta_a, -in_gioco]
 assi:
-  gravita: {}
-  evidenza: {}
+  gravita: { gradi: [un imbarazzo, una lite in famiglia, rovina una persona, fa cadere chi governa, cambia la storia] }
+  evidenza:
+    {
+      poli: [Sepolto, Sospettato],
+      gradi: [lo sa una persona sola, lo sanno in due, qualcuno sospetta, lo sanno in molti, sotto gli occhi di tutti],
+    }
 campi:
   in_breve: { base: true, etichetta: Il segreto, segreto: true, aiuto: "Es. il guardiano spegne il faro apposta" }
   perche: { base: true, etichetta: Motivo del silenzio, aiuto: "Paura, vergogna, un patto" }

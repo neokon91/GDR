@@ -38,7 +38,7 @@ sezioni:
 assi:
   evidenza: {}
   rapidita: {}
-  reversibile:
+  irreversibile:
     generi:
       malattia: [passa da sola, basta il riposo, serve una cura, lascia strascichi, incurabile]
       trappola: [uno spavento, qualche graffio, ferite da medicare, lesioni permanenti, letale]

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { adatte, confronta, tiraAsse } from "../src/cuore/assi";
-import { leggiModello, perGenere, riguarda } from "../src/cuore/modello";
+import { adatte, confronta } from "../src/cuore/assi";
+import { ammette, leggiModello, perGenere, riguarda } from "../src/cuore/modello";
 import { BASE } from "../src/cuore/modello-base";
 import { conTag, etichette, inRiga, perLeVoci, restanti, tagDi } from "../src/cuore/profilo";
 import { parse } from "yaml";
@@ -14,7 +14,8 @@ const nomi = (id: string, fm: object) => etichette(tipo(id), { ...fm }).map((e) 
 
 test("le etichette seguono i loro criteri", () => {
   assert.deepEqual(guai, []);
-  const viste = new Map<string, string>();
+  const viste = new Map<string, string>(),
+    nomiVisti = new Map<string, string>();
   for (const t of tipi) {
     const assi = t.campi.filter((c) => c.asse);
     if (assi.length < 2) continue;
@@ -26,7 +27,8 @@ test("le etichette seguono i loro criteri", () => {
       for (const s of r.se) assert.equal(s.soglia, 3, chi);
       assert.equal(new Set(r.se.map((s) => s.asse)).size, r.se.length, `${chi}: due volte lo stesso asse`);
       // Tutti i suoi assi devono poter stare insieme in almeno un genere.
-      const generi = r.per.length ? r.per : t.generi.length ? t.generi.map((g) => g.nome) : [""];
+      const tutti = t.generi.length ? t.generi.map((g) => g.nome) : [""],
+        generi = tutti.filter((g) => ammette(r.per, [g]));
       const va = (g: string) =>
         r.se.every((s) =>
           riguarda(
@@ -34,12 +36,13 @@ test("le etichette seguono i loro criteri", () => {
             [g],
           ),
         );
-      assert.ok(r.per.length ? generi.every(va) : generi.some(va), `${chi}: un asse non riguarda i suoi generi`);
-      for (const g of r.per)
-        assert.ok(
-          t.generi.some((x) => x.nome === g),
-          `${chi}: ${g}`,
-        );
+      // Chi nomina i suoi generi deve valere per tutti; chi ne esclude uno, per almeno uno degli altri.
+      const nominati = r.per.some((g) => !g.startsWith("-"));
+      assert.ok(nominati ? generi.every(va) : generi.some(va), `${chi}: un asse non riguarda i suoi generi`);
+      for (const g of r.per) assert.ok(tutti.includes(g.replace(/^-/, "")), `${chi}: ${g}`);
+      // Il tag è uno solo per tutto il vault: lo stesso nome non può voler dire due cose.
+      assert.ok(!nomiVisti.has(r.nome), `${chi}: è già di ${nomiVisti.get(r.nome)}`);
+      nomiVisti.set(r.nome, t.id);
       // Due nomi diversi per la stessa combinazione sarebbero un'opinione.
       const chiave = `${t.id}|${r.se
         .map((s) => s.asse + s.verso)
@@ -57,32 +60,49 @@ test("le etichette seguono i loro criteri", () => {
   }
 });
 
-test("un profilo deciso ha quasi sempre un nome, uno di mezzo mai", () => {
-  let n = 0;
-  const caso = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
-  for (const t of tipi.filter((t) => t.profili.length)) {
-    const assi = t.campi.filter((c) => c.asse);
-    assert.deepEqual(etichette(t, Object.fromEntries(assi.map((c) => [c.chiave, 3]))), []);
-    let con = 0;
-    const PROVE = 400;
-    for (let i = 0; i < PROVE; i++) {
-      const genere = t.generi.length ? t.generi[i % t.generi.length]!.nome : "",
-        suoi = assi.filter((c) => riguarda(c, [genere]));
-      const fm = { genere, ...Object.fromEntries(suoi.map((c) => [c.chiave, tiraAsse(caso)])) };
-      const e = etichette(t, fm);
-      assert.ok(e.length <= 2);
-      const presi = e.flatMap((x) => x.assi.map((a) => a.campo.chiave));
-      assert.equal(new Set(presi).size, presi.length, "due etichette sullo stesso asse");
-      if (e.length) con++;
+test("in ogni genere, un profilo estremo ha sempre un nome e uno di mezzo mai", () => {
+  const senza: string[] = [];
+  for (const t of tipi.filter((t) => t.profili.length))
+    for (const genere of t.generi.length ? t.generi.map((g) => g.nome) : [""]) {
+      const suoi = t.campi.filter((c) => c.asse && riguarda(c, [genere]));
+      assert.ok(suoi.length >= 2, `${t.id}, ${genere}: ${suoi.length} assi`);
+      assert.deepEqual(etichette(t, { genere, ...Object.fromEntries(suoi.map((c) => [c.chiave, 3])) }), []);
+      // Tutte le combinazioni in cui ogni asse sta a uno dei due capi.
+      for (let i = 0; i < 2 ** suoi.length; i++) {
+        const fm = { genere, ...Object.fromEntries(suoi.map((c, k) => [c.chiave, (i >> k) & 1 ? 5 : 1])) };
+        const e = etichette(t, fm),
+          presi = e.flatMap((x) => x.assi.map((a) => a.campo.chiave));
+        assert.ok(e.length <= 2);
+        assert.equal(new Set(presi).size, presi.length, "due etichette sullo stesso asse");
+        if (!e.length) senza.push(`${t.id}, ${genere}: ${JSON.stringify(fm)}`);
+      }
     }
-    assert.ok(con / PROVE > 0.3, `${t.id}: solo ${Math.round((100 * con) / PROVE)}% ha un'etichetta`);
-  }
+  assert.deepEqual(senza, []);
+});
+
+test("un'etichetta tiene conto di che cos'è la nota", () => {
+  const grave = { gravita: 5, notorieta: 5 };
+  assert.deepEqual(nomi("evento", { genere: "ricorrenza", ...grave }), ["grande festa"]);
+  assert.deepEqual(nomi("evento", { genere: "conflitto", ...grave }), ["guerra aperta"]);
+  assert.deepEqual(nomi("evento", { genere: "fatto", ...grave }), ["pagina di storia"]);
+  assert.deepEqual(nomi("luogo", { genere: "via", integrita: 1, affollamento: 5 }), ["collo di bottiglia"]);
+  assert.deepEqual(nomi("luogo", { genere: "edificio", integrita: 1, affollamento: 5 }), ["vita fra le crepe"]);
+  assert.deepEqual(nomi("fazione", { genere: "regno", gerarchia: 5, unita: 1 }), ["trono conteso"]);
+  assert.deepEqual(nomi("fazione", { genere: "gilda", gerarchia: 5, unita: 1 }), ["vertice conteso"]);
+  // Rimasto da quando era un'altra cosa: un regno non è nascosto, e un costrutto non è innaturale.
+  assert.deepEqual(nomi("fazione", { genere: "regno", notorieta: 1, influenza: 5 }), []);
+  assert.deepEqual(nomi("creatura", { genere: "costrutto", innaturale: 5, visibilita: 5 }), []);
+  const costrutto = perGenere(
+    tipo("creatura").campi.find((c) => c.chiave === "intelletto")!,
+    "costrutto",
+  );
+  assert.deepEqual(costrutto.poli, ["Automatismo", "Volontà"]);
 });
 
 test("vince l'etichetta che spiega di più, e il resto non ripete", () => {
-  assert.deepEqual(nomi("fazione", { segretezza: 1, influenza: 5 }), ["potere occulto"]);
-  assert.deepEqual(nomi("fazione", { segretezza: 2, durezza: 4, ideale: 5, opulenza: 5, unita: 1 }), [
-    "setta di sangue",
+  assert.deepEqual(nomi("fazione", { notorieta: 1, influenza: 5 }), ["potere occulto"]);
+  assert.deepEqual(nomi("fazione", { genere: "culto", notorieta: 2, durezza: 4, ideale: 5, opulenza: 5, unita: 1 }), [
+    "setta violenta",
     "facciata dorata",
   ]);
   const fm = { coraggio: 5, impulso: 5, sincerita: 1 },
@@ -96,8 +116,9 @@ test("vince l'etichetta che spiega di più, e il resto non ripete", () => {
 
 test("lo stesso valore ha le parole del suo genere", () => {
   const g = tipo("fazione").campi.find((c) => c.chiave === "gerarchia")!;
-  assert.equal(perGenere(g, "regno").opzioni[4]!.nome, "monarca assoluto");
-  assert.equal(perGenere(g, "gilda").opzioni[4]!.nome, "obbedienza assoluta");
+  assert.equal(perGenere(g, "regno").opzioni[4]!.nome, "potere assoluto");
+  assert.equal(perGenere(g, "banda").opzioni[4]!.nome, "la parola del capo è legge");
+  assert.equal(perGenere(g, "").opzioni[4]!.nome, "obbedienza assoluta");
   for (const t of tipi)
     for (const c of t.campi)
       for (const x of Object.keys(c.generi)) {
