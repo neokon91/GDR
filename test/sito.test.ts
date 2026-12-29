@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { leggiModello } from "../src/cuore/modello";
-import { html, perIGiocatori, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
+import { html, incontrati, perIGiocatori, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
 import { BASE } from "../src/cuore/modello-base";
 
 test("sito: esce solo quello che è svelato", () => {
@@ -109,4 +109,35 @@ test("la mappa del mondo sta in prima pagina solo se la sua pagina ce l'ha", () 
   // Una volta sola: in cima la copia il browser, e il file resta leggero.
   assert.equal(con("data:x").split("data:x").length, 2);
   assert.ok(!con().includes('<div class="c"'));
+});
+
+test("il sito ricorda chi hanno incontrato: gli ultimi visti prima, e solo chi non è dei giocatori", () => {
+  const una = (id: string, piu: Partial<Pagina>): Pagina => ({
+    id,
+    nome: id,
+    tipo: "",
+    gruppo: "",
+    testo: "",
+    fatti: [],
+    legami: [],
+    immagine: "",
+    ...piu,
+  });
+  const pagine = [una("Ilda", { presenta: "Locandiera <b>" }), una("Teo", { presenta: "" }), una("Bruna", {})],
+    sessioni = [
+      una("S2", { testo: "[[Teo|il vecchio]] parla con [[Bruna]]", sessione: { numero: 2, quando: "" } }),
+      una("S1", { testo: "[[Ilda]], [[Teo]] e [[Nascosto]]", sessione: { numero: 1, quando: "" } }),
+    ];
+  const trova = (l: string) => pagine.find((p) => p.id === l)?.id ?? null;
+  assert.deepEqual(
+    incontrati(sessioni, pagine, trova).map((x) => [x.chi.id, x.dove.id]),
+    [
+      ["Teo", "S2"],
+      ["Ilda", "S1"],
+    ],
+  );
+  const s = sito("M", [...sessioni, ...pagine], trova);
+  assert.match(s, /Personaggi incontrati[\s\S]*Locandiera &#60;b&#62;/);
+  assert.doesNotMatch(s, /Nascosto<\/a>/);
+  assert.ok(!sito("M", pagine, trova).includes("Personaggi incontrati"));
 });

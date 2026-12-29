@@ -133,6 +133,7 @@ export class Sito {
           : this.perTutti(grezzo),
       fatti: foglio ? [] : this.fatti(n, t),
       legami: [...legami],
+      ...(n.tipo === "personaggio" && n.fm.genere !== "giocante" ? { presenta: this.inBreve(n) } : {}),
       ...(n.tipo === "sessione" && {
         sessione: { numero: numero(n.fm.numero) ?? 0, quando: testo(n.fm.quando) },
       }),
@@ -178,14 +179,17 @@ export class Sito {
       c = n?.fm.svelata === true && config.tipo("mondo")?.campi.find((x) => x.chiave === "in_breve");
     return n && c && !c.segreto ? testo(n.fm.in_breve) : "";
   }
+  /** La descrizione breve, se non è riservata. */
+  private inBreve(n: Nota): string {
+    const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === "in_breve");
+    return c && !c.segreto ? senzaLink(testo(n.fm.in_breve)) : "";
+  }
   /** Chi sono i personaggi nominati in un testo per i giocatori: solo quelli già pubblicati, con la loro descrizione breve. */
   chiSono(t: string, da: string): string[] {
-    const { indice, note, config } = this.p,
-      campo = config.tipo("personaggio")?.campi.find((c) => c.chiave === "in_breve");
-    if (!campo || campo.segreto) return [];
+    const { indice, note } = this.p;
     const chi = new Set((t.match(/\[\[[^\]]+\]\]/g) ?? []).map((l) => indice.nota(note.risolvi(l, da)?.path ?? "")));
     return [...chi].flatMap((n) => {
-      const frase = senzaLink(testo(n?.fm.in_breve));
+      const frase = n ? this.inBreve(n) : "";
       return n?.tipo === "personaggio" && n.fm.genere !== "giocante" && n.fm.svelata === true && frase
         ? [`${n.nome}: ${frase}`]
         : [];

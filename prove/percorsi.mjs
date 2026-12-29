@@ -3298,6 +3298,13 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
   assert.match(riassunto, /Orsola Fanti: Pesatrice del dazio/);
   assert.doesNotMatch(riassunto, /Spia/);
 
+  // Nel sito c'è chi hanno incontrato, se la sessione e la sua nota sono pubblicate.
+  await dentro((n) => n.note.cambiaFm(n.note.file("Sessioni/Sera B.md"), (fm) => void (fm.svelata = true)));
+  await attendi(1200);
+  const pagine = await leggi(await dentro((n) => n.sito.genera(false)));
+  assert.match(pagine, /Personaggi incontrati<\/h2><ul>.*Orsola Fanti<\/a> Pesatrice del dazio/);
+  assert.doesNotMatch(pagine, /Spia del dazio/);
+
   await nota("Orsola Fanti");
   await aggiungiA("Soprannomi");
   await attendi(700);

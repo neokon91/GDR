@@ -12,6 +12,8 @@ Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi
 - «Rimasto in sospeso», nella preparazione della sessione: scene non giocate, segreti e indizi non scoperti e ricompense non assegnate della sessione precedente si riprendono con un clic.
 - Soprannomi: un campo per gli altri nomi di una nota, riconosciuti dalla ricerca e negli appunti. I risultati indicano il nome che ha prodotto la corrispondenza.
 - Il riassunto per i giocatori riporta chi sono i personaggi citati, se già pubblicati.
+- Sito dei giocatori: «Personaggi incontrati» elenca i personaggi citati nelle sessioni pubblicate, dai più recenti, con descrizione breve e sessione.
+- La preparazione avvisa quando le scene in programma superano quelle giocabili in una serata.
 - «Aggiungi»: un solo pulsante in ogni scheda, con ricerca, per note collegate, campi, immagini, mappe e orologi. Sostituisce «Crea o collega», «Da scrivere» e «Aggiungi». Accanto compaiono al massimo tre proposte, scelte fra ciò che manca. Un campo si apre nella sua linguetta, pronto da compilare.
 - Menu «⋯» per le azioni meno frequenti in schede, Home, sessione, scontri, avventure, gruppo e mappe a esagoni.
 - Sezioni richiudibili in Home, sessione e schermo del master. La disposizione è conservata e si ripristina dalle impostazioni.

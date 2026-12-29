@@ -205,6 +205,8 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
+/** Tre quarti d'ora a scena. */
+const IN_UNA_SERA = 5;
 function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   const apertura = (t: string) =>
     void p.note.cambiaBlocco(path, "sessione", (d) => {
@@ -213,6 +215,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     });
   const scena = (t: string) =>
     void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: t, fatta: false }));
+  const daGiocare = scene.filter((s) => !s.si).length;
   const relazione = p.config.modello.relazioni.find((r) => r.id === "in_gioco");
   const proposte = p.sessioni.proposte(
     nota,
@@ -261,7 +264,14 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
       <Sezione p={p} titolo="Scena iniziale">
         <Apertura p={p} valore={testo(dati.apertura)} scrivi={apertura} />
       </Sezione>
-      <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} nuova="Scena possibile" />
+      <Elenco p={p} path={path} titolo="Scene" chiave="scene" spunta="fatta" tutte={scene} nuova="Scena possibile">
+        {daGiocare > IN_UNA_SERA && (
+          <p class="gdr-piano">
+            {daGiocare} scene in programma. In quattro ore se ne giocano di solito circa {IN_UNA_SERA}: quelle non
+            giocate si riprendono nella sessione seguente.
+          </p>
+        )}
+      </Elenco>
       <Elenco
         p={p}
         path={path}

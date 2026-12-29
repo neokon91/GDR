@@ -14,6 +14,8 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 
 «Storia del mondo» raccoglie in ordine di data gli eventi, le epoche, le nascite e le fondazioni delle note pubblicate. Sono esclusi i fatti successivi alla data corrente del mondo e le date di morte.
 
+«Personaggi incontrati» elenca i personaggi citati nei resoconti delle sessioni pubblicate, dai più recenti. Compaiono solo le note pubblicate.
+
 Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza connessione.
 
 ## Pagina del giocatore
