@@ -2,8 +2,6 @@
 
 ## 0.11.0
 
-In preparazione.
-
 Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi e dati delle note non cambiano.
 
 **Novità**
