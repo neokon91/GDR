@@ -3411,6 +3411,70 @@ prova("a una domanda si può rispondere con un suggerimento, e una tabella propr
   await dentro((n) => app.vault.delete(n.carattere.tabella("atmosfera", "luogo").file));
 });
 
+prova("in una campagna lunga niente si perde per strada", async () => {
+  const { dentro, qui, leggi, attendi, nota, pagina } = o;
+  await dentro(async (n) => {
+    await n.note.crea("avventura", "Prima parte", {
+      stato: "in corso",
+      scene: ["[x] L'arrivo in valle", "[x] La resa dei conti"],
+    });
+    await n.note.crea("avventura", "Seconda parte", { scene: ["Il ritorno"] });
+    const s = (k, corpo) => n.note.crea("sessione", `Lunga ${k}`, { numero: 2000 + k }, corpo);
+    await s(1, "segreti:\n  - testo: Il sale è avvelenato\nscene:\n  - testo: Una scena vecchia\n");
+    await s(2, "segreti:\n  - testo: Il vecchio pozzo\n  - testo: La lettera falsa\n    svelato: true\n");
+    await s(3, "lasciati:\n  - Il vecchio pozzo\n");
+    await s(4, "note:\n  - Si riposano\n");
+    await s(5, "note:\n  - Si riposano ancora\n");
+  });
+  await attendi(1800);
+  await nota("Lunga 5");
+  const schede = await pagina.locator(".mod-root .workspace-tab-header").count();
+  await dentro((n) => n.sessioni.nuova());
+  await attendi(2500);
+  // La sessione nuova prende il posto della precedente.
+  assert.equal(await pagina.locator(".mod-root .workspace-tab-header").count(), schede);
+  const sospeso = qui(".gdr-sezione", { hasText: "Rimasto in sospeso" }).first(),
+    detto = await sospeso.innerText();
+  assert.match(detto, /Il sale è avvelenato\s+non scoperto, Lunga 1/);
+  assert.doesNotMatch(detto, /Una scena vecchia|vecchio pozzo|lettera falsa/);
+  const proposte = await dentro((n) =>
+    n.sessioni.proposte(n.indice.ultimaSessione(), []).map((x) => `${x.nota.nome}: ${x.perche}`),
+  );
+  assert.ok(proposte.includes("Prima parte: scene concluse: esito da indicare"), proposte.join("\n"));
+  await sospeso.getByRole("button", { name: "Lascia perdere: Il sale è avvelenato" }).click();
+  await attendi(1000);
+  const ultima = await dentro((n) => n.indice.ultimaSessione().file.path);
+  assert.match(await leggi(ultima), /lasciati:\n\s+- Il sale è avvelenato/);
+  await nota("Prima parte");
+  await qui("p", { hasText: "Tutte le scene sono state giocate" }).first().waitFor();
+  await dentro(async (n, ultima) => {
+    for (const x of [1, 2, 3, 4, 5]) await app.vault.delete(n.note.file(`Sessioni/Lunga ${x}.md`));
+    await app.vault.delete(n.note.file(ultima));
+    for (const x of ["Prima parte", "Seconda parte"]) await app.vault.delete(n.note.file(`Avventure/${x}.md`));
+  }, ultima);
+});
+
+prova("una segnalazione mostra i dati tecnici, e niente del mondo", async () => {
+  const { dentro, pagina, attendi } = o;
+  await dentro(() => app.setting.open());
+  await attendi(2500);
+  const finestra =
+    pagina
+      .context()
+      .pages()
+      .find((x) => x !== pagina) ?? pagina;
+  await finestra.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await finestra.locator(".vertical-tab-nav-item", { hasText: "GDR" }).click();
+  await finestra.getByRole("button", { name: "Segnala", exact: true }).click({ timeout: 15000 });
+  const t = await finestra.locator(".gdr-tecnici").innerText();
+  assert.match(t, /^GDR \d+\.\d+\.\d+\nObsidian \d/);
+  assert.match(t, /Atlas VTT \d/);
+  assert.ok(!t.includes(await dentro((n) => n.dati.mondo)));
+  await finestra.keyboard.press("Escape");
+  await attendi(300);
+  await dentro(() => app.setting.close());
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

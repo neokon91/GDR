@@ -1,0 +1,26 @@
+name: Proposta
+description: Un miglioramento o una funzione mancante.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bisogno
+    attributes:
+      label: Che cosa serve
+      description: La situazione in cui manca, in preparazione o al tavolo.
+    validations:
+      required: true
+  - type: textarea
+    id: oggi
+    attributes:
+      label: Come si fa oggi
+      description: La soluzione usata al momento, se esiste.
+  - type: dropdown
+    id: quando
+    attributes:
+      label: Frequenza d'uso prevista
+      options:
+        - A ogni sessione
+        - Durante la preparazione
+        - Raramente
+    validations:
+      required: true

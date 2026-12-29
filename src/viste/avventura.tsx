@@ -8,6 +8,8 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, ConLink, Icona, LinkNota, AltreAzioni } from "./comuni";
 
+/** Le sessioni in vista: quelle di una campagna lunga spingerebbero giù tutto il resto. */
+const ULTIME = 4;
 /** Che cosa lascia dietro di sé quello che è appena finito: si legge al tavolo, e può diventare un fatto del mondo. */
 export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: unknown; annota?: (t: string) => void }) {
   const { p, nota, frase, note, annota } = props,
@@ -61,6 +63,16 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
     setChiude(false);
     void avventure.concludi(nota, esito);
   };
+  const elenco = (nn: Nota[]) => (
+    <ul class="gdr-cronologia">
+      {nn.map((n) => (
+        <li key={n.file.path}>
+          <LinkNota p={p} nota={n} da={nota.file.path} />
+          <small>{testo(n.fm.quando)}</small>
+        </li>
+      ))}
+    </ul>
+  );
   const altre = (
     <AltreAzioni
       voci={[
@@ -81,6 +93,12 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
   return (
     <section class="gdr-meccanica">
+      {avventure.giocata(nota) && !chiude && (
+        <p>
+          {avventure.daChiudere(nota) ? "Tutte le missioni sono concluse" : "Tutte le scene sono state giocate"}. Qual è
+          l'esito dell'avventura?
+        </p>
+      )}
       {(missioni.length > 0 || sessioni.length > 0) && (
         <div class="gdr-fianco">
           {missioni.length > 0 && (
@@ -99,19 +117,17 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
           {sessioni.length > 0 && (
             <div>
               <h3>Sessioni</h3>
-              <ul class="gdr-cronologia">
-                {sessioni.map((n) => (
-                  <li key={n.file.path}>
-                    <LinkNota p={p} nota={n} da={nota.file.path} />
-                    <small>{testo(n.fm.quando)}</small>
-                  </li>
-                ))}
-              </ul>
+              {elenco(sessioni.slice(-ULTIME).reverse())}
+              {sessioni.length > ULTIME && (
+                <details>
+                  <summary>Precedenti ({sessioni.length - ULTIME})</summary>
+                  {elenco(sessioni.slice(0, -ULTIME).reverse())}
+                </details>
+              )}
             </div>
           )}
         </div>
       )}
-      {avventure.daChiudere(nota) && !chiude && <p>Tutte le missioni sono concluse. Qual è l'esito dell'avventura?</p>}
       {chiude ? (
         <>
           <p>Esito dell'avventura</p>
@@ -187,7 +203,11 @@ export function InCorso({ p }: { p: Nucleo }) {
         <li key={n.file.path}>
           <LinkNota p={p} nota={n} />
           <small>
-            {p.avventure.daChiudere(n) ? "missioni concluse: esito da indicare" : p.avventure.punto(n) || "in corso"}
+            {p.avventure.daChiudere(n)
+              ? "missioni concluse: esito da indicare"
+              : p.avventure.giocata(n)
+                ? "scene concluse: esito da indicare"
+                : p.avventure.punto(n) || "in corso"}
           </small>
         </li>
       ))}

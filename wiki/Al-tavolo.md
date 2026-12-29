@@ -2,13 +2,13 @@
 
 La linguetta «Prepara» riporta la conclusione della sessione precedente e propone elementi ricavati dal mondo: scene delle avventure in corso, orologi, missioni attive, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 
-«Rimasto in sospeso» elenca ciò che la sessione precedente ha lasciato aperto:
+«Rimasto in sospeso» elenca ciò che le sessioni precedenti hanno lasciato aperto:
 
-- scene previste e non giocate;
-- segreti e indizi non scoperti;
-- ricompense di scontri e missioni non ancora assegnate.
+- scene previste e non giocate, per tre sessioni;
+- segreti e indizi non scoperti, anche di molte sessioni prima;
+- ricompense dell'ultima sessione non ancora assegnate.
 
-«Riprendi» aggiunge l'elemento alla sessione nuova, «Riprendi tutto» li aggiunge insieme. La × esclude un elemento dall'elenco senza modificare la sessione precedente.
+«Riprendi» aggiunge l'elemento alla sessione nuova, «Riprendi tutto» li aggiunge insieme. La × esclude un elemento dall'elenco senza modificare le sessioni precedenti.
 
 ## Gioco
 

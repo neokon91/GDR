@@ -55,7 +55,8 @@ function passi(p: Nucleo): Passo[] {
 export function PrimiPassi({ p }: { p: Nucleo }) {
   const tutti = passi(p),
     fatti = tutti.filter((x) => x.fatto).length,
-    prossimo = tutti.find((x) => !x.fatto);
+    // Chi è già alla seconda sessione la strada l'ha trovata.
+    prossimo = p.indice.alTavolo("sessione").length < 2 ? tutti.find((x) => !x.fatto) : undefined;
   const basta = () => {
     p.dati.primiPassi = false;
     void p.salva().then(() => p.avvisa());

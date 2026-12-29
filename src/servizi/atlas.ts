@@ -2,6 +2,7 @@
 // Si usa la sua API pubblica (`plugin.api`), mai il suo interno. Finché la versione maggiore è 0 può cambiare:
 // ogni pezzo si controlla prima di usarlo, e senza Atlas (sul telefono non c'è) tutto il resto funziona.
 import { Notice, TFile, type App } from "obsidian";
+import { ricorda } from "../cuore/segnalazione";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
 import { render } from "preact";
@@ -674,6 +675,7 @@ export class Atlas {
       await fai(api, collezione);
     } catch (e) {
       console.error("GDR, Atlas", e);
+      ricorda(e);
       new Notice(`Errore di Atlas: ${(e as Error).message}`);
     }
   }

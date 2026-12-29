@@ -1,5 +1,21 @@
 # Novità
 
+## 0.12.0
+
+In preparazione.
+
+**Novità**
+
+- «Segnala un problema», nelle impostazioni: apre un modulo su GitHub con versioni e dispositivo già compilati, senza nomi o testi delle note.
+
+**Correzioni**
+
+- «Rimasto in sospeso» considerava solo la sessione precedente. Ora segreti e indizi non scoperti restano nell'elenco finché non sono ripresi o esclusi; le scene non giocate, per tre sessioni. Accanto a ciascuna voce è indicata la sessione di provenienza.
+- Un'avventura con tutte le scene giocate restava in corso senza avvisi. Preparazione, Home e scheda chiedono ora di indicarne l'esito e la preparazione propone l'avventura successiva.
+- Ogni nuova sessione apriva una scheda in più. Ora prende il posto della precedente.
+- Nella scheda di un'avventura sono visibili le ultime quattro sessioni; le altre sono richiudibili.
+- «Primi passi» restava visibile anche a campagna avviata.
+
 ## 0.11.0
 
 Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi e dati delle note non cambiano.

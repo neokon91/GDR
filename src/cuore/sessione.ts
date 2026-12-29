@@ -15,17 +15,28 @@ export const voci = (v: unknown, spunta: string): VoceSessione[] =>
     semplice: typeof x !== "object" || x === null,
   }));
 
-/** Quello che la sessione di prima ha lasciato aperto, e che questa non ha né ripreso né lasciato perdere. */
-export function inSospeso(prima: Dati, ora: Dati) {
-  const lasciati = lista(ora.lasciati).map(testo);
-  const resta = (chiave: string, spunta: string) => {
-    const qui = [...voci(ora[chiave], spunta).map((v) => senzaNota(v.testo)), ...lasciati];
-    return voci(prima[chiave], spunta)
-      .filter((v) => !v.si && v.testo)
-      .map((v) => senzaNota(v.testo))
-      .filter((t, i, tutte) => tutte.indexOf(t) === i && !qui.some((x) => stessaScena(x, t)));
+/** Una scena non giocata invecchia: dopo tante sessioni la storia è altrove. Un segreto no. */
+const FRESCHE = 3;
+export type Sospeso = { testo: string; /** Da quale delle sessioni precedenti viene. */ da: number };
+/**
+ * Quello che le sessioni precedenti hanno lasciato aperto, dalla più recente. Una voce ripresa o lasciata perdere in una
+ * sessione successiva non torna: vale com'è finita lì.
+ */
+export function inSospeso(prime: Dati[], ora: Dati) {
+  const lasciati = [ora, ...prime].flatMap((d) => lista(d.lasciati).map(testo));
+  const resta = (chiave: string, spunta: string, quante = Infinity): Sospeso[] => {
+    const viste = [...voci(ora[chiave], spunta).map((v) => senzaNota(v.testo)), ...lasciati],
+      out: Sospeso[] = [];
+    for (const [da, d] of prime.slice(0, quante).entries())
+      for (const v of voci(d[chiave], spunta)) {
+        const t = senzaNota(v.testo);
+        if (!t || viste.some((x) => stessaScena(x, t))) continue;
+        viste.push(t);
+        if (!v.si) out.push({ testo: t, da });
+      }
+    return out;
   };
-  return { scene: resta("scene", "fatta"), segreti: resta("segreti", "svelato"), lasciati };
+  return { scene: resta("scene", "fatta", FRESCHE), segreti: resta("segreti", "svelato"), lasciati };
 }
 
 const RIASSUNTO = `**{{titolo}}**

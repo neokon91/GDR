@@ -1,0 +1,34 @@
+name: Problema
+description: Qualcosa non funziona o dà un risultato sbagliato.
+labels: [bug]
+body:
+  - type: textarea
+    id: accaduto
+    attributes:
+      label: Che cosa è successo
+      description: Il risultato ottenuto e quello atteso.
+    validations:
+      required: true
+  - type: textarea
+    id: passaggi
+    attributes:
+      label: Come riprodurlo
+      placeholder: |
+        1. Aprire una nota Luogo
+        2. Premere «Aggiungi»
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: versioni
+    attributes:
+      label: Dati tecnici
+      description: >-
+        In Obsidian: Impostazioni → GDR Nucleo → Segnala un problema. Il pulsante li compila automaticamente.
+    validations:
+      required: true
+  - type: textarea
+    id: immagini
+    attributes:
+      label: Immagini
+      description: Facoltative. Prima di allegarle, verificare che non mostrino informazioni riservate.

@@ -57,11 +57,23 @@ test("resta in sospeso quello che non è successo, finché non si riprende o si 
       { testo: "La nave è vuota", svelato: true },
     ],
   };
-  assert.deepEqual(inSospeso(prima, {}), {
-    scene: ["Il faro", "La cripta"],
-    segreti: ["Il custode mente"],
-    lasciati: [],
-  });
-  const ora = { scene: [{ testo: "Il faro", fatta: false }], lasciati: ["Il custode mente"] };
-  assert.deepEqual(inSospeso(prima, ora), { scene: ["La cripta"], segreti: [], lasciati: ["Il custode mente"] });
+  const solo = (x: { testo: string }[]) => x.map((v) => v.testo);
+  const r = inSospeso([prima], {});
+  assert.deepEqual([solo(r.scene), solo(r.segreti)], [["Il faro", "La cripta"], ["Il custode mente"]]);
+  const ora = { scene: [{ testo: "Il faro", fatta: false }], lasciati: ["Il custode mente"] },
+    dopo = inSospeso([prima], ora);
+  assert.deepEqual([solo(dopo.scene), solo(dopo.segreti)], [["La cripta"], []]);
+});
+
+test("un segreto non scoperto resta in sospeso anche dopo molte sessioni, una scena no", () => {
+  const vuota = { scene: [], segreti: [] },
+    vecchia = {
+      scene: [{ testo: "Il faro", fatta: false }],
+      segreti: ["A", "B", "C"].map((testo) => ({ testo, svelato: false })),
+    },
+    // Fra allora e adesso: uno è uscito, uno è stato lasciato perdere.
+    media = { segreti: [{ testo: "A", svelato: true }], lasciati: ["B"] };
+  const r = inSospeso([vuota, media, vuota, vecchia], {});
+  assert.deepEqual(r.scene, []);
+  assert.deepEqual(r.segreti, [{ testo: "C", da: 3 }]);
 });

@@ -85,7 +85,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 
 ## Preparazione
 
-- **Rimasto in sospeso:** scene non giocate, segreti e indizi non scoperti e ricompense non assegnate nella sessione precedente. «Riprendi» li aggiunge alla sessione nuova, la × li esclude.
+- **Rimasto in sospeso:** scene non giocate, segreti e indizi non scoperti nelle sessioni precedenti, ricompense non assegnate nell'ultima. «Riprendi» li aggiunge alla sessione nuova, la × li esclude.
 - **Proposte dal mondo:** scene delle avventure, orologi, missioni, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 - **Avventure:** raccolgono missioni, avversari, scene e possibili conclusioni. «Stampa l'avventura» genera un documento per il master.
 - **Diramazioni delle missioni:** per ogni missione si indicano quelle che si aprono in caso di successo o di fallimento.

@@ -32,4 +32,6 @@ Chiudere e riaprire la scena in Atlas.
 
 ## Segnalazioni
 
-Per problemi non elencati, [aprire una segnalazione](https://github.com/neokon91/GDR/issues) indicando la versione di GDR, riportata nelle impostazioni, e i passaggi per riprodurre l'errore.
+Per problemi non elencati, _Impostazioni → GDR Nucleo → Segnala un problema_. Si apre un modulo su GitHub con versioni e dispositivo già compilati; restano da descrivere il problema e i passaggi per riprodurlo. I dati, mostrati prima dell'invio, non contengono nomi o testi delle note.
+
+Le proposte si inviano [dalla stessa pagina](https://github.com/neokon91/GDR/issues/new/choose).

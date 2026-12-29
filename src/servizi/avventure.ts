@@ -44,6 +44,17 @@ export class Avventure {
     const sue = this.missioni(n).filter((x) => this.p.missioni.sorte(x) !== "persa");
     return n.fm.stato === "in corso" && sue.length > 0 && sue.every((x) => CHIUSE.includes(testo(x.fm.status)));
   }
+  /** Tutte le scene scritte sono state giocate, anche se resta qualche missione. */
+  giocata(n: Nota): boolean {
+    const sue = leggiRighe(n.fm.scene);
+    return this.daChiudere(n) || (n.fm.stato === "in corso" && sue.length > 0 && sue.every((r) => r.fatta));
+  }
+  /** Quelle preparate e non ancora cominciate, nell'ordine in cui sono state scritte. */
+  prossime = (): Nota[] =>
+    this.p.indice
+      .alTavolo("avventura")
+      .filter((n) => ["", "in preparazione"].includes(testo(n.fm.stato)) && leggiRighe(n.fm.scene).length > 0)
+      .sort((a, b) => a.file.stat.ctime - b.file.stat.ctime);
   finita = (n: Nota | null): boolean => !!n && FINITE.includes(testo(n.fm.stato));
 
   comincia(n: Nota) {

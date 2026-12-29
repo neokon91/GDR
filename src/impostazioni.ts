@@ -3,6 +3,7 @@ import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
 import { FinestraGioco } from "./finestre/nuovo-gioco";
+import { FinestraSegnala } from "./finestre/segnala";
 import { testo } from "./cuore/valori";
 import { dopo } from "./cuore/versioni";
 import type Nucleo from "./main";
@@ -238,6 +239,10 @@ export class Impostazioni extends PluginSettingTab {
           b.setDisabled(false);
         }),
       );
+    new Setting(el)
+      .setName("Segnala un problema")
+      .setDesc("Apre un modulo con versioni e dispositivo già compilati.")
+      .addButton((b) => b.setButtonText("Segnala").onClick(() => new FinestraSegnala(p).open()));
     if (p.config.guai.length) {
       new Setting(el).setName("Da correggere").setHeading();
       const ul = el.createEl("ul");

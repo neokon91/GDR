@@ -60,6 +60,13 @@ export class Note {
     workspace.setActiveLeaf(foglia, { focus: true });
     if (file.extension === "atlasmap") await this.insisti(file);
   }
+  /** Apre una nota nella scheda dove stava un'altra, se è aperta. */
+  async apriAlPostoDi(path: string, file: TFile) {
+    const foglia = path && this.foglie().find((l) => mostra(l) === path);
+    if (!foglia) return this.apri(file);
+    await foglia.openFile(file);
+    this.app.workspace.setActiveLeaf(foglia, { focus: true });
+  }
   /** Appena aperto Obsidian, Atlas rimette la scena dell'ultima volta nella sua scheda, e può coprire quella chiesta adesso. */
   private async insisti(file: TFile) {
     const { workspace } = this.app;
