@@ -56,7 +56,7 @@ Nella linguetta «Struttura» di una fazione è elencato chi l'ha guidata; nella
 
 I personaggi hanno i campi «Nascita» e «Morte»; luoghi, fazioni e oggetti una data di fondazione o creazione e una di fine. Sono accettati un anno (`980`), un mese (`marzo 980`) o un giorno (`12 marzo 980`), secondo il calendario del mondo. L'età è calcolata dalla data corrente e aggiornata con l'avanzare del tempo.
 
-Le date che si contraddicono sono elencate in «Da completare», nella Home, e nelle schede interessate:
+Le date che si contraddicono sono elencate in «Date da verificare», nella [[gestione del mondo|Gestione-del-mondo]], e nelle schede interessate:
 
 - fine precedente all'inizio, o età indicata diversa da quella calcolata;
 - figlio nato prima del genitore, quando questi aveva meno di dieci anni o oltre un anno dopo la sua morte;

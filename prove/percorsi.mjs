@@ -156,10 +156,52 @@ prova("la Home dice che cosa manca, le tabelle mostrano il mondo", async () => {
   await dentro((n) => n.apriHome());
   await attendi(800);
   await pagina.locator(".gdr-home button", { hasText: "Da completare" }).click();
-  assert.match(await pagina.locator(".gdr-home").innerText(), /Missioni senza committente\s+Il faro spento/);
+  await attendi(900);
+  await qui(".gdr-ramo-gestione", { hasText: "Missioni senza committente" }).click();
+  assert.match(await qui(".gdr-colonna-note").innerText(), /Missioni senza committente[\s\S]*Il faro spento/);
   await dentro((n) => n.apriTabelle("Missioni"));
   await attendi(2500);
   assert.match(await qui(".view-content").innerText(), /Il faro spento[\s\S]*attiva/);
+});
+
+prova("dalla gestione del mondo una nota si crea, si completa e si collega senza aprirla", async () => {
+  const { dentro, qui, leggi, attendi } = o;
+  await dentro((n) => n.gestione.apri({ che: "tipo", id: "fazione" }));
+  await attendi(900);
+  await qui('input[aria-label="Cerca o crea"]').fill("Compagnia del Molo");
+  await qui('select[aria-label="Genere della nota nuova"]').selectOption("gilda");
+  await qui(".gdr-crea-qui button.mod-cta").click();
+  await attendi(1500);
+  const prima = await dentro((n) => n.gestione.di(n.indice.nota("Fazioni/Compagnia del Molo.md")).quanto);
+  await qui('.gdr-compila [aria-label="Suggerimenti: Metodi"]').click();
+  await qui(".gdr-idee button").first().click();
+  await attendi(900);
+  await qui('.gdr-compila textarea[aria-label="Testo della nota"]').fill("Tengono le chiavi di [[Molo Nuovo]].");
+  await qui(".gdr-compila button", { hasText: "Salva il testo" }).click();
+  await attendi(1200);
+  const scritto = await leggi("Fazioni/Compagnia del Molo.md");
+  assert.match(
+    scritto,
+    /genere: gilda\nmetodi: .+\n---\n\n```gdr-scheda\n```\n\nTengono le chiavi di \[\[Molo Nuovo\]\]\./,
+  );
+  assert.ok((await dentro((n) => n.gestione.di(n.indice.nota("Fazioni/Compagnia del Molo.md")).quanto)) > prima);
+  // Il nome citato nel testo diventa una nota, e si va subito a compilarla.
+  await qui(".gdr-ramo-gestione", { hasText: "Nominate, da creare" }).click();
+  await qui('select[aria-label="Crea Molo Nuovo come"]').selectOption("luogo");
+  await attendi(1500);
+  assert.match(await qui(".gdr-compila").innerText(), /Molo Nuovo/);
+  // Più note insieme, e un solo passo per tornare indietro.
+  await qui(".gdr-ramo-gestione", { hasText: "Fazioni" }).first().click();
+  await qui(".gdr-colonna-note button", { hasText: "Seleziona" }).click();
+  await qui(".gdr-insieme button", { hasText: "Tutte" }).click();
+  await qui(".gdr-insieme button", { hasText: "Genera il profilo" }).click();
+  await attendi(1500);
+  assert.match(await leggi("Fazioni/Compagnia del Molo.md"), /influenza: [1-5]/);
+  assert.match(await leggi("Fazioni/Gilda dei Fari.md"), /influenza: [1-5]/);
+  await dentro((n) => n.annulla.ultima());
+  await attendi(1200);
+  for (const f of ["Compagnia del Molo", "Gilda dei Fari"])
+    assert.doesNotMatch(await leggi(`Fazioni/${f}.md`), /influenza:/);
 });
 
 prova("una sessione propone dal mondo, e si gioca", async () => {

@@ -69,6 +69,8 @@ import { nomeFile } from "./cuore/modello";
 import { BLOCCHI } from "./viste/blocchi";
 import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
+import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
+import { VistaGestione } from "./viste/gestione";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 
 type DatiPlugin = {
@@ -204,6 +206,7 @@ export default class Nucleo extends Plugin {
   stanze = new Stanze(this);
   scene = new Scene(this);
   profili = new Profili(this);
+  gestione = new GestioneMondo(this);
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
 
@@ -232,8 +235,10 @@ export default class Nucleo extends Plugin {
     this.tempoReale.riprendi();
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
+    this.registerView(VISTA_GESTIONE, (leaf) => new VistaGestione(leaf, this));
     this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
+    this.addRibbonIcon("library-big", "Gestione del mondo", () => void this.gestione.apri());
     this.addRibbonIcon("dices", "Sessione in corso", () => void this.sessioneInCorso("gioca"));
     this.comandi();
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
@@ -351,6 +356,7 @@ export default class Nucleo extends Plugin {
     /** Fino alla 0.10 apriva lo schermo del master: i collegamenti già sul telefono portano dove sta adesso. */
     master: { nome: "", fai: () => this.sessioneInCorso("gioca") },
     home: { nome: "Home", fai: () => this.apriHome() },
+    gestione: { nome: "Gestione del mondo", fai: () => this.gestione.apri() },
   };
   /** Il collegamento da mettere sul telefono: `obsidian://gdr?vault=…&apri=appunto`. */
   collegamento = (che: string): string =>
@@ -369,6 +375,7 @@ export default class Nucleo extends Plugin {
     const comando = (id: string, name: string, callback: () => unknown) =>
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
+    comando("gestione", "Apri la gestione del mondo", () => this.gestione.apri());
     comando("crea", "Crea una nota", () => this.finestraCrea());
     comando("genera", "Generatori", () => new FinestraGenera(this).open());
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());

@@ -1,0 +1,207 @@
+/* GESTIONE DEL MONDO. Tre colonne dove ci stanno; altrimenti l'elenco, e la scheda al suo posto quando si apre una nota. */
+.gdr-gestione {
+  --gdr-affiancate: 1;
+  display: grid;
+  grid-template-columns: clamp(11rem, 18cqi, 15rem) minmax(14rem, 1fr) minmax(20rem, 1.5fr);
+  gap: var(--size-4-4);
+  align-items: start;
+}
+.gdr-gestione > header {
+  grid-column: 1 / -1;
+}
+.gdr .gdr-gestione h1 {
+  margin: 0;
+  font-size: var(--h2-size);
+}
+.gdr .gdr-gestione :is(h2, h3) {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-gestione > main {
+  display: contents;
+}
+.gdr-gestione > main > :only-child {
+  grid-column: 2 / -1;
+}
+.gdr-colonna-tipi,
+.gdr-colonna-note,
+.gdr-colonna-scheda {
+  display: grid;
+  gap: var(--size-4-3);
+  min-width: 0;
+}
+.gdr-colonna-tipi section {
+  display: grid;
+}
+.gdr .gdr-gestione .gdr-colonna-tipi h2 {
+  margin: var(--size-4-2) 0 var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr .gdr-ramo-gestione {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: var(--size-2-3) var(--size-4-2);
+  text-align: start;
+  white-space: normal;
+  color: var(--text-normal);
+}
+.gdr .gdr-ramo-gestione[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 16%, transparent);
+  color: var(--text-normal);
+}
+.gdr-ramo-gestione > .gdr-icona {
+  color: var(--gdr-tinta, var(--text-muted));
+}
+.gdr-ramo-gestione > .gdr-avanzamento {
+  grid-column: 2 / -1;
+  width: 100%;
+}
+.gdr-avanzamento {
+  display: inline-block;
+  overflow: hidden;
+  width: 6rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--background-modifier-border);
+}
+.gdr-avanzamento > i {
+  display: block;
+  height: 100%;
+  background: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-piena > i {
+  background: var(--color-green);
+}
+.gdr-crea-qui {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.gdr-crea-qui > input {
+  flex: 1 1 100%;
+}
+.gdr-insieme {
+  padding: var(--size-4-2);
+  border-radius: var(--gdr-raggio);
+  background: var(--gdr-pannello);
+}
+.gdr ul.gdr-righe-gestione {
+  display: grid;
+  gap: var(--size-2-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-righe-gestione > li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  min-width: 0;
+}
+.gdr .gdr-righe-gestione > li > button {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--size-4-2);
+  align-items: center;
+  height: auto;
+  padding: var(--size-4-1) var(--size-4-2);
+  text-align: start;
+  white-space: normal;
+  color: var(--text-normal);
+}
+.gdr .gdr-righe-gestione > li > button[aria-pressed="true"] {
+  background: var(--background-modifier-active-hover);
+  color: var(--text-normal);
+}
+.gdr .gdr-righe-gestione small {
+  display: block;
+  padding: 0;
+  color: var(--text-muted);
+}
+/* Sotto il nome: accanto, in una colonna stretta, gli toglierebbe lo spazio. */
+.gdr-stato-nota {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: 4rem 1fr;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-stato-nota > .gdr-avanzamento {
+  width: 100%;
+}
+.gdr-colonna-scheda {
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  max-height: 88vh;
+  padding: var(--size-4-4);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+  background: var(--gdr-pannello);
+}
+.gdr-compila {
+  display: grid;
+  gap: var(--size-4-4);
+}
+.gdr-compila > section {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-compila > .gdr-testa {
+  justify-content: start;
+}
+.gdr-compila textarea,
+.gdr-compila input[type="text"] {
+  width: 100%;
+}
+.gdr-valore-gestione {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--size-4-1);
+  align-items: start;
+}
+.gdr-gestione .gdr-tappa-fatta > .gdr-icona {
+  color: var(--color-green);
+}
+.gdr button.gdr-solo-stretto {
+  display: none;
+}
+@container (max-width: 52rem) {
+  .gdr-gestione {
+    --gdr-affiancate: 0;
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .gdr .gdr-gestione button.gdr-solo-stretto {
+    display: inline-flex;
+  }
+  .gdr-gestione:not(.gdr-con-nota) .gdr-colonna-scheda,
+  .gdr-con-nota .gdr-colonna-note {
+    display: none;
+  }
+  .gdr-colonna-scheda {
+    position: static;
+    max-height: none;
+  }
+}
+@container (max-width: 40rem) {
+  .gdr-gestione {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-con-nota > header,
+  .gdr-con-nota .gdr-colonna-tipi {
+    display: none;
+  }
+  .gdr-gestione > main > :only-child {
+    grid-column: 1;
+  }
+  .gdr-colonna-scheda {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

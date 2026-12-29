@@ -8,6 +8,7 @@
 
 **Preparazione**
 
+- [[Gestione del mondo|Gestione-del-mondo]]
 - [[Profili, generatori e tabelle|Profili-e-generatori]]
 - [[Avventure e indizi|Avventure-e-indizi]]
 - [[Mappe di Azgaar|Mappa-di-Azgaar]]

@@ -1,5 +1,5 @@
 // LA VOCE: la pagina di un'enciclopedia. Sopra l'essenziale, in mezzo il testo di chi scrive, sotto tutto il resto.
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState, useEffect } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import {
   cheCose,
@@ -45,6 +45,33 @@ export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
   });
 }
 
+/** Qualche risposta da cui partire, coerente col profilo della nota: un clic la scrive nel campo. */
+export function Idee(props: { p: Nucleo; nota: Nota; tipo: Tipo; c: Campo; fatto: () => void }) {
+  const { p, nota, tipo, c, fatto } = props;
+  const [voci, setVoci] = useState<string[]>([]);
+  const ispira = () => void p.carattere.alcune(tipo.id, c.chiave, IDEE, nota.fm).then(setVoci);
+  useEffect(ispira, [c.chiave]);
+  return (
+    <div class="gdr-idee">
+      {voci.map((v) => (
+        <button key={v} onClick={() => (fatto(), void p.note.scriviCampo(nota, c, c.tipo === "lista" ? [v] : v))}>
+          {senzaLink(v)}
+        </button>
+      ))}
+      <button class="gdr-lieve gdr-piccolo" onClick={ispira}>
+        <Icona nome="refresh-cw" /> Altri
+      </button>
+      <button
+        class="gdr-lieve gdr-piccolo"
+        title="Le voci diventano una tabella del vault, da modificare"
+        onClick={() => void p.carattere.personalizza(c.chiave, tipo.id)}
+      >
+        <Icona nome="list-plus" /> Personalizza l'elenco
+      </button>
+    </div>
+  );
+}
+
 /** Prima che cos'è, poi qualche domanda. Rispondere ne fa comparire un'altra; si può anche solo scrivere il testo. */
 export function Domande(props: {
   p: Nucleo;
@@ -57,9 +84,7 @@ export function Domande(props: {
   comincia: (c: Campo) => void;
 }) {
   const { p, nota, tipo, fm, senzaTesto, scrive, pezzo, comincia } = props;
-  const [idee, setIdee] = useState<{ chiave: string; voci: string[] } | null>(null);
-  const ispira = (c: Campo) =>
-    void p.carattere.alcune(tipo.id, c.chiave, IDEE, fm).then((voci) => setIdee({ chiave: c.chiave, voci }));
+  const [idee, setIdee] = useState("");
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const racconta = senzaTesto && (
     <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
@@ -104,36 +129,17 @@ export function Domande(props: {
               {p.carattere.ha(tipo.id, c.chiave) && (
                 <button
                   class="clickable-icon"
-                  aria-expanded={idee?.chiave === c.chiave}
+                  aria-expanded={idee === c.chiave}
                   aria-label={`Suggerimenti: ${domanda}`}
-                  onClick={() => (idee?.chiave === c.chiave ? setIdee(null) : ispira(c))}
+                  onClick={() => setIdee(idee === c.chiave ? "" : c.chiave)}
                 >
                   <Icona nome="lightbulb" />
                 </button>
               )}
             </div>
           )}
-          {idee?.chiave === c.chiave && scrive !== c.chiave && (
-            <div class="gdr-idee">
-              {idee.voci.map((v) => (
-                <button
-                  key={v}
-                  onClick={() => (setIdee(null), void p.note.scriviCampo(nota, c, c.tipo === "lista" ? [v] : v))}
-                >
-                  {senzaLink(v)}
-                </button>
-              ))}
-              <button class="gdr-lieve gdr-piccolo" onClick={() => ispira(c)}>
-                <Icona nome="refresh-cw" /> Altri
-              </button>
-              <button
-                class="gdr-lieve gdr-piccolo"
-                title="Le voci diventano una tabella del vault, da modificare"
-                onClick={() => void p.carattere.personalizza(c.chiave, tipo.id)}
-              >
-                <Icona nome="list-plus" /> Personalizza l'elenco
-              </button>
-            </div>
+          {idee === c.chiave && scrive !== c.chiave && (
+            <Idee p={p} nota={nota} tipo={tipo} c={c} fatto={() => setIdee("")} />
           )}
         </div>
       ))}

@@ -2,6 +2,8 @@
 // grafo e alle tabelle di Obsidian. Il ramo `profilo/` è del plugin; gli altri tag sono di chi scrive.
 import type { TFile } from "obsidian";
 import { conTag, etichette, type Etichetta } from "../cuore/profilo";
+import { cheCose, riguarda } from "../cuore/modello";
+import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -21,6 +23,22 @@ export class Profili {
     return (["appartiene_a", "fa_parte_di", "si_trova_in", "ha_sede_in"] as const).flatMap((id) =>
       this.p.qui.verso(n, id),
     );
+  }
+  /** Un profilo per ognuna, attorno a quello di chi le sta vicino. I valori già scelti restano. */
+  genera(note: Nota[]) {
+    return this.p.annulla.insieme(async () => {
+      for (const n of note) {
+        const tipo = this.p.config.tipo(n.tipo);
+        if (!tipo) continue;
+        const che = cheCose(tipo.campi, n.fm),
+          vuoti = tipo.campi.filter((c) => c.asse && riguarda(c, che) && numero(n.fm[c.chiave]) === undefined);
+        const nuovo = this.p.qui.profilo(
+          vuoti.map((c) => c.chiave),
+          this.attorno(n),
+        );
+        await this.p.note.cambiaFm(n.file, (fm) => void Object.assign(fm, nuovo));
+      }
+    });
   }
   segui(f: TFile) {
     window.clearTimeout(this.attese.get(f.path));

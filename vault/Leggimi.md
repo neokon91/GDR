@@ -41,6 +41,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Ricerca:** la Home cerca nei nomi e nei testi. Ogni tipo si può sfogliare per luogo, fazione, data o in ordine alfabetico. «Archivio» mostra le note in forma di tabella.
 - **Relazioni:** citare una nota nel testo con `[[` e scegliere il tipo di relazione in fondo alla pagina. La relazione inversa è automatica. La matita permette di indicare ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Nota del mondo:** contiene premessa, caratteristiche, conoscenze comuni e argomenti esclusi. La sua mappa e la sua immagine compaiono nella Home.
+- **Gestisci**, nella Home, apre la gestione del mondo: tipi di nota, completezza di ciascuna, creazione e compilazione in un'unica schermata.
 - **Da completare** segnala gli elementi mancanti, per esempio antagonisti senza un piano o indagini con pochi indizi. **Da continuare** elenca le note incomplete.
 - **Rapporti** rappresenta le fazioni con i propri membri, le alleanze e le ostilità. Per i personaggi con genitori o figli è disponibile l'albero genealogico.
 - **Conseguenze:** quando un personaggio muore o un luogo viene distrutto, la nota elenca gli elementi interessati.

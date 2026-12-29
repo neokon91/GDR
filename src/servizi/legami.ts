@@ -46,6 +46,33 @@ export class Legami {
       ).open();
     }).open();
   }
+  /** Tante note dello stesso tipo, collegate tutte alla stessa: gli abitanti di un villaggio, i membri di una gilda. */
+  collegaTutte(note: Nota[]) {
+    const { modello } = this.p.config,
+      prima = note[0];
+    if (!prima) return;
+    const possibili = modello.tipi.filter((t) => relazioniFra(modello, prima.tipo, t.id).length);
+    new ScegliNota(this.p, new Set(possibili.map((t) => t.id)), "", (altra) => {
+      if (typeof altra === "string" || eVoce(altra)) {
+        new Notice("Scegliere una nota esistente.");
+        return;
+      }
+      const lega = (v: Verso) =>
+        void this.p.annulla.insieme(async () => {
+          for (const n of note) if (n.file !== altra.file) await this.scrivi(n, altra, v);
+          new Notice(
+            `${note.length === 1 ? "Una nota collegata" : `${note.length} note collegate`} a «${altra.nome}».`,
+          );
+        });
+      const versi = relazioniFra(modello, prima.tipo, altra.tipo);
+      if (versi.length === 1) return lega(versi[0]!);
+      new ScegliAzione(
+        this.p.app,
+        versi.map((v) => ({ titolo: v.nome, sotto: `Per tutte, rispetto a ${altra.nome}`, fai: () => lega(v) })),
+        `Rapporto con «${altra.nome}»?`,
+      ).open();
+    }).open();
+  }
   scegliRelazione(n: Nota, altra: Nota) {
     const versi = relazioniFra(this.p.config.modello, n.tipo, altra.tipo);
     const sola = versi[0];

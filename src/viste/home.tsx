@@ -10,17 +10,7 @@ import { nomeVista } from "../cuore/basi";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { voci } from "../cuore/sessione";
 import { testo } from "../cuore/valori";
-import {
-  ConLink,
-  DateDubbie,
-  Icona,
-  LinkNota,
-  Sezione,
-  useMondo,
-  Vista,
-  AltreAzioni,
-  type AltraAzione,
-} from "./comuni";
+import { ConLink, Icona, Sezione, useMondo, Vista, AltreAzioni, type AltraAzione } from "./comuni";
 import { useCopertina } from "./volto";
 import { VoceConVolto, DaContinuare, Famiglie, INVITI, NelTesto } from "./frontespizio";
 import { Mappa } from "./mappa";
@@ -71,40 +61,13 @@ export class VistaHome extends ItemView {
   }
 }
 
-const PRIME = 12;
 const POCHE = 6;
-type Lacune = ReturnType<Nucleo["indice"]["daCompletare"]>;
-type Dubbi = ReturnType<Nucleo["tempo"]["dubbi"]>;
-/** Quello che manca per giocare, raggruppato per mancanza: un tocco porta alla nota. */
-function DaCompletare({ p, lacune, dubbi }: { p: Nucleo; lacune: Lacune; dubbi: Dubbi }) {
-  return (
-    <div class="gdr-riquadri">
-      {dubbi.length > 0 && (
-        <Sezione titolo="Date da verificare">
-          <DateDubbie p={p} dubbi={dubbi.slice(0, PRIME)} />
-          {dubbi.length > PRIME && <p class="gdr-piano">e altre {dubbi.length - PRIME}</p>}
-        </Sezione>
-      )}
-      {lacune.map(({ titolo, note }) => (
-        <Sezione key={titolo} titolo={titolo}>
-          <div class="gdr-elenco">
-            {note.slice(0, PRIME).map((n) => (
-              <LinkNota key={n.file.path} p={p} nota={n} />
-            ))}
-          </div>
-          {note.length > PRIME && <p class="gdr-piano">e altre {note.length - PRIME}</p>}
-        </Sezione>
-      ))}
-    </div>
-  );
-}
-
 const TROVATE = 12;
 function Home({ p }: { p: Nucleo }) {
   const n = useMondo(p),
     [cerca, setCerca] = useState(""),
     [genere, setGenere] = useState(""),
-    [vista, setVista] = useState<"" | "tempo" | "manca" | "rete">(""),
+    [vista, setVista] = useState<"" | "tempo" | "rete">(""),
     [tutte, setTutte] = useState(false),
     [aperto, setAperto] = useState<string[]>([]);
   const mostra = (v: typeof vista) => (
@@ -223,6 +186,9 @@ function Home({ p }: { p: Nucleo }) {
           <button class={solo && !p.dati.primiPassi ? "mod-cta" : ""} onClick={() => p.finestraCrea()}>
             <Icona nome="plus" /> Crea
           </button>
+          <button onClick={() => void p.gestione.apri()}>
+            <Icona nome="library-big" /> Gestisci
+          </button>
           <ScegliCampagna p={p} />
           <AltreAzioni voci={strumenti} />
         </div>
@@ -258,7 +224,14 @@ function Home({ p }: { p: Nucleo }) {
             <Icona nome="waypoints" /> Rapporti
           </button>
           {quanteLacune > 0 && (
-            <button class="gdr-piccolo" aria-pressed={!q && vista === "manca"} onClick={() => mostra("manca")}>
+            <button
+              class="gdr-piccolo"
+              title="Nella gestione del mondo"
+              onClick={() => {
+                const prima = lacune[0];
+                void p.gestione.apri(prima ? { che: "controllo", titolo: prima.titolo } : { che: "date" });
+              }}
+            >
               <Icona nome="circle-dashed" /> Da completare <small>{quanteLacune}</small>
             </button>
           )}
@@ -295,8 +268,6 @@ function Home({ p }: { p: Nucleo }) {
         <Cronologia p={p} />
       ) : vista === "rete" ? (
         <Rete p={p} />
-      ) : vista === "manca" && quanteLacune ? (
-        <DaCompletare p={p} lacune={lacune} dubbi={dubbi} />
       ) : (
         <div class="gdr-riquadri">
           <DaContinuare p={p} />

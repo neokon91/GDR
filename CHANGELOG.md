@@ -6,6 +6,8 @@ In preparazione.
 
 **Novità**
 
+- «Gestione del mondo»: una schermata per creare, completare e ordinare le note. Mostra i tipi con la loro completezza, l'elenco con filtri e la scheda da compilare, con passaggio diretto alla nota successiva. Riunisce i controlli prima nella Home, i nomi citati senza una nota e le date da verificare.
+- Operazioni su più note: genere, collegamento e profilo si assegnano a tutte quelle selezionate, con un solo annullamento.
 - Etichette del profilo: le combinazioni di assi ricevono un nome, per esempio «potere occulto» o «regia nell'ombra», con i valori da cui deriva e una domanda. Diventano anche tag nel ramo `profilo/`, disattivabili dalle impostazioni.
 - Assi: solo quelli pertinenti, con parole adatte al tipo di nota, per esempio per la gerarchia di un regno, di un culto o di una banda. Dieci assi nuovi, tra cui idealismo, socievolezza, sicurezza e ricchezza. I valori generati restano vicini a quelli delle note collegate.
 - Confronto tra due profili, con attriti e affinità; «Mappa dei profili» e raggruppamento per etichetta nella Home.
