@@ -1,0 +1,208 @@
+/* L'immagine sta dietro, e sfuma dove ci sono le scritte: si leggono con qualunque disegno e in tutti e due i temi. */
+.gdr-home > header > .gdr-copertina {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center / cover;
+}
+.gdr-home > header > .gdr-copertina::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      var(--background-primary) 6%,
+      color-mix(in srgb, var(--background-primary) 90%, transparent) 30%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 95% at 12% 78%,
+      color-mix(in srgb, var(--background-primary) 88%, transparent) 40%,
+      transparent
+    );
+}
+.gdr-antico .gdr-home h1 {
+  font-family: "GDR Fell", var(--font-text);
+  font-size: clamp(2.2rem, 7cqi, 3.4rem);
+  font-weight: normal;
+  line-height: 1;
+}
+.gdr-mondo > p {
+  font-size: var(--font-ui-large);
+  color: var(--text-normal);
+}
+/* In cima a un luogo: la sua pianta, i suoi esagoni, la sua mappa. */
+.gdr-scheda > .gdr-copertina {
+  height: 11rem;
+  margin: calc(-1 * var(--size-4-4)) calc(-1 * var(--size-4-4)) calc(-1 * var(--gdr-spazio));
+  border-radius: calc(var(--radius-l) - 1px) calc(var(--radius-l) - 1px) 0 0;
+  background: center / cover;
+}
+.gdr-scheda > .gdr-copertina + .gdr-testata {
+  margin-top: 0;
+  border-top: 1px solid var(--gdr-bordo);
+  border-radius: 0;
+}
+
+/* Il volto di una nota: il ritratto, o il monogramma nel colore del suo tipo. */
+.gdr-volto {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  line-height: 1;
+}
+.gdr-volto > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.gdr-volto > img[src*=".svg"] {
+  object-fit: contain;
+}
+.gdr-monogramma {
+  color: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 80%, var(--text-normal));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 14%, var(--background-primary)),
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 32%, var(--background-primary))
+  );
+  font-size: 0.95rem;
+  font-weight: var(--font-semibold);
+}
+.gdr-antico .gdr-monogramma {
+  font-family: "GDR Fell", var(--font-text);
+  font-size: 1.15rem;
+  font-weight: normal;
+}
+.gdr button.gdr-senza-ritratto {
+  padding: 0;
+  overflow: hidden;
+}
+.gdr-senza-ritratto > .gdr-volto {
+  width: 100%;
+  border-radius: 0;
+}
+.gdr-senza-ritratto > .gdr-monogramma {
+  font-size: 2.2rem;
+}
+.gdr button.gdr-piccolo > .gdr-volto {
+  width: 1.5rem;
+  border-radius: 50%;
+}
+.gdr button.gdr-piccolo > .gdr-monogramma {
+  font-size: 0.7rem;
+}
+.gdr-voci > li.gdr-con-volto {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  min-width: 0;
+}
+.gdr-con-volto > .gdr-riga-voce {
+  min-width: 0;
+  line-height: 1.3;
+}
+.gdr-con-volto > .gdr-riga-voce > small {
+  padding: 0;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Il volto dice già che cos'è: accanto, l'icona sarebbe la stessa cosa due volte. */
+:is(.gdr-con-volto, .gdr-compagno) .gdr-link > .gdr-icona {
+  display: none;
+}
+:is(.gdr-con-volto, .gdr-compagno) .gdr-link {
+  color: var(--text-normal);
+  font-weight: var(--font-medium);
+  text-decoration: none;
+}
+:is(.gdr-con-volto, .gdr-compagno) .gdr-link:hover {
+  color: var(--text-accent);
+}
+.gdr-compagni {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--size-4-3);
+}
+.gdr-compagno {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  min-width: 0;
+}
+.gdr-compagno > .gdr-volto {
+  width: 2.75rem;
+}
+.gdr-compagno > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.gdr-vita {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.gdr-vita::before {
+  content: "";
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+}
+.gdr-vita > i {
+  position: absolute;
+  left: 0;
+  height: 5px;
+  max-width: calc(100% - 3.2rem);
+  border-radius: 3px;
+  background: var(--color-green);
+}
+.gdr-vita > i.gdr-ferito {
+  background: var(--color-red);
+}
+.gdr-vita > small {
+  min-width: 2.6rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.gdr-mondo {
+  display: grid;
+  justify-items: start;
+  gap: var(--size-2-2);
+}
+.gdr-mondo p {
+  margin: 0;
+  max-width: 34rem;
+}
+.gdr.gdr-home .gdr-mondo h1 button.gdr-lieve {
+  height: auto;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+}
+.gdr-home h1,
+.gdr-home h2 {
+  margin: 0;
+}
+.gdr-home h2 {
+  font-size: var(--h3-size);
+}
+.gdr-home input[type="search"] {
+  width: 100%;
+  height: 2.75rem;
+  font-size: var(--font-ui-large);
+}

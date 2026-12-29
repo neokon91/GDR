@@ -23,6 +23,15 @@ type Che = {
   /** Un oggetto che era addosso a qualcuno, e non era scritto. */
   preso?: (file: TFile) => Promise<unknown>;
 };
+/** Quanti pezzi di un bottino nessuno ha ancora preso; le monete hanno la loro cassa. */
+export function daAssegnare(p: Nucleo, da: Nota, scritto: string): number {
+  if (!p.config.tipo("oggetto") || !p.indice.gruppo().length) return 0;
+  const presi = lista(da.fm.spartito).flatMap((v) => leggiPresa(v) ?? []),
+    quanti = (nome: string) => presi.filter((x) => piano(x.che) === piano(nome)).reduce((n, x) => n + x.quanti, 0);
+  return pezziDiBottino(scritto)
+    .filter((x) => !x.monete)
+    .reduce((n, x) => n + Math.max(0, x.quanti - quanti(x.nome)), 0);
+}
 /** Un pezzo per riga, e un clic per dire chi lo prende: la nota dell'oggetto nasce lì, se non c'è. */
 export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, resta }: Che) {
   const gruppo = p.indice.gruppo();

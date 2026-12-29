@@ -1,0 +1,105 @@
+/* Lo schema delle scene: le colonne sono i passaggi dall'inizio. */
+.gdr-schema {
+  padding: var(--size-4-2) 0;
+}
+.gdr-schema > div {
+  position: relative;
+  margin: 0 auto;
+}
+.gdr-schema svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.gdr-schema .gdr-freccia {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.6;
+}
+.gdr-schema .gdr-punta {
+  fill: var(--text-faint);
+}
+.gdr-schema .gdr-via .gdr-freccia {
+  stroke-dasharray: 5 4;
+}
+.gdr-schema .gdr-lontano {
+  opacity: 0.25;
+}
+.gdr-schema text {
+  fill: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr button.gdr-scena {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  height: auto;
+  min-height: 44px;
+  padding: var(--size-4-1) var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: none;
+  text-align: left;
+  white-space: normal;
+}
+.gdr .gdr-schema button.gdr-scena {
+  position: absolute;
+  height: 74px;
+}
+.gdr-scena > span {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.gdr-scena > small {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gdr button.gdr-scena.gdr-male {
+  border-color: var(--color-red);
+}
+.gdr button.gdr-scena.gdr-attento {
+  border-color: var(--color-orange);
+}
+.gdr button.gdr-scena.gdr-fatta > span {
+  color: var(--text-muted);
+}
+.gdr button.gdr-scena[aria-pressed="true"] {
+  border-color: var(--gdr-accento);
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px var(--gdr-accento);
+  color: var(--text-normal);
+}
+.gdr .gdr-schema-dettaglio h4,
+.gdr .gdr-schema-sospesi h4 {
+  margin: var(--size-4-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-schema-dettaglio label {
+  font-size: var(--font-ui-small);
+}
+.gdr-schema-elenco {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-schema-dettaglio {
+  margin-top: var(--size-4-2);
+}
+.gdr-legenda i.gdr-via {
+  background: none;
+  border-top: 2px dashed var(--text-faint);
+}
+.gdr-parti {
+  display: grid;
+  gap: var(--size-4-1) var(--size-4-3);
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}

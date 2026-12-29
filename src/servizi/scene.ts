@@ -5,7 +5,8 @@ import { chiCe, conScene, dettagli, type CampoScena, type Dettaglio } from "../c
 import { inScaletta, senzaIndizi, senzaNota, stessaScena } from "../cuore/trama";
 import { leggiRighe } from "../cuore/meccaniche";
 import { senzaLink } from "../cuore/modello";
-import { lista } from "../cuore/valori";
+import { voci, type VoceSessione } from "../cuore/sessione";
+import { lista, type Dati } from "../cuore/valori";
 import type { TFile } from "obsidian";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -38,15 +39,30 @@ export class Scene {
       }
     });
   }
-  /** La scena ha cambiato testo: i suoi dettagli la seguono. */
+  /** La scena ha cambiato testo: la seguono i suoi dettagli, e le sessioni che devono ancora giocarla. */
   async rinomina(f: TFile, prima: string, dopo: string) {
     if (stessaScena(prima, dopo)) return;
+    if (dopo) await this.nelleSessioni(f.basename, prima, dopo);
     await this.p.note.cambiaBlocco(f.path, "scene", (d) => {
       const i = dettagli(d.toJS() as Record<string, unknown>).find((x) => stessaScena(x.scena, prima))?.i;
       if (i === undefined) return;
       if (dopo) d.setIn(["scene", i, "scena"], senzaNota(senzaIndizi(dopo)).trim());
       else d.deleteIn(["scene", i]);
     });
+  }
+  /** Una scena si riconosce dal testo: quella in scaletta cambia insieme, o non saprebbe più da dove viene. */
+  private async nelleSessioni(da: string, prima: string, dopo: string) {
+    const { app, indice, note } = this.p,
+      vecchia = inScaletta(da, prima),
+      aperta = (v: VoceSessione) => !v.si && stessaScena(v.testo, vecchia);
+    for (const s of indice.alTavolo("sessione")) {
+      const scene = (d: unknown) => voci((d as Dati).scene, "fatta").filter(aperta);
+      if (!scene(bloccoSano(await app.vault.cachedRead(s.file), "sessione")).length) continue;
+      await note.cambiaBlocco(s.file.path, "sessione", (d) => {
+        for (const v of scene(d.toJS()))
+          d.setIn(["scene", v.i], d.createNode({ testo: inScaletta(da, senzaIndizi(dopo)), fatta: false }));
+      });
+    }
   }
   /** La nota da cui viene una scena della scaletta, e il testo che ha lì. */
   origine(scaletta: string): { nota: Nota; scena: string } | null {

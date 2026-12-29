@@ -1,0 +1,360 @@
+/* LA SCHEDA DA LEGGERE. La forma la dice il tipo: ritratto, stemma o fascia; carte, passi, citazione. */
+.gdr-tipo-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-genere::before {
+  content: "·";
+  color: var(--text-faint);
+}
+.gdr-tipo-nota > .gdr-icona {
+  padding: var(--size-4-1);
+  border-radius: var(--radius-s);
+  color: var(--gdr-tinta, var(--gdr-accento));
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 15%, transparent);
+}
+/* La testata porta il colore del tipo, da un bordo all'altro della scheda. */
+.gdr-testata {
+  display: grid;
+  gap: var(--size-4-4);
+  margin: calc(-1 * var(--size-4-4)) calc(-1 * var(--size-4-4)) 0;
+  padding: var(--size-4-4);
+  border-radius: calc(var(--radius-l) - 1px) calc(var(--radius-l) - 1px) 0 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+  background: linear-gradient(
+    to bottom right,
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 22%, var(--background-primary)),
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 5%, var(--background-primary)) 75%
+  );
+}
+.gdr-figura.gdr-con-ritratto {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+}
+.gdr-figura.gdr-con-stemma,
+.gdr-figura:has(> .gdr-senza-ritratto) {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.gdr-testata > .gdr-testa {
+  grid-column: 1 / -1;
+}
+.gdr-testata {
+  row-gap: var(--size-4-2);
+}
+.gdr-testata > img {
+  width: 100%;
+  border-radius: var(--radius-s);
+  align-self: start;
+}
+.gdr-con-ritratto > img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid var(--background-primary);
+}
+.gdr-con-fascia > img {
+  max-height: 15rem;
+  object-fit: cover;
+}
+.gdr button.gdr-senza-ritratto {
+  aspect-ratio: 1;
+  width: 100%;
+  align-self: start;
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 14%, var(--background-primary));
+  box-shadow: none;
+  border-radius: var(--radius-s);
+  color: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-senza-ritratto .gdr-icona {
+  --icon-size: 2.5rem;
+}
+.gdr-presenta {
+  display: grid;
+  gap: var(--size-4-2);
+  align-content: start;
+  min-width: 0;
+}
+.gdr button.gdr-genere {
+  padding: 0;
+  color: var(--text-normal);
+  min-height: 0;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+.gdr-frase {
+  font-size: calc(var(--font-text-size) * 1.3);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+}
+.gdr-antico .gdr-frase {
+  font-family: "GDR Fell", var(--font-text);
+  font-size: calc(var(--font-text-size) * 1.6);
+  font-weight: normal;
+  line-height: 1.2;
+}
+.gdr blockquote.gdr-citazione {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-style: italic;
+  color: var(--text-muted);
+}
+/* I dati brevi, come in cima a una scheda di gioco: l'etichetta sopra, il valore sotto. */
+.gdr dl.gdr-dati {
+  margin: calc(-1 * var(--gdr-spazio)) calc(-1 * var(--size-4-4)) 0;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gdr-bordo);
+  background: var(--background-primary);
+}
+.gdr-dati > div {
+  flex: 1 1 auto;
+  min-width: 6rem;
+  padding: var(--size-4-2) var(--size-4-4);
+  box-shadow:
+    1px 0 0 var(--gdr-bordo),
+    0 1px 0 var(--gdr-bordo);
+}
+.gdr-dati dt {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: normal;
+}
+.gdr-dati dd {
+  margin: 0;
+  font-weight: var(--font-semibold);
+  line-height: 1.35;
+}
+/* Sul pannello l'accento da solo è troppo chiaro per leggerci un nome. */
+.gdr-scheda a.gdr-link {
+  color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
+}
+.gdr-citazione .gdr-valore > span::before {
+  content: "«";
+}
+.gdr-citazione .gdr-valore > span::after {
+  content: "»";
+}
+.gdr-carte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--size-4-3);
+}
+.gdr-carte > section {
+  position: relative;
+  padding: var(--size-4-3);
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-carte > .gdr-vuota {
+  background: none;
+  border-style: dashed;
+}
+.gdr-vuota button.gdr-lieve {
+  padding: 0;
+  justify-content: start;
+  text-align: start;
+  color: var(--text-muted);
+}
+.gdr-scheda h3 {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--text-muted);
+}
+/* Il corpo: a sinistra quello che si è scritto, a destra le note che ne fanno parte. */
+.gdr-corpo,
+.gdr-sezioni {
+  display: grid;
+  gap: var(--size-4-5);
+  align-content: start;
+  min-width: 0;
+}
+.gdr-corpo.gdr-due {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+.gdr-sezioni h3,
+.gdr-collegate h3 {
+  padding-bottom: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+  border-bottom: 2px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+.gdr-collegate {
+  display: grid;
+  gap: var(--size-4-4);
+  align-content: start;
+}
+.gdr .gdr-collegate ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr .gdr-collegate li {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  line-height: 1.3;
+}
+/* Un legame concluso resta scritto, ma non si confonde con quelli di adesso. */
+.gdr-finito {
+  opacity: 0.7;
+}
+.gdr-finito a.gdr-link {
+  text-decoration: line-through;
+}
+.gdr-collegate li small {
+  padding-left: 1.4em;
+}
+.gdr-carte.gdr-verso {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--size-4-6);
+}
+.gdr-verso > section:not(:first-child)::before {
+  content: "→";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: var(--size-4-6);
+  text-align: center;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+.gdr dl.gdr-letti {
+  margin: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-letti > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-letti dt {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr-letti dd {
+  margin: 0;
+}
+/* Un campo riservato sta nel suo tema, ma si riconosce prima di leggerlo ad alta voce. */
+.gdr-letti > .gdr-riservato {
+  position: relative;
+}
+.gdr-letti > .gdr-riservato::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.15em;
+  left: calc(-1 * var(--size-4-2) - 1px);
+  width: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-muted) 40%, transparent);
+}
+.gdr-voce-breve {
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+}
+.gdr-valore {
+  cursor: text;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* La matita c'è per chi usa la tastiera, e quando ci passi sopra. Sta sopra il valore, così non gli ruba una riga. */
+.gdr-valore {
+  position: relative;
+}
+.gdr-valore > button.gdr-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+  background: var(--background-primary);
+}
+.gdr-valore:hover > button.gdr-x,
+.gdr-valore > button.gdr-x:focus-visible {
+  opacity: 1;
+}
+.gdr-dati .gdr-valore > button.gdr-x,
+.is-mobile .gdr-valore > button.gdr-x {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.gdr-dati .gdr-valore > button.gdr-x:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.gdr-scrive {
+  width: 100%;
+  font-style: normal;
+}
+.gdr-mancano {
+  gap: var(--size-4-1);
+}
+.gdr ol.gdr-passi {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.gdr-passi li {
+  color: var(--text-muted);
+}
+.gdr-passi .gdr-fatto {
+  text-decoration: line-through;
+}
+.gdr-passi .gdr-ora {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.gdr-fitti > div {
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+.gdr dl.gdr-fitti {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  column-gap: var(--size-4-6);
+}
+.gdr-gioco {
+  display: grid;
+  gap: var(--size-4-2);
+  padding-top: var(--gdr-spazio);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr-pastiglia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+  padding: 1px var(--size-4-2);
+  max-width: 100%;
+}
+.gdr-motivo {
+  margin-inline: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+.gdr-citate {
+  display: grid;
+  gap: var(--size-4-2);
+  padding-top: var(--gdr-spazio);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr a.gdr-link {
+  text-decoration: none;
+}

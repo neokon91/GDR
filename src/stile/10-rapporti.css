@@ -1,0 +1,179 @@
+/* La mappa delle relazioni. Le linee si distinguono anche senza colore: intera, tratteggiata, sottile. */
+.gdr-rete > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--size-4-2) 0;
+  background: radial-gradient(circle, var(--background-modifier-border) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+}
+.gdr-isola {
+  fill: color-mix(in srgb, var(--gdr-tinta) 9%, var(--background-primary));
+  stroke: color-mix(in srgb, var(--gdr-tinta) 38%, transparent);
+  stroke-width: 1.5;
+}
+.gdr-filo {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-faint) 75%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transition: opacity 0.15s;
+}
+.gdr-filo.gdr-amico {
+  stroke: var(--color-green);
+  stroke-width: 2.6;
+}
+.gdr-filo.gdr-ostile {
+  stroke: var(--color-red);
+  stroke-dasharray: 2 7;
+  stroke-width: 3.2;
+}
+.gdr-acceso .gdr-filo:not(.gdr-lontano) {
+  stroke-width: 3.4;
+}
+.gdr-nodo {
+  --gdr-tinta: var(--color-base-60);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.gdr-rete .gdr-lontano {
+  opacity: 0.16;
+}
+/* La stessa faccia che la nota ha altrove: ritratto, stemma o monogramma. */
+.gdr-nodo > :is(circle, rect) {
+  fill: color-mix(in srgb, var(--gdr-tinta) 20%, var(--background-primary));
+  stroke: var(--gdr-tinta);
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 20%));
+}
+.gdr-nodo-fazione > rect {
+  fill: var(--gdr-tinta);
+}
+.gdr-nodo > text.gdr-sigla {
+  fill: color-mix(in srgb, var(--gdr-tinta) 65%, var(--text-normal));
+  stroke: none;
+}
+.gdr-nodo-fazione > text.gdr-sigla {
+  fill: var(--background-primary);
+}
+.gdr-antico .gdr-nodo > text.gdr-sigla {
+  font-family: "GDR Fell", var(--font-text);
+}
+.gdr-nome,
+.gdr-rapporto {
+  fill: var(--text-normal);
+  paint-order: stroke;
+  stroke: var(--background-primary);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.gdr-nodo-fazione .gdr-nome,
+.gdr-nodo:hover .gdr-nome,
+.gdr-centro .gdr-nome {
+  font-weight: var(--font-semibold);
+}
+.gdr-rapporto {
+  font-weight: var(--font-semibold);
+  pointer-events: none;
+}
+.gdr-rapporto.gdr-amico {
+  fill: color-mix(in srgb, var(--color-green) 70%, var(--text-normal));
+}
+.gdr-rapporto.gdr-ostile {
+  fill: color-mix(in srgb, var(--color-red) 80%, var(--text-normal));
+}
+.gdr-centro > :is(circle, rect) {
+  stroke-width: 4;
+}
+.gdr-nodo:focus-visible {
+  outline: 2px solid var(--gdr-accento);
+  outline-offset: 4px;
+}
+/* L'albero di famiglia: le carte sopra le linee. */
+.gdr-albero {
+  overflow-x: auto;
+  padding: var(--size-4-2) 2px var(--size-4-3);
+}
+.gdr-albero > div {
+  position: relative;
+  margin-inline: auto;
+}
+.gdr-albero svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.gdr-albero > div > svg > path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, var(--background-modifier-border));
+  stroke-width: 2;
+}
+.gdr-albero > div > svg > path.gdr-coppia {
+  stroke-width: 3;
+}
+.gdr .gdr-albero button.gdr-parente {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  align-items: center;
+  justify-content: flex-start;
+  max-height: none;
+  padding: var(--size-4-2) var(--size-4-1) 0;
+  line-height: 1.2;
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+.gdr .gdr-albero button.gdr-parente:hover {
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr .gdr-albero button.gdr-parente[aria-current="true"] {
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 10%, var(--background-primary));
+  border: 2px solid var(--gdr-tinta, var(--gdr-accento));
+}
+.gdr-parente > .gdr-volto {
+  width: 3.25rem;
+  border-radius: 50%;
+}
+.gdr-parente > .gdr-volto > svg {
+  position: static;
+}
+.gdr-parente > .gdr-volto + span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-ui-smaller);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* La carta resta piena, o si vedrebbe la linea che le passa dietro. */
+.gdr .gdr-albero button.gdr-parente.gdr-finito {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.gdr-parente.gdr-finito > .gdr-volto {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.gdr-legenda {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-legenda i {
+  width: 1.6rem;
+  margin-inline-start: var(--size-4-2);
+  border-top: 1.5px solid var(--text-faint);
+}
+.gdr-legenda .gdr-amico {
+  border-top: 3px solid var(--color-green);
+}
+.gdr-legenda .gdr-ostile {
+  border-top: 3px dashed var(--color-red);
+}

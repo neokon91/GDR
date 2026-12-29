@@ -2,6 +2,8 @@ Questa guida descrive il percorso dalla creazione delle prime note alla conclusi
 
 ![Pagina iniziale](immagini/home.webp)
 
+Nella Home di un mondo nuovo, il riquadro «Primi passi» propone lo stesso percorso: ogni voce apre la schermata corrispondente e risulta completata appena la nota esiste. «Nascondi» lo rimuove.
+
 ## 1. Creare le note
 
 Premere «Crea» nella Home, inserire un nome e scegliere il tipo. Per iniziare sono sufficienti un luogo, un personaggio che ci vive e un problema da risolvere, per esempio una missione o un'avventura.

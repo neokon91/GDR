@@ -49,6 +49,8 @@ La scheda di un PNG comprende descrizione, obiettivi, paure, relazioni e segreti
 
 ![Scheda di un PNG](immagini/personaggio.webp)
 
+Un personaggio noto con più nomi si trova con ciascuno di essi: _Aggiungi → Soprannomi_, separati da virgole. I soprannomi sono validi per ogni tipo di nota con testo e restano riservati al master.
+
 ## Schede esistenti
 
 «Numeri del gruppo», nel menu «⋯» accanto a «Il gruppo» nella Home, permette di inserire in un'unica griglia i valori necessari al master quando i giocatori usano già una propria scheda.

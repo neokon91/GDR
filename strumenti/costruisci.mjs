@@ -41,7 +41,9 @@ await build({
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 cpSync("manifest.json", join(PLUGIN, "manifest.json"));
-cpSync("src/stile.css", join(PLUGIN, "styles.css"));
+// Un foglio solo, nell'ordine dei file: chi viene dopo ha la precedenza.
+const fogli = readdirSync("src/stile").sort();
+writeFileSync(join(PLUGIN, "styles.css"), fogli.map((f) => readFileSync(join("src/stile", f), "utf8")).join("\n"));
 // Le librerie dentro main.js chiedono di portarsi dietro la loro licenza.
 writeFileSync(
   join(PLUGIN, "LICENZE.txt"),

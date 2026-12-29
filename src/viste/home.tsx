@@ -31,6 +31,7 @@ import { InArrivo } from "./in-arrivo";
 import { Oggi } from "./oggi";
 import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
+import { PrimiPassi } from "./primi-passi";
 import { PrimoAvvio } from "./primo-avvio";
 import { Rete } from "./rete";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -222,7 +223,10 @@ function Home({ p }: { p: Nucleo }) {
           </button>
         </div>
         <div class="gdr-riga">
-          <button class="mod-cta" onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}>
+          <button
+            class={p.dati.primiPassi ? "" : "mod-cta"}
+            onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}
+          >
             <Icona nome="dices" /> {ultima ? ultima.nome : "Prepara la prima sessione"}
           </button>
           <button onClick={() => p.finestraCrea()}>
@@ -237,6 +241,7 @@ function Home({ p }: { p: Nucleo }) {
           <Mappa p={p} path={conMappa.file.path} />
         </Riparo>
       )}
+      {!q && p.dati.primiPassi && <PrimiPassi p={p} />}
       <Oggi p={p} />
       <input
         type="search"
@@ -271,7 +276,7 @@ function Home({ p }: { p: Nucleo }) {
       {q ? (
         <div class="gdr-elenco">
           {visti.map((x) => (
-            <Riga key={x.file.path} p={p} nota={x} />
+            <Riga key={x.file.path} p={p} nota={x} q={q} />
           ))}
           {trovate.length > visti.length && (
             <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setTutte(true)}>

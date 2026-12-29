@@ -2,6 +2,14 @@
 
 La linguetta «Prepara» riporta la conclusione della sessione precedente e propone elementi ricavati dal mondo: scene delle avventure in corso, orologi, missioni attive, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 
+«Rimasto in sospeso» elenca ciò che la sessione precedente ha lasciato aperto:
+
+- scene previste e non giocate;
+- segreti e indizi non scoperti;
+- ricompense di scontri e missioni non ancora assegnate.
+
+«Riprendi» aggiunge l'elemento alla sessione nuova, «Riprendi tutto» li aggiunge insieme. La × esclude un elemento dall'elenco senza modificare la sessione precedente.
+
 ## Gioco
 
 La linguetta «Gioca» raccoglie appunti, personaggi in scena, scene, scontri e viaggio. I nomi delle note esistenti diventano collegamenti durante la scrittura.
@@ -35,7 +43,7 @@ Lo schermo del master riunisce regole, condizioni, valori del gruppo, orologi, v
 
 ## Chiusura
 
-- **Riassunto per i giocatori:** comprende le scene giocate, gli indizi trovati e gli appunti selezionati. «Copia per la chat» lo copia come testo semplice.
+- **Riassunto per i giocatori:** comprende le scene giocate, gli indizi trovati e gli appunti selezionati. In fondo riporta la descrizione breve dei personaggi citati, solo se la loro nota è già pubblicata per i giocatori. «Copia per la chat» lo copia come testo semplice.
 - **Appunti dei giocatori:** si possono incollare dalla chat e restano separati da quelli del master.
 - **Ricompense:** esperienza e monete sono calcolate dagli scontri e dalle missioni e assegnate con un'unica operazione.
 - **Avanza il tempo:** mostra in anteprima gli effetti su orologi, scadenze e festività prima di applicarli.

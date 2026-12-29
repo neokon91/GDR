@@ -2,7 +2,7 @@
 import { rendi } from "./modelli";
 import { senzaLink } from "./modello";
 import { senzaMandanti } from "./sito";
-import { senzaIndizi, senzaNota } from "./trama";
+import { senzaIndizi, senzaNota, stessaScena } from "./trama";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type VoceSessione = { testo: string; si: boolean; i: number; semplice: boolean };
@@ -14,6 +14,19 @@ export const voci = (v: unknown, spunta: string): VoceSessione[] =>
     i,
     semplice: typeof x !== "object" || x === null,
   }));
+
+/** Quello che la sessione di prima ha lasciato aperto, e che questa non ha né ripreso né lasciato perdere. */
+export function inSospeso(prima: Dati, ora: Dati) {
+  const lasciati = lista(ora.lasciati).map(testo);
+  const resta = (chiave: string, spunta: string) => {
+    const qui = [...voci(ora[chiave], spunta).map((v) => senzaNota(v.testo)), ...lasciati];
+    return voci(prima[chiave], spunta)
+      .filter((v) => !v.si && v.testo)
+      .map((v) => senzaNota(v.testo))
+      .filter((t, i, tutte) => tutte.indexOf(t) === i && !qui.some((x) => stessaScena(x, t)));
+  };
+  return { scene: resta("scene", "fatta"), segreti: resta("segreti", "svelato"), lasciati };
+}
 
 const RIASSUNTO = `**{{titolo}}**
 {{#each fatte}}

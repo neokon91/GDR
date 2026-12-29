@@ -178,6 +178,19 @@ export class Sito {
       c = n?.fm.svelata === true && config.tipo("mondo")?.campi.find((x) => x.chiave === "in_breve");
     return n && c && !c.segreto ? testo(n.fm.in_breve) : "";
   }
+  /** Chi sono i personaggi nominati in un testo per i giocatori: solo quelli già pubblicati, con la loro descrizione breve. */
+  chiSono(t: string, da: string): string[] {
+    const { indice, note, config } = this.p,
+      campo = config.tipo("personaggio")?.campi.find((c) => c.chiave === "in_breve");
+    if (!campo || campo.segreto) return [];
+    const chi = new Set((t.match(/\[\[[^\]]+\]\]/g) ?? []).map((l) => indice.nota(note.risolvi(l, da)?.path ?? "")));
+    return [...chi].flatMap((n) => {
+      const frase = senzaLink(testo(n?.fm.in_breve));
+      return n?.tipo === "personaggio" && n.fm.genere !== "giocante" && n.fm.svelata === true && frase
+        ? [`${n.nome}: ${frase}`]
+        : [];
+    });
+  }
   /** I campi pubblici che hanno un valore. */
   private fatti(n: Nota, t: Tipo): [string, string][] {
     return t.campi.flatMap((c): [string, string][] => {

@@ -32,6 +32,7 @@ import { Campi } from "./campi";
 import { Salta } from "./salta";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { ProveLunghe, TempoVero } from "./al-tavolo";
+import { InSospeso } from "./in-sospeso";
 import { Incarichi } from "./incarichi";
 import { NelleSchede } from "./nelle-schede";
 import { SchermoDeiGiocatori } from "./platea";
@@ -225,6 +226,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   return (
     <>
       <Ripresa p={p} nota={nota} inizio={testo(dati.apertura) ? null : apertura} />
+      <InSospeso p={p} nota={nota} dati={dati} />
       <Sezione p={p} titolo="Proposte dal mondo">
         {!proposte.length && (
           <p class="gdr-piano">
@@ -575,10 +577,14 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
     // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
     aggiungi(d, "scene", { testo: t.replace(/ \((?:\[\[[^\]]*scontro[^\]]*\]\]|esagono \d{4})\)$/i, ""), fatta: true });
   };
-  const riassunto = riassumi(nota.nome, dati, trovati, (l) => {
+  const successoFinora = riassumi(nota.nome, dati, trovati, (l) => {
     const f = p.note.risolvi(l, nota.file.path);
     return !!f && p.indice.nota(f.path)?.fm.svelata === true;
   });
+  const chi = p.sito.chiSono(successoFinora, path),
+    riassunto = [successoFinora, ...(chi.length ? [`Personaggi:\n${chi.map((x) => `- ${x}`).join("\n")}`] : [])].join(
+      "\n\n",
+    );
   const aperte = { scene: scene.filter((s) => !s.si), segreti: segreti.filter((s) => !s.si) };
   const restano = [...aperte.scene, ...aperte.segreti];
   return (

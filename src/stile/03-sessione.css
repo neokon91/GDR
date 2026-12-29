@@ -1,0 +1,197 @@
+/* La testata di sessioni, scontri e tabelle è la stessa delle schede. */
+.gdr-testata.gdr-testa {
+  display: flex;
+}
+.gdr-proposta {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--gdr-bordo);
+}
+.gdr-proposta > div {
+  min-width: 0;
+}
+.gdr-proposta > button {
+  flex: none;
+}
+/* La regia sta sopra la mappa, e lascia libera la barra di Atlas in basso. */
+.gdr-regia {
+  position: absolute;
+  /* A destra Atlas mette i dadi e l'iniziativa, in alto a sinistra i nomi delle scene. */
+  left: var(--size-4-2);
+  top: 3.75rem;
+  width: min(23rem, calc(100% - 2 * var(--size-4-4)));
+  max-height: calc(100% - 9.25rem);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+  box-shadow: var(--shadow-l);
+  font-size: var(--font-ui-medium);
+}
+.gdr-regia > .gdr-testa {
+  padding: var(--size-4-2) var(--size-4-3);
+}
+.gdr-regia-corpo {
+  display: grid;
+  gap: var(--size-4-4);
+  padding: 0 var(--size-4-3) var(--size-4-3);
+  overflow-y: auto;
+}
+/* Dentro Atlas i bottoni perdono l'aspetto che hanno in Obsidian. */
+.gdr-regia button:not(.gdr-lieve, .gdr-x, .mod-cta) {
+  padding: var(--size-4-1) var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--button-radius);
+}
+.gdr-regia summary {
+  cursor: pointer;
+}
+.gdr-pannello {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-sezione {
+  display: grid;
+  gap: var(--size-4-2);
+  align-content: start;
+}
+.gdr-sezione textarea {
+  width: 100%;
+  resize: vertical;
+}
+.gdr-sezione ul {
+  margin: 0;
+}
+.gdr-voce {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-voce > div {
+  flex: 1;
+  min-width: 0;
+}
+.gdr-voce input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+}
+.gdr-fatta > div {
+  color: var(--text-muted);
+}
+.gdr-stanza {
+  display: grid;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-s);
+}
+.gdr-stanza.gdr-vista {
+  opacity: 0.75;
+}
+.gdr-stanza .gdr-dentro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--size-4-1) var(--size-4-2);
+  align-items: center;
+  color: var(--text-muted);
+}
+.gdr-nota {
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--gdr-bordo);
+}
+.gdr-riassunto {
+  background: var(--background-primary);
+  border-radius: var(--radius-s);
+  padding: var(--gdr-spazio);
+}
+.gdr-sezione > button {
+  justify-self: start;
+}
+.gdr-minaccia {
+  display: flex;
+  gap: var(--gdr-spazio);
+  align-items: center;
+}
+.gdr-minaccia > div {
+  display: grid;
+  gap: var(--size-4-1);
+  min-width: 0;
+}
+.gdr-orologio {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+.gdr-orologio path,
+.gdr-orologio circle {
+  fill: var(--background-modifier-border);
+  stroke: var(--background-secondary);
+  stroke-width: 3;
+}
+.gdr-orologio .pieno {
+  fill: var(--gdr-accento);
+}
+.gdr-orologio.gdr-fermo {
+  opacity: 0.45;
+}
+.gdr-parte {
+  display: grid;
+  gap: var(--gdr-spazio);
+  padding-top: var(--gdr-spazio);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr ol.gdr-presagi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-presagi li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  margin: 0;
+}
+.gdr-presagi li > span {
+  flex: none;
+  width: 1.5rem;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gdr-parte input[type="number"],
+.gdr-tempo input[type="number"] {
+  width: 5rem;
+}
+.gdr-tempo,
+.gdr-tempo .gdr-sezione {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-tempo ul {
+  margin: 0;
+}
+.gdr-quando-sessione .gdr-cresce {
+  flex: 0 1 16rem;
+}
+.gdr :is(ol, ul).gdr-cronologia {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-cronologia li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-3);
+  align-items: baseline;
+  margin: 0;
+}

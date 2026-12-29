@@ -1,0 +1,187 @@
+/* IL FRONTESPIZIO. Le famiglie sono l'indice del mondo: una riga per famiglia. */
+.gdr-famiglie {
+  display: grid;
+  gap: var(--size-4-3) var(--size-4-4);
+  padding: var(--size-4-3) var(--size-4-4);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+  background: var(--gdr-pannello);
+}
+/* Un tipo di nota: la sua icona nel suo colore, il nome, quante sono. */
+.gdr .gdr-famiglie button.gdr-casella {
+  padding: 3px var(--size-4-3) 3px 3px;
+  border-radius: var(--radius-m);
+  color: var(--text-normal);
+}
+.gdr .gdr-famiglie button.gdr-casella:hover,
+.gdr .gdr-famiglie button.gdr-casella[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 14%, transparent);
+}
+.gdr-casella > .gdr-icona {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  margin-inline-end: var(--size-4-1);
+  border-radius: var(--radius-s);
+  color: var(--gdr-tinta, var(--gdr-accento));
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 16%, transparent);
+}
+.gdr-famiglie > section {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.gdr-famiglie > section > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+.gdr-famiglie > section {
+  align-items: center;
+}
+.gdr.gdr-home .gdr-famiglie h2 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-famiglie p {
+  margin: 0;
+  padding: var(--size-4-1) var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+@container (max-width: 30rem) {
+  .gdr-famiglie > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-famiglie > section > :is(div, p) {
+    margin-inline-start: calc(-1 * var(--size-4-2));
+  }
+}
+.gdr ul.gdr-voci {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr ul.gdr-voci ul.gdr-voci {
+  margin: var(--size-4-2) 0 0 var(--size-4-2);
+  padding-inline-start: var(--size-4-4);
+  border-inline-start: 1px solid var(--gdr-bordo);
+}
+.gdr-voci li {
+  margin: 0;
+}
+.gdr-riga-voce {
+  display: grid;
+  justify-items: start;
+}
+.gdr-riga-voce > small {
+  padding-inline-start: 1.5em;
+  color: var(--text-muted);
+}
+.gdr-sfoglia {
+  display: grid;
+  gap: var(--size-4-4);
+}
+.gdr .gdr-sfoglia h3 {
+  margin: 0 0 var(--size-4-2);
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--gdr-bordo);
+  font-size: var(--font-ui-medium);
+}
+.gdr .gdr-crea h3,
+.gdr-crea h3 {
+  margin: 0 0 var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr .gdr-futuro {
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--color-yellow) 18%, transparent);
+}
+.gdr-crea label:has(> input[type="text"]) {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-crea fieldset {
+  display: grid;
+  gap: var(--size-4-2);
+  margin: 0;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.gdr-crea input[type="radio"] {
+  width: var(--checkbox-size);
+  vertical-align: middle;
+}
+
+.gdr-crea input[type="checkbox"] {
+  width: var(--checkbox-size);
+  vertical-align: middle;
+}
+.gdr-crea fieldset small,
+.gdr-importa-quanti small {
+  color: var(--text-muted);
+}
+.gdr-importa-quanti {
+  display: grid;
+  grid-template-columns: 5rem 1fr auto;
+  gap: var(--size-4-1) var(--size-4-3);
+  align-items: center;
+}
+.gdr-importa-quanti span {
+  min-width: 5.5rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.gdr-importa-quanti small {
+  grid-column: 2 / -1;
+}
+/* Il bottone è l'etichetta: quello del browser parlerebbe la lingua del computer. */
+.gdr-crea .gdr-scegli-file {
+  position: relative;
+  justify-self: start;
+  padding: var(--size-4-2) var(--size-4-4);
+  border-radius: var(--button-radius);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-medium);
+}
+.gdr-scegli-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gdr-scegli-file:focus-within {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 2px;
+}
+.gdr-scegli-file[data-spento] {
+  opacity: 0.6;
+}
+.gdr-al-passo > section {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.gdr-al-passo p,
+.gdr-al-passo ul {
+  margin: 0;
+}
+.gdr-al-passo .gdr-quieto {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}

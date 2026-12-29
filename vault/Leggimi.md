@@ -18,7 +18,7 @@ Questo documento riassume le funzioni del vault e può essere consultato senza c
 
 ## Guida rapida
 
-La **Home** si apre dall'icona della casa nella barra laterale.
+La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuovo, «Primi passi» elenca cinque operazioni e apre la schermata corrispondente; il riquadro scompare al termine o con «Nascondi».
 
 1. **Creare le note.** Premere «Crea» e aggiungere almeno un luogo, un personaggio e una missione. I campi sono facoltativi.
 2. **Aggiungere il gruppo** dalla sezione «Il gruppo», con la creazione guidata o inserendo i valori delle schede esistenti.
@@ -45,6 +45,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 ## Schede
 
+- **Soprannomi:** si inseriscono da «Aggiungi», separati da virgole. La ricerca li riconosce e negli appunti diventano collegamenti. Non compaiono nel materiale per i giocatori.
 - **Struttura:** informazioni principali in alto, testo al centro, dettagli e relazioni in basso. Un valore si modifica selezionandolo; «Modifica» mostra tutti i campi della linguetta.
 - **Annullamento:** freccia accanto a «Modifica» o Ctrl+Z nella scheda. L'avanzamento del tempo non è annullabile.
 - **Campi riservati:** contrassegnati dall'occhio barrato, sono visibili solo al master.
@@ -83,6 +84,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 ## Preparazione
 
+- **Rimasto in sospeso:** scene non giocate, segreti e indizi non scoperti e ricompense non assegnate nella sessione precedente. «Riprendi» li aggiunge alla sessione nuova, la × li esclude.
 - **Proposte dal mondo:** scene delle avventure, orologi, missioni, scontri pronti e personaggi presenti nel luogo in cui si trova il gruppo.
 - **Avventure:** raccolgono missioni, avversari, scene e possibili conclusioni. «Stampa l'avventura» genera un documento per il master.
 - **Diramazioni delle missioni:** per ogni missione si indicano quelle che si aprono in caso di successo o di fallimento.
@@ -111,7 +113,7 @@ La **Home** si apre dall'icona della casa nella barra laterale.
 
 ## Chiusura della sessione
 
-- **Riassunto:** comprende le scene giocate, gli indizi trovati e gli appunti selezionati. «Copia per la chat» lo copia come testo semplice.
+- **Riassunto:** comprende le scene giocate, gli indizi trovati e gli appunti selezionati. In fondo riporta la descrizione breve dei personaggi citati, se già pubblicati per i giocatori. «Copia per la chat» lo copia come testo semplice.
 - **Appunti dei giocatori:** si incollano dalla chat e restano separati da quelli del master.
 - **Ricompense:** esperienza, monete e punti sono calcolati da scontri e missioni e assegnati una sola volta. Nelle ricompense si può usare il formato «200 mo, 90 PE a testa».
 - **Tesori:** gli oggetti indicati nel bottino di uno scontro, di un luogo o di una stanza si assegnano a un personaggio.

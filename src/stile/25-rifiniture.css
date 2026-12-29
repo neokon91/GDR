@@ -1,0 +1,253 @@
+/* I titoletti nelle finestre non sono capitoli. */
+.gdr .gdr-parti + h4,
+.gdr p + h4 {
+  margin: var(--size-4-4) 0 var(--size-4-2);
+}
+.gdr :is(.gdr-parti, p) + h4,
+.modal .gdr h4 {
+  font-size: var(--font-ui-medium);
+}
+.gdr-dubbi {
+  display: grid;
+  gap: var(--size-4-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gdr-dubbi li {
+  display: flex;
+  gap: var(--gdr-spazio);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.gdr-dubbi button {
+  flex: none;
+}
+.gdr-parente small {
+  display: block;
+  color: var(--text-muted);
+}
+.gdr-in-data {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-scelta-anno > input[type="range"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.gdr .gdr-scelta-anno > input[type="text"] {
+  flex: none;
+  width: 9rem;
+  text-align: center;
+}
+.gdr .gdr-cariche > li {
+  margin: 0;
+}
+.gdr-cariche .gdr-ora .gdr-quando {
+  font-weight: var(--font-semibold);
+}
+.gdr-cariche .gdr-x {
+  opacity: 0.5;
+}
+.gdr-turni {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--gdr-spazio);
+}
+.gdr .gdr-turni ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gdr .gdr-turni ol > li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  padding: var(--size-4-1) var(--size-4-2);
+  margin: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-s);
+}
+.gdr-turni li[aria-current="true"] {
+  font-weight: var(--font-semibold);
+  background: color-mix(in srgb, var(--gdr-tinta) 12%, transparent);
+  border-left-color: var(--gdr-tinta);
+}
+.gdr-turni li > input {
+  flex: none;
+  width: 3.25rem;
+  text-align: center;
+}
+.gdr-turni li > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.gdr-turni .gdr-pf input {
+  width: 3.25rem;
+}
+.is-mobile .gdr-turni input {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border-hover);
+}
+.gdr-appunto {
+  display: grid;
+  gap: var(--gdr-spazio);
+}
+.gdr-appunto textarea {
+  width: 100%;
+  resize: vertical;
+}
+.gdr-a-capo .setting-item-control {
+  flex-wrap: wrap;
+}
+.gdr-poteri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1) var(--size-4-3);
+}
+.gdr .gdr-poteri {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gdr .gdr-poteri > li {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+  margin: 0;
+}
+.gdr-poteri i {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 2px;
+}
+.gdr-senza-luoghi {
+  opacity: 0.55;
+}
+
+/* Una parte che si può richiudere: il titolo è il suo pulsante. */
+.gdr .gdr-titolo > button.gdr-ripiega {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+  text-align: start;
+  cursor: pointer;
+}
+.gdr-ripiega .gdr-icona {
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.gdr-ripiega:hover .gdr-icona,
+.gdr-ripiega:focus-visible .gdr-icona,
+.gdr-ripiegata .gdr-ripiega .gdr-icona,
+.is-mobile .gdr-ripiega .gdr-icona {
+  opacity: 1;
+}
+.gdr-ripiegata .gdr-titolo {
+  color: var(--text-muted);
+}
+.gdr-si-aprono > .gdr-sezione {
+  flex: 1 0 100%;
+}
+.gdr-spiega {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr .gdr-altre {
+  color: var(--text-muted);
+}
+.gdr .gdr-altre:hover,
+.gdr .gdr-altre:focus-visible {
+  color: var(--text-normal);
+}
+.gdr-dedicata h3:has(> button) {
+  display: flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+/* Il modulo per una nota nuova vuole tutta la riga. */
+.gdr-testa > .gdr-aggiungi-qui:has(.gdr-nuova) {
+  flex: 1 0 100%;
+}
+.gdr-scelta-con-icona {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-scelta-con-icona .svg-icon {
+  flex: none;
+  align-self: center;
+  color: var(--text-faint);
+}
+
+.gdr-primi-passi {
+  padding: var(--size-4-3) var(--size-4-4);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-m);
+}
+.gdr .gdr-primi-passi > ol {
+  display: grid;
+  gap: var(--size-4-2);
+  padding: 0;
+  margin: var(--size-4-2) 0 0;
+  list-style: none;
+}
+.gdr .gdr-primi-passi > ol > li {
+  display: flex;
+  gap: var(--size-4-3);
+  align-items: center;
+  margin: 0;
+}
+.gdr-primi-passi li > span:not(.gdr-icona) {
+  flex: 1;
+  min-width: 0;
+}
+.gdr-primi-passi li > .gdr-icona {
+  color: var(--interactive-accent);
+}
+.gdr-primi-passi li small {
+  display: block;
+  color: var(--text-muted);
+}
+.gdr-passo-fatto {
+  color: var(--text-muted);
+}
+.gdr-solo-voce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gdr button.gdr-soprannomi {
+  justify-content: flex-start;
+  height: auto;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-style: italic;
+  white-space: normal;
+  text-align: start;
+}
+.gdr div.gdr-soprannomi > input {
+  width: 100%;
+}
+.gdr-proposta > .gdr-comandi {
+  flex: none;
+}

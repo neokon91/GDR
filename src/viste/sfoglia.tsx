@@ -1,5 +1,6 @@
 // SFOGLIARE: le note di un tipo in un ordine che dice qualcosa, ognuna con la sua frase.
 import { useEffect, useRef, useState } from "preact/hooks";
+import { piano } from "../cuore/catalogo";
 import { leggiData } from "../cuore/calendario";
 import { nomeDa, senzaLink, type Tipo } from "../cuore/modello";
 import { albero, gruppi, type Ramo } from "../cuore/sfoglia";
@@ -7,6 +8,7 @@ import { testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { LinkNota } from "./comuni";
+import { soprannomi } from "./soprannomi";
 
 /** Le relazioni per cui vale la pena dividere: dicono dove sta una cosa, o a chi appartiene. */
 const DIVIDONO = [
@@ -37,8 +39,12 @@ function modi(p: Nucleo, tipo: Tipo, note: Nota[]): Modo[] {
   ];
 }
 
-export function Riga({ p, nota }: { p: Nucleo; nota: Nota }) {
-  const frase = p.indice.frase(nota);
+/** Con le parole cercate dice anche con quale altro nome è stata trovata. */
+export function Riga({ p, nota, q = "" }: { p: Nucleo; nota: Nota; q?: string }) {
+  const parole = piano(q).split(/\s+/),
+    ha = (nome: string) => parole.every((x) => piano(nome).includes(x)),
+    altro = q && !ha(nota.nome) && soprannomi(nota).find(ha),
+    frase = [altro && `noto anche come ${altro}`, p.indice.frase(nota)].filter(Boolean).join(" · ");
   return (
     <span class="gdr-riga-voce">
       <LinkNota p={p} nota={nota} /> {frase && <small>{senzaLink(frase)}</small>}

@@ -1,0 +1,318 @@
+/* La linea del tempo: fasce delle epoche, asse, fili e carte, dal fondo in su. */
+.gdr-linea {
+  overflow-x: auto;
+  padding: var(--size-4-2) 0;
+  overscroll-behavior-x: contain;
+  background: radial-gradient(circle, var(--background-modifier-border) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+}
+.gdr-linea > div {
+  position: relative;
+}
+.gdr-linea > div > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gdr-linea > div > svg path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gdr-tinta) 60%, transparent);
+  stroke-width: 1.6;
+}
+.gdr-linea > div > svg circle {
+  fill: var(--background-primary);
+  stroke: var(--gdr-tinta);
+  stroke-width: 3;
+}
+.gdr-linea > div > svg path.gdr-causa {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+.gdr-linea .gdr-lontano {
+  opacity: 0.25;
+}
+.gdr .gdr-linea button {
+  position: absolute;
+  justify-content: start;
+  min-height: 0;
+  max-height: none;
+}
+.gdr .gdr-linea button.gdr-epoca {
+  padding: 0 var(--size-4-2);
+  overflow: clip;
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  background: color-mix(in srgb, var(--gdr-tinta) 26%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--gdr-tinta) 50%, transparent);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+}
+.gdr-epoca span {
+  position: sticky;
+  left: var(--size-4-2);
+  white-space: nowrap;
+}
+.gdr-epoca small {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr-fascia {
+  position: absolute;
+  bottom: 0;
+  background: color-mix(in srgb, var(--gdr-tinta) 9%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--gdr-tinta) 35%, transparent);
+}
+/* Un'epoca che dura ancora non ha un bordo a destra. */
+.gdr-fascia.gdr-aperta {
+  border-right: 0;
+}
+.gdr-domani {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--text-faint) 14%, transparent) 7px 8px
+  );
+}
+.gdr-asse {
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background: var(--text-faint);
+  border-radius: 2px;
+}
+.gdr-salto {
+  position: absolute;
+  padding-inline: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 18px;
+  white-space: nowrap;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: 9px;
+  transform: translateX(-50%);
+}
+.gdr-linea-oggi {
+  position: absolute;
+  bottom: 0;
+  border-left: 2px solid var(--gdr-accento);
+}
+.gdr-linea-oggi small {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  padding: 0 var(--size-4-2);
+  color: var(--text-on-accent);
+  font-weight: var(--font-semibold);
+  background: var(--interactive-accent);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.gdr .gdr-linea button.gdr-momento {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  padding: var(--size-4-1) var(--size-4-2);
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-left: 4px solid var(--gdr-tinta);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.gdr .gdr-linea button.gdr-momento:hover {
+  z-index: 1;
+  border-color: var(--gdr-tinta);
+}
+.gdr-momento svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--gdr-tinta);
+}
+.gdr-momento b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.gdr-momento small {
+  color: var(--text-muted);
+}
+/* Le missioni e le loro diramazioni. Il colore del bordo dice a che punto è ognuna. */
+.gdr-diramazioni {
+  overflow-x: auto;
+  padding: var(--size-4-2) 2px;
+}
+.gdr-diramazioni > div {
+  position: relative;
+  margin-inline: auto;
+}
+.gdr-diramazioni svg {
+  overflow: visible;
+}
+.gdr-diramazioni > div > svg {
+  position: absolute;
+  inset: 0;
+}
+.gdr-diramazioni button.gdr-missione {
+  position: absolute;
+}
+.gdr button.gdr-missione {
+  --gdr-tinta: var(--text-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  justify-content: center;
+  max-height: none;
+  padding: var(--size-4-1) var(--size-4-2);
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-left: 4px solid var(--gdr-tinta);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.gdr button.gdr-missione.gdr-open {
+  --gdr-tinta: var(--color-blue);
+}
+.gdr button.gdr-missione.gdr-active {
+  --gdr-tinta: var(--color-orange);
+  background: color-mix(in srgb, var(--color-orange) 10%, var(--background-primary));
+}
+.gdr button.gdr-missione.gdr-done {
+  --gdr-tinta: var(--color-green);
+}
+.gdr button.gdr-missione.gdr-failed {
+  --gdr-tinta: var(--color-red);
+}
+.gdr button.gdr-missione.gdr-sorte-persa {
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border-style: dashed;
+  box-shadow: none;
+}
+.gdr button.gdr-missione[aria-pressed="true"] {
+  color: var(--text-normal);
+  box-shadow: 0 0 0 2px var(--gdr-accento);
+}
+.gdr-missione > span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: var(--font-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.gdr-missione > small {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--text-muted);
+}
+.gdr-missione > small svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gdr-tinta);
+}
+.gdr-missioni-sole {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.gdr-ramo {
+  --gdr-tinta: var(--text-faint);
+}
+.gdr-ramo.gdr-riesce {
+  --gdr-tinta: var(--color-green);
+}
+.gdr-ramo.gdr-fallisce {
+  --gdr-tinta: var(--color-red);
+}
+.gdr-ramo > path {
+  fill: none;
+  stroke: var(--gdr-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gdr-ramo.gdr-fallisce > path:first-child {
+  stroke-dasharray: 2 6;
+  stroke-width: 2.6;
+}
+.gdr-ramo.gdr-presa > path:first-child {
+  stroke-width: 3.6;
+}
+.gdr-ramo > path.gdr-punta {
+  fill: var(--gdr-tinta);
+  stroke: none;
+}
+.gdr-ramo.gdr-lontano {
+  opacity: 0.25;
+}
+.gdr-quando {
+  flex: 0 0 11rem;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-cronologia .gdr-adesso {
+  padding-block: var(--size-4-1);
+  border-block: 1px solid var(--gdr-accento);
+}
+button.gdr-dado {
+  height: auto;
+  padding: 0 var(--size-4-2);
+  font-size: inherit;
+}
+
+.gdr-home {
+  max-width: 60rem;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--size-4-5);
+  padding: var(--size-4-4) 0;
+}
+.gdr-home > header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--size-4-4);
+  padding: var(--size-4-8) var(--size-4-6) var(--size-4-5);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  isolation: isolate;
+  /* Senza un'immagine del mondo, una trama a esagoni nel colore di chi usa il vault. */
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--gdr-accento) 18%, var(--background-primary)),
+    color-mix(in srgb, var(--color-cyan) 10%, var(--background-primary))
+  );
+}
+.gdr-home > header:not(.gdr-con-copertina)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gdr-accento);
+  opacity: 0.16;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='48.5' viewBox='0 0 84 48.5'%3E%3Cpath d='M14 0L28 24.25L14 48.5M28 24.25H56M70 0L56 24.25L70 48.5M-14 0H14M70 0H98M-14 48.5H14M70 48.5H98' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")
+    0 0 / 84px 48.5px;
+}
+.gdr-home > header.gdr-con-copertina {
+  min-height: 17rem;
+  align-content: end;
+}

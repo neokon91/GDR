@@ -23,6 +23,7 @@ import { Riparo } from "./riparo";
 import { Documento } from "./documento";
 import { FinestraCarattere, FinestraCreazione } from "../finestre/creazione";
 import { FinestraEsagoni } from "../finestre/esagoni";
+import { SOPRANNOMI, soprannomi } from "./soprannomi";
 import { Mostrata, perIGiocatori } from "./platea";
 import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
@@ -218,6 +219,19 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             titolo: "Stemma",
             sotto: fm.stemma ? "Cambia colori e figura" : "Generato dai dati della nota",
             fai: () => new FinestraStemma(p, nota).open(),
+          },
+        ]
+      : []),
+    ...(tipo.voce && !soprannomi(nota).length
+      ? [
+          {
+            icona: "at-sign",
+            titolo: "Soprannomi",
+            sotto: "Altri nomi, riconosciuti nella ricerca e nei testi",
+            fai: () => {
+              p.schermo.chiede = { path, chiave: SOPRANNOMI };
+              p.avvisa();
+            },
           },
         ]
       : []),

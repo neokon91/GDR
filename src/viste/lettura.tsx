@@ -25,6 +25,7 @@ import { RigheDi } from "./rivelazioni";
 import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
 import { CampoNota } from "./campo";
+import { Soprannomi } from "./soprannomi";
 import { useCopertina, Volto } from "./volto";
 import { Anni, ConLink, Icona, LinkNota, prontoDentro, Prova, Quando, Segreto } from "./comuni";
 
@@ -291,6 +292,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
               )
             )}
             <div class="gdr-presenta">
+              <Soprannomi p={p} nota={nota} />
               {frase && !risponde(frase) && <div class="gdr-frase">{pezzo(frase)}</div>}
               {citazione && !risponde(citazione) && (
                 <blockquote class="gdr-citazione" title={citazione.etichetta}>

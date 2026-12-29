@@ -54,6 +54,7 @@ import { VistaMaster } from "./viste/master";
 import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
 import { Stemmi } from "./servizi/stemmi";
+import type { IdTipo } from "./cuore/entita";
 import type { Rovescia } from "./cuore/conto-alla-rovescia";
 import { Tempo } from "./servizi/tempo";
 import { TempoReale } from "./servizi/tempo-reale";
@@ -93,6 +94,8 @@ type DatiPlugin = {
   dateBuone: string[];
   /** Le parti che chi gioca ha aperto o richiuso, per titolo: vero se è richiusa. */
   ripiegate: Record<string, boolean>;
+  /** Un mondo appena nato mostra da dove cominciare, finché non è fatto o non si nasconde. */
+  primiPassi: boolean;
   /** Come si presenta il sito dei giocatori. */
   aspettoSito: string;
   /** I nomi grandi coi caratteri da libro antico. */
@@ -130,6 +133,7 @@ export default class Nucleo extends Plugin {
     master: { fissate: [], nascosti: [] },
     dateBuone: [],
     ripiegate: {},
+    primiPassi: false,
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -462,8 +466,8 @@ export default class Nucleo extends Plugin {
 
   // --- Home ---
   /** Un nome e un tipo. Con `file`, il tipo lo prende una nota che c'è già. */
-  finestraCrea(nome = "", file: TFile | null = null) {
-    new FinestraCrea(this, nome, file).open();
+  finestraCrea(nome = "", file: TFile | null = null, tipo: IdTipo | "" = "") {
+    new FinestraCrea(this, nome, file, tipo).open();
   }
   async apriHome() {
     const { workspace } = this.app;
@@ -516,6 +520,7 @@ export default class Nucleo extends Plugin {
     // Prima il nome del mondo: ci sono note che nascono portandolo con sé.
     this.dati.mondo = r.mondo.trim();
     this.dati.gioco = r.gioco;
+    this.dati.primiPassi = true;
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
     const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);

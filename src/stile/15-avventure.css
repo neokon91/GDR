@@ -1,0 +1,142 @@
+/* Una sessione è lunga: un filo fra una sezione e l'altra aiuta a trovare quella che serve senza leggere. */
+.gdr-pannello > .gdr-sezione + .gdr-sezione,
+.gdr-pannello > .gdr-sezione + :is(.gdr-campi, dl) {
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr-pannello > .gdr-sezione > :is(.gdr-proposta, .gdr-nota):last-child {
+  border-bottom: 0;
+}
+.gdr summary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+.gdr-periodo > summary,
+.gdr-regia summary {
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+}
+.gdr :is(button, summary, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--gdr-accento);
+  outline-offset: 1px;
+}
+.gdr .gdr-campo-battaglia li {
+  margin: 0;
+  padding: 0;
+}
+@container (max-width: 26rem) {
+  .gdr-testata .gdr-quando-sessione > .gdr-cresce {
+    flex: 1 1 8rem;
+  }
+  .gdr-comandi-testa {
+    margin-left: 0;
+  }
+}
+
+/* Missioni e sessioni di un'avventura: una accanto all'altra, se ci stanno. */
+.gdr-fianco {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--size-4-4);
+}
+/* La prova da tirare sta sotto il nome del campo, da leggere e non da premere. */
+.gdr-prova {
+  display: block;
+  color: var(--text-faint);
+}
+.gdr-meccanica > .gdr-fianco {
+  margin-bottom: var(--size-4-3);
+}
+.gdr-misura {
+  display: grid;
+  gap: var(--size-4-1);
+  margin-block: var(--size-4-2);
+}
+/* Lo stesso numero del segnaposto sulla mappa. */
+.gdr-numero {
+  min-width: 1.6em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-modifier-hover);
+  text-align: center;
+}
+.modal.gdr-larga {
+  width: min(1100px, 94vw);
+}
+.gdr-posa {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-posa .gdr-scelto {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}
+/* La mappa intera, senza scorrere: si deve vedere dove si sta mettendo. */
+.gdr-pianta {
+  position: relative;
+  justify-self: center;
+  line-height: 0;
+}
+.gdr-pianta img {
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-s);
+}
+.gdr-pianta.gdr-mira {
+  cursor: crosshair;
+}
+.gdr-segnaposto {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  /* La punta sta sul punto. */
+  transform: translate(-50%, calc(-1 * var(--icon-size, 18px)));
+  pointer-events: none;
+  line-height: 1.2;
+}
+button.gdr-segnaposto {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Sul dito il bersaglio è più largo di quello che si vede. */
+button.gdr-segnaposto::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+/* Il numero di una stanza, sul punto. */
+.gdr-pianta .gdr-segno {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 1.7em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.7;
+  text-align: center;
+}
+.gdr-segnaposto svg {
+  color: var(--text-accent);
+  fill: var(--background-primary);
+}
+.gdr-segnaposto small {
+  padding-inline: 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  white-space: nowrap;
+}
+
+/* In un gioco scritto dall'utente i nomi possono essere lunghi. */
+.gdr-giocante dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

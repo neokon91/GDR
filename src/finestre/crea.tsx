@@ -15,21 +15,27 @@ export class FinestraCrea extends Modal {
     private p: Nucleo,
     private nome = "",
     private file: TFile | null = null,
+    private tipo: IdTipo | "" = "",
   ) {
     super(p.app);
   }
   onOpen() {
-    this.setTitle(this.file ? "Tipo di nota" : "Crea una nota");
-    render(<Crea p={this.p} nome={this.nome} file={this.file} chiudi={() => this.close()} />, this.contentEl);
+    const chiesto = this.tipo && this.p.config.tipo(this.tipo);
+    this.setTitle(this.file ? "Tipo di nota" : chiesto ? `Nuova nota: ${chiesto.nome}` : "Crea una nota");
+    render(
+      <Crea p={this.p} nome={this.nome} file={this.file} tipo={this.tipo} chiudi={() => this.close()} />,
+      this.contentEl,
+    );
   }
   onClose() {
     render(null, this.contentEl);
   }
 }
-function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile | null; chiudi: () => void }) {
+function Crea(props: { p: Nucleo; nome: string; file: TFile | null; tipo: IdTipo | ""; chiudi: () => void }) {
+  const { p, nome, file, tipo, chiudi } = props;
   const [n, setN] = useState(nome),
     [frase, setFrase] = useState(""),
-    [scelto, setScelto] = useState<IdTipo | "">(""),
+    [scelto, setScelto] = useState<IdTipo | "">(tipo),
     campoNome = useRef<HTMLInputElement>(null),
     valido = nomeFile(n) !== "",
     gia = valido && !file ? p.indice.cerca(n).slice(0, 4) : [];
@@ -37,16 +43,16 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
   const [tutti, setTutti] = useState(p.dati.ripiegate[TUTTI] === false),
     inVista = (id: IdTipo) => !p.config.approfondito(id) || p.indice.diTipo(id).length > 0,
     altri = p.config.modello.tipi.filter((t) => !t.uno && t.id !== "sessione" && !inVista(t.id));
-  const crea = (tipo: IdTipo) => {
+  const crea = (che: IdTipo) => {
     // Si può partire dal tipo: resta scelto, e manca solo il nome.
     if (!valido) {
-      setScelto(tipo);
+      setScelto(che);
       campoNome.current?.focus();
       return;
     }
     chiudi();
-    if (tipo === "campagna" && !file) return new FinestraCampagna(p, n, frase.trim()).open();
-    void (file ? p.note.daiTipo(file, tipo, n) : p.note.creaEApri(tipo, n, frase.trim()));
+    if (che === "campagna" && !file) return new FinestraCampagna(p, n, frase.trim()).open();
+    void (file ? p.note.daiTipo(file, che, n) : p.note.creaEApri(che, n, frase.trim()));
   };
   return (
     <form
@@ -105,28 +111,29 @@ function Crea({ p, nome, file, chiudi }: { p: Nucleo; nome: string; file: TFile 
       {file && (
         <p class="gdr-piano">Il testo esistente resta invariato. Chiudere la finestra per non assegnare un tipo.</p>
       )}
-      {p.config.famiglie().map(({ nome: famiglia, tipi }) => {
-        const suoi = tipi.filter((t) => t.id !== "sessione" && (tutti || inVista(t.id)));
-        return suoi.length ? (
-          <section key={famiglia}>
-            <h3>{famiglia}</h3>
-            <div class="gdr-griglia">
-              {suoi.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  class={scelto === t.id ? "gdr-tipo mod-cta" : "gdr-tipo"}
-                  aria-pressed={scelto === t.id}
-                  onClick={() => crea(t.id)}
-                >
-                  <Icona nome={t.icona} /> {t.nome}
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : null;
-      })}
-      {altri.length > 0 && !tutti && (
+      {!tipo &&
+        p.config.famiglie().map(({ nome: famiglia, tipi }) => {
+          const suoi = tipi.filter((t) => t.id !== "sessione" && (tutti || inVista(t.id)));
+          return suoi.length ? (
+            <section key={famiglia}>
+              <h3>{famiglia}</h3>
+              <div class="gdr-griglia">
+                {suoi.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    class={scelto === t.id ? "gdr-tipo mod-cta" : "gdr-tipo"}
+                    aria-pressed={scelto === t.id}
+                    onClick={() => crea(t.id)}
+                  >
+                    <Icona nome={t.icona} /> {t.nome}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null;
+        })}
+      {!tipo && altri.length > 0 && !tutti && (
         <button
           type="button"
           class="gdr-lieve gdr-piccolo gdr-inizio"

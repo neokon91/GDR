@@ -32,6 +32,7 @@ src/
   servizi/        integrazione con Obsidian; le note si modificano tramite note.ts
   viste/          componenti Preact; blocchi.tsx associa i blocchi gdr-… ai componenti
   finestre/       finestre di dialogo
+  stile/          fogli di stile per area, uniti in ordine di nome
   esterni/        codice e risorse di terze parti, con le rispettive licenze
 dati/
   README.md       significato di ogni file e chiavi del modello
@@ -52,6 +53,7 @@ wiki/             documentazione
 
 - **Nuova regola o calcolo:** `src/cuore/`, con il relativo test.
 - **Nuova azione dell'utente:** `src/servizi/`.
+- **Aspetto:** `src/stile/`. Un test segnala le classi inutilizzate e quelle definite in più file.
 - **Nuovo regolamento incluso:** un file in `dati/moduli/`, registrato in `src/servizi/configurazione.ts`.
 - **Aggiornamento di Atlas VTT:** modificare la versione in `strumenti/costruisci.mjs`, eliminare `strumenti/impronte.json` ed eseguire i test end-to-end.
 

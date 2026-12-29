@@ -1,0 +1,168 @@
+/* --- Schermo dei giocatori --- */
+body:not(.is-mobile) .workspace-leaf-content[data-type="gdr-platea"] > .view-header {
+  display: none;
+}
+.gdr-platea.view-content {
+  padding: 0;
+  overflow: hidden;
+}
+.gdr-scena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #0f0e0d;
+  color: #f1ebdf;
+  user-select: none;
+}
+.gdr-davanti {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: clamp(1rem, 3vw, 4rem);
+  padding: clamp(0.75rem, 2vmin, 2.5rem);
+  animation: gdr-appare 0.6s ease-out;
+}
+.gdr-davanti > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.gdr-davanti > .gdr-foglio {
+  overflow: auto;
+  align-content: center;
+  user-select: text;
+}
+.gdr-davanti .foglio {
+  max-width: min(94vw, 105vh);
+}
+.gdr-carte-scelte {
+  display: grid;
+  gap: var(--size-4-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-carte-scelte li {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-carte-scelte li b {
+  flex: 1;
+  font-weight: var(--font-normal);
+}
+.gdr-documento .foglio {
+  max-width: 26rem;
+}
+.gdr-carta {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.gdr-carta .carta {
+  width: min(100cqw, calc(100cqh * var(--r)));
+}
+.gdr-didascalia {
+  align-self: center;
+  max-height: 100%;
+  overflow: auto;
+  font-size: clamp(1.1rem, 1.9vw, 2rem);
+  line-height: 1.45;
+}
+.gdr-didascalia h1 {
+  margin: 0 0 0.4em;
+  font-size: 2em;
+  line-height: 1.1;
+  color: inherit;
+}
+.gdr-sotto {
+  margin: 0;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+.gdr-frase-grande {
+  margin-top: 0;
+  font-size: 1.15em;
+}
+.gdr-solo-parole .gdr-didascalia {
+  justify-self: center;
+  max-width: 34em;
+}
+@media (min-aspect-ratio: 1/1) {
+  .gdr-e-parole {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .gdr-e-parole {
+    grid-template-rows: minmax(0, 1.4fr) auto;
+  }
+  .gdr-e-parole .gdr-didascalia {
+    max-height: 40vh;
+  }
+}
+.gdr-attesa {
+  margin: auto;
+  padding: 1rem;
+  font-size: clamp(2rem, 6vw, 5rem);
+  text-align: center;
+  opacity: 0.35;
+}
+.gdr-accanto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 3rem);
+  justify-content: center;
+  padding: clamp(0.5rem, 1.5vmin, 1.5rem);
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  font-size: clamp(1rem, 1.6vw, 1.6rem);
+}
+.gdr-accanto > div {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+.gdr-accanto .gdr-orologio {
+  width: 3.2em;
+  height: 3.2em;
+}
+.gdr-accanto .gdr-orologio :is(path, circle) {
+  fill: #35312c;
+  stroke: #0f0e0d;
+}
+.gdr-accanto .gdr-orologio .pieno {
+  fill: #e0a24a;
+}
+.gdr-accanto b {
+  font-size: 1.8em;
+  font-variant-numeric: tabular-nums;
+}
+.gdr-accanto .gdr-finito {
+  color: #ff8a70;
+}
+.gdr-intero.clickable-icon {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  color: inherit;
+  opacity: 0;
+}
+.gdr-scena:hover .gdr-intero,
+.gdr-intero:focus-visible {
+  opacity: 0.7;
+}
+@keyframes gdr-appare {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gdr-davanti {
+    animation: none;
+  }
+}

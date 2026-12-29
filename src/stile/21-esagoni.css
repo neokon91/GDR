@@ -1,0 +1,115 @@
+/* La mappa a esagoni: grande quanto serve per toccarli, e scorre se non ci sta. */
+.gdr-esagoni {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-3);
+}
+.gdr-esagoni-mappa {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: #efe8d6;
+}
+.gdr-esagoni-mappa svg {
+  display: block;
+  width: 100%;
+  min-width: calc(var(--larga) * 0.72);
+  height: auto;
+  margin: auto;
+}
+.gdr-esagoni-mappa [data-id] {
+  cursor: pointer;
+}
+.gdr-esagoni-mappa:not(.gdr-si-dipinge) [data-id]:hover > polygon:first-child {
+  stroke: #1f5fbf;
+  stroke-width: 2;
+}
+.gdr-esagoni-mappa:focus-visible {
+  outline: 2px solid var(--gdr-accento);
+  outline-offset: 1px;
+}
+.gdr-si-dipinge {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.gdr-esagono {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-esagono p {
+  margin: 0;
+}
+.gdr-esagoni label {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+.gdr-tavolozza button i {
+  width: 0.9em;
+  height: 0.9em;
+  border: 1px solid var(--background-modifier-border-hover);
+  border-radius: 2px;
+  background: var(--gdr-terreno);
+}
+.gdr-numero-scelta input {
+  width: 5rem;
+}
+.gdr-esagoni-qui {
+  container-type: inline-size;
+}
+.gdr-esagoni-qui > div:last-child {
+  display: grid;
+  gap: var(--size-4-2);
+  align-content: start;
+}
+.gdr-attorno svg {
+  min-width: 0;
+  max-width: 24rem;
+}
+.gdr-nuovi-esagoni {
+  display: grid;
+  gap: var(--size-4-3);
+}
+.gdr-modo {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-carta .esagoni {
+  width: 100%;
+  height: 100%;
+}
+/* Nella nota in modifica, Obsidian mette il suo pulsante in quest'angolo. */
+.markdown-source-view .gdr-esagoni > .gdr-testa {
+  padding-inline-end: var(--size-4-8);
+}
+.gdr-numero-scelta {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+/* Accanto a un'altra nota lo spazio è poco: il testo prende la sua riga, i pulsanti quella sotto. */
+@container (max-width: 24rem) {
+  .gdr-pannello .gdr-voce.gdr-nota {
+    flex-wrap: wrap;
+  }
+  .gdr-pannello .gdr-voce.gdr-nota > :first-child {
+    flex-basis: 100%;
+  }
+}
+
+.gdr .gdr-indossa input[type="checkbox"] {
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  min-height: 0;
+}
+.gdr-indossa select {
+  width: auto;
+}
+.gdr-indossa label {
+  display: inline-flex;
+  gap: var(--size-4-2);
+  align-items: center;
+}

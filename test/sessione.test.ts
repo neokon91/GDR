@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { daChat, inChat, riassumi, voci } from "../src/cuore/sessione";
+import { daChat, inChat, inSospeso, riassumi, voci } from "../src/cuore/sessione";
 
 test("il riassunto dice solo quello che è stato spuntato", () => {
   const dati = {
@@ -47,4 +47,21 @@ test("il riassunto non anticipa l'indizio da trovare né chi c'è dietro", () =>
     riassumi("Sessione 1", dati, [], () => true),
     /Il banco \(\[\[Il conto\]\]\)/,
   );
+});
+
+test("resta in sospeso quello che non è successo, finché non si riprende o si lascia perdere", () => {
+  const prima = {
+    scene: [{ testo: "Il molo", fatta: true }, { testo: "Il faro", fatta: false }, "La cripta"],
+    segreti: [
+      { testo: "Il custode mente", svelato: false },
+      { testo: "La nave è vuota", svelato: true },
+    ],
+  };
+  assert.deepEqual(inSospeso(prima, {}), {
+    scene: ["Il faro", "La cripta"],
+    segreti: ["Il custode mente"],
+    lasciati: [],
+  });
+  const ora = { scene: [{ testo: "Il faro", fatta: false }], lasciati: ["Il custode mente"] };
+  assert.deepEqual(inSospeso(prima, ora), { scene: ["La cripta"], segreti: [], lasciati: ["Il custode mente"] });
 });

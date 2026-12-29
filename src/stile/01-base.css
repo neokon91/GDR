@@ -1,0 +1,202 @@
+/* Qui si scrive dalle caselle: il bottone «modifica il blocco» mostrerebbe solo il codice. Un blocco rotto lo tiene, per rimediare. */
+.cm-preview-code-block:has(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro) .edit-block-button {
+  display: none;
+}
+.cm-preview-code-block :is(.gdr-stanze, .gdr-tabella) > .gdr-testa {
+  padding-right: var(--size-4-8);
+}
+
+/* Ogni componente si adatta allo spazio che ha lui, non alla finestra: una nota può stare in un riquadro stretto. */
+.gdr {
+  container-type: inline-size;
+}
+
+/* Un solo sistema di variabili, agganciato al tema di chi usa il vault. */
+.gdr,
+.gdr-dado {
+  --gdr-accento: var(--interactive-accent);
+  /* Fra il foglio e il grigio del tema: si stacca col bordo, non col peso. */
+  --gdr-pannello: color-mix(in srgb, var(--background-secondary) 55%, var(--background-primary));
+  --gdr-carattere: inherit;
+  --gdr-bordo: var(--background-modifier-border);
+  --gdr-raggio: var(--radius-m);
+  --gdr-spazio: var(--size-4-3);
+}
+.gdr p {
+  margin: 0;
+}
+.gdr h2.gdr-titolo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: var(--line-height-tight);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+.gdr .gdr-piano {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr .gdr-errore {
+  color: var(--text-error);
+}
+.gdr-icona {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  --icon-size: 1em;
+}
+.gdr-riga {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+.gdr-riga input[type="text"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.gdr button {
+  gap: var(--size-4-1);
+  white-space: normal;
+  height: auto;
+  min-height: var(--input-height);
+}
+.gdr button.gdr-lieve {
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  padding-inline: var(--size-4-1);
+}
+.gdr button.gdr-lieve:hover {
+  color: var(--text-normal);
+}
+.gdr button.gdr-inizio {
+  justify-self: start;
+}
+.gdr button.gdr-piccolo {
+  font-size: var(--font-ui-smaller);
+  padding-block: 2px;
+}
+.gdr button.gdr-x {
+  min-height: 0;
+  padding: 2px;
+  color: var(--text-faint);
+  background: none;
+  box-shadow: none;
+}
+.gdr small {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr .mod-cta small {
+  color: inherit;
+}
+.gdr-testa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.gdr-testa em {
+  color: var(--text-muted);
+}
+
+.gdr-scheda,
+.gdr-legami,
+.gdr-sessione,
+.gdr-scontro,
+.gdr-stanze,
+.gdr-tabella {
+  display: grid;
+  gap: var(--gdr-spazio);
+  padding: var(--size-4-4);
+  background: var(--gdr-pannello);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+  font-size: var(--font-text-size);
+}
+.gdr-con-immagine {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--size-4-4);
+}
+.gdr-con-immagine img {
+  width: 100%;
+  border-radius: var(--radius-s);
+}
+.gdr dl.gdr-campi {
+  margin: 0;
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr-campi > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.gdr-campi dt {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.gdr-campi dt .gdr-segreto {
+  margin-left: var(--size-4-1);
+  color: var(--text-faint);
+}
+.gdr-campi dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  min-height: var(--input-height);
+}
+.gdr-campi dd :is(input[type="number"], textarea) {
+  width: 100%;
+  margin: 0;
+}
+.gdr-campi input[type="checkbox"] {
+  margin: 0;
+}
+/* Il campo cresce col testo: una copia invisibile dà l'altezza, senza misurare da script. */
+.gdr-cresce {
+  display: grid;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.gdr-campi dd > .gdr-errore {
+  flex-basis: 100%;
+}
+.gdr-cresce::after {
+  content: attr(data-testo) " ";
+  visibility: hidden;
+}
+.gdr-cresce::after,
+.gdr-cresce > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: var(--input-height);
+  height: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: max(4px, calc((var(--input-height) - 1.4em) / 2 - 1px)) var(--size-4-2);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--font-ui-medium);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+}
+.gdr-cresce > textarea {
+  border-color: var(--background-modifier-border);
+}
+.gdr-cresce > textarea:hover {
+  border-color: var(--background-modifier-border-hover);
+}
+.gdr-cresce > textarea:focus {
+  border-color: var(--background-modifier-border-focus);
+}

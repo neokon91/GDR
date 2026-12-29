@@ -8,6 +8,10 @@ Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi
 
 **Novità**
 
+- «Primi passi», nella Home di un mondo nuovo: cinque operazioni, dalla prima nota alla prima sessione, ciascuna con il collegamento alla schermata giusta. Il riquadro scompare al termine.
+- «Rimasto in sospeso», nella preparazione della sessione: scene non giocate, segreti e indizi non scoperti e ricompense non assegnate della sessione precedente si riprendono con un clic.
+- Soprannomi: un campo per gli altri nomi di una nota, riconosciuti dalla ricerca e negli appunti. I risultati indicano il nome che ha prodotto la corrispondenza.
+- Il riassunto per i giocatori riporta chi sono i personaggi citati, se già pubblicati.
 - «Aggiungi»: un solo pulsante in ogni scheda, con ricerca, per note collegate, campi, immagini, mappe e orologi. Sostituisce «Crea o collega», «Da scrivere» e «Aggiungi». Accanto compaiono al massimo tre proposte, scelte fra ciò che manca. Un campo si apre nella sua linguetta, pronto da compilare.
 - Menu «⋯» per le azioni meno frequenti in schede, Home, sessione, scontri, avventure, gruppo e mappe a esagoni.
 - Sezioni richiudibili in Home, sessione e schermo del master. La disposizione è conservata e si ripristina dalle impostazioni.
@@ -17,6 +21,7 @@ Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi
 
 **Correzioni**
 
+- Una scena riformulata nell'avventura restava con il testo precedente nella sessione già preparata: risultava estranea all'avventura ed era proposta di nuovo.
 - Un campo che si legge nella parte alta della scheda, scelto dalla parte bassa, non si apriva.
 
 ## 0.10.0

@@ -1,0 +1,107 @@
+/* Le scene di un'avventura, da scrivere e da giocare. */
+.gdr-scena-scritta {
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--gdr-bordo);
+}
+.gdr-scena-scritta > summary {
+  font-weight: var(--font-semibold);
+}
+.gdr-dettagli-scena {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--size-4-2);
+  align-items: baseline;
+  margin: var(--size-4-2) 0;
+}
+.gdr-dettagli-scena > small {
+  color: var(--text-muted);
+}
+.is-phone .gdr-dettagli-scena {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-1);
+}
+.gdr-scena-in-gioco {
+  margin: 0 0 var(--size-4-2) var(--size-4-6);
+}
+.gdr-scena-in-gioco > summary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr .gdr-scena-in-gioco blockquote {
+  margin: var(--size-4-2) 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  background: var(--background-primary);
+  border-left: 3px solid var(--gdr-accento);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+/* Slot e incantesimi di chi gioca. */
+.gdr-magia {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-magia h3,
+.gdr-sale h3 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+.gdr-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2) var(--size-4-4);
+}
+.gdr-slot > span {
+  display: inline-flex;
+  gap: var(--size-4-1);
+  align-items: center;
+}
+.gdr-slot small,
+.gdr-incantesimi small {
+  min-width: 1.6rem;
+  color: var(--text-muted);
+}
+.gdr .gdr-slot > span > button:not(.gdr-x) {
+  flex: none;
+  width: 1.15rem;
+  min-width: 0;
+  height: 1.15rem;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 2px solid var(--gdr-accento, var(--interactive-accent));
+  border-radius: 50%;
+  box-shadow: none;
+}
+.gdr .gdr-slot > span > button.gdr-libero:not(.gdr-x) {
+  background: var(--gdr-accento, var(--interactive-accent));
+}
+.is-mobile .gdr .gdr-slot > span > button:not(.gdr-x) {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.gdr-incantesimi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  align-items: center;
+  margin: 0;
+}
+.gdr-incantesimi small {
+  min-width: 5.5rem;
+}
+.gdr-elenco-lungo {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.gdr-incantesimo {
+  display: flex;
+  gap: var(--size-4-1);
+  align-items: center;
+  justify-content: space-between;
+}
+.gdr-riepilogo-livello {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2) var(--size-4-4);
+  margin: 0;
+  font-weight: var(--font-semibold);
+}

@@ -1,0 +1,104 @@
+/* Sul telefono caselle e bottoni sono bianchi su bianco: qui si devono vedere. */
+.gdr-feriti .gdr-pf input {
+  border: 1px solid var(--background-modifier-border-hover);
+}
+.is-mobile .gdr-feriti .gdr-pf input,
+.is-mobile .gdr-combattente > .gdr-piccolo {
+  background: var(--background-secondary);
+}
+.gdr-caduto {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.gdr-quanti {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2-1);
+  font-variant-numeric: tabular-nums;
+}
+.gdr-chi {
+  display: grid;
+  gap: var(--size-2-1);
+  font-weight: var(--font-semibold);
+}
+@container (max-width: 26rem) {
+  .gdr-combattente {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .gdr-combattente > .gdr-piccolo {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: start;
+  }
+  .gdr-combattente > .gdr-x {
+    grid-area: 1 / 3;
+  }
+  .gdr-con-immagine,
+  .gdr-fitti > div,
+  .gdr-campi > div,
+  .gdr-letti > div,
+  .gdr-carte.gdr-verso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-letti > div {
+    gap: 0;
+  }
+  .gdr-verso > section:not(:first-child)::before {
+    content: "↓";
+    right: auto;
+    left: 0;
+    width: 100%;
+    top: auto;
+    bottom: 100%;
+    transform: none;
+    line-height: var(--size-4-6);
+  }
+  .gdr-corpo.gdr-due {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdr-figura.gdr-con-ritratto,
+  .gdr-figura:has(> .gdr-senza-ritratto) {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  .gdr-campi > div {
+    gap: 0;
+  }
+  .gdr-con-immagine img {
+    max-width: 12rem;
+  }
+}
+/* Sul telefono bottoni e campi non hanno bordo: su un pannello dello stesso grigio non si vedrebbero. */
+.is-mobile :is(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro, .gdr-stanze, .gdr-tabella) {
+  --interactive-normal: var(--background-primary);
+  --interactive-hover: var(--background-primary);
+  --background-modifier-form-field: var(--background-primary);
+  --dropdown-background: var(--background-primary);
+  --dropdown-background-hover: var(--background-primary);
+}
+/* La barra di Obsidian copre il fondo dello schermo. */
+.is-mobile .gdr-home {
+  padding-bottom: 6rem;
+}
+.is-mobile .gdr button:not(.gdr-x) {
+  min-height: 40px;
+}
+.is-mobile .gdr button.gdr-x {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* Sul telefono i filtri stanno su una riga che scorre: sotto c'è quello che serve davvero. */
+.is-phone .gdr-filtri {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--size-4-2));
+  padding-inline: var(--size-4-2);
+  scrollbar-width: none;
+}
+.is-phone .gdr-filtri > button {
+  flex: none;
+}
+
+.gdr-presenta:empty {
+  display: none;
+}

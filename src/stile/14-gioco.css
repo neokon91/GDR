@@ -1,0 +1,113 @@
+/* La scheda di chi gioca: tre righe di caselle, le caratteristiche in riquadri col modificatore sotto. */
+.gdr-giocante {
+  display: grid;
+  gap: var(--size-4-3);
+}
+.gdr .gdr-giocante > dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--size-4-2);
+  margin: 0;
+}
+.gdr-giocante dt {
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: normal;
+  white-space: nowrap;
+}
+.gdr-giocante dd {
+  margin: 0;
+}
+.gdr-giocante > .gdr-caratteristiche > div {
+  padding: var(--size-4-2) var(--size-4-1);
+  text-align: center;
+  background: var(--background-primary);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-giocante > dl.gdr-caratteristiche {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.gdr-caratteristiche dt {
+  font-weight: var(--font-semibold);
+}
+.gdr-caratteristiche :is(input, textarea) {
+  text-align: center;
+}
+.gdr-caratteristiche small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+@container (max-width: 26rem) {
+  .gdr-giocante > dl.gdr-caratteristiche {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Chi si ha davanti, aperto dentro la sessione. */
+.gdr-persona {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+  margin-top: var(--size-4-2);
+  padding-left: var(--size-4-3);
+  border-left: 2px solid var(--gdr-bordo);
+}
+.gdr-persona > * {
+  width: 100%;
+}
+.gdr-persona > button {
+  width: auto;
+}
+.gdr-persona p {
+  margin: 0;
+}
+.gdr-simili {
+  flex-basis: 100%;
+}
+.gdr-turno ul {
+  margin: var(--size-4-1) 0;
+  padding-left: var(--size-4-4);
+}
+.gdr-turno {
+  font-size: var(--font-ui-small);
+}
+.gdr-ricordi ul {
+  margin: 0;
+  padding-left: var(--size-4-5);
+}
+.gdr .gdr-ricordi h3 {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.gdr ul.gdr-campo-battaglia {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-giocante :is(dd, input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.gdr .gdr-ripresa {
+  margin: 0;
+  padding-left: var(--size-4-5);
+}
+/* L'albero di famiglia: una generazione per riga, unite da un filo. */
+.gdr-periodo > summary {
+  padding-block: var(--size-4-1);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+}
+.gdr-periodo > ol {
+  margin: var(--size-4-1) 0 var(--size-4-3);
+}
+/* Nella testata i comandi stanno insieme, a destra. */
+.gdr-comandi-testa {
+  gap: var(--size-4-1) var(--size-4-3);
+  margin-left: auto;
+}

@@ -41,6 +41,12 @@ prova("il primo avvio crea un mondo già collegato", async () => {
   await pagina.getByRole("button", { name: "Crea il mondo" }).or(pagina.locator(".gdr button.mod-cta")).first().click();
   await attendi(2000);
   assert.match(await leggi("Mondo/Astaria.md"), /in_breve: "?Un arcipelago conteso/);
+  // Luogo e personaggio ci sono già: il prossimo passo è scrivere.
+  assert.match(await pagina.locator(".gdr-primi-passi").innerText(), /2 di 5/);
+  assert.match(
+    await pagina.locator(".gdr-primi-passi li", { has: pagina.locator(".mod-cta") }).innerText(),
+    /Scrivere/,
+  );
   assert.match(await leggi("Luoghi/Aster.md"), /appartiene_a:\n\s+- "\[\[Gente dei fari\]\]"/);
   assert.match(await leggi("Personaggi/Mara.md"), /si_trova_in:\n\s+- "\[\[Aster\]\]"/);
 });
@@ -3214,6 +3220,100 @@ prova("in vista c'è poco, e il resto si raggiunge: Aggiungi, menu, sezioni che 
   await pagina.locator(".gdr-home").getByLabel("Formula dei dadi").waitFor();
   await apri();
   assert.equal(await dadi.getAttribute("aria-expanded"), "true");
+});
+
+prova("i primi passi guidano e spariscono, quello che resta in sospeso si riprende, i soprannomi trovano", async () => {
+  const { dentro, qui, leggi, pagina, attendi, nota } = o;
+  const passi = pagina.locator(".gdr-home .gdr-primi-passi");
+  const accendi = (v) =>
+    dentro(async (n, v) => {
+      n.dati.primiPassi = v;
+      await n.apriHome();
+      n.avvisa();
+    }, v);
+  // Quando è già tutto fatto non si vedono, e non tornano.
+  await accendi(true);
+  await attendi(1200);
+  assert.equal(await passi.count(), 0);
+  assert.equal(await dentro((n) => n.dati.primiPassi), false);
+
+  await dentro(async (n) => {
+    await n.note.crea("personaggio", "Orsola Fanti", { in_breve: "Pesatrice del dazio", svelata: true });
+    await n.note.crea("personaggio", "Nestore Buio", { in_breve: "Spia del dazio" });
+    await n.note.crea("indizio", "Peso truccato");
+    await n.note.crea("missione", "Il dazio giusto", { status: "done", rewards: "Bilancia di corno" });
+    const scene =
+      "scene:\n  - testo: Il dazio\n    fatta: true\n  - testo: La fuga sui tetti\n  - testo: Il ponte crolla\n";
+    await n.note.crea(
+      "sessione",
+      "Sera A",
+      { numero: 980 },
+      `${scene}segreti:\n  - testo: "[[Nestore Buio]] ascolta"\n`,
+    );
+    await new Promise((ok) => setTimeout(ok, 1200));
+    await n.note.cambiaFm(n.note.file("Sessioni/Sera A.md"), (fm) => {
+      fm.in_gioco = ["[[Peso truccato]]", "[[Il dazio giusto]]"];
+    });
+    await n.note.crea("sessione", "Sera B", { numero: 981 });
+  });
+  await attendi(1500);
+  await nota("Sera B");
+  const sospeso = qui(".gdr-sezione", { hasText: "Rimasto in sospeso" }).first();
+  await sospeso.getByText("Bilancia di corno").waitFor();
+  assert.doesNotMatch(await sospeso.innerText(), /Il dazio scena/);
+  await sospeso.getByLabel("Lascia perdere: Il ponte crolla").click();
+  await attendi(1000);
+  await sospeso.locator("button", { hasText: "Riprendi tutto" }).click();
+  await attendi(2000);
+  const sera = await leggi("Sessioni/Sera B.md");
+  assert.match(sera, /testo: La fuga sui tetti\n\s+fatta: false/);
+  assert.match(sera, /Nestore Buio\]\] ascolta"?\n\s+svelato: false/);
+  assert.match(sera, /in_gioco:\n\s+- "\[\[Peso truccato\]\]"/);
+  assert.doesNotMatch(sera, /testo: Il ponte crolla/);
+  assert.equal(await sospeso.locator(".gdr-proposta").count(), 0);
+
+  // Una scena riscritta nella sua avventura cambia anche nella sessione che deve ancora giocarla.
+  await dentro(async (n) => {
+    const f = await n.note.crea("avventura", "Il peso falso", { scene: ["La pesa all'alba", "Il molo"] });
+    await new Promise((ok) => setTimeout(ok, 1200));
+    await n.note.cambiaBlocco("Sessioni/Sera B.md", "sessione", (d) =>
+      d.addIn(["scene"], d.createNode({ testo: "La pesa all'alba ([[Il peso falso]])", fatta: false })),
+    );
+    await n.scene.rinomina(f, "La pesa all'alba", "La pesa a mezzanotte");
+  });
+  await attendi(1000);
+  assert.match(await leggi("Sessioni/Sera B.md"), /La pesa a mezzanotte \(\[\[Il peso falso\]\]\)/);
+  assert.doesNotMatch(await leggi("Sessioni/Sera B.md"), /alba/);
+  await dentro((n) => app.vault.delete(n.note.file("Avventure/Il peso falso.md")));
+
+  // Nel riassunto si dice chi è chi, ma solo di chi è già pubblicato.
+  await dentro((n) =>
+    n.note.cambiaBlocco("Sessioni/Sera B.md", "sessione", (d) =>
+      d.set("scene", d.createNode([{ testo: "[[Orsola Fanti]] litiga con [[Nestore Buio]]", fatta: true }])),
+    ),
+  );
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
+  await attendi(900);
+  const riassunto = await qui(".gdr-riassunto").innerText();
+  assert.match(riassunto, /Orsola Fanti: Pesatrice del dazio/);
+  assert.doesNotMatch(riassunto, /Spia/);
+
+  await nota("Orsola Fanti");
+  await aggiungiA("Soprannomi");
+  await attendi(700);
+  await pagina.keyboard.type("la Bilancia, Orsa");
+  await pagina.keyboard.press("Enter");
+  await attendi(1200);
+  assert.match(await leggi("Personaggi/Orsola Fanti.md"), /aliases:\n\s+- la Bilancia\n\s+- Orsa/);
+  await qui(".gdr-soprannomi", { hasText: "la Bilancia, Orsa" }).waitFor();
+  await dentro((n) => n.apriHome());
+  const cerca = pagina.locator(".gdr-home").getByLabel("Cerca nel mondo");
+  await cerca.fill("la bilancia");
+  await pagina.locator(".gdr-home .gdr-riga-voce", { hasText: "noto anche come la Bilancia" }).waitFor();
+  await cerca.fill("");
+  await dentro(async (n) => {
+    for (const x of ["Sera A", "Sera B"]) await app.vault.delete(n.note.file(`Sessioni/${x}.md`));
+  });
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {
