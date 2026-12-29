@@ -138,6 +138,12 @@ export class Scontri {
             d.createNode({ nome: f.basename, quanti: c.quanti, nota: this.p.note.link(f, path) }),
           );
         });
+        // Chi la crea da qui ne cerca subito i valori, non la descrizione.
+        if (this.p.dati.gioco) {
+          this.p.schermo.linguette.set(f.path, "Statistiche");
+          this.p.schermo.aperte.add(f.path);
+          await this.p.agganci.scrivi({ file: f, nome: f.basename, tipo: "creatura", fm: {} });
+        }
         await this.p.note.apri(f);
       });
     };

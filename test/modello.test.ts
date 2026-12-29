@@ -58,6 +58,10 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
 test("nomi e note nuove", () => {
   assert.equal(nomeFile('  La "Torre" / di [[Sale]]: #1. '), "La Torre di Sale 1");
   assert.equal(nomeFile("../..//"), "");
+  // Riservati su Windows, e un nome lungo che non si spezza a metà di un carattere.
+  assert.equal(nomeFile("Con"), "Con_");
+  assert.equal(nomeFile("Conte Aux"), "Conte Aux");
+  assert.equal([...nomeFile("🦊".repeat(200))].length, 120);
   assert.equal(titolo("la gente dei pozzi"), "La gente dei pozzi");
   assert.equal(destinazione("[[Luoghi/Aster|la città]]"), "Luoghi/Aster");
   const t = leggiModello(BASE, null, []).tipi.find((x) => x.id === "luogo")!;

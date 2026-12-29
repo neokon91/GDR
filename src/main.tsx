@@ -57,6 +57,7 @@ import { Platea, VISTA_PLATEA } from "./servizi/platea";
 import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
 import { Stemmi } from "./servizi/stemmi";
+import { SOLO_MONDO } from "./cuore/gioco";
 import type { IdTipo } from "./cuore/entita";
 import type { Rovescia } from "./cuore/conto-alla-rovescia";
 import { Tempo } from "./servizi/tempo";
@@ -71,6 +72,8 @@ import { VISTA_HOME, VistaHome } from "./viste/home";
 type DatiPlugin = {
   mondo: string;
   gioco: string;
+  /** Il vault serve a costruire il mondo, non a giocarci: la Home non propone il tavolo. */
+  soloMondo: boolean;
   homeAllAvvio: boolean;
   pacchetti: string[];
   /** I conti alla rovescia in corso, in minuti veri. */
@@ -137,6 +140,7 @@ export default class Nucleo extends Plugin {
     dateBuone: [],
     ripiegate: {},
     primiPassi: false,
+    soloMondo: false,
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -236,6 +240,8 @@ export default class Nucleo extends Plugin {
       this.contenuti.bottoni(el);
     });
     this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
+    this.registerEvent(this.app.metadataCache.on("changed", (f) => this.scene.segui(f)));
+    this.register(() => this.scene.ferma());
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("changed", () => this.contenutiPropri()));
     this.registerEvent(this.app.vault.on("delete", () => this.contenutiPropri()));
@@ -244,6 +250,7 @@ export default class Nucleo extends Plugin {
         if (f instanceof TFolder) this.spostata(f.path, prima);
         if (f instanceof TFile) {
           this.manutenzione.rinominata(f, prima);
+          this.scene.rinominata(f, prima);
           void this.atlas.rinominata(f, prima);
           this.campagne.rinominata(prima, f.path);
           this.platea.rinominata(prima, f.path);
@@ -281,6 +288,7 @@ export default class Nucleo extends Plugin {
     );
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
+      this.scene.ricorda();
       this.registerEvent(
         this.app.vault.on("create", (f) => {
           if (f instanceof TFile) void this.atlas.nata(f);
@@ -361,6 +369,30 @@ export default class Nucleo extends Plugin {
     comando("gioca", "Apri la sessione in corso", () => this.sessioneInCorso());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Avanza il tempo", () => this.tempo.chiedi());
+    this.addCommand({
+      id: "scheda",
+      name: "Ripristina la scheda di questa nota",
+      checkCallback: (prova) => {
+        const f = this.app.workspace.getActiveFile();
+        if (!f || !this.note.senzaScheda(f)) return false;
+        if (!prova) void this.note.ridaiScheda(f);
+        return true;
+      },
+    });
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (m, f) => {
+        if (!(f instanceof TFile) || f.extension !== "md" || f.path.startsWith("_gdr/")) return;
+        const voce = (titolo: string, fai: () => unknown) =>
+          m.addItem((i) =>
+            i
+              .setTitle(titolo)
+              .setIcon("layout-list")
+              .onClick(() => void fai()),
+          );
+        if (this.note.senzaScheda(f)) voce("Ripristina la scheda", () => this.note.ridaiScheda(f));
+        else if (!this.indice.nota(f.path)) voce("Assegna un tipo", () => this.finestraCrea(f.basename, f));
+      }),
+    );
     this.addCommand({
       id: "regia",
       name: "Apri la sessione sulla mappa di Atlas",
@@ -505,6 +537,15 @@ export default class Nucleo extends Plugin {
     const f = await this.notaMondo();
     if (f) await this.note.apri(f);
   }
+  /** Vale finché non c'è niente di giocato: una sessione o un personaggio dei giocatori riportano il tavolo nella Home. */
+  get senzaTavolo(): boolean {
+    return this.dati.soloMondo && !this.indice.ultimaSessione() && !this.indice.gruppo().length;
+  }
+  /** Un gioco, nessuno, o solo il mondo. */
+  scegliGioco(id: string) {
+    this.dati.soloMondo = id === SOLO_MONDO;
+    this.dati.gioco = this.dati.soloMondo ? "" : id;
+  }
   /** Il mondo cambia nome, e la sua nota con lui. */
   async rinominaMondo(nome: string) {
     if (!nome.trim()) return;
@@ -528,7 +569,7 @@ export default class Nucleo extends Plugin {
   async comincia(r: PrimoMondo) {
     // Prima il nome del mondo: ci sono note che nascono portandolo con sé.
     this.dati.mondo = r.mondo.trim();
-    this.dati.gioco = r.gioco;
+    this.scegliGioco(r.gioco);
     this.dati.primiPassi = true;
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.

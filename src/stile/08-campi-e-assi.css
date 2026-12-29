@@ -202,7 +202,7 @@
   border-bottom-color: var(--gdr-accento);
 }
 .gdr-schede small {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .gdr-scheda > .gdr-schede {
   margin: var(--size-4-2) 0 var(--size-4-3);

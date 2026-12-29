@@ -1,18 +1,60 @@
 // I DETTAGLI DELLE SCENE: si scrivono nella nota della loro avventura, si leggono mentre si gioca.
 import { nomeDaFrase } from "../cuore/avventure";
 import { bloccoSano } from "../cuore/blocchi";
-import { chiCe, conScene, dettagli, type CampoScena, type Dettaglio } from "../cuore/scene";
+import { chiCe, conScene, dettagli, riscritte, type CampoScena, type Dettaglio } from "../cuore/scene";
 import { inScaletta, senzaIndizi, senzaNota, stessaScena } from "../cuore/trama";
 import { leggiRighe } from "../cuore/meccaniche";
 import { senzaLink } from "../cuore/modello";
 import { voci, type VoceSessione } from "../cuore/sessione";
-import { lista, type Dati } from "../cuore/valori";
+import { lista, testo, type Dati } from "../cuore/valori";
 import type { TFile } from "obsidian";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
+/** Millisecondi senza scrivere prima di confrontare: Obsidian salva anche a metà di una parola. */
+const FERMO = 3000;
+
 export class Scene {
   constructor(private p: Nucleo) {}
+  private lette = new Map<string, string[]>();
+  private attese = new Map<string, number>();
+
+  private elenco(f: TFile): string[] | null {
+    const fm = this.p.app.metadataCache.getFileCache(f)?.frontmatter;
+    return fm && ["avventura", "missione"].includes(testo(fm.tipo)) ? leggiRighe(fm.scene).map((r) => r.testo) : null;
+  }
+  /** Da qui in poi si sa com'erano le scene di ogni nota. */
+  ricorda() {
+    for (const f of this.p.app.vault.getMarkdownFiles()) {
+      const ora = this.elenco(f);
+      if (ora) this.lette.set(f.path, ora);
+    }
+  }
+  /** Una scena riscritta a mano nella nota vale come riscritta dalla scheda. Si aspetta che chi scrive abbia finito. */
+  segui(f: TFile) {
+    if (!this.elenco(f)) return;
+    window.clearTimeout(this.attese.get(f.path));
+    this.attese.set(
+      f.path,
+      window.setTimeout(() => void this.confronta(f), FERMO),
+    );
+  }
+  private async confronta(f: TFile) {
+    this.attese.delete(f.path);
+    const ora = this.elenco(f);
+    if (!ora || this.p.app.vault.getAbstractFileByPath(f.path) !== f) return;
+    const prima = this.lette.get(f.path) ?? [];
+    this.lette.set(f.path, ora);
+    for (const [a, b] of riscritte(prima, ora)) await this.rinomina(f, a, b);
+  }
+  rinominata(f: TFile, prima: string) {
+    const x = this.lette.get(prima);
+    if (x) this.lette.set(f.path, x);
+    this.lette.delete(prima);
+  }
+  ferma() {
+    for (const t of this.attese.values()) window.clearTimeout(t);
+  }
 
   async di(n: Nota): Promise<Dettaglio[]> {
     return dettagli(bloccoSano(await this.p.app.vault.cachedRead(n.file), "scene"));

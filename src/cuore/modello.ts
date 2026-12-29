@@ -805,13 +805,12 @@ export function relazioniFra(m: Modello, da: string, a: string): Verso[] {
 
 /** Un nome che va bene come file su ogni sistema, e che un [[link]] sa raggiungere. */
 export function nomeFile(nome: string): string {
-  return nome
-    .replace(/[\\/:*?"<>|#^[\]]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^\.+|\.+$/g, "")
-    .trim()
-    .slice(0, 120);
+  const pulito = [...nome.replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ")]
+    .slice(0, 120)
+    .join("")
+    .replace(/^[\s.]+|[\s.]+$/g, "");
+  // Windows non accetta file con questi nomi, qualunque sia l'estensione.
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(pulito) ? `${pulito}_` : pulito;
 }
 /** «la gente dei pozzi» è una descrizione mentre la si scrive, ma il titolo di una nota comincia maiuscolo. */
 export const titolo = (nome: string) => nomeFile(nome).replace(/^\p{Ll}/u, (x) => x.toUpperCase());
@@ -871,6 +870,9 @@ const CON_BLOCCO = ["sessione", "scontro", "tabella"];
  * Dà un tipo a una nota che non l'ha: aggiunge la proprietà, la scheda e i legami. Quello che c'era
  * scritto resta com'era, proprietà comprese.
  */
+/** Se a una nota del mondo manca il blocco della sua scheda, per esempio perché è stato cancellato. */
+export const senzaScheda = (nota: string, tipo: string): boolean =>
+  !nota.includes(`${FENCE}gdr-${CON_BLOCCO.includes(tipo) ? tipo : "scheda"}`);
 export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
   const m = /^---\n([\s\S]*?)\n?---\n?/.exec(nota);
   const proprieta = (m?.[1] ?? "").split("\n").filter((r) => r && !/^tipo:/.test(r));

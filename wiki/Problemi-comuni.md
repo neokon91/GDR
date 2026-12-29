@@ -18,7 +18,10 @@ Il messaggio riporta l'errore di sintassi YAML, in genere una virgoletta mancant
 Usare la freccia accanto a «Modifica» oppure Ctrl+Z all'interno della scheda. L'avanzamento del tempo non è annullabile.
 
 **Importare note esistenti.**
-Creare una nota del tipo corrispondente dalla Home e copiarvi il testo.
+Copiare il file nel vault, poi scegliere «Assegna un tipo» dal menu della nota. La nota riceve la scheda e si sposta nella cartella del suo tipo; il testo resta invariato.
+
+**La scheda è sparita da una nota.**
+Il blocco che la contiene è stato cancellato. «Ripristina la scheda», nel menu della nota, lo aggiunge di nuovo; proprietà e testo non cambiano.
 
 ## Contenuti
 

@@ -1,6 +1,7 @@
 // PRIMI PASSI: da un mondo appena nato alla prima sessione. Spariscono una volta fatti.
 import { useEffect } from "preact/hooks";
 import { FinestraCreazione } from "../finestre/creazione";
+import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Icona } from "./comuni";
 
@@ -13,7 +14,7 @@ function passi(p: Nucleo): Passo[] {
     note = [...luoghi, ...persone],
     // Si comincia da quella che non ha ancora un testo.
     daDescrivere = note.find((n) => !indice.lettere(n));
-  return [
+  const tutti = [
     {
       icona: "map-pin",
       nome: "Creare un luogo",
@@ -24,7 +25,7 @@ function passi(p: Nucleo): Passo[] {
     {
       icona: "user",
       nome: "Creare un personaggio",
-      perche: "Qualcuno che il gruppo incontrerà",
+      perche: p.senzaTavolo ? "Chi abita quel luogo, o ci arriva" : "Qualcuno che il gruppo incontrerà",
       fatto: persone.length > 0,
       fai: () => p.finestraCrea("", null, "personaggio"),
     },
@@ -48,6 +49,24 @@ function passi(p: Nucleo): Passo[] {
       perche: "Le proposte arrivano da ciò che è già scritto nel mondo",
       fatto: !!indice.ultimaSessione(),
       fai: () => void p.sessioni.nuova(),
+    },
+  ];
+  if (!p.senzaTavolo) return tutti;
+  return [
+    ...tutti.slice(0, 3),
+    {
+      icona: "waypoints",
+      nome: "Collegare due note",
+      perche: "Dalla scheda, con «Aggiungi»: chi vive dove, chi appartiene a quale fazione",
+      fatto: note.some((n) => indice.legami(n).length > 0),
+      fai: () => void (note[0] ? p.note.apri(note[0].file) : p.finestraCrea("", null, "luogo")),
+    },
+    {
+      icona: "globe",
+      nome: "Descrivere il mondo",
+      perche: "Premessa, tono e temi, nella nota del mondo",
+      fatto: !!testo(indice.mondo()?.fm.in_breve),
+      fai: () => void p.apriMondo(),
     },
   ];
 }

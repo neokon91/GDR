@@ -14,12 +14,20 @@ In preparazione.
 - Scontri: i partecipanti si possono scrivere come `3 goblin`, `tre lupi`, `un ogre` o `2d4 topi`, oltre a `goblin x3`.
 - Alla chiusura della sessione sono indicati gli avversari esclusi dal calcolo dell'esperienza perché privi di grado di sfida.
 
+- Nuovo mondo: tra i sistemi di gioco è disponibile «Nessuno, solo worldbuilding», per chi usa il vault come enciclopedia. La Home mostra solo il mondo; sessioni e gruppo compaiono quando se ne crea uno. La scelta si cambia dalle impostazioni.
+- Una creatura creata da uno scontro si apre sulle statistiche, già pronte da compilare.
+- Scene: riscrivere il testo di una scena direttamente nella nota ne conserva i dettagli e il collegamento con le sessioni ancora da giocare.
+
+- «Ripristina la scheda» e «Assegna un tipo» sono disponibili anche nel menu della nota. La prima voce riporta la scheda in una nota da cui il blocco è stato cancellato.
+
 **Correzioni**
 
 - «Rimasto in sospeso» considerava solo la sessione precedente. Ora segreti e indizi non scoperti restano nell'elenco finché non sono ripresi o esclusi; le scene non giocate, per tre sessioni. Accanto a ciascuna voce è indicata la sessione di provenienza.
 - Un'avventura con tutte le scene giocate restava in corso senza avvisi. Preparazione, Home e scheda chiedono ora di indicarne l'esito e la preparazione propone l'avventura successiva.
 - Ogni nuova sessione apriva una scheda in più. Ora prende il posto della precedente.
 - Nella scheda di un'avventura sono visibili le ultime quattro sessioni; le altre sono richiudibili.
+- Il numero accanto al nome delle linguette e lo stato della nota avevano un contrasto insufficiente.
+- I nomi riservati di Windows, come «Con» o «Aux», impedivano di creare la nota.
 - «Primi passi» restava visibile anche a campagna avviata.
 - Nella Home, il livello di un personaggio senza classe era un numero senza etichetta.
 

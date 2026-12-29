@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bloccoSano, scriviBlocco } from "../src/cuore/blocchi";
-import { chiCe, conScene, dettagli, diScena, orfani } from "../src/cuore/scene";
+import { chiCe, conScene, dettagli, diScena, orfani, riscritte } from "../src/cuore/scene";
 import { perIGiocatori } from "../src/cuore/sito";
 
 const NOTA = "---\ntipo: avventura\n---\n\n```gdr-scheda\n```\n\nIl testo.\n\n```gdr-legami\n```\n";
@@ -33,4 +33,14 @@ test("una scena ritrova i suoi dettagli anche con un indizio in più, e quelli r
   );
   // Nel sito dei giocatori non arriva niente.
   assert.doesNotMatch(perIGiocatori(nota), /cenere|SEGRETO/);
+});
+
+test("una scena riscritta a mano si riconosce dal posto; spostare, aggiungere e togliere non riscrivono niente", () => {
+  const prima = ["Il ponte", "La torre", "Il drago"];
+  assert.deepEqual(riscritte(prima, ["Il ponte", "La torre crolla", "Il drago"]), [["La torre", "La torre crolla"]]);
+  assert.deepEqual(riscritte(prima, ["Il ponte", "Tutt'altro", "Il drago"]), [["La torre", "Tutt'altro"]]);
+  assert.deepEqual(riscritte(prima, ["La torre", "Il ponte", "Il drago"]), []);
+  assert.deepEqual(riscritte(prima, ["Il ponte", "Il drago"]), []);
+  assert.deepEqual(riscritte(prima, [...prima, "La fuga"]), []);
+  assert.deepEqual(riscritte(prima, ["Il ponte", "La torre (indizio: [[Una chiave]])", "Il drago"]), []);
 });

@@ -16,6 +16,7 @@ import {
   nomeFile,
   titolo,
   notaNuova,
+  senzaScheda,
   type Campo,
 } from "../cuore/modello";
 import { lista, testo, type Dati } from "../cuore/valori";
@@ -287,6 +288,17 @@ export class Note {
     // Obsidian aggiorna i link di chi la citava.
     if (path !== f.path) await this.app.fileManager.renameFile(f, path);
     this.cursoreNelTesto();
+  }
+  /** La scheda torna in una nota che l'ha persa. */
+  async ridaiScheda(f: TFile) {
+    const t = this.p.config.tipo(testo(this.app.metadataCache.getFileCache(f)?.frontmatter?.tipo));
+    if (t && senzaScheda(await this.app.vault.cachedRead(f), t.id))
+      await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));
+  }
+  /** Una nota del mondo il cui blocco è stato cancellato: lo dice la cache, senza aprire il file. */
+  senzaScheda(f: TFile): boolean {
+    if (!this.p.indice.nota(f.path)) return false;
+    return !(this.app.metadataCache.getFileCache(f)?.sections ?? []).some((s) => s.type === "code");
   }
   /** Crea e apre col cursore nello spazio per scrivere, fra la scheda e i legami. */
   async creaEApri(tipo: IdTipo, nome: string, frase = "") {

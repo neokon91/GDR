@@ -6,6 +6,7 @@ import { FinestraGioco } from "./finestre/nuovo-gioco";
 import { FinestraSegnala } from "./finestre/segnala";
 import { testo } from "./cuore/valori";
 import { dopo } from "./cuore/versioni";
+import { SOLO_MONDO } from "./cuore/gioco";
 import type Nucleo from "./main";
 
 const REPO = "neokon91/GDR";
@@ -114,9 +115,10 @@ export class Impostazioni extends PluginSettingTab {
       )
       .addDropdown((d) => {
         d.addOption("", "Nessuno");
+        d.addOption(SOLO_MONDO, "Nessuno, solo worldbuilding");
         for (const m of p.config.moduli) d.addOption(m.id, m.nome);
-        d.setValue(p.dati.gioco).onChange((v) => {
-          p.dati.gioco = v;
+        d.setValue(p.dati.soloMondo ? SOLO_MONDO : p.dati.gioco).onChange((v) => {
+          p.scegliGioco(v);
           // Anche le regole qui sotto sono di quel gioco.
           void p.salva().then(() => this.display());
         });

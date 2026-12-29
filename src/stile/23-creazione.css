@@ -40,6 +40,7 @@
   gap: var(--size-4-1);
   justify-items: start;
   align-content: start;
+  justify-content: start;
   height: auto;
   padding: var(--size-4-3);
   text-align: start;

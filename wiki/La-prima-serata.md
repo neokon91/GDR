@@ -4,6 +4,8 @@ Questa guida descrive il percorso dalla creazione delle prime note alla conclusi
 
 Nella Home di un mondo nuovo, il riquadro «Primi passi» propone lo stesso percorso: ogni voce apre la schermata corrispondente e risulta completata appena la nota esiste. «Nascondi» lo rimuove.
 
+Chi usa il vault solo come enciclopedia può scegliere «Nessuno, solo worldbuilding» come sistema di gioco, alla creazione del mondo o in _Impostazioni → GDR Nucleo → Gioco_. La Home non mostra sessioni e gruppo finché non se ne crea uno.
+
 ## 1. Creare le note
 
 Premere «Crea» nella Home, inserire un nome e scegliere il tipo. Per iniziare sono sufficienti un luogo, un personaggio che ci vive e un problema da risolvere, per esempio una missione o un'avventura.

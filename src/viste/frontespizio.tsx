@@ -8,11 +8,13 @@ import { Volto } from "./volto";
 import { prossimaDomanda } from "./voce";
 
 /** Le famiglie del mondo, coi tipi che hanno già qualche nota. */
+const TAVOLO = "Al tavolo";
 export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; scegli: (id: string) => void }) {
   return (
     <div class="gdr-famiglie">
       {p.config.famiglie().map(({ nome, tipi }) => {
         const pieni = tipi.map((t) => ({ t, n: p.indice.diTipo(t.id).length })).filter((x) => x.n);
+        if (p.senzaTavolo && nome === TAVOLO && !pieni.length) return null;
         return (
           <section key={nome}>
             <h2>{nome}</h2>

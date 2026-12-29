@@ -130,7 +130,8 @@ function Home({ p }: { p: Nucleo }) {
     };
   }, [ultima?.file.path, n]);
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
-  const q = cerca.trim();
+  const q = cerca.trim(),
+    solo = p.senzaTavolo;
   const trovate = q ? p.indice.cerca(q) : [];
   const daSfogliare = genere ? p.config.tipo(genere) : undefined;
   const visti = trovate.slice(0, tutte ? 200 : TROVATE);
@@ -204,13 +205,15 @@ function Home({ p }: { p: Nucleo }) {
           </button>
         </div>
         <div class="gdr-riga">
-          <button
-            class={p.dati.primiPassi ? "" : "mod-cta"}
-            onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}
-          >
-            <Icona nome="dices" /> {ultima ? ultima.nome : "Prepara la prima sessione"}
-          </button>
-          <button onClick={() => p.finestraCrea()}>
+          {!solo && (
+            <button
+              class={p.dati.primiPassi ? "" : "mod-cta"}
+              onClick={() => void (ultima ? p.note.apri(ultima.file) : p.sessioni.nuova())}
+            >
+              <Icona nome="dices" /> {ultima ? ultima.nome : "Prepara la prima sessione"}
+            </button>
+          )}
+          <button class={solo && !p.dati.primiPassi ? "mod-cta" : ""} onClick={() => p.finestraCrea()}>
             <Icona nome="plus" /> Crea
           </button>
           <ScegliCampagna p={p} />
@@ -303,25 +306,27 @@ function Home({ p }: { p: Nucleo }) {
               )}
             </Sezione>
           )}
-          <Sezione p={p} titolo="Orologi e questioni aperte">
-            {minacce.map(({ nota, orologio }) => (
-              <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
-            ))}
-            {aperto.length > 0 && (
-              <ul>
-                {aperto.slice(0, 6).map((t, i) => (
-                  <li key={i}>
-                    <ConLink p={p} testo={t} da={ultima?.file.path ?? ""} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!minacce.length && !aperto.length && (
-              <p class="gdr-piano">Mostra gli orologi in corso e le questioni aperte dell'ultima sessione.</p>
-            )}
-          </Sezione>
+          {(!solo || minacce.length > 0) && (
+            <Sezione p={p} titolo="Orologi e questioni aperte">
+              {minacce.map(({ nota, orologio }) => (
+                <Minaccia key={nota.file.path} p={p} nota={nota} o={orologio} />
+              ))}
+              {aperto.length > 0 && (
+                <ul>
+                  {aperto.slice(0, 6).map((t, i) => (
+                    <li key={i}>
+                      <ConLink p={p} testo={t} da={ultima?.file.path ?? ""} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!minacce.length && !aperto.length && (
+                <p class="gdr-piano">Mostra gli orologi in corso e le questioni aperte dell'ultima sessione.</p>
+              )}
+            </Sezione>
+          )}
           <InArrivo p={p} />
-          <Gruppo p={p} />
+          {!solo && <Gruppo p={p} />}
           {daScrivere.length > 0 && (
             <Sezione p={p} titolo="Note da creare" chiusa>
               <div class="gdr-riga">
@@ -333,7 +338,7 @@ function Home({ p }: { p: Nucleo }) {
               </div>
             </Sezione>
           )}
-          <Dadi p={p} />
+          {!solo && <Dadi p={p} />}
           <TabelleRapide p={p} />
         </div>
       )}

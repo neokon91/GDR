@@ -36,6 +36,12 @@ export const diScena = (dd: Dettaglio[], scena: string): Dettaglio | null =>
 /** Scritti per una scena che nell'elenco non c'è più: non si perdono, si chiede dove vanno. */
 export const orfani = (dd: Dettaglio[], scene: string[]): Dettaglio[] =>
   dd.filter((d) => !scene.some((s) => stessaScena(d.scena, s)));
+/** Le scene riscritte fra due letture dell'elenco: allo stesso posto un testo che non c'era, e il vecchio non c'è più. */
+export function riscritte(prima: string[], dopo: string[]): [string, string][] {
+  if (prima.length !== dopo.length) return [];
+  const manca = (t: string, in_: string[]) => !in_.some((x) => stessaScena(x, t));
+  return prima.flatMap((t, i): [string, string][] => (manca(t, dopo) && manca(dopo[i]!, prima) ? [[t, dopo[i]!]] : []));
+}
 /** `goblin x3, un orco e due lupi`: ognuno per conto suo. */
 export const chiCe = (t: string): string[] =>
   t

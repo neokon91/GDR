@@ -51,6 +51,49 @@ prova("il primo avvio crea un mondo già collegato", async () => {
   assert.match(await leggi("Personaggi/Mara.md"), /si_trova_in:\n\s+- "\[\[Aster\]\]"/);
 });
 
+prova("chi costruisce solo il mondo ha una Home senza tavolo, che torna quando si gioca", async () => {
+  const { dentro, qui, attendi } = o;
+  const prima = await dentro(async (n) => {
+    const g = n.dati.gioco;
+    n.scegliGioco("solo-mondo");
+    await n.salva();
+    await n.apriHome();
+    return g;
+  });
+  await attendi(800);
+  const casa = () => qui(".gdr-home").innerText();
+  assert.doesNotMatch(await casa(), /Prepara la prima sessione|Il gruppo|Al tavolo/);
+  await dentro((n) => n.note.crea("personaggio", "Giocante di passaggio", { genere: "giocante" }));
+  await attendi(1500);
+  assert.match(await casa(), /Prepara la prima sessione[^]*Il gruppo/);
+  await dentro(async (n, g) => {
+    await app.vault.delete(n.note.file("Personaggi/Giocante di passaggio.md"));
+    n.scegliGioco(g);
+    await n.salva();
+  }, prima);
+  await attendi(800);
+});
+
+prova("una scheda cancellata si ripristina, col testo al suo posto", async () => {
+  const { dentro, leggi, nota, attendi } = o;
+  await dentro((n) =>
+    app.vault.create("Luoghi/Senza scheda.md", "---\ntipo: luogo\nin_breve: Un molo\n---\n\nTesto mio\n"),
+  );
+  await attendi(1000);
+  await nota("Senza scheda");
+  const comando = (si) => dentro((_, si) => app.commands.commands["gdr-nucleo:scheda"].checkCallback(!si) === true, si);
+  assert.equal(await comando(false), true);
+  await dentro(() => void app.commands.commands["gdr-nucleo:scheda"].checkCallback(false));
+  await attendi(1200);
+  assert.match(
+    await leggi("Luoghi/Senza scheda.md"),
+    /in_breve: Un molo\n---\n\n```gdr-scheda\n```\n\nTesto mio\n\n```gdr-legami\n```/,
+  );
+  assert.equal(await comando(false), false);
+  await dentro((n) => app.vault.delete(n.note.file("Luoghi/Senza scheda.md")));
+  await attendi(600);
+});
+
 prova("una scheda si legge e si modifica con un clic", async () => {
   const { qui, dentro, leggi, pagina, attendi, nota } = o;
   await dentro((n) =>
@@ -3475,6 +3518,69 @@ prova("una segnalazione mostra i dati tecnici, e niente del mondo", async () => 
   await dentro(() => app.setting.close());
 });
 
+prova("una scena riscritta a mano nella nota resta la stessa, coi suoi dettagli e nella sessione", async () => {
+  const { dentro, leggi, attendi } = o;
+  const s = await dentro(async (n) => {
+    const a = await n.note.crea("avventura", "Riscritta a mano", {
+      stato: "in corso",
+      scene: ["Il ponte di corda", "La torre vuota", "La fuga"],
+    });
+    await new Promise((ok) => setTimeout(ok, 1500));
+    await n.scene.scrivi(a, "La torre vuota", "leggi", "Vento, e nessuno.");
+    await n.sessioni.nuova();
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const f = n.indice.ultimaSessione().file;
+    await n.note.cambiaBlocco(f.path, "sessione", (d) =>
+      d.set("scene", d.createNode([{ testo: "La torre vuota ([[Riscritta a mano]])", fatta: false }])),
+    );
+    await new Promise((ok) => setTimeout(ok, 4000));
+    // Come chi scrive nella nota aperta in modalità sorgente, con un salvataggio a metà.
+    await app.vault.process(a, (t) => t.replace(`- "La torre vuota"`, "- Il faro"));
+    await new Promise((ok) => setTimeout(ok, 1000));
+    await app.vault.process(a, (t) => t.replace("- Il faro", "- Il faro abbandonato"));
+    return f.path;
+  });
+  await attendi(5500);
+  assert.match(
+    await leggi("Avventure/Riscritta a mano.md"),
+    /scena: Il faro abbandonato\n\s+leggi: Vento, e nessuno\./,
+  );
+  assert.match(await leggi(s), /testo: Il faro abbandonato \(\[\[Riscritta a mano\]\]\)/);
+  // Giocata, si spunta anche là.
+  await dentro((n) => n.sessioni.giocata("Il faro abbandonato ([[Riscritta a mano]])", true));
+  assert.match(await leggi("Avventure/Riscritta a mano.md"), /\[x\] Il faro abbandonato/);
+  await dentro(async (n, s) => {
+    await app.vault.delete(n.note.file(s));
+    await app.vault.delete(n.note.file("Avventure/Riscritta a mano.md"));
+  }, s);
+  await attendi(800);
+});
+
+prova("una creatura creata da uno scontro si apre sulle statistiche, pronte da compilare", async () => {
+  const { dentro, qui, nota, leggi, attendi } = o;
+  const gioco = await dentro(async (n) => {
+    const g = n.dati.gioco;
+    n.dati.gioco = "cairn";
+    await n.salva();
+    const f = await n.note.crea("scontro", "Bestia sola");
+    await new Promise((ok) => setTimeout(ok, 800));
+    await n.scontri.schieraScritto(f.path, "un Albero di prova");
+    return g;
+  });
+  await nota("Bestia sola");
+  await qui("button", { hasText: "Crea la creatura" }).click();
+  await attendi(2500);
+  assert.match(await leggi("Creature/Albero di prova.md"), /statblock: true/);
+  await qui('[role="tab"][aria-selected="true"]', { hasText: "Statistiche" }).waitFor();
+  assert.match(await leggi("Scontri/Bestia sola.md"), /nota: "\[\[Albero di prova\]\]"/);
+  await dentro(async (n, g) => {
+    for (const f of ["Scontri/Bestia sola.md", "Creature/Albero di prova.md"]) await app.vault.delete(n.note.file(f));
+    n.dati.gioco = g;
+    await n.salva();
+  }, gioco);
+  await attendi(800);
+});
+
 prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano la volta dopo", async () => {
   const { dentro, qui, leggi, attendi, nota, pagina } = o;
   // Una campagna appena nata, senza sessioni: il primo appunto le crea la sua.
@@ -3486,7 +3592,7 @@ prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano
     await n.campagne.scegli(f.path);
   });
   await attendi(1000);
-  assert.equal(await dentro((n) => n.indice.ultimaSessione()), null);
+  assert.equal(await dentro((n) => n.indice.ultimaSessione()?.nome ?? ""), "");
   await dentro((n) => n.daFuori.appunto.fai("La guardia Tolo li porta alla taverna del Gatto Verde"));
   const campo = pagina.getByLabel("Appunto", { exact: true });
   assert.match(await campo.inputValue(), /Gatto Verde/);

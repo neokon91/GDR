@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import { FinestraGioco } from "../finestre/nuovo-gioco";
+import { SOLO_MONDO } from "../cuore/gioco";
 import type Nucleo from "../main";
 
 const ALTRO = "+";
@@ -57,6 +58,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           }}
         >
           <option value="">Nessuno</option>
+          <option value={SOLO_MONDO}>Nessuno, solo worldbuilding</option>
           {p.config.moduli.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}
@@ -64,6 +66,11 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           ))}
           <option value={ALTRO}>Un altro…</option>
         </select>
+        {gioco === SOLO_MONDO && (
+          <small class="gdr-piano">
+            La Home mostra solo il mondo. Sessioni e gruppo compaiono quando se ne crea uno.
+          </small>
+        )}
         {p.contenuti.raccolte.some((r) => r.gioco === gioco) && (
           <small class="gdr-piano">Mostri, incantesimi e oggetti si cercano con «Catalogo», nella Home.</small>
         )}

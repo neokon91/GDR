@@ -64,3 +64,5 @@ export function segueIlMondo(fm: Dati, m: Modulo, tipo: string, campo: string, p
     if (c.da === `${tipo}.${campo}` && pieno(fm[campo]) && (!pieno(fm[c.chiave]) || fm[c.chiave] === prima))
       fm[c.chiave] = fm[campo];
 }
+/** Nell'elenco dei giochi, chi non gioca. */
+export const SOLO_MONDO = "solo-mondo";
