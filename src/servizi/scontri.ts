@@ -96,7 +96,11 @@ export class Scontri {
   }
   /** Un nome scritto a mano: se il mondo o il catalogo ce l'hanno, porta con sé i suoi numeri. */
   async schieraScritto(path: string, scritto: string) {
-    const { nome, quanti } = leggiQuanti(scritto);
+    const intero = piano(scritto.trim()),
+      // «Sette Occhi» può essere un nome: se c'è già una nota che si chiama così, è lei.
+      { nome, quanti } = [...CHI].some((t) => this.p.indice.diTipo(t).some((n) => piano(n.nome) === intero))
+        ? { nome: scritto.trim(), quanti: "1" }
+        : leggiQuanti(scritto);
     if (!nome) return;
     const uguale = (x: { nome: string }) => piano(x.nome) === piano(nome);
     const voce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uguale(v));

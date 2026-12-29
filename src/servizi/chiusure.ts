@@ -18,6 +18,8 @@ export type Guadagni = {
   punti: { regola: Aggiunta; traccia: Traccia; quanti: number }[];
   /** Dove può esserci qualcosa da dividere, con chi lo aveva. */
   oggetti: { nota: Nota; scritto: string; nemici: Nota[] }[];
+  /** Scontri con avversari di cui il gioco non sa quanto valgono: la loro esperienza non è nel conto. */
+  ignoti: { nota: Nota; chi: string[] }[];
 };
 
 export class Chiusure {
@@ -39,7 +41,7 @@ export class Chiusure {
   }
   async guadagni(s: Nota, dati: Dati): Promise<Guadagni> {
     const { p } = this,
-      out: Guadagni = { pe: [], monete: [], punti: [], oggetti: [] };
+      out: Guadagni = { pe: [], monete: [], punti: [], oggetti: [], ignoti: [] };
     for (const nota of this.da(s, dati)) {
       const scontro = nota.tipo === "scontro";
       const contro = scontro
@@ -60,6 +62,8 @@ export class Chiusure {
           vale = contro.reduce((n, x) => n + (x.vale ?? 0) * x.quanti, 0);
         if (vale) out.pe.push({ nota, quanti: vale, aTesta: false });
         else if (detta) out.pe.push({ nota, ...detta });
+        const senza = contro.filter((x) => typeof x.vale !== "number").map((x) => x.c.nome);
+        if (senza.length && (vale || !detta)) out.ignoti.push({ nota, chi: [...new Set(senza)] });
       }
       for (const { monete } of pezziDiBottino(scritto))
         if (monete && !p.cassa.da(nota, monete))

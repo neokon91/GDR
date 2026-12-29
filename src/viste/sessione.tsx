@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { ScenaInGioco } from "./scene";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
-import { nomiPropri } from "../cuore/nomi";
+import { cheCose, nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
 import { lista, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -220,9 +220,19 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     void p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: t, fatta: false }));
   const daGiocare = scene.filter((s) => !s.si).length;
   const relazione = p.config.modello.relazioni.find((r) => r.id === "in_gioco");
+  const [citate, setCitate] = useState<Nota[]>([]),
+    giro = useMondo(p);
+  useEffect(() => {
+    let vivo = true;
+    void p.sessioni.citate(nota).then((x) => vivo && setCitate(x));
+    return () => {
+      vivo = false;
+    };
+  }, [path, giro]);
   const proposte = p.sessioni.proposte(
     nota,
     scene.map((s) => s.testo),
+    citate,
   );
   const prendi = (x: (typeof proposte)[number]) =>
     p.annulla.insieme(async () => {
@@ -489,16 +499,30 @@ function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] 
   return (
     <Sezione p={p} titolo="Nomi nuovi">
       {nuovi.map((n) => (
-        <div key={n} class="gdr-riga">
-          <b>{n}</b> <span class="gdr-piano">crea come</span>
-          {NASCONO.flatMap((id) => p.config.tipo(id) ?? []).map((t) => (
-            <button key={t.id} class="gdr-piccolo" onClick={() => void p.sessioni.nasce(nota, n, t.id)}>
-              <Icona nome={t.icona} /> {t.nome.toLowerCase()}
-            </button>
-          ))}
-        </div>
+        <NomeNuovo key={n} p={p} nota={nota} nome={n} che={cheCose(n, righe)} />
       ))}
     </Sezione>
+  );
+}
+
+/** Se dalle parole attorno si capisce che cos'è, basta un clic; gli altri tipi restano dietro «Altro». */
+function NomeNuovo({ p, nota, nome, che }: { p: Nucleo; nota: Nota; nome: string; che: string }) {
+  const [tutti, setTutti] = useState(!che),
+    tipi = NASCONO.filter((id) => tutti || id === che).flatMap((id) => p.config.tipo(id) ?? []);
+  return (
+    <div class="gdr-riga">
+      <b>{nome}</b> <span class="gdr-piano">crea come</span>
+      {tipi.map((t) => (
+        <button key={t.id} class="gdr-piccolo" onClick={() => void p.sessioni.nasce(nota, nome, t.id)}>
+          <Icona nome={t.icona} /> {t.nome.toLowerCase()}
+        </button>
+      ))}
+      {!tutti && (
+        <button class="gdr-lieve gdr-piccolo" aria-label={`Altro tipo per ${nome}`} onClick={() => setTutti(true)}>
+          Altro
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -630,7 +654,8 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
           </>
         ) : (
           <p class="gdr-piano">
-            Il riassunto si compone selezionando scene e segreti in «Gioca». Le informazioni non scoperte sono escluse.
+            Il riassunto si compone selezionando scene e segreti in «Gioca», oppure aggiungendo gli appunti. Le
+            informazioni non scoperte sono escluse.
           </p>
         )}
         <Svela p={p} path={path} senzaTesto />

@@ -16,7 +16,14 @@ function Compagno({ p, nota }: { p: Nucleo; nota: Nota }) {
     pf = numero(g.pf),
     massimo = numero(g.pf_max),
     resta = pf !== undefined && massimo ? Math.max(0, Math.min(1, pf / massimo)) : null,
-    chi = [testo(g.specie), [testo(g.classe), testo(g.livello)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    chi = [
+      testo(g.specie),
+      testo(g.classe)
+        ? `${testo(g.classe)} ${testo(g.livello)}`.trim()
+        : testo(g.livello) && `livello ${testo(g.livello)}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
   return (
     <div class="gdr-compagno">
       <Volto p={p} nota={nota} />

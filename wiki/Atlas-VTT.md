@@ -4,7 +4,7 @@
 
 ![Preparazione di uno scontro](immagini/scontro.webp)
 
-1. Creare una nota Scontro e aggiungere i partecipanti, per esempio `goblin x3` o `lupo x2d4`. Con D&D 5.5e la difficoltà è calcolata in base al gruppo.
+1. Creare una nota Scontro e aggiungere i partecipanti, per esempio `3 goblin`, `goblin x3` o `2d4 lupi`. Con D&D 5.5e la difficoltà è calcolata in base al gruppo.
 2. Premere «Porta in Atlas» e scegliere la mappa o il foglio a quadretti.
 3. Nel pannello di Atlas, premere Invio e fare clic sul punto della mappa in cui collocare i token.
 4. Per modificare i punti ferita, selezionare un token, fare clic sulla barra e digitare una variazione, per esempio `-7`. Le condizioni si applicano dal menu contestuale.

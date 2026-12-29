@@ -91,14 +91,14 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
       ))}
       {!cc.length && (
         <p class="gdr-piano">
-          Nessun partecipante. Indicare un nome, <code>Goblin x3</code> per tre, <code>Goblin x2d4</code> per una
-          quantità casuale.
+          Nessun partecipante. Indicare un nome, <code>3 goblin</code> per tre, <code>2d4 goblin</code> per una quantità
+          casuale.
         </p>
       )}
       <Aggiungi
         p={p}
         id={path + "combattenti"}
-        etichetta="Aggiungi: es. Goblin x3"
+        etichetta="Aggiungi: es. 3 goblin"
         fatto={(t) => void p.scontri.schieraScritto(path, t)}
         simili={(t) => p.scontri.simili(t)}
       />

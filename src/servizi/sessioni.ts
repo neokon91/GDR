@@ -31,6 +31,8 @@ const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
 /** Davanti alle righe scritte dai giocatori, quando si leggono insieme a quelle di chi conduce. */
 const LORO = "Dai giocatori: ";
 const LINK = /\[\[[^\]]+\]\]/g;
+/** Quanti, fra i nominati l'ultima volta. */
+const RIMASTI = 3;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
 
@@ -92,8 +94,23 @@ export class Sessioni {
     return [...new Set([...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)])].filter(Boolean);
   }
 
-  /** Una sessione col numero seguente; `resto` è quello che la precedente ha lasciato aperto. */
-  async nuova(resto: Resto = { scene: [], segreti: [] }, avventura?: Nota) {
+  /** Una sessione vuota, già sulla fase di gioco e senza aprirla: per chi comincia a giocare senza preparare. */
+  async improvvisa(): Promise<Nota | null> {
+    const f = await this.crea();
+    if (!f) return null;
+    this.ricordaFase(f.path, "gioca");
+    return { file: f, nome: f.basename, tipo: "sessione", fm: {} };
+  }
+  /** Una sessione col numero seguente, aperta in preparazione; `resto` è quello che la precedente ha lasciato aperto. */
+  async nuova(resto?: Resto, avventura?: Nota) {
+    const prima = this.p.indice.ultimaSessione(),
+      f = await this.crea(resto, avventura);
+    if (!f) return;
+    this.ricordaFase(f.path, "prepara");
+    // Prende il posto della precedente: dopo una campagna intera le schede non sono una per sessione.
+    await this.p.note.apriAlPostoDi(prima?.file.path ?? "", f);
+  }
+  private crea(resto: Resto = { scene: [], segreti: [] }, avventura?: Nota) {
     const n = Math.max(0, ...this.p.indice.alTavolo("sessione").map((s) => numero(s.fm.numero) ?? 0)) + 1;
     const d: Dati = {};
     if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: senzaNota(v.testo), fatta: false }));
@@ -110,12 +127,7 @@ export class Sessioni {
       quando: this.p.dati.oggi,
       ...(sua && { avventura: [this.p.note.link(sua.file, "")] }),
     };
-    const prima = this.p.indice.ultimaSessione();
-    const f = await this.p.note.crea("sessione", nome, props, corpo);
-    if (!f) return;
-    this.ricordaFase(f.path, "prepara");
-    // Prende il posto della precedente: dopo una campagna intera le schede non sono una per sessione.
-    await this.p.note.apriAlPostoDi(prima?.file.path ?? "", f);
+    return this.p.note.crea("sessione", nome, props, corpo);
   }
 
   /** Una scena giocata si spunta anche nell'avventura o nella missione da cui viene. */
@@ -130,8 +142,20 @@ export class Sessioni {
     }
   }
 
+  /** Persone, luoghi, fazioni e oggetti nominati nella sessione di prima. */
+  async citate(s: Nota): Promise<Nota[]> {
+    const prima = this.precedente(s);
+    if (!prima) return [];
+    const { indice, note } = this.p,
+      link = (await this.successo(prima)).flatMap((t) => t.match(LINK) ?? []);
+    return [...new Set(link.map((l) => indice.nota(note.risolvi(l, prima.file.path)?.path ?? "")))].filter(
+      (n): n is Nota =>
+        !!n && n.fm.genere !== "giocante" && ["personaggio", "luogo", "fazione", "oggetto"].includes(n.tipo),
+    );
+  }
+
   /** Che cosa può succedere nella prossima sessione: orologi, avversari, missioni e indizi alla portata del gruppo. */
-  proposte(sessione: Nota, scene: string[]): Proposta<Nota>[] {
+  proposte(sessione: Nota, scene: string[], citate: Nota[] = []): Proposta<Nota>[] {
     const { indice, tempo } = this.p,
       out: Proposta<Nota>[] = [];
     const legate = (n: Nota, id: string, inversa = false) =>
@@ -275,6 +299,10 @@ export class Sessioni {
       const verso = legate(nota, "porta_a").find((x) => portano.has(x));
       if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
     }
+    // Chi improvvisa non collega niente: contano i nomi scritti negli appunti dell'altra volta.
+    // Gli ultimi nominati sono dove si è rimasti, e vengono prima di un antagonista qualsiasi.
+    for (const nota of citate.slice(-RIMASTI))
+      out.push({ nota, perche: "dalla sessione precedente", scena: "", peso: 51 });
     return scegliProposte(
       out.filter((x) => !nonCePiu(x.nota.fm.stato)),
       { note: new Set(inGioco), scene },

@@ -1,5 +1,6 @@
 // SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa. Senza Atlas, `pf` tiene
 // i punti ferita di ognuno e `turni` l'ordine.
+import { conta } from "./bottino";
 import { tira } from "./dadi";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -29,10 +30,20 @@ export function combattenti(d: Dati): Combattente[] {
   });
 }
 
-/** «Goblin x3» → Goblin, 3. Anche «Goblin x2d4». */
+/** «un ogre»; «il» e «la» possono far parte di un soprannome. */
+const UNO = /^(?:un['’]\s*|un[oa]?\s+)(?=\p{L})/iu;
+/** «2d4 goblin». */
+const DADI_DAVANTI = /^(\d{0,2}d\d{1,3}(?:\s*[+-]\s*\d{1,2})?)\s+(?=\p{L})/iu;
+/** «Goblin x3», «3 goblin», «tre goblin» → 3. Anche «Goblin x2d4» e «2d4 goblin». */
 export function leggiQuanti(scritto: string): { nome: string; quanti: string } {
   const m = QUANTI.exec(scritto.trim());
-  if (!m) return { nome: scritto.trim(), quanti: "1" };
+  if (!m) {
+    const t = scritto.trim(),
+      d = DADI_DAVANTI.exec(t);
+    if (d) return { nome: t.slice(d[0].length), quanti: d[1]!.replace(/\s+/g, "").toLowerCase() };
+    const { nome, quanti } = conta(t);
+    return quanti > 0 ? { nome: nome.replace(UNO, ""), quanti: String(quanti) } : { nome: t, quanti: "1" };
+  }
   const quanti = m[2]!.replace(/\s+/g, "").toLowerCase();
   return { nome: m[1]!.trim(), quanti: /^0+$/.test(quanti) ? "1" : quanti };
 }

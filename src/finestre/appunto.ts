@@ -11,26 +11,17 @@ export class FinestraAppunto extends Modal {
     super(p.app);
   }
   onOpen() {
-    const { p, contentEl: el } = this,
-      s = p.indice.ultimaSessione();
+    const { p, contentEl: el } = this;
+    let s = p.indice.ultimaSessione();
     this.setTitle("Appunto rapido");
-    if (!s) {
-      el.createEl("p", {
-        text: "Gli appunti sono salvati nella sessione in corso. Non è ancora presente una sessione.",
-      });
-      const b = el.createEl("button", { text: "Crea la prima sessione", cls: "mod-cta" });
-      b.onclick = () => {
-        this.close();
-        void p.sessioni.nuova();
-      };
-      return;
-    }
     const form = el.createEl("form", { cls: "gdr gdr-appunto" }),
       campo = form.createEl("textarea", {
         attr: { "aria-label": "Appunto", placeholder: "Es. Livia mente sulla chiave", rows: "4" },
       });
     campo.value = this.testo;
-    form.createEl("small", { text: `Salvato in «${s.nome}». I nomi delle note diventano collegamenti.` });
+    form.createEl("small", {
+      text: `${s ? `Salvato in «${s.nome}».` : "Salvando si crea la prima sessione."} I nomi delle note diventano collegamenti.`,
+    });
     const righe = form.createDiv({ cls: "gdr-riga" }),
       salva = righe.createEl("button", { text: "Salva", cls: "mod-cta", type: "submit" }),
       altro = righe.createEl("button", { text: "Salva e scrivi un altro", type: "button" });
@@ -39,6 +30,9 @@ export class FinestraAppunto extends Modal {
       if (!t) return void campo.focus();
       salva.disabled = altro.disabled = true;
       try {
+        // Chi improvvisa comincia da qui: la sessione nasce senza portarlo via da quello che sta facendo.
+        s ??= await p.sessioni.improvvisa();
+        if (!s) return;
         await p.sessioni.annota(s, t);
         // Si svuota solo a cosa fatta: se la scrittura non riesce, il testo è ancora lì.
         campo.value = "";

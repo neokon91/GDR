@@ -30,7 +30,7 @@ Sotto ogni avversario sono elencati i punti ferita di ciascun esemplare: `-7` so
 
 ## Appunto rapido
 
-Il comando «Appunto rapido nella sessione in corso» apre un campo di testo da qualunque nota. L'appunto è salvato nell'ultima sessione, senza aprirla, e i nomi delle note diventano collegamenti.
+Il comando «Appunto rapido nella sessione in corso» apre un campo di testo da qualunque nota. L'appunto è salvato nell'ultima sessione, senza aprirla, e i nomi delle note diventano collegamenti. Se non esiste una sessione, viene creata al salvataggio.
 
 - **Barra di navigazione:** da Obsidian 1.16, in «Impostazioni → Interfaccia → Navigazione», è possibile aggiungere il comando alla barra in basso.
 - **Schermata Home, iOS:** nelle impostazioni del plugin, «Collegamenti per il telefono» copia l'indirizzo. Nell'app Comandi rapidi si crea un comando con l'azione «Apri URL», si incolla l'indirizzo e si sceglie «Aggiungi a schermata Home».

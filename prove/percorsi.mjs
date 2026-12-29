@@ -3475,6 +3475,75 @@ prova("una segnalazione mostra i dati tecnici, e niente del mondo", async () => 
   await dentro(() => app.setting.close());
 });
 
+prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano la volta dopo", async () => {
+  const { dentro, qui, leggi, attendi, nota, pagina } = o;
+  // Una campagna appena nata, senza sessioni: il primo appunto le crea la sua.
+  await dentro(async (n) => {
+    n.schermo ??= {};
+    n.schermo.campagna = n.campagne.attiva()?.file.path ?? "";
+    const f = await n.note.crea("campagna", "Improvvisata", { stato: "in corso" });
+    await new Promise((ok) => setTimeout(ok, 1200));
+    await n.campagne.scegli(f.path);
+  });
+  await attendi(1000);
+  assert.equal(await dentro((n) => n.indice.ultimaSessione()), null);
+  await dentro((n) => n.daFuori.appunto.fai("La guardia Tolo li porta alla taverna del Gatto Verde"));
+  const campo = pagina.getByLabel("Appunto", { exact: true });
+  assert.match(await campo.inputValue(), /Gatto Verde/);
+  await campo.press("Enter");
+  await campo.waitFor({ state: "detached" });
+  await attendi(1500);
+  const prima = await dentro((n) => n.indice.ultimaSessione().file.path);
+  assert.match(await leggi(prima), /La guardia Tolo li porta/);
+  assert.notEqual(await dentro(() => app.workspace.getActiveFile()?.path), prima);
+
+  await nota(prima.split("/").pop().replace(".md", ""));
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
+  const riga = (nome) => qui(".gdr-riga", { has: pagina.locator("b", { hasText: nome }) }).first();
+  assert.doesNotMatch(await riga("Tolo").innerText(), /luogo/);
+  await riga("Tolo").getByRole("button", { name: "personaggio" }).click();
+  await attendi(1200);
+  await riga("Gatto Verde").getByRole("button", { name: "luogo" }).click();
+  await attendi(1500);
+  assert.match(await leggi(prima), /\[\[Tolo\]\] li porta alla taverna del \[\[Gatto Verde\]\]/);
+  await dentro((n) => n.sessioni.nuova());
+  const proposte = qui(".gdr-sezione", { hasText: "Proposte dal mondo" }).first();
+  await proposte.locator(".gdr-proposta", { hasText: "Gatto Verde" }).waitFor();
+  assert.match(await proposte.innerText(), /Gatto Verde\s+dalla sessione precedente/);
+
+  // «3 goblin» e «un ogre» si scrivono così, e chi non ha un valore si dice.
+  const chi = await dentro(async (n) => {
+    const f = await n.note.crea("scontro", "Alla spicciolata");
+    await new Promise((ok) => setTimeout(ok, 800));
+    for (const x of ["3 lupi", "un ogre", "due Cosi Strani"]) await n.scontri.schieraScritto(f.path, x);
+    return app.vault.read(f);
+  });
+  assert.match(chi, /nome: Lupo\n\s+quanti: "3"/);
+  assert.match(chi, /nome: Ogre\n\s+quanti: "1"/);
+  assert.match(chi, /nome: Cosi Strani\n\s+quanti: "2"/);
+  const ignoti = await dentro(async (n) => {
+    const gioco = n.dati.gioco;
+    n.dati.gioco = "dnd55";
+    await n.salva();
+    const s = n.indice.ultimaSessione();
+    await n.note.cambiaFm(n.note.file("Scontri/Alla spicciolata.md"), (fm) => void (fm.esito = "Vittoria"));
+    await n.note.cambiaFm(s.file, (fm) => void (fm.in_gioco = ["[[Alla spicciolata]]"]));
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const g = await n.chiusure.guadagni(n.indice.ultimaSessione(), {});
+    n.dati.gioco = gioco;
+    await n.salva();
+    return g.ignoti.map((x) => x.chi);
+  });
+  assert.deepEqual(ignoti, [["Cosi Strani"]]);
+  await dentro(async (n) => {
+    for (const s of n.indice.alTavolo("sessione")) await app.vault.delete(s.file);
+    await app.vault.delete(n.note.file("Scontri/Alla spicciolata.md"));
+    if (n.schermo.campagna) await n.campagne.scegli(n.schermo.campagna);
+    await app.vault.delete(n.note.file("Campagne/Improvvisata.md"));
+  });
+  await attendi(800);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

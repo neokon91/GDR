@@ -13,10 +13,13 @@ export function PossonoSalire({ p, chi }: { p: Nucleo; chi: Nota[] }) {
     return a ? [{ n, a }] : [];
   });
   if (!salgono.length) return null;
+  const per = new Map<number, string[]>();
+  for (const { n, a } of salgono) per.set(a, [...(per.get(a) ?? []), n.nome]);
   return (
     <div class="gdr-riga gdr-livello">
       <span>
-        <Icona nome="chevrons-up" /> {salgono.map(({ n, a }) => `${n.nome} può salire al ${a}`).join(", ")}.
+        <Icona nome="chevrons-up" />{" "}
+        {[...per].map(([a, nomi]) => `Livello ${a} disponibile per ${nomi.join(", ")}`).join(". ")}.
       </span>
       <button class="gdr-piccolo" onClick={() => void sali(p, salgono)}>
         {salgono.length > 1 ? "Salgono" : "Sale"}

@@ -39,6 +39,12 @@ export function NelleSchede({ p, nota, dati }: { p: Nucleo; nota: Nota; dati: Da
           {x.aTesta ? " a testa" : chi.length > 1 && `, ${conMigliaia(Math.floor(x.quanti / chi.length))} a testa`}
         </p>
       ))}
+      {g.ignoti.map((x) => (
+        <p key={x.nota.file.path} class="gdr-piano">
+          <LinkNota p={p} nota={x.nota} da={nota.file.path} /> Esperienza non calcolata per {x.chi.join(", ")}: grado di
+          sfida assente.
+        </p>
+      ))}
       {g.monete.map((x) => (
         <p key={x.nota.file.path + x.somma.che}>
           <LinkNota p={p} nota={x.nota} da={nota.file.path} /> {conMigliaia(x.somma.quante)} {x.somma.che} nella cassa

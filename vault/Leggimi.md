@@ -91,7 +91,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Diramazioni delle missioni:** per ogni missione si indicano quelle che si aprono in caso di successo o di fallimento.
 - **Schema delle scene:** rappresenta le scene e gli indizi che le collegano. Ogni scena deve citare un `[[luogo]]` o una `[[persona]]`. Sono evidenziate in rosso le scene irraggiungibili e in arancione quelle con un solo indizio.
 - **Condivisione:** «Condividi con un master» esporta l'avventura nella cartella `Documenti`. Per importarla si usa il comando «Importa un'avventura».
-- **Scontri:** i partecipanti si aggiungono con la sintassi `goblin x3` o `lupo x2d4`. «Suggerisci avversari» propone gruppi in base a terreno e livello. Con D&D 5.5e è calcolata la difficoltà.
+- **Scontri:** i partecipanti si aggiungono scrivendo `3 goblin`, `goblin x3` o `2d4 lupi`. «Suggerisci avversari» propone gruppi in base a terreno e livello. Con D&D 5.5e è calcolata la difficoltà.
 - **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` esegue un tiro, `[[Altra tabella]]` rimanda a un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` inseriscono elementi del mondo.
 - **Missioni:** sono visibili anche in Atlas e restano nascoste ai giocatori finché non cambia lo stato.
 - **Stampa:** genera un riepilogo per il master nella cartella `Riepiloghi`.

@@ -72,3 +72,47 @@ export function comeSiChiama(nome: string): string {
   const parole = nome.split(/\s+/);
   return parole.find((x, i) => i === parole.length - 1 || !TITOLI.test(x)) ?? nome;
 }
+
+const MESTIERI =
+  /^(guardia|oste|ostessa|locandier[ea]|fabbro|mercante|mago|maga|strega|stregone|ladr[oa]|bandit[oa]|soldato|cavaliere|sacerdote|sacerdotessa|monac[oa]|pescator[ea]|cacciator[ea]|contadin[oa]|medico|guaritor[ea]|guaritrice|erborista|barcaiol[oa]|cocchiere|spia|messagger[oa]|scriba|notaio|giudice|carceriere|capo|figli[oa]|marito|moglie|amic[oa]|cugin[oa]|nan[oa]|elf[oa]|orc[oa]|halfling|gnom[oa]|serv[oa]|minator[ei]|bambin[oa]|ragazz[oa]|uomo|donna)$/i;
+const POSTI =
+  /^(taverna|locanda|osteria|città|cittadina|villaggio|paese|borgo|castello|fortezza|rocca|torre|tempio|santuario|abbazia|monastero|porto|isola|bosco|foresta|valle|monte|montagna|passo|lago|fiume|palude|deserto|miniera|grotta|caverna|rovine|cripta|tomba|piazza|via|strada|ponte|mulino|fattoria|bottega|quartiere|regno|regione|mare|baia|cala)$/i;
+const GENTE =
+  /^(gilda|ordine|casata|casa|setta|culto|compagnia|banda|clan|tribù|consiglio|confraternita|congrega|famiglia|esercito|legione|corporazione)$/i;
+const COSE =
+  /^(spada|pugnale|ascia|arco|lancia|scudo|elmo|corona|anello|amuleto|medaglione|libro|tomo|mappa|chiave|bastone|bacchetta|pozione|gemma|pietra|reliquia|nave|barca|lama|mantello|calice)$/i;
+/** Ci si va: «arrivano a», «tornano verso», «partono per». */
+const SI_VA =
+  /(?:^|[^\p{L}])(?:arriv|giung|torn|v(?:a|anno)(?![\p{L}])|viaggi|part|entr|raggiung|fugg|scapp|naviga|cammin|dirig|sbarc|approd|resta|dorm|ripos)\p{L}*(?:\s+(?:di nuovo|subito|tutti|insieme|dritti))?(?:\s+(?:a|ad|in|verso|per|da|fino a|presso))?\s+$/iu;
+
+/**
+ * Che cos'è, da come se ne parla: «la guardia Tolo» è un personaggio, «la taverna del Gatto Nero» e «arrivano a Borgofosco»
+ * sono luoghi. Vuoto, se le parole attorno non lo dicono.
+ */
+export function cheCose(nome: string, righe: string[]): "personaggio" | "luogo" | "fazione" | "oggetto" | "" {
+  const prima = nome.split(/\s+/)[0]!;
+  const di = (x: string) =>
+    TITOLI.test(x) || MESTIERI.test(x)
+      ? "personaggio"
+      : POSTI.test(x)
+        ? "luogo"
+        : GENTE.test(x)
+          ? "fazione"
+          : COSE.test(x)
+            ? "oggetto"
+            : "";
+  // «Torre dei Corvi», «Capitana Vesna»: lo dice il nome.
+  if (prima !== nome && di(prima)) return di(prima);
+  for (const r of righe)
+    for (let i = r.indexOf(nome); i >= 0; i = r.indexOf(nome, i + 1)) {
+      if (/\p{L}/u.test(r[i - 1] ?? "") || /\p{L}/u.test(r[i + nome.length] ?? "")) continue;
+      const davanti = r.slice(0, i),
+        parola =
+          /([\p{L}]+)\s+(?:(?:di|del|dello|della|dei|degli|delle)\s+|(?:dell|d)['’]\s*)?$/u.exec(davanti)?.[1] ?? "";
+      // «la moglie di Arpi»: chi è la moglie si sa, chi è Arpi quasi: una persona anche lui.
+      const detto = di(parola);
+      if (detto) return detto;
+      if (SI_VA.test(davanti)) return "luogo";
+    }
+  return "";
+}

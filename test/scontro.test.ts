@@ -16,6 +16,12 @@ test("scontro: chi c'è e quanti, anche coi dadi", () => {
   assert.deepEqual(leggiQuanti("Goblin capo × 2d4 + 1"), { nome: "Goblin capo", quanti: "2d4+1" });
   assert.deepEqual(leggiQuanti("Lupo xd6"), { nome: "Lupo", quanti: "d6" });
   assert.deepEqual(leggiQuanti("Lupo x0"), { nome: "Lupo", quanti: "1" });
+  assert.deepEqual(leggiQuanti("2 Goblin"), { nome: "Goblin", quanti: "2" });
+  assert.deepEqual(leggiQuanti("Tre lupi"), { nome: "lupi", quanti: "3" });
+  assert.deepEqual(leggiQuanti("2d4 + 1 topi"), { nome: "topi", quanti: "2d4+1" });
+  assert.deepEqual(leggiQuanti("un ogre"), { nome: "ogre", quanti: "1" });
+  assert.deepEqual(leggiQuanti("La Rossa"), { nome: "La Rossa", quanti: "1" });
+  assert.deepEqual(leggiQuanti("Seinere"), { nome: "Seinere", quanti: "1" });
   assert.deepEqual(leggiQuanti(" Max "), { nome: "Max", quanti: "1" });
   assert.equal(leggiQuanti(" x3").nome, "");
   assert.equal(cambiaQuanti("3", 1), "4");

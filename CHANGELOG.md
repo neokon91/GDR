@@ -8,6 +8,12 @@ In preparazione.
 
 - «Segnala un problema», nelle impostazioni: apre un modulo su GitHub con versioni e dispositivo già compilati, senza nomi o testi delle note.
 
+- Appunto rapido: funziona anche senza una sessione, che viene creata al salvataggio. Il testo ricevuto da un collegamento del telefono non si perde più.
+- Nomi nuovi: il tipo di nota si ricava dalle parole vicine, per esempio «la guardia Tolo» o «la taverna del Gatto Nero». Gli altri tipi restano disponibili con «Altro».
+- La preparazione propone anche personaggi, luoghi, fazioni e oggetti citati nella sessione precedente.
+- Scontri: i partecipanti si possono scrivere come `3 goblin`, `tre lupi`, `un ogre` o `2d4 topi`, oltre a `goblin x3`.
+- Alla chiusura della sessione sono indicati gli avversari esclusi dal calcolo dell'esperienza perché privi di grado di sfida.
+
 **Correzioni**
 
 - «Rimasto in sospeso» considerava solo la sessione precedente. Ora segreti e indizi non scoperti restano nell'elenco finché non sono ripresi o esclusi; le scene non giocate, per tre sessioni. Accanto a ciascuna voce è indicata la sessione di provenienza.
@@ -15,6 +21,7 @@ In preparazione.
 - Ogni nuova sessione apriva una scheda in più. Ora prende il posto della precedente.
 - Nella scheda di un'avventura sono visibili le ultime quattro sessioni; le altre sono richiudibili.
 - «Primi passi» restava visibile anche a campagna avviata.
+- Nella Home, il livello di un personaggio senza classe era un numero senza etichetta.
 
 ## 0.11.0
 
