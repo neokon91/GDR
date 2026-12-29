@@ -356,6 +356,12 @@ const campoGenere = (generi: Genere[], domanda: string): Campo => ({
   base: true,
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
 });
+/**
+ * Se i giocatori possono leggere un campo. Oltre a quelli riservati resta fuori il ruolo di un personaggio nella storia:
+ * «antagonista» direbbe da che parte sta prima che lo scoprano.
+ */
+export const pubblico = (tipo: string, c: Campo): boolean =>
+  !c.segreto && !(tipo === "personaggio" && c.chiave === "genere");
 /** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
 export const riguarda = (c: Campo, che: string[]): boolean => {
   const no = c.per.filter((x) => x.startsWith("-")),

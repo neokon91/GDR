@@ -1,5 +1,4 @@
 import { Notice, PluginSettingTab, requestUrl, Setting } from "obsidian";
-import { ASPETTI } from "./cuore/sito";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
@@ -148,18 +147,8 @@ export class Impostazioni extends PluginSettingTab {
         }),
       );
     new Setting(el)
-      .setName("Aspetto del sito dei giocatori")
-      .setDesc("Applicato al prossimo aggiornamento del sito.")
-      .addDropdown((d) => {
-        for (const [id, a] of Object.entries(ASPETTI)) d.addOption(id, a.nome);
-        d.setValue(p.dati.aspettoSito).onChange((v) => {
-          p.dati.aspettoSito = v;
-          void p.salva();
-        });
-      });
-    new Setting(el)
       .setName("Sezioni richiuse")
-      .setDesc("Home, sessione e schermo del master ricordano quali sezioni sono aperte.")
+      .setDesc("Home e sessione ricordano quali sezioni sono aperte.")
       .addButton((b) =>
         b.setButtonText("Ripristina").onClick(async () => {
           p.dati.ripiegate = {};
@@ -216,7 +205,7 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Collegamenti per il telefono")
       .setClass("gdr-a-capo")
       .setDesc("Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.");
-    for (const [id, x] of Object.entries(p.daFuori).filter(([id]) => id !== "home"))
+    for (const [id, x] of Object.entries(p.daFuori).filter(([id, x]) => id !== "home" && x.nome))
       daFuori.addButton((b) =>
         b
           .setButtonText(x.nome)

@@ -24,15 +24,13 @@ La linguetta «Gioca» raccoglie appunti, personaggi in scena, scene, scontri e 
 
 I titoli delle sezioni le richiudono e le riaprono: la scelta è conservata per le sessioni successive. «Improvvisa» e «Tabelle» sono inizialmente richiuse. _Impostazioni → GDR Nucleo → Sezioni richiuse_ ripristina la disposizione iniziale.
 
-## Schermo del master
+## Regole e valori del gruppo
 
-Lo schermo del master riunisce regole, condizioni, valori del gruppo, orologi, viaggio e tabelle.
+![Gruppo, regole fissate e condizioni](immagini/regole.webp)
 
-![Schermo del master](immagini/schermo-master.webp)
-
-- Le regole e le note cercate restano fissate nella pagina.
-- I punti ferita accettano un valore assoluto o una variazione, per esempio `-7` o `+5`.
-- «Riquadri» seleziona le sezioni visibili; «Stampa» genera un foglio A5.
+- **Il gruppo:** punti ferita e valori di uso frequente. I punti ferita accettano un valore assoluto o una variazione, per esempio `-7` o `+5`.
+- **Regole e note:** le voci cercate restano fissate da una sessione all'altra. «Stampa» genera fogli A5 con regole e condizioni.
+- **Condizioni:** un clic ne mostra il testo.
 
 ## Dadi e catalogo nelle note
 

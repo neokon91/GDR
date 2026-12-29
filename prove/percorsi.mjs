@@ -2191,8 +2191,8 @@ prova("sulla mappa dei giocatori ci sono solo i luoghi pubblicati e la strada fa
   await pagina.bringToFront();
 });
 
-prova("lo schermo del master tiene regole e note, aggiorna i PF e si stampa", async () => {
-  const { dentro, attendi, pagina } = o;
+prova("«Gioca» tiene regole e note fissate, aggiorna i PF del gruppo e si stampa", async () => {
+  const { dentro, attendi, pagina, qui } = o;
   const prima = await dentro(async (n) => {
     app.openWithDefaultApp = () => {};
     n.schermo.prima = n.dati.gioco;
@@ -2204,15 +2204,22 @@ prova("lo schermo del master tiene regole e note, aggiorna i PF e si stampa", as
     await n.agganci.aMano(eroe, "pf_max", 30);
     await n.agganci.aMano(n.indice.nota(eroe.file.path), "pf", 20);
     await n.note.crea("personaggio", "Oste da fissare", { in_breve: "Sa tutto di tutti" });
-    app.commands.executeCommandById("gdr-nucleo:master");
+    // Il collegamento che sul telefono apriva lo schermo del master porta qui.
+    const s = await n.note.crea("sessione", "Serata con le regole", { numero: 995 });
+    await new Promise((ok) => setTimeout(ok, 1200));
+    await n.daFuori.master.fai("");
+    if (app.workspace.getActiveFile()?.path !== s.path) await n.note.apri(s);
     return { eroe: eroe.nome, path: eroe.file.path };
   });
-  const s = pagina.locator(".gdr-master");
+  await attendi(1500);
+  const s = qui(".gdr-sessione");
+  assert.equal(await s.locator('[role="tab"][aria-selected="true"]').innerText(), "Gioca");
   await s.getByRole("button", { name: "Fissa le regole più usate" }).click();
   await s.locator(".gdr-fissata", { hasText: "Copertura" }).first().waitFor();
   await s.getByLabel("Cerca una regola o una nota da fissare").fill("Oste da fiss");
   await s.locator(".gdr-risultati button", { hasText: "Oste da fissare" }).click();
   await s.locator(".gdr-fissata[open]", { hasText: "Sa tutto di tutti" }).waitFor();
+  await apriSezione("Condizioni");
   await s.getByRole("button", { name: "Prono", exact: true }).click();
   await s.locator(".gdr-voce-testo", { hasText: "strisciare" }).waitFor();
   const pf = s.getByLabel(`PF di ${prima.eroe}`);
@@ -2247,7 +2254,7 @@ prova("lo schermo del master tiene regole e note, aggiorna i PF e si stampa", as
   await s.locator("th", { hasText: "Armatura" }).waitFor();
   assert.equal(await s.locator(".gdr-fissata").count(), 1);
   await dentro(async (n) => {
-    app.workspace.getLeavesOfType("gdr-master").forEach((l) => l.detach());
+    await app.vault.delete(n.note.file("Sessioni/Serata con le regole.md"));
     n.dati.gioco = n.schermo.prima;
     await n.config.carica();
   });
@@ -3321,6 +3328,87 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
   await dentro(async (n) => {
     for (const x of ["Sera A", "Sera B"]) await app.vault.delete(n.note.file(`Sessioni/${x}.md`));
   });
+});
+
+prova("da un posto solo si pubblica per i giocatori, e niente dice più del dovuto", async () => {
+  const { dentro, qui, leggi, pagina, attendi, nota } = o;
+  const finestra = pagina.locator(".modal"),
+    sito = async () => leggi(await dentro((n) => n.sito.genera(false)));
+  await dentro(async (n) => {
+    app.openWithDefaultApp = () => {};
+    await n.note.crea("personaggio", "Ettore Vanni", {
+      genere: "antagonista",
+      in_breve: "Notaio del porto",
+      aliases: ["il Pesatore"],
+      svelata: true,
+    });
+    await n.note.crea("missione", "Il registro bruciato", {
+      status: "open",
+      obiettivo: "Trovare il registro",
+      rewards: "80 mo",
+      gancio: "Vanni paga due volte",
+      affidata_da: ["[[Ettore Vanni]]"],
+    });
+    const corpo =
+      'scene:\n  - testo: "[[Ettore Vanni|il Pesatore]] scappa dai moli"\n    fatta: true\ngiocatori:\n  - "[[Ettore Vanni|il Pesatore]] ci deve dei soldi"\n';
+    await n.note.crea("sessione", "Sera del diario", { numero: 985, svelata: true }, corpo);
+  });
+  await attendi(1500);
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:giocatori"));
+  await finestra.getByLabel("Pubblica Il registro bruciato").check();
+  await finestra.getByRole("button", { name: "Mostra sullo schermo" }).waitFor();
+  await pagina.keyboard.press("Escape");
+  await attendi(1000);
+  let h = await sito();
+  assert.match(h, /Bacheca delle missioni[\s\S]*Il registro bruciato<\/a> Trovare il registro/);
+  assert.match(h, /Da Ettore Vanni · Ricompensa: 80 mo/);
+  assert.doesNotMatch(h, /paga due volte/);
+  // Chi è il Pesatore non lo dice nemmeno il collegamento, e di Vanni non si sa che è l'antagonista.
+  assert.match(h, /<li>il Pesatore scappa dai moli/);
+  assert.doesNotMatch(h, /antagonista/);
+  assert.ok(!h.includes("Diario dei giocatori"));
+
+  await nota("Sera del diario");
+  await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
+  await qui("label", { hasText: "Pubblica nel diario del sito" }).locator("input").check();
+  await attendi(1200);
+  h = await sito();
+  assert.match(h, /id="diario"[\s\S]*il Pesatore ci deve dei soldi/);
+
+  // Il libro: tutto per chi conduce, solo il pubblicato per gli altri.
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:libro"));
+  await finestra.getByLabel("Al tavolo").check();
+  await finestra.getByRole("button", { name: "Crea il libro" }).click();
+  await finestra.waitFor({ state: "detached", timeout: 60000 });
+  await dentro((n) => n.libro.genera({ giocatori: true, famiglie: ["Abitanti", "Al tavolo"] }, false));
+  const mondo = await dentro((n) => n.dati.mondo),
+    tutto = await leggi(`Documenti/${mondo} - libro.html`),
+    loro = await leggi(`Documenti/${mondo} - libro per i giocatori.html`);
+  assert.match(tutto, /Riservato al master[\s\S]*paga due volte/);
+  assert.match(tutto, /Personaggio, antagonista/);
+  assert.match(loro, /Ettore Vanni/);
+  assert.doesNotMatch(loro, /Riservato al master|antagonista|paga due volte/);
+  await dentro((n) => app.vault.delete(n.note.file("Sessioni/Sera del diario.md")));
+});
+
+prova("a una domanda si può rispondere con un suggerimento, e una tabella propria prende il suo posto", async () => {
+  const { dentro, qui, leggi, attendi, nota } = o;
+  await dentro((n) => n.note.crea("luogo", "Cava Muta", { genere: "rovina" }));
+  await attendi(1200);
+  await nota("Cava Muta");
+  await qui(".gdr-domanda button[aria-label^='Suggerimenti']").first().click();
+  const scelto = qui(".gdr-idee > button").first(),
+    detto = await scelto.innerText();
+  await scelto.click();
+  await attendi(1200);
+  assert.ok((await leggi("Luoghi/Cava Muta.md")).includes(detto.slice(0, 12)));
+  const mie = await dentro(async (n) => {
+    await n.note.crea("tabella", "Luogo, atmosfera", {}, "Odore di ferro mio\n");
+    await new Promise((ok) => setTimeout(ok, 1200));
+    return n.carattere.alcune("luogo", "atmosfera", 3);
+  });
+  assert.deepEqual(mie, ["Odore di ferro mio"]);
+  await dentro((n) => app.vault.delete(n.carattere.tabella("atmosfera", "luogo").file));
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

@@ -11,18 +11,26 @@ Schermate più leggere: in vista le azioni principali, il resto a un clic. Campi
 - «Primi passi», nella Home di un mondo nuovo: cinque operazioni, dalla prima nota alla prima sessione, ciascuna con il collegamento alla schermata giusta. Il riquadro scompare al termine.
 - «Rimasto in sospeso», nella preparazione della sessione: scene non giocate, segreti e indizi non scoperti e ricompense non assegnate della sessione precedente si riprendono con un clic.
 - Soprannomi: un campo per gli altri nomi di una nota, riconosciuti dalla ricerca e negli appunti. I risultati indicano il nome che ha prodotto la corrispondenza.
+- «Per i giocatori», nel menu «⋯» della Home e della sessione: sito, bacheca delle missioni, secondo schermo, pagine personali e carte in un'unica finestra. L'aspetto del sito si sceglie qui e non più nelle impostazioni.
+- Bacheca delle missioni: quelle disponibili o attive, scelte dal master, nel sito, sul secondo schermo o in chat.
+- Diario dei giocatori: gli appunti dei giocatori di una sessione si possono pubblicare nel sito.
+- Libro del mondo: tutte le note in un volume con copertina, indice e cronologia, da stampare o salvare in PDF. È disponibile in due edizioni, per il master e per i giocatori.
+- Suggerimenti: accanto alle domande delle schede, tre risposte di esempio fra cui scegliere. Una nota di tipo Tabella con il nome del tipo e del campo, per esempio «Luogo, atmosfera», le sostituisce con le proprie.
 - Il riassunto per i giocatori riporta chi sono i personaggi citati, se già pubblicati.
 - Sito dei giocatori: «Personaggi incontrati» elenca i personaggi citati nelle sessioni pubblicate, dai più recenti, con descrizione breve e sessione.
 - La preparazione avvisa quando le scene in programma superano quelle giocabili in una serata.
 - «Aggiungi»: un solo pulsante in ogni scheda, con ricerca, per note collegate, campi, immagini, mappe e orologi. Sostituisce «Crea o collega», «Da scrivere» e «Aggiungi». Accanto compaiono al massimo tre proposte, scelte fra ciò che manca. Un campo si apre nella sua linguetta, pronto da compilare.
 - Menu «⋯» per le azioni meno frequenti in schede, Home, sessione, scontri, avventure, gruppo e mappe a esagoni.
-- Sezioni richiudibili in Home, sessione e schermo del master. La disposizione è conservata e si ripristina dalle impostazioni.
+- Lo schermo del master è unito a «Gioca»: punti ferita del gruppo, regole fissate e condizioni sono sezioni della sessione. I collegamenti già salvati sul telefono restano validi.
+- Sezioni richiudibili in Home e sessione. La disposizione è conservata e si ripristina dalle impostazioni.
 - Le note già avviate mostrano una domanda alla volta. Nelle linguette i temi vuoti sono ridotti al nome.
 - «Crea» elenca i tipi principali e quelli in uso; gli altri si aprono con «Altri tipi».
 - Impostazioni divise per argomento.
 
 **Correzioni**
 
+- Il sito dei giocatori mostrava il ruolo nella storia dei personaggi pubblicati, per esempio «antagonista».
+- Un personaggio citato con un soprannome era riconoscibile dal collegamento nel sito e nelle pagine personali.
 - Una scena riformulata nell'avventura restava con il testo precedente nella sessione già preparata: risultava estranea all'avventura ed era proposta di nuovo.
 - Un campo che si legge nella parte alta della scheda, scelto dalla parte bassa, non si apriva.
 

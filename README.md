@@ -16,12 +16,12 @@ GDR comprende un plugin dedicato (`gdr-nucleo`), un catalogo dell'SRD 5.2.1 in i
 
 ## Funzionalità
 
-- **Worldbuilding:** 25 tipi di nota con campi e relazioni specifici, cronologia, calendario personalizzabile, mappa dei rapporti, stemmi.
+- **Worldbuilding:** 25 tipi di nota con campi e relazioni specifici, cronologia, calendario personalizzabile, mappa dei rapporti, stemmi. Il mondo si può impaginare in un volume da stampare.
 - **Mappe:** piante di città generate, mappe a esagoni, importazione da [Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) con aggiornamento in entrambe le direzioni.
 - **Avventure:** missioni, scene e indizi, con uno schema che segnala le scene irraggiungibili. Le avventure si possono esportare per un altro master.
-- **Sessioni:** preparazione, appunti con collegamenti automatici, schermo del master, riassunto per i giocatori.
+- **Sessioni:** preparazione, appunti con collegamenti automatici, regole a portata di mano, riassunto per i giocatori.
 - **Tempo:** orologi di fazioni ed eventi, scadenze, festività, meteo. Più campagne possono condividere lo stesso mondo.
-- **Giocatori:** finestra per un secondo schermo, sito in un unico file HTML, documenti e carte da stampare. I campi riservati al master sono esclusi.
+- **Giocatori:** finestra per un secondo schermo, sito in un unico file HTML con bacheca delle missioni, documenti e carte da stampare. I campi riservati al master sono esclusi.
 - **D&D 5.5e:** creazione guidata dei personaggi, catalogo SRD, contenuti personalizzati, difficoltà degli scontri. È disponibile anche un modulo per Cairn; altri regolamenti si possono definire dalle impostazioni.
 
 ## Requisiti

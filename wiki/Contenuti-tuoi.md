@@ -10,7 +10,7 @@ Aprire «Catalogo» e scegliere «Aggiungi un contenuto».
 - **Altri contenuti:** incollare il testo e premere «Riconosci i dati nel testo». Le righe nel formato `Gittata: 18 m` compilano i campi corrispondenti.
 - **Varianti:** aprire una voce esistente e scegliere «Crea una variante». La voce originale non viene modificata.
 
-I contenuti aggiunti sono disponibili nella creazione dei personaggi, negli scontri, nello schermo del master e nelle carte da stampare.
+I contenuti aggiunti sono disponibili nella creazione dei personaggi, negli scontri, fra le regole fissate della sessione e nelle carte da stampare.
 
 ## Formato del testo
 

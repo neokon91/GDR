@@ -33,6 +33,8 @@ import { Salta } from "./salta";
 import { Bilancio, TracceDelGruppo } from "./aggiunte";
 import { ProveLunghe, TempoVero } from "./al-tavolo";
 import { InSospeso } from "./in-sospeso";
+import { FinestraGiocatori } from "../finestre/giocatori";
+import { GruppoInBreve, Regole } from "./a-portata";
 import { Incarichi } from "./incarichi";
 import { NelleSchede } from "./nelle-schede";
 import { SchermoDeiGiocatori } from "./platea";
@@ -102,22 +104,17 @@ export function useBlocco(p: Nucleo, path: string, blocco: string): Dati | null 
 
 export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
-  const [fase, setFase] = useState(p.sessioni.fase(path));
+  const [, ridisegna] = useState(0),
+    fase = p.sessioni.fase(path);
   const nota = p.indice.nota(path);
   if (errore) return <BloccoRotto errore={errore} />;
   if (!nota) return <p class="gdr-piano">Preparo la sessione…</p>;
   const props = leggiSessione(p, nota, dati);
   const apri = (k: Fase) => {
     p.sessioni.ricordaFase(path, k);
-    setFase(k);
+    ridisegna((n) => n + 1);
   };
   const strumenti: AltraAzione[] = [
-    {
-      icona: "layout-dashboard",
-      titolo: "Schermo del master",
-      sotto: "Regole, gruppo, orologi e tabelle in una pagina sola",
-      fai: () => void p.master.apri(),
-    },
     ...(p.contenuti.voci().length
       ? [
           {
@@ -128,6 +125,12 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
           },
         ]
       : []),
+    {
+      icona: "users-round",
+      titolo: "Per i giocatori",
+      sotto: "Sito, bacheca, schermo, pagine personali, carte",
+      fai: () => new FinestraGiocatori(p).open(),
+    },
     ...(!Platform.isPhone && !p.note.affiancata()
       ? [
           {
@@ -372,6 +375,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
         </div>
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
+      <GruppoInBreve p={p} />
       <TracceDelGruppo p={p} />
       <SchermoDeiGiocatori p={p} note={presenti} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />
@@ -408,6 +412,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
           ))}
         </Sezione>
       )}
+      <Regole p={p} />
       <div class="gdr-riga gdr-si-aprono">
         <ProveLunghe p={p} path={path} dati={dati} />
         <TempoVero p={p} />
@@ -518,7 +523,8 @@ function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: s
 const ULTIME = 3;
 
 /** Quello che si ricordano loro: si incolla dalla chat, e resta separato dagli appunti di chi conduce. */
-function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] }) {
+function DaiGiocatori(props: { p: Nucleo; nota: Nota; righe: string[]; diario: boolean }) {
+  const { p, nota, righe, diario } = props;
   const [t, setT] = useState(""),
     path = nota.file.path;
   const sposta = (riga: string, nelRiassunto: boolean) =>
@@ -551,6 +557,20 @@ function DaiGiocatori({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string
         <p class="gdr-piano">
           I nomi delle note diventano collegamenti. I testi dei giocatori restano separati dagli appunti del master.
         </p>
+      )}
+      {righe.length > 0 && (
+        <label class="gdr-riga">
+          <input
+            type="checkbox"
+            checked={diario}
+            onChange={(e) => {
+              const si = e.currentTarget.checked;
+              void p.note.cambiaBlocco(path, "sessione", (d) => void (si ? d.set("diario", true) : d.delete("diario")));
+            }}
+          />
+          Pubblica nel diario del sito
+          {diario && nota.fm.svelata !== true && <small>Visibile quando la sessione è pubblicata.</small>}
+        </label>
       )}
       {righe.map((r, i) => (
         <div key={i + r} class="gdr-voce gdr-nota">
@@ -639,7 +659,12 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
           )}
         </Sezione>
       )}
-      <DaiGiocatori p={p} nota={nota} righe={lista(dati.giocatori).map(testo).filter(Boolean)} />
+      <DaiGiocatori
+        p={p}
+        nota={nota}
+        righe={lista(dati.giocatori).map(testo).filter(Boolean)}
+        diario={dati.diario === true}
+      />
       <Sezione p={p} titolo="Orologi">
         <button onClick={() => p.tempo.chiedi()}>
           <Icona nome="hourglass" /> Avanza il tempo

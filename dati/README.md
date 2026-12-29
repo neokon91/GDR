@@ -14,6 +14,7 @@ File YAML letti dal plugin e dagli strumenti. Nessuno contiene testi di manuali 
 | `atlas/`                  | Modelli di statblock per Atlas VTT                                  |
 | `calendario.yaml`         | Calendario predefinito                                              |
 | `carattere.yaml`          | Tratti casuali dei personaggi                                       |
+| `spunti.yaml`             | Risposte di esempio alle domande delle schede, per tipo e campo     |
 | `generatori.yaml`         | Generatori di «Improvvisa»                                          |
 
 ## Regole

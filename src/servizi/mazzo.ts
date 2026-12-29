@@ -1,6 +1,6 @@
 // CARTE DA STAMPARE: quelle messe da parte, e come diventano un foglio. Restano finché non si tolgono.
 import { Notice } from "obsidian";
-import { leggibile } from "../cuore/modello";
+import { leggibile, pubblico } from "../cuore/modello";
 import { paginaCarte, type CartaDaGioco } from "../cuore/mazzo";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -67,7 +67,7 @@ export class Mazzo {
     if (!n || !tipo) return null;
     const righe = CAMPI.flatMap((k) => {
       const c = tipo.campi.find((x) => x.chiave === k),
-        v = c && !c.segreto ? leggibile(c, n.fm[k]) : "";
+        v = c && pubblico(n.tipo, c) ? leggibile(c, n.fm[k]) : "";
       return v ? [k === "in_breve" ? v : `**${c!.etichetta}:** ${v}`] : [];
     });
     const detto = this.p.sito.perTutti(await this.p.app.vault.cachedRead(n.file)).trim(),

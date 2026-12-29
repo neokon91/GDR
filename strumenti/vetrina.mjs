@@ -653,19 +653,39 @@ await foto("sessione", async () => {
   await attendi(1500);
   return scatto();
 });
-await foto("schermo-master", async () => {
+await foto("regole", async () => {
   await dentro(async (n) => {
     for (const x of ["Copertura", "Concentrazione", "Afferrare"]) {
       const v = n.contenuti.voci().find((y) => y.nome === x);
-      if (v) await n.master.fissa(`voce:${v.id}`);
+      if (v && !n.master.ha(`voce:${v.id}`)) await n.master.fissa(`voce:${v.id}`);
     }
+    n.dati.ripiegate = { ...n.dati.ripiegate, Condizioni: false, Scene: true };
+    await n.daFuori.master.fai("");
+  });
+  await attendi(2000);
+  await qui(".gdr-fissata", { hasText: "Copertura" }).locator("summary").click();
+  await dentro(() =>
+    [...document.querySelectorAll(".gdr-sessione .gdr-titolo")]
+      .find((x) => x.textContent.startsWith("Il gruppo"))
+      ?.scrollIntoView({ block: "start" }),
+  );
+  await attendi(500);
+  return scatto();
+});
+await foto("giocatori", async () => {
+  await dentro(async (n) => {
+    for (const x of n.indice.diTipo("missione").slice(0, 2))
+      await n.note.cambiaFm(x.file, (fm) => {
+        fm.status = "open";
+        fm.svelata = true;
+      });
   });
   await casa();
-  await comando("master");
-  await attendi(1200);
-  await dentro(() => app.workspace.getLeavesOfType("markdown").forEach((l) => l.detach()));
-  await attendi(800);
-  return scatto();
+  await comando("giocatori");
+  await attendi(900);
+  const una = await scatto(pagina.locator(".modal"));
+  await pagina.keyboard.press("Escape");
+  return una;
 });
 await foto("scontro", async () => {
   await dentro(async (n) => {
@@ -680,7 +700,6 @@ await foto("scontro", async () => {
     await n.scontri.schieraScritto("Scontri/Agguato ai magazzini.md", "Capo dei Banditi");
   });
   await attendi(1500);
-  await dentro(() => app.workspace.getLeavesOfType("gdr-master").forEach((l) => l.detach()));
   await nota("Agguato ai magazzini");
   return scatto();
 });
@@ -694,8 +713,7 @@ await foto("atlas", async () => {
 });
 await foto("scuro", async () => {
   await dentro(() => {
-    for (const t of ["atlas-vtt", "markdown", "gdr-master"])
-      app.workspace.getLeavesOfType(t).forEach((l) => l.detach());
+    for (const t of ["atlas-vtt", "markdown"]) app.workspace.getLeavesOfType(t).forEach((l) => l.detach());
     app.changeTheme("obsidian");
   });
   await casa();
@@ -777,6 +795,21 @@ await foto("storia", async () => {
   await dentro(() => document.getElementById("pagina").remove());
   await schermo(1180, 860);
   return [uno, due];
+});
+await foto("libro", async () => {
+  const dove = await dentro((n) =>
+    n.libro.genera({ giocatori: false, famiglie: n.libro.famiglie(false).map((f) => f.nome) }, false),
+  );
+  await inPagina(dove);
+  await dentro(() => {
+    const d = document.getElementById("pagina").contentDocument;
+    d.querySelector(".stampa").remove();
+    [...d.querySelectorAll(".capitolo > h2")].find((x) => x.textContent === "Personaggi").scrollIntoView();
+  });
+  await attendi(500);
+  const una = await scatto();
+  await dentro(() => document.getElementById("pagina").remove());
+  return una;
 });
 await foto("pagina-giocatore", async () => {
   await incantatore();

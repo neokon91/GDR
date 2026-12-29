@@ -2,7 +2,7 @@
 // solo da una nota pubblicata; di un'altra si vede l'immagine e basta.
 import { Notice, Platform } from "obsidian";
 import { carta as disegnaCarta } from "../cuore/carta";
-import { destinazione, eImmagine, leggibile } from "../cuore/modello";
+import { destinazione, eImmagine, leggibile, pubblico } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import type { Rovescia } from "../cuore/conto-alla-rovescia";
@@ -10,7 +10,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const VISTA_PLATEA = "gdr-platea";
-export type Cosa = "nota" | "mappa" | "documento" | "esagoni";
+export type Cosa = "nota" | "mappa" | "documento" | "esagoni" | "bacheca";
 export type Vetrina = {
   nome: string;
   sotto: string;
@@ -96,6 +96,14 @@ export class Platea {
       );
     this.p.avvisa();
   }
+  get bacheca(): boolean {
+    return this.ora?.cosa === "bacheca";
+  }
+  async mostraBacheca() {
+    this.ora = { path: "", cosa: "bacheca" };
+    if (!this.aperta || !Platform.isDesktopApp) await this.apri();
+    this.p.avvisa();
+  }
   togli() {
     this.ora = null;
     this.p.avvisa();
@@ -111,9 +119,10 @@ export class Platea {
     return nota ? { nota, cosa: this.ora!.cosa } : null;
   }
   async vetrina(): Promise<Vetrina | null> {
+    const vuota = { nome: "", sotto: "", frase: "", testo: "", immagine: "", carta: "", foglio: "" };
+    if (this.bacheca) return { ...vuota, nome: "Bacheca delle missioni", testo: this.p.bacheca.inTesto() };
     const { nota: n, cosa } = this.nota ?? {};
     if (!n || !cosa) return null;
-    const vuota = { nome: "", sotto: "", frase: "", testo: "", immagine: "", carta: "", foglio: "" };
     // Di un documento esce il foglio, anche se la nota non è pubblicata: è scritto apposta per loro.
     if (cosa === "documento") {
       const foglio = await this.p.documenti.foglio(n);
@@ -131,7 +140,7 @@ export class Platea {
     if (!svelata(n)) return immagine ? { ...vuota, immagine, carta } : null;
     const campo = (k: string) => {
       const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === k);
-      return c && !c.segreto ? leggibile(c, n.fm[k]) : "";
+      return c && pubblico(n.tipo, c) ? leggibile(c, n.fm[k]) : "";
     };
     // Una mappa vuole tutto lo schermo: i nomi che servono ci stanno sopra.
     if (carta) return { ...vuota, immagine, carta };

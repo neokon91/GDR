@@ -165,7 +165,9 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
     <Sezione p={p} titolo="Schermo dei giocatori">
       <div class="gdr-riga">
         <span>
-          {ora ? (
+          {platea.bacheca ? (
+            "Vedono la bacheca delle missioni."
+          ) : ora ? (
             <>
               Vedono <b>{ora.nota.nome}</b>
               {ora.cosa === "mappa" && ", la mappa"}
@@ -178,7 +180,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
             "È visibile solo il nome del mondo."
           )}
         </span>
-        {ora && (
+        {(ora || platea.bacheca) && (
           <button class="gdr-piccolo" onClick={() => platea.togli()}>
             Rimuovi
           </button>
@@ -197,7 +199,13 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
               aria-pressed={platea.mostrata(nota, cosa)}
               onClick={() => void platea.mostra(nota, cosa)}
             >
-              <Icona nome={{ esagoni: "hexagon", mappa: "map", nota: "image", documento: "scroll-text" }[cosa]} />{" "}
+              <Icona
+                nome={
+                  { bacheca: "scroll-text", esagoni: "hexagon", mappa: "map", nota: "image", documento: "scroll-text" }[
+                    cosa
+                  ]
+                }
+              />{" "}
               {nota.nome}
               {cosa === "mappa" && ", mappa"}
               {cosa === "esagoni" && ", esagoni"}
@@ -209,6 +217,11 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
           Elenca le note della sessione pubblicate o con un'immagine. Le altre si mostrano dalla rispettiva scheda, con
           «Mostra ai giocatori».
         </p>
+      )}
+      {!platea.bacheca && p.bacheca.avvisi().length > 0 && (
+        <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => void platea.mostraBacheca()}>
+          <Icona nome="scroll-text" /> Mostra la bacheca delle missioni
+        </button>
       )}
       {orologi.length + conti.length > 0 && (
         <div class="gdr-riga">

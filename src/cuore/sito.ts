@@ -3,7 +3,7 @@
 // testo entra solo la sezione «Per i giocatori»; i campi segreti e i legami non svelabili mai.
 import { STILE_FOGLIO } from "./foglio";
 import { carta, STILE_CARTA, type Carta } from "./carta";
-import { nomeFile } from "./modello";
+import { nomeFile, senzaLink } from "./modello";
 
 export type Pagina = {
   id: string;
@@ -25,6 +25,8 @@ export type Pagina = {
   foglio?: string;
   /** Di un personaggio che non è dei giocatori: come si presenta in una riga. */
   presenta?: string;
+  /** Di una sessione: quello che hanno scritto i giocatori, se chi conduce lo pubblica. */
+  diario?: string;
   /** L'immagine è uno stemma: si vede intera anche piccola. */
   stemma?: boolean;
 };
@@ -206,6 +208,28 @@ export function html(md: string, trova: (link: string) => string | null): string
   return out.join("\n");
 }
 
+/** Una missione in bacheca: disponibile, o già accettata. */
+export type Avviso = { id: string; nome: string; testo: string; attiva: boolean; dettagli: string[] };
+const bachecaHtml = (tutti: Avviso[]): string => {
+  const parte = (titolo: string, aa: Avviso[]) =>
+    aa.length
+      ? `<h3>${titolo}</h3><ul>${aa.map((a) => `<li><a href="#${ancora(a.id)}">${esc(a.nome)}</a>${a.testo ? ` ${esc(senzaLink(a.testo))}` : ""}${a.dettagli.length ? ` <small class="t">${esc(a.dettagli.map(senzaLink).join(" · "))}</small>` : ""}</li>`).join("")}</ul>`
+      : "";
+  return tutti.length
+    ? `<section class="u"><h2>Bacheca delle missioni</h2>${parte(
+        "Disponibili",
+        tutti.filter((a) => !a.attiva),
+      )}${parte(
+        "In corso",
+        tutti.filter((a) => a.attiva),
+      )}</section>`
+    : "";
+};
+/** «[[Ilda Moro|la Rossa]]»: se la Rossa è un suo soprannome, il collegamento direbbe chi è. Resta la parola. */
+export const senzaIdentita = (t: string, soprannomi: (link: string) => string[]): string =>
+  t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (tutto, link: string, detto: string) =>
+    soprannomi(link).some((x) => x.trim().toLowerCase() === detto.trim().toLowerCase()) ? detto : tutto,
+  );
 /** I personaggi nominati nelle sessioni pubblicate, da quelli visti per ultimi: è quello che si dimentica prima. */
 export function incontrati(
   sessioni: Pagina[],
@@ -241,6 +265,7 @@ export function sito(
     mondoId = "",
     caratteri = "",
     storia = [] as Momento[],
+    bacheca = [] as Avviso[],
     /** Quello che sta davanti a tutto: la scheda, nella pagina di un giocatore solo. */
     prima = null as { titolo: string; html: string; stile: string; script: string } | null,
   } = {},
@@ -250,6 +275,7 @@ export function sito(
   const sessioni = pagine
     .filter((p) => p.sessione)
     .sort((a, b) => b.sessione!.numero - a.sessione!.numero || b.nome.localeCompare(a.nome, "it", { numeric: true }));
+  const diari = sessioni.filter((p) => p.diario);
   const ultima = sessioni.find((p) => p.testo.trim());
   const diGruppo = (g: string) => [
     ...sessioni.filter((p) => p.gruppo === g),
@@ -261,13 +287,13 @@ export function sito(
   const pagina = (p: Pagina) => {
     const t = (l: string) => trova(l, p.id);
     return `<article id="${ancora(p.id)}" data-n="${esc(p.nome.toLowerCase())}"><p class="t">${esc(p.tipo + quando(p))}</p><h2>${esc(p.nome)}</h2>${p.immagine ? `<img${p.stemma ? ' class="stemma"' : ""} src="${esc(p.immagine)}" alt="${esc(p.nome)}" loading="lazy">` : ""}${p.pianta ? `<img src="${esc(p.pianta)}" alt="Pianta di ${esc(p.nome)}" loading="lazy">` : ""}${p.mappa ? `<div class="mappa">${carta(p.mappa, `Mappa di ${p.nome}`)}</div>` : ""}${p.esagoni ? `<div class="mappa">${p.esagoni}</div>` : ""}${p.fatti.length ? `<dl>${p.fatti.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inLinea(v, t)}</dd></div>`).join("")}</dl>` : ""}
-${p.foglio ?? html(p.testo, t)}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) => `<div><dt>${esc(k)}</dt><dd>${ids.map((id) => `<a href="#${ancora(id)}">${esc(pagine.find((x) => x.id === id)?.nome ?? "")}</a>`).join(", ")}</dd></div>`).join("")}</dl>` : ""}<a class="su" href="#indice">Torna all'indice</a></article>`;
+${p.foglio ?? html(p.testo, t)}${p.diario ? `<h3>Diario dei giocatori</h3>${html(p.diario, t)}` : ""}${p.legami.length ? `<dl class="l">${p.legami.map(([k, ids]) => `<div><dt>${esc(k)}</dt><dd>${ids.map((id) => `<a href="#${ancora(id)}">${esc(pagine.find((x) => x.id === id)?.nome ?? "")}</a>`).join(", ")}</dd></div>`).join("")}</dl>` : ""}<a class="su" href="#indice">Torna all'indice</a></article>`;
   };
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(prima?.titolo ?? mondo)}</title>
 <style>:root{${colori}}*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:1.5rem 1.1rem 4rem;background:var(--f);color:var(--i);font:1.06rem/1.6 ${carattere}}h1,h2,h3{line-height:1.15;margin:.2em 0 .5em}h1{font-size:2.3rem}h2{font-size:1.8rem}a{color:var(--a)}img{max-width:100%;border-radius:6px}input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--b);border-radius:6px;background:transparent;color:inherit}nav ul{list-style:none;padding:0;columns:14rem}nav li{padding:.25rem 0;break-inside:avoid}nav a{display:inline-flex;gap:.5rem;align-items:center}nav a img{width:1.9rem;height:1.9rem;object-fit:cover;object-position:top;border-radius:4px}article>img{max-height:70vh}nav img.stemma{object-fit:contain}.mappa{cursor:zoom-in;margin:0 0 1.2rem}.mappa:fullscreen{display:grid;place-items:center;cursor:zoom-out;background:var(--f)}.mappa .esagoni{display:block;width:100%;height:auto;border-radius:6px;background:#f4eedd}.mappa:fullscreen .esagoni{max-height:100vh}.mappa:fullscreen .carta{width:min(100vw,calc(100vh*var(--r)))}${STILE_CARTA}${storia.length > 1 ? STILE_STORIA : ""}${pagine.some((p) => p.foglio) ? caratteri + STILE_FOGLIO : ""}.p{font-size:1.2rem;margin-top:0}.u{margin:1.5rem 0 2rem;padding:1rem 1.2rem;border:1px solid var(--b);border-radius:6px}.u h2{font-size:1.4rem}.u>:last-child{margin-bottom:0}article{border-top:1px solid var(--b);margin-top:2.5rem;padding-top:1.5rem;overflow-wrap:anywhere}.t,dt,.su{color:var(--m);font-size:.95rem;margin:0}table{border-collapse:collapse}th,td{padding:.15rem .5rem;border:1px solid var(--b)}dl div{display:flex;gap:.8rem;margin:.2rem 0}dt{flex:0 0 8rem}dd{margin:0}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--b)}.js article:not(.v){display:none}.js article{border:0;margin-top:0}.js .nota nav,.js .nota .u,.js .nota header,.js .nota .s,.js .nota .c{display:none}${prima?.stile ?? ""}</style></head>
 <body><main id="indice">${prima?.html ?? ""}${prima && !pagine.length ? "<header hidden>" : "<header>"}<h1>${esc(mondo)}</h1>${premessa ? `<p class="p">${esc(premessa)}</p>` : ""}${mondoSuo ? `<div class="c" data-di="${ancora(mondoSuo.id)}"></div>` : ""}${pagine.length ? `<input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca un nome">` : "<p>Ancora niente da scoprire.</p>"}</header>
-${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}</p><h2><a href="#${ancora(ultima.id)}">${esc(ultima.nome)}</a></h2>${html(ultima.testo, (l) => trova(l, ultima.id))}</section>` : ""}${incontratiHtml(incontrati(sessioni, pagine, trova))}${storia.length > 1 ? `<p class="s"><a href="#storia">Storia del mondo</a></p>` : ""}<nav>${gruppi
+${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}</p><h2><a href="#${ancora(ultima.id)}">${esc(ultima.nome)}</a></h2>${html(ultima.testo, (l) => trova(l, ultima.id))}</section>` : ""}${bachecaHtml(bacheca)}${incontratiHtml(incontrati(sessioni, pagine, trova))}${storia.length > 1 ? `<p class="s"><a href="#storia">Storia del mondo</a></p>` : ""}${diari.length ? `<p class="s"><a href="#diario">Diario dei giocatori</a></p>` : ""}<nav>${gruppi
     .map(
       (g) =>
         `<section><h3>${esc(g)}</h3><ul>${diGruppo(g)
@@ -275,7 +301,7 @@ ${ultima ? `<section class="u"><p class="t">L'ultima volta${esc(quando(ultima))}
           .join("")}</ul></section>`,
     )
     .join("")}</nav>
-${pagine.map(pagina).join("\n")}${storia.length > 1 ? storiaHtml(storia, (l) => trova(l, "")) : ""}</main>
+${pagine.map(pagina).join("\n")}${storia.length > 1 ? storiaHtml(storia, (l) => trova(l, "")) : ""}${diari.length ? `<article id="diario"><h2>Diario dei giocatori</h2>${diari.map((p) => `<h3><a href="#${ancora(p.id)}">${esc(p.nome)}</a></h3>${html(p.diario!, (l) => trova(l, p.id))}`).join("")}<a class="su" href="#indice">Torna all'indice</a></article>` : ""}</main>
 <script>{const d=document,m=d.getElementById("indice"),c=d.getElementById("cerca");d.documentElement.classList.add("js");d.querySelectorAll("nav a").forEach(a=>{const i=d.querySelector(a.hash+">img");if(i&&i.alt===a.textContent){const m=new Image;m.src=i.src;m.alt="";m.className=i.className;a.prepend(m)}});const k=d.querySelector(".c");k&&k.append(d.querySelector("#"+k.dataset.di+">.mappa").cloneNode(true));d.querySelectorAll(".mappa").forEach(i=>i.onclick=e=>{if(d.fullscreenElement)d.exitFullscreen();else if(!e.target.closest("a")&&i.requestFullscreen)i.requestFullscreen()});const v=()=>{let h=d.getElementById(location.hash.slice(1));if(!h||h===m)h=null;d.querySelectorAll("article").forEach(a=>a.classList.toggle("v",a===h));m.classList.toggle("nota",!!h);scrollTo(0,0)};addEventListener("hashchange",v);v();c&&c.addEventListener("input",()=>{const q=c.value.trim().toLowerCase();d.querySelectorAll("nav li").forEach(l=>l.hidden=!l.dataset.n.includes(q));d.querySelectorAll("nav section").forEach(s=>s.hidden=![...s.querySelectorAll("li")].some(l=>!l.hidden))})}${prima?.script ?? ""}</script></body></html>
 `;
 }

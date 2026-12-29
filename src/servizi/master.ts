@@ -1,5 +1,5 @@
-// LO SCHERMO DEL MASTER: le regole e le note tenute a portata di mano, e che cosa si vede accanto. Restano da una serata all'altra.
-import { Notice, Platform } from "obsidian";
+// A PORTATA DI MANO: le regole e le note fissate restano da una serata all'altra, e si stampano.
+import { Notice } from "obsidian";
 import { piano, type Voce } from "../cuore/catalogo";
 import { rendiCompleto } from "../cuore/modelli";
 import { paginaSchermo, type Scheda } from "../cuore/schermo";
@@ -7,34 +7,10 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-export const VISTA_MASTER = "gdr-master";
 const CARTELLA = "Documenti",
   CONDIZIONI = "Condizioni";
-export const RIQUADRI = {
-  gruppo: "Il gruppo",
-  orologi: "Orologi",
-  tempo: "Tempo reale",
-  appunti: "Appunti",
-  viaggio: "Viaggio ed esplorazione",
-  tabelle: "Tabelle",
-} as const;
-export type Riquadro = keyof typeof RIQUADRI;
-
 export class Master {
   constructor(private p: Nucleo) {}
-
-  private foglie = () => this.p.app.workspace.getLeavesOfType(VISTA_MASTER);
-  /** Accanto alla sessione se è quella che si ha davanti; altrimenti in una scheda sua, da spostare dove si vuole. */
-  async apri() {
-    const { workspace } = this.p.app,
-      gia = this.foglie()[0];
-    if (gia) return void (await workspace.revealLeaf(gia));
-    const f = workspace.getActiveFile(),
-      accanto = Platform.isDesktopApp && !!f && this.p.indice.nota(f.path)?.tipo === "sessione";
-    const l = accanto ? workspace.getLeaf("split", "vertical") : workspace.getLeaf("tab");
-    await l.setViewState({ type: VISTA_MASTER, active: true });
-    await workspace.revealLeaf(l);
-  }
 
   // --- Quello che è fissato ---
   /** `voce:…` è del catalogo, il resto è una nota. Quelle che non ci sono più, o di un altro gioco, non si vedono. */
@@ -48,7 +24,7 @@ export class Master {
   }
   ha = (id: string): boolean => this.p.dati.master.fissate.includes(id);
   private async scrivi(fissate: string[]) {
-    this.p.dati.master = { ...this.p.dati.master, fissate };
+    this.p.dati.master = { fissate };
     await this.p.salva();
     this.p.avvisa();
   }
@@ -85,14 +61,7 @@ export class Master {
     return this.scrivi([...new Set([...this.p.dati.master.fissate, ...nuove])]);
   }
 
-  // --- I riquadri accanto ---
-  siVede = (r: Riquadro): boolean => !this.p.dati.master.nascosti.includes(r);
-  async mostra(r: Riquadro, si: boolean) {
-    const nascosti = this.p.dati.master.nascosti.filter((x) => x !== r);
-    this.p.dati.master = { ...this.p.dati.master, nascosti: si ? nascosti : [...nascosti, r] };
-    await this.p.salva();
-    this.p.avvisa();
-  }
+  // --- Il gruppo ---
   /** Le colonne della tabella del gruppo, secondo il gioco: CA, percezione passiva. */
   colonne = (): string[] => Object.keys(this.p.config.modulo?.schermo.gruppo ?? {});
   valori(n: Nota): string[] {

@@ -1,0 +1,589 @@
+# GLI SPUNTI: per le domande di ogni tipo di nota, qualche risposta da cui partire. `{personaggio}`, `{luogo}`, `{fazione}` e
+# `{nome}` pescano dal mondo. I tratti dei personaggi stanno in `carattere.yaml`. Una nota Tabella che si chiama come il tipo e
+# il campo, per esempio «Luogo, atmosfera», prende il posto di queste voci.
+personaggio:
+  piano:
+    - farsi assumere da chi vuole rovinare
+    - spargere una voce falsa e aspettare chi abbocca
+    - comprare i debiti di {personaggio}, uno alla volta
+    - ottenere un invito e non andarsene più
+    - rubare un documento e restituirlo corretto
+    - mettere {fazione} contro chi la protegge
+    - guadagnare tempo finché non arriva la stagione giusta
+    - farsi catturare nel posto in cui deve entrare
+  verita:
+    - ha già tradito una volta, e nessuno lo sospetta
+    - lavora per {fazione} da prima che si sapesse
+    - il nome che usa apparteneva a un'altra persona
+    - sa dov'è finito ciò che tutti cercano
+    - non ha mai fatto il viaggio di cui racconta
+    - protegge {personaggio}, che non ne sa nulla
+    - ha firmato qualcosa che non doveva leggere
+    - era a {luogo} la notte sbagliata, e c'è un testimone
+luogo:
+  atmosfera:
+    - fumo di torba e voci basse dietro le imposte
+    - campane lontane, mai alla stessa ora
+    - odore di pesce, corda bagnata e pane appena sfornato
+    - un silenzio che si interrompe quando qualcuno entra
+    - muri caldi di sole, gatti sui davanzali, polvere
+    - pioggia sottile che non smette e lastre scivolose
+    - lanterne accese anche di giorno
+    - risate troppo forti vicino alla porta
+  tensione:
+    - il pozzo si abbassa e due famiglie si accusano
+    - chi comanda è malato e nessuno lo dice
+    - da un mese spariscono piccole cose, sempre di notte
+    - "{fazione} ha raddoppiato la tassa senza spiegazioni"
+    - un forestiero ha comprato metà della via principale
+    - il raccolto è salvo, ma nessuno vuole toccarlo
+    - due versioni della stessa morte, entrambe giurate
+    - i giovani se ne vanno e i vecchi chiudono le porte
+  servizi:
+    - l'unico guado sicuro per tre giorni di cammino
+    - un fabbro che lavora anche ciò che gli altri rifiutano
+    - il mercato dove si scambiano notizie prima che merci
+    - una guaritrice che non chiede denaro
+    - l'archivio in cui sono registrati i debiti di tutti
+    - una stanza per chi non vuole essere trovato
+  occupanti:
+    - una banda che si presenta come guardia
+    - profughi arrivati da {luogo}
+    - nessuno, ma il fuoco è ancora caldo
+    - un custode che non sa di essere rimasto solo
+    - animali che hanno imparato gli orari delle persone
+    - "{fazione}, dietro un nome di copertura"
+  indole:
+    - tratterrebbe chi ha perso la strada
+    - cambierebbe posto alle porte per vedere chi se ne accorge
+    - restituirebbe gli oggetti smarriti, a un prezzo
+    - si offenderebbe per il rumore
+    - proteggerebbe i bambini e nessun altro
+    - ripeterebbe a tutti l'ultima cosa sentita
+  minaccia:
+    - il pavimento cede dove sembra più solido
+    - qualcosa segue l'odore del ferro
+    - la nebbia sale in fretta e resta fino all'alba
+    - le guardie arrestano chi fa domande su {personaggio}
+    - l'acqua va bevuta solo bollita, e nessuno lo dice
+    - chi dorme qui si sveglia più tardi del dovuto
+  dicerie:
+    - sotto la piazza c'è un'altra piazza
+    - chi parte di martedì torna cambiato
+    - "{personaggio} ci va ogni luna nuova, senza lanterna"
+    - la campana ha suonato da sola la notte dell'incendio
+    - il primo proprietario non è mai stato sepolto
+    - c'è una porta che compare solo a chi ha un debito
+  verita:
+    - è stato costruito per chiudere qualcosa, non per accogliere
+    - il vero padrone è {fazione}
+    - tutti sanno dell'accaduto e hanno giurato di tacere
+    - la mappa ufficiale omette di proposito un edificio
+    - il terreno appartiene ancora a chi fu cacciato
+    - ciò che lo rende ricco lo sta anche avvelenando
+fazione:
+  obiettivo:
+    - controllare l'unica strada verso {luogo}
+    - riabilitare il nome di chi l'ha fondata
+    - trovare un erede prima che lo trovi qualcun altro
+    - far dimenticare come è diventata ricca
+    - impedire una guerra che solo lei vede arrivare
+    - ottenere un seggio dove si decidono le leggi
+    - raccogliere tutte le copie di un libro
+  metodi:
+    - favori piccoli, registrati con cura
+    - matrimoni, prestiti e testimoni compiacenti
+    - paura dichiarata una volta sola e poi mai più
+    - scuole gratuite in cui si insegna a obbedire
+    - spie fra i servitori, mai fra i nobili
+    - lunghi processi che rovinano prima della sentenza
+  struttura:
+    - un consiglio di cinque, e il quinto nome è segreto
+    - decide chi ha il debito più vecchio
+    - celle che si conoscono solo attraverso un simbolo
+    - una famiglia al vertice e stranieri in tutti i ruoli esposti
+    - si vota, ma il voto si può vendere
+    - comanda chi tiene i registri, non chi porta il titolo
+  volto:
+    - un'usciera gentile che ricorda ogni nome
+    - un reclutatore che offre da bere e ascolta
+    - un notaio che chiede la firma prima di parlare
+    - "{personaggio}, che non ha mai ammesso di farne parte"
+    - un ragazzo con un messaggio e l'ordine di aspettare risposta
+  dicerie:
+    - pagano bene chi non fa domande, e malissimo chi le fa
+    - il loro tesoro è vuoto da anni
+    - hanno un uomo in ogni locanda fra qui e {luogo}
+    - chi li lascia cambia nome
+    - si riuniscono solo quando piove
+  verita:
+    - chi la guida è morto e nessuno deve saperlo
+    - è nata per proteggere chi oggi perseguita
+    - due dei suoi capi lavorano per {fazione}
+    - il giuramento contiene una clausola che nessuno legge
+    - sta per finire il denaro, e il tempo
+evento:
+  perche:
+    - un messaggio consegnato alla persona sbagliata
+    - una promessa fatta da {personaggio} e mai mantenuta
+    - tre raccolti cattivi e una tassa nuova
+    - un confine tracciato su una mappa inesatta
+    - la vendetta per un torto che nessuno ricordava più
+    - qualcuno ha aperto ciò che doveva restare chiuso
+  conseguenza:
+    - la strada per {luogo} non è più sicura
+    - due famiglie non si siedono più allo stesso tavolo
+    - il prezzo del grano raddoppia prima dell'inverno
+    - chi c'era porta un segno e riconosce gli altri
+    - "{fazione} ottiene ciò che voleva senza combattere"
+    - i bambini nati quell'anno hanno tutti lo stesso nome
+  resta:
+    - una pietra con i nomi, di cui uno cancellato
+    - una festa allegra di cui pochi ricordano il motivo
+    - un campo dove non si semina
+    - un modo di dire che gli stranieri non capiscono
+    - una lapide senza corpo
+    - un processo ancora aperto
+  dicerie:
+    - non è andata come la raccontano a {luogo}
+    - "{personaggio} c'era, e non lo ammette"
+    - qualcuno era stato avvertito il giorno prima
+    - tutto era già scritto in una ballata più vecchia
+    - si ripeterà, e manca poco
+  verita:
+    - i vincitori sono stati aiutati da chi hanno tradito
+    - il responsabile è ancora al suo posto
+    - è cominciato come un incidente
+    - una delle vittime è viva
+    - "{fazione} ne ha conservato le prove"
+avventura:
+  gancio:
+    - qualcuno scambia il gruppo per chi stava aspettando
+    - una lettera indirizzata a loro, spedita trent'anni fa
+    - un debito da saldare con un favore, non con il denaro
+    - "{personaggio} sparisce dopo averli invitati a cena"
+    - l'unica strada è chiusa, e chi la riapre passa per primo
+    - vengono accusati di qualcosa che non è ancora successo
+  posta:
+    - l'acqua di un'intera valle
+    - il nome di una persona innocente
+    - la tregua fra {fazione} e chi le sta di fronte
+    - la memoria di ciò che è accaduto a {luogo}
+    - un ragazzo che non sa di essere importante
+    - la possibilità di tornare a casa
+  conseguenza:
+    - "{fazione} nomina un proprio uomo al governo di {luogo}"
+    - la malattia passa il fiume
+    - qualcun altro risolve la questione, molto peggio
+    - chi ha chiesto aiuto smette di chiederlo
+    - il testimone parte, o viene fatto partire
+    - il ghiaccio si scioglie e ciò che nasconde si vede
+  verita:
+    - chi li ha assunti è il responsabile
+    - la vittima ha organizzato tutto
+    - i due nemici hanno lo stesso mandante
+    - l'oggetto cercato non è mai esistito
+    - "{personaggio} ha cercato di impedirlo, e ha fallito"
+missione:
+  obiettivo:
+    - consegnare una lettera senza leggerla
+    - riportare {personaggio} a casa, che lo voglia o no
+    - scoprire chi entra a {luogo} dopo il tramonto
+    - tenere aperto il ponte fino all'alba
+    - recuperare un registro prima che venga letto in pubblico
+    - convincere un testimone a parlare
+  complicazione:
+    - un altro gruppo è stato assunto per lo stesso lavoro
+    - la persona da salvare non vuole essere salvata
+    - il tempo cambia e la via sicura non lo è più
+    - chi paga non ha il denaro, e lo sa
+    - "{fazione} era già stata qui"
+    - l'oggetto è molto più grande del previsto
+  minaccia:
+    - uomini di {fazione} con un ordine firmato
+    - una bestia affamata più che feroce
+    - una guida che conosce troppo bene la strada
+    - il freddo, prima di tutto il resto
+    - un vecchio compagno che ha cambiato parte
+segreto:
+  perche:
+    - perderebbe la casa, e non solo la propria
+    - ha giurato davanti a un morente
+    - nessuno crederebbe a chi lo racconta
+    - "{fazione} paga per il silenzio, puntualmente"
+    - teme di essere l'unica persona a ricordarlo
+    - dirlo salverebbe un innocente e ne condannerebbe un altro
+  conseguenza:
+    - un matrimonio e un'alleanza saltano nello stesso giorno
+    - "{personaggio} deve lasciare {luogo} prima di sera"
+    - la folla cerca un colpevole e trova il primo che passa
+    - "{fazione} nega tutto e brucia l'archivio"
+    - chi lo sapeva da sempre tira un sospiro di sollievo
+oggetto:
+  aspetto:
+    - più pesante di quanto dovrebbe
+    - freddo al tatto anche vicino al fuoco
+    - una riparazione visibile, fatta con cura
+    - un'iscrizione consumata proprio dove serve leggerla
+    - odora di resina e di pioggia
+    - un difetto che nessun falsario copierebbe
+  uso:
+    - sigillare un accordo davanti a testimoni
+    - misurare ciò che di solito non si misura
+    - aprire una sola serratura, da qualche parte
+    - calmare gli animali spaventati
+    - provare di appartenere a una famiglia
+    - segnare la rotta quando non ci sono stelle
+  potere:
+    - chi lo tiene non viene ricordato
+    - ripete l'ultima frase ascoltata, una volta al giorno
+    - indica chi mente, ma non su che cosa
+    - rende leggera una porta qualsiasi
+    - mostra il luogo in cui si trovava un anno prima
+    - fa addormentare chi lo guarda troppo a lungo
+  prezzo:
+    - un ricordo felice, scelto da lui
+    - una notte senza sonno per ogni utilizzo
+    - la voce, fino all'alba successiva
+    - un debito con chi lo ha creato
+    - ogni volta pesa un poco di più
+    - qualcuno, altrove, ne paga le conseguenze
+  origine:
+    - ricavato dalla chiglia di una nave naufragata
+    - dono di nozze per un matrimonio mai celebrato
+    - trovato a {luogo}, dentro un muro
+    - opera di un artigiano che ne fece tre
+    - bottino di una guerra che {fazione} preferisce tacere
+  verita:
+    - è una copia, e l'originale è ancora in uso
+    - appartiene di diritto a {personaggio}
+    - si sta consumando
+    - ne esiste un secondo, e si cercano
+    - è stato perso di proposito
+pericolo:
+  segni:
+    - gli uccelli smettono di cantare tutti insieme
+    - un odore dolce, fuori stagione
+    - le fiamme si piegano senza vento
+    - orme che entrano e non escono
+    - polvere che cade da un soffitto intatto
+    - la pelle formicola vicino al metallo
+  innesco:
+    - il peso di una persona, non di un animale
+    - la luce diretta
+    - una parola pronunciata ad alta voce
+    - lo spostamento di qualcosa di valore
+    - il passaggio di chi non appartiene al luogo
+    - il terzo che attraversa, mai il primo
+  effetto:
+    - separa chi sta davanti da chi sta dietro
+    - spegne ogni luce e ne ritarda l'accensione
+    - corrode corde e cinghie prima della carne
+    - fa perdere il senso del tempo
+    - attira ciò che abita nelle vicinanze
+    - lascia un segno che chi sa riconosce
+  rimedio:
+    - procedere in fila, sulle stesse orme
+    - acqua salata, in abbondanza
+    - restare immobili finché non passa
+    - restituire ciò che è stato preso
+    - una leva nascosta dal lato dell'uscita
+    - farsi guidare da chi è già sopravvissuto
+  origine:
+    - una difesa dimenticata da chi l'ha costruita
+    - un incantesimo riuscito a metà
+    - un crollo di molti anni fa
+    - la vendetta di {personaggio}
+    - una sostanza portata da {luogo}
+creatura:
+  aspetto:
+    - troppe articolazioni nel punto sbagliato
+    - un manto che cambia colore con il respiro
+    - occhi piccoli e una bocca che non si chiude
+    - bella da lontano, malata da vicino
+    - si muove come se l'acqua fosse aria
+    - cicatrici regolari, fatte da una mano
+  comportamento:
+    - osserva a lungo e si allontana
+    - ruba un oggetto e aspetta di essere inseguita
+    - finge di essere ferita
+    - difende un confine preciso e non lo supera
+    - segue il gruppo per giorni senza attaccare
+    - imita i suoni che ha appena sentito
+  vuole:
+    - un posto asciutto per la covata
+    - il metallo, qualunque metallo
+    - che chi ha svegliato la montagna se ne vada
+    - la compagna catturata da {fazione}
+    - sale, latte e silenzio
+    - tornare nel luogo da cui è stata portata
+  debolezza:
+    - non sopporta l'odore del fumo di ginepro
+    - vede male ciò che sta fermo
+    - segue sempre la stessa pista
+    - perde le forze lontano dall'acqua
+    - si ferma davanti a uno specchio
+    - è fedele a chi l'ha nutrita per primo
+  dicerie:
+    - ha preso solo chi aveva mentito
+    - la sua pelle non brucia
+    - una volta era una persona, e abitava a {luogo}
+    - ne esiste una sola, sempre la stessa
+    - porta fortuna a chi la lascia passare
+  verita:
+    - è addomesticata, e qualcuno la chiama a casa la sera
+    - protegge ciò che sembra minacciare
+    - sta morendo, e per questo si avvicina ai villaggi
+    - "{fazione} ne alleva altre"
+    - capisce ogni parola
+cultura:
+  valori:
+    - la parola data, più della vita di chi la dà
+    - "la memoria: chi dimentica è povero"
+    - l'ospite, anche quando è un nemico
+    - la misura in tutto, tranne che nei funerali
+    - il lavoro delle mani, mai quello degli altri
+    - "la discrezione: di certe cose si tace per rispetto"
+  usanza:
+    - ci si presenta con il nome di chi si è perduto
+    - il primo boccone si lascia sulla soglia
+    - i contratti si concludono camminando
+    - gli sposi si scambiano un difetto da correggere
+    - si applaude chi ammette un errore
+    - gli anni si contano per inverni superati
+  tabu:
+    - contare i bambini ad alta voce
+    - chiudere una porta alle spalle di un anziano
+    - ringraziare due volte
+    - nominare {luogo} dopo il tramonto
+    - riparare ciò che si è rotto durante una lite
+    - vestire il colore dei morti senza esserne parenti
+  morti:
+    - li affidano al fiume con una moneta e un pettegolezzo
+    - li seppelliscono in piedi, rivolti a casa
+    - ne pronunciano il nome per nove giorni, poi mai più
+    - ne conservano gli attrezzi, usati una volta l'anno
+    - piantano un albero e ne mangiano i frutti
+  cibo:
+    - pane nero e burro salato, anche a mezzanotte
+    - una zuppa che cambia ingredienti ma non nome
+    - frutta secca contata, perché l'ospite sappia quanto vale
+    - il pesce migliore, servito dalla persona più anziana
+    - nulla, finché non si è raccontato qualcosa
+popolo:
+  aspetto:
+    - mani grandi e un modo lento di guardare
+    - lentiggini scure lungo le braccia
+    - capelli che ingrigiscono presto e senza vergogna
+    - statura bassa e voce che porta lontano
+    - occhi chiari che soffrono la luce della neve
+  dote:
+    - ritrovano la strada percorsa una volta sola
+    - reggono il freddo meglio della fame
+    - riconoscono una menzogna dal ritmo del respiro
+    - dormono poco e a turni
+    - ricordano i volti per generazioni
+  origine:
+    - dicono di essere scesi da {luogo} seguendo un animale
+    - sono i figli di una nave che non doveva arrivare
+    - erano pietre, e qualcuno le ha chiamate per nome
+    - si sono separati dagli altri per una promessa
+    - non lo sanno, e trovano la domanda scortese
+  dicerie:
+    - non dimenticano un debito, né un favore
+    - portano sfortuna a chi li conta
+    - hanno una lingua che non insegnano a nessuno
+    - vendono mappe con un errore voluto
+    - invecchiano tutti nello stesso inverno
+divinita:
+  ambito:
+    - le soglie, le partenze e chi resta
+    - il ferro, la fatica e i patti conclusi
+    - la pioggia che arriva tardi
+    - le cose perdute e chi le cerca
+    - il sonno, i malati e le veglie
+    - i confini, e chi li sposta di notte
+  chiede:
+    - una luce accesa per chi viaggia
+    - di non mentire nei giorni di pioggia
+    - il primo guadagno di ogni anno
+    - un segreto confidato all'acqua
+    - di accogliere chi bussa tre volte
+    - silenzio, un giorno al mese
+  offre:
+    - il coraggio di dire la cosa difficile
+    - un sogno in cui la risposta è nascosta
+    - che le ferite pulite non si infettino
+    - di essere ricordati con il proprio nome
+    - una seconda occasione, mai una terza
+  segni:
+    - una moneta trovata dove si era già cercato
+    - il vento che cade all'improvviso
+    - tre persone che dicono la stessa parola
+    - il pane che non lievita
+    - un animale bianco che attraversa la strada
+  riti:
+    - si cammina scalzi attorno al fuoco spento
+    - si legge ad alta voce l'elenco dei propri debiti
+    - si offre acqua, mai vino
+    - si canta a turno, e chi sbaglia ricomincia
+    - si spezza un oggetto caro e se ne tiene metà
+  silenzio:
+    - di chi c'era prima
+    - del motivo per cui {luogo} non ha un tempio
+    - del nome che portava da mortale
+    - di che cosa accade a chi non ha pregato nessuno
+    - della sorella
+epoca:
+  valori:
+    - che tutto si potesse misurare
+    - che i giovani avrebbero avuto di più
+    - che gli dèi fossero in viaggio, e sarebbero tornati
+    - che la pace fosse una questione di matrimoni
+    - che costruire in alto avvicinasse a qualcosa
+  resta:
+    - strade dritte che non portano più da nessuna parte
+    - monete ancora accettate a {luogo}
+    - parole di legge che nessuno sa più tradurre
+    - torri usate come cave di pietra
+    - il modo di contare le ore
+  dicerie:
+    - nessuno moriva di fame, ma le persone sparivano
+    - l'inverno durava la metà
+    - ogni città aveva una porta che oggi manca
+    - i re parlavano solo attraverso una maschera
+    - tutto finì in una notte
+  verita:
+    - la fine era stata prevista, e nascosta
+    - chi la rimpiange discende da chi ne traeva vantaggio
+    - "non finì: cambiò nome"
+    - una parte dell'archivio si trova ancora a {luogo}
+    - il suo fondatore non è mai esistito
+lingua:
+  suono:
+    - consonanti secche, come passi sulla ghiaia
+    - vocali lunghe che cambiano significato con il tono
+    - sembra sempre una domanda
+    - si parla a bassa voce, anche per gridare
+    - molte parole finiscono con un respiro
+  parole:
+    - un saluto che vuol dire anche «sono disarmato»
+    - il nome di un piatto che tutti chiedono male
+    - un insulto antico, oggi quasi affettuoso
+    - la parola per «debito», uguale a quella per «parente»
+    - un avvertimento per chi va per mare
+  scrittura:
+    - tacche sul legno, lette con le dita
+    - dal basso verso l'alto, come cresce il grano
+    - "solo le consonanti: il resto lo sa chi legge"
+    - segni diversi per i vivi e per i morti
+    - non si scrive, e chi ci prova viene corretto
+leggenda:
+  contenuto:
+    - chi bussò tre volte alla montagna ebbe risposta alla quarta
+    - due fratelli si divisero il fiume, e il fiume scelse
+    - una regina scambiò l'ombra con un anno di raccolto
+    - il fabbro che non volle riparare la spada del re
+    - la barca che torna ogni inverno, con un passeggero in meno
+  condizioni:
+    - che qualcuno rinunci a un nome
+    - che la neve cada su {luogo} in piena estate
+    - che un re chieda perdono in pubblico
+    - che le tre chiavi si trovino nella stessa stanza
+    - che nessuno la racconti per cento anni
+  dicerie:
+    - i pescatori dicono che il re era una donna
+    - a {luogo} la storia finisce bene, e se ne vergognano
+    - i preti saltano sempre la terza strofa
+    - i bambini la conoscono come una conta
+    - "{personaggio} giura che è accaduta ai suoi nonni"
+  verita:
+    - quasi tutto, tranne il finale
+    - il luogo esiste, ed è abitato
+    - fu inventata per coprire un delitto
+    - la seconda parte deve ancora succedere
+    - il protagonista ha dei discendenti
+legge:
+  pena:
+    - il doppio del danno, in lavoro
+    - l'esilio fino alla prossima stagione
+    - un marchio che si può cancellare a pagamento
+    - la perdita del diritto di testimoniare
+    - il nome letto in piazza per sette giorni
+  chiede:
+    - di registrare ogni forestiero prima del tramonto
+    - di consegnare un decimo di ciò che si trova
+    - di spegnere i fuochi a un segnale
+    - di denunciare chi pratica magia senza licenza
+    - di cedere il passo ai messaggeri
+  offre:
+    - rifugio per una notte, a chiunque
+    - il diritto di essere ascoltati da un giudice estraneo
+    - la terra a chi la coltiva per dieci anni
+    - l'immunità a chi confessa per primo
+  interesse:
+    - a chi possiede già i magazzini
+    - a {fazione}, che riscuote le multe
+    - a chi ha scritto l'eccezione
+    - ai creditori, sempre
+    - "a nessuno: è rimasta per dimenticanza"
+  verita:
+    - fu scritta contro una sola persona
+    - serve a tenere occupati i tribunali
+    - nasconde un accordo con {fazione}
+    - il testo originale diceva il contrario
+risorsa:
+  uso:
+    - conservare la carne per un'intera stagione
+    - tingere le stoffe di un blu che non sbiadisce
+    - temprare le lame senza renderle fragili
+    - calmare la febbre, e qualcosa di più della febbre
+    - pagare, dove la moneta non è accettata
+  origine:
+    - si raccoglie all'alba, prima che il sole la rovini
+    - affiora a {luogo} dopo le piene
+    - si estrae da una vena che si restringe
+    - la lasciano certi animali, nei nidi abbandonati
+    - si ricava bruciando un legno protetto dalla legge
+  prezzo:
+    - il triplo in inverno, quasi nulla a chi la raccoglie
+    - quanto un cavallo, per una manciata
+    - poco denaro e molti permessi
+    - si scambia soltanto con il sale
+    - dipende da {fazione}, che ne fissa la quantità
+  verita:
+    - crea dipendenza
+    - sta finendo, e chi lo sa ne compra
+    - quella migliore è falsa
+    - la raccolta uccide lentamente chi la fa
+magia:
+  origine:
+    - fu insegnata da qualcosa che ora tace
+    - nasce dai nomi, e i nomi si consumano
+    - si trova nei luoghi in cui è morto qualcuno
+    - un errore di calcolo, ripetuto con successo
+    - scorre sotto {luogo} e risale altrove
+  limiti:
+    - non restituisce ciò che è stato donato
+    - non attraversa l'acqua corrente
+    - non agisce su chi non ci crede affatto
+    - non dura oltre l'alba
+    - non può essere usata due volte sulla stessa persona
+  prezzo:
+    - il sapore del cibo, per qualche giorno
+    - un anno di vita ogni grande opera
+    - "il calore: le mani restano fredde"
+    - un ricordo a caso
+    - un favore da rendere, senza sapere quando
+  accesso:
+    - chi ha perso qualcosa e non l'ha cercato
+    - i nati durante una tempesta
+    - chi sa leggere una lingua morta
+    - gli allievi di {fazione}, dopo sette anni
+    - chiunque, ma pochi sopravvivono al primo tentativo
+  segni:
+    - odore di metallo e di temporale
+    - le ombre arrivano un attimo in ritardo
+    - i cani si sdraiano
+    - un ronzio che si sente nei denti
+    - la brina, anche d'estate

@@ -1,5 +1,9 @@
 Il materiale per i giocatori comprende solo le informazioni pubblicate dal master. I campi contrassegnati dall'occhio barrato sono sempre esclusi.
 
+«Per i giocatori», nel menu «⋯» della Home e della sessione, raccoglie tutte le uscite: sito, bacheca, secondo schermo, pagine personali e carte.
+
+![Finestra «Per i giocatori»](immagini/giocatori.webp)
+
 ## Secondo schermo
 
 «Mostra ai giocatori», disponibile nel menu «⋯» delle schede e nella sessione, apre una finestra da visualizzare su un televisore o un secondo monitor. Può contenere un'immagine, una mappa, orologi e contatori.
@@ -8,7 +12,7 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 
 1. Nelle note da pubblicare, selezionare «Pubblica nel sito dei giocatori».
 2. Scrivere il testo nella sezione «Per i giocatori».
-3. Generare il file dalla Home e condividerlo con il gruppo.
+3. Aprire «Per i giocatori», premere «Aggiorna il sito» e condividere il file con il gruppo.
 
 ![Sito dei giocatori e storia del mondo](immagini/storia.webp)
 
@@ -16,11 +20,17 @@ Il materiale per i giocatori comprende solo le informazioni pubblicate dal maste
 
 «Personaggi incontrati» elenca i personaggi citati nei resoconti delle sessioni pubblicate, dai più recenti. Compaiono solo le note pubblicate.
 
+«Bacheca delle missioni» elenca le missioni disponibili e quelle in corso, con obiettivo, committente, ricompensa e scadenza. Si scelgono nella finestra «Per i giocatori», da cui la bacheca si può anche mostrare sul secondo schermo o copiare per la chat.
+
+«Diario dei giocatori» raccoglie gli appunti dei giocatori, sessione per sessione. Si pubblica dalla linguetta «Chiudi», con «Pubblica nel diario del sito».
+
+Un personaggio citato con un soprannome resta anonimo: il nome compare senza collegamento. Il ruolo nella storia di un personaggio non è mai mostrato.
+
 Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza connessione.
 
 ## Pagina del giocatore
 
-«Pagina del giocatore», nel menu «⋯» di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella Home, le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
+«Pagina del giocatore», nel menu «⋯» di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella finestra «Per i giocatori», le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.
 
 ![Pagina del giocatore: contatori e incantesimi](immagini/pagina-giocatore.webp)
 
@@ -63,3 +73,6 @@ Gli oggetti e gli indizi di tipo «documento» possono essere impaginati come le
 
 - **Carte:** oggetti, incantesimi, personaggi e creature, nove per foglio.
 - **Schede dei personaggi:** un foglio A4 per personaggio.
+- **Libro del mondo:** _Home → ⋯ → Libro del mondo_. Un volume con copertina, indice, cronologia e un capitolo per tipo di nota, da stampare o salvare in PDF dal browser. L'edizione per il master riporta le informazioni riservate in riquadri separati; quella per i giocatori contiene solo le note pubblicate.
+
+![Pagina del libro del mondo](immagini/libro.webp)

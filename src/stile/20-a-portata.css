@@ -1,0 +1,73 @@
+/* Dentro «Gioca»: il gruppo, le regole fissate, le condizioni. */
+.gdr-regole-fissate input[type="search"] {
+  width: 100%;
+}
+.gdr-fissata {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.gdr-fissata > summary {
+  padding-block: var(--size-4-2);
+  cursor: pointer;
+}
+.gdr-fissata[open] {
+  padding-bottom: var(--size-4-2);
+}
+.gdr-in-breve {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.gdr .gdr-in-breve :is(th, td) {
+  border: 0;
+  padding: var(--size-4-1) var(--size-4-2) var(--size-4-1) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  text-align: start;
+  font-weight: var(--font-normal);
+}
+.gdr .gdr-in-breve thead th {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr-pf {
+  white-space: nowrap;
+}
+.gdr-in-breve .gdr-pf input,
+.gdr-feriti .gdr-pf input {
+  width: 3.2rem;
+  text-align: end;
+}
+.gdr-vuoto {
+  display: grid;
+  gap: var(--size-4-2);
+  justify-items: start;
+}
+/* I titoletti di una regola non devono pesare più del suo nome. */
+.gdr-regole-fissate .gdr-voce-testo :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--size-4-2) 0;
+  font-size: var(--font-ui-medium);
+  line-height: var(--line-height-tight);
+}
+.gdr-regole-fissate .gdr-voce-testo p {
+  margin-block: var(--size-4-1);
+}
+/* Sul telefono i comandi della sessione scorrono su una riga: quello che serve sta più in basso. */
+.is-phone .gdr-sessione .gdr-comandi-testa {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.is-phone .gdr-sessione .gdr-comandi-testa > button {
+  flex: none;
+}
+.gdr-documento > .gdr-testa {
+  margin-bottom: var(--size-4-2);
+}
+.is-phone .gdr-sessione,
+.is-phone .gdr-sessione :is(.gdr-testata, .gdr-testata .gdr-testa) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.is-phone .gdr-sessione .gdr-comandi-testa {
+  min-width: 0;
+}

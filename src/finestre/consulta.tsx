@@ -90,7 +90,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
             )}
             {!per && (
               <button aria-pressed={p.master.ha(`voce:${v.id}`)} onClick={() => void p.master.fissa(`voce:${v.id}`)}>
-                <Icona nome="pin" /> {p.master.ha(`voce:${v.id}`) ? "Nello schermo del master" : "Fissa nello schermo"}
+                <Icona nome="pin" /> {p.master.ha(`voce:${v.id}`) ? "Fissata in «Gioca»" : "Fissa in «Gioca»"}
               </button>
             )}
             {!per && p.contenuti.proprio(v) && (

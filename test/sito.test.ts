@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { leggiModello } from "../src/cuore/modello";
-import { html, incontrati, perIGiocatori, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
+import { html, incontrati, perIGiocatori, senzaIdentita, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
 import { BASE } from "../src/cuore/modello-base";
 
 test("sito: esce solo quello che è svelato", () => {
@@ -140,4 +140,28 @@ test("il sito ricorda chi hanno incontrato: gli ultimi visti prima, e solo chi n
   assert.match(s, /Personaggi incontrati[\s\S]*Locandiera &#60;b&#62;/);
   assert.doesNotMatch(s, /Nascosto<\/a>/);
   assert.ok(!sito("M", pagine, trova).includes("Personaggi incontrati"));
+});
+
+test("chi va con un altro nome non si riconosce dal collegamento", () => {
+  const soprannomi = (l: string) => (l === "Ilda Moro" ? ["la Rossa"] : []);
+  assert.equal(
+    senzaIdentita("[[Ilda Moro|La rossa]] saluta [[Ilda Moro|Ilda]], [[Ilda Moro]] e [[Teo|il vecchio]]", soprannomi),
+    "La rossa saluta [[Ilda Moro|Ilda]], [[Ilda Moro]] e [[Teo|il vecchio]]",
+  );
+});
+
+test("la bacheca e il diario ci sono solo se hanno qualcosa da dire", () => {
+  const vuoto = sito("M", [], () => null);
+  assert.ok(!vuoto.includes("Bacheca") && !vuoto.includes("Diario"));
+  const avviso = {
+    id: "a",
+    nome: "Il <dazio>",
+    testo: "Trovare [[Teo]]",
+    attiva: false,
+    dettagli: ["Ricompensa: 5 mo"],
+  };
+  const s = sito("M", [], () => null, { bacheca: [avviso] });
+  assert.match(s, /Bacheca delle missioni<\/h2><h3>Disponibili/);
+  assert.match(s, /Il &#60;dazio&#62;<\/a> Trovare Teo <small class="t">Ricompensa: 5 mo/);
+  assert.ok(!s.includes("In corso</h3>"));
 });

@@ -83,6 +83,7 @@ export class Pagine {
       premessa: senzaLink(this.p.sito.premessa()),
       caratteri: CARATTERI,
       storia: this.p.sito.storia(),
+      bacheca: this.p.bacheca.avvisi(),
       mondoId: this.p.indice.mondo()?.file.path ?? "",
       prima: personale(
         {
@@ -125,7 +126,8 @@ export class Pagine {
       const hh = app.metadataCache.getFileCache(x.file)?.headings ?? [];
       if (!hh.some((h) => miei.includes(h.heading.trim().toLowerCase()))) continue;
       const t = perIGiocatori(await app.vault.cachedRead(x.file), miei);
-      if (t) out.push({ titolo: x.file === n.file ? "Su di te" : x.nome, testo: t });
+      if (t)
+        out.push({ titolo: x.file === n.file ? "Su di te" : x.nome, testo: this.p.sito.senzaIdentita(t, x.file.path) });
     }
     if (riservati) for (const s of this.segreti(n)) out.push({ titolo: s.nome, testo: testo(s.fm.in_breve) });
     return out;

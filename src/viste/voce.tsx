@@ -10,6 +10,7 @@ import {
   type Domanda,
   type Partenza,
   type Tipo,
+  senzaLink,
 } from "../cuore/modello";
 import { testo, type Dati } from "../cuore/valori";
 import { ScegliAzione, type Azione } from "../finestre/scegli";
@@ -20,6 +21,7 @@ import { sottoCampo } from "./campi";
 import { useLink } from "./link";
 
 /** Quante domande alla volta: di più sono un modulo. Una nota già avviata ne porta una sola. */
+const IDEE = 3;
 const ALLA_VOLTA = 3;
 const avviata = (tipo: Tipo, fm: Dati) =>
   tipo.campi.some(
@@ -55,6 +57,9 @@ export function Domande(props: {
   comincia: (c: Campo) => void;
 }) {
   const { p, nota, tipo, fm, senzaTesto, scrive, pezzo, comincia } = props;
+  const [idee, setIdee] = useState<{ chiave: string; voci: string[] } | null>(null);
+  const ispira = (c: Campo) =>
+    void p.carattere.alcune(tipo.id, c.chiave, IDEE).then((voci) => setIdee({ chiave: c.chiave, voci }));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const racconta = senzaTesto && (
     <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
@@ -92,9 +97,36 @@ export function Domande(props: {
               {pezzo(c)}
             </>
           ) : (
-            <button class="gdr-lieve" onClick={() => comincia(c)}>
-              {domanda}
-            </button>
+            <div class="gdr-domanda">
+              <button class="gdr-lieve" onClick={() => comincia(c)}>
+                {domanda}
+              </button>
+              {p.carattere.ha(tipo.id, c.chiave) && (
+                <button
+                  class="clickable-icon"
+                  aria-expanded={idee?.chiave === c.chiave}
+                  aria-label={`Suggerimenti: ${domanda}`}
+                  onClick={() => (idee?.chiave === c.chiave ? setIdee(null) : ispira(c))}
+                >
+                  <Icona nome="lightbulb" />
+                </button>
+              )}
+            </div>
+          )}
+          {idee?.chiave === c.chiave && scrive !== c.chiave && (
+            <div class="gdr-idee">
+              {idee.voci.map((v) => (
+                <button
+                  key={v}
+                  onClick={() => (setIdee(null), void p.note.scriviCampo(nota, c, c.tipo === "lista" ? [v] : v))}
+                >
+                  {senzaLink(v)}
+                </button>
+              ))}
+              <button class="gdr-lieve gdr-piccolo" onClick={() => ispira(c)}>
+                <Icona nome="refresh-cw" /> Altri
+              </button>
+            </div>
           )}
         </div>
       ))}

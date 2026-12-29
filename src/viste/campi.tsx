@@ -129,7 +129,7 @@ export function Campi({
           <button
             class="gdr-x clickable-icon"
             aria-label={`${c.etichetta}: genera`}
-            onClick={() => void p.carattere.tira(c.chiave, testo(fm[c.chiave])).then((v) => v && scrivi(c, v))}
+            onClick={() => void p.carattere.tira(c.chiave, testo(fm[c.chiave]), tipo.id).then((v) => v && scrivi(c, v))}
           >
             <Icona nome="dices" />
           </button>

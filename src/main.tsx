@@ -34,7 +34,7 @@ import { Aggiunte } from "./servizi/aggiunte";
 import { Chiusure } from "./servizi/chiusure";
 import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
-import { Sessioni } from "./servizi/sessioni";
+import { Sessioni, type Fase } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
 import { Scene } from "./servizi/scene";
@@ -48,9 +48,12 @@ import { Pagine } from "./servizi/pagine";
 import { Schede } from "./servizi/schede";
 import { EsagoniDelMondo } from "./servizi/esagoni";
 import { Invia } from "./servizi/invia";
-import { Master, VISTA_MASTER } from "./servizi/master";
+import { LibroDelMondo } from "./servizi/libro";
+import { FinestraLibro } from "./finestre/libro";
+import { Bacheca } from "./servizi/bacheca";
+import { FinestraGiocatori } from "./finestre/giocatori";
+import { Master } from "./servizi/master";
 import { Platea, VISTA_PLATEA } from "./servizi/platea";
-import { VistaMaster } from "./viste/master";
 import { VistaPlatea } from "./viste/platea";
 import { Piante } from "./servizi/citta";
 import { Stemmi } from "./servizi/stemmi";
@@ -88,8 +91,8 @@ type DatiPlugin = {
   raccolta: string;
   /** Le carte da stampare messe da parte: note, o `voce:…` del catalogo. */
   mazzo: string[];
-  /** Lo schermo del master: regole e note fissate, riquadri che non servono. */
-  master: { fissate: string[]; nascosti: string[] };
+  /** Regole e note fissate, in «Gioca». */
+  master: { fissate: string[] };
   /** Le date che sembrano contraddirsi e vanno bene così. */
   dateBuone: string[];
   /** Le parti che chi gioca ha aperto o richiuso, per titolo: vero se è richiusa. */
@@ -130,7 +133,7 @@ export default class Nucleo extends Plugin {
     avvisato: "",
     raccolta: "",
     mazzo: [],
-    master: { fissate: [], nascosti: [] },
+    master: { fissate: [] },
     dateBuone: [],
     ripiegate: {},
     primiPassi: false,
@@ -174,6 +177,8 @@ export default class Nucleo extends Plugin {
   meteo = new Meteo(this);
   platea = new Platea(this);
   master = new Master(this);
+  bacheca = new Bacheca(this);
+  libro = new LibroDelMondo(this);
   piante = new Piante(this);
   stemmi = new Stemmi(this);
   tempoReale = new TempoReale(this);
@@ -218,9 +223,8 @@ export default class Nucleo extends Plugin {
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
-    this.registerView(VISTA_MASTER, (leaf) => new VistaMaster(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
-    this.addRibbonIcon("layout-dashboard", "Schermo del master", () => void this.master.apri());
+    this.addRibbonIcon("dices", "Sessione in corso", () => void this.sessioneInCorso("gioca"));
     this.comandi();
     // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
     for (const [nome, vista] of Object.entries(BLOCCHI))
@@ -298,6 +302,8 @@ export default class Nucleo extends Plugin {
       this.atlas.menuDeiToken();
       await this.contenuti.avvisaSeVecchio();
       await this.azgaar.carica();
+      // Fino alla 0.10 era una schermata a parte: chi l'aveva aperta non resti con una scheda vuota.
+      this.app.workspace.detachLeavesOfType("gdr-master");
       this.pronto = true;
       this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
@@ -326,14 +332,16 @@ export default class Nucleo extends Plugin {
   readonly daFuori: Record<string, { nome: string; fai: (testo: string) => unknown }> = {
     appunto: { nome: "Appunto rapido", fai: (t) => new FinestraAppunto(this, t).open() },
     sessione: { nome: "Sessione in corso", fai: () => this.sessioneInCorso() },
-    master: { nome: "Schermo del master", fai: () => this.master.apri() },
+    /** Fino alla 0.10 apriva lo schermo del master: i collegamenti già sul telefono portano dove sta adesso. */
+    master: { nome: "", fai: () => this.sessioneInCorso("gioca") },
     home: { nome: "Home", fai: () => this.apriHome() },
   };
   /** Il collegamento da mettere sul telefono: `obsidian://gdr?vault=…&apri=appunto`. */
   collegamento = (che: string): string =>
     `obsidian://gdr?vault=${encodeURIComponent(this.app.vault.getName())}&apri=${che}`;
-  private async sessioneInCorso() {
+  private async sessioneInCorso(fase?: Fase) {
     const s = this.indice.ultimaSessione();
+    if (s && fase) this.sessioni.ricordaFase(s.file.path, fase);
     await (s ? this.note.apri(s.file) : this.sessioni.nuova());
   }
   private comandi() {
@@ -369,8 +377,9 @@ export default class Nucleo extends Plugin {
     comando("riepilogo", "Stampa l'ultima sessione per chi conduce", () => this.riepiloghi.genera());
     comando("azgaar", "Mappa di Azgaar: importa o aggiorna", () => this.finestraAzgaar());
     comando("carte", "Carte da stampare", () => new FinestraMazzo(this).open());
-    comando("master", "Apri lo schermo del master", () => this.master.apri());
     comando("schermo", "Apri lo schermo dei giocatori", () => this.platea.apri());
+    comando("giocatori", "Per i giocatori: sito, bacheca, schermo, pagine", () => new FinestraGiocatori(this).open());
+    comando("libro", "Libro del mondo, da stampare", () => new FinestraLibro(this).open());
     comando("sito", "Aggiorna il sito dei giocatori", () => this.sito.genera());
     comando("pagine", "Crea le pagine personali dei giocatori", () => this.pagine.chiedi(this.pagine.giocanti()));
     this.addCommand({

@@ -30,7 +30,8 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 
 - **Aggiungi**, in ogni scheda, cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Accanto sono proposti al massimo tre elementi mancanti.
 - **⋯** raccoglie le azioni meno frequenti: stampa, condivisione, schermo dei giocatori, carte.
-- **Sezioni:** in Home, sessione e schermo del master un clic sul titolo le richiude o le riapre. La scelta è conservata.
+- **Suggerimenti:** la lampadina accanto a una domanda propone tre risposte. Una nota di tipo Tabella intitolata con il tipo e il campo, per esempio «Luogo, atmosfera», le sostituisce con le proprie.
+- **Sezioni:** in Home e sessione un clic sul titolo le richiude o le riapre. La scelta è conservata.
 - **Tipi di nota:** «Crea» mostra quelli principali e quelli già in uso; «Altri tipi» elenca il resto, per esempio culture, leggi e lingue.
 
 ## Mondo
@@ -98,7 +99,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 ## Gioco
 
 - **Appunti:** i nomi delle note diventano collegamenti. Ogni nota riporta gli appunti che la riguardano nella sezione «Al tavolo».
-- **Schermo del master:** regole, condizioni, gruppo, orologi, viaggio e tabelle. I punti ferita accettano un valore o una variazione, per esempio `-7` o `+5`.
+- **Il gruppo, regole e condizioni:** le regole e le note cercate restano fissate da una sessione all'altra e si possono stampare. I punti ferita accettano un valore o una variazione, per esempio `-7` o `+5`.
 - **Dividi lo schermo** affianca la sessione e le note. **Apri sulla mappa** mostra la sessione in Atlas, nella sola vista del master.
 - **Viaggio:** «Sposta il gruppo» propone la durata in base alla mappa di Azgaar o alle distanze indicate in «Vicino a». «Tira un evento» usa creature, pericoli e orologi del luogo.
 - **Esagoni:** selezionare un esagono per conoscerne contenuto e distanza, poi «Sposta qui il gruppo». Oltre le otto ore è mostrato un avviso; «Accampatevi» fa trascorrere la notte.
@@ -125,12 +126,16 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Documenti:** gli oggetti di tipo «documento» si possono impaginare come lettera, bando, avviso di taglia, diario o libro. Il testo va scritto nella sezione «Per i giocatori». Lo stemma dell'autore è riportato come sigillo.
 - **Condivisione:** «Copia come immagine» copia documenti e mappe negli appunti e salva una copia nella cartella `Documenti`.
 - **Scheda del personaggio:** «Stampa la scheda» genera un foglio A4 senza i campi riservati.
-- **Carte:** «Aggiungi alle carte» nel catalogo e nelle schede; «Carte da stampare», nella Home, le impagina nove per foglio.
+- **Carte:** «Aggiungi alle carte» nel catalogo e nelle schede; «Carte da stampare», in «Per i giocatori», le impagina nove per foglio.
 
 ## Materiale per i giocatori
 
+- **Per i giocatori**, nel menu «⋯» della Home e della sessione, riunisce sito, bacheca delle missioni, secondo schermo, pagine personali e carte.
+- **Bacheca:** le missioni disponibili o attive, scelte dal master, nel sito, sullo schermo o in chat.
+- **Diario:** gli appunti dei giocatori di una sessione, nel sito, con «Pubblica nel diario del sito».
+- **Libro del mondo**, nel menu «⋯» della Home: le note impaginate in un volume, in edizione per il master o per i giocatori.
 - **Secondo schermo:** «Mostra ai giocatori» apre una finestra con immagini, mappe, orologi e contatori. Su telefono e tablet è mostrato a schermo intero. Nome e testo compaiono solo se la nota è pubblicata.
-- **Sito:** selezionare «Pubblica nel sito dei giocatori», compilare la sezione «Per i giocatori» e generare il file dalla Home. «Anche la mappa» include la mappa della nota. L'aspetto si sceglie nelle impostazioni.
+- **Sito:** selezionare «Pubblica nel sito dei giocatori», compilare la sezione «Per i giocatori» e generare il file da «Per i giocatori». «Anche la mappa» include la mappa della nota. L'aspetto si sceglie nella stessa finestra.
 - **Pagina del giocatore:** un file per ogni personaggio, con scheda, contatori e sito. Una sezione intitolata «Per» e il nome del personaggio compare solo nella sua pagina.
 - **Mappe:** sono visibili solo i luoghi pubblicati, il percorso compiuto e la posizione del gruppo.
 - **Scontri e dungeon:** in Atlas, «Mostra la mappa attuale nella finestra giocatori».

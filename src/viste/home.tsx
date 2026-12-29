@@ -1,4 +1,5 @@
-import { FinestraMazzo } from "../finestre/mazzo";
+import { FinestraLibro } from "../finestre/libro";
+import { FinestraGiocatori } from "../finestre/giocatori";
 import { ItemView, Platform, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -129,8 +130,6 @@ function Home({ p }: { p: Nucleo }) {
     };
   }, [ultima?.file.path, n]);
   if (!p.dati.mondo) return <PrimoAvvio p={p} />;
-  const svelate = p.sito.svelate().length,
-    giocanti = p.pagine.giocanti();
   const q = cerca.trim();
   const trovate = q ? p.indice.cerca(q) : [];
   const daSfogliare = genere ? p.config.tipo(genere) : undefined;
@@ -178,36 +177,18 @@ function Home({ p }: { p: Nucleo }) {
       sotto: "Tutte le note in tabella",
       fai: () => void p.apriTabelle(daSfogliare ? nomeVista(daSfogliare) : ""),
     },
-    ...(svelate
-      ? [
-          {
-            icona: "share-2",
-            titolo: "Sito dei giocatori",
-            sotto: svelate === 1 ? "Una nota pubblicata" : `${svelate} note pubblicate`,
-            fai: () => void p.sito.genera(),
-          },
-        ]
-      : []),
-    ...(giocanti.length
-      ? [
-          {
-            icona: "contact",
-            titolo: "Pagine personali",
-            sotto: "Un file per ogni giocatore",
-            fai: () => p.pagine.chiedi(giocanti),
-          },
-        ]
-      : []),
-    ...(p.mazzo.tutte.length
-      ? [
-          {
-            icona: "wallet-cards",
-            titolo: "Carte da stampare",
-            sotto: p.mazzo.tutte.length === 1 ? "Una carta" : `${p.mazzo.tutte.length} carte`,
-            fai: () => new FinestraMazzo(p).open(),
-          },
-        ]
-      : []),
+    {
+      icona: "book-marked",
+      titolo: "Libro del mondo",
+      sotto: "Tutte le note impaginate, da stampare o salvare in PDF",
+      fai: () => new FinestraLibro(p).open(),
+    },
+    {
+      icona: "users-round",
+      titolo: "Per i giocatori",
+      sotto: "Sito, bacheca, schermo, pagine personali, carte",
+      fai: () => new FinestraGiocatori(p).open(),
+    },
   ];
   return (
     <div class="gdr gdr-home">
