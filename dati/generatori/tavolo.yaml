@@ -1,8 +1,14 @@
-# GENERATORI PRONTI. Ogni colonna è un elenco da cui esce una voce. `{colonna}` mette quello che è uscito; `{personaggio}`,
-# `{luogo}`, `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
-# `campi` riempie la scheda della nota, se la tieni. Qui non c'è nessun gioco: a che cosa somiglia una persona lo dice il
-# modulo, sotto `generatori`.
+# GENERATORI PRONTI, uno per voce: questi servono al tavolo, gli altri file seguono la stessa sintassi. Ogni colonna è un
+# elenco da cui esce una voce; `{colonna}` mette quello che è uscito, `{2d6}` tira i dadi, `{personaggio}`, `{luogo}`,
+# `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
+#
+# `campi` riempie la scheda della nota, se si conserva il risultato; `"*"` pesca dagli elenchi di `spunti.yaml` per quel campo.
+# Una voce che comincia con `[durezza>3]` esce solo se l'asse lo permette, e in quel caso più spesso delle altre: il
+# generatore tira prima il profilo della nota, poi sceglie le voci che gli somigliano. `quanti` fa uscire più risultati insieme; fra più
+# generi in `genere` se ne sceglie uno.
+# Qui non c'è nessun gioco: a che cosa somiglia una persona lo dice il modulo, sotto `generatori`.
 persona:
+  gruppo: Al tavolo
   nome: Una persona
   icona: user
   tipo: personaggio
@@ -86,6 +92,7 @@ persona:
       - chi promette e non dice quando
       - le armi sul tavolo
 locanda:
+  gruppo: Al tavolo
   nome: Una locanda
   icona: beer
   tipo: luogo
@@ -140,6 +147,7 @@ locanda:
       - un altare piccolo, tenuto con cura
       - niente, e l'oste ci tiene a dirlo
 bottega:
+  gruppo: Al tavolo
   nome: Una bottega
   icona: store
   tipo: luogo
@@ -174,6 +182,7 @@ bottega:
       - ha venduto a qualcuno una cosa che non doveva vendere
       - vuole chiudere, ma non può dire perché
 diceria:
+  gruppo: Al tavolo
   nome: Una diceria
   icona: message-square-quote
   tipo: indizio
@@ -201,6 +210,7 @@ diceria:
       - è vecchia di anni, e nel frattempo è cambiato tutto
       - è vera solo a metà, la metà meno grave
 incontro:
+  gruppo: Al tavolo
   nome: Un incontro
   icona: footprints
   tipo: ""
@@ -234,6 +244,7 @@ incontro:
       - Sa chi siete
       - Fra poco farà buio
 scoperta:
+  gruppo: Al tavolo
   nome: Una scoperta
   icona: compass
   tipo: luogo
@@ -290,6 +301,7 @@ scoperta:
       - non c'è niente, ma chi abita vicino racconta il contrario
       - "{personaggio} lo cerca da anni"
 complicazione:
+  gruppo: Al tavolo
   nome: Una complicazione
   icona: shuffle
   tipo: ""

@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { farebbe } from "../src/cuore/assi";
 import { finitoDavvero, frase } from "../src/cuore/conseguenze";
+import { leggiTutti } from "./aiuti";
 import { genera, leggiGeneratori, nomiDa } from "../src/cuore/generatori";
-import { chiModifica, leggiModello, leggiModulo } from "../src/cuore/modello";
+import { chiModifica, leggiModello, leggiModulo, riguarda } from "../src/cuore/modello";
 import { atteggiamento, muovi, riflesso } from "../src/cuore/reputazione";
 import { colpisci, inMedia, influenza, sfida, valgono } from "../src/cuore/sfida";
 import { punti, SENZA_REGOLE } from "../src/cuore/regole";
@@ -104,8 +105,8 @@ test("le regole della casa cambiano solo quello che nominano", () => {
 });
 
 test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
-  const tutti = leggiGeneratori(readFileSync("dati/generatori.yaml", "utf8"));
-  const { tipi } = leggiModello(BASE, null, []);
+  const tutti = leggiTutti();
+  const { tipi } = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const mostri = readFileSync("dist/contenuti/SRD 5.2.1 italiano.json", "utf8");
   const dal = (k: string) => {
     assert.ok(k === "nome" || tipi.some((t) => t.id === k), `«${k}» non pesca da niente`);
@@ -119,10 +120,29 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
           t!.campi.some((c) => c.chiave === k),
           `${g.id}.${k}`,
         );
-      assert.ok(
-        t!.generi.some((x) => x.nome === g.genere),
-        g.id,
-      );
+      for (const x of g.generi)
+        assert.ok(
+          t!.generi.some((y) => y.nome === x),
+          `${g.id}: ${x}`,
+        );
+      // Una voce che dipende da un asse che il tipo non ha uscirebbe sempre, o mai.
+      const suoi = t!.campi.filter((c) => c.asse).map((c) => c.chiave);
+      for (const v of Object.values(g.colonne).flat()) {
+        const asse = /^\[([a-z_]+)[<>]/.exec(v)?.[1];
+        assert.ok(!asse || suoi.includes(asse), `${g.id}: ${v}`);
+      }
+      // Le scelte escono come le conosce il campo.
+      for (const [k, m] of Object.entries(g.campi)) {
+        const c = t!.campi.find((c) => c.chiave === k)!,
+          colonna = /^\{(\w+)\}$/.exec(m)?.[1];
+        if (c.tipo === "scelta")
+          for (const v of g.colonne[colonna!]!)
+            assert.ok(
+              c.opzioni.some((o) => o.valore === v),
+              `${g.id}.${k}: ${v}`,
+            );
+        for (const x of g.generi) assert.ok(riguarda(c, [x]), `${g.id}: ${k} non riguarda ${x}`);
+      }
     }
     // Il generatore non sa di D&D: è il modulo a riconoscere le sue voci, e tutte esistono nel catalogo.
     const suo = dnd.generatori[g.id];
@@ -130,9 +150,11 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
       assert.deepEqual(Object.keys(suo.voci).sort(), [...g.colonne[suo.colonna]!].sort());
       for (const voce of Object.values(suo.voci)) assert.ok(mostri.includes(`"nome":"${voce}"`), voce);
     }
+    for (const v of Object.values(g.colonne)) assert.ok(v.length > 3, `${g.id}: una colonna quasi vuota`);
+    const assi = Object.fromEntries((t?.campi ?? []).filter((c) => c.asse).map((c) => [c.chiave, 5]));
     for (let i = 0; i < 60; i++) {
-      const x = genera(g, dal);
-      assert.doesNotMatch(JSON.stringify([x.titolo, x.campi]), /[{}](?!")(?=\w)|\{\w/);
+      const x = genera(g, dal, Math.random, i % 2 ? assi : {});
+      assert.doesNotMatch(JSON.stringify([x.titolo, x.campi]), /[{}](?!")(?=\w)|\{\w|\[\w+[<>]/);
       assert.ok(x.titolo);
     }
   }
@@ -141,13 +163,7 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
 
 test("una tabella pesca dal mondo, e quello che non conosce lo lascia com'è", () => {
   const dal = (k: string) => (k === "creatura" ? "[[Lupo]]" : "");
-  const e = tiraTabella(
-    "{2d4} volte {creatura} e {boh}",
-    () => null,
-    () => 0,
-    [],
-    dal,
-  )!;
+  const e = tiraTabella({ corpo: "{2d4} volte {creatura} e {boh}" }, { dal, caso: () => 0 })!;
   assert.equal(e.testo, "2 volte [[Lupo]] e {boh}");
 });
 

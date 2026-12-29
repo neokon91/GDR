@@ -1,3 +1,4 @@
+import { FinestraGenera } from "../finestre/genera";
 import { FinestraLibro } from "../finestre/libro";
 import { FinestraGiocatori } from "../finestre/giocatori";
 import { ItemView, Platform, type WorkspaceLeaf } from "obsidian";
@@ -172,6 +173,12 @@ function Home({ p }: { p: Nucleo }) {
           },
         ]
       : []),
+    {
+      icona: "sparkles",
+      titolo: "Generatori",
+      sotto: "Persone, luoghi, fazioni, trame, credenze e nomi",
+      fai: () => new FinestraGenera(p).open(),
+    },
     {
       icona: "table",
       titolo: "Archivio",

@@ -21,7 +21,7 @@ import {
   senzaLink,
   eMappa,
 } from "../src/cuore/modello";
-import { salienti, tiraAsse } from "../src/cuore/assi";
+import { tiraAsse } from "../src/cuore/assi";
 import { BASE } from "../src/cuore/modello-base";
 
 test("il modello del nucleo è integro e l'utente lo estende", () => {
@@ -263,7 +263,7 @@ test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => 
     if (!["sessione", "tabella"].includes(t.id)) assert.ok(assi.length >= 2, `${t.id}: ${assi.length} assi`);
     // Un tipo non ne mostra mai tanti da non poterli guardare insieme.
     for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""])
-      assert.ok(assi.filter((c) => riguarda(c, [g])).length <= 8, `${t.id} ${g}`);
+      assert.ok(assi.filter((c) => riguarda(c, [g])).length <= 9, `${t.id} ${g}`);
     for (const c of assi) {
       usati.add(c.chiave);
       assert.ok(!(c.chiave in campi), `${c.chiave} è anche un campo`);
@@ -283,13 +283,9 @@ test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => 
   assert.equal(male.length, 1);
 });
 
-test("un asse a caso resta fra 1 e 5, e al tavolo si leggono solo gli estremi", () => {
+test("un asse a caso resta fra 1 e 5, e attorno a un altro gli somiglia", () => {
   assert.deepEqual([tiraAsse(() => 0), tiraAsse(() => 0.5), tiraAsse(() => 0.99)], [1, 3, 5]);
-  const { campi } = leggiModello(BASE, null, []).tipi.find((t) => t.id === "personaggio")!;
-  assert.deepEqual(salienti(campi, { sincerita: 2, coraggio: 5, impulso: 3, ambizione: "x" }), [
-    "temerario",
-    "omette e svia",
-  ]);
+  assert.deepEqual([tiraAsse(() => 0, 5), tiraAsse(() => 0.99, 5), tiraAsse(() => 0.99, 1)], [4, 5, 2]);
 });
 
 test("le linguette coprono tutte le sezioni, una volta ciascuna", () => {

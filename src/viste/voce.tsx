@@ -59,7 +59,7 @@ export function Domande(props: {
   const { p, nota, tipo, fm, senzaTesto, scrive, pezzo, comincia } = props;
   const [idee, setIdee] = useState<{ chiave: string; voci: string[] } | null>(null);
   const ispira = (c: Campo) =>
-    void p.carattere.alcune(tipo.id, c.chiave, IDEE).then((voci) => setIdee({ chiave: c.chiave, voci }));
+    void p.carattere.alcune(tipo.id, c.chiave, IDEE, fm).then((voci) => setIdee({ chiave: c.chiave, voci }));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const racconta = senzaTesto && (
     <button class="gdr-piccolo gdr-inizio" onClick={() => p.note.cursoreNelTesto()}>
@@ -125,6 +125,13 @@ export function Domande(props: {
               ))}
               <button class="gdr-lieve gdr-piccolo" onClick={() => ispira(c)}>
                 <Icona nome="refresh-cw" /> Altri
+              </button>
+              <button
+                class="gdr-lieve gdr-piccolo"
+                title="Le voci diventano una tabella del vault, da modificare"
+                onClick={() => void p.carattere.personalizza(c.chiave, tipo.id)}
+              >
+                <Icona nome="list-plus" /> Personalizza l'elenco
               </button>
             </div>
           )}

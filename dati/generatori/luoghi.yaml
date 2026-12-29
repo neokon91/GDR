@@ -1,0 +1,691 @@
+# LUOGHI ED ESPLORAZIONE. La sintassi è descritta in `tavolo.yaml`.
+insediamento:
+  gruppo: Luoghi
+  nome: Un insediamento
+  icona: home
+  tipo: luogo
+  genere: insediamento
+  titolo: "{nome}"
+  campi:
+    dimensione: "{dimensione}"
+    in_breve: "{sorge}, {vive}"
+    atmosfera: "*"
+    governo: "{governo}"
+    tensione: "{tensione}"
+    economia: "{vive}"
+    usanza: "{usanza}"
+    manca: "{manca}"
+    dicerie: "*"
+  colonne:
+    nome:
+      [
+        Acquamorta,
+        Borgalto,
+        Campofreddo,
+        Castelvento,
+        Colleperso,
+        Fontescura,
+        Guadolento,
+        Montecenere,
+        Pietrarsa,
+        Pontelungo,
+        Roccabruna,
+        Salinara,
+        Selvapiana,
+        Sette Camini,
+        Terrarossa,
+        Torrequieta,
+        Valdombra,
+        Vigna Alta,
+      ]
+    dimensione: [borgo, villaggio, villaggio, cittadina, cittadina, città]
+    sorge:
+      - all'incrocio di due strade che un tempo contavano
+      - attorno a un pozzo più antico delle case
+      - su palafitte, sopra un'acqua che sale ogni anno
+      - ai piedi di una diga che nessuno sa riparare
+      - dentro le mura di una città molto più grande e ormai vuota
+      - su un colle spianato a mano, senza che se ne ricordi il motivo
+      - lungo un fiume che ha cambiato letto
+      - all'ombra di un castello disabitato
+      - dove finisce la foresta e nessuno taglia più
+      - sul confine, e paga tasse a entrambe le parti
+    vive:
+      - vive di pesca e di ciò che il mare restituisce
+      - vive del pedaggio e di chi cerca di evitarlo
+      - vive di lana, tinta di un colore che altrove non riesce
+      - vive della miniera, che dà ogni anno un po' meno
+      - vive dei pellegrini, meno devoti di una volta
+      - vive di una fiera che dura tre giorni e va preparata tutto l'anno
+      - vive di sale e di chi lo contrabbanda
+      - vive di rimesse, perché i giovani lavorano altrove
+      - vive di api, frutteti e silenzio
+      - vive fornendo una guarnigione che paga in ritardo
+    governo:
+      - "[ordine_sociale<3] nessuno, da quando il balivo è partito senza salutare"
+      - "[ordine_sociale<3] il più armato, finché non ne arriva un altro"
+      - "[ordine_sociale>3] un magistrato che annota ogni ingresso e ogni uscita"
+      - "[ordine_sociale>3] un governatore militare, con il coprifuoco"
+      - "[tradizione<3] gli anziani di sei famiglie, sempre le stesse"
+      - "[tradizione>3] un'assemblea eletta l'anno scorso, per la prima volta"
+      - un consiglio di mestieri in cui decide chi possiede il mulino
+      - una vedova che tutti chiamano sindaco e che nessuno ha mai nominato
+      - un sacerdote, in attesa che si trovi qualcun altro
+      - "{fazione}, senza che sia scritto da nessuna parte"
+    tensione:
+      - "[ordine_sociale<3] ogni notte una casa viene svuotata, e si sa da chi"
+      - "[ordine_sociale>3] due arresti in un mese, e nessuno sa di che cosa siano accusati"
+      - "[apertura<3] un forestiero è rimasto oltre il tramonto, e qualcuno lo nasconde"
+      - "[apertura>3] i nuovi arrivati sono ormai più numerosi dei residenti"
+      - "[sovrannaturale>3] chi muore qui, da qualche settimana, non resta dov'è stato sepolto"
+      - l'acqua del pozzo ha cambiato sapore
+      - due famiglie si contendono lo stesso campo, e il documento è falso per entrambe
+      - "{fazione} ha comprato metà delle case sulla piazza"
+      - manca un bambino, e la lista dei sospetti è già troppo lunga
+      - il raccolto è buono, e non si trova chi lo mieta
+    usanza:
+      - "[tradizione<3] le porte dipinte di rosso non si aprono mai per prime"
+      - "[apertura<3] i forestieri mangiano per ultimi, e su un tavolo a parte"
+      - "[apertura>3] chi arriva riceve pane e sale prima di qualunque domanda"
+      - a mezzogiorno ci si ferma, qualunque cosa si stia facendo
+      - chi si sposa pianta un palo nel fiume
+      - il giorno di mercato si parla soltanto a bassa voce
+      - ogni debito si annuncia dal gradino della fontana
+      - si lascia una lanterna accesa per chi è partito
+    manca:
+      - un medico
+      - la legna, da quando il bosco è di {fazione}
+      - gli uomini tra i venti e i quarant'anni
+      - un ponte che regga un carro
+      - una campana, venduta per pagare le tasse
+      - notizie da {luogo}, che di solito arrivano ogni settimana
+      - qualcuno che sappia leggere
+quartiere:
+  gruppo: Luoghi
+  nome: Un quartiere
+  icona: building-2
+  tipo: luogo
+  genere: quartiere
+  titolo: "{nome}"
+  campi:
+    abitanti: "{abitanti}"
+    atmosfera: "{atmosfera}"
+    servizi: "{servizi}"
+    tensione: "{tensione}"
+    evitare: "{evitare}"
+    di_notte: "{notte}"
+  colonne:
+    nome:
+      [
+        La Conca,
+        Le Corderie,
+        Porta Vecchia,
+        I Tintori,
+        Il Fossato,
+        Sottoponte,
+        La Mandragola,
+        Le Scalette,
+        Campo dei Vetri,
+        Il Catasto,
+        La Lunga,
+        Orti Bassi,
+        Santa Cenere,
+        Le Forche,
+      ]
+    abitanti:
+      - scaricatori, vedove di mare e studenti senza borsa
+      - artigiani che si tramandano la stessa finestra
+      - profughi di {luogo}, arrivati per un mese e rimasti vent'anni
+      - servitù delle case ricche, con il suo galateo
+      - mercanti che dormono sopra i magazzini
+      - attori, usurai e chi scappa dagli uni e dagli altri
+      - funzionari di secondo grado, molto attenti alle tende dei vicini
+    atmosfera:
+      - "[affollamento>3] si cammina di fianco, e qualcuno ha sempre la mano nella tua tasca"
+      - "[affollamento<3] botteghe chiuse, erba tra le pietre, una sola finestra accesa"
+      - "[ordine_sociale>3] pattuglie a coppie e cartelli a ogni angolo"
+      - i canali fumano, il colore dell'acqua dipende dal giorno
+      - panni stesi da un lato all'altro della via, il cielo si vede a pezzi
+      - martelli dall'alba, odore di colla e di cavolo
+      - scale ovunque, nessuna strada in piano
+    servizi:
+      - lavori in giornata, letti a ore, lettere scritte da altri
+      - ferri buoni, prezzi fissi, niente credito
+      - bagni pubblici, barbieri, notizie
+      - banchi dei pegni, dentisti, cartomanti
+      - stoffe, spezie, documenti in regola quasi autentici
+    tensione:
+      - il canone d'affitto è raddoppiato in una notte
+      - due bande si dividono la stessa via, numeri pari e dispari
+      - "{fazione} vuole demolirlo per costruire altro"
+      - un incendio al mese, sempre di giovedì
+      - le guardie non entrano più, e nessuno ricorda chi lo abbia deciso
+    evitare:
+      - il cortile dietro la fontana, dopo il terzo rintocco
+      - di chiedere chi possiede la casa murata
+      - l'argine, quando i cani tacciono
+      - "gli uomini con il nastro grigio, alle dipendenze di {personaggio}"
+      - di accettare il primo prezzo, e anche di discuterlo troppo
+    notte:
+      - si accendono luci sotto il livello della strada
+      - cambia padrone, fino all'alba
+      - si riempie di musica che di giorno nessuno ammette
+      - è il posto più sicuro della città, a pagamento
+      - restano aperte solo le porte senza insegna
+regione:
+  gruppo: Luoghi
+  nome: Una regione
+  icona: mountain
+  tipo: luogo
+  genere: regione
+  titolo: "{nome}"
+  campi:
+    in_breve: "{terra}, {segno}"
+    terreno: "{terreno}"
+    clima: "{clima}"
+    governo: "{governo}"
+    coesione: "{coesione}"
+    minaccia: "{minaccia}"
+    dicerie: "*"
+  colonne:
+    nome:
+      [
+        L'Altopiano dei Corvi,
+        Le Terre Basse,
+        La Marca d'Ombra,
+        Il Grembo,
+        Le Dodici Valli,
+        La Costa Spezzata,
+        Il Vecchio Regno,
+        Le Brughiere di Mezzo,
+        La Conca d'Ambra,
+        I Confini,
+        Le Isole Mute,
+        Il Ducato del Sale,
+      ]
+    terra:
+      - valli strette, unite solo dai passi estivi
+      - pianura coltivata fino all'orizzonte, con pochissimi alberi
+      - una costa in cui ogni baia ha un suo dialetto
+      - colline di pietra chiara, bucate dalle cave
+      - foreste attraversate da una sola strada tenuta in ordine
+      - acquitrini con villaggi collegati da passerelle
+      - alture spoglie, dove il gregge conta più della casa
+    segno:
+      - segnata da torri che nessuno presidia più
+      - celebre per i cavalli e per chi li ruba
+      - ancora divisa fra chi vinse e chi perse la guerra
+      - ricca, a giudicare dai cancelli
+      - con un confine diverso su ogni mappa
+      - in cui il nome dei morti si scrive sulle porte
+      - che cambia signore più spesso di stagione
+    terreno: [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa]
+    clima:
+      - inverni brevi e feroci, estati di polvere
+      - nebbia da ottobre a marzo
+      - un vento costante che piega gli alberi verso {luogo}
+      - pioggia ogni giorno, alla stessa ora
+      - secco, con temporali che fanno danni e notizia
+      - mite, e chi ci abita non lo crede
+    governo:
+      - "[ordine_sociale<3] cinque signori della guerra e un titolo vuoto"
+      - "[ordine_sociale>3] un viceré che risponde per lettera entro il giorno"
+      - "[tradizione<3] il sangue di una casata che si sta estinguendo"
+      - "[tradizione>3] una lega di città, in disaccordo su tutto tranne le tasse"
+      - un vescovo, un generale e la loro corrispondenza
+      - chi controlla i ponti, e in questo momento è {fazione}
+    coesione:
+      - si uniscono solo contro chi viene da fuori
+      - condividono la moneta e nient'altro
+      - il nord non invia più rappresentanti
+      - una lingua comune, tre calendari
+      - sono uniti dal ricordo di una sconfitta
+    minaccia:
+      - una siccità al terzo anno
+      - "bande di reduci, meglio armate delle guardie"
+      - la malattia delle viti, che ora colpisce il grano
+      - "{creatura}, scesa a valle prima del solito"
+      - un esercito vicino che fa manovre da troppo tempo
+      - il ritorno di chi fu esiliato
+dungeon:
+  gruppo: Luoghi
+  nome: Un dungeon
+  icona: door-open
+  tipo: luogo
+  genere: dungeon
+  titolo: "{che} {di}"
+  campi:
+    in_breve: "{che} {di}, {stato}"
+    origine: "{origine}"
+    accesso: "{accesso}"
+    occupanti: "{occupanti}"
+    minaccia: "{minaccia}"
+    reazione: "{reazione}"
+    bottino: "{bottino}"
+    fuga: "{fuga}"
+    livelli: "{livelli}"
+    verita: "{verita}"
+  colonne:
+    che:
+      [
+        Cripta,
+        Miniera,
+        Fortezza,
+        Cisterna,
+        Prigione,
+        Tesoreria,
+        Caverna,
+        Necropoli,
+        Fonderia,
+        Biblioteca,
+        Catacomba,
+        Torre,
+      ]
+    di:
+      [
+        dei Nove,
+        di Cenere,
+        della Regina Muta,
+        senza Porta,
+        dei Fratelli,
+        d'Ottone,
+        del Custode,
+        sommersa,
+        della Terza Notte,
+        dei Giuramenti,
+        del Sale,
+        di Vetro,
+      ]
+    stato:
+      - "[integrita<3] crollata per metà e ancora in movimento"
+      - "[integrita>3] intatta, come se qualcuno la spazzasse"
+      - "[sovrannaturale>3] in cui la distanza fra due stanze cambia ogni notte"
+      - "[affollamento>3] abitata da due gruppi che si evitano"
+      - invasa dall'acqua fino al secondo gradino
+      - riaperta da poco, dall'interno
+      - segnata su ogni mappa come distrutta
+      - riscaldata da una fonte che nessuno ha trovato
+    origine:
+      - costruita per tenere qualcosa dentro
+      - scavata da chi cercava altro
+      - tomba di un architetto, progettata da lui
+      - rifugio di un culto che non esiste più
+      - deposito di un esercito mai tornato a riprenderlo
+      - prigione di un solo detenuto
+    accesso:
+      - una scala dietro un mulino
+      - il fondo di un pozzo asciutto
+      - una porta che si apre soltanto dall'interno, e da ieri è aperta
+      - una frana recente, instabile
+      - la cantina di {personaggio}
+      - un canale navigabile per un'ora al giorno
+    occupanti:
+      - "{creatura}, con la prole"
+      - saccheggiatori rimasti senza uscita
+      - uomini di {fazione}, che scavano di notte
+      - guardiani che eseguono ancora l'ultimo ordine
+      - un eremita e ciò che ha addestrato
+      - i morti, seduti ai loro posti
+      - nessuno, ma i fuochi sono accesi
+    minaccia:
+      - l'aria, sempre più cattiva a ogni livello
+      - meccanismi ricaricati da mani recenti
+      - un'acqua che sale quando si aprono le porte
+      - una voce che imita chi è rimasto indietro
+      - il pavimento, dove le lastre sono più chiare
+    reazione:
+      - "[ordine_sociale>3] un segnale, poi le porte si chiudono una dopo l'altra"
+      - al primo rumore si spengono le luci
+      - lasciano entrare, e bloccano l'uscita
+      - si ritirano al livello inferiore, portando via ciò che vale
+      - mandano qualcuno a trattare, mentre gli altri girano attorno
+      - si nascondono, e contano gli intrusi
+    bottino:
+      - 300 mo in monete fuori corso, il registro di chi le ha versate
+      - un oggetto che {fazione} ha dichiarato perduto
+      - strumenti di precisione, ancora tarati
+      - una mappa del livello che manca
+      - gioielli funebri, e una maledizione che nessuno ha verificato
+    fuga:
+      - un camino largo quanto una persona magra
+      - la via dell'acqua, trattenendo il fiato
+      - un montacarichi con una sola corda buona
+      - la porta segnata come murata
+      - dietro il tesoro, per chi lo lascia
+    livelli: ["1", "2", "2", "3", "3", "4"]
+    verita:
+      - ciò che custodisce se n'è già andato
+      - il vero ingresso è un altro, e porta più in basso
+      - chi ha venduto la mappa la vende a tutti
+      - la struttura è un sigillo, e ogni stanza violata lo indebolisce
+      - appartiene ancora a qualcuno, che ne paga le tasse
+stanza:
+  gruppo: Luoghi
+  nome: Una stanza
+  icona: square-dashed
+  tipo: luogo
+  genere: stanza
+  titolo: "{che}"
+  campi:
+    in_breve: "{che}: {dettaglio}"
+    atmosfera: "{sensi}"
+    minaccia: "{minaccia}"
+    bottino: "{bottino}"
+    verita: "{nascosto}"
+  colonne:
+    che:
+      [
+        Dormitorio,
+        Refettorio,
+        Sala delle udienze,
+        Cappella,
+        Magazzino,
+        Officina,
+        Pozzo,
+        Corridoio allagato,
+        Guardiola,
+        Biblioteca,
+        Cella,
+        Serra,
+        Sala delle macchine,
+        Ossario,
+        Cucina,
+        Sala dei ritratti,
+      ]
+    dettaglio:
+      - la tavola è apparecchiata per sette
+      - tutto è stato spostato contro una parete
+      - il soffitto è dipinto, il pavimento manca al centro
+      - una sola sedia, rivolta verso il muro
+      - gli attrezzi sono ancora caldi
+      - ogni oggetto ha un'ombra tranne uno
+      - le finestre danno su un altro ambiente
+      - qualcuno ha tracciato un cerchio e lo ha cancellato in fretta
+      - le porte sono tre, ma dal corridoio se ne vedeva una
+      - il pavimento è coperto di sabbia rastrellata
+    sensi:
+      - gocce lente, eco di passi che non sono vostri
+      - odore di cera e di ferro
+      - aria ferma e tiepida, come in una stalla
+      - un ronzio basso che cessa quando si parla
+      - freddo improvviso, il respiro si vede
+      - profumo di frutta matura, senza frutta
+    minaccia:
+      - nessuna, ed è ciò che preoccupa
+      - il lampadario, legato alla porta
+      - "{creatura}, che dorme sopra la via d'uscita"
+      - il pavimento cede sotto due persone
+      - qualcuno si finge morto
+      - la porta non si riapre dallo stesso lato
+    bottino:
+      - niente che valga il peso
+      - un mazzo di chiavi con una sola chiave nuova
+      - 40 mo cucite in un materasso
+      - una lettera mai spedita a {personaggio}
+      - una bottiglia sigillata, con una data
+      - un attrezzo di qualità, macchiato
+    nascosto:
+      - uno spioncino dietro il ritratto
+      - un doppio fondo con i nomi degli ospiti
+      - il muro a nord è più sottile
+      - si comunica con {luogo} attraverso il condotto
+      - niente, ma chi l'ha arredata voleva che si cercasse
+rovina:
+  gruppo: Luoghi
+  nome: Una rovina
+  icona: landmark
+  tipo: luogo
+  genere: rovina
+  titolo: "{che}"
+  campi:
+    era: "{era}"
+    caduta: "{caduta}"
+    resta: "{resta}"
+    occupanti: "{occupanti}"
+    minaccia: "{minaccia}"
+    verita: "{verita}"
+  colonne:
+    che:
+      [
+        L'Abbazia Scoperchiata,
+        Il Faro Spento,
+        Le Terme,
+        La Torre Gemella,
+        Il Teatro,
+        La Dogana,
+        Il Ponte Interrotto,
+        La Città Bassa,
+        Il Tribunale,
+        L'Orfanotrofio,
+        La Zecca,
+        Il Giardino Murato,
+      ]
+    era:
+      - il posto più sicuro della regione
+      - una scuola di cui i maestri si vergognavano
+      - la residenza estiva di una casata senza eredi
+      - il luogo in cui si firmò la pace
+      - un porto, quando il mare arrivava fin qui
+      - un mercato che non chiudeva mai
+    caduta:
+      - un assedio durato un giorno solo, per tradimento
+      - un incendio partito da tre punti diversi
+      - il terreno, che cedette durante una festa
+      - l'abbandono, una famiglia per volta
+      - un'epidemia, e la paura che ne seguì
+      - nessuno lo sa, e i conti sono aggiornati a quel mattino
+    resta:
+      - la facciata, retta dall'edera
+      - un mosaico che i pastori coprono di sabbia
+      - una campana ancora appesa
+      - le cantine, in ottimo stato
+      - una scala che porta al vuoto
+      - i nomi, incisi ad altezza di bambino
+    occupanti:
+      - pastori, nella stagione giusta
+      - "{creatura}, da qualche inverno"
+      - una famiglia che non vuole essere trovata
+      - "esploratori di {fazione}, con gli attrezzi nuovi"
+      - uno studioso solo, sempre più magro
+      - corvi, e chi dà loro da mangiare
+    minaccia:
+      - ogni pietra regge la successiva
+      - la notte arriva prima, tra le mura
+      - pozzi aperti nascosti dai rovi
+      - ciò che la fece cadere è ancora qui
+      - altri cercatori, meno prudenti
+    verita:
+      - non cadde da sola, e i discendenti di chi la distrusse governano {luogo}
+      - la parte importante non è mai stata trovata
+      - viene restaurata, in segreto, una stanza alla volta
+      - chi la abitava si trasferì poco lontano, e cambiò nome
+natura:
+  gruppo: Luoghi
+  nome: Un luogo naturale
+  icona: trees
+  tipo: luogo
+  genere: natura
+  titolo: "{che}"
+  campi:
+    atmosfera: "{atmosfera}"
+    regole: "{regole}"
+    offre: "{offre}"
+    indole: "{indole}"
+    minaccia: "{minaccia}"
+    tabu: "{tabu}"
+  colonne:
+    che:
+      [
+        Il Bosco dei Sussurri,
+        La Palude Chiara,
+        Il Passo del Lupo,
+        Le Cascate Gemelle,
+        La Foresta di Pietra,
+        Il Lago Cavo,
+        Le Dune Nere,
+        La Gola del Vento,
+        Il Prato d'Inverno,
+        Le Grotte Salate,
+        L'Albero Solo,
+        La Laguna,
+      ]
+    atmosfera:
+      - "[sovrannaturale>3] la luce viene dal basso, e le ombre si allungano verso l'alto"
+      - "[selvaggio<3] nessun sentiero, nessun taglio, nessun rumore d'uomo"
+      - "[selvaggio>3] ceppi numerati e un capanno chiuso con il lucchetto"
+      - rami fitti, un silenzio che si apre al passaggio
+      - pietre tiepide e vapore al mattino
+      - l'acqua è trasparente fino a una profondità che inquieta
+      - un vento che porta suoni da molto lontano
+    regole:
+      - chi si ferma due notti fa lo stesso sogno
+      - il fuoco si spegne, a meno che non sia stato chiesto il permesso
+      - le bussole indicano un punto al centro
+      - gli animali non fuggono
+      - le tracce svaniscono in un'ora
+      - nessuna, dicono i cartografi
+    offre:
+      - erbe che altrove non attecchiscono
+      - pietra tenera da lavorare, che poi indurisce
+      - selvaggina grossa e lenta
+      - acqua che resta fresca per un mese
+      - legno leggero, richiesto dai maestri d'ascia
+      - miele scuro, a chi sa prenderlo
+    indole:
+      - trattiene chi le piace
+      - restituisce ciò che si perde, altrove
+      - mette alla prova chi ha fretta
+      - si chiude alle spalle di chi taglia
+      - osserva, e per ora basta
+    minaccia:
+      - "{creatura}, che la considera sua"
+      - pendii che franano dopo la pioggia
+      - funghi dall'odore di pane
+      - la nebbia, a metà giornata
+      - il freddo, appena cala il sole
+    tabu:
+      - portare via una pietra
+      - chiamare qualcuno per nome
+      - dormire vicino all'acqua
+      - cacciare le femmine in primavera
+      - voltarsi, sull'ultimo tratto
+trappola:
+  gruppo: Luoghi
+  nome: Una trappola
+  icona: triangle-alert
+  tipo: pericolo
+  genere: trappola
+  titolo: "{che}"
+  campi:
+    in_breve: "{che}: {come}"
+    segni: "{segni}"
+    innesco: "*"
+    effetto: "{effetto}"
+    disattivazione: "{disattivazione}"
+    ripristino: "{ripristino}"
+  colonne:
+    che:
+      [
+        Il corridoio inclinato,
+        La soglia pesata,
+        Le lame a pendolo,
+        La stanza che si riempie,
+        Il gradino mancante,
+        La porta sbagliata,
+        Il pavimento a scacchi,
+        La statua che segue,
+        La rete di campanelli,
+        Il gas nella lampada,
+        Il ponte girevole,
+        Lo specchio,
+      ]
+    come:
+      - pensata per separare, non per uccidere
+      - una più evidente ne nasconde una seconda
+      - costruita con pezzi di qualcos'altro
+      - antica, ma oliata di recente
+      - fatta da chi conosceva i ladri del mestiere
+      - scatta anche per chi l'ha montata
+    segni:
+      - "[evidenza<3] nulla, se non un punto in cui la polvere manca"
+      - "[evidenza<3] una vena nella pietra troppo diritta"
+      - "[evidenza>3] un cadavere, nella posizione sbagliata"
+      - "[evidenza>3] macchie scure e graffi ad altezza d'uomo"
+      - una corrente d'aria da una parete piena
+      - i topi camminano solo lungo il bordo
+      - una lastra che suona vuota
+    effetto:
+      - "[rapidita>3] un colpo solo, ad altezza del ginocchio"
+      - "[rapidita>3] il pavimento sparisce sotto metà del gruppo"
+      - "[rapidita<3] l'acqua sale di un palmo a ogni minuto"
+      - "[rapidita<3] l'aria diventa pesante, poi dolce"
+      - "[reversibile>3] la mano resta dentro"
+      - le uscite si chiudono e un segnale avvisa chi sta sotto
+      - una rete solleva i primi due
+      - la luce si spegne e il corridoio ruota
+    disattivazione:
+      - bloccare il contrappeso con qualcosa di rigido
+      - tagliare il filo corto, non quello teso
+      - mettere sulla lastra il peso esatto
+      - pronunciare il nome inciso, al contrario
+      - una chiave nascosta dal lato di chi esce
+      - farla scattare da lontano
+    ripristino:
+      - da sola, in un'ora
+      - a mano, da uno sportello di servizio
+      - mai, si usa una volta sola
+      - ogni volta che la porta esterna viene chiusa
+pericolo:
+  gruppo: Luoghi
+  nome: Un pericolo naturale
+  icona: cloud-lightning
+  tipo: pericolo
+  genere: ambiente
+  titolo: "{che}"
+  campi:
+    segni: "{segni}"
+    effetto: "{effetto}"
+    area: "{area}"
+    rimedio: "{rimedio}"
+  colonne:
+    che:
+      [
+        Tempesta di cenere,
+        Ghiaccio sottile,
+        Nebbia che toglie i suoni,
+        Sabbie mobili,
+        Frana,
+        Vento di vetro,
+        Spore,
+        Marea improvvisa,
+        Fulmini a terra,
+        Gas di palude,
+        Neve rossa,
+        Voragine,
+      ]
+    segni:
+      - gli animali si spostano tutti nella stessa direzione
+      - un suono come di stoffa strappata
+      - la pressione alle orecchie
+      - una linea netta, dove cambia il colore del terreno
+      - segnali lasciati da altri viaggiatori
+      - il cielo si schiarisce, invece di scurirsi
+    effetto:
+      - "[rapidita>3] pochi istanti per mettersi al riparo, poi i danni"
+      - "[rapidita<3] si perde lucidità a poco a poco, senza accorgersene"
+      - separa chi cammina a più di un braccio di distanza
+      - rovina viveri, corde e pergamene
+      - costringe a scegliere fra il carico e la strada
+      - rallenta a metà passo e copre ogni rumore
+    area:
+      - un tratto di cento passi, evitabile con mezza giornata di cammino
+      - l'intera valle, fino al tramonto
+      - si sposta con il vento
+      - solo il fondo, le creste restano libere
+      - cresce ogni giorno di qualche metro
+    rimedio:
+      - salire di quota
+      - aspettare l'alba, legati l'uno all'altro
+      - seguire le bestie
+      - aceto su un panno davanti alla bocca
+      - affidarsi a una guida del posto, che lo sa e si fa pagare

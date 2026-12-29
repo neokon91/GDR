@@ -1,12 +1,14 @@
 // GENERATORI E «TIENI»: quello che esce da un dado diventa una nota del mondo, già al suo posto.
 import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
-import type { Generato } from "../cuore/generatori";
+import type { Generato, Generatore } from "../cuore/generatori";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { QUANTO, risponde } from "../cuore/oracolo";
-import type { Dati } from "../cuore/valori";
+import { testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { FinestraGenera } from "../finestre/genera";
+import { Tratti } from "./profilo";
 import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
 
 /** I tipi che possono nascere da un risultato di tabella. */
@@ -147,76 +149,143 @@ function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
   );
 }
 
-/** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
-export function Generatori({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
-  const [g, setG] = useState<Generato | null>(null),
-    [volta, setVolta] = useState(0);
-  const tipo = g && p.config.tipo(g.di.tipo);
-  const righe = g
-    ? Object.entries(g.campi)
-        .filter(([, v], i, tutte) => v && tutte.findIndex((x) => x[1] === v) === i)
-        .map(([k, v]) => ({ k, nome: tipo?.campi.find((c) => c.chiave === k)?.etichetta ?? "", testo: v }))
-    : [];
-  const cambia = (quale: string) => {
-    if (!g) return;
-    setG(p.qui.ritira(g, quale));
-    setVolta(volta + 1);
-  };
-  const inRiga = g && `**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`;
+/** Quello che è uscito: si ritira un pezzo per volta, si conserva come nota o si manda fra gli appunti. */
+function Esito({ p, g, cambia, prendi }: { p: Nucleo; g: Generato; cambia: (g: Generato) => void; prendi?: Prendi }) {
+  const tipo = p.config.tipo(g.di.tipo);
+  const righe = Object.entries(g.campi)
+    .filter(([, v], i, tutte) => v && tutte.findIndex((x) => x[1] === v) === i)
+    .map(([k, v]) => ({ k, nome: tipo?.campi.find((c) => c.chiave === k)?.etichetta ?? "", testo: v }));
+  const ritira = (quale: string) => cambia(p.qui.ritira(g, quale));
   return (
-    <Sezione p={p} titolo="Improvvisa" chiusa>
-      <AlCaso prendi={prendi} />
+    <div class="gdr-generato">
       <div class="gdr-riga">
-        {p.qui.generatori.map((x) => (
+        <b>{senzaLink(g.titolo)}</b>
+        <Ritira che="il nome" fai={() => ritira("titolo")} />
+      </div>
+      {tipo && <Tratti p={p} tipo={tipo} fm={g.assi} />}
+      <dl class="gdr-letti">
+        {righe.map((r) => (
+          <div key={r.k}>
+            {r.nome && <dt>{r.nome}</dt>}
+            <dd>
+              {r.testo.split("\n").map((x, i) => (
+                <span key={i} class={i ? "gdr-a-capo" : ""}>
+                  <ConLink p={p} testo={x} da="" />{" "}
+                </span>
+              ))}
+              <Ritira che={r.nome || r.testo} fai={() => ritira(r.k)} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div class="gdr-riga">
+        {g.di.tipo && (
+          <Tieni
+            p={p}
+            tipo={g.di.tipo}
+            genere={testo(g.assi.genere)}
+            nome={senzaLink(g.titolo)}
+            campi={{ ...g.campi, ...g.assi }}
+            numeri={p.qui.somiglia(g)}
+          />
+        )}
+        {prendi && (
           <button
-            key={x.id}
             class="gdr-piccolo"
-            aria-pressed={g?.di.id === x.id}
+            onClick={() => prendi(`**${g.titolo}.** ${righe.map((r) => r.testo).join(". ")}`)}
+          >
+            Aggiungi agli appunti
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+/** Un elenco di nomi: quello che piace diventa una nota. */
+function Elenco({ p, nomi, tipo, fatto }: { p: Nucleo; nomi: string[]; tipo: IdTipo | ""; fatto?: () => void }) {
+  return (
+    <div class="gdr-generato">
+      <div class="gdr-riga">
+        {nomi.map((n) => (
+          <button
+            key={n}
+            class="gdr-piccolo"
+            title="Crea una nota con questo nome"
             onClick={() => {
-              setG(p.qui.genera(x));
-              setVolta(volta + 1);
+              fatto?.();
+              p.finestraCrea(n, null, tipo);
             }}
           >
-            <Icona nome={x.icona} /> {x.nome}
+            {n}
           </button>
         ))}
       </div>
-      {g && (
-        <div class="gdr-generato" key={volta}>
+    </div>
+  );
+}
+type Prendi = (t: string) => void;
+type Uscito = { di: Generatore; uno: Generato | null; nomi: string[] };
+const DIECI = 10;
+/** Tira un generatore, tutte le volte che serve ad avere risultati diversi. */
+function lancia(p: Nucleo, di: Generatore): Uscito {
+  if (di.quanti < 2) return { di, uno: p.qui.genera(di), nomi: [] };
+  const nomi = new Set<string>();
+  for (let i = 0; i < di.quanti * DIECI && nomi.size < di.quanti; i++) nomi.add(senzaLink(p.qui.genera(di).titolo));
+  return { di, uno: null, nomi: [...nomi] };
+}
+
+const AL_TAVOLO = "Al tavolo";
+/** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
+export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?: Prendi; fatto?: () => void }) {
+  const { p, quali, prendi, fatto } = props;
+  const [x, setX] = useState<Uscito | null>(null),
+    [volta, setVolta] = useState(0);
+  const mostra = (nuovo: Uscito) => (setX(nuovo), setVolta(volta + 1));
+  const gruppi = [...new Set(quali.map((g) => g.gruppo))];
+  return (
+    <>
+      {gruppi.map((nome) => (
+        <div key={nome} class={gruppi.length > 1 ? "gdr-gruppo-generatori" : ""}>
+          {gruppi.length > 1 && <h3>{nome}</h3>}
           <div class="gdr-riga">
-            <b>{senzaLink(g.titolo)}</b>
-            <Ritira che="il nome" fai={() => cambia("titolo")} />
+            {quali
+              .filter((g) => g.gruppo === nome)
+              .map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  class="gdr-piccolo"
+                  aria-pressed={x?.di.id === g.id}
+                  onClick={() => mostra(lancia(p, g))}
+                >
+                  <Icona nome={g.icona} /> {g.nome}
+                </button>
+              ))}
           </div>
-          <dl class="gdr-letti">
-            {righe.map((r, i) => (
-              <div key={i}>
-                {r.nome && <dt>{r.nome}</dt>}
-                <dd>
-                  <ConLink p={p} testo={r.testo} da="" />
-                  <Ritira che={r.nome || r.testo} fai={() => cambia(r.k)} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div class="gdr-riga">
-            {g.di.tipo && (
-              <Tieni
-                p={p}
-                tipo={g.di.tipo}
-                genere={g.di.genere}
-                nome={senzaLink(g.titolo)}
-                campi={g.campi}
-                numeri={p.qui.somiglia(g)}
-              />
-            )}
-            {prendi && (
-              <button class="gdr-piccolo" onClick={() => prendi(inRiga!)}>
-                Aggiungi agli appunti
-              </button>
-            )}
-          </div>
+          {/* Il risultato sta sotto il suo gruppo: in un elenco lungo, in fondo non lo vedrebbe nessuno. */}
+          {x?.di.gruppo === nome && (
+            <div key={volta} aria-live="polite">
+              {x.uno ? (
+                <Esito p={p} g={x.uno} cambia={(uno) => mostra({ ...x, uno })} prendi={prendi} />
+              ) : (
+                <Elenco p={p} nomi={x.nomi} tipo={x.di.tipo} fatto={fatto} />
+              )}
+            </div>
+          )}
         </div>
-      )}
+      ))}
+    </>
+  );
+}
+/** Nella sessione: quello che serve a gioco in corso; il resto è in una finestra sua. */
+export function Generatori({ p, prendi }: { p: Nucleo; prendi?: Prendi }) {
+  return (
+    <Sezione p={p} titolo="Improvvisa" chiusa>
+      <AlCaso prendi={prendi} />
+      <TuttiGeneratori p={p} quali={p.qui.generatori.filter((g) => g.gruppo === AL_TAVOLO)} prendi={prendi} />
+      <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => new FinestraGenera(p, prendi).open()}>
+        <Icona nome="sparkles" /> Tutti i generatori
+      </button>
     </Sezione>
   );
 }

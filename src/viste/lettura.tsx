@@ -16,11 +16,11 @@ import {
   type Linguetta,
   type Tipo,
 } from "../cuore/modello";
-import { salienti } from "../cuore/assi";
 import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type { Legame, Nota } from "../servizi/indice";
 import { scegliCampo } from "./campi";
 import { Assi } from "./assi";
+import { Tratti } from "./profilo";
 import { RigheDi } from "./rivelazioni";
 import { NonAncora } from "./campagna";
 import { daChiedere, Domande } from "./voce";
@@ -295,7 +295,11 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
               <Soprannomi p={p} nota={nota} />
               {frase && !risponde(frase) && <div class="gdr-frase">{pezzo(frase)}</div>}
               {citazione && !risponde(citazione) && (
-                <blockquote class="gdr-citazione" title={citazione.etichetta}>
+                <blockquote
+                  // Chi le ha già scritte non ne vuole altre due.
+                  class={`gdr-citazione ${/^[«"“]/.test(testo(fm[citazione.chiave])) ? "" : "gdr-fra-virgolette"}`}
+                  title={citazione.etichetta}
+                >
                   {pezzo(citazione)}
                 </blockquote>
               )}
@@ -415,7 +419,11 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
               ))}
             </div>
           )}
-          {parte === undefined ? <Assi p={p} nota={nota} tipo={tipo} tutti={false} /> : <Tratti tipo={tipo} fm={fm} />}
+          {parte === undefined ? (
+            <Assi p={p} nota={nota} tipo={tipo} tutti={false} />
+          ) : (
+            <Tratti p={p} tipo={tipo} fm={fm} />
+          )}
           {children}
           {(conTesto || aLato.length > 0) && (
             <div class={`gdr-corpo ${conTesto && aLato.length ? "gdr-due" : ""}`}>
@@ -443,12 +451,6 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
       )}
     </>
   );
-}
-
-/** Gli assi più estremi, in una riga: il resto sta nella sua linguetta. */
-function Tratti({ tipo, fm }: { tipo: Tipo; fm: Dati }) {
-  const tratti = salienti(tipo.campi, fm);
-  return tratti.length ? <p class="gdr-tratti">{tratti.join(", ")}</p> : null;
 }
 
 const IN_ELENCO = 6;

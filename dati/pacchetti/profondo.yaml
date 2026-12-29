@@ -69,6 +69,7 @@ tipi:
       tradizione: {}
       gerarchia: {}
       durezza: {}
+      collettivita: {}
       divino:
         {
           gradi: [non credono in nulla, fede di facciata, riti nelle feste, fede quotidiana, ogni gesto è sacro],

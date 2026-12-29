@@ -6,6 +6,7 @@ File YAML letti dal plugin e dagli strumenti. Nessuno contiene testi di manuali 
 | ------------------------- | ------------------------------------------------------------------- |
 | `modello/campi.yaml`      | Vocabolario dei campi: ogni campo è definito una sola volta         |
 | `modello/assi.yaml`       | Scale da 1 a 5 tra due poli                                         |
+| `modello/profili.yaml`    | Etichette ricavate da combinazioni di assi                          |
 | `modello/relazioni.yaml`  | Relazioni tra note, con i tipi ammessi ai due capi                  |
 | `modello/tipi/`           | Un file per tipo di nota. L'ordine è in `src/cuore/modello-base.ts` |
 | `pacchetti/profondo.yaml` | Tipi facoltativi: cultura, popolo, divinità, epoca e altri          |
@@ -15,7 +16,7 @@ File YAML letti dal plugin e dagli strumenti. Nessuno contiene testi di manuali 
 | `calendario.yaml`         | Calendario predefinito                                              |
 | `carattere.yaml`          | Tratti casuali dei personaggi                                       |
 | `spunti.yaml`             | Risposte di esempio alle domande delle schede, per tipo e campo     |
-| `generatori.yaml`         | Generatori di «Improvvisa»                                          |
+| `generatori/`             | Generatori, un file per gruppo. La sintassi è in `tavolo.yaml`      |
 
 ## Regole
 

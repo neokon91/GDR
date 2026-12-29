@@ -1,6 +1,6 @@
+import { Tratti } from "./profilo";
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import { salienti } from "../cuore/assi";
 import { senzaLink } from "../cuore/modello";
 import { lista, oggetto, testo } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -28,8 +28,8 @@ const PRESENTA = [
 
 /** I suoi assi più estremi, in una riga: «mente per abitudine, temerario». */
 function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
-  const tratti = salienti(p.config.tipo(nota.tipo)?.campi ?? [], nota.fm);
-  return tratti.length ? <p class="gdr-tratti">{tratti.join(", ")}</p> : null;
+  const tipo = p.config.tipo(nota.tipo);
+  return tipo ? <Tratti p={p} tipo={tipo} fm={nota.fm} /> : null;
 }
 
 /** Quello che si guarda a ogni turno: quanto è difficile da colpire, e con che cosa colpisce. */

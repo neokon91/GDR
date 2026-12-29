@@ -26,6 +26,12 @@ assi:
     poli: [Opportunismo, Lealtà]
     gradi:
       [tradisce per un vantaggio, cambia parte facilmente, leale finché conviene, affidabile, fedele fino alla morte]
+  idealismo:
+    poli: [Cinismo, Idealismo]
+    gradi: [non crede in niente, disincanto, pragmatico, crede in qualcosa, morirebbe per un'idea]
+  socievolezza:
+    poli: [Riservatezza, Socievolezza]
+    gradi: [evita chiunque, parla lo stretto necessario, cordiale, cerca compagnia, al centro di ogni stanza]
   # Di chi vive insieme
   ordine_sociale:
     poli: [Anarchia, Ordine]
@@ -54,7 +60,31 @@ assi:
   influenza:
     poli: [Debolezza, Potenza]
     gradi: [sopravvive a stento, influenza limitata, peso locale, potenza regionale, quasi intoccabile]
+  ideale:
+    poli: [Interesse, Ideale]
+    gradi: [solo profitto, principi negoziabili, interesse e convinzione, una causa vera, la causa prima di tutto]
+  opulenza:
+    poli: [Povertà, Ricchezza]
+    gradi: [in miseria, conti in rosso, quanto basta, fondi abbondanti, ricchezza ostentata]
+  collettivita:
+    poli: [Individuo, Collettività]
+    gradi: [ognuno per sé, prima la famiglia, diritti e doveri in equilibrio, prima la comunità, il singolo non conta]
   # Dei luoghi e del mondo
+  sicurezza:
+    poli: [Pericoloso, Sicuro]
+    gradi: [si muore facilmente, meglio non andarci da soli, serve prudenza, tranquillo, non succede mai niente]
+  magia_diffusa:
+    poli: [Magia rara, Magia diffusa]
+    gradi: [solo leggende, pochi eletti, nota ma insolita, parte della vita, in ogni oggetto quotidiano]
+  intrigo:
+    poli: [Azione, Intrigo]
+    gradi: [spade e inseguimenti, soprattutto azione, azione e trame, soprattutto trame, tutto si decide parlando]
+  leggerezza:
+    poli: [Serio, Leggero]
+    gradi: [tono grave, pochi sorrisi, dramma e umorismo, spesso si ride, commedia]
+  liberta:
+    poli: [Guidata, Aperta]
+    gradi: [un solo percorso, poche deviazioni, tappe in ordine libero, molte strade, il gruppo decide tutto]
   selvaggio:
     poli: [Selvaggio, Civilizzato]
     gradi: [mai abitato, rari passaggi, insediamenti sparsi, ben abitato, trasformato dall'uomo]

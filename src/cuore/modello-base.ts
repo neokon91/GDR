@@ -1,6 +1,7 @@
 // IL MODELLO DI SERIE: i file di `dati/modello/`, rimessi insieme nella forma che ha anche `_gdr/tipi.yaml`.
 import ASSI from "../../dati/modello/assi.yaml";
 import CAMPI from "../../dati/modello/campi.yaml";
+import PROFILI from "../../dati/modello/profili.yaml";
 import RELAZIONI from "../../dati/modello/relazioni.yaml";
 import AVVENTURA from "../../dati/modello/tipi/avventura.yaml";
 import CAMPAGNA from "../../dati/modello/tipi/campagna.yaml";
@@ -42,6 +43,7 @@ const dentro = (t: string) => t.replace(/^(?=.)/gm, "    ");
 export const BASE = [
   CAMPI,
   ASSI,
+  PROFILI,
   RELAZIONI,
   "tipi:",
   ...Object.entries(TIPI).map(([id, t]) => `  ${id}:\n${dentro(t)}`),

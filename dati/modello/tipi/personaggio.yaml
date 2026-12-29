@@ -98,6 +98,8 @@ assi:
   ambizione: {}
   fiducia: {}
   lealta: {}
+  idealismo: {}
+  socievolezza: {}
 campi:
   in_breve: { base: [giocante, principale, antagonista] }
   ruolo: { base: true }

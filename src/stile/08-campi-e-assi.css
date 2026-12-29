@@ -155,8 +155,99 @@
   border-color: var(--gdr-tinta, var(--gdr-accento));
   background: var(--gdr-tinta, var(--gdr-accento));
 }
+/* Il valore dell'altra nota, quando se ne confrontano due. */
+.gdr .gdr-scala button.gdr-altrui::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 21px;
+  height: 21px;
+  border: 2px dashed var(--text-muted);
+  border-radius: 50%;
+}
 .gdr-tratti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2) var(--size-4-2);
+  align-items: baseline;
+}
+.gdr-tratti > span:last-child:not(.gdr-etichetta) {
   font-style: italic;
+}
+.gdr .gdr-etichetta {
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--size-4-3);
+  border: 1px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+  border-radius: 1em;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  line-height: 1.7;
+}
+.gdr .gdr-assi ul.gdr-etichette {
+  display: grid;
+  gap: var(--size-4-2);
+  margin: 0 0 var(--size-4-3);
+  padding: 0;
+  list-style: none;
+}
+.gdr-etichette p {
+  margin: var(--size-2-1) 0 0;
+  font-style: italic;
+}
+.gdr-fra-due {
+  margin-top: var(--size-4-3);
+}
+.gdr-mappa-profili {
+  position: relative;
+  height: clamp(20rem, 60vh, 34rem);
+  margin-top: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--gdr-raggio);
+  background:
+    linear-gradient(var(--background-modifier-border), var(--background-modifier-border)) center / 1px 100% no-repeat,
+    linear-gradient(var(--background-modifier-border), var(--background-modifier-border)) center / 100% 1px no-repeat;
+}
+.gdr-mappa-profili > span {
+  position: absolute;
+  padding: var(--size-2-2) var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr-lato-su,
+.gdr-lato-giu {
+  inset-inline: 0;
+  text-align: center;
+}
+.gdr-lato-su {
+  top: 0;
+}
+.gdr-lato-giu {
+  bottom: 0;
+}
+.gdr-lato-sinistra,
+.gdr-lato-destra {
+  top: calc(50% + 2px);
+}
+.gdr-lato-sinistra {
+  left: 0;
+}
+.gdr-lato-destra {
+  right: 0;
+}
+.gdr-punto-profilo {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  max-width: 24%;
+  transform: translate(-50%, 50%);
+}
+.gdr .gdr-punto-profilo button {
+  height: auto;
+  min-height: 0;
+  background: var(--background-primary);
+  white-space: normal;
 }
 .is-mobile .gdr .gdr-scala button[role="radio"] {
   width: 34px;

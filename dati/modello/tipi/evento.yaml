@@ -44,9 +44,13 @@ sezioni:
   Nella campagna:
     [domande, -riguarda, scoperta, dicerie, gancio, sapere, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
 assi:
-  gravita: {}
+  gravita:
+    generi:
+      ricorrenza:
+        [quasi nessuno la osserva, festa di famiglia, si ferma il lavoro, si ferma la città, ogni volta cambia qualcosa]
+      conflitto: [screzi, scontri isolati, campagna militare, guerra totale, guerra di sterminio]
   notorieta: {}
-  reversibile: {}
+  reversibile: { per: [fatto, conflitto, calamità, intrigo] }
   volontarieta: { per: [fatto, conflitto, calamità, intrigo] }
 campi:
   in_breve: { base: true }

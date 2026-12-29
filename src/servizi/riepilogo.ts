@@ -1,7 +1,7 @@
 // RIEPILOGO DEL MASTER: raccoglie quello che serve a una sessione e scrive la pagina da stampare.
 import type { IdRelazione } from "../cuore/entita";
 import { Notice } from "obsidian";
-import { salienti } from "../cuore/assi";
+import { inRiga } from "../cuore/profilo";
 import { leggiBlocco } from "../cuore/blocchi";
 import { inCorsoOra, leggiRighe, prossimaRitorsione } from "../cuore/meccaniche";
 import { rendi } from "../cuore/modelli";
@@ -255,7 +255,7 @@ export class Riepiloghi {
     return {
       nome: n.nome,
       che: [testo(n.fm.ruolo) || testo(n.fm.genere) || tipo?.nome].filter(Boolean).join(""),
-      tratti: salienti(tipo?.campi ?? [], n.fm).join(", "),
+      tratti: inRiga(tipo, n.fm),
       righe: chiavi.flatMap((k): [string, string][] => {
         const c = tipo?.campi.find((c) => c.chiave === k),
           v = c && (c.tipo === "numero" ? String(numero(n.fm[k]) ?? "") : leggibile(c, n.fm[k]));

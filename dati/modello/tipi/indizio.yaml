@@ -26,7 +26,10 @@ sezioni:
   Fonte: [affidabilita, autenticita, reticenza]
 assi:
   evidenza: {}
-  chiarezza: {}
+  chiarezza:
+    generi:
+      testimonianza: [delirio, contraddittoria, piena di omissioni, precisa, confermata da altri]
+      visione: [solo sensazioni, immagini confuse, simboli ricorrenti, scena riconoscibile, un messaggio esplicito]
   importanza: {}
 campi:
   in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }

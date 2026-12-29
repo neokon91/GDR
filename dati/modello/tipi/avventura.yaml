@@ -36,6 +36,7 @@ assi:
   difficolta: {}
   urgenza: {}
   approccio: {}
+  liberta: {}
 campi:
   in_breve: { base: true, etichetta: Premessa, aiuto: "L'avventura in una riga" }
   stato: { opzioni: [in preparazione, in corso, conclusa, abbandonata] }

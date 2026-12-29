@@ -104,13 +104,38 @@ sezioni:
       -in_gioco,
     ]
 assi:
-  influenza: {}
+  influenza:
+    generi:
+      regno: [vassallo di fatto, stato cuscinetto, potenza minore, potenza regionale, impero]
+      famiglia:
+        [nome dimenticato, nobiltà di campagna, ascoltata a corte, fa e disfa ministri, più potente della corona]
+      culto: [un pugno di fedeli, tollerato, un tempio in ogni città, consiglia chi governa, religione di stato]
   segretezza: {}
   legalita: {}
-  durezza: {}
-  gerarchia: {}
+  durezza:
+    generi:
+      regno: [neutralità assoluta, trattati e ambasciatori, deterrenza, guerre di confine, conquista]
+      culto: [solo predicazione, penitenze, scomuniche, tribunali della fede, conversione o rogo]
+      gilda: [concorrenza leale, boicottaggio, intimidazione, incidenti ai rivali, chi si oppone sparisce]
+  gerarchia:
+    generi:
+      regno: [assemblea dei liberi, città confederate, corona e consiglio, corte e feudi, monarca assoluto]
+      culto: [ogni fedele è sacerdote, guide elette, collegio di anziani, clero ordinato, un solo profeta]
+      accademia:
+        [allievi e maestri alla pari, incarichi a turno, senato dei docenti, cattedre a vita, un rettore indiscusso]
+      esercito: [milizia senza gradi, ufficiali eletti, comandi autonomi, catena di comando, obbedienza assoluta]
+      banda:
+        [
+          si divide in parti uguali,
+          decide chi ha l'idea,
+          un capo e i suoi,
+          luogotenenti e manovali,
+          la parola del capo è legge,
+        ]
   unita: {}
   tradizione: {}
+  ideale: {}
+  opulenza: {}
 campi:
   inizio: { etichetta: Fondazione }
   fine: { etichetta: Scioglimento }

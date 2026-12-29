@@ -28,6 +28,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 
 ## Schermate
 
+- **Profilo:** scale da 1 a 5, per esempio tra diplomazia e violenza. Le combinazioni più marcate ricevono un'etichetta, come «trono conteso», che diventa anche un tag e orienta i suggerimenti.
 - **Aggiungi**, in ogni scheda, cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Accanto sono proposti al massimo tre elementi mancanti.
 - **⋯** raccoglie le azioni meno frequenti: stampa, condivisione, schermo dei giocatori, carte.
 - **Suggerimenti:** la lampadina accanto a una domanda propone tre risposte. Una nota di tipo Tabella intitolata con il tipo e il campo, per esempio «Luogo, atmosfera», le sostituisce con le proprie.
@@ -92,7 +93,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Schema delle scene:** rappresenta le scene e gli indizi che le collegano. Ogni scena deve citare un `[[luogo]]` o una `[[persona]]`. Sono evidenziate in rosso le scene irraggiungibili e in arancione quelle con un solo indizio.
 - **Condivisione:** «Condividi con un master» esporta l'avventura nella cartella `Documenti`. Per importarla si usa il comando «Importa un'avventura».
 - **Scontri:** i partecipanti si aggiungono scrivendo `3 goblin`, `goblin x3` o `2d4 lupi`. «Suggerisci avversari» propone gruppi in base a terreno e livello. Con D&D 5.5e è calcolata la difficoltà.
-- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` esegue un tiro, `[[Altra tabella]]` rimanda a un'altra tabella. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` inseriscono elementi del mondo.
+- **Tabelle:** una voce per riga. `3x` ne aumenta la probabilità, `{1d4}` esegue un tiro, `[[Altra tabella]]` rimanda a un'altra tabella, `{[[Altra tabella]]}` anche all'interno di una frase. Gli intervalli dei manuali, come `1-4`, sono riconosciuti. `{personaggio}`, `{creatura}`, `{luogo}`, `{fazione}`, `{diceria}` e `{nome}` inseriscono elementi del mondo.
 - **Missioni:** sono visibili anche in Atlas e restano nascoste ai giocatori finché non cambia lo stato.
 - **Stampa:** genera un riepilogo per il master nella cartella `Riepiloghi`.
 
@@ -104,7 +105,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Viaggio:** «Sposta il gruppo» propone la durata in base alla mappa di Azgaar o alle distanze indicate in «Vicino a». «Tira un evento» usa creature, pericoli e orologi del luogo.
 - **Esagoni:** selezionare un esagono per conoscerne contenuto e distanza, poi «Sposta qui il gruppo». Oltre le otto ore è mostrato un avviso; «Accampatevi» fa trascorrere la notte.
 - **Meteo:** ricavato dal clima del luogo o della regione. Richiede la data e la posizione del gruppo.
-- **Improvvisa:** genera persone, locande, botteghe, dicerie, incontri e complicazioni; «Sì o no» risponde a una domanda in modo casuale. «Crea la nota» aggiunge il risultato al mondo.
+- **Improvvisa:** genera persone, locande, dicerie, incontri, tesori e altro; «Tutti i generatori» apre l'elenco completo, disponibile anche nella Home; «Sì o no» risponde a una domanda in modo casuale. «Crea la nota» aggiunge il risultato al mondo.
 - **Trattativa:** registra interesse e pazienza dell'interlocutore.
 - **Prove lunghe e contatori:** `Fuga sui tetti 4/2` richiede quattro successi prima di due fallimenti; `Torcia 60` conta sessanta minuti reali.
 - **Combattimento:** «Porta in Atlas» apre la mappa e prepara i token: premere Invio e fare clic sulla mappa per collocarli. Punti ferita e iniziativa si gestiscono in Atlas; le condizioni sono nel menu contestuale dei token. «Concludi lo scontro» rileva i token a zero e aggiorna le schede.

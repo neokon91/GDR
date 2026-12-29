@@ -79,7 +79,7 @@
 .is-mobile .gdr-home {
   padding-bottom: 6rem;
 }
-.is-mobile .gdr button:not(.gdr-x) {
+.is-mobile .gdr button:not(.gdr-x, .gdr-etichetta) {
   min-height: 40px;
 }
 .is-mobile .gdr button.gdr-x {

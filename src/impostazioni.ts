@@ -127,6 +127,20 @@ export class Impostazioni extends PluginSettingTab {
       .setName("Calendario")
       .setDesc("Mesi, giorni della settimana e feste del mondo.")
       .addButton((b) => b.setButtonText("Modifica").onClick(() => new FinestraCalendario(p).open()));
+    new Setting(el)
+      .setName("Tag del profilo")
+      .setDesc(
+        "Le etichette ricavate dagli assi diventano tag, per esempio #profilo/potere-occulto. Il plugin modifica solo quel ramo.",
+      )
+      .addToggle((t) =>
+        t.setValue(p.dati.tagProfilo).onChange((v) => {
+          p.dati.tagProfilo = v;
+          void p
+            .salva()
+            .then(() => p.profili.tutte())
+            .then((n) => n && new Notice(n === 1 ? "Tag aggiornati in una nota." : `Tag aggiornati in ${n} note.`));
+        }),
+      );
     for (const k of p.config.pacchetti)
       new Setting(el)
         .setName(k.nome)

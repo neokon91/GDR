@@ -1,0 +1,622 @@
+# TRAMA: incarichi, avventure e ciò che si scopre. La sintassi è descritta in `tavolo.yaml`.
+missione:
+  gruppo: Trama
+  nome: Una missione
+  icona: scroll-text
+  tipo: missione
+  genere: [incarico, recupero, indagine, caccia]
+  titolo: "{titolo}"
+  campi:
+    gancio: "{chi} {chiede}"
+    obiettivo: "*"
+    complicazione: "{complicazione}"
+    rewards: "{ricompensa}"
+    conseguenza: "{conseguenza}"
+    entro: "{entro}"
+  colonne:
+    titolo:
+      [
+        Un lavoro semplice,
+        Prima che gelino i fiumi,
+        L'uomo del ponte,
+        Tre casse di sale,
+        Nessuna domanda,
+        La cortesia,
+        Il conto da saldare,
+        Una voce in cantina,
+        Il testimone,
+        Strada chiusa,
+        L'ospite,
+        Il nono giorno,
+      ]
+    chi:
+      - "{personaggio}"
+      - "{personaggio}"
+      - un messo di {fazione}
+      - una bambina con troppo denaro
+      - un sacerdote in abiti civili
+      - chi il mese scorso li voleva arrestare
+      - una lettera senza firma
+    chiede:
+      - chiede aiuto in pubblico, così che sia difficile rifiutare
+      - offre il doppio, e guarda la porta
+      - pretende discrezione, anche con {fazione}
+      - dice di averlo già chiesto ad altri, e di non averli più visti
+      - propone uno scambio invece di un compenso
+      - mente su un dettaglio, e si nota
+    complicazione:
+      - "[urgenza>3] la metà del tempo previsto è già trascorsa"
+      - "[urgenza>3] qualcuno è partito stamattina, con lo stesso incarico"
+      - "[giustizia<3] la vittima è chi viene accusato"
+      - "[giustizia>3] fare la cosa giusta è illegale, qui"
+      - "[approccio<3] il testimone parla solo dopo aver ricevuto una promessa"
+      - "[approccio>3] la strada è già presidiata, e hanno ordine di non trattare"
+      - chi li ha assunti sparisce a metà del lavoro
+      - "{fazione} vuole la stessa cosa, e lo chiede con garbo"
+      - il luogo è quello giusto, il nome no
+      - ciò che cercano è vivo
+    ricompensa:
+      - 100 mo, metà subito
+      - un favore, messo per iscritto
+      - la proprietà di una casa che nessuno vuole
+      - l'accesso a un archivio chiuso
+      - un cavallo buono e il silenzio su una vecchia faccenda
+      - 250 mo e il disturbo
+      - un nome
+    conseguenza:
+      - "[difficolta>3] chi ha fallito prima di loro torna, cambiato"
+      - la questione viene affidata a {fazione}
+      - qualcun altro paga al posto del colpevole
+      - "{luogo} chiude le porte ai forestieri"
+      - il prezzo raddoppia, e anche il problema
+      - nessuno chiede più niente, ed è peggio
+    entro:
+      - sette giorni
+      - la prossima luna piena
+      - la fine del mercato
+      - l'arrivo del giudice
+      - tre giorni
+      - la prima neve
+avventura:
+  gruppo: Trama
+  nome: Un'avventura
+  icona: map
+  tipo: avventura
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{premessa}"
+    gancio: "*"
+    posta: "*"
+    scene: |-
+      {inizio}
+      {prova}
+      {ostacolo}
+      {scontro}
+      {svolta}
+    conseguenza: "*"
+    verita: "*"
+  colonne:
+    titolo:
+      [
+        La notte delle lanterne,
+        Cenere sulla neve,
+        Il patto dei quattro,
+        L'eredità dei vinti,
+        Acqua ferma,
+        Il giudice cieco,
+        Una corona di ferro,
+        Sotto la campana,
+        La stagione lunga,
+        L'ultimo pedaggio,
+        Chi bussa,
+        Le radici,
+      ]
+    premessa:
+      - qualcuno riunisce i pezzi di una cosa che fu divisa per una buona ragione
+      - una tregua sta per scadere, e a entrambe le parti conviene
+      - una città intera tace sullo stesso argomento
+      - un morto continua a firmare documenti
+      - la strada per {luogo} si è chiusa, e chi l'ha chiusa era un amico
+      - "{fazione} cerca un colpevole, e ne ha già scelto uno"
+      - un erede è comparso, e porta le prove
+      - ciò che proteggeva {luogo} è stato venduto
+    inizio:
+      - "[urgenza>3] Un inseguimento già in corso, senza sapere chi abbia torto"
+      - "[urgenza<3] Una festa in cui troppi invitati si riconoscono"
+      - L'arrivo a {luogo}, dove li aspettano sotto un altro nome
+      - Un funerale interrotto
+      - La consegna di qualcosa che non dovrebbero avere
+    prova:
+      - "[approccio<3] Convincere chi custodisce la strada, che vuole la verità in cambio"
+      - Un enigma lasciato per una persona precisa
+      - Un interrogatorio in cui le domande le fa l'altro
+      - Attraversare un quartiere che sta dalla parte sbagliata
+      - Ricostruire una notte da tre racconti che non coincidono
+    ostacolo:
+      - Il ponte è tagliato, l'altra via passa da {fazione}
+      - L'alleato consegna informazioni vecchie di un mese
+      - Ciò che cercano è al sicuro, nel posto peggiore
+      - Devono scegliere chi lasciare indietro
+      - Una trappola preparata con ciò che avevano raccontato
+    scontro:
+      - "[approccio<3] Un'udienza pubblica contro {personaggio}, con una sola prova"
+      - "[approccio>3] La resa dei conti con {personaggio}, che non è solo"
+      - Il rituale è già iniziato, e una parte del gruppo serve viva
+      - Due nemici arrivano insieme, e non sono alleati
+      - La fuga, mentre il luogo crolla
+    svolta:
+      - Chi li aveva mandati aspetta un'altra risposta
+      - La ricompensa apre una porta che era meglio non vedere
+      - Il colpevole chiede asilo a loro
+      - Rimane una chiave, e nessuna serratura
+      - Qualcuno, a {luogo}, ha già cominciato da capo
+evento:
+  gruppo: Trama
+  nome: Un intrigo
+  icona: venetian-mask
+  tipo: evento
+  genere: intrigo
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{chi} {trama}"
+    bersaglio: "{bersaglio}"
+    segni: "{segni}"
+    mossa: "{mossa}"
+    scoperta: "{scoperta}"
+    conseguenza: "*"
+  colonne:
+    titolo:
+      [
+        La congiura dei guanti,
+        Il voto comprato,
+        La lettera sbagliata,
+        Il testamento,
+        La notte dei sigilli,
+        Il matrimonio,
+        Il granaio vuoto,
+        La successione,
+      ]
+    chi:
+      [
+        "{fazione}",
+        "{personaggio}",
+        "{fazione}",
+        tre famiglie che in pubblico si detestano,
+        un consigliere fidato,
+        chi tiene i conti,
+      ]
+    trama:
+      - sostituisce un documento con una copia quasi identica
+      - vuole che una nomina sembri inevitabile
+      - prepara una carestia per vendere il grano
+      - fa accusare un rivale di un delitto vero
+      - tratta la resa prima che cominci la guerra
+      - sposta uomini in città, uno alla volta
+      - finanzia entrambe le parti
+    bersaglio:
+      - "{personaggio}"
+      - l'erede, che non lo sa ancora
+      - il tesoro pubblico
+      - la reputazione di {fazione}
+      - un trattato da rinnovare a primavera
+      - la porta nord di {luogo}
+    segni:
+      - "[notorieta<3] un servitore licenziato con una liquidazione troppo generosa"
+      - "[notorieta>3] ne ridono nelle taverne, credendola una battuta"
+      - "[gravita>3] gli ambasciatori fanno partire le famiglie"
+      - la stessa carta da lettere in tre case diverse
+      - una guardia cambiata senza spiegazioni
+      - qualcuno compra lanterne, molte
+      - un invito ritirato all'ultimo momento
+    mossa:
+      - far sparire l'unico scrivano che ha visto tutto
+      - anticipare di una settimana
+      - offrire al gruppo un posto fra i vincitori
+      - bruciare le prove, e un'ala del palazzo
+      - una riunione, con il pretesto di una caccia
+    scoperta:
+      - un registro tenuto per vanità
+      - l'errore di un sigillo capovolto
+      - la gelosia di un complice
+      - chi porta i messaggi li legge
+      - un bambino che ha visto entrare e non uscire
+segreto:
+  gruppo: Trama
+  nome: Un segreto
+  icona: lock
+  tipo: segreto
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{che}"
+    perche: "*"
+    conseguenza: "*"
+  colonne:
+    titolo:
+      [
+        La stanza murata,
+        Il vero padre,
+        Un nome sul registro,
+        L'altra lettera,
+        Quella notte,
+        Il prezzo della pace,
+        La seconda firma,
+        Il pozzo,
+      ]
+    che:
+      - "{personaggio} vive sotto il nome di una persona morta"
+      - "{fazione} è fallita da anni, e nessuno dei suoi creditori lo sa"
+      - il fondatore di {luogo} fu ucciso da chi oggi lo celebra
+      - "{personaggio} e chi lo odia di più si incontrano ogni mese"
+      - la reliquia di {luogo} è una copia, la quarta
+      - "{personaggio} ha una figlia, cresciuta da {fazione}"
+      - la guerra finì una settimana prima dell'ultima battaglia
+      - l'acqua di {luogo} viene dal cimitero
+      - "{fazione} obbedisce a una persona sola, che non ne fa parte"
+      - il miracolo fu un incidente
+      - chi fu condannato è ancora vivo, e sa chi lo ha tradito
+      - esiste una seconda copia del trattato, con una clausola in più
+indizio:
+  gruppo: Trama
+  nome: Un indizio
+  icona: search
+  tipo: indizio
+  genere: traccia
+  titolo: "{che}"
+  campi:
+    in_breve: "{che}, {dettaglio}"
+    dove: "{dove}"
+    esame: "{esame}"
+    verita: "{verita}"
+    altrimenti: "{altrimenti}"
+  colonne:
+    che:
+      [
+        Un bottone d'osso,
+        Una chiave spezzata,
+        Un'impronta sola,
+        Una candela consumata a metà,
+        Un guanto sinistro,
+        Una ricevuta,
+        Una ciocca di capelli,
+        Un bicchiere pulito,
+        Una corda tagliata,
+        Un sigillo rotto,
+        Fango rosso,
+        Un dente,
+      ]
+    dettaglio:
+      - di una fattura che qui non si trova
+      - in un posto troppo riparato per essere un caso
+      - in piena vista, quasi un invito
+      - più recente di quanto dovrebbe essere
+      - con una macchia che non è sangue
+      - uguale a qualcosa di già visto
+    dove:
+      - sotto l'unico mobile che non è stato spostato
+      - nella tasca della persona sbagliata
+      - a {luogo}, dove nessuno aveva motivo di essere
+      - tra le ceneri, non ancora fredde
+      - consegnato da {personaggio}, che dice di averlo trovato
+    esame:
+      - "[chiarezza<3] un esperto ne dà due spiegazioni, entrambe valide"
+      - "[chiarezza>3] basta guardarlo da vicino per sapere di chi è"
+      - il metallo viene da {luogo}
+      - la rottura è stata fatta dall'interno
+      - ha lo stesso odore della cantina
+      - manca una parte, ed è quella con il nome
+    verita:
+      - "{personaggio} era presente"
+      - la scena è stata preparata
+      - i responsabili erano due
+      - la vittima conosceva chi è entrato
+      - "{fazione} è arrivata prima, e ha ripulito"
+      - il fatto è avvenuto altrove
+    altrimenti:
+      - un testimone se ne ricorda, se interrogato con tatto
+      - "{personaggio} lo nomina senza accorgersene"
+      - ne esiste un secondo, nel posto in cui tutto è cominciato
+      - qualcuno cerca di ricomprarlo
+svolta:
+  gruppo: Al tavolo
+  nome: Un colpo di scena
+  icona: refresh-ccw
+  tipo: ""
+  titolo: Colpo di scena
+  campi:
+    che: "{che}"
+  colonne:
+    che:
+      - "{personaggio} lavorava per {fazione} fin dall'inizio"
+      - chi credevano morto ha pagato tutto questo
+      - il nemico vuole la stessa cosa, per la stessa ragione
+      - l'oggetto è già stato usato
+      - la persona salvata è quella che aveva dato l'ordine
+      - sono in anticipo, il delitto deve ancora accadere
+      - la prova che li scagiona accusa un amico
+      - "{luogo} non è mai stato in pericolo, era un diversivo"
+      - esistono due copie, e hanno la falsa
+      - il capo di {fazione} si arrende a loro, e a nessun altro
+      - una promessa fatta sessioni fa viene riscossa adesso
+      - chi li segue da giorni li stava proteggendo
+      - il messaggio era per un altro gruppo
+      - il luogo sicuro non esiste più
+tesoro:
+  gruppo: Al tavolo
+  nome: Un tesoro
+  icona: gem
+  tipo: oggetto
+  genere: tesoro
+  titolo: "{che}"
+  campi:
+    aspetto: "{che} {come}"
+    valore: "{valore}"
+    origine: "{origine}"
+    gancio: "{problema}"
+  colonne:
+    che:
+      [
+        Un cofanetto d'avorio,
+        Una collana di granati,
+        Un servizio d'argento,
+        Un arazzo arrotolato,
+        Una maschera dorata,
+        Monete di un altro regno,
+        Un orologio ad acqua,
+        Un ritratto in miniatura,
+        Una coppa di vetro soffiato,
+        Un rosario di ambra,
+        Un libro miniato,
+        Un pugnale da cerimonia,
+      ]
+    come:
+      - con un pezzo mancante
+      - tra le pagine di un giornale di bordo
+      - in condizioni perfette, tranne il nome raschiato
+      - di un secolo precedente al forziere
+      - opera di due mani diverse
+      - con le iniziali di una persona viva
+    valore: [25 mo, 50 mo, 100 mo, 250 mo, 500 mo, "750 mo, a chi sa che cos'è"]
+    origine:
+      - dote di una sposa che non arrivò
+      - bottino di {fazione}, mai dichiarato
+      - offerta sottratta a un tempio di {luogo}
+      - pegno di un debito fra casate
+      - dono diplomatico rifiutato
+    problema:
+      - il legittimo proprietario offre meno del ricettatore
+      - ogni gioielliere della regione ne ha una descrizione
+      - dentro c'è una lettera
+      - ne esiste il gemello, e chi lo possiede li cerca
+      - nessuno, si può vendere tranquillamente
+      - chi lo riconosce saluta come si saluta un nobile
+tasche:
+  gruppo: Al tavolo
+  nome: Nelle tasche
+  icona: backpack
+  tipo: ""
+  titolo: "Nelle tasche"
+  campi:
+    che: "{uno}, {due} e {tre}"
+  colonne:
+    uno:
+      - "{2d6} monete di rame"
+      - una moneta bucata
+      - una ricevuta del monte dei pegni
+      - tre dadi, uno truccato
+      - un fazzoletto con le iniziali di un'altra persona
+      - mezza pagnotta avvolta in una pagina di preghiere
+      - una fiala vuota che odora di mandorle
+    due:
+      - una chiave senza targhetta
+      - un coltellino ben tenuto
+      - un biglietto con scritto «non oggi»
+      - un sacchetto di semi
+      - un gettone di una casa da gioco
+      - una mappa della strada per {luogo}, senza legenda
+      - un anello troppo piccolo
+    tre:
+      - una lista di nomi, l'ultimo è {personaggio}
+      - un dente di latte in una scatolina
+      - una lettera piegata molte volte
+      - un cane, a pochi passi, che aspetta
+      - nient'altro, le tasche sono state già svuotate
+      - il simbolo di {fazione}, cucito all'interno
+      - una lista della spesa per venti persone
+malattia:
+  gruppo: Trama
+  nome: Una malattia
+  icona: thermometer
+  tipo: pericolo
+  genere: malattia
+  titolo: "{che}"
+  campi:
+    segni: "{segni}"
+    contagio: "{contagio}"
+    decorso: "{decorso}"
+    rimedio: "{rimedio}"
+    origine: "{origine}"
+  colonne:
+    che:
+      [
+        Febbre dei canali,
+        Sonno grigio,
+        Mal di vetro,
+        La Pallida,
+        Tosse del minatore,
+        Il ballo,
+        Mani fredde,
+        Sete nera,
+        Morbo delle campane,
+        Rosa di sale,
+      ]
+    segni:
+      - macchie chiare che seguono le vene
+      - si parla nel sonno, sempre con le stesse parole
+      - la luce dà fastidio, poi il buio
+      - dita intorpidite, poi molto precise
+      - un appetito insolito per la terra
+      - febbre al tramonto, lucidità all'alba
+    contagio:
+      - dall'acqua ferma
+      - dal respiro, in ambienti chiusi
+      - dagli oggetti dei malati, più che dai malati
+      - da un animale domestico che tutti hanno
+      - non si trasmette, ma nessuno ci crede
+    decorso:
+      - "[rapidita>3] un giorno di debolezza, il secondo è l'ultimo"
+      - "[rapidita<3] anni, e i primi sono quasi piacevoli"
+      - "[reversibile>3] guarisce, ma qualcosa resta indietro"
+      - tre crisi, e chi supera la seconda sopravvive
+      - peggiora vicino a chi si ama
+    rimedio:
+      - bollire l'acqua, e convincere tutti a farlo
+      - una muffa che cresce solo a {luogo}
+      - il riposo, che nessuno può permettersi
+      - il sangue di chi è guarito
+      - un medico che {fazione} tiene per sé
+    origine:
+      - una nave in quarantena, liberata troppo presto
+      - gli scavi della nuova cisterna
+      - un laboratorio di {fazione}
+      - c'è sempre stata, ma prima si chiamava vecchiaia
+maledizione:
+  gruppo: Trama
+  nome: Una maledizione
+  icona: skull
+  tipo: pericolo
+  genere: maledizione
+  titolo: "{che}"
+  campi:
+    effetto: "{effetto}"
+    innesco: "{innesco}"
+    decorso: "{decorso}"
+    rimedio: "{rimedio}"
+    origine: "{origine}"
+  colonne:
+    che:
+      [
+        L'ospite,
+        La parola mancante,
+        Il peso,
+        La sete del ferro,
+        L'ombra altrui,
+        Il nome scambiato,
+        Il ritorno,
+        La mano sinistra,
+        Lo specchio vuoto,
+        L'ultimo gradino,
+      ]
+    effetto:
+      - ogni bugia lascia un segno visibile
+      - nessuna porta si apre per chi la porta, se bussa
+      - i propri cari ne dimenticano il volto, uno alla volta
+      - gli oggetti presi in mano invecchiano
+      - sogna i ricordi di {personaggio}
+      - il cibo sa di ciò che è costato
+    innesco:
+      - aver rotto una promessa su questa soglia
+      - indossare l'oggetto prima di averlo pagato
+      - pronunciare il nome per intero
+      - essere l'ultimo di una famiglia
+      - aver sepolto qualcuno senza dirne il nome
+    decorso:
+      - "[rapidita>3] si compie alla prossima alba"
+      - "[rapidita<3] peggiora di una generazione all'altra"
+      - "[reversibile>3] ogni uso della magia la rende più salda"
+      - si calma quando si dice la verità
+      - segue la luna
+    rimedio:
+      - cederla a chi l'accetta, sapendo che cos'è
+      - restituire ciò che è stato preso, a {luogo}
+      - che la persona offesa rida
+      - portare a termine ciò che un altro lasciò a metà
+      - un anno e un giorno di silenzio
+    origine:
+      - "{personaggio}, che oggi se ne vergogna"
+      - un giudice che non trovò altra pena
+      - una divinità distratta
+      - un patto firmato da un antenato
+inseguimento:
+  gruppo: Al tavolo
+  nome: Un inseguimento
+  icona: footprints
+  tipo: ""
+  titolo: Complicazione dell'inseguimento
+  campi:
+    che: "{che}"
+  colonne:
+    che:
+      - un carro di traverso, si passa sopra o sotto
+      - la via si divide, e le tracce vanno da entrambe le parti
+      - una folla in festa trascina tutti dalla parte sbagliata
+      - una scala ripida, bagnata
+      - qualcuno scambia l'inseguitore per l'inseguito, e interviene
+      - un cortile chiuso, con un cane e un cancello
+      - il terreno cede sotto il secondo che passa
+      - panni stesi all'altezza degli occhi
+      - un salto, più largo di quanto sembri
+      - una guardia ordina a tutti di fermarsi
+      - rami bassi e radici, a piena velocità
+      - un corso d'acqua, e la corrente è forte
+      - chi scappa getta a terra ciò che aveva preso
+      - il fiato finisce, e bisogna scegliere se lasciare il carico
+      - una porta aperta, e qualcuno che fa cenno di entrare
+      - un vicolo cieco, ma il muro è basso
+porta:
+  gruppo: Al tavolo
+  nome: Una porta
+  icona: door-closed
+  tipo: ""
+  titolo: Una porta
+  campi:
+    che: "{che}, {chiusura}. {segno}."
+  colonne:
+    che:
+      - di quercia, rinforzata in ferro
+      - di pietra, su cardini di bronzo
+      - bassa, bisogna chinarsi
+      - rivestita di rame, verde di umidità
+      - a due battenti, uno murato
+      - una tenda pesante, dove dovrebbe esserci un'anta
+      - una grata, si vede dall'altra parte
+      - di legno chiaro, più recente del muro
+    chiusura:
+      - socchiusa
+      - chiusa a chiave, con una serratura comune
+      - chiusa con una serratura di qualità
+      - sbarrata dall'altro lato
+      - gonfia, serve una spallata
+      - sigillata con la cera
+      - senza maniglia
+    segno:
+      - Da sotto filtra una luce che si muove
+      - La soglia è consumata, la porta no
+      - Qualcuno ha inciso una tacca per ogni passaggio
+      - Oltre la porta le voci tacciono
+      - È tiepida
+      - Dietro il battente è appesa una campanella
+      - Nessun segno particolare
+rifugio:
+  gruppo: Al tavolo
+  nome: Un evento al rifugio
+  icona: castle
+  tipo: ""
+  titolo: Al rifugio
+  campi:
+    che: "{che}"
+  colonne:
+    che:
+      - una persona del personale chiede un anticipo, e non dice perché
+      - "{personaggio} si presenta e domanda ospitalità per una notte"
+      - il tetto perde, proprio sopra ciò che vale di più
+      - "{fazione} manda un regalo"
+      - di notte qualcuno ha cercato di entrare
+      - una famiglia in fuga da {luogo} si ferma al cancello
+      - due persone del personale annunciano le nozze
+      - scavando in cantina è uscito un vecchio muro
+      - le provviste calano più in fretta del previsto
+      - arriva un ispettore, con domande molto precise
+      - un vicino reclama un pezzo di terreno
+      - tutto procede bene, e il conto è in ordine
+      - una stanza, da ieri, è sempre fredda
+      - chi doveva custodire il posto è sparito, con le chiavi al loro gancio

@@ -57,7 +57,7 @@ Un personaggio noto con più nomi si trova con ciascuno di essi: _Aggiungi → S
 
 ## Tabelle dei tratti
 
-Per sostituire le voci predefinite, creare una nota di tipo Tabella con uno dei nomi seguenti e una voce per riga: Credenze, Legami, Paure, Difetti, Limiti, Questioni in sospeso, Eventi del passato, Istinti, Frasi tipiche, Aspetti, Modi di fare, Obiettivi.
+Per sostituire le voci predefinite, creare una nota di tipo Tabella con uno dei nomi seguenti e una voce per riga: Credenze, Legami, Paure, Difetti, Limiti, Questioni in sospeso, Eventi del passato, Istinti, Frasi tipiche, Aspetti, Modi di fare, Obiettivi. «Personalizza l'elenco», accanto ai suggerimenti, crea la tabella con le voci già inserite. La sintassi è descritta in [[Profili, generatori e tabelle|Profili-e-generatori]].
 
 ## Stampa
 

@@ -1,17 +1,23 @@
 import { useState } from "preact/hooks";
-import { tiraAsse } from "../cuore/assi";
-import { cheCose, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { cheCose, perGenere, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, useNome } from "./comuni";
+import { Confronto, Etichette } from "./profilo";
 
-type Props = { campo: Campo; valore: unknown; scrivi: (v: unknown) => void };
+type Props = {
+  campo: Campo;
+  valore: unknown;
+  scrivi: (v: unknown) => void;
+  /** Il valore della nota con cui la si confronta. */
+  altro?: unknown;
+};
 /**
  * Cinque gradini fra due poli, e sotto che cosa vuol dire quello scelto. Un clic sceglie, un altro sullo stesso toglie;
  * da tastiera si usano le frecce.
  */
-export function Scala({ campo, valore, scrivi }: Props) {
+export function Scala({ campo, valore, scrivi, altro }: Props) {
   const [nome, nascosto] = useNome(campo.etichetta);
   const ora = campo.opzioni.findIndex((o) => o.valore === testo(valore));
   const metti = (i: number) => {
@@ -37,6 +43,7 @@ export function Scala({ campo, valore, scrivi }: Props) {
             type="button"
             role="radio"
             aria-checked={i === ora}
+            class={testo(altro) === o.valore ? "gdr-altrui" : ""}
             aria-label={`${i + 1}: ${o.nome}`}
             tabIndex={i === (ora < 0 ? 2 : ora) ? 0 : -1}
             onClick={() => metti(i)}
@@ -53,11 +60,13 @@ export function Scala({ campo, valore, scrivi }: Props) {
 export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Tipo; tutti: boolean }) {
   const [aperti, setAperti] = useState(false);
   // Quello che si è appena scelto si vede subito, senza aspettare che Obsidian rilegga la nota.
-  const [appena, setAppena] = useState<Dati>({});
+  const [appena, setAppena] = useState<Dati>({}),
+    [con, setCon] = useState<Nota | null>(null);
   const fm = { ...nota.fm, ...appena };
   const suoi = tipo.campi.filter((c) => c.asse && riguarda(c, cheCose(tipo.campi, fm)));
   const scelti = tipo.campi.filter((c) => c.asse && testo(fm[c.chiave]));
   const visti = tutti || aperti ? [...new Set([...suoi, ...scelti])] : scelti;
+  const genere = testo(fm.genere);
   const vuoti = suoi.filter((c) => !scelti.includes(c));
   if (!suoi.length && !scelti.length) return null;
   const scrivi = (valori: Dati) => {
@@ -87,17 +96,32 @@ export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Ti
           <button
             class="gdr-x clickable-icon"
             aria-label="Genera quelli vuoti"
-            onClick={() => scrivi(Object.fromEntries(vuoti.map((c) => [c.chiave, tiraAsse()])))}
+            onClick={() =>
+              scrivi(
+                p.qui.profilo(
+                  vuoti.map((c) => c.chiave),
+                  p.profili.attorno(nota),
+                ),
+              )
+            }
           >
             <Icona nome="dices" />
           </button>
         )}
       </h3>
+      <Etichette p={p} tipo={tipo} fm={fm} />
       <div class="gdr-elenco-assi">
         {visti.map((c) => (
-          <Scala key={c.chiave} campo={c} valore={fm[c.chiave]} scrivi={(v) => scrivi({ [c.chiave]: v })} />
+          <Scala
+            key={c.chiave}
+            campo={perGenere(c, genere)}
+            valore={fm[c.chiave]}
+            altro={con?.fm[c.chiave]}
+            scrivi={(v) => scrivi({ [c.chiave]: v })}
+          />
         ))}
       </div>
+      {tutti && <Confronto p={p} nota={nota} tipo={tipo} fm={fm} con={con} scegli={setCon} />}
     </section>
   );
 }

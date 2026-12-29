@@ -46,8 +46,13 @@ sezioni:
   Storia: [inizio, fine, origine, viene_da, -ha_creato, dicerie, -racconta_di]
   Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
 assi:
-  eccezionalita: {}
-  rischio: {}
+  eccezionalita:
+    generi:
+      documento: [copia comune, ben scritto, edizione rara, unica copia nota, si credeva perduto]
+  rischio:
+    generi:
+      documento: [lettura innocua, imbarazzante, costa una carriera, costa la libertà, si uccide per averlo]
+      sostanza: [nessun effetto indesiderato, sonnolenza, dipendenza, avvelena lentamente, letale]
   legalita: { gradi: [vietato ovunque, solo di contrabbando, serve un permesso, tollerato, libero] }
   notorieta: {}
 campi:

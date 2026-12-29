@@ -8,6 +8,7 @@ import { testo, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { LinkNota } from "./comuni";
+import { assiUsati, MappaProfili } from "./mappa-profili";
 import { soprannomi } from "./soprannomi";
 
 /** Le relazioni per cui vale la pena dividere: dicono dove sta una cosa, o a chi appartiene. */
@@ -35,6 +36,8 @@ function modi(p: Nucleo, tipo: Tipo, note: Nota[]): Modo[] {
     }),
     ...(tipo.data && note.some((n) => testo(n.fm[tipo.data])) ? [{ id: "data", nome: "Data" }] : []),
     ...(tipo.generi.length && note.some((n) => testo(n.fm.genere)) ? [{ id: "genere", nome: "Tipo" }] : []),
+    ...(note.some((n) => p.profili.di(n).length) ? [{ id: "profilo", nome: "Profilo" }] : []),
+    ...(assiUsati(tipo, note).length > 1 ? [{ id: "assi", nome: "Mappa dei profili" }] : []),
     { id: "nome", nome: "A–Z" },
   ];
 }
@@ -124,6 +127,18 @@ export function Sfoglia({ p, tipo }: { p: Nucleo; tipo: Tipo }) {
           {elenco(g.cose)}
         </section>
       ));
+    if (modo.id === "profilo")
+      return gruppi(
+        note,
+        (n) => p.profili.di(n).map((e) => e.nome),
+        (k) => k,
+      ).map((g) => (
+        <section key={g.chiave ?? ""}>
+          <h3>{g.chiave ?? "Senza un'etichetta"}</h3>
+          {elenco(g.cose)}
+        </section>
+      ));
+    if (modo.id === "assi") return <MappaProfili p={p} tipo={tipo} note={note} />;
     if (modo.id === "data") {
       const giorno = new Map(note.map((n) => [n, leggiData(p.config.calendario, n.fm[tipo.data])?.giorno ?? Infinity]));
       return (

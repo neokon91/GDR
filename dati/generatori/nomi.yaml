@@ -1,0 +1,245 @@
+# NOMI: ne escono dieci alla volta, da scegliere. `quanti` dice quanti; le colonne si combinano nel titolo.
+n_persone:
+  gruppo: Oggetti e nomi
+  nome: Nomi di persone
+  icona: user
+  tipo: personaggio
+  quanti: 10
+  titolo: "{nome} {cognome}"
+  campi: {}
+  colonne:
+    cognome:
+      [
+        Alberici,
+        Brandolin,
+        Caldera,
+        Dalmonte,
+        Falconieri,
+        Ferrabue,
+        Gallerani,
+        Lanfranchi,
+        Malaspina,
+        Mezzanotte,
+        Montefosco,
+        Nerli,
+        Ombrosi,
+        Passavanti,
+        Quaranta,
+        Roccaforte,
+        Salimbeni,
+        Scuderi,
+        Spinacroce,
+        Tornabuoni,
+        Ventura,
+        Zancani,
+      ]
+n_luoghi:
+  gruppo: Oggetti e nomi
+  nome: Nomi di luoghi
+  icona: map-pin
+  tipo: luogo
+  quanti: 10
+  titolo: "{primo}{secondo}"
+  campi: {}
+  colonne:
+    primo:
+      [
+        Acqua,
+        Borgo,
+        Campo,
+        Castel,
+        Colle,
+        Fonte,
+        Guado,
+        Mar,
+        Monte,
+        Pietra,
+        Ponte,
+        Porto,
+        Prato,
+        Rocca,
+        Selva,
+        Terra,
+        Torre,
+        Val,
+        Vigna,
+        Villa,
+      ]
+    secondo:
+      [
+        cenere,
+        corvo,
+        ferro,
+        forte,
+        gelo,
+        grande,
+        luna,
+        lupo,
+        neve,
+        ombra,
+        rame,
+        sale,
+        sole,
+        spina,
+        quieta,
+        vento,
+        verde,
+        vespro,
+        volpe,
+        zolfo,
+      ]
+n_insegne:
+  gruppo: Oggetti e nomi
+  nome: Nomi di locande
+  icona: beer
+  tipo: luogo
+  quanti: 10
+  titolo: "{chi} {come}"
+  campi: {}
+  colonne:
+    chi:
+      [
+        Il Gallo,
+        Il Cinghiale,
+        Il Pellegrino,
+        Il Boccale,
+        Il Drago,
+        Il Corvo,
+        Il Mulo,
+        Il Monaco,
+        Il Calice,
+        Il Lupo,
+        Il Pozzo,
+        Il Veliero,
+      ]
+    come:
+      [
+        d'Oro,
+        Zoppo,
+        Allegro,
+        Cieco,
+        Rosso,
+        di Traverso,
+        senza Fretta,
+        Bugiardo,
+        a Mezzogiorno,
+        Stanco,
+        del Ponte,
+        Affamato,
+        Rovesciato,
+        Nero,
+      ]
+n_navi:
+  gruppo: Oggetti e nomi
+  nome: Nomi di navi
+  icona: ship
+  tipo: oggetto
+  genere: veicolo
+  quanti: 10
+  titolo: "{che} {di}"
+  campi: {}
+  colonne:
+    che:
+      [
+        La Fortuna,
+        La Speranza,
+        La Vendetta,
+        La Promessa,
+        La Figlia,
+        La Stella,
+        La Vedova,
+        La Regina,
+        La Collera,
+        La Pazienza,
+      ]
+    di:
+      [
+        di Ponente,
+        del Nord,
+        Perduta,
+        d'Aprile,
+        del Mercante,
+        Seconda,
+        dei Banchi,
+        di Mezzanotte,
+        Ostinata,
+        del Capitano,
+      ]
+n_gruppi:
+  gruppo: Oggetti e nomi
+  nome: Nomi di fazioni
+  icona: flag
+  tipo: fazione
+  quanti: 10
+  titolo: "{che} {di}"
+  campi: {}
+  colonne:
+    che:
+      [
+        La Gilda,
+        L'Ordine,
+        La Compagnia,
+        La Lega,
+        Il Circolo,
+        La Confraternita,
+        Il Consiglio,
+        La Casata,
+        La Banda,
+        La Loggia,
+        I Fratelli,
+        Le Sorelle,
+      ]
+    di:
+      [
+        del Corvo,
+        dei Sette,
+        della Cenere,
+        del Ponte,
+        dell'Alba,
+        della Rosa di Ferro,
+        del Sale,
+        della Lanterna,
+        dei Coltelli,
+        della Soglia,
+        del Cardo,
+        delle Campane,
+        del Giuramento,
+      ]
+n_libri:
+  gruppo: Oggetti e nomi
+  nome: Titoli di libri
+  icona: book
+  tipo: oggetto
+  genere: documento
+  quanti: 10
+  titolo: "{che} {di}"
+  campi: {}
+  colonne:
+    che: [Trattato, Breve storia, Elogio, Cronache, Dialogo, Contro ogni teoria, Memorie, Catalogo, Lezioni, Manuale]
+    di:
+      [
+        delle porte chiuse,
+        dei fiumi scomparsi,
+        della menzogna utile,
+        dei re minori,
+        delle erbe che uccidono,
+        del buon silenzio,
+        delle stelle basse,
+        dei debiti,
+        delle macchine inutili,
+        della guerra dei gelsi,
+        dei nomi propri,
+        delle isole che non ci sono,
+      ]
+n_armi:
+  gruppo: Oggetti e nomi
+  nome: Nomi di armi
+  icona: sword
+  tipo: oggetto
+  genere: arma
+  quanti: 10
+  titolo: "{primo}{secondo}"
+  campi: {}
+  colonne:
+    primo: [Fendi, Spezza, Morde, Taglia, Rompi, Bevi, Cerca, Porta, Lascia, Trova]
+    secondo: [nebbia, scudi, ferro, sangue, ombra, giuramenti, pietra, notte, vento, ossa, cenere, lune]

@@ -1,9 +1,9 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { salienti } from "../cuore/assi";
 import { leggibile, type Campo } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
+import { Tratti } from "./profilo";
 import { Anni, ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
 
 const PROVE = 60;
@@ -57,7 +57,6 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
   const legami = p.indice
     .legami(nota)
     .filter((l) => l.altra && !l.finito && !l.inversa && scheda.legami.includes(l.relazione.id));
-  const tratti = salienti(tipo.campi, fm);
   return (
     <div class="gdr gdr-breve" style={scheda.colore && { "--gdr-tinta": `var(--color-${scheda.colore})` }}>
       {img && <img src={p.app.vault.getResourcePath(img)} alt="" />}
@@ -71,7 +70,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
             <ConLink p={p} testo={testo(fm.in_breve)} da={path} />
           </p>
         )}
-        {tratti.length > 0 && <p class="gdr-tratti">{tratti.join(", ")}</p>}
+        <Tratti p={p} tipo={tipo} fm={fm} />
         <dl class="gdr-letti">
           {scritti([...scheda.riga, ...scheda.forte, "progetti", "sapere"]).map(riga)}
           {[...new Set(legami.map((l) => l.etichetta))].map((e) => (

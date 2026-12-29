@@ -31,6 +31,8 @@ export type Campo = {
   poli: string[];
   /** È un asse: nella nota sta scritto il numero del gradino, da 1 a 5. */
   asse: boolean;
+  /** Di un asse: gli stessi cinque valori con le parole di un genere. La gerarchia di un culto non è quella di una banda. */
+  generi: Record<string, string[]>;
   /** Nelle righe: che cosa sta davanti a ognuna. */
   segno: "spunta" | "passi" | "";
   /** Lo mostra e lo scrive un pannello, non l'elenco dei campi. */
@@ -58,6 +60,13 @@ export type Parte = { titolo: string; campi: string[]; relazioni: string[] };
 /** Una scheda interna: le sue sezioni, e i pezzi (assi, gioco, mappa) che ci stanno. */
 export type Linguetta = { titolo: string; sezioni: string[]; pezzi: string[] };
 export type Genere = { nome: string; descrizione: string };
+/** Un nome per certi valori di più assi insieme, e la domanda che lasciano aperta. */
+export type Profilo = {
+  nome: string;
+  se: { asse: string; verso: "<" | ">"; soglia: number }[];
+  chiede: string;
+  per: string[];
+};
 /** Una domanda che fa scrivere: la risposta è un campo. */
 export type Domanda = { campo: string; domanda: string };
 /** Una nota che può nascere da questa, già collegata; `per`, solo da questi generi. */
@@ -84,6 +93,8 @@ export type Tipo = {
   /** Che cosa può essere una nota di questo tipo. */
   generi: Genere[];
   campi: Campo[];
+  /** I nomi che si danno a certe combinazioni dei suoi assi. */
+  profili: Profilo[];
   /** La proprietà che dice quando: mette la nota nella cronologia. */
   data: string;
   /** Le proprietà con l'inizio e la fine: nascita e morte, fondazione e scioglimento. */
@@ -244,6 +255,7 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   da: "",
   poli: [],
   asse: false,
+  generi: {},
   segno: "",
   pannello: "",
 });
@@ -304,6 +316,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       da: testo(c.da),
       poli: poli.length === 2 && opzioni.length === GRADINI ? poli : [],
       asse: false,
+      generi: {},
       segno: c.segno === "passi" || c.segno === "spunta" ? c.segno : "",
       pannello: testo(c.pannello),
     });
@@ -332,7 +345,40 @@ function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Camp
     };
     return [[chiave, campo] as const];
   });
-  return campi(Object.fromEntries(grezzi), dove, guai).map((c) => ({ ...c, asse: true }));
+  return campi(Object.fromEntries(grezzi), dove, guai).map((c) => {
+    const generi: Record<string, string[]> = {};
+    for (const [g, x] of Object.entries(oggetto(oggetto(oggetto(v)[c.chiave]).generi))) {
+      const gradi = lista(x).map(testo);
+      if (gradi.length === GRADINI) generi[g] = gradi;
+      else guai.push(`${dove}, asse «${c.chiave}»: per «${g}» servono ${GRADINI} gradi`);
+    }
+    return { ...c, asse: true, generi };
+  });
+}
+/** Un asse con le parole di questo genere, se ne ha di sue. */
+export const perGenere = (c: Campo, genere: string): Campo => {
+  const sue = c.generi[genere];
+  return sue ? { ...c, opzioni: c.opzioni.map((o, i) => ({ ...o, nome: sue[i]! })) } : c;
+};
+const CONDIZIONE = /^([a-z_]+)\s*([<>])\s*([1-5])$/;
+/** Le etichette di un tipo. Una che nasce da un asse solo, o da uno che il tipo non ha, non vale. */
+function profili(v: unknown, dove: string, suoi: Campo[], guai: string[]): Profilo[] {
+  return Object.entries(oggetto(v)).flatMap(([nome, x]) => {
+    const r = oggetto(x);
+    // Chi estende il modello può toglierne una lasciandola vuota.
+    if (!Object.keys(r).length) return [];
+    const se = lista(r.se).flatMap((t) => {
+      const m = CONDIZIONE.exec(testo(t));
+      return m && suoi.some((c) => c.asse && c.chiave === m[1])
+        ? [{ asse: m[1]!, verso: m[2] as "<" | ">", soglia: Number(m[3]) }]
+        : [];
+    });
+    if (se.length < 2 || se.length !== lista(r.se).length) {
+      guai.push(`${dove}, profilo «${nome}»: servono almeno due condizioni sui suoi assi, per esempio «durezza>3»`);
+      return [];
+    }
+    return [{ nome, se, chiede: testo(r.chiede), per: lista(r.per).map(testo) }];
+  });
 }
 
 /** Fonde due oggetti YAML: le mappe per chiave, i capi di una relazione si sommano, il resto lo decide il secondo. */
@@ -518,6 +564,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       famiglia: testo(t.famiglia) || "Altro",
       generi,
       campi: suoi,
+      profili: profili(oggetto(grezzo.profili)[id], id, suoi, guai),
       data: testo(t.data),
       vita: arco(t.vita, id, suoi, guai),
       orologio: t.orologio === true,

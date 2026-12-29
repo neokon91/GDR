@@ -30,6 +30,8 @@ assi:
   speranza: {}
   sfumature: {}
   letalita: {}
+  intrigo: {}
+  leggerezza: {}
 campi:
   in_breve: { base: true, etichetta: Premessa, aiuto: "La campagna in una riga" }
   stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }

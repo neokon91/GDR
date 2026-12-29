@@ -6,18 +6,21 @@ In preparazione.
 
 **Novità**
 
+- Etichette del profilo: le combinazioni di assi ricevono un nome, per esempio «potere occulto» o «regia nell'ombra», con i valori da cui deriva e una domanda. Diventano anche tag nel ramo `profilo/`, disattivabili dalle impostazioni.
+- Assi: parole adatte al tipo di nota, per esempio per la gerarchia di un regno, di un culto o di una banda. Dieci assi nuovi, tra cui idealismo, socievolezza, sicurezza e ricchezza. I valori generati restano vicini a quelli delle note collegate.
+- Confronto tra due profili, con attriti e affinità; «Mappa dei profili» e raggruppamento per etichetta nella Home.
+- Generatori: da 7 a 53, in una finestra dedicata con ricerca. Stabiliscono prima il profilo e scelgono voci coerenti.
+- «Completa con suggerimenti», nel menu di una scheda: una proposta per ogni campo vuoto.
+- Tabelle: intervalli come nei manuali, dado a scelta, tiri su altre tabelle all'interno di una frase, tre risultati insieme, elenchi incollati o copiati da quelli del plugin.
 - «Segnala un problema», nelle impostazioni: apre un modulo su GitHub con versioni e dispositivo già compilati, senza nomi o testi delle note.
-
 - Appunto rapido: funziona anche senza una sessione, che viene creata al salvataggio. Il testo ricevuto da un collegamento del telefono non si perde più.
 - Nomi nuovi: il tipo di nota si ricava dalle parole vicine, per esempio «la guardia Tolo» o «la taverna del Gatto Nero». Gli altri tipi restano disponibili con «Altro».
 - La preparazione propone anche personaggi, luoghi, fazioni e oggetti citati nella sessione precedente.
 - Scontri: i partecipanti si possono scrivere come `3 goblin`, `tre lupi`, `un ogre` o `2d4 topi`, oltre a `goblin x3`.
 - Alla chiusura della sessione sono indicati gli avversari esclusi dal calcolo dell'esperienza perché privi di grado di sfida.
-
 - Nuovo mondo: tra i sistemi di gioco è disponibile «Nessuno, solo worldbuilding», per chi usa il vault come enciclopedia. La Home mostra solo il mondo; sessioni e gruppo compaiono quando se ne crea uno. La scelta si cambia dalle impostazioni.
 - Una creatura creata da uno scontro si apre sulle statistiche, già pronte da compilare.
 - Scene: riscrivere il testo di una scena direttamente nella nota ne conserva i dettagli e il collegamento con le sessioni ancora da giocare.
-
 - «Ripristina la scheda» e «Assegna un tipo» sono disponibili anche nel menu della nota. La prima voce riporta la scheda in una nota da cui il blocco è stato cancellato.
 
 **Correzioni**
@@ -28,6 +31,7 @@ In preparazione.
 - Nella scheda di un'avventura sono visibili le ultime quattro sessioni; le altre sono richiudibili.
 - Il numero accanto al nome delle linguette e lo stato della nota avevano un contrasto insufficiente.
 - I nomi riservati di Windows, come «Con» o «Aux», impedivano di creare la nota.
+- Motti e frasi tipiche già tra virgolette erano mostrati con virgolette doppie.
 - «Primi passi» restava visibile anche a campagna avviata.
 - Nella Home, il livello di un personaggio senza classe era un numero senza etichetta.
 

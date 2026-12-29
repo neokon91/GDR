@@ -1,0 +1,846 @@
+# MONDO: chi lo abita, in che cosa crede, che cosa ricorda. La sintassi è descritta in `tavolo.yaml`.
+antagonista:
+  gruppo: Persone e poteri
+  nome: Un antagonista
+  icona: crown
+  tipo: personaggio
+  genere: antagonista
+  titolo: "{nome}"
+  campi:
+    ruolo: "{ruolo}"
+    vuole: "{vuole}"
+    ragione: "{ragione}"
+    piano: "*"
+    mezzi: "{mezzi}"
+    modi: "{modi}"
+    limite: "{limite}"
+    debolezza: "{debolezza}"
+    sconfitta: "{sconfitta}"
+  colonne:
+    ruolo:
+      - amministra i beni di una casata che non lo sa più
+      - comanda una guarnigione dimenticata
+      - guida un culto in cui non crede
+      - giudica, e conosce ogni scappatoia
+      - eroe di guerra, amato da chi non c'era
+      - commercia in debiti altrui
+      - insegna, e i suoi allievi sono ovunque
+      - dirige un ospizio impeccabile
+      - consiglia chi governa, da tre regni
+    vuole:
+      - "[ambizione>3] un posto che finora non esisteva, creato apposta"
+      - "[ambizione<3] che tutto resti com'è, a qualunque costo"
+      - riavere una persona, e ne ha trovato il modo
+      - la rovina di {fazione}, casa per casa
+      - che {luogo} non appartenga a nessuno
+      - una scusa pubblica, scritta da chi è già morto
+      - essere l'ultimo a cui accade una certa cosa
+      - impedire qualcosa che solo lui vede arrivare
+    ragione:
+      - ha visto che cosa succede quando nessuno decide
+      - fu ingannato da chi oggi chiede aiuto
+      - i numeri gli danno ragione
+      - lo ha promesso a chi gli voleva bene
+      - nessun altro ne pagherebbe il prezzo
+      - è già successo, e nessuno lo ha ascoltato
+    mezzi:
+      - denaro altrui e firme autentiche
+      - sei persone fidate e un'intera città che lo ringrazia
+      - una reliquia che funziona una volta l'anno
+      - lettere compromettenti, in ordine alfabetico
+      - "gli uomini di {fazione}, presi in prestito"
+      - la pazienza
+    modi:
+      - "[sincerita<3] racconta la stessa storia in tre versioni, tutte commoventi"
+      - "[sincerita>3] dice esattamente che cosa farà, e poi lo fa"
+      - "[impulso<3] non alza mai la voce, e chi lo circonda trema"
+      - "[impulso>3] passa dal riso alla furia in una frase"
+      - "[altruismo>3] si informa sulla salute dei nemici, e manda il medico"
+      - "[coraggio<3] arriva sempre dopo che tutto è finito"
+      - ringrazia chi gli porta cattive notizie
+      - corregge la grammatica delle minacce
+    limite:
+      - non tocca i bambini, e punisce chi lo fa
+      - mantiene la parola data, anche quando gli nuoce
+      - non entra in un tempio
+      - non mente a chi glielo chiede tre volte
+      - non accetta aiuto da {fazione}
+    debolezza:
+      - "[fiducia<3] non delega, e di notte dorme pochissimo"
+      - "[fiducia>3] si fida di una persona che lo sta vendendo"
+      - una malattia che nasconde
+      - il fratello, che vive a {luogo} sotto un altro nome
+      - la convinzione che nessuno sia abbastanza stupido da provarci
+      - ha bisogno di essere capito
+    sconfitta:
+      - lascia un successore già istruito
+      - si consegna, e il processo diventa la sua tribuna
+      - distrugge ciò che voleva, pur di non cederlo
+      - sparisce, e gli effetti restano
+      - ringrazia, stranamente
+fazione:
+  gruppo: Persone e poteri
+  nome: Una fazione
+  icona: flag
+  tipo: fazione
+  genere: [gilda, ordine, culto, banda, movimento, famiglia, accademia]
+  titolo: "{nome}"
+  campi:
+    obiettivo: "*"
+    metodi: "*"
+    struttura: "*"
+    volto: "*"
+    motto: "{motto}"
+    simbolo: "{simbolo}"
+    mezzi: "{mezzi}"
+    debolezza: "{debolezza}"
+    divisione: "{divisione}"
+    dicerie: "*"
+    verita: "*"
+  colonne:
+    nome:
+      [
+        I Guanti Bianchi,
+        La Lega del Molo,
+        Gli Ultimi,
+        La Mano Aperta,
+        Il Catasto,
+        I Figli della Piena,
+        La Compagnia del Chiodo,
+        L'Assemblea,
+        Le Lanterne,
+        I Nove,
+        La Corda,
+        Il Sodalizio,
+        I Restauratori,
+        Le Sorelle di Cenere,
+      ]
+    motto:
+      - "Prima il conto, poi il conforto"
+      - "Nessuno dietro"
+      - "Ciò che è scritto, è"
+      - "Aspettiamo"
+      - "Una mano, cinque dita"
+      - "Per chi non può"
+      - "La strada è di chi la ripara"
+      - "Mai due volte"
+    simbolo:
+      - una chiave con i denti all'interno
+      - tre punti, tatuati o cuciti
+      - un nodo che solo gli iniziati sanno sciogliere
+      - un pesce, disegnato con un solo tratto
+      - una bilancia senza piatti
+      - una finestra accesa
+    mezzi:
+      - "[influenza>3] magazzini, navi e due giudici"
+      - "[influenza>3] il credito: metà della città le deve qualcosa"
+      - "[influenza<3] una stanza in affitto e molta convinzione"
+      - "[influenza<3] l'ostinazione di dodici persone"
+      - "[segretezza<3] messaggeri che non sanno di esserlo"
+      - una rete di osti e lavandaie
+      - un archivio più preciso di quello pubblico
+      - la protezione di {personaggio}
+    debolezza:
+      - "[gerarchia>3] senza il capo nessuno sa che cosa fare"
+      - "[gerarchia<3] ogni decisione richiede una settimana"
+      - "[unita<3] metà dei membri accetterebbe un'offerta di {fazione}"
+      - le casse sono vuote, i libri dicono il contrario
+      - un vecchio delitto che li unisce
+      - il fondatore è ancora vivo, e non approva
+    divisione:
+      - "[unita>3] nessuna, e chi dissente ha già lasciato la città"
+      - "[tradizione<3] i giovani vogliono riscrivere il giuramento"
+      - "[tradizione>3] gli anziani tengono una seconda assemblea, segreta"
+      - chi viene da {luogo} contro tutti gli altri
+      - due candidati alla guida, uno dei quali non lo sa
+      - chi vuole la vendetta e chi si accontenta del denaro
+creatura:
+  gruppo: Persone e poteri
+  nome: Una creatura
+  icona: paw-print
+  tipo: creatura
+  genere: [mostruosità, bestia, aberrazione, non morto, folletto, vegetale]
+  titolo: "{nome}"
+  campi:
+    aspetto: "*"
+    comportamento: "*"
+    ambiente: "{ambiente}"
+    vuole: "*"
+    segni: "{segni}"
+    debolezza: "*"
+    dicerie: "*"
+  colonne:
+    nome:
+      [
+        Mordicenere,
+        Vecchia del Guado,
+        Strisciapietra,
+        Il Paziente,
+        Cervo cavo,
+        Tessilenzio,
+        Bramalume,
+        Rovo camminante,
+        Lingualunga,
+        Il Cane di Nessuno,
+        Ossofino,
+        Gola d'acqua,
+      ]
+    ambiente:
+      - "[visibilita<3] intercapedini e soffitti bassi"
+      - "[visibilita>3] campi aperti, alla luce del giorno"
+      - "[socialita>3] una colonia sotto un mulino abbandonato"
+      - acque lente, sotto i ponti
+      - cave e gallerie esaurite
+      - le vicinanze di {luogo}, dopo il raccolto
+      - boschi radi, mai lontano da una strada
+    segni:
+      - "[intelletto>3] nodi, sassi in fila, piccoli avvertimenti"
+      - "[innaturale>3] l'erba ricresce di un altro colore"
+      - "[aggressivita>3] recinti sfondati dall'esterno, una carcassa intera"
+      - "[aggressivita<3] offerte rosicchiate, mai toccate le persone"
+      - peli chiari sui rovi
+      - un odore di pioggia, a cielo sereno
+      - il bestiame si raduna in un angolo solo
+cultura:
+  gruppo: Popoli e credenze
+  nome: Una cultura
+  icona: tent
+  tipo: cultura
+  titolo: "{nome}"
+  campi:
+    in_breve: "{chi}"
+    valori: "*"
+    usanza: "*"
+    tabu: "*"
+    cibo: "*"
+    feste: "{festa}"
+    morti: "*"
+    economia: "{economia}"
+    dicerie: "{fama}"
+  colonne:
+    nome:
+      [
+        Gente delle Chiuse,
+        Figli del Terzo Vento,
+        I Torbieri,
+        Le Case Lunghe,
+        Popolo delle Mandrie,
+        Gli Scalini,
+        Gente di Sale,
+        I Custodi del Gelso,
+        Quelli del Fiume Alto,
+        I Senza Tetto,
+      ]
+    chi:
+      - "[apertura<3] comunità chiuse, che trattano con l'esterno attraverso un solo portavoce"
+      - "[apertura>3] mercanti e interpreti, presenti in ogni porto"
+      - "[gerarchia>3] ordinati per rango fin dalla nascita, anche a tavola"
+      - "[gerarchia<3] nessuno comanda per più di una stagione"
+      - "[durezza>3] ogni disputa finisce in un duello, regolato nei dettagli"
+      - "[durezza<3] considerano la violenza una mancanza di vocabolario"
+      - vivono su barche legate fra loro, e votano dove attraccare
+      - si spostano con le greggi, lungo vie tramandate a memoria
+      - abitano le stesse grotte da quaranta generazioni
+      - discendono da coloni abbandonati, e ne sono fieri
+    festa:
+      - la Notte Corta, il Conto dei Vivi
+      - il Giorno Muto, la Prima Rete
+      - il Ritorno, la Spartizione
+      - la Fiera degli Errori, l'Ultimo Fuoco
+      - la Vestizione del Pozzo, il Capodanno di Neve
+    economia:
+      - tessuti, scambiati e mai venduti
+      - allevano ciò che altri cacciano
+      - riparano, meglio di chiunque altro
+      - pesca e trasporto, a tariffa fissa
+      - affittano terre che considerano di tutti
+      - prestano memoria, e recitano contratti altrui
+    fama:
+      - li si dice avari, perché contano tutto due volte
+      - ottimi vicini, pessimi parenti
+      - si crede che portino la pioggia
+      - nessuno li ha mai visti litigare, e questo spaventa
+      - "{fazione} li accusa di ogni furto"
+popolo:
+  gruppo: Popoli e credenze
+  nome: Un popolo
+  icona: users
+  tipo: popolo
+  titolo: "{nome}"
+  campi:
+    aspetto: "*"
+    dote: "*"
+    ambiente: "{ambiente}"
+    vita: "{vita}"
+    origine: "*"
+    dicerie: "*"
+    verita: "{verita}"
+  colonne:
+    nome:
+      [
+        I Velluti,
+        I Sordomuti di Pietra,
+        Gli Alti,
+        I Sottili,
+        I Minuti,
+        I Nati d'Inverno,
+        I Cinerini,
+        I Lunghi,
+        I Marini,
+        Gli Ambrati,
+      ]
+    ambiente:
+      - altipiani freddi, case a metà nel terreno
+      - isole che scompaiono con la marea
+      - "[socialita<3] fattorie isolate, a un giorno di cammino l'una dall'altra"
+      - "[socialita>3] città verticali, dove si dorme a turni"
+      - foreste vecchie, sui rami bassi
+      - le rovine di chi li precedette
+    vita:
+      - quarant'anni, vissuti in fretta
+      - due secoli, e a cento si cambia nome
+      - come gli altri, ma l'infanzia dura il doppio
+      - dipende dall'anno di nascita, e nessuno ne parla
+    verita:
+      - erano due popoli, e uno è stato cancellato dai racconti
+      - i loro anziani non muoiono, si trasferiscono
+      - discendono dagli stessi antenati di chi li disprezza
+      - la loro dote si sta perdendo
+divinita:
+  gruppo: Popoli e credenze
+  nome: Una divinità
+  icona: sun
+  tipo: divinita
+  genere: [maggiore, minore, spirito, antenato]
+  titolo: "{nome}"
+  campi:
+    ambito: "*"
+    chiede: "*"
+    offre: "*"
+    aspetto: "{aspetto}"
+    simbolo: "{simbolo}"
+    segni: "*"
+    riti: "*"
+    tabu: "{tabu}"
+    silenzio: "*"
+  colonne:
+    nome:
+      [
+        Orsola delle Soglie,
+        Il Contabile,
+        Madre Brina,
+        Colui che Attende,
+        Vesna,
+        Il Fabbro Mancino,
+        La Terza Sorella,
+        Il Barcaiolo,
+        Sant'Uggia,
+        Tamar dei Pozzi,
+        L'Ospite,
+        Il Pastore Cieco,
+      ]
+    aspetto:
+      - "[altruismo<3] una folla di mani, nessun volto"
+      - "[altruismo>3] una donna anziana che ha appena acceso il fuoco"
+      - "[impulso>3] un cavallo in corsa, con la criniera in fiamme"
+      - "[divino>3] cambia ogni volta, e viene riconosciuta comunque"
+      - una maschera di legno, senza occhi
+      - un viandante con le scarpe pulite
+      - soltanto una voce, dal lato sinistro
+      - un bambino che non proietta ombra
+    simbolo:
+      - una scala con un piolo mancante
+      - due cerchi che non si toccano
+      - un remo
+      - una lanterna capovolta
+      - una spiga legata con filo rosso
+      - una mano con un occhio chiuso
+    tabu:
+      - pregare per denaro
+      - contare i gradini del tempio
+      - portare lame all'altare
+      - pronunciarne il nome da ubriachi
+      - raffigurarla di spalle
+leggenda:
+  gruppo: Popoli e credenze
+  nome: Una leggenda
+  icona: book-open-text
+  tipo: leggenda
+  genere: [leggenda, mito]
+  titolo: "{titolo}"
+  campi:
+    contenuto: "*"
+    dicerie: "*"
+    verita: "*"
+    gancio: "{gancio}"
+  colonne:
+    titolo:
+      [
+        Il re che non dormiva,
+        La sposa del lago,
+        I sette cucchiai,
+        Il ponte del diavolo,
+        La città capovolta,
+        L'ultimo drago di latta,
+        La barca del settimo giorno,
+        Il pozzo delle promesse,
+        Chi rubò l'inverno,
+        La spada nel granaio,
+      ]
+    gancio:
+      - qualcuno ha trovato l'oggetto di cui parla
+      - una strofa in più, cantata da {personaggio}
+      - a {luogo} indicano ancora il punto esatto
+      - "{fazione} fa sparire chi ne raccoglie le varianti"
+      - i bambini hanno cominciato a recitarla tutti insieme
+      - l'anniversario cade quest'anno
+storia:
+  gruppo: Storia e leggi
+  nome: Un fatto storico
+  icona: hourglass
+  tipo: evento
+  genere: fatto
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{che}"
+    perche: "*"
+    testimoni: "{testimoni}"
+    resta: "*"
+    dicerie: "*"
+    verita: "{verita}"
+  colonne:
+    titolo:
+      [
+        L'anno senza estate,
+        La Pace dei Ponti,
+        La notte dei cento fuochi,
+        Il Grande Editto,
+        La caduta di Roccabruna,
+        Il primo raccolto,
+        L'Esodo,
+        La Rivolta dei Fornai,
+        L'Incoronazione doppia,
+        Il Giorno del Silenzio,
+      ]
+    che:
+      - "[gravita>3] una capitale abbandonata in tre giorni, e mai più abitata"
+      - "[gravita<3] un errore di protocollo da cui nacque una moda"
+      - "[volontarieta>3] un crollo preparato per anni, eseguito in un'ora"
+      - "[volontarieta<3] una scintilla in un granaio, e una dinastia finì"
+      - due eserciti si incontrarono e nessuno diede l'ordine
+      - una regina abdicò in favore di uno sconosciuto
+      - i confini furono ridisegnati sulla base di una mappa sbagliata
+      - una città comprò la propria libertà, a rate
+      - un popolo intero attraversò il fiume in una notte
+    testimoni:
+      - "{personaggio}, che allora era un ragazzo"
+      - un cronista pagato da {fazione}
+      - una sola lettera, datata il giorno prima
+      - nessuno che accetti di essere citato
+      - le pietre di {luogo}, per chi le sa leggere
+    verita:
+      - avvenne un anno prima di quanto si insegna
+      - l'eroe era dall'altra parte
+      - fu deciso a tavola, da cinque persone
+      - il prezzo fu pagato da {luogo}, che non compare nei racconti
+      - tutti i documenti hanno la stessa calligrafia
+conflitto:
+  gruppo: Storia e leggi
+  nome: Un conflitto
+  icona: swords
+  tipo: evento
+  genere: conflitto
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{che}"
+    parti: "{parti}"
+    posta: "{posta}"
+    perche: "{perche}"
+    danni: "{danni}"
+    conseguenza: "*"
+  colonne:
+    titolo:
+      [
+        La guerra dei pozzi,
+        La faida dei gelsi,
+        L'assedio lungo,
+        La disputa del sale,
+        La guerra breve,
+        La Lega contro la Corona,
+        Il blocco,
+        La contesa delle due rive,
+      ]
+    che:
+      - "[gravita>3] nessuno ricorda un anno di pace, e i bambini giocano ai posti di blocco"
+      - "[gravita<3] insulti, cause legali e qualche finestra rotta"
+      - una guerra che ufficialmente non è cominciata
+      - una tregua violata ogni notte, in un solo punto
+      - scontri tra mercenari, mentre i mandanti cenano insieme
+      - una faida che ha esaurito gli eredi diretti
+    parti:
+      - "{fazione} contro {fazione}"
+      - "{fazione} contro chi abita {luogo}"
+      - due rami della stessa casata
+      - chi possiede i campi e chi li coltiva
+      - la città alta e la città bassa
+    posta:
+      - il controllo dell'unico guado
+      - un titolo che porta con sé solo debiti
+      - il diritto di seppellire i propri morti a {luogo}
+      - una miniera ormai quasi vuota
+      - l'onore, da quando il resto è andato perduto
+    perche:
+      - una promessa di matrimonio ritirata
+      - un confine spostato dalla piena
+      - un omicidio rimasto senza colpevole
+      - "{personaggio} ha venduto la stessa terra due volte"
+      - un debito dichiarato estinto da una parte sola
+    danni:
+      - "[reversibile>3] i pozzi sono stati salati"
+      - ponti tagliati, prezzi triplicati
+      - due villaggi vuoti e uno pieno di profughi
+      - una generazione che sa soltanto combattere
+      - pochi morti, molti rancori
+festa:
+  gruppo: Storia e leggi
+  nome: Una festa
+  icona: party-popper
+  tipo: evento
+  genere: ricorrenza
+  titolo: "{titolo}"
+  campi:
+    in_breve: "{che}"
+    ritorno: "{ritorno}"
+    riti: "{riti}"
+    attivita: "{attivita}"
+    origine: "{origine}"
+    gancio: "{gancio}"
+  colonne:
+    titolo:
+      [
+        La Notte dei Debiti,
+        Il Giorno Muto,
+        La Corsa delle Botti,
+        Il Ritorno delle Barche,
+        La Festa dei Bugiardi,
+        Il Primo Gelo,
+        La Vestizione,
+        Le Tre Lune,
+        Il Mercato dei Folli,
+        La Veglia,
+      ]
+    che:
+      - chi serve comanda, dal tramonto all'alba
+      - si ricorda una vittoria che per altri fu una strage
+      - tutti portano la stessa maschera
+      - ogni famiglia espone in strada un oggetto di cui si vergogna
+      - si digiuna fino al suono del corno, poi si mangia per tre giorni
+      - i bambini giudicano gli adulti, e le sentenze valgono
+    ritorno: [ogni anno, ogni anno, ogni sette anni, a ogni luna nuova, "ogni anno, in un giorno estratto a sorte"]
+    riti:
+      - si brucia un foglio con ciò che si vuole dimenticare
+      - il più giovane guida il corteo, in silenzio
+      - si versa vino sulle fondamenta delle case nuove
+      - si scambiano le scarpe con uno sconosciuto
+      - si suona ogni campana, tranne una
+    attivita:
+      - "corsa, lotta, gara di canto"
+      - "banchetto, processione, fuochi"
+      - "mercato notturno, teatro, scommesse"
+      - "caccia al tesoro, danze, giudizio delle torte"
+      - "torneo, benedizione degli animali, veglia"
+    origine:
+      - un'epidemia finita proprio quel giorno
+      - il compleanno di una persona che nessuno ricorda
+      - la fine di un assedio, o l'inizio
+      - un'antica usanza che il tempio ha ribattezzato
+    gancio:
+      - quest'anno qualcuno ha preso il rito alla lettera
+      - "{personaggio} vi partecipa per la prima volta dopo anni"
+      - "{fazione} approfitta della folla"
+      - il simbolo della festa è scomparso
+      - manca chi deve fare il discorso
+legge:
+  gruppo: Storia e leggi
+  nome: Una legge
+  icona: scale
+  tipo: legge
+  genere: divieto
+  titolo: "{titolo}"
+  campi:
+    contenuto: "{contenuto}"
+    pena: "*"
+    interesse: "*"
+    verita: "*"
+    gancio: "{gancio}"
+  colonne:
+    titolo:
+      [
+        L'Editto dei Fuochi,
+        La Legge del Terzo,
+        Il Bando dei Nomi,
+        La Norma delle Soglie,
+        Il Divieto delle Maschere,
+        L'Ordinanza dei Pozzi,
+        Il Codice Breve,
+        La Tassa sulle Ombre,
+      ]
+    contenuto:
+      - vietato accendere fuochi dopo il terzo rintocco
+      - vietato portare armi più lunghe del braccio
+      - vietato pronunciare in pubblico il nome dell'ultimo re
+      - vietato vendere acqua, a qualunque prezzo
+      - vietato ospitare più di tre forestieri
+      - vietato copiare una mappa senza sigillo
+      - vietato lasciare un funerale prima della fine
+      - vietato riparare le mura senza permesso
+    gancio:
+      - "[severita>3] l'esecuzione è fissata per domani"
+      - "[rispetto<3] un nuovo ufficiale ha deciso di applicarla davvero"
+      - il gruppo l'ha già violata, senza saperlo
+      - "{personaggio} ne chiede l'abolizione, e rischia"
+      - un'eccezione venduta all'asta
+magia:
+  gruppo: Popoli e credenze
+  nome: Una forma di magia
+  icona: sparkles
+  tipo: magia
+  titolo: "{nome}"
+  campi:
+    in_breve: "{che}"
+    origine: "*"
+    prezzo: "*"
+    limiti: "*"
+    accesso: "*"
+    segni: "*"
+    dicerie: "{dicerie}"
+  colonne:
+    nome:
+      [
+        L'Arte dei Nodi,
+        La Voce Bassa,
+        Il Calcolo,
+        La Semina,
+        Il Prestito,
+        Sangue e inchiostro,
+        Le Dodici Posture,
+        La Lingua dei Fiumi,
+        L'Intaglio,
+        La Veglia,
+      ]
+    che:
+      - "[rischio>3] ogni gesto riesce, e chi lo compie non sa quanto pagherà"
+      - "[rischio<3] piccola, domestica, affidabile come un attrezzo"
+      - "[legalita<3] insegnata in cantina, a luce spenta"
+      - "[accessibilita>3] la usano i fornai per il pane"
+      - "[accessibilita<3] la conosce una persona per generazione"
+      - lega due cose, così che ciò che accade a una accada all'altra
+      - chiede alla materia di ricordare che cosa era
+      - sposta il danno, senza mai annullarlo
+      - si scrive, e vale finché si legge
+      - funziona soltanto se nessuno guarda
+    dicerie:
+      - rende sterili i campi, dicono i contadini
+      - chi la usa non sogna più
+      - "{fazione} la vieta e la pratica"
+      - i gatti la vedono
+risorsa:
+  gruppo: Storia e leggi
+  nome: Una risorsa
+  icona: pickaxe
+  tipo: risorsa
+  genere: [materia, prodotto, lusso]
+  titolo: "{nome}"
+  campi:
+    aspetto: "{aspetto}"
+    uso: "*"
+    origine: "*"
+    diffusione: "{diffusione}"
+    valore: "{valore}"
+    verita: "*"
+  colonne:
+    nome:
+      [
+        Ferro bianco,
+        Resina di faro,
+        Sale rosso,
+        Seta di palude,
+        Legno sordo,
+        Ambra nera,
+        Olio di pietra,
+        Lana d'alpe,
+        Argilla viva,
+        Polvere di marea,
+      ]
+    aspetto:
+      - grigio opaco, diventa lucido con il calore della mano
+      - scaglie leggere che si attaccano ai vestiti
+      - un liquido denso che non bagna
+      - fibre lunghe, quasi invisibili controluce
+      - pietre porose, tiepide anche d'inverno
+    diffusione: [comune, non comune, non comune, raro, raro, quasi scomparso]
+    valore:
+      - 2 mo al sacco
+      - 10 mo alla libbra
+      - quanto il suo peso in argento
+      - non ha prezzo fisso, si vende all'asta
+      - vale più il permesso di trasportarlo
+epoca:
+  gruppo: Storia e leggi
+  nome: Un'epoca
+  icona: landmark
+  tipo: epoca
+  titolo: "{nome}"
+  campi:
+    in_breve: "{che}"
+    valori: "*"
+    resta: "*"
+    dicerie: "*"
+    verita: "*"
+  colonne:
+    nome:
+      [
+        L'Età delle Torri,
+        Il Secolo Breve,
+        I Giorni Lunghi,
+        L'Interregno,
+        L'Età del Vetro,
+        Il Tempo dei Due Soli,
+        La Grande Quiete,
+        Gli Anni del Sale,
+        L'Alba dei Regni,
+      ]
+    che:
+      - "[speranza>3] si costruivano ponti senza sapere ancora che cosa collegassero"
+      - "[speranza<3] ogni generazione ereditò un debito più grande"
+      - "[progresso>3] le macchine facevano il lavoro, e gli uomini le guerre"
+      - "[progresso<3] la memoria stava nelle canzoni, e il potere in chi le cantava"
+      - nessuno governava, e quasi tutti ne parlarono bene
+      - un'unica corona, e una sola lingua per i contratti
+      - i mari erano più bassi, e le strade più lunghe
+lingua:
+  gruppo: Popoli e credenze
+  nome: Una lingua
+  icona: languages
+  tipo: lingua
+  genere: parlata
+  titolo: "{nome}"
+  campi:
+    in_breve: "{chi}"
+    suono: "*"
+    parole: "*"
+    scrittura: "*"
+    diffusione: "{diffusione}"
+  colonne:
+    nome:
+      [
+        Marinesco,
+        Alto Dire,
+        Parlata dei Passi,
+        Vecchio Taglio,
+        Il Basso,
+        Cantato,
+        Lingua di Bottega,
+        Il Muto,
+        Ventoso,
+        Chiusano,
+      ]
+    chi:
+      - "[notorieta<3] la conoscono in quaranta, e non si sopportano"
+      - "[notorieta>3] la usano tutti, malamente"
+      - la lingua dei contratti, anche fra nemici
+      - quella che si parla in casa, e mai con gli ospiti
+      - nata sui moli, da cinque lingue diverse
+      - si impara prima di camminare, si dimentica presto altrove
+    diffusione: [ovunque, comune, comune, non comune, raro, quasi scomparso]
+oggetto:
+  gruppo: Oggetti e nomi
+  nome: Un oggetto magico
+  icona: wand-sparkles
+  tipo: oggetto
+  genere: reliquia
+  titolo: "{che}"
+  campi:
+    aspetto: "*"
+    potere: "*"
+    attivazione: "{attivazione}"
+    prezzo: "*"
+    origine: "*"
+    verita: "*"
+  colonne:
+    che:
+      [
+        L'Anello del Traghettatore,
+        La Lama Paziente,
+        Il Mantello di Cenere,
+        La Campana Muta,
+        Il Bastone dei Tre Nodi,
+        Lo Scudo del Pastore,
+        La Bussola Bugiarda,
+        L'Ago d'Osso,
+        La Lanterna dei Vinti,
+        Il Flauto di Vetro,
+        La Chiave Molle,
+        Il Guanto Sinistro,
+      ]
+    attivazione:
+      - pronunciando il nome di chi l'ha posseduto prima
+      - al primo sangue, di chiunque
+      - soltanto se donato, mai se preso
+      - al buio completo
+      - rigirandolo tre volte, contro il sole
+      - quando chi lo porta ha davvero paura
+documento:
+  gruppo: Oggetti e nomi
+  nome: Un documento
+  icona: file-text
+  tipo: oggetto
+  genere: documento
+  titolo: "{che}"
+  campi:
+    contenuto: "{contenuto}"
+    aspetto: "{aspetto}"
+    codifica: "{codifica}"
+    autenticita: "{autenticita}"
+    gancio: "{gancio}"
+  colonne:
+    che:
+      [
+        Una lettera non spedita,
+        Il diario di bordo,
+        Un testamento,
+        Una mappa a metà,
+        Il registro delle offerte,
+        Un trattato di erboristeria,
+        Una lista di nomi,
+        Un contratto di apprendistato,
+        La confessione,
+        Uno spartito,
+      ]
+    contenuto:
+      - l'autore si scusa con {personaggio}, senza dire per che cosa
+      - descrive un viaggio a {luogo}, con una notte mancante
+      - elenca pagamenti a {fazione}, sempre lo stesso importo
+      - indica un punto preciso, a tre giorni da qui
+      - dimostra che una certa persona era già morta
+      - contiene una ricetta, sbagliata in un solo ingrediente
+      - il testo è noto, la data no
+    aspetto:
+      - con un lato bruciato, con cura
+      - due calligrafie che si alternano
+      - macchie d'acqua di mare
+      - pieghe strette, da nascondere in una scarpa
+      - un sigillo intatto, di {fazione}
+    codifica:
+      - nessuna
+      - nessuna
+      - le iniziali di ogni riga
+      - scritto allo specchio
+      - una lingua che si parla soltanto a {luogo}
+      - inchiostro che appare con il calore
+    autenticita: [autentico, autentico, autentico, alterato, falso]
+    gancio:
+      - il destinatario lo aspetta ancora
+      - qualcuno ne ha già strappata una pagina
+      - chi l'ha scritto vive a {luogo}
+      - vale più di quanto pesi in oro, per {fazione}

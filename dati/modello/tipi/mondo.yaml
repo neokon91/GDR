@@ -38,6 +38,8 @@ assi:
   sfumature: {}
   letalita: {}
   progresso: {}
+  magia_diffusa: {}
+  intrigo: {}
   divino: {}
 campi:
   in_breve: { base: true, etichetta: Premessa, aiuto: "L'ambientazione in una o due righe" }

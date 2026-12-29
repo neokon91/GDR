@@ -4,6 +4,7 @@ import type Nucleo from "../main";
 import { aParte, cheCose, chiaveLegame, destinazione, diBase, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
+import { daCompletare, FinestraCompleta } from "../finestre/genera";
 import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { AltreAzioni, BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
@@ -337,7 +338,21 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
         <Icona nome={compila ? "check" : "pencil"} /> {compila ? "Fatto" : "Modifica"}
       </button>
-      <AltreAzioni voci={perIGiocatori(p, nota)} />
+      <AltreAzioni
+        voci={[
+          ...(daCompletare(p, nota, tipo).length
+            ? [
+                {
+                  icona: "sparkles",
+                  titolo: "Completa con suggerimenti",
+                  sotto: "Una proposta per ogni campo vuoto, coerente con il profilo",
+                  fai: () => new FinestraCompleta(p, nota, tipo).open(),
+                },
+              ]
+            : []),
+          ...perIGiocatori(p, nota),
+        ]}
+      />
     </span>
   );
   const che = cheCose(tipo.campi, fm),

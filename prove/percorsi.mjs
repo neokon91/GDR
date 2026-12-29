@@ -3650,6 +3650,106 @@ prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano
   await attendi(800);
 });
 
+prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto", async () => {
+  const { dentro, leggi, nota, qui, attendi, pagina } = o;
+  await dentro((n) =>
+    n.note.crea("fazione", "Lega del profilo", { genere: "culto", tags: ["mio"], segretezza: 1, influenza: 5 }),
+  );
+  await attendi(4000);
+  const path = "Fazioni/Lega del profilo.md";
+  assert.match(await leggi(path), /tags:\n\s+- mio\n\s+- profilo\/potere-occulto/);
+  await nota("Lega del profilo");
+  await qui('[role="tab"]', { hasText: "Struttura" }).first().click();
+  const assi = qui(".gdr-assi").first();
+  assert.match(await assi.innerText(), /potere occulto[^]*religione di stato[^]*Quale autorità ufficiale/);
+  // Cambiando un asse cambia l'etichetta, e il tag la segue.
+  await assi
+    .getByRole("radiogroup", { name: /Debolezza/ })
+    .getByRole("radio")
+    .first()
+    .click();
+  await attendi(4000);
+  assert.match(await leggi(path), /- mio\n\s+- profilo\/cellula-nascosta/);
+  assert.doesNotMatch(await leggi(path), /potere-occulto/);
+
+  // Solo voci di chi si nasconde, mai quelle di chi si mostra.
+  const volti = await dentro(async (n) => {
+    const out = new Set();
+    for (let i = 0; i < 60; i++) out.add(await n.carattere.tira("volto", "", "fazione", { segretezza: 1 }));
+    return [...out];
+  });
+  assert.ok(volti.some((x) => /ricorda troppi nomi/.test(x)));
+  assert.ok(!volti.some((x) => /voce rovinata/.test(x)));
+
+  // La scheda si completa in una volta, senza toccare quello che c'è.
+  await dentro((n) => n.note.cambiaFm(n.note.file("Fazioni/Lega del profilo.md"), (fm) => void (fm.metodi = "I miei")));
+  await attendi(1200);
+  await qui(".gdr-comandi button").last().click();
+  await pagina.locator(".menu-item", { hasText: "Completa con suggerimenti" }).click();
+  await attendi(600);
+  await pagina.locator(".modal").getByRole("button", { name: "Compila la scheda" }).click();
+  await attendi(1500);
+  assert.match(await leggi(path), /metodi: I miei/);
+  assert.match(await leggi(path), /obiettivo: \S+/);
+
+  // Spenti i tag, restano solo quelli di chi scrive.
+  await dentro(async (n) => {
+    n.dati.tagProfilo = false;
+    await n.salva();
+    await n.profili.tutte();
+  });
+  await attendi(600);
+  assert.doesNotMatch(await leggi(path), /profilo\//);
+  assert.match(await leggi(path), /- mio/);
+  await dentro(async (n) => {
+    n.dati.tagProfilo = true;
+    await n.salva();
+    await app.vault.delete(n.note.file("Fazioni/Lega del profilo.md"));
+  });
+  await attendi(600);
+});
+
+prova("ogni generatore produce una nota coi suoi campi, e una tabella si incolla dai manuali", async () => {
+  const { dentro, leggi, nota, qui, attendi, pagina } = o;
+  const guai = await dentro(async (n) => {
+    const out = [];
+    for (const g of n.qui.generatori) {
+      const x = n.qui.genera(g);
+      if (/[{}]|\[\w+[<>]/.test(JSON.stringify([x.titolo, Object.values(x.campi)]))) out.push(`${g.id}: ${x.titolo}`);
+      if (!g.tipo || g.quanti > 1) continue;
+      const f = await n.qui.tieni(g.tipo, `Prova di ${g.id}`, { ...x.campi, ...x.assi }, "", x.assi.genere);
+      if (!f) out.push(`${g.id}: nessuna nota`);
+      else await app.vault.delete(f.file);
+    }
+    return out;
+  });
+  assert.deepEqual(guai, []);
+  await dentro(() => void app.commands.executeCommandById("gdr-nucleo:genera"));
+  const finestra = pagina.locator(".modal").last();
+  await finestra.getByLabel("Cerca un generatore").fill("dungeon");
+  await finestra.getByRole("button", { name: "Un dungeon" }).click();
+  await finestra.locator(".gdr-generato").waitFor();
+  assert.equal(await finestra.getByRole("button", { name: "Una locanda" }).count(), 0);
+  await pagina.keyboard.press("Escape");
+
+  await dentro((n) => n.note.crea("tabella", "Dal manuale"));
+  await attendi(1000);
+  await nota("Dal manuale");
+  await qui("button", { hasText: "Incolla un elenco" }).click();
+  await qui("textarea.gdr-incolla").fill("| d10 | Incontro |\n|---|---|\n| 1–4 | Niente |\n| 5-10 | {1d4} lupi |");
+  await qui("button", { hasText: "Aggiungi 2 voci" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Tabelle/Dal manuale.md"), /```gdr-tabella\n1–4 Niente\n5-10 \{1d4\} lupi\n```/);
+  assert.match(await qui(".gdr-tabella").innerText(), /1d10/);
+  const esiti = await dentro(async (n) => {
+    const out = new Set();
+    for (let i = 0; i < 40; i++) out.add(await n.tabelle.pesca("Tabelle/Dal manuale.md"));
+    await app.vault.delete(n.note.file("Tabelle/Dal manuale.md"));
+    return [...out];
+  });
+  assert.ok(esiti.includes("Niente") && esiti.every((x) => x === "Niente" || /^[1-4] lupi$/.test(x)), esiti.join());
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

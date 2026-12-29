@@ -124,8 +124,19 @@ assi:
   tradizione: { per: [regione, insediamento, quartiere] }
   selvaggio: { per: [regione, rovina, natura, via] }
   fortificazione: { per: [insediamento] }
-  integrita: { per: [edificio, rifugio, dungeon, stanza, rovina, via] }
-  affollamento: { per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via] }
+  integrita:
+    per: [edificio, rifugio, dungeon, stanza, rovina, via]
+    generi:
+      via: [interrotta, quasi impraticabile, dissestata, ben tenuta, lastricata e sorvegliata]
+      rovina: [poche pietre, muri isolati, struttura riconoscibile, in parte agibile, sorprendentemente intatta]
+  affollamento:
+    per: [insediamento, quartiere, edificio, rifugio, dungeon, stanza, rovina, via]
+    generi:
+      insediamento: [abbandonato, più case che abitanti, abitato il giusto, affollato, trabocca oltre le mura]
+      dungeon:
+        [nessuno da secoli, qualche creatura isolata, alcune zone occupate, presidiato, una guarnigione per piano]
+      via: [nessuno in vista, un viandante al giorno, traffico moderato, carri in fila, ressa continua]
+  sicurezza: { per: [regione, insediamento, quartiere, natura, via] }
   sovrannaturale: {}
   notorieta: {}
 campi:

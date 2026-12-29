@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { senzaLink } from "../cuore/modello";
-import { leggiTabella, type RigaTabella } from "../cuore/tabelle";
+import { daElenco, leggiTabella, type RigaTabella } from "../cuore/tabelle";
 import { testo } from "../cuore/valori";
 import { CampoNota } from "./campo";
 import { Aggiungi, Icona, LinkNota, Md, useMondo } from "./comuni";
@@ -9,23 +9,37 @@ import { Tieni } from "./generatori";
 
 export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: string }) {
   useMondo(p);
+  const [alcuni, setAlcuni] = useState<string[]>([]);
   const righe = leggiTabella(corpo),
     ultimo = p.tabelle.esiti.get(path),
     nota = p.indice.nota(path),
     esce = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "esce"),
+    dado = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "dado"),
     posti = nota ? p.qui.verso(nota, "si_trova_in") : [];
   return (
     <div class="gdr gdr-tabella" style={{ "--gdr-tinta": "var(--color-cyan)" }}>
       {righe.length > 0 && (
         <header class="gdr-testata gdr-testa">
           <span class="gdr-tipo-nota">
-            <Icona nome="list" /> Tabella <small>1d{righe.at(-1)!.a}</small>
+            <Icona nome="list" /> Tabella <small>{testo(nota?.fm.dado) || `1d${righe.at(-1)!.a}`}</small>
           </span>
           <button class="mod-cta" onClick={() => void p.tabelle.tira(path)}>
             <Icona nome="dices" /> Tira
           </button>
+          {righe.length > QUANTI && (
+            <button onClick={() => void p.tabelle.alcuni(path, QUANTI).then(setAlcuni)}>Tira {QUANTI}</button>
+          )}
           {ultimo && <Md p={p} testo={ultimo.testo} path={path} classe="gdr-esito" />}
         </header>
+      )}
+      {alcuni.length > 0 && (
+        <ul>
+          {alcuni.map((x) => (
+            <li key={x}>
+              <Md p={p} testo={x} path={path} />
+            </li>
+          ))}
+        </ul>
       )}
       {ultimo && (
         <Tieni
@@ -55,18 +69,31 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
         p={p}
         id={path + "tabella"}
         etichetta="Una voce nuova"
-        fatto={(t) => void p.tabelle.aggiungiRiga(path, t)}
+        fatto={(t) => void p.tabelle.aggiungi(path, [t])}
       />
+      <Incolla p={p} path={path} vuota={!righe.length} />
       <p class="gdr-piano">
-        <code>3x Nebbia</code> esce tre volte più spesso, <code>{"{1d4}"} lupi</code> tira il dado,{" "}
-        <code>[[Altra tabella]]</code> tira su quella. <code>{"{personaggio}"}</code>, <code>{"{creatura}"}</code>,{" "}
-        <code>{"{luogo}"}</code>, <code>{"{fazione}"}</code>, <code>{"{diceria}"}</code> e <code>{"{nome}"}</code>{" "}
-        pescano dal mondo, prima vicino al gruppo.
+        <code>3x Nebbia</code> esce tre volte più spesso; <code>1-4 Nebbia</code> segue i numeri scritti, come nei
+        manuali; <code>{"{1d4}"} lupi</code> tira il dado, <code>[[Altra tabella]]</code> tira su quella, e{" "}
+        <code>{"{[[Altra tabella]]}"}</code> lo fa in mezzo a una frase. <code>{"{personaggio}"}</code>,{" "}
+        <code>{"{creatura}"}</code>, <code>{"{luogo}"}</code>, <code>{"{fazione}"}</code>, <code>{"{diceria}"}</code> e{" "}
+        <code>{"{nome}"}</code> pescano dal mondo, prima vicino al gruppo.
       </p>
       {nota && esce && (
         <div class="gdr-riga gdr-piano">
           <span>Conservando un risultato si crea</span>
           <CampoNota p={p} campo={esce} valore={nota.fm.esce} scrivi={(v) => void p.note.scriviCampo(nota, esce, v)} />
+          {dado && (
+            <>
+              <span>Dado</span>
+              <CampoNota
+                p={p}
+                campo={dado}
+                valore={nota.fm.dado}
+                scrivi={(v) => void p.note.scriviCampo(nota, dado, v)}
+              />
+            </>
+          )}
           {posti.length > 0 && <span>Vale a</span>}
           {posti.map((n) => (
             <LinkNota key={n.file.path} p={p} nota={n} da={path} />
@@ -74,6 +101,63 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
         </div>
       )}
     </div>
+  );
+}
+
+const QUANTI = 3;
+/** Un elenco intero in una volta: copiato da un documento, o preso da quelli pronti. */
+function Incolla({ p, path, vuota }: { p: Nucleo; path: string; vuota: boolean }) {
+  const [aperto, setAperto] = useState(false),
+    [t, setT] = useState("");
+  const pronti = vuota ? p.carattere.elenchi() : [];
+  const righe = daElenco(t);
+  if (!aperto)
+    return (
+      <div class="gdr-riga">
+        <button class="gdr-lieve gdr-piccolo" onClick={() => setAperto(true)}>
+          <Icona nome="clipboard-paste" /> Incolla un elenco
+        </button>
+        {pronti.length > 0 && (
+          <select
+            class="dropdown"
+            aria-label="Parti da un elenco pronto"
+            value=""
+            onChange={(e) =>
+              void p.tabelle.aggiungi(path, pronti.find((x) => x.nome === e.currentTarget.value)?.voci ?? [])
+            }
+          >
+            <option value="">Parti da un elenco pronto…</option>
+            {pronti.map((x) => (
+              <option key={x.nome}>{x.nome}</option>
+            ))}
+          </select>
+        )}
+      </div>
+    );
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void p.tabelle.aggiungi(path, righe).then(() => (setT(""), setAperto(false)));
+      }}
+    >
+      <textarea
+        class="gdr-incolla"
+        rows={6}
+        aria-label="Elenco da incollare"
+        placeholder="Una voce per riga, un elenco puntato o una tabella Markdown"
+        value={t}
+        onInput={(e) => setT(e.currentTarget.value)}
+      />
+      <div class="gdr-riga">
+        <button type="submit" class="mod-cta" disabled={!righe.length}>
+          {righe.length ? `Aggiungi ${righe.length} ${righe.length === 1 ? "voce" : "voci"}` : "Aggiungi"}
+        </button>
+        <button type="button" onClick={() => setAperto(false)}>
+          Annulla
+        </button>
+      </div>
+    </form>
   );
 }
 

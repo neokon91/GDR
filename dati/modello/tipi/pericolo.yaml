@@ -38,7 +38,11 @@ sezioni:
 assi:
   evidenza: {}
   rapidita: {}
-  reversibile: {}
+  reversibile:
+    generi:
+      malattia: [passa da sola, basta il riposo, serve una cura, lascia strascichi, incurabile]
+      trappola: [uno spavento, qualche graffio, ferite da medicare, lesioni permanenti, letale]
+      maledizione: [svanisce all'alba, basta un gesto, serve un rito, si può solo cedere, nessuno l'ha mai spezzata]
 campi:
   in_breve: { base: true }
   segni: { base: true, aiuto: "Come può essere notato" }

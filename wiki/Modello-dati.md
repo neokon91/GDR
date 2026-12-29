@@ -18,22 +18,34 @@ Proprietà delle relazioni:
 
 ## Definizione di un tipo
 
-| Chiave      | Descrizione                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| `per`       | Campi disponibili solo per alcuni generi. Il prefisso `-` indica un'esclusione            |
-| `base`      | Campi mostrati inizialmente. Gli altri si aggiungono dalla rispettiva sezione             |
-| `sezioni`   | Raggruppamento tematico di campi e relazioni. Ogni elemento appartiene a una sola sezione |
-| `linguette` | Raggruppamento delle sezioni, fino a quattro oltre a «Panoramica»                         |
-| `assi`      | Scale da 1 a 5 tra due estremi, riservate al master                                       |
-| `pannelli`  | Meccaniche mostrate nella scheda, implementate in `src/viste/meccaniche.tsx`              |
-| `scheda`    | Immagine, dati brevi e relazioni in evidenza                                              |
-| `voce`      | Il testo è mostrato al centro, tra il riepilogo e i dettagli                              |
-| `domande`   | Campi proposti finché la nota è incompleta                                                |
-| `aggiungi`  | Note collegate che si possono creare dalla scheda                                         |
-| `orologio`  | Abilita il conto alla rovescia                                                            |
-| `famiglia`  | Categoria mostrata nella Home                                                             |
+| Chiave      | Descrizione                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `per`       | Campi disponibili solo per alcuni generi. Il prefisso `-` indica un'esclusione                |
+| `base`      | Campi mostrati inizialmente. Gli altri si aggiungono dalla rispettiva sezione                 |
+| `sezioni`   | Raggruppamento tematico di campi e relazioni. Ogni elemento appartiene a una sola sezione     |
+| `linguette` | Raggruppamento delle sezioni, fino a quattro oltre a «Panoramica»                             |
+| `assi`      | Scale da 1 a 5 tra due estremi, riservate al master. `generi` ne adatta le parole a un genere |
+| `pannelli`  | Meccaniche mostrate nella scheda, implementate in `src/viste/meccaniche.tsx`                  |
+| `scheda`    | Immagine, dati brevi e relazioni in evidenza                                                  |
+| `voce`      | Il testo è mostrato al centro, tra il riepilogo e i dettagli                                  |
+| `domande`   | Campi proposti finché la nota è incompleta                                                    |
+| `aggiungi`  | Note collegate che si possono creare dalla scheda                                             |
+| `orologio`  | Abilita il conto alla rovescia                                                                |
+| `famiglia`  | Categoria mostrata nella Home                                                                 |
 
 I campi di tipo `righe` sono elenchi con stato, salvati come testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`.
+
+## Profili
+
+`dati/modello/profili.yaml` assegna un'etichetta alle combinazioni di assi, per tipo:
+
+```yaml
+profili:
+  fazione:
+    potere occulto: { se: [segretezza<3, influenza>3], chiede: Quale autorità ufficiale obbedisce senza saperlo? }
+```
+
+`se` richiede almeno due condizioni; `per` limita l'etichetta ad alcuni generi. In `_gdr/tipi.yaml` la stessa chiave ne aggiunge altre; un'etichetta lasciata vuota viene rimossa. Le etichette sono calcolate in `src/cuore/profilo.ts`; nella nota resta solo il tag, aggiornato da `src/servizi/profili.ts`.
 
 ## Casi particolari
 

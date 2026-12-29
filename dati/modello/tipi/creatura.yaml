@@ -75,7 +75,10 @@ sezioni:
     ]
 assi:
   aggressivita: {}
-  intelletto: {}
+  intelletto:
+    generi:
+      costrutto: [esegue un solo ordine, segue istruzioni, si adatta, ragiona, ha una volontà propria]
+      non morto: [solo fame, ripete i gesti di un tempo, ricorda qualcosa, ragiona e parla, più lucido che in vita]
   socialita: {}
   visibilita: {}
   innaturale: {}

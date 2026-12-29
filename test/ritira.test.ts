@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { genera, leggiGeneratori, ritira } from "../src/cuore/generatori";
+import { leggiTutti } from "./aiuti";
+import { genera, ritira } from "../src/cuore/generatori";
 
-const tutti = leggiGeneratori(readFileSync("dati/generatori.yaml", "utf8")).filter((g) => g.nome);
+const tutti = leggiTutti().filter((g) => g.nome);
 test("ritirare un pezzo cambia quello e lascia il resto", () => {
   let n = 0;
   const dal = (k: string) => `${k}${++n}`;

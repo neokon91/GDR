@@ -1,4 +1,27 @@
 /* L'incontro, il viaggio, quello che esce dai dadi. */
+.gdr-gruppo-generatori h3 {
+  margin: var(--size-4-3) 0 var(--size-4-1);
+  font-size: var(--font-ui-medium);
+}
+.gdr-proposta-campo {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: start;
+}
+.gdr-proposta-campo label {
+  display: flex;
+  gap: var(--size-4-2);
+}
+.gdr-proposta-campo small {
+  display: block;
+  color: var(--text-muted);
+}
+.gdr-a-capo {
+  display: block;
+}
+.gdr-incolla {
+  width: 100%;
+}
 .gdr-generato,
 .gdr-trattativa {
   display: grid;

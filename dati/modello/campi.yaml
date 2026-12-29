@@ -253,6 +253,7 @@ campi:
   giocata_il: { etichetta: Giocata il, aiuto: "Il giorno della serata. Es. 12 gennaio" }
   presenti: { etichetta: Giocatori presenti, tipo: lista, aiuto: "Es. Marta, Leo, Sara" }
 
+  dado: { etichetta: Dado, aiuto: Es. 2d6 }
   esce:
     {
       etichetta: Nota da creare,

@@ -133,10 +133,10 @@
 .gdr-scheda a.gdr-link {
   color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
 }
-.gdr-citazione .gdr-valore > span::before {
+.gdr-fra-virgolette .gdr-valore > span::before {
   content: "«";
 }
-.gdr-citazione .gdr-valore > span::after {
+.gdr-fra-virgolette .gdr-valore > span::after {
   content: "»";
 }
 .gdr-carte {

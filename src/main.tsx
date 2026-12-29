@@ -37,6 +37,7 @@ import { Scontri } from "./servizi/scontri";
 import { Sessioni, type Fase } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
+import { Profili } from "./servizi/profili";
 import { Scene } from "./servizi/scene";
 import { Azgaar } from "./servizi/azgaar";
 import { Documenti } from "./servizi/documenti";
@@ -49,6 +50,7 @@ import { Schede } from "./servizi/schede";
 import { EsagoniDelMondo } from "./servizi/esagoni";
 import { Invia } from "./servizi/invia";
 import { LibroDelMondo } from "./servizi/libro";
+import { FinestraGenera } from "./finestre/genera";
 import { FinestraLibro } from "./finestre/libro";
 import { Bacheca } from "./servizi/bacheca";
 import { FinestraGiocatori } from "./finestre/giocatori";
@@ -74,6 +76,8 @@ type DatiPlugin = {
   gioco: string;
   /** Il vault serve a costruire il mondo, non a giocarci: la Home non propone il tavolo. */
   soloMondo: boolean;
+  /** Le etichette del profilo diventano tag della nota. */
+  tagProfilo: boolean;
   homeAllAvvio: boolean;
   pacchetti: string[];
   /** I conti alla rovescia in corso, in minuti veri. */
@@ -141,6 +145,7 @@ export default class Nucleo extends Plugin {
     ripiegate: {},
     primiPassi: false,
     soloMondo: false,
+    tagProfilo: true,
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -198,6 +203,7 @@ export default class Nucleo extends Plugin {
   riepiloghi = new Riepiloghi(this);
   stanze = new Stanze(this);
   scene = new Scene(this);
+  profili = new Profili(this);
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
 
@@ -242,6 +248,7 @@ export default class Nucleo extends Plugin {
     this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("changed", (f) => this.scene.segui(f)));
     this.register(() => this.scene.ferma());
+    this.register(() => this.profili.ferma());
     this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("changed", () => this.contenutiPropri()));
     this.registerEvent(this.app.vault.on("delete", () => this.contenutiPropri()));
@@ -289,6 +296,7 @@ export default class Nucleo extends Plugin {
     this.registerEvent(this.app.vault.on("delete", () => this.cambiato()));
     this.app.workspace.onLayoutReady(async () => {
       this.scene.ricorda();
+      this.registerEvent(this.app.metadataCache.on("changed", (f) => this.profili.segui(f)));
       this.registerEvent(
         this.app.vault.on("create", (f) => {
           if (f instanceof TFile) void this.atlas.nata(f);
@@ -362,6 +370,7 @@ export default class Nucleo extends Plugin {
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("crea", "Crea una nota", () => this.finestraCrea());
+    comando("genera", "Generatori", () => new FinestraGenera(this).open());
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
     comando("personaggio", "Creazione guidata di un personaggio", () => new FinestraCreazione(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
@@ -540,6 +549,15 @@ export default class Nucleo extends Plugin {
   /** Vale finché non c'è niente di giocato: una sessione o un personaggio dei giocatori riportano il tavolo nella Home. */
   get senzaTavolo(): boolean {
     return this.dati.soloMondo && !this.indice.ultimaSessione() && !this.indice.gruppo().length;
+  }
+  /** Le altre note con lo stesso tag, nella ricerca di Obsidian. */
+  cercaTag(tag: string) {
+    const { internalPlugins } = this.app as unknown as {
+      internalPlugins?: { getPluginById(id: string): { instance?: { openGlobalSearch?(q: string): void } } | null };
+    };
+    const cerca = internalPlugins?.getPluginById("global-search")?.instance;
+    if (cerca?.openGlobalSearch) cerca.openGlobalSearch(`tag:#${tag}`);
+    else new Notice("La ricerca di Obsidian è disattivata: si riattiva tra i plugin di base.");
   }
   /** Un gioco, nessuno, o solo il mondo. */
   scegliGioco(id: string) {

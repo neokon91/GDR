@@ -1,5 +1,5 @@
 # GLI SPUNTI: per le domande di ogni tipo di nota, qualche risposta da cui partire. `{personaggio}`, `{luogo}`, `{fazione}` e
-# `{nome}` pescano dal mondo. I tratti dei personaggi stanno in `carattere.yaml`. Una nota Tabella che si chiama come il tipo e
+# `{nome}` pescano dal mondo. `[durezza>3]` in testa: la voce esce solo se il profilo della nota lo permette. I tratti dei personaggi stanno in `carattere.yaml`. Una nota Tabella che si chiama come il tipo e
 # il campo, per esempio «Luogo, atmosfera», prende il posto di queste voci.
 personaggio:
   piano:
@@ -11,6 +11,9 @@ personaggio:
     - mettere {fazione} contro chi la protegge
     - guadagnare tempo finché non arriva la stagione giusta
     - farsi catturare nel posto in cui deve entrare
+    - "[impulso>3] colpire subito, e capire dopo che cosa ha colpito"
+    - "[impulso<3] aspettare tre mesi, poi chiedere un favore da nulla"
+    - "[sincerita<3] fingersi vittima di ciò che sta per fare"
   verita:
     - ha già tradito una volta, e nessuno lo sospetta
     - lavora per {fazione} da prima che si sapesse
@@ -20,6 +23,42 @@ personaggio:
     - protegge {personaggio}, che non ne sa nulla
     - ha firmato qualcosa che non doveva leggere
     - era a {luogo} la notte sbagliata, e c'è un testimone
+  modi:
+    - "[socievolezza>3] presenta fra loro persone che non dovrebbero conoscersi"
+    - "[socievolezza<3] risponde con un cenno, e spera che basti"
+    - "[sincerita<3] aggiunge un dettaglio di troppo a ogni spiegazione"
+    - "[sincerita>3] dice in pubblico ciò che altri sussurrano"
+    - "[impulso>3] si alza prima che l'altro abbia finito di parlare"
+    - "[impulso<3] lascia passare un respiro prima di ogni risposta"
+    - "[fiducia<3] si siede sempre con le spalle al muro"
+  vuole:
+    - "[ambizione>3] un titolo che nessuno della sua famiglia ha mai avuto"
+    - "[ambizione<3] che lo lascino in pace, e che duri"
+    - "[idealismo>3] cambiare una legge ingiusta, anche a proprio danno"
+    - "[altruismo>3] mettere al sicuro chi dipende da lui, prima di sé"
+    - "[lealta<3] un compratore, prima che la notizia si sappia"
+  teme:
+    - "[coraggio<3] il rumore di passi dietro la porta"
+    - "[coraggio>3] di arrivare tardi, quando servirà davvero"
+    - "[ambizione>3] di essere dimenticato"
+    - "[lealta>3] un ordine che non potrà eseguire"
+  crede:
+    - "[idealismo>3] che valga la pena perdere, se si perde dalla parte giusta"
+    - "[idealismo<3] che ogni causa abbia un tariffario"
+    - "[fiducia>3] che le persone siano migliori di ciò che fanno"
+  istinto:
+    - "[coraggio>3] mettersi in mezzo"
+    - "[coraggio<3] cercare l'uscita"
+    - "[sincerita<3] negare, qualunque sia la domanda"
+    - "[altruismo<3] chiedersi che cosa ci guadagna"
+  convince:
+    - "[lealta>3] una parola buona su chi serve"
+    - "[altruismo<3] un guadagno immediato"
+    - "[idealismo>3] un motivo che non sia il denaro"
+  irrita:
+    - "[lealta>3] chi parla male dei suoi"
+    - "[socievolezza<3] le domande personali"
+    - "[sincerita>3] i giri di parole"
 luogo:
   atmosfera:
     - fumo di torba e voci basse dietro le imposte
@@ -30,6 +69,13 @@ luogo:
     - pioggia sottile che non smette e lastre scivolose
     - lanterne accese anche di giorno
     - risate troppo forti vicino alla porta
+    - "[affollamento>3] voci sovrapposte, gomiti, qualcuno che ride troppo forte"
+    - "[affollamento<3] i propri passi, e nessun altro"
+    - "[integrita<3] calcinacci recenti, e travi che si lamentano"
+    - "[sovrannaturale>3] le fiamme pendono tutte dalla stessa parte"
+    - "[sicurezza<3] imposte chiuse di giorno, lame in vista"
+    - "[sicurezza>3] porte senza chiave, bambini in strada fino a sera"
+    - "[ordine_sociale>3] strade pulite, sguardi bassi"
   tensione:
     - il pozzo si abbassa e due famiglie si accusano
     - chi comanda è malato e nessuno lo dice
@@ -39,6 +85,11 @@ luogo:
     - il raccolto è salvo, ma nessuno vuole toccarlo
     - due versioni della stessa morte, entrambe giurate
     - i giovani se ne vanno e i vecchi chiudono le porte
+    - "[ordine_sociale<3] il pozzo è custodito da chi lo ha preso per ultimo"
+    - "[ordine_sociale>3] un nome cancellato dal registro, e nessuno osa chiedere"
+    - "[apertura<3] un matrimonio con una persona venuta da fuori"
+    - "[tradizione<3] il vecchio rito va celebrato, ma manca chi lo sa fare"
+    - "[sicurezza<3] le guardie hanno smesso di uscire di notte"
   servizi:
     - l'unico guado sicuro per tre giorni di cammino
     - un fabbro che lavora anche ciò che gli altri rifiutano
@@ -74,6 +125,9 @@ luogo:
     - la campana ha suonato da sola la notte dell'incendio
     - il primo proprietario non è mai stato sepolto
     - c'è una porta che compare solo a chi ha un debito
+    - "[notorieta>3] metà di ciò che se ne racconta serve a vendere stanze"
+    - "[notorieta<3] sulla mappa c'è una macchia, non un nome"
+    - "[sovrannaturale>3] chi vi nasce non fa ombra a mezzogiorno"
   verita:
     - è stato costruito per chiudere qualcosa, non per accogliere
     - il vero padrone è {fazione}
@@ -90,6 +144,10 @@ fazione:
     - impedire una guerra che solo lei vede arrivare
     - ottenere un seggio dove si decidono le leggi
     - raccogliere tutte le copie di un libro
+    - "[ideale>3] che nessuno debba più chiedere il permesso di esistere"
+    - "[ideale<3] il monopolio di una merce che tutti credono abbondante"
+    - "[tradizione<3] restaurare una carica abolita da cent'anni"
+    - "[segretezza<3] che il proprio nome non compaia mai, nemmeno nella vittoria"
   metodi:
     - favori piccoli, registrati con cura
     - matrimoni, prestiti e testimoni compiacenti
@@ -97,6 +155,15 @@ fazione:
     - scuole gratuite in cui si insegna a obbedire
     - spie fra i servitori, mai fra i nobili
     - lunghi processi che rovinano prima della sentenza
+    - "[durezza>3] un incendio, e il giorno dopo un'offerta d'acquisto"
+    - "[durezza>3] un esempio pubblico, scelto con cura"
+    - "[durezza<3] una lettera cortese, seguita da una seconda"
+    - "[durezza<3] sposano i figli giusti"
+    - "[segretezza<3] fanno in modo che l'idea sembri di qualcun altro"
+    - "[segretezza>3] cortei, manifesti, e un banchetto per chi applaude"
+    - "[legalita>3] un'ispezione, con tutti i timbri"
+    - "[legalita<3] casse che cambiano etichetta fra un molo e l'altro"
+    - "[opulenza>3] comprano, e basta"
   struttura:
     - un consiglio di cinque, e il quinto nome è segreto
     - decide chi ha il debito più vecchio
@@ -104,24 +171,37 @@ fazione:
     - una famiglia al vertice e stranieri in tutti i ruoli esposti
     - si vota, ma il voto si può vendere
     - comanda chi tiene i registri, non chi porta il titolo
+    - "[gerarchia>3] sette gradi, ognuno conosce solo quello superiore"
+    - "[gerarchia<3] chi parla per ultimo decide, e si parla a turno"
+    - "[unita<3] due sedi, due casse, un solo nome"
+    - "[segretezza<3] cellule di tre persone, che comunicano con oggetti lasciati in vista"
   volto:
     - un'usciera gentile che ricorda ogni nome
     - un reclutatore che offre da bere e ascolta
     - un notaio che chiede la firma prima di parlare
     - "{personaggio}, che non ha mai ammesso di farne parte"
     - un ragazzo con un messaggio e l'ordine di aspettare risposta
+    - "[segretezza<3] un negoziante qualunque, che ricorda troppi nomi"
+    - "[segretezza>3] un oratore con la voce rovinata"
+    - "[durezza>3] due persone in silenzio, una delle quali sorride"
   dicerie:
     - pagano bene chi non fa domande, e malissimo chi le fa
     - il loro tesoro è vuoto da anni
     - hanno un uomo in ogni locanda fra qui e {luogo}
     - chi li lascia cambia nome
     - si riuniscono solo quando piove
+    - "[segretezza<3] che non esistano, e chi lo ripete è pagato"
+    - "[opulenza<3] che non paghino la servitù da un anno"
+    - "[influenza>3] che il prossimo governatore lo abbiano già scelto loro"
   verita:
     - chi la guida è morto e nessuno deve saperlo
     - è nata per proteggere chi oggi perseguita
     - due dei suoi capi lavorano per {fazione}
     - il giuramento contiene una clausola che nessuno legge
     - sta per finire il denaro, e il tempo
+    - "[unita<3] il capo riceve ordini da chi dovrebbe combattere"
+    - "[unita>3] chi se ne va viene cercato, sempre"
+    - "[ideale>3] la causa è vinta da tempo, e nessuno ha il coraggio di dirlo"
 evento:
   perche:
     - un messaggio consegnato alla persona sbagliata
@@ -137,6 +217,10 @@ evento:
     - chi c'era porta un segno e riconosce gli altri
     - "{fazione} ottiene ciò che voleva senza combattere"
     - i bambini nati quell'anno hanno tutti lo stesso nome
+    - "[gravita>3] si contano gli anni a partire da quel giorno"
+    - "[gravita<3] una canzone, e qualche causa in tribunale"
+    - "[reversibile>3] un quartiere resta vuoto, e nessuno lo ricostruisce"
+    - "[volontarieta>3] chi l'ha preparato scopre di non poterlo fermare"
   resta:
     - una pietra con i nomi, di cui uno cancellato
     - una festa allegra di cui pochi ricordano il motivo
@@ -144,6 +228,8 @@ evento:
     - un modo di dire che gli stranieri non capiscono
     - una lapide senza corpo
     - un processo ancora aperto
+    - "[notorieta>3] un proverbio che tutti usano a sproposito"
+    - "[notorieta<3] una data cerchiata in un solo diario"
   dicerie:
     - non è andata come la raccontano a {luogo}
     - "{personaggio} c'era, e non lo ammette"
@@ -199,6 +285,11 @@ missione:
     - chi paga non ha il denaro, e lo sa
     - "{fazione} era già stata qui"
     - l'oggetto è molto più grande del previsto
+    - "[urgenza>3] la scadenza era ieri, e chi li ha assunti finge di non saperlo"
+    - "[urgenza<3] qualcuno usa il tempo in più per prepararsi ad accoglierli"
+    - "[giustizia<3] il bersaglio chiede protezione al gruppo"
+    - "[difficolta>3] la squadra precedente è ancora sul posto, e non se ne può andare"
+    - "[approccio<3] la persona da convincere ha già detto sì a qualcun altro"
   minaccia:
     - uomini di {fazione} con un ordine firmato
     - una bestia affamata più che feroce
@@ -227,6 +318,8 @@ oggetto:
     - un'iscrizione consumata proprio dove serve leggerla
     - odora di resina e di pioggia
     - un difetto che nessun falsario copierebbe
+    - "[eccezionalita<3] del tutto comune, tranne il peso"
+    - "[eccezionalita>3] lavorato con una tecnica di cui si è persa memoria"
   uso:
     - sigillare un accordo davanti a testimoni
     - misurare ciò che di solito non si misura
@@ -248,6 +341,8 @@ oggetto:
     - un debito con chi lo ha creato
     - ogni volta pesa un poco di più
     - qualcuno, altrove, ne paga le conseguenze
+    - "[rischio>3] un nome dal proprio passato, ogni volta uno più caro"
+    - "[rischio<3] un leggero mal di testa, e un debito di gratitudine"
   origine:
     - ricavato dalla chiglia di una nave naufragata
     - dono di nozze per un matrimonio mai celebrato
@@ -260,6 +355,8 @@ oggetto:
     - si sta consumando
     - ne esiste un secondo, e si cercano
     - è stato perso di proposito
+    - "[legalita<3] il divieto fu voluto da chi ne possiede un altro"
+    - "[notorieta>3] quello esposto al pubblico è falso"
 pericolo:
   segni:
     - gli uccelli smettono di cantare tutti insieme
@@ -268,6 +365,8 @@ pericolo:
     - orme che entrano e non escono
     - polvere che cade da un soffitto intatto
     - la pelle formicola vicino al metallo
+    - "[evidenza<3] nulla, finché non si nota che manca un rumore"
+    - "[evidenza>3] un cartello, scritto da chi non è tornato a toglierlo"
   innesco:
     - il peso di una persona, non di un animale
     - la luce diretta
@@ -282,6 +381,8 @@ pericolo:
     - fa perdere il senso del tempo
     - attira ciò che abita nelle vicinanze
     - lascia un segno che chi sa riconosce
+    - "[rapidita>3] un attimo, e metà del gruppo è altrove"
+    - "[rapidita<3] prima si perde l'appetito, poi l'orientamento"
   rimedio:
     - procedere in fila, sulle stesse orme
     - acqua salata, in abbondanza
@@ -303,6 +404,8 @@ creatura:
     - bella da lontano, malata da vicino
     - si muove come se l'acqua fosse aria
     - cicatrici regolari, fatte da una mano
+    - "[innaturale>3] il corpo arriva un istante dopo il suono"
+    - "[innaturale<3] somiglia a un animale noto, più vecchio e più grande"
   comportamento:
     - osserva a lungo e si allontana
     - ruba un oggetto e aspetta di essere inseguita
@@ -310,6 +413,11 @@ creatura:
     - difende un confine preciso e non lo supera
     - segue il gruppo per giorni senza attaccare
     - imita i suoni che ha appena sentito
+    - "[aggressivita>3] carica il più grosso, per vedere che cosa fanno gli altri"
+    - "[aggressivita<3] si allontana, e lascia cadere ciò che portava"
+    - "[intelletto>3] tratta, a gesti, e bara"
+    - "[socialita>3] una attira l'attenzione, le altre aggirano"
+    - "[visibilita<3] si lascia vedere solo quando è troppo tardi"
   vuole:
     - un posto asciutto per la covata
     - il metallo, qualunque metallo
@@ -317,6 +425,9 @@ creatura:
     - la compagna catturata da {fazione}
     - sale, latte e silenzio
     - tornare nel luogo da cui è stata portata
+    - "[intelletto>3] che qualcuno le insegni a leggere"
+    - "[socialita<3] il silenzio, ed è disposta a imporlo"
+    - "[aggressivita>3] tutto ciò che si muove dentro il suo confine"
   debolezza:
     - non sopporta l'odore del fumo di ginepro
     - vede male ciò che sta fermo
@@ -344,6 +455,11 @@ cultura:
     - la misura in tutto, tranne che nei funerali
     - il lavoro delle mani, mai quello degli altri
     - "la discrezione: di certe cose si tace per rispetto"
+    - "[gerarchia>3] il posto di ciascuno, e il coraggio di restarci"
+    - "[collettivita>3] nessuno mangia finché non hanno mangiato tutti"
+    - "[collettivita<3] l'impresa compiuta da soli, senza testimoni"
+    - "[divino>3] ogni raccolto è un prestito degli dèi"
+    - "[durezza>3] la ferita ricevuta di fronte"
   usanza:
     - ci si presenta con il nome di chi si è perduto
     - il primo boccone si lascia sulla soglia
@@ -351,6 +467,11 @@ cultura:
     - gli sposi si scambiano un difetto da correggere
     - si applaude chi ammette un errore
     - gli anni si contano per inverni superati
+    - "[apertura>3] l'ultimo arrivato racconta una storia della propria terra"
+    - "[apertura<3] ai forestieri si parla attraverso una tenda"
+    - "[tradizione<3] si litiga in versi, secondo un metro antico"
+    - "[tradizione>3] ogni dieci anni si cambia un'usanza, per sorteggio"
+    - "[divino>3] prima di ogni affare si consulta il volo degli uccelli"
   tabu:
     - contare i bambini ad alta voce
     - chiudere una porta alle spalle di un anziano
@@ -358,6 +479,9 @@ cultura:
     - nominare {luogo} dopo il tramonto
     - riparare ciò che si è rotto durante una lite
     - vestire il colore dei morti senza esserne parenti
+    - "[gerarchia>3] sedersi più in alto di chi ha più anni"
+    - "[divino>3] sprecare l'acqua versata per i riti"
+    - "[collettivita>3] tenere un segreto alla propria famiglia"
   morti:
     - li affidano al fiume con una moneta e un pettegolezzo
     - li seppelliscono in piedi, rivolti a casa
@@ -410,12 +534,17 @@ divinita:
     - un segreto confidato all'acqua
     - di accogliere chi bussa tre volte
     - silenzio, un giorno al mese
+    - "[altruismo<3] ciò che si ama di più, un pezzo alla volta"
+    - "[altruismo>3] di sfamare uno sconosciuto prima di pregare"
+    - "[impulso>3] una prova di coraggio, subito"
   offre:
     - il coraggio di dire la cosa difficile
     - un sogno in cui la risposta è nascosta
     - che le ferite pulite non si infettino
     - di essere ricordati con il proprio nome
     - una seconda occasione, mai una terza
+    - "[divino>3] di presentarsi, quando la si chiama per nome"
+    - "[divino<3] nulla, e i fedeli lo considerano un insegnamento"
   segni:
     - una moneta trovata dove si era già cercato
     - il vento che cade all'improvviso
@@ -447,6 +576,9 @@ epoca:
     - parole di legge che nessuno sa più tradurre
     - torri usate come cave di pietra
     - il modo di contare le ore
+    - "[progresso>3] macchine ferme che nessuno osa smontare"
+    - "[progresso<3] cerchi di pietra, allineati con una stella che si è spostata"
+    - "[speranza>3] l'abitudine di lasciare le città senza mura"
   dicerie:
     - nessuno moriva di fame, ma le persone sparivano
     - l'inverno durava la metà
@@ -503,6 +635,9 @@ leggenda:
     - fu inventata per coprire un delitto
     - la seconda parte deve ancora succedere
     - il protagonista ha dei discendenti
+    - "[veridicita>3] è un resoconto, scritto da chi c'era"
+    - "[veridicita<3] nacque da un errore di traduzione"
+    - "[importanza>3] indica una strada, se letta al contrario"
 legge:
   pena:
     - il doppio del danno, in lavoro
@@ -510,6 +645,8 @@ legge:
     - un marchio che si può cancellare a pagamento
     - la perdita del diritto di testimoniare
     - il nome letto in piazza per sette giorni
+    - "[severita>3] la mano, o ciò che la mano ha costruito"
+    - "[severita<3] un rimprovero in piazza e una cena da offrire"
   chiede:
     - di registrare ogni forestiero prima del tramonto
     - di consegnare un decimo di ciò che si trova
@@ -532,6 +669,8 @@ legge:
     - serve a tenere occupati i tribunali
     - nasconde un accordo con {fazione}
     - il testo originale diceva il contrario
+    - "[rispetto<3] chi dovrebbe applicarla è il primo a violarla"
+    - "[giustizia<3] colpisce solo chi non può permettersi l'eccezione"
 risorsa:
   uso:
     - conservare la carne per un'intera stagione
@@ -575,12 +714,16 @@ magia:
     - "il calore: le mani restano fredde"
     - un ricordo a caso
     - un favore da rendere, senza sapere quando
+    - "[rischio>3] la vita di chi si trova più vicino, salvo accordi"
+    - "[rischio<3] un po' di sonno arretrato"
   accesso:
     - chi ha perso qualcosa e non l'ha cercato
     - i nati durante una tempesta
     - chi sa leggere una lingua morta
     - gli allievi di {fazione}, dopo sette anni
     - chiunque, ma pochi sopravvivono al primo tentativo
+    - "[accessibilita<3] una persona sola, che sceglie chi le succederà"
+    - "[accessibilita>3] chiunque abbia pazienza e una stanza silenziosa"
   segni:
     - odore di metallo e di temporale
     - le ombre arrivano un attimo in ritardo

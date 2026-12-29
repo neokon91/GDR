@@ -1,19 +1,23 @@
 // QUI: dove sta il gruppo e che cosa ha intorno. Tabelle, generatori, viaggio e proposte pescano da qui.
 import type { IdRelazione, IdTipo } from "../cuore/entita";
-import { parse } from "yaml";
-import GENERATORI from "../../dati/generatori.yaml";
-import { genera, leggiGeneratori, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
+import { tiraAsse } from "../cuore/assi";
+import { perLeVoci } from "../cuore/profilo";
+import { genera, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
 import { finitoDavvero } from "../cuore/conseguenze";
 import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
 import { giorniDi, pesca } from "../cuore/viaggio";
-import { lista, oggetto, pieno, testo, type Dati } from "../cuore/valori";
+import { riguarda } from "../cuore/modello";
+import { numero, pieno, testo, type Dati } from "../cuore/valori";
 import { ScegliNota, eVoce } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
+import { GENERATORI, NOMI_PRONTI } from "./pronti";
 
 export class Qui {
-  readonly generatori: Generatore[] = leggiGeneratori(GENERATORI).filter((g) => g.nome);
-  private readonly nomi = lista(oggetto(oggetto(oggetto(parse(GENERATORI)).nomi).colonne).nome).map(testo);
+  /** Quelli che servono a questo vault: chi non usa il worldbuilding profondo non ha divinità da generare. */
+  get generatori(): Generatore[] {
+    return GENERATORI.filter((g) => !g.tipo || this.p.config.tipo(g.tipo));
+  }
   constructor(private p: Nucleo) {}
 
   /** Dove si trova il gruppo: il posto in cui sta la maggior parte dei giocanti, o un luogo della sessione. */
@@ -74,11 +78,26 @@ export class Qui {
     const loro = gente.flatMap((g) => nomiDa(testo(g.fm.nomi)));
     const usati = new Set(this.p.indice.tutte().map((n) => n.nome));
     const liberi = (nn: string[]) => nn.filter((n) => !usati.has(n));
-    return pesca(liberi(loro)) ?? pesca(liberi(this.nomi)) ?? pesca(this.nomi)!;
+    return pesca(liberi(loro)) ?? pesca(liberi(NOMI_PRONTI)) ?? pesca(NOMI_PRONTI)!;
   }
 
+  /** Prima il profilo, vicino a quello del posto in cui nasce; poi le voci che gli somigliano. */
   genera(g: Generatore): Generato {
-    return genera(g, this.dal);
+    const qui = this.luogo(),
+      tipo = this.p.config.tipo(g.tipo),
+      genere = pesca(g.generi) ?? "",
+      assi = tipo?.campi.filter((c) => c.asse && riguarda(c, [genere])).map((c) => c.chiave) ?? [],
+      profilo = this.profilo(assi, qui ? [qui] : []);
+    return genera(g, this.dal, Math.random, perLeVoci(tipo, { ...profilo, genere }));
+  }
+  /** Un valore per ogni asse: a caso, ma attorno a quello che si legge nelle note vicine. */
+  profilo(chiavi: string[], vicine: Nota[]): Dati {
+    return Object.fromEntries(
+      chiavi.map((k) => {
+        const loro = vicine.flatMap((n) => numero(n.fm[k]) ?? []);
+        return [k, tiraAsse(Math.random, loro.length ? loro.reduce((s, x) => s + x, 0) / loro.length : undefined)];
+      }),
+    );
   }
   ritira(g: Generato, quale: string): Generato {
     return ritira(g, quale, this.dal);
@@ -98,7 +117,11 @@ export class Qui {
     const suoi = Object.fromEntries(
       Object.entries(campi).flatMap(([k, v]) => {
         const c = t.campi.find((c) => c.chiave === k);
-        return c && testo(v) ? [[k, c.tipo === "lista" ? testo(v).split(", ") : v]] : [];
+        if (!c || !testo(v)) return [];
+        // Un asse a metà non dice niente: si scrivono quelli che distinguono.
+        if (c.asse) return numero(v) === 3 ? [] : [[k, v]];
+        if (c.tipo === "righe") return [[k, testo(v).split("\n")]];
+        return [[k, c.tipo === "lista" ? testo(v).split(", ") : v]];
       }),
     );
     const file = await p.note.crea(tipo, nome, {

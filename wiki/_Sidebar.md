@@ -8,6 +8,7 @@
 
 **Preparazione**
 
+- [[Profili, generatori e tabelle|Profili-e-generatori]]
 - [[Avventure e indizi|Avventure-e-indizi]]
 - [[Mappe di Azgaar|Mappa-di-Azgaar]]
 - [[Mappe a esagoni|Esagoni]]
