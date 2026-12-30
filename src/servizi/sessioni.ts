@@ -249,7 +249,7 @@ export class Sessioni {
       pronte(nota, 37 + spinta);
     }
     for (const nota of this.p.scontri.pronti(sessione))
-      out.push({ nota, perche: "scontro pronto, ancora da giocare", scena: "", peso: 36 });
+      out.push({ nota, perche: "scontro ancora da giocare", scena: "", peso: 36 });
     // Dove sta il gruppo, e chi si trova lì.
     const luoghi = new Set(indice.gruppo().flatMap((n) => legate(n, "si_trova_in")));
     for (const luogo of luoghi) {

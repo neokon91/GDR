@@ -7,10 +7,11 @@ La gestione del mondo riunisce in una schermata la creazione, la compilazione e 
 La colonna di sinistra elenca i tipi di nota con il numero e la completezza media. In fondo, i «Controlli» raccolgono quanto richiede attenzione:
 
 - **Nominate, da creare:** nomi scritti tra `[[ ]]` che non hanno una nota. Scegliendo il tipo, la nota viene creata e aperta per la compilazione.
+- **Citate, da collegare:** note che ne citano altre nel testo senza una relazione. Le relazioni possibili si scelgono dall'elenco.
 - **Date da verificare:** date che si contraddicono.
 - **Elementi mancanti:** per esempio missioni senza committente, fazioni senza obiettivo o indagini con pochi indizi.
 
-Sessioni, scontri, tabelle e campagne si gestiscono nelle rispettive schermate.
+Sessioni, tabelle e campagne si gestiscono nelle rispettive schermate.
 
 ## Elenco
 
@@ -28,9 +29,9 @@ Ogni operazione si annulla in una volta sola.
 
 ## Compilazione
 
-La colonna di destra contiene i campi della nota selezionata, a partire da quelli vuoti. La lampadina propone alcune risposte coerenti con il profilo; «Suggerimenti per tutti i campi» ne propone una per ogni campo vuoto. Seguono le prime righe del testo, i collegamenti e gli assi. «Precedente» e «Successiva» scorrono l'elenco nell'ordine e con i filtri scelti.
+La colonna di destra contiene i campi della nota selezionata, a partire da quelli vuoti. La lampadina propone alcune risposte coerenti con il profilo; «Suggerimenti per tutti i campi» ne propone una per ogni campo vuoto. Seguono le prime righe del testo, dove `[[` propone le note esistenti, i collegamenti e gli assi. Le note citate compaiono con le relazioni possibili. «Precedente» e «Successiva» scorrono l'elenco nell'ordine e con i filtri scelti.
 
-Il nome della nota apre la scheda completa.
+«Apri la scheda» mostra la nota completa, per esempio per aggiungere le scene di un'avventura o i partecipanti di uno scontro.
 
 ## Completezza
 

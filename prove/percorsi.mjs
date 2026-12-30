@@ -190,6 +190,14 @@ prova("dalla gestione del mondo una nota si crea, si completa e si collega senza
   await qui('select[aria-label="Crea Molo Nuovo come"]').selectOption("luogo");
   await attendi(1500);
   assert.match(await qui(".gdr-compila").innerText(), /Molo Nuovo/);
+  // Citata nel testo, senza legame: si sceglie dall'elenco.
+  await qui(".gdr-ramo-gestione", { hasText: "Citate, da collegare" }).click();
+  await qui(".gdr-colonna-note section", { hasText: "Compagnia del Molo" })
+    .locator("button", { hasText: "Ha sede in" })
+    .first()
+    .click();
+  await attendi(1200);
+  assert.match(await leggi("Fazioni/Compagnia del Molo.md"), /ha_sede_in:\n\s+- "\[\[Molo Nuovo\]\]"/);
   // Più note insieme, e un solo passo per tornare indietro.
   await qui(".gdr-ramo-gestione", { hasText: "Fazioni" }).first().click();
   await qui(".gdr-colonna-note button", { hasText: "Seleziona" }).click();

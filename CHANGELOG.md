@@ -6,7 +6,7 @@ In preparazione.
 
 **Novità**
 
-- «Gestione del mondo»: una schermata per creare, completare e ordinare le note. Mostra i tipi con la loro completezza, l'elenco con filtri e la scheda da compilare, con passaggio diretto alla nota successiva. Riunisce i controlli prima nella Home, i nomi citati senza una nota e le date da verificare.
+- «Gestione del mondo»: una schermata per creare, completare e ordinare le note. Mostra i tipi con la loro completezza, l'elenco con filtri e la scheda da compilare, con passaggio diretto alla nota successiva. Riunisce i controlli prima nella Home, i nomi citati senza una nota, le citazioni ancora senza relazione e le date da verificare.
 - Operazioni su più note: genere, collegamento e profilo si assegnano a tutte quelle selezionate, con un solo annullamento.
 - Etichette del profilo: le combinazioni di assi ricevono un nome, per esempio «potere occulto» o «regia nell'ombra», con i valori da cui deriva e una domanda. Diventano anche tag nel ramo `profilo/`, disattivabili dalle impostazioni.
 - Assi: solo quelli pertinenti, con parole adatte al tipo di nota, per esempio per la gerarchia di un regno, di un culto o di una banda. Dieci assi nuovi, tra cui idealismo, socievolezza, sicurezza e ricchezza. I valori generati restano vicini a quelli delle note collegate.
@@ -32,6 +32,8 @@ In preparazione.
 
 **Correzioni**
 
+- Un'avventura senza scene ma con una missione collegata è ora proposta nella preparazione.
+- Suggerimenti, tabelle e generatori: i nomi delle note ricevono l'articolo e la preposizione corretti, per esempio «all'Ordine del Prisma» o «dal Sodalizio».
 - «Rimasto in sospeso» considerava solo la sessione precedente. Ora segreti e indizi non scoperti restano nell'elenco finché non sono ripresi o esclusi; le scene non giocate, per tre sessioni. Accanto a ciascuna voce è indicata la sessione di provenienza.
 - Un'avventura con tutte le scene giocate restava in corso senza avvisi. Preparazione, Home e scheda chiedono ora di indicarne l'esito e la preparazione propone l'avventura successiva.
 - Ogni nuova sessione apriva una scheda in più. Ora prende il posto della precedente.

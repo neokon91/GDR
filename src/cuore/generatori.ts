@@ -1,5 +1,6 @@
 // GENERATORI: una cosa nuova pronta da giocare, coi campi della sua scheda già riempiti. Le colonne sono in
 // `dati/generatori.yaml`; quello che pescano dal mondo lo dà chi li chiama.
+import { riempi as conNomi } from "./articoli";
 import { adatte } from "./assi";
 import { tira } from "./dadi";
 import type { IdTipo } from "./entita";
@@ -62,10 +63,11 @@ export function leggiGeneratori(yaml: string, spunti: Spunti = {}): Generatore[]
     };
   });
 }
-const link = (t: string): string[] => t.match(/\[\[[^\]]+\]\]/g) ?? [];
+/** Le note citate, con qualunque articolo siano dette. */
+const link = (t: string): string[] => (t.match(/\[\[[^\]|]+/g) ?? []).map((l) => l.slice(2));
 /** Mette in un modello `{colonna}` quello che è uscito; quello che nessuno conosce lo si chiede al mondo. */
 const riempi = (modello: string, usciti: Record<string, string>, dal: (k: string) => string) =>
-  modello.replace(/\{([^{}]+)\}/g, (_, k: string) => usciti[k] ?? tira(k)?.totale.toString() ?? dal(k)).trim();
+  conNomi(modello, (k) => usciti[k] ?? tira(k)?.totale.toString() ?? dal(k)).trim();
 
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Una voce da una colonna, diversa da quella di prima. Può citare a sua volta il mondo: «deve dei soldi a {personaggio}». */

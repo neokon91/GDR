@@ -8,7 +8,7 @@ import { Volto } from "./volto";
 import { prossimaDomanda } from "./voce";
 
 /** Le famiglie del mondo, coi tipi che hanno già qualche nota. */
-const TAVOLO = "Al tavolo";
+export const TAVOLO = "Al tavolo";
 export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; scegli: (id: string) => void }) {
   return (
     <div class="gdr-famiglie">

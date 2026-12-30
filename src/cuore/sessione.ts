@@ -45,7 +45,7 @@ const RIASSUNTO = `**{{titolo}}**
 {{/each}}
 {{#if svelati}}
 
-Avete scoperto che:
+Avete scoperto:
 {{#each svelati}}
 - {{testo}}
 {{/each}}

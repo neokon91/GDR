@@ -1,6 +1,7 @@
 // TABELLE CASUALI: una voce per riga. `3x testo` pesa tre; `1-4 testo` segue i numeri scritti, come nei manuali; `{1d4}` si
 // tira dentro la voce; `[[Altra tabella]]` da sola, o `{[[Altra tabella]]}` in mezzo a una frase, tira su quella;
 // `{personaggio}` pesca dal mondo, vicino al gruppo; `[durezza>3]` in testa vale per chi ha quel profilo.
+import { riempi } from "./articoli";
 import { adatte } from "./assi";
 import { tira } from "./dadi";
 import type { Dati } from "./valori";
@@ -103,10 +104,10 @@ export function tiraTabella({ corpo, dado = "" }: Corpo, opz: Opzioni = {}, vist
   return {
     numero,
     totale,
-    testo: testo.replace(/\{([^{}]+)\}/g, (t, f: string) => {
+    testo: riempi(testo, (f) => {
       const nome = /^\s*\[\[([^\]|#]+)[^\]]*\]\]\s*$/.exec(f)?.[1]?.trim();
-      if (nome) return sulla(nome)?.testo ?? t;
-      return String(tira(f, caso)?.totale ?? (dal(f.trim().toLowerCase()) || t));
+      if (nome) return sulla(nome)?.testo ?? `{${f}}`;
+      return String(tira(f, caso)?.totale ?? (dal(f.trim().toLowerCase()) || `{${f}}`));
     }),
     catena: [],
   };

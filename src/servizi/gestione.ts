@@ -7,15 +7,17 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const VISTA_GESTIONE = "gdr-gestione";
-export type Stato = { nota: Nota; tappe: Tappa[]; quanto: number };
-/** Si creano e si seguono da un'altra parte: la sessione, lo scontro, le tabelle. */
-const ALTROVE: IdTipo[] = ["mondo", "campagna", "sessione", "scontro", "tabella"];
+/** `citate`: cita nel testo una nota con cui potrebbe avere un legame, e non ce l'ha. */
+export type Stato = { nota: Nota; tappe: Tappa[]; quanto: number; citate: boolean };
+/** Si creano e si seguono da un'altra parte: la sessione, le tabelle. */
+const ALTROVE: IdTipo[] = ["mondo", "campagna", "sessione", "tabella"];
 /** Che cosa mostra l'elenco: un tipo, tutte le note, un controllo, le note nominate e mai create, le date da verificare. */
 export type Scelta =
   | { che: "tutte" }
   | { che: "tipo"; id: IdTipo }
   | { che: "controllo"; titolo: string }
   | { che: "nominate" }
+  | { che: "citate" }
   | { che: "date" };
 
 export class Gestione {
@@ -39,7 +41,7 @@ export class Gestione {
             lettere: this.p.indice.lettere(nota),
           })
         : [];
-    const stato = { nota, tappe: tt, quanto: quanto(tt) };
+    const stato = { nota, tappe: tt, quanto: quanto(tt), citate: this.p.legami.daLegare(nota).length > 0 };
     this.stati.set(nota, stato);
     return stato;
   }

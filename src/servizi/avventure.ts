@@ -53,7 +53,12 @@ export class Avventure {
   prossime = (): Nota[] =>
     this.p.indice
       .alTavolo("avventura")
-      .filter((n) => ["", "in preparazione"].includes(testo(n.fm.stato)) && leggiRighe(n.fm.scene).length > 0)
+      // C'è qualcosa da giocare: delle scene sue, o una missione che ne fa parte.
+      .filter(
+        (n) =>
+          ["", "in preparazione"].includes(testo(n.fm.stato)) &&
+          (leggiRighe(n.fm.scene).length > 0 || this.p.indice.legami(n).some((l) => l.altra?.tipo === "missione")),
+      )
       .sort((a, b) => a.file.stat.ctime - b.file.stat.ctime);
   finita = (n: Nota | null): boolean => !!n && FINITE.includes(testo(n.fm.stato));
 

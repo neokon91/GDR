@@ -46,6 +46,13 @@ export class Legami {
       ).open();
     }).open();
   }
+  /** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
+  daLegare(nota: Nota): { nota: Nota; versi: Verso[] }[] {
+    return this.p.indice.citate(nota).flatMap((c) => {
+      const versi = relazioniFra(this.p.config.modello, nota.tipo, c.tipo);
+      return versi.length ? [{ nota: c, versi }] : [];
+    });
+  }
   /** Tante note dello stesso tipo, collegate tutte alla stessa: gli abitanti di un villaggio, i membri di una gilda. */
   collegaTutte(note: Nota[]) {
     const { modello } = this.p.config,

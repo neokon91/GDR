@@ -4,7 +4,7 @@ import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
-import { campiChiave, conTesto } from "../cuore/completezza";
+import { campiChiave, conTesto, LEGAMI, TESTO } from "../cuore/completezza";
 import type { IdTipo } from "../cuore/entita";
 import { nomeFile, type Tipo } from "../cuore/modello";
 import { perNome, testo } from "../cuore/valori";
@@ -15,9 +15,12 @@ import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { BottoneAnnulla, DateDubbie, Icona, LinkNota, Segreto, useMondo, Vista } from "./comuni";
+import { Citate, Nominate as NomiSenzaLink } from "./legami";
+import { useLink } from "./link";
 import { Riparo } from "./riparo";
 import { RigheDi } from "./rivelazioni";
 import { AggiungiQui, Idee } from "./voce";
+import { TAVOLO } from "./frontespizio";
 import { Volto } from "./volto";
 
 export class VistaGestione extends ItemView {
@@ -84,7 +87,8 @@ function Gestione({ p }: { p: Nucleo }) {
       (n) => p.avventure.isolate(n),
     ),
     nominate = indice.daScrivere(),
-    date = p.tempo.dubbi();
+    date = p.tempo.dubbi(),
+    citate = tutte.filter((s) => s.citate);
   const scegli = (scelta: Scelta) => {
     gestione.scelta = scelta;
     gestione.nota = "";
@@ -103,7 +107,8 @@ function Gestione({ p }: { p: Nucleo }) {
       (chiesta.che === "controllo" && !lacune.some((l) => l.titolo === chiesta.titolo)) ||
       (chiesta.che === "tipo" && !p.config.tipo(chiesta.id)) ||
       (chiesta.che === "date" && !date.length) ||
-      (chiesta.che === "nominate" && !nominate.length)
+      (chiesta.che === "nominate" && !nominate.length) ||
+      (chiesta.che === "citate" && !citate.length)
         ? { che: "tutte" }
         : chiesta;
   const nota = gestione.nota ? indice.nota(gestione.nota) : null;
@@ -128,7 +133,9 @@ function Gestione({ p }: { p: Nucleo }) {
     </button>
   );
   const finite = tutte.filter((s) => s.quanto === 100).length;
-  const famiglie = [...new Set(gestione.tipi().map((t) => t.famiglia))];
+  const famiglie = [...new Set(gestione.tipi().map((t) => t.famiglia))].filter(
+    (f) => !p.senzaTavolo || f !== TAVOLO || tutte.some((s) => p.config.tipo(s.nota.tipo)?.famiglia === f),
+  );
   return (
     <div class="gdr">
       <div class={`gdr-gestione ${nota ? "gdr-con-nota" : ""}`} ref={griglia}>
@@ -172,11 +179,12 @@ function Gestione({ p }: { p: Nucleo }) {
                 })}
             </section>
           ))}
-          {(lacune.length > 0 || nominate.length > 0 || date.length > 0) && (
+          {lacune.length + nominate.length + date.length + citate.length > 0 && (
             <section>
               <h2>Controlli</h2>
               {nominate.length > 0 &&
                 voce({ che: "nominate" }, "file-question", "Nominate, da creare", nominate.length)}
+              {citate.length > 0 && voce({ che: "citate" }, "link", "Citate, da collegare", citate.length)}
               {date.length > 0 && voce({ che: "date" }, "calendar-x", "Date da verificare", date.length)}
               {lacune.map((l) => (
                 <div key={l.titolo}>
@@ -189,6 +197,8 @@ function Gestione({ p }: { p: Nucleo }) {
         <main>
           {scelta.che === "nominate" ? (
             <Nominate p={p} nomi={nominate.map((d) => d.nome)} apri={apri} />
+          ) : scelta.che === "citate" ? (
+            <DaCollegare p={p} note={citate.map((s) => s.nota)} apri={apri} />
           ) : scelta.che === "date" ? (
             <DateDubbie p={p} dubbi={date} />
           ) : (
@@ -400,7 +410,9 @@ function Riga(props: {
         <Volto p={p} nota={nota} />
         <span class="gdr-riga-voce">
           <b>{nota.nome}</b>
-          <small>{sotto.filter(Boolean).join(" · ") || "tipo da scegliere"}</small>
+          <small>
+            {sotto.filter(Boolean).join(" · ") || (p.config.tipo(nota.tipo)?.generi.length ? "tipo da scegliere" : "")}
+          </small>
         </span>
         <span class="gdr-stato-nota">
           <Barra quanto={s.quanto} nome={nota.nome} />
@@ -426,7 +438,10 @@ function Crea(props: {
   const crea = async () => {
     if (!t || !nomeFile(nome)) return;
     const f = await p.note.crea(t.id, nome.trim(), genere ? { genere } : {});
-    if (f) fatto(f.path);
+    if (!f) return;
+    // La prossima nota non è per forza dello stesso genere: ripeterlo da sé sarebbe un errore che non si vede.
+    setGenere("");
+    fatto(f.path);
   };
   return (
     <form
@@ -558,6 +573,40 @@ function Nominate({ p, nomi, apri }: { p: Nucleo; nomi: string[]; apri: (path: s
   );
 }
 
+/** Chi cita chi, senza un legame: si scelgono uno dopo l'altro, senza aprire le note. */
+function DaCollegare({ p, note, apri }: { p: Nucleo; note: Nota[]; apri: (path: string) => void }) {
+  const [quante, setQuante] = useState(PRIME);
+  return (
+    <section class="gdr-colonna-note" aria-label="Citate, da collegare">
+      <h2>Citate, da collegare</h2>
+      <p class="gdr-piano">
+        Note che ne citano altre nel testo, senza una relazione. Il legame scelto vale anche nella direzione opposta.
+      </p>
+      {note.slice(0, quante).map((n) => (
+        <section key={n.file.path}>
+          <h3>
+            <button
+              class="gdr-lieve"
+              onClick={() => {
+                p.gestione.scelta = { che: "tipo", id: n.tipo };
+                apri(n.file.path);
+              }}
+            >
+              <Icona nome={p.config.tipo(n.tipo)?.icona ?? "file"} /> {n.nome}
+            </button>
+          </h3>
+          <Citate p={p} nota={n} titolo={false} />
+        </section>
+      ))}
+      {note.length > quante && (
+        <button class="gdr-lieve" onClick={() => setQuante(quante + PRIME)}>
+          Mostra altre {Math.min(PRIME, note.length - quante)}
+        </button>
+      )}
+    </section>
+  );
+}
+
 /** Quello che la scheda chiede, tutto in fila: i campi vuoti prima, e restano dove sono mentre si riempiono. */
 function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; prima?: Nota; poi?: Nota }) {
   const { p, nota, apri, prima, poi } = props;
@@ -592,6 +641,9 @@ function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; p
         <h2>
           <LinkNota p={p} nota={nota} />
         </h2>
+        <button class="gdr-lieve gdr-piccolo" onClick={() => void p.note.apri(file)}>
+          <Icona nome="external-link" /> Apri la scheda
+        </button>
         <BottoneAnnulla p={p} path={file.path} />
       </div>
       <div class="gdr-riga">
@@ -645,34 +697,51 @@ function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; p
       })}
       {tipo.voce && (
         <section>
-          {titolo("testo", "Testo")}
-          <Testo p={p} nota={nota} vuoto={!fatta("testo")} />
+          {titolo(TESTO, "Testo della nota")}
+          <Testo p={p} nota={nota} vuoto={!fatta(TESTO)} />
         </section>
       )}
       <section>
-        {titolo("legami", "Collegamenti")}
+        {titolo(LEGAMI, "Collegamenti")}
         <div class="gdr-riga">
           {p.indice
             .legami(nota)
             .filter((l) => l.altra)
-            .slice(0, LEGAMI)
+            .slice(0, PRIMI)
             .map((l, i) => (
               <span key={i}>
                 <small class="gdr-piano">{l.etichetta}</small> <LinkNota p={p} nota={l.altra!} da={file.path} />
               </span>
             ))}
         </div>
-        <AggiungiQui p={p} nota={nota} tipo={tipo} />
+        <Citate p={p} nota={nota} />
+        <NomiSenzaLink p={p} nota={nota} />
+        <AggiungiQui
+          p={p}
+          nota={nota}
+          tipo={tipo}
+          altro={[
+            {
+              icona: "link",
+              titolo: "Collega a una nota",
+              sotto: "Sceglierla, poi indicare la relazione",
+              fai: () => p.legami.collega(nota),
+              spicca: !tipo.aggiungi.length,
+            },
+          ]}
+        />
       </section>
       <Assi p={p} nota={nota} tipo={tipo} tutti />
     </div>
   );
 }
-const LEGAMI = 12;
+const PRIMI = 12;
 
 /** Le prime righe si scrivono qui; per il resto c'è la nota, con tutto quello che Obsidian sa fare. */
 function Testo({ p, nota, vuoto }: { p: Nucleo; nota: Nota; vuoto: boolean }) {
-  const [t, setT] = useState("");
+  const [t, setT] = useState(""),
+    casella = useRef<HTMLTextAreaElement>(null);
+  useLink(p, casella);
   const apri = (
     <button
       class="gdr-lieve gdr-piccolo"
@@ -685,6 +754,7 @@ function Testo({ p, nota, vuoto }: { p: Nucleo; nota: Nota; vuoto: boolean }) {
   return (
     <>
       <textarea
+        ref={casella}
         rows={3}
         aria-label="Testo della nota"
         placeholder="Le prime righe. Con [[ si cita un'altra nota"

@@ -5,6 +5,9 @@ import { numero, pieno, testo, type Dati } from "./valori";
 
 /** `campo` c'è quando la tappa si compie scrivendo un campo. */
 export type Tappa = { id: string; nome: string; fatta: boolean; campo: Campo | null };
+/** Quello che non è un campo ha un nome che nessun campo può avere: una leggenda ha un campo `testo` suo. */
+export const TESTO = "@testo",
+  LEGAMI = "@legami";
 /** Il profilo dice qualcosa da due valori in su. */
 const PROFILO = 2;
 
@@ -31,12 +34,12 @@ export function tappe(tipo: Tipo, fm: Dati, nota: { legami: number; lettere: num
       fatta: !!leggibile(c, fm[c.chiave]) || pieno(fm[c.chiave]),
       campo: c,
     })),
-    ...(tipo.voce ? [{ id: "testo", nome: "Testo", fatta: nota.lettere > 0, campo: null }] : []),
-    { id: "legami", nome: "Collegamenti", fatta: nota.legami > 0, campo: null },
+    ...(tipo.voce ? [{ id: TESTO, nome: "Testo della nota", fatta: nota.lettere > 0, campo: null }] : []),
+    { id: LEGAMI, nome: "Collegamenti", fatta: nota.legami > 0, campo: null },
     ...(assi.length >= PROFILO
       ? [
           {
-            id: "profilo",
+            id: "@profilo",
             nome: "Profilo",
             fatta: assi.filter((c) => numero(fm[c.chiave]) !== undefined).length >= PROFILO,
             campo: null,

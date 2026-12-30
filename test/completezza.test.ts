@@ -24,7 +24,7 @@ test("la completezza conta quello che la scheda chiede, e niente altro", () => {
     quanto(tappe(f, piena, { legami: 0, lettere: 50 })),
   );
   // Un valore solo non è ancora un profilo.
-  assert.ok(tappe(f, { durezza: 4 }, { legami: 0, lettere: 0 }).some((t) => t.id === "profilo" && !t.fatta));
+  assert.ok(tappe(f, { durezza: 4 }, { legami: 0, lettere: 0 }).some((t) => t.id === "@profilo" && !t.fatta));
 });
 
 test("i campi chiesti riguardano il genere, e le domande vengono prima", () => {

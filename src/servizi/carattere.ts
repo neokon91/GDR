@@ -2,6 +2,7 @@
 // `dati/spunti.yaml`; una nota Tabella con lo stesso nome prende il loro posto, così ogni mondo può avere le sue.
 import { parse } from "yaml";
 import CARATTERE from "../../dati/carattere.yaml";
+import { riempi } from "../cuore/articoli";
 import { adatte } from "../cuore/assi";
 import { perLeVoci } from "../cuore/profilo";
 import { piano } from "../cuore/catalogo";
@@ -93,7 +94,7 @@ export class Carattere {
       );
     const pronte = adatte(this.pronte(chiave, tipo), perLeVoci(this.p.config.tipo(tipo), profilo));
     for (let i = 0; i < 12; i++) {
-      const x = (pesca(pronte) ?? "").replace(/\{([^{}]+)\}/g, (_, k: string) => this.p.qui.dal(k)).trim(),
+      const x = riempi(pesca(pronte) ?? "", this.p.qui.dal).trim(),
         detta = maiuscola(x);
       if (detta && detta !== prima) return detta;
     }

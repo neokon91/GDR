@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { chiaveLegame, postoLegame, relazioniFra } from "../cuore/modello";
+import { chiaveLegame, postoLegame } from "../cuore/modello";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
@@ -76,16 +76,13 @@ export function Legami({
 }
 
 /** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
-export function Citate({ p, nota }: { p: Nucleo; nota: Nota }) {
+export function Citate({ p, nota, titolo = true }: { p: Nucleo; nota: Nota; titolo?: boolean }) {
   const path = nota.file.path;
-  const citate = p.indice.citate(nota).flatMap((c) => {
-    const versi = relazioniFra(p.config.modello, nota.tipo, c.tipo);
-    return versi.length ? [{ nota: c, versi }] : [];
-  });
+  const citate = p.legami.daLegare(nota);
   if (!citate.length) return null;
   return (
     <div class="gdr-citate">
-      <p class="gdr-piano">Citati nel testo: scegli il legame</p>
+      {titolo && <p class="gdr-piano">Citati nel testo: scegliere il legame</p>}
       {citate.map(({ nota: c, versi }) => (
         <div key={c.file.path} class="gdr-riga">
           <LinkNota p={p} nota={c} da={path} />

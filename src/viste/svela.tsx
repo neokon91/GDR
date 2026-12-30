@@ -16,7 +16,8 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
             void p.campagne.segna(nota, "svelata", e.currentTarget.checked);
           }}
         />{" "}
-        Pubblica nel sito dei giocatori{piu && ` di «${piu.nome}»`}
+        {p.senzaTavolo ? "Pubblica nel sito" : "Pubblica nel sito dei giocatori"}
+        {piu && ` di «${piu.nome}»`}
       </label>
       {svelata && (p.platea.mappa(nota) || p.esagoni.ha(nota)) && (
         <label title="La mappa è visibile per intero, compresi i nomi riportati. Per le mappe a esagoni sono visibili solo quelli esplorati.">
