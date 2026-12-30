@@ -41,6 +41,7 @@ In preparazione.
 
 **Correzioni**
 
+- Quando un pulsante apre una casella, per esempio «Concludi» in un'avventura, il cursore vi si sposta. In precedenza il testo digitato subito dopo poteva finire nella nota.
 - Un'avventura senza scene ma con una missione collegata è ora proposta nella preparazione.
 - Suggerimenti, tabelle e generatori: i nomi delle note ricevono l'articolo e la preposizione corretti, per esempio «all'Ordine del Prisma» o «dal Sodalizio».
 - «Rimasto in sospeso» considerava solo la sessione precedente. Ora segreti e indizi non scoperti restano nell'elenco finché non sono ripresi o esclusi; le scene non giocate, per tre sessioni. Accanto a ciascuna voce è indicata la sessione di provenienza.

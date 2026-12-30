@@ -70,6 +70,7 @@ import { BLOCCHI } from "./viste/blocchi";
 import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
 import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
+import { segueIlClic } from "./servizi/cursore";
 import { Interfaccia, VISTA_NAVIGA } from "./servizi/interfaccia";
 import { TEMA_INIZIALE } from "./cuore/temi";
 import { FinestraTema } from "./finestre/tema";
@@ -247,6 +248,7 @@ export default class Nucleo extends Plugin {
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.registerView(VISTA_GESTIONE, (leaf) => new VistaGestione(leaf, this));
+    segueIlClic(this, document);
     this.registerView(VISTA_NAVIGA, (leaf) => new VistaNaviga(leaf, this));
     this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
@@ -342,7 +344,12 @@ export default class Nucleo extends Plugin {
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
       await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE, "atlas-vtt-dashboard"]);
       await this.interfaccia.applica();
-      this.registerEvent(this.app.workspace.on("window-open", (w) => this.interfaccia.colora(w.doc.body)));
+      this.registerEvent(
+        this.app.workspace.on("window-open", (w) => {
+          this.interfaccia.colora(w.doc.body);
+          segueIlClic(this, w.doc);
+        }),
+      );
       this.registerEvent(this.app.workspace.on("layout-change", () => this.interfaccia.maiVuota()));
     });
   }

@@ -3586,6 +3586,15 @@ prova("un'avventura comincia quando entra in sessione, e chi muore al tavolo si 
   assert.ok(await dentro((n) => n.avventure.daCominciare(n.indice.nota("Avventure/Le botti vuote.md"))));
   await dentro((n) => n.avventure.comincia(n.indice.nota("Avventure/Le botti vuote.md")));
   await attendi(900);
+  // Il bottone lascia il posto a una casella: quello che si scrive va lì, non nel testo della nota.
+  await nota("Le botti vuote");
+  await qui("button", { hasText: "Concludi" }).click();
+  await attendi(200);
+  await o.pagina.keyboard.type("Vino per tutti");
+  assert.equal(await qui('input[placeholder="Es. il faro è di nuovo acceso"]').inputValue(), "Vino per tutti");
+  await o.pagina.keyboard.press("Escape");
+  await qui("button", { hasText: "Annulla" }).last().click();
+  assert.doesNotMatch(await leggi("Avventure/Le botti vuote.md"), /Vino/);
   assert.match(await leggi("Avventure/Le botti vuote.md"), /stato: in corso/);
   await dentro(async (n) => {
     for (const f of [
