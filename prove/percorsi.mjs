@@ -631,14 +631,19 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
     n.note.crea("leggenda", "La sete lunga", { in_breve: "Cento giorni senza pozzo" }, "A Salina la contano a secchi."),
   );
   await attendi(1200);
+  // Col menu accanto i tipi non si ripetono nella Home.
   await dentro((n) => n.apriHome());
   await attendi(500);
   const home = pagina.locator(".gdr-home");
+  assert.equal(await home.locator(".gdr-famiglie").count(), 0);
+  await dentro((n) => n.interfaccia.cambia(false));
+  await attendi(500);
   await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
   // La locanda sta dentro il paese.
   assert.match(await home.locator(".gdr-sfoglia li li", { hasText: "Locanda" }).last().innerText(), /Si paga in acqua/);
   await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
   assert.match(await home.innerText(), /Da continuare/);
+  await dentro((n) => n.interfaccia.cambia(true));
   await home.locator('input[type="search"]').fill("secchi");
   await attendi(900);
   assert.match(await home.innerText(), /La sete lunga\s+A Salina la contano a secchi/);
@@ -3551,6 +3556,47 @@ prova("a una domanda si può rispondere con un suggerimento, e una tabella propr
   });
   assert.deepEqual(mie, ["Odore di ferro mio"]);
   await dentro((n) => app.vault.delete(n.carattere.tabella("atmosfera", "luogo").file));
+});
+
+prova("un'avventura comincia quando entra in sessione, e chi muore al tavolo si segna morto", async () => {
+  const { dentro, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("personaggio", "Oste Tarlo", { genere: "antagonista" });
+    const f = await n.note.crea("avventura", "Le botti vuote", { scene: ["Una cantina chiusa a chiave"] });
+    await n.note.crea("missione", "Trovare il bottaio", { avventura: [`[[${f.basename}]]`], status: "open" });
+    await n.note.crea(
+      "sessione",
+      "Serata del bottaio",
+      { numero: 1500 },
+      'note:\n  - "[[Oste Tarlo]] è morto in cantina"\n  - "[[Oste Tarlo]] non è scomparso"\n',
+    );
+  });
+  await attendi(1500);
+  await nota("Serata del bottaio");
+  await dentro((n) => n.sessioni.ricordaFase("Sessioni/Serata del bottaio.md", "chiudi"));
+  await nota("Le botti vuote");
+  await nota("Serata del bottaio");
+  await qui(".gdr-schede button", { hasText: "Chiudi" }).click();
+  await attendi(600);
+  assert.equal(await qui("button", { hasText: "Segna:" }).count(), 1);
+  await qui("button", { hasText: "Segna: morto" }).click();
+  await attendi(1200);
+  assert.match(await leggi("Personaggi/Oste Tarlo.md"), /stato: morto/);
+  assert.equal(await qui("button", { hasText: "Segna:" }).count(), 0);
+  assert.ok(await dentro((n) => n.avventure.daCominciare(n.indice.nota("Avventure/Le botti vuote.md"))));
+  await dentro((n) => n.avventure.comincia(n.indice.nota("Avventure/Le botti vuote.md")));
+  await attendi(900);
+  assert.match(await leggi("Avventure/Le botti vuote.md"), /stato: in corso/);
+  await dentro(async (n) => {
+    for (const f of [
+      "Avventure/Le botti vuote",
+      "Missioni/Trovare il bottaio",
+      "Sessioni/Serata del bottaio",
+      "Personaggi/Oste Tarlo",
+    ])
+      await app.vault.delete(app.vault.getFileByPath(`${f}.md`));
+  });
+  await attendi(900);
 });
 
 prova("in una campagna lunga niente si perde per strada", async () => {

@@ -6,6 +6,9 @@ In preparazione.
 
 **Novità**
 
+- Chiusura della sessione: se un appunto indica che un personaggio è morto, catturato o scomparso, oppure che una fazione si è sciolta, «Stato da aggiornare» propone di riportarlo nella nota.
+- Un'avventura risulta in corso da quando è aggiunta a una sessione, o da quando il gruppo ne accetta una missione.
+- Creazione dei personaggi: «Crea e aggiungi un altro», per preparare il gruppo in un solo passaggio. Classe, specie e livello compaiono in testa alla scheda.
 - Temi: Ardesia, Pergamena, Bosco, Abisso, Brace e Alto contrasto, ciascuno in versione chiara e scura. Valgono per tutto il vault, si scelgono dal menu del mondo o dalle impostazioni e si applicano subito. Ardesia è il tema dei mondi nuovi; gli altri conservano l'aspetto di Obsidian.
 - «Modalità app»: il menu del mondo prende il posto dell'elenco dei file, con ricerca, schermate e note per tipo. La barra di stato e gli altri strumenti di Obsidian non necessari sono nascosti. È attiva nei mondi nuovi; negli altri si attiva dalle impostazioni.
 - «Gestione del mondo»: una schermata per creare, completare e ordinare le note. Mostra i tipi con la loro completezza, l'elenco con filtri e la scheda da compilare, con passaggio diretto alla nota successiva. Riunisce i controlli prima nella Home, i nomi citati senza una nota, le citazioni ancora senza relazione e le date da verificare.

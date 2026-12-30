@@ -89,7 +89,7 @@ function Naviga({ p }: { p: Nucleo }) {
       <Icona nome={icona} /> <span>{nome}</span>
     </button>
   );
-  const nota = (n: Nota) => (
+  const nota = (n: Nota, conIcona = false) => (
     <li key={n.file.path}>
       <button
         class="gdr-lieve gdr-voce-menu"
@@ -102,6 +102,7 @@ function Naviga({ p }: { p: Nucleo }) {
           m.showAtMouseEvent(e);
         }}
       >
+        {conIcona && <Icona nome={p.config.tipo(n.tipo)?.icona ?? "file"} />}
         <span>{n.nome}</span>
       </button>
     </li>
@@ -138,7 +139,7 @@ function Naviga({ p }: { p: Nucleo }) {
         </div>
         {si && (
           <ul>
-            {sue.slice(0, PRIME).map(nota)}
+            {sue.slice(0, PRIME).map((n) => nota(n))}
             {sue.length > PRIME && (
               <li>
                 <button class="gdr-lieve gdr-voce-menu" onClick={vai(() => p.gestione.apri({ che: "tipo", id: t.id }))}>
@@ -173,7 +174,7 @@ function Naviga({ p }: { p: Nucleo }) {
       />
       {q.trim() ? (
         <ul>
-          {trovate.map(nota)}
+          {trovate.map((n) => nota(n, true))}
           <li>
             <button class="gdr-lieve gdr-voce-menu" onClick={vai(() => (p.finestraCrea(q.trim()), setQ("")))}>
               <Icona nome="plus" /> <span>Crea «{q.trim()}»</span>

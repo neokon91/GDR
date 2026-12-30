@@ -47,7 +47,15 @@ export class FinestraCreazione extends Modal {
   onOpen() {
     this.modalEl.addClass("gdr-consulta");
     this.setTitle(this.nota ? `Creazione guidata di ${this.nota.nome}` : "Nuovo personaggio");
-    render(<Creazione p={this.p} nota={this.nota} chiudi={() => this.close()} />, this.contentEl);
+    render(
+      <Creazione
+        p={this.p}
+        nota={this.nota}
+        chiudi={() => this.close()}
+        altro={() => (this.close(), new FinestraCreazione(this.p).open())}
+      />,
+      this.contentEl,
+    );
   }
   onClose() {
     render(null, this.contentEl);
@@ -61,7 +69,8 @@ const NOMI: Record<Metodo, [string, string]> = {
 type Passo = "chi" | "punteggi" | "carattere";
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: () => void }) {
+function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; altro: () => void }) {
+  const { p, nota, chiudi, altro } = props;
   const m = p.config.modulo,
     c = m?.regole.creazione ?? null,
     gia: Dati = nota ? p.qui.numeri(nota) : {},
@@ -187,7 +196,8 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
         ? [sceglie.quante - abilita.length === 1 ? "un'abilità" : `${sceglie.quante - abilita.length} abilità`]
         : []),
     ];
-  const fai = async () => {
+  /** `ancora`: si resta qui per il prossimo del gruppo, senza aprire la scheda di questo. */
+  const fai = async (ancora = false) => {
     const pulito = nomeFile(nome);
     if (!pulito) return void new Notice("Indicare il nome del personaggio.");
     if (!nota && p.indice.diTipo("personaggio").some((n) => n.nome.toLowerCase() === pulito.toLowerCase()))
@@ -217,9 +227,12 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
             suoi = { sottoclasse: conSottoclasse ? sottoclasse : "", aumenti: sceltiSalendo, armatura, scudo };
           await p.agganci.tutti(n, conQuello(gia, conClasse ? completa(m.regole, voci, nuovi, suoi) : nuovi));
         }
-        if (!nota) await p.note.apri(file);
+        if (!nota && !ancora) await p.note.apri(file);
       });
-      chiudi();
+      if (ancora) {
+        new Notice(`«${pulito}» creato.`);
+        altro();
+      } else chiudi();
     } finally {
       setSalva(false);
     }
@@ -505,6 +518,11 @@ function Creazione({ p, nota, chiudi }: { p: Nucleo; nota: Nota | null; chiudi: 
       )}
       <div class="modal-button-container">
         {dopo && <button onClick={() => setPasso(dopo.chiave)}>Avanti: {dopo.nome}</button>}
+        {!nota && (
+          <button disabled={salva || !nomeFile(nome) || troppo} onClick={() => void fai(true)}>
+            Crea e aggiungi un altro
+          </button>
+        )}
         <button class="mod-cta" disabled={salva || !nomeFile(nome) || troppo} onClick={() => void fai()}>
           {nota ? "Salva nella scheda" : "Crea il personaggio"}
         </button>

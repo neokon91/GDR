@@ -33,6 +33,9 @@ export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; anno
           onClick={() =>
             void p.annulla.insieme(async () => {
               await p.note.scriviCampo(nota, campo, stato);
+              // Accettata una sua missione, l'avventura è cominciata.
+              const sua = p.avventure.di(nota);
+              if (stato === "active" && p.avventure.daCominciare(sua)) await p.avventure.comincia(sua);
               annota(riga(`[[${nota.nome}]]`));
             })
           }

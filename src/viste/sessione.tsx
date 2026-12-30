@@ -43,6 +43,7 @@ import { Linguette } from "./linguette";
 import { Minaccia } from "./orologio";
 import { Presenti } from "./presenti";
 import { Generatori } from "./generatori";
+import { Sorti } from "./sorti";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
 import { MosseDelPosto, Viaggio } from "./viaggio";
@@ -234,9 +235,14 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
     scene.map((s) => s.testo),
     citate,
   );
+  const daCominciare = (n: Nota) => n.tipo === "avventura" && p.avventure.daCominciare(n);
   const prendi = (x: (typeof proposte)[number]) =>
     p.annulla.insieme(async () => {
-      if (!x.scena) return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+      if (!x.scena) {
+        // Metterla in sessione vuol dire giocarla: da qui l'avventura è in corso.
+        if (daCominciare(x.nota)) await p.avventure.comincia(x.nota);
+        return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
+      }
       await p.note.cambiaBlocco(path, "sessione", (d) => aggiungi(d, "scene", { testo: x.scena, fatta: false }));
     });
   return (
@@ -256,7 +262,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
               {x.scena && <p>{senzaLink(x.scena).replace(/ \([^()]*\)$/, "")}</p>}
             </div>
             <button class="gdr-lieve gdr-piccolo" onClick={() => void prendi(x)}>
-              <Icona nome="plus" /> {x.scena ? "Scena" : "Nota utile"}
+              <Icona nome="plus" /> {x.scena ? "Scena" : daCominciare(x.nota) ? "Comincia" : "Nota utile"}
             </button>
           </div>
         ))}
@@ -664,6 +670,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       <NelleSchede p={p} nota={nota} dati={dati} />
       <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
+      <Sorti p={p} path={path} righe={[...scene.filter((s) => s.si).map((s) => s.testo), ...appunti]} />
       {appunti.length > 0 && (
         <Sezione titolo="Appunti">
           <p class="gdr-piano">

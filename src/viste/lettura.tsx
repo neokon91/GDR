@@ -1,3 +1,4 @@
+import { classeELivello } from "./gruppo";
 import type { ComponentChildren } from "preact";
 import { FinestraStemma } from "../finestre/stemma";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
@@ -269,6 +270,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
                       {testo(fm.genere) || "scegli il tipo"}
                     </button>
                   ))}
+                {fm.genere === "giocante" && <span>{classeELivello(p.qui.numeri(nota))}</span>}
               </span>
               {comando}
             </div>

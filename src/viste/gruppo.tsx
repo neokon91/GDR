@@ -6,24 +6,28 @@ import { Aggiungi, Icona, LinkNota, Sezione, AltreAzioni } from "./comuni";
 import { RegoleAlTavolo } from "./aggiunte";
 import { CassaDelGruppo } from "./cassa";
 import { Livello } from "./livello";
-import { numero, testo } from "../cuore/valori";
+import { numero, testo, type Dati } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Volto } from "./volto";
 
 /** Uno del gruppo: chi è, e come sta. */
+/** «Nano, Chierico 3»: quello che di un giocante si vuole sapere a colpo d'occhio. */
+export const classeELivello = (g: Dati): string =>
+  [
+    testo(g.specie),
+    testo(g.classe)
+      ? `${testo(g.classe)} ${testo(g.livello)}`.trim()
+      : testo(g.livello) && `livello ${testo(g.livello)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
 function Compagno({ p, nota }: { p: Nucleo; nota: Nota }) {
   const g = p.qui.numeri(nota),
     pf = numero(g.pf),
     massimo = numero(g.pf_max),
     resta = pf !== undefined && massimo ? Math.max(0, Math.min(1, pf / massimo)) : null,
-    chi = [
-      testo(g.specie),
-      testo(g.classe)
-        ? `${testo(g.classe)} ${testo(g.livello)}`.trim()
-        : testo(g.livello) && `livello ${testo(g.livello)}`,
-    ]
-      .filter(Boolean)
-      .join(", ");
+    chi = classeELivello(g);
   return (
     <div class="gdr-compagno">
       <Volto p={p} nota={nota} />
@@ -65,16 +69,10 @@ export function Gruppo({ p }: { p: Nucleo }) {
             voci={[
               {
                 icona: "plus",
-                titolo: "Aggiungi un personaggio",
-                sotto: "Basta il nome",
+                titolo: "Aggiungi solo il nome",
+                sotto: "La scheda si compila in seguito",
                 attiva: nuovo,
                 fai: () => setNuovo(!nuovo),
-              },
-              {
-                icona: "user-plus",
-                titolo: "Creazione guidata",
-                sotto: "Classe, caratteristiche e carattere",
-                fai: () => new FinestraCreazione(p).open(),
               },
               ...(p.config.modulo?.regole.giocante.righe.length
                 ? [
@@ -99,6 +97,11 @@ export function Gruppo({ p }: { p: Nucleo }) {
         </div>
       )}
       <Livello p={p} chi={gruppo} />
+      {gruppo.length > 0 && !nuovo && (
+        <button class="gdr-lieve gdr-piccolo" onClick={() => new FinestraCreazione(p).open()}>
+          <Icona nome="user-plus" /> Aggiungi un personaggio
+        </button>
+      )}
       {gruppo.length > 0 && <CassaDelGruppo p={p} />}
       {gruppo.length > 0 && <RegoleAlTavolo p={p} />}
       {(!gruppo.length || nuovo) && (

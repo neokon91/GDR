@@ -56,11 +56,13 @@ export class Avventure {
       // C'è qualcosa da giocare: delle scene sue, o una missione che ne fa parte.
       .filter(
         (n) =>
-          ["", "in preparazione"].includes(testo(n.fm.stato)) &&
+          this.daCominciare(n) &&
           (leggiRighe(n.fm.scene).length > 0 || this.p.indice.legami(n).some((l) => l.altra?.tipo === "missione")),
       )
       .sort((a, b) => a.file.stat.ctime - b.file.stat.ctime);
   finita = (n: Nota | null): boolean => !!n && FINITE.includes(testo(n.fm.stato));
+
+  daCominciare = (n: Nota | null): n is Nota => !!n && ["", "in preparazione"].includes(testo(n.fm.stato));
 
   comincia(n: Nota) {
     return this.p.note.cambiaFm(n.file, (fm) => void (fm.stato = "in corso"));

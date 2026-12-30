@@ -48,9 +48,11 @@ export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
 /** Qualche risposta da cui partire, coerente col profilo della nota: un clic la scrive nel campo. */
 export function Idee(props: { p: Nucleo; nota: Nota; tipo: Tipo; c: Campo; fatto: () => void }) {
   const { p, nota, tipo, c, fatto } = props;
-  const [voci, setVoci] = useState<string[]>([]);
+  const [voci, setVoci] = useState<string[] | null>(null);
   const ispira = () => void p.carattere.alcune(tipo.id, c.chiave, IDEE, nota.fm).then(setVoci);
   useEffect(ispira, [c.chiave]);
+  // I bottoni compaiono tutti insieme: se «Altri» arrivasse prima, le proposte lo sposterebbero da sotto il dito.
+  if (!voci) return null;
   return (
     <div class="gdr-idee">
       {voci.map((v) => (

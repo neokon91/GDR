@@ -214,7 +214,10 @@ function Home({ p }: { p: Nucleo }) {
           setCerca("");
         }}
       />
-      {!q && <Famiglie p={p} genere={genere} scegli={(id) => (setGenere(id), setVista(""))} />}
+      {/* In modalità app i tipi sono già nel menu accanto; per genere si filtra nella gestione. */}
+      {!q && !(p.interfaccia.accesa && !Platform.isMobile) && (
+        <Famiglie p={p} genere={genere} scegli={(id) => (setGenere(id), setVista(""))} />
+      )}
       {quante > 1 && (
         <div class="gdr-riga gdr-filtri">
           <button class="gdr-piccolo" aria-pressed={!q && vista === "tempo"} onClick={() => mostra("tempo")}>

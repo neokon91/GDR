@@ -340,7 +340,7 @@ export default class Nucleo extends Plugin {
       this.pronto = true;
       this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
-      await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE]);
+      await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE, "atlas-vtt-dashboard"]);
       await this.interfaccia.applica();
       this.registerEvent(this.app.workspace.on("window-open", (w) => this.interfaccia.colora(w.doc.body)));
       this.registerEvent(this.app.workspace.on("layout-change", () => this.interfaccia.maiVuota()));
