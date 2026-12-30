@@ -71,6 +71,8 @@ import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
 import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
 import { Interfaccia, VISTA_NAVIGA } from "./servizi/interfaccia";
+import { TEMA_INIZIALE } from "./cuore/temi";
+import { FinestraTema } from "./finestre/tema";
 import { VistaGestione } from "./viste/gestione";
 import { VistaNaviga } from "./viste/naviga";
 import { VISTA_HOME, VistaHome } from "./viste/home";
@@ -84,6 +86,8 @@ type DatiPlugin = {
   tagProfilo: boolean;
   /** Modalità app: il menu del mondo al posto degli strumenti di Obsidian. */
   app: boolean;
+  /** Il tema del plugin; vuoto lascia l'aspetto di Obsidian. */
+  tema: string;
   homeAllAvvio: boolean;
   pacchetti: string[];
   /** I conti alla rovescia in corso, in minuti veri. */
@@ -153,6 +157,7 @@ export default class Nucleo extends Plugin {
     soloMondo: false,
     tagProfilo: true,
     app: false,
+    tema: "",
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -337,6 +342,7 @@ export default class Nucleo extends Plugin {
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
       await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE]);
       await this.interfaccia.applica();
+      this.registerEvent(this.app.workspace.on("window-open", (w) => this.interfaccia.colora(w.doc.body)));
       this.registerEvent(this.app.workspace.on("layout-change", () => this.interfaccia.maiVuota()));
     });
   }
@@ -359,6 +365,7 @@ export default class Nucleo extends Plugin {
   vesti() {
     this.documenti.caratteri(activeDocument);
     activeDocument.body.toggleClass("gdr-antico", this.dati.antico);
+    this.interfaccia.colora(activeDocument.body);
   }
   /** Quello che si può aprire da fuori: un'icona sul telefono, un comando rapido. Aprono soltanto: niente si scrive da solo. */
   readonly daFuori: Record<string, { nome: string; fai: (testo: string) => unknown }> = {
@@ -387,6 +394,7 @@ export default class Nucleo extends Plugin {
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("gestione", "Apri la gestione del mondo", () => this.gestione.apri());
+    comando("tema", "Cambia tema", () => new FinestraTema(this).open());
     comando("app", "Modalità app: attiva o disattiva", () => this.interfaccia.cambia(!this.dati.app));
     comando("crea", "Crea una nota", () => this.finestraCrea());
     comando("genera", "Generatori", () => new FinestraGenera(this).open());
@@ -610,6 +618,8 @@ export default class Nucleo extends Plugin {
     this.dati.primiPassi = true;
     // Un mondo nuovo comincia così; chi ne ha già uno lo sceglie.
     this.dati.app = true;
+    this.dati.tema = TEMA_INIZIALE;
+    this.vesti();
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
     const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);

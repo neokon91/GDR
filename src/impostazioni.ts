@@ -3,6 +3,7 @@ import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
 import { FinestraGioco } from "./finestre/nuovo-gioco";
+import { FinestraTema } from "./finestre/tema";
 import { FinestraSegnala } from "./finestre/segnala";
 import { testo } from "./cuore/valori";
 import { dopo } from "./cuore/versioni";
@@ -147,6 +148,10 @@ export class Impostazioni extends PluginSettingTab {
         .setDesc(k.descrizione + " La disattivazione non elimina le note.")
         .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
     new Setting(el).setName("Aspetto").setHeading();
+    new Setting(el)
+      .setName("Tema")
+      .setDesc("Colori e forme di tutto il vault, ciascuno in versione chiara e scura.")
+      .addButton((b) => b.setButtonText("Scegli").onClick(() => new FinestraTema(p).open()));
     new Setting(el)
       .setName("Modalità app")
       .setDesc(

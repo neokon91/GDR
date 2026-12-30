@@ -42,6 +42,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 - **Relazioni:** citare una nota nel testo con `[[` e scegliere il tipo di relazione in fondo alla pagina. La relazione inversa è automatica. La matita permette di indicare ruolo, motivo o durata, per esempio «capitano, fino al 1015».
 - **Nota del mondo:** contiene premessa, caratteristiche, conoscenze comuni e argomenti esclusi. La sua mappa e la sua immagine compaiono nella Home.
 - **Menu del mondo**, nella barra laterale: schermate, ricerca e note per tipo. L'icona in basso a destra ripristina l'interfaccia di Obsidian; la «Modalità app» si riattiva dalle impostazioni del plugin.
+- **Tema**, dalla tavolozza in basso nel menu del mondo: sei temi, chiari e scuri.
 - **Gestisci**, nella Home, apre la gestione del mondo: tipi di nota, completezza di ciascuna, creazione e compilazione in un'unica schermata.
 - **Da completare** segnala gli elementi mancanti, per esempio antagonisti senza un piano o indagini con pochi indizi. **Da continuare** elenca le note incomplete.
 - **Rapporti** rappresenta le fazioni con i propri membri, le alleanze e le ostilità. Per i personaggi con genitori o figli è disponibile l'albero genealogico.

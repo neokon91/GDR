@@ -31,10 +31,12 @@
 .gdr-naviga > header > strong {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--gdr-carattere);
   font-size: var(--h2-size);
   font-weight: var(--font-medium);
   line-height: 1.2;
+}
+.gdr-antico .gdr-naviga > header > strong {
+  font-family: "GDR Fell", var(--font-text);
 }
 .gdr-naviga > input {
   width: 100%;

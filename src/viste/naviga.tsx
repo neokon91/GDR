@@ -6,6 +6,7 @@ import type { Tipo } from "../cuore/modello";
 import { perNome } from "../cuore/valori";
 import { FinestraGenera } from "../finestre/genera";
 import { FinestraGiocatori } from "../finestre/giocatori";
+import { FinestraTema } from "../finestre/tema";
 import type Nucleo from "../main";
 import { VISTA_GESTIONE } from "../servizi/gestione";
 import type { Nota } from "../servizi/indice";
@@ -213,6 +214,9 @@ function Naviga({ p }: { p: Nucleo }) {
       <footer>
         <button class="gdr-lieve gdr-voce-menu" onClick={() => p.finestraCrea()}>
           <Icona nome="plus" /> <span>Crea</span>
+        </button>
+        <button class="gdr-x clickable-icon" aria-label="Tema" onClick={() => new FinestraTema(p).open()}>
+          <Icona nome="palette" />
         </button>
         <button class="gdr-x clickable-icon" aria-label="Impostazioni" onClick={() => p.interfaccia.impostazioni()}>
           <Icona nome="settings" />

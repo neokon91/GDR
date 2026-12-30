@@ -1,0 +1,380 @@
+/* TEMI. Ognuno cambia la scala dei colori di base e l'accento: il resto di Obsidian, Atlas e le schede ne discende. Le classi
+   valgono anche su un elemento solo, così l'anteprima di un tema è quel tema. Senza classe resta l'aspetto di Obsidian. */
+.gdr-tema-ardesia.theme-light {
+  --color-base-00: #ffffff;
+  --color-base-05: #fbfcfd;
+  --color-base-10: #f8f9fb;
+  --color-base-20: #f3f5f8;
+  --color-base-25: #e6e9ef;
+  --color-base-30: #d5dbe4;
+  --color-base-35: #c5ccd5;
+  --color-base-40: #a6aeba;
+  --color-base-50: #767f8c;
+  --color-base-60: #5d6877;
+  --color-base-70: #4f5b6b;
+  --color-base-100: #1b2430;
+  --accent-h: 222;
+  --accent-s: 63%;
+  --accent-l: 50%;
+  --text-accent: #2f5fd0;
+  --text-accent-hover: #2a50a8;
+  --interactive-accent: #2f5fd0;
+  --interactive-accent-hover: #2b54b3;
+  --text-on-accent: #ffffff;
+}
+.gdr-tema-ardesia.theme-dark {
+  --color-base-00: #171b22;
+  --color-base-05: #191e26;
+  --color-base-10: #1b2029;
+  --color-base-20: #1e242d;
+  --color-base-25: #282f3a;
+  --color-base-30: #343d4a;
+  --color-base-35: #424b59;
+  --color-base-40: #5d6774;
+  --color-base-50: #8992a0;
+  --color-base-60: #9da8b6;
+  --color-base-70: #a9b4c3;
+  --color-base-100: #e4e9f0;
+  --accent-h: 222;
+  --accent-s: 100%;
+  --accent-l: 78%;
+  --text-accent: #8fb0ff;
+  --text-accent-hover: #a4befb;
+  --interactive-accent: #8fb0ff;
+  --interactive-accent-hover: #9ebafc;
+  --text-on-accent: #10151d;
+}
+.gdr-tema-pergamena.theme-light {
+  --color-base-00: #fbf5e6;
+  --color-base-05: #f8f1df;
+  --color-base-10: #f6eeda;
+  --color-base-20: #f3e9d2;
+  --color-base-25: #e7dbbe;
+  --color-base-30: #d9c9a6;
+  --color-base-35: #ccbb99;
+  --color-base-40: #b2a180;
+  --color-base-50: #8a795e;
+  --color-base-60: #766346;
+  --color-base-70: #6a5638;
+  --color-base-100: #2e2215;
+  --accent-h: 6;
+  --accent-s: 62%;
+  --accent-l: 33%;
+  --text-accent: #8a2b20;
+  --text-accent-hover: #73291d;
+  --interactive-accent: #8a2b20;
+  --interactive-accent-hover: #79291e;
+  --text-on-accent: #fff8ea;
+}
+.gdr-tema-pergamena.theme-dark {
+  --color-base-00: #231c15;
+  --color-base-05: #261e17;
+  --color-base-10: #282018;
+  --color-base-20: #2b231a;
+  --color-base-25: #392f23;
+  --color-base-30: #4a3d2d;
+  --color-base-35: #594b39;
+  --color-base-40: #75654f;
+  --color-base-50: #a18f74;
+  --color-base-60: #b7a485;
+  --color-base-70: #c4b08f;
+  --color-base-100: #efe3cb;
+  --accent-h: 15;
+  --accent-s: 71%;
+  --accent-l: 69%;
+  --text-accent: #e8957a;
+  --text-accent-hover: #eaa88e;
+  --interactive-accent: #e8957a;
+  --interactive-accent-hover: #e9a389;
+  --text-on-accent: #24150f;
+}
+.gdr-tema-bosco.theme-light {
+  --color-base-00: #fafbf5;
+  --color-base-05: #f6f8ef;
+  --color-base-10: #f3f6eb;
+  --color-base-20: #eef2e4;
+  --color-base-25: #dee5d2;
+  --color-base-30: #cbd5bb;
+  --color-base-35: #bcc6ad;
+  --color-base-40: #9faa91;
+  --color-base-50: #737e6a;
+  --color-base-60: #5b6851;
+  --color-base-70: #4d5b43;
+  --color-base-100: #1f2a1c;
+  --accent-h: 131;
+  --accent-s: 39%;
+  --accent-l: 30%;
+  --text-accent: #2f6b3a;
+  --text-accent-hover: #2b5b32;
+  --interactive-accent: #2f6b3a;
+  --interactive-accent-hover: #2c5f35;
+  --text-on-accent: #ffffff;
+}
+.gdr-tema-bosco.theme-dark {
+  --color-base-00: #151c17;
+  --color-base-05: #171f19;
+  --color-base-10: #19211b;
+  --color-base-20: #1b241d;
+  --color-base-25: #26322a;
+  --color-base-30: #33433a;
+  --color-base-35: #415147;
+  --color-base-40: #5b6c60;
+  --color-base-50: #859688;
+  --color-base-60: #99ac9c;
+  --color-base-70: #a5b8a8;
+  --color-base-100: #e0ebe0;
+  --accent-h: 131;
+  --accent-s: 43%;
+  --accent-l: 67%;
+  --text-accent: #86cf93;
+  --text-accent-hover: #9cd6a6;
+  --interactive-accent: #86cf93;
+  --interactive-accent-hover: #96d4a1;
+  --text-on-accent: #0f1a12;
+}
+.gdr-tema-abisso.theme-light {
+  --color-base-00: #f8fbfd;
+  --color-base-05: #f3f8fb;
+  --color-base-10: #eff5f9;
+  --color-base-20: #e9f1f6;
+  --color-base-25: #d8e4eb;
+  --color-base-30: #c3d4de;
+  --color-base-35: #b4c6d0;
+  --color-base-40: #97aab6;
+  --color-base-50: #6c808b;
+  --color-base-60: #536a77;
+  --color-base-70: #455d6b;
+  --color-base-100: #122633;
+  --accent-h: 191;
+  --accent-s: 84%;
+  --accent-l: 27%;
+  --text-accent: #0b6a80;
+  --text-accent-hover: #0d596d;
+  --interactive-accent: #0b6a80;
+  --interactive-accent-hover: #0c5e72;
+  --text-on-accent: #ffffff;
+}
+.gdr-tema-abisso.theme-dark {
+  --color-base-00: #0d1524;
+  --color-base-05: #0f1828;
+  --color-base-10: #111a2b;
+  --color-base-20: #131d30;
+  --color-base-25: #1d2a41;
+  --color-base-30: #2a3a55;
+  --color-base-35: #394964;
+  --color-base-40: #54657f;
+  --color-base-50: #8291a9;
+  --color-base-60: #97a7c0;
+  --color-base-70: #a3b4ce;
+  --color-base-100: #e3eaf6;
+  --accent-h: 43;
+  --accent-s: 71%;
+  --accent-l: 66%;
+  --text-accent: #e6c36a;
+  --text-accent-hover: #e5cd8d;
+  --interactive-accent: #e6c36a;
+  --interactive-accent-hover: #e5ca83;
+  --text-on-accent: #1a1505;
+}
+.gdr-tema-brace.theme-light {
+  --color-base-00: #fdf9f6;
+  --color-base-05: #faf4f0;
+  --color-base-10: #f8f1ec;
+  --color-base-20: #f5ece6;
+  --color-base-25: #ebded6;
+  --color-base-30: #dfcdc2;
+  --color-base-35: #d0beb3;
+  --color-base-40: #b5a297;
+  --color-base-50: #87766e;
+  --color-base-60: #725e56;
+  --color-base-70: #665148;
+  --color-base-100: #2b1d17;
+  --accent-h: 18;
+  --accent-s: 84%;
+  --accent-l: 37%;
+  --text-accent: #b0400f;
+  --text-accent-hover: #8f3711;
+  --interactive-accent: #b0400f;
+  --interactive-accent-hover: #983a10;
+  --text-on-accent: #ffffff;
+}
+.gdr-tema-brace.theme-dark {
+  --color-base-00: #1a1614;
+  --color-base-05: #1d1816;
+  --color-base-10: #1f1a18;
+  --color-base-20: #221d1a;
+  --color-base-25: #302823;
+  --color-base-30: #40352f;
+  --color-base-35: #4f443d;
+  --color-base-40: #6c5f58;
+  --color-base-50: #9b8d84;
+  --color-base-60: #b2a298;
+  --color-base-70: #bfaea3;
+  --color-base-100: #f0e6df;
+  --accent-h: 23;
+  --accent-s: 100%;
+  --accent-l: 68%;
+  --text-accent: #ff9a5c;
+  --text-accent-hover: #fbad7d;
+  --interactive-accent: #ff9a5c;
+  --interactive-accent-hover: #fca874;
+  --text-on-accent: #22100a;
+}
+.gdr-tema-contrasto.theme-light {
+  --color-base-00: #ffffff;
+  --color-base-05: #ffffff;
+  --color-base-10: #ffffff;
+  --color-base-20: #ffffff;
+  --color-base-25: #b6b6b6;
+  --color-base-30: #5c5c5c;
+  --color-base-35: #565656;
+  --color-base-40: #4b4b4b;
+  --color-base-50: #2b2b2b;
+  --color-base-60: #2b2b2b;
+  --color-base-70: #2b2b2b;
+  --color-base-100: #000000;
+  --accent-h: 223;
+  --accent-s: 100%;
+  --accent-l: 36%;
+  --text-accent: #0033b8;
+  --text-accent-hover: #00268a;
+  --interactive-accent: #0033b8;
+  --interactive-accent-hover: #002a97;
+  --text-on-accent: #ffffff;
+}
+.gdr-tema-contrasto.theme-dark {
+  --color-base-00: #000000;
+  --color-base-05: #000000;
+  --color-base-10: #000000;
+  --color-base-20: #000000;
+  --color-base-25: #454545;
+  --color-base-30: #9a9a9a;
+  --color-base-35: #a2a2a2;
+  --color-base-40: #b1b1b1;
+  --color-base-50: #dcdcdc;
+  --color-base-60: #dcdcdc;
+  --color-base-70: #dcdcdc;
+  --color-base-100: #ffffff;
+  --accent-h: 50;
+  --accent-s: 100%;
+  --accent-l: 65%;
+  --text-accent: #ffe14d;
+  --text-accent-hover: #ffe87a;
+  --interactive-accent: #ffe14d;
+  --interactive-accent-hover: #ffe66d;
+  --text-on-accent: #000000;
+}
+/* La forma, uguale di giorno e di notte. */
+.gdr-tema-ardesia {
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+}
+.gdr-tema-pergamena {
+  --radius-s: 2px;
+  --radius-m: 3px;
+  --radius-l: 4px;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+/* Tinte da pigmento: sulla carta quelle di Obsidian sembrano evidenziatori. */
+.gdr-tema-pergamena.theme-light {
+  --color-red: #a1362b;
+  --color-orange: #a8591a;
+  --color-yellow: #8d6d10;
+  --color-green: #4d6b2c;
+  --color-cyan: #2b6d6a;
+  --color-blue: #2f5a87;
+  --color-purple: #6b4682;
+  --color-pink: #97405f;
+}
+.gdr-tema-bosco {
+  --radius-m: 8px;
+  --radius-l: 12px;
+}
+.gdr-tema-brace {
+  --radius-s: 2px;
+  --radius-m: 4px;
+  --radius-l: 6px;
+}
+.gdr-tema-contrasto {
+  --radius-m: 4px;
+  --radius-l: 4px;
+}
+
+/* Di notte i bottoni prendono il grigio dei bordi, che qui è chiaro: tornano neri, col contorno. */
+.gdr-tema-contrasto.theme-dark {
+  --interactive-normal: #000000;
+  --interactive-hover: #333333;
+  --background-modifier-form-field: #000000;
+  --input-shadow: inset 0 0 0 1px var(--color-base-30);
+  --input-shadow-hover: inset 0 0 0 1px var(--color-base-100);
+}
+/* Il blu di Obsidian, sui fondi colorati della notte, si perde. */
+:is(
+  .gdr-tema-ardesia,
+  .gdr-tema-pergamena,
+  .gdr-tema-bosco,
+  .gdr-tema-abisso,
+  .gdr-tema-brace,
+  .gdr-tema-contrasto
+).theme-dark {
+  --color-blue: #6aa9ff;
+  --color-red: #ff6b6b;
+}
+
+.gdr .gdr-temi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: var(--size-4-3);
+}
+.gdr .gdr-temi > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-1);
+  align-content: start;
+  justify-items: stretch;
+  padding: var(--size-4-2);
+  /* Sul telefono i bottoni sono pillole, e un riquadro così alto ci finirebbe fuori. */
+  border-radius: var(--radius-m) !important;
+  text-align: start;
+}
+.gdr .gdr-temi > button[aria-pressed="true"] {
+  background: none;
+  color: var(--text-normal);
+  outline: 2px solid var(--gdr-accento);
+}
+.gdr-temi small {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+}
+/* Metà di giorno, metà di notte. */
+.gdr-anteprima-tema {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.gdr-anteprima-tema > span {
+  /* L'accento di serie di Obsidian; ogni tema mette il suo. */
+  --text-accent: #8a5cf5;
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border-inline-start: 10px solid var(--color-base-20);
+  background: var(--color-base-00);
+}
+.gdr-anteprima-tema i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-base-100);
+}
+.gdr-anteprima-tema i:nth-child(2) {
+  width: 70%;
+  background: var(--color-base-60);
+}
+.gdr-anteprima-tema i:nth-child(3) {
+  width: 45%;
+  height: 10px;
+  background: var(--text-accent);
+}

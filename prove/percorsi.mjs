@@ -76,6 +76,30 @@ prova("la modalità app mette il menu del mondo al posto dei file, e si toglie s
   await attendi(500);
 });
 
+prova("i temi si scelgono dal menu, valgono per tutta la finestra e si tolgono", async () => {
+  const { dentro, pagina, attendi } = o;
+  const corpo = () => dentro(() => document.body.className),
+    foglio = () => dentro(() => getComputedStyle(document.body).getPropertyValue("--background-primary").trim());
+  assert.match(await corpo(), /gdr-tema-ardesia/);
+  await pagina.locator('.gdr-naviga [aria-label="Tema"]').click();
+  await pagina.locator(".gdr-temi button", { hasText: "Pergamena" }).click();
+  await attendi(300);
+  await pagina.locator(".modal button", { hasText: "Chiaro" }).click();
+  await attendi(300);
+  assert.equal(await foglio(), "#fbf5e6");
+  await pagina.locator(".modal button", { hasText: "Scuro" }).click();
+  await attendi(300);
+  assert.equal(await foglio(), "#231c15");
+  assert.equal((await corpo()).match(/gdr-tema-/g).length, 1);
+  await pagina.locator(".gdr-temi button", { hasText: "Obsidian" }).click();
+  await attendi(300);
+  assert.doesNotMatch(await corpo(), /gdr-tema-/);
+  await pagina.locator(".gdr-temi button", { hasText: "Ardesia" }).click();
+  await pagina.locator(".modal button", { hasText: "Chiaro" }).click();
+  await pagina.keyboard.press("Escape");
+  assert.equal(await dentro((n) => n.dati.tema), "ardesia");
+});
+
 prova("chi costruisce solo il mondo ha una Home senza tavolo, che torna quando si gioca", async () => {
   const { dentro, qui, attendi } = o;
   const prima = await dentro(async (n) => {

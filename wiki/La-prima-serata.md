@@ -10,6 +10,8 @@ Chi usa il vault solo come enciclopedia può scegliere «Nessuno, solo worldbuil
 
 Nei mondi nuovi è attiva la «Modalità app». Il menu del mondo occupa la barra laterale: in alto la ricerca, che crea anche le note mancanti; sotto, le schermate e le note divise per tipo. L'elenco dei file, la barra di stato e gli altri strumenti di Obsidian non necessari sono nascosti, non disattivati.
 
+La tavolozza in basso nel menu apre la scelta del tema: sei temi, ciascuno in versione chiara e scura, oppure l'aspetto di Obsidian. Con un tema della comunità attivo in Obsidian conviene scegliere «Obsidian», perché i colori dei due si sommano.
+
 L'icona in basso a destra nel menu ripristina l'interfaccia di Obsidian. La modalità si riattiva da «Impostazioni → GDR → Modalità app» o con il comando omonimo.
 
 ## 1. Creare le note
