@@ -2,7 +2,7 @@ import { AlleCarte } from "../viste/carta";
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import { cerca, conDadi, type Voce } from "../cuore/catalogo";
+import { cerca, conDadi, type Voce, simili } from "../cuore/catalogo";
 import type Nucleo from "../main";
 import { Icona, Md, useMondo } from "../viste/comuni";
 import { daVoce } from "../cuore/propri";
@@ -153,6 +153,13 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
   // Quando si sceglie fra poche voci si vedono tutte: chi non sa i nomi non deve indovinarli.
   const poche = !!per && voci.length <= POCHE;
   const trovate = q || genere || poche ? cerca(voci, q, genere, POCHE) : [];
+  const vicine =
+    q && !trovate.length
+      ? simili(
+          voci.map((x) => x.nome),
+          q,
+        ).slice(0, 5)
+      : [];
   return (
     <div class="gdr">
       <input
@@ -187,6 +194,16 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
         ))}
       </div>
       {(q || genere) && !trovate.length && <p class="gdr-piano">Nessun risultato.</p>}
+      {vicine.length > 0 && (
+        <div class="gdr-riga">
+          <span class="gdr-piano">Nomi simili:</span>
+          {vicine.map((x) => (
+            <button key={x} class="gdr-piccolo" onClick={() => setV(voci.find((v) => v.nome === x) ?? null)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

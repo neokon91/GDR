@@ -10,6 +10,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Bottino } from "./bottino";
 import { Icona, LinkNota, pronta } from "./comuni";
+import { Misura } from "./misura";
 import { Livello } from "./livello";
 
 const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
@@ -30,7 +31,8 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
     return (
       <section class="gdr-meccanica">
         <h3>Difficoltà</h3>
-        <p class="gdr-piano">Non calcolabile: GS mancante {muti.map((x) => x.c.nome).join(", ")}.</p>
+        <p class="gdr-piano">Non calcolabile: nessun avversario ha un grado di sfida.</p>
+        <SenzaGrado p={p} muti={muti} />
       </section>
     );
   const s = livelli.length ? sfida(m.regole, livelli, totale) : null;
@@ -66,10 +68,41 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
           <Livello p={p} chi={senza} solo />
         </div>
       )}
-      {muti.length > 0 && (
-        <p class="gdr-errore">Esclusi dal calcolo, GS mancante: {muti.map((x) => x.c.nome).join(", ")}.</p>
-      )}
+      {muti.length > 0 && <p class="gdr-errore">Esclusi dal calcolo perché senza grado di sfida:</p>}
+      <SenzaGrado p={p} muti={muti} />
     </section>
+  );
+}
+
+/** Chi non ha numeri li prende da qui, senza passare dalla sua nota. */
+function SenzaGrado({ p, muti }: { p: Nucleo; muti: { c: Combattente; nota?: Nota | null }[] }) {
+  const m = p.config.modulo;
+  if (!m) return null;
+  const viste = new Set<string>();
+  return (
+    <>
+      {muti.map(({ c, nota }) => {
+        if (viste.has(c.nome)) return null;
+        viste.add(c.nome);
+        return (
+          <div key={c.nome} class="gdr-riga">
+            <strong>{c.nome}</strong>
+            {nota && !nota.altrui ? (
+              <>
+                {p.contenuti.voci().some((v) => p.contenuti.scambiaNumeri(v, nota.tipo)) && (
+                  <button class="gdr-lieve gdr-piccolo" onClick={() => p.contenuti.chiediCome(nota)}>
+                    <Icona nome="link" /> Usa le statistiche del catalogo
+                  </button>
+                )}
+                <Misura p={p} nota={nota} m={m} dati={p.qui.numeri(nota)} />
+              </>
+            ) : (
+              <span class="gdr-piano">nessuna nota con le statistiche</span>
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 }
 

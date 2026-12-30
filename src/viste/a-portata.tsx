@@ -153,7 +153,7 @@ const TestoVoce = ({ p, v }: { p: Nucleo; v: Voce }) => (
 );
 
 /** I numeri che si chiedono ai giocatori ogni cinque minuti, e i PF da tenere aggiornati. */
-export function GruppoInBreve({ p }: { p: Nucleo }) {
+export function GruppoInBreve({ p, sullaMappa = false }: { p: Nucleo; sullaMappa?: boolean }) {
   const gruppo = p.indice.gruppo();
   const colonne = p.master.colonne(),
     conPf = !!p.config.modulo?.campi.personaggio?.some((c) => c.chiave === "pf");
@@ -190,6 +190,11 @@ export function GruppoInBreve({ p }: { p: Nucleo }) {
           ))}
         </tbody>
       </table>
+      {sullaMappa && (
+        <button class="gdr-lieve gdr-piccolo" onClick={() => void p.atlas.gruppo(gruppo)}>
+          <Icona nome="map-pin" /> Posa il gruppo sulla mappa
+        </button>
+      )}
       {/* Una riga di trattini non serve a nessuno: da qui si riempie. */}
       {colonne.length > 0 && gruppo.some((n) => !p.master.valori(n).some(Boolean)) && (
         <button class="gdr-piccolo" onClick={() => new FinestraNumeri(p).open()}>

@@ -1,4 +1,5 @@
 // LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
+import { primaDi, suggerito } from "../cuore/frase";
 import type { IdTipo } from "../cuore/entita";
 import { Notice, type TFile } from "obsidian";
 import {
@@ -51,6 +52,46 @@ export class Legami {
     return this.p.indice.citate(nota).flatMap((c) => {
       const versi = relazioniFra(this.p.config.modello, nota.tipo, c.tipo);
       return versi.length ? [{ nota: c, versi }] : [];
+    });
+  }
+  /** Le note citate e non collegate, ognuna col rapporto che la frase fa pensare, quando lo fa pensare. */
+  async proposti(nota: Nota): Promise<{ nota: Nota; verso: Verso }[]> {
+    const citate = this.daLegare(nota);
+    if (!citate.length) return [];
+    const nellaScheda = Object.values(nota.fm).filter((v): v is string => typeof v === "string"),
+      detti = new Map<string, string[]>();
+    for (const [nome, frasi] of primaDi([await this.p.app.vault.cachedRead(nota.file), ...nellaScheda].join("\n"))) {
+      const f = this.p.note.risolvi(`[[${nome}]]`, nota.file.path);
+      if (f) detti.set(f.path, [...(detti.get(f.path) ?? []), ...frasi]);
+    }
+    return citate.flatMap(({ nota: c, versi }) => {
+      const verso = suggerito(detti.get(c.file.path) ?? [], versi);
+      return verso ? [{ nota: c, verso }] : [];
+    });
+  }
+  /** Scrive in una volta i rapporti proposti. Uno che può essere uno solo non prende il posto di quello che c'è già. */
+  accettaProposti(note: Nota[]) {
+    return this.p.annulla.insieme(async () => {
+      const occupati = new Set<string>();
+      let quanti = 0;
+      for (const n of note)
+        for (const { nota: altra, verso } of await this.proposti(n)) {
+          const da = verso.inversa ? altra : n,
+            { relazione } = verso,
+            posto = `${da.file.path} ${relazione.id}`,
+            coppia = [n.file.path, altra.file.path].sort().join(" ");
+          // Se si citano a vicenda, basta il legame della prima: l'altra direzione si ricava.
+          if (occupati.has(coppia)) continue;
+          if (relazione.unico.includes(da.tipo)) {
+            const preso = this.p.indice.legami(da).some((l) => l.relazione.id === relazione.id && !l.inversa);
+            if (preso || occupati.has(posto)) continue;
+            occupati.add(posto);
+          }
+          occupati.add(coppia);
+          await this.scrivi(n, altra, verso);
+          quanti++;
+        }
+      new Notice(quanti === 1 ? "Un collegamento aggiunto." : `${quanti} collegamenti aggiunti.`);
     });
   }
   /** Tante note dello stesso tipo, collegate tutte alla stessa: gli abitanti di un villaggio, i membri di una gilda. */

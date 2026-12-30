@@ -391,7 +391,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
         </div>
       )}
       <Appunti p={p} path={path} note={lista(dati.note).map(testo).filter(Boolean)} annota={annota} />
-      <GruppoInBreve p={p} />
+      <GruppoInBreve p={p} sullaMappa={!!davanti} />
       <TracceDelGruppo p={p} />
       <SchermoDeiGiocatori p={p} note={presenti} />
       <Presenti p={p} path={path} persone={persone.filter((n) => !davanti.includes(n))} prendi={annota} />

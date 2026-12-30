@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
-import { chiaveLegame, postoLegame } from "../cuore/modello";
+import { chiaveLegame, postoLegame, type Verso } from "../cuore/modello";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
@@ -78,26 +78,56 @@ export function Legami({
 /** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
 export function Citate({ p, nota, titolo = true }: { p: Nucleo; nota: Nota; titolo?: boolean }) {
   const path = nota.file.path;
-  const citate = p.legami.daLegare(nota);
+  const giro = useMondo(p),
+    citate = p.legami.daLegare(nota);
+  const [proposti, setProposti] = useState<Map<string, Verso>>(new Map());
+  useEffect(() => {
+    let vivo = true;
+    void p.legami
+      .proposti(nota)
+      .then((x) => vivo && setProposti(new Map(x.map(({ nota: n, verso }) => [n.file.path, verso]))));
+    return () => {
+      vivo = false;
+    };
+  }, [path, giro]);
   if (!citate.length) return null;
   return (
     <div class="gdr-citate">
       {titolo && <p class="gdr-piano">Citati nel testo: scegliere il legame</p>}
-      {citate.map(({ nota: c, versi }) => (
-        <div key={c.file.path} class="gdr-riga">
-          <LinkNota p={p} nota={c} da={path} />
-          {versi.length > MOLTI && (
-            <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
-              Scegli il tipo di legame
-            </button>
-          )}
-          {(versi.length > MOLTI ? [] : versi).map((r) => (
-            <button key={r.relazione.id + r.inversa} class="gdr-piccolo" onClick={() => void p.legami.lega(nota, c, r)}>
-              {r.nome}
-            </button>
-          ))}
-        </div>
-      ))}
+      {citate.map(({ nota: c, versi }) => {
+        // Quello che la frase fa pensare viene per primo, in evidenza.
+        const v = proposti.get(c.file.path),
+          primo = v && versi.find((x) => x.relazione.id === v.relazione.id && x.inversa === v.inversa),
+          altri = versi.filter((x) => x !== primo);
+        return (
+          <div key={c.file.path} class="gdr-riga">
+            <LinkNota p={p} nota={c} da={path} />
+            {primo && (
+              <button
+                class="mod-cta gdr-piccolo"
+                title="Rapporto suggerito dal testo"
+                onClick={() => void p.legami.lega(nota, c, primo)}
+              >
+                {primo.nome}
+              </button>
+            )}
+            {versi.length > MOLTI && (
+              <button class="gdr-piccolo" onClick={() => p.legami.scegliRelazione(nota, c)}>
+                {primo ? "Altro legame" : "Scegli il tipo di legame"}
+              </button>
+            )}
+            {(versi.length > MOLTI ? [] : altri).map((r) => (
+              <button
+                key={r.relazione.id + r.inversa}
+                class="gdr-piccolo"
+                onClick={() => void p.legami.lega(nota, c, r)}
+              >
+                {r.nome}
+              </button>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

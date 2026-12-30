@@ -575,14 +575,29 @@ function Nominate({ p, nomi, apri }: { p: Nucleo; nomi: string[]; apri: (path: s
 
 /** Chi cita chi, senza un legame: si scelgono uno dopo l'altro, senza aprire le note. */
 function DaCollegare({ p, note, apri }: { p: Nucleo; note: Nota[]; apri: (path: string) => void }) {
-  const [quante, setQuante] = useState(PRIME);
+  const [quante, setQuante] = useState(PRIME),
+    [proposti, setProposti] = useState(0);
+  const viste = note.slice(0, quante);
+  useEffect(() => {
+    let vivo = true;
+    void Promise.all(viste.map((n) => p.legami.proposti(n))).then((x) => vivo && setProposti(x.flat().length));
+    return () => {
+      vivo = false;
+    };
+  }, [note, quante]);
   return (
     <section class="gdr-colonna-note" aria-label="Citate, da collegare">
       <h2>Citate, da collegare</h2>
       <p class="gdr-piano">
-        Note che ne citano altre nel testo, senza una relazione. Il legame scelto vale anche nella direzione opposta.
+        Note che ne citano altre nel testo, senza una relazione. Il legame scelto vale anche nella direzione opposta. In
+        evidenza quello suggerito dal testo.
       </p>
-      {note.slice(0, quante).map((n) => (
+      {proposti > 0 && (
+        <button class="gdr-inizio" onClick={() => void p.legami.accettaProposti(viste)}>
+          <Icona nome="check-check" /> Applica i legami in evidenza <small>{proposti}</small>
+        </button>
+      )}
+      {viste.map((n) => (
         <section key={n.file.path}>
           <h3>
             <button

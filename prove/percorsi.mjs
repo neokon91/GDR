@@ -3599,6 +3599,41 @@ prova("un'avventura comincia quando entra in sessione, e chi muore al tavolo si 
   await attendi(900);
 });
 
+prova("la frase suggerisce i legami, e si applicano tutti insieme", async () => {
+  const { dentro, qui, leggi, attendi, pagina } = o;
+  await dentro(async (n) => {
+    const scrivi = async (tipo, nome, testo) => {
+      const f = await n.note.crea(tipo, nome);
+      await app.vault.append(f, `\n${testo}\n`);
+    };
+    await scrivi("personaggio", "Ersilia Granaio", "Governatrice. Rivale della [[Lega dei Pesi]].");
+    await scrivi("fazione", "Lega dei Pesi", "La guida [[Tullio Stadera]].");
+    await scrivi("personaggio", "Tullio Stadera", "Fratello di [[Ersilia Granaio]].");
+  });
+  await attendi(1800);
+  await dentro((n) => n.gestione.apri({ che: "citate" }));
+  await attendi(1500);
+  await qui(".gdr-colonna-note section", { hasText: "Ersilia Granaio" })
+    .locator("button.mod-cta", { hasText: "Nemico di" })
+    .first()
+    .waitFor();
+  await qui("button", { hasText: "Applica i legami in evidenza" }).click();
+  await pagina.locator(".notice", { hasText: "collegament" }).first().waitFor();
+  await attendi(1500);
+  assert.match(await leggi("Personaggi/Ersilia Granaio.md"), /nemico_di:\n\s+- "\[\[Lega dei Pesi\]\]"/);
+  assert.match(await leggi("Personaggi/Tullio Stadera.md"), /guida:\n\s+- "\[\[Lega dei Pesi\]\]"/);
+  assert.match(await leggi("Personaggi/Tullio Stadera.md"), /parente_di:\n\s+- "\[\[Ersilia Granaio\]\]"/);
+  // Un solo passo indietro li toglie tutti.
+  await dentro((n) => n.annulla.ultima());
+  await attendi(1500);
+  assert.doesNotMatch(await leggi("Personaggi/Ersilia Granaio.md"), /nemico_di/);
+  await dentro(async () => {
+    for (const f of ["Personaggi/Ersilia Granaio", "Fazioni/Lega dei Pesi", "Personaggi/Tullio Stadera"])
+      await app.vault.delete(app.vault.getFileByPath(`${f}.md`));
+  });
+  await attendi(900);
+});
+
 prova("in una campagna lunga niente si perde per strada", async () => {
   const { dentro, qui, leggi, attendi, nota, pagina } = o;
   await dentro(async (n) => {

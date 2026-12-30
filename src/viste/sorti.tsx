@@ -6,6 +6,8 @@ import { LinkNota, Sezione } from "./comuni";
 
 /** Chi è morto, preso o sparito secondo quello che si è giocato: un clic lo scrive nella sua nota. */
 export function Sorti({ p, path, righe }: { p: Nucleo; path: string; righe: string[] }) {
+  const sessione = p.indice.nota(path),
+    avventura = sessione && p.avventure.di(sessione)?.file.path;
   const viste = new Set<string>();
   const trovate = righe.flatMap((riga) =>
     sorti(riga).flatMap(({ link, opzione }) => {
@@ -18,9 +20,20 @@ export function Sorti({ p, path, righe }: { p: Nucleo; path: string; righe: stri
       return [{ nota, campo, stato }];
     }),
   );
-  if (!trovate.length) return null;
+  // L'ultima missione si è chiusa stasera: l'esito dell'avventura si scrive finché è fresco.
+  const daChiudere = p.avventure.inCorso().filter((a) => a.file.path === avventura && p.avventure.daChiudere(a));
+  if (!trovate.length && !daChiudere.length) return null;
   return (
     <Sezione p={p} titolo="Stato da aggiornare">
+      {daChiudere.map((a) => (
+        <div key={a.file.path} class="gdr-riga">
+          <LinkNota p={p} nota={a} da={path} />
+          <span class="gdr-piano">Missioni concluse.</span>
+          <button class="gdr-piccolo" onClick={() => void p.note.apri(a.file)}>
+            Indica l'esito
+          </button>
+        </div>
+      ))}
       {trovate.map(({ nota, campo, stato }) => (
         <div key={nota.file.path + stato} class="gdr-riga">
           <LinkNota p={p} nota={nota} da={path} />

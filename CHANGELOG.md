@@ -6,6 +6,10 @@ In preparazione.
 
 **Novità**
 
+- Citazioni da collegare: la relazione suggerita dalla frase, per esempio «vi comanda» o «rivale di», è in evidenza. «Applica i legami in evidenza» le assegna tutte insieme.
+- Scontri: gli avversari senza grado di sfida ricevono le statistiche direttamente dalla scheda dello scontro; chi risulta morto è segnalato.
+- Pannello sulla mappa: «Posa il gruppo sulla mappa». Alla chiusura della sessione è segnalata l'avventura con tutte le missioni concluse.
+- Catalogo: se la ricerca non dà risultati sono proposti i nomi simili.
 - Chiusura della sessione: se un appunto indica che un personaggio è morto, catturato o scomparso, oppure che una fazione si è sciolta, «Stato da aggiornare» propone di riportarlo nella nota.
 - Un'avventura risulta in corso da quando è aggiunta a una sessione, o da quando il gruppo ne accetta una missione.
 - Creazione dei personaggi: «Crea e aggiungi un altro», per preparare il gruppo in un solo passaggio. Classe, specie e livello compaiono in testa alla scheda.

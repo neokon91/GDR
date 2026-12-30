@@ -3,7 +3,8 @@ import { FinestraAzioni } from "../finestre/azioni";
 import type Nucleo from "../main";
 import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
-import { numero, type Dati } from "../cuore/valori";
+import { nonCePiu } from "../cuore/conseguenze";
+import { numero, testo, type Dati } from "../cuore/valori";
 import { Campi } from "./campi";
 import { ChiArriva } from "./chi-arriva";
 import { Turni } from "./turni";
@@ -167,6 +168,7 @@ function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente;
             path={path}
           />
         )}
+        {suaNota && nonCePiu(suaNota.fm.stato) && <small class="gdr-errore">{testo(suaNota.fm.stato)}</small>}
         {!voce && !c.nota && (
           <button
             class="gdr-lieve gdr-piccolo gdr-inizio"

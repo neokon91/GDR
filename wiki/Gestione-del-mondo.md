@@ -7,7 +7,7 @@ La gestione del mondo riunisce in una schermata la creazione, la compilazione e 
 La colonna di sinistra elenca i tipi di nota con il numero e la completezza media. In fondo, i «Controlli» raccolgono quanto richiede attenzione:
 
 - **Nominate, da creare:** nomi scritti tra `[[ ]]` che non hanno una nota. Scegliendo il tipo, la nota viene creata e aperta per la compilazione.
-- **Citate, da collegare:** note che ne citano altre nel testo senza una relazione. Le relazioni possibili si scelgono dall'elenco.
+- **Citate, da collegare:** note che ne citano altre nel testo senza una relazione. Le relazioni possibili si scelgono dall'elenco; quella suggerita dal testo («vi comanda», «rivale di», «ha sede a») è in evidenza. «Applica i legami in evidenza» le assegna tutte in una volta e si annulla in un solo passaggio.
 - **Date da verificare:** date che si contraddicono.
 - **Elementi mancanti:** per esempio missioni senza committente, fazioni senza obiettivo o indagini con pochi indizi.
 

@@ -93,6 +93,19 @@ export function alPlurale(a: string, b: string): boolean {
   return x === y;
 }
 
+/** Fra questi nomi, chi somiglia a quello scritto: «capitano dei banditi» trova «Capo dei Banditi». */
+export function simili(nomi: string[], scritto: string): string[] {
+  // Bastano le radici delle parole: plurali e preposizioni non contano.
+  const radici = piano(scritto)
+    .split(/[^\p{L}]+/u)
+    .filter((x) => x.length > 2 && !/^(del|dei|degli|dell|della|delle|con|per|uno|una|gli)$/.test(x))
+    .map((x) => (x.length > 4 ? x.slice(0, -1) : x));
+  if (!radici.length) return [];
+  const quante = (n: string) => radici.filter((r) => piano(n).includes(r)).length,
+    dista = (n: string) => Math.abs(n.length - scritto.length);
+  return [...new Set(nomi)].filter(quante).sort((a, b) => quante(b) - quante(a) || dista(a) - dista(b));
+}
+
 /** Le voci che contengono ogni parola cercata, prima quelle il cui nome comincia così. */
 export function cerca(voci: Voce[], q: string, genere = "", quante = 50): Voce[] {
   const parole = piano(q).split(/\s+/).filter(Boolean),
