@@ -6,6 +6,7 @@ In preparazione.
 
 **Novità**
 
+- «Modalità app»: il menu del mondo prende il posto dell'elenco dei file, con ricerca, schermate e note per tipo. La barra di stato e gli altri strumenti di Obsidian non necessari sono nascosti. È attiva nei mondi nuovi; negli altri si attiva dalle impostazioni.
 - «Gestione del mondo»: una schermata per creare, completare e ordinare le note. Mostra i tipi con la loro completezza, l'elenco con filtri e la scheda da compilare, con passaggio diretto alla nota successiva. Riunisce i controlli prima nella Home, i nomi citati senza una nota, le citazioni ancora senza relazione e le date da verificare.
 - Operazioni su più note: genere, collegamento e profilo si assegnano a tutte quelle selezionate, con un solo annullamento.
 - Etichette del profilo: le combinazioni di assi ricevono un nome, per esempio «potere occulto» o «regia nell'ombra», con i valori da cui deriva e una domanda. Diventano anche tag nel ramo `profilo/`, disattivabili dalle impostazioni.

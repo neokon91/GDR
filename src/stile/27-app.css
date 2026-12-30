@@ -1,0 +1,109 @@
+/* MODALITÀ APP. Nasconde, non toglie: tutto quello che manca qui torna spegnendo l'impostazione. Su Windows e Linux i bottoni
+   della finestra stanno nella riga delle schede, che perciò resta. */
+.gdr-app:not(.is-mobile) :is(.workspace-ribbon, .status-bar),
+.gdr-app .mod-left-split :is(.workspace-tab-header-container-inner, .workspace-sidedock-vault-profile),
+.gdr-app .mod-root :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list),
+.gdr-app:not(.is-mobile) .sidebar-toggle-button.mod-right,
+.gdr-app:not(.is-mobile)
+  .workspace-leaf-content:is([data-type="gdr-home"], [data-type="gdr-gestione"], [data-type="gdr-naviga"])
+  > .view-header {
+  /* Obsidian le mostra con regole più lunghe di queste. */
+  display: none !important;
+}
+.gdr-app .mod-left-split .workspace-tab-header-container {
+  border-bottom: 0;
+}
+.gdr-app .workspace-leaf-content[data-type="gdr-naviga"] > .view-content {
+  padding: 0;
+}
+
+.gdr.gdr-naviga {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  min-height: 100%;
+  padding: var(--size-4-2) var(--size-4-3) 0;
+}
+.gdr-naviga > header {
+  display: grid;
+  padding: 0 var(--size-4-2);
+}
+.gdr-naviga > header > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--gdr-carattere);
+  font-size: var(--h2-size);
+  font-weight: var(--font-medium);
+  line-height: 1.2;
+}
+.gdr-naviga > input {
+  width: 100%;
+  background: var(--background-primary);
+}
+.gdr-naviga > nav {
+  display: grid;
+}
+.gdr-naviga ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gdr-naviga ul ul {
+  margin-inline-start: 1.05rem;
+  padding-inline-start: var(--size-4-2);
+  border-inline-start: 1px solid var(--gdr-bordo);
+}
+.gdr-naviga li {
+  min-width: 0;
+  margin: 0;
+}
+.gdr .gdr-note-menu h2 {
+  margin: var(--size-4-2) 0 var(--size-2-1);
+  padding: 0 var(--size-4-2);
+  border: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.gdr button.gdr-voce-menu {
+  display: flex;
+  justify-content: start;
+  gap: var(--size-4-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--size-4-1) var(--size-4-2);
+  color: var(--text-normal);
+}
+.gdr-voce-menu > span:not(.gdr-icona) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gdr-voce-menu > small {
+  margin-inline-start: auto;
+}
+.gdr button.gdr-voce-menu[aria-current="page"] {
+  background: color-mix(in srgb, var(--gdr-accento) 16%, transparent);
+  font-weight: var(--font-medium);
+}
+.gdr-ramo-menu {
+  display: flex;
+  align-items: center;
+}
+.gdr-ramo-menu .gdr-voce-menu > .gdr-icona {
+  color: var(--gdr-tinta, var(--text-muted));
+}
+.gdr-naviga > footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--gdr-bordo);
+  background: var(--background-secondary);
+}
+.gdr-naviga > footer > .gdr-x {
+  --icon-size: var(--icon-m);
+  padding: var(--size-4-1);
+}

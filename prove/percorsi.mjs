@@ -51,6 +51,31 @@ prova("il primo avvio crea un mondo già collegato", async () => {
   assert.match(await leggi("Personaggi/Mara.md"), /si_trova_in:\n\s+- "\[\[Aster\]\]"/);
 });
 
+prova("la modalità app mette il menu del mondo al posto dei file, e si toglie senza lasciare tracce", async () => {
+  const { dentro, pagina, attendi } = o;
+  const menu = pagina.locator(".gdr-naviga"),
+    nastro = pagina.locator(".workspace-ribbon").first();
+  // Un mondo nuovo comincia già così.
+  assert.ok(await menu.isVisible());
+  assert.ok(!(await nastro.isVisible()));
+  await menu.locator(".gdr-ramo-menu button", { hasText: "Luoghi" }).click();
+  await menu.locator("button", { hasText: "Aster" }).click();
+  await attendi(900);
+  assert.equal(await dentro(() => app.workspace.getActiveFile().path), "Luoghi/Aster.md");
+  assert.equal(await menu.locator('[aria-current="page"]').innerText(), "Aster");
+  await menu.locator("input").fill("mar");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.equal(await dentro(() => app.workspace.getActiveFile().path), "Personaggi/Mara.md");
+  await dentro((n) => n.interfaccia.cambia(false));
+  await attendi(700);
+  assert.equal(await menu.count(), 0);
+  assert.ok(await nastro.isVisible());
+  assert.ok(await pagina.locator(".nav-files-container").first().isVisible());
+  await dentro((n) => n.interfaccia.cambia(true));
+  await attendi(500);
+});
+
 prova("chi costruisce solo il mondo ha una Home senza tavolo, che torna quando si gioca", async () => {
   const { dentro, qui, attendi } = o;
   const prima = await dentro(async (n) => {

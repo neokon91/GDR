@@ -147,6 +147,12 @@ export class Impostazioni extends PluginSettingTab {
         .setDesc(k.descrizione + " La disattivazione non elimina le note.")
         .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
     new Setting(el).setName("Aspetto").setHeading();
+    new Setting(el)
+      .setName("Modalità app")
+      .setDesc(
+        "Il menu del mondo prende il posto dell'elenco dei file e gli strumenti di Obsidian non necessari sono nascosti. Nessuna funzione viene disattivata.",
+      )
+      .addToggle((t) => t.setValue(p.dati.app).onChange((v) => void p.interfaccia.cambia(v)));
     new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
       t.setValue(p.dati.homeAllAvvio).onChange((v) => {
         p.dati.homeAllAvvio = v;

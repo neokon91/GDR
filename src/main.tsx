@@ -70,7 +70,9 @@ import { BLOCCHI } from "./viste/blocchi";
 import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
 import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
+import { Interfaccia, VISTA_NAVIGA } from "./servizi/interfaccia";
 import { VistaGestione } from "./viste/gestione";
+import { VistaNaviga } from "./viste/naviga";
 import { VISTA_HOME, VistaHome } from "./viste/home";
 
 type DatiPlugin = {
@@ -80,6 +82,8 @@ type DatiPlugin = {
   soloMondo: boolean;
   /** Le etichette del profilo diventano tag della nota. */
   tagProfilo: boolean;
+  /** Modalità app: il menu del mondo al posto degli strumenti di Obsidian. */
+  app: boolean;
   homeAllAvvio: boolean;
   pacchetti: string[];
   /** I conti alla rovescia in corso, in minuti veri. */
@@ -148,6 +152,7 @@ export default class Nucleo extends Plugin {
     primiPassi: false,
     soloMondo: false,
     tagProfilo: true,
+    app: false,
     aspettoSito: "pergamena",
     antico: true,
     meteo: { giorno: -1, giro: 0 },
@@ -207,6 +212,7 @@ export default class Nucleo extends Plugin {
   scene = new Scene(this);
   profili = new Profili(this);
   gestione = new GestioneMondo(this);
+  interfaccia = new Interfaccia(this);
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
 
@@ -236,6 +242,7 @@ export default class Nucleo extends Plugin {
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.registerView(VISTA_GESTIONE, (leaf) => new VistaGestione(leaf, this));
+    this.registerView(VISTA_NAVIGA, (leaf) => new VistaNaviga(leaf, this));
     this.registerView(VISTA_PLATEA, (leaf) => new VistaPlatea(leaf, this));
     this.addRibbonIcon("house", "Home del mondo", () => void this.apriHome());
     this.addRibbonIcon("library-big", "Gestione del mondo", () => void this.gestione.apri());
@@ -328,11 +335,15 @@ export default class Nucleo extends Plugin {
       this.pronto = true;
       this.agganci.presto();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
+      await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE]);
+      await this.interfaccia.applica();
+      this.registerEvent(this.app.workspace.on("layout-change", () => this.interfaccia.maiVuota()));
     });
   }
   onunload() {
     this.atlas.chiudiRegia();
     this.atlas.togliMenu();
+    this.interfaccia.ferma();
     window.clearTimeout(this.attesa);
     this.agganci.ferma();
     this.manutenzione.ferma();
@@ -361,7 +372,7 @@ export default class Nucleo extends Plugin {
   /** Il collegamento da mettere sul telefono: `obsidian://gdr?vault=…&apri=appunto`. */
   collegamento = (che: string): string =>
     `obsidian://gdr?vault=${encodeURIComponent(this.app.vault.getName())}&apri=${che}`;
-  private async sessioneInCorso(fase?: Fase) {
+  async sessioneInCorso(fase?: Fase) {
     const s = this.indice.ultimaSessione();
     if (s && fase) this.sessioni.ricordaFase(s.file.path, fase);
     await (s ? this.note.apri(s.file) : this.sessioni.nuova());
@@ -376,6 +387,7 @@ export default class Nucleo extends Plugin {
       this.addCommand({ id, name, callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("gestione", "Apri la gestione del mondo", () => this.gestione.apri());
+    comando("app", "Modalità app: attiva o disattiva", () => this.interfaccia.cambia(!this.dati.app));
     comando("crea", "Crea una nota", () => this.finestraCrea());
     comando("genera", "Generatori", () => new FinestraGenera(this).open());
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
@@ -596,6 +608,8 @@ export default class Nucleo extends Plugin {
     this.dati.mondo = r.mondo.trim();
     this.scegliGioco(r.gioco);
     this.dati.primiPassi = true;
+    // Un mondo nuovo comincia così; chi ne ha già uno lo sceglie.
+    this.dati.app = true;
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
     const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);
@@ -605,6 +619,7 @@ export default class Nucleo extends Plugin {
     const minaccia = { passi: 0, passi_totali: 6, coinvolge: [...link(luogo), ...link(chi)] };
     const guaio = await this.note.crea("evento", r.guaio, minaccia);
     await this.salva();
+    await this.interfaccia.applica();
     if (guaio ?? luogo ?? chi ?? gente) new Notice("Mondo creato. Le prime note sono già collegate tra loro.");
   }
 }

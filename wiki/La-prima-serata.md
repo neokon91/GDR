@@ -6,6 +6,12 @@ Nella Home di un mondo nuovo, il riquadro «Primi passi» propone lo stesso perc
 
 Chi usa il vault solo come enciclopedia può scegliere «Nessuno, solo worldbuilding» come sistema di gioco, alla creazione del mondo o in _Impostazioni → GDR Nucleo → Gioco_. La Home non mostra sessioni e gruppo finché non se ne crea uno.
 
+## Interfaccia
+
+Nei mondi nuovi è attiva la «Modalità app». Il menu del mondo occupa la barra laterale: in alto la ricerca, che crea anche le note mancanti; sotto, le schermate e le note divise per tipo. L'elenco dei file, la barra di stato e gli altri strumenti di Obsidian non necessari sono nascosti, non disattivati.
+
+L'icona in basso a destra nel menu ripristina l'interfaccia di Obsidian. La modalità si riattiva da «Impostazioni → GDR → Modalità app» o con il comando omonimo.
+
 ## 1. Creare le note
 
 Premere «Crea» nella Home, inserire un nome e scegliere il tipo. Per iniziare sono sufficienti un luogo, un personaggio che ci vive e un problema da risolvere, per esempio una missione o un'avventura.
