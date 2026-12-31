@@ -4,6 +4,7 @@ import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Breve, Contesto } from "./breve";
 import { Fondo, Scheda } from "./scheda";
+import { BloccoElenco } from "./filtrate";
 import { Esagoni } from "./esagoni";
 import { BloccoScene } from "./scene";
 import { Scontro } from "./scontro";
@@ -14,7 +15,7 @@ import { Tabella } from "./tabella";
 type Vista = (p: Nucleo, path: string, corpo: string) => ComponentChild;
 /** Un blocco che contiene YAML: se è rotto, la vista riceve l'errore. */
 const conDati =
-  (V: (props: { p: Nucleo; path: string; dati: Dati; errore: string }) => ComponentChild): Vista =>
+  (V: (props: { p: Nucleo; path: string; dati: Dati; errore: string; corpo: string }) => ComponentChild): Vista =>
   (p, path, corpo) => {
     let dati: Dati = {};
     let errore = "";
@@ -23,7 +24,7 @@ const conDati =
     } catch (e) {
       errore = (e as Error).message;
     }
-    return <V p={p} path={path} dati={dati} errore={errore} />;
+    return <V p={p} path={path} dati={dati} errore={errore} corpo={corpo} />;
   };
 
 /** Che cosa disegna ogni blocco ```gdr-…```. */
@@ -36,4 +37,5 @@ export const BLOCCHI: Record<string, Vista> = {
   stanze: conDati(Stanze),
   scene: conDati(BloccoScene),
   esagoni: conDati(Esagoni),
+  elenco: conDati(BloccoElenco),
 };

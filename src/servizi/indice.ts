@@ -59,7 +59,10 @@ export class Indice {
     /** La campagna che si gioca, e la sua data. */
     private gioco: () => { campagna: string; oggi: string } = () => ({ campagna: "", oggi: "" }),
   ) {}
+  /** Cambia ogni volta che il mondo cambia: chi tiene da parte un conto sa quando rifarlo. */
+  lettura = 0;
   scaduto() {
+    this.lettura++;
     this.memoria = null;
   }
 

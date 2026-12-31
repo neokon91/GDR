@@ -224,3 +224,36 @@
   /* Non `anywhere`: su uno schermo stretto spezzerebbe anche le parole corte. */
   overflow-wrap: break-word;
 }
+
+/* Il filtro e la sua tabella, nella gestione e nelle note. */
+.gdr-filtro {
+  display: grid;
+  gap: var(--size-4-2);
+}
+.gdr-condizione > b {
+  font-weight: var(--font-medium);
+}
+.gdr-filtro-numero {
+  width: 5rem;
+}
+.gdr .gdr-risposte thead button {
+  padding-inline-start: 0;
+}
+.gdr-intestazione {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.gdr .gdr-risposte tbody tr > * {
+  min-width: 7rem;
+  vertical-align: baseline;
+}
+.gdr-blocco-elenco {
+  display: grid;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3) var(--size-4-4);
+  background: var(--gdr-pannello);
+  border: 1px solid var(--gdr-bordo);
+  border-radius: var(--radius-l);
+  font-size: var(--font-text-size);
+}

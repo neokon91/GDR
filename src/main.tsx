@@ -11,6 +11,7 @@ import { FinestraCreazione } from "./finestre/creazione";
 import { FinestraProprio } from "./finestre/proprio";
 import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
+import { Elenchi, type FiltroSalvato } from "./servizi/elenchi";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
 import { Copertine } from "./servizi/copertine";
@@ -105,6 +106,8 @@ type DatiPlugin = {
   sistemate: string[];
   /** Dove nascono le note di un tipo, quando la sua cartella ha cambiato nome o posto. */
   cartelle: Record<string, string>;
+  /** I filtri salvati nella gestione del mondo. */
+  filtri: FiltroSalvato[];
   /** L'ultimo catalogo di cui si è già detto che è vecchio. */
   avvisato: string;
   /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
@@ -149,6 +152,7 @@ export default class Nucleo extends Plugin {
     tabelle: 0,
     modelli: {},
     cartelle: {},
+    filtri: [],
     sistemate: [],
     avvisato: "",
     raccolta: "",
@@ -179,6 +183,7 @@ export default class Nucleo extends Plugin {
   note = new Note(this);
   annulla = new Annulla(this);
   eredita = new Eredita(this);
+  elenchi = new Elenchi(this);
   campagne = new Campagne(this);
   cassa = new Cassa(this);
   chiusure = new Chiusure(this);
@@ -451,6 +456,11 @@ export default class Nucleo extends Plugin {
       }),
     );
     this.addCommand({
+      id: "elenco",
+      name: "Inserisci un elenco filtrato",
+      editorCallback: (editor) => editor.replaceSelection("\n```gdr-elenco\n```\n"),
+    });
+    this.addCommand({
       id: "regia",
       name: "Apri la sessione sulla mappa di Atlas",
       checkCallback: (prova) => {
@@ -648,8 +658,12 @@ export default class Nucleo extends Plugin {
     this.scegliGioco(r.gioco);
     this.dati.primiPassi = true;
     // Un mondo nuovo comincia così; chi ne ha già uno lo sceglie.
-    this.dati.app = true;
-    this.dati.tema = TEMA_INIZIALE;
+    // In un vault che ha già altre note l'aspetto di Obsidian resta quello di prima: lì non si viene solo per il mondo.
+    const nuovo = !this.app.vault
+      .getMarkdownFiles()
+      .some((f) => f.path !== "Leggimi.md" && !f.path.startsWith("_gdr/"));
+    this.dati.app = nuovo;
+    this.dati.tema = nuovo ? TEMA_INIZIALE : "";
     this.vesti();
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
     // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.

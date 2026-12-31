@@ -37,7 +37,7 @@ export async function apri(esistente = "") {
   // Il giorno in cui esce un Atlas nuovo il suo avviso coprirebbe i pulsanti: le prove non devono dipendere da questo.
   const suo = join(vault, ".obsidian", "plugins", "atlas-vtt", "data.json"),
     impostazioni = existsSync(suo) ? JSON.parse(readFileSync(suo, "utf8")) : {};
-  writeFileSync(suo, JSON.stringify({ ...impostazioni, checkForUpdates: false }));
+  if (existsSync(join(suo, ".."))) writeFileSync(suo, JSON.stringify({ ...impostazioni, checkForUpdates: false }));
   mkdirSync(join(lavoro, "cfg", "obsidian"), { recursive: true });
   writeFileSync(
     join(lavoro, "cfg", "obsidian", "obsidian.json"),

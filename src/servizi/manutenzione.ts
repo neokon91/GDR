@@ -33,12 +33,14 @@ export class Manutenzione {
     const { metadataCache: cache, vault } = this.p.app;
     const rinominati = [...this.coda].map(([prima, f]) => ({ f, prima, corto: prima.replace(/\.md$/, "") }));
     this.coda.clear();
+    const da = (path: string) => (dove: string) => {
+      const r = rinominati.find((x) => [x.prima, x.corto].some((y) => y === dove || y.endsWith(`/${dove}`)));
+      // Se il link porta ancora da qualche parte, è di un'altra nota con lo stesso nome: non si tocca.
+      return r && !cache.getFirstLinkpathDest(dove, path) ? cache.fileToLinktext(r.f, path) : null;
+    };
+    await this.p.elenchi.rinominate(da(""));
     for (const { file, fm } of this.p.indice.tutte()) {
-      const cambia = (dove: string) => {
-        const r = rinominati.find((x) => [x.prima, x.corto].some((y) => y === dove || y.endsWith(`/${dove}`)));
-        // Se il link porta ancora da qualche parte, è di un'altra nota con lo stesso nome: non si tocca.
-        return r && !cache.getFirstLinkpathDest(dove, file.path) ? cache.fileToLinktext(r.f, file.path) : null;
-      };
+      const cambia = da(file.path);
       if (cambiaValore(fm, cambia) !== fm)
         await this.p.note.aggiorna(file, (x) => {
           for (const [k, v] of Object.entries(x)) x[k] = cambiaValore(v, cambia);

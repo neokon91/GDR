@@ -116,7 +116,7 @@ export class Impostazioni extends PluginSettingTab {
       )
       .addDropdown((d) => {
         d.addOption("", "Nessuno");
-        d.addOption(SOLO_MONDO, "Nessuno, solo worldbuilding");
+        d.addOption(SOLO_MONDO, "Nessuno: solo worldbuilding");
         for (const m of p.config.moduli) d.addOption(m.id, m.nome);
         d.setValue(p.dati.soloMondo ? SOLO_MONDO : p.dati.gioco).onChange((v) => {
           p.scegliGioco(v);

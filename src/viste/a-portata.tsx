@@ -160,36 +160,38 @@ export function GruppoInBreve({ p, sullaMappa = false }: { p: Nucleo; sullaMappa
   if (!gruppo.length || !(conPf || colonne.length)) return null;
   return (
     <Sezione p={p} titolo="Il gruppo">
-      <table class="gdr-in-breve">
-        <thead>
-          <tr>
-            <th scope="col">Nome</th>
-            {conPf && <th scope="col">PF</th>}
-            {colonne.map((c) => (
-              <th key={c} scope="col">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {gruppo.map((n) => (
-            <tr key={n.file.path}>
-              <th scope="row">
-                <LinkNota p={p} nota={n} />
-              </th>
-              {conPf && (
-                <td>
-                  <Pf p={p} nota={n} />
-                </td>
-              )}
-              {p.master.valori(n).map((v, i) => (
-                <td key={i}>{v || <span class="gdr-piano">–</span>}</td>
+      <div class="gdr-scorre">
+        <table class="gdr-in-breve">
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              {conPf && <th scope="col">PF</th>}
+              {colonne.map((c) => (
+                <th key={c} scope="col">
+                  {c}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {gruppo.map((n) => (
+              <tr key={n.file.path}>
+                <th scope="row">
+                  <LinkNota p={p} nota={n} />
+                </th>
+                {conPf && (
+                  <td>
+                    <Pf p={p} nota={n} />
+                  </td>
+                )}
+                {p.master.valori(n).map((v, i) => (
+                  <td key={i}>{v || <span class="gdr-piano">–</span>}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {sullaMappa && (
         <button class="gdr-lieve gdr-piccolo" onClick={() => void p.atlas.gruppo(gruppo)}>
           <Icona nome="map-pin" /> Posa il gruppo sulla mappa

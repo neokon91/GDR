@@ -8,15 +8,18 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
 import { campiChiave, conTesto, LEGAMI, TESTO } from "../cuore/completezza";
 import type { IdTipo } from "../cuore/entita";
+import type { Filtro } from "../cuore/filtro";
 import { nomeFile, type Tipo } from "../cuore/modello";
 import { perNome, testo } from "../cuore/valori";
 import { daCompletare, FinestraCompleta, FinestraGenera } from "../finestre/genera";
+import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import { VISTA_GESTIONE, type Scelta, type Stato } from "../servizi/gestione";
 import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
 import { BottoneAnnulla, DateDubbie, Icona, LinkNota, Segreto, useMondo, Vista } from "./comuni";
+import { ComponiFiltro, quanteNote, TabellaFiltro } from "./filtrate";
 import { Citate, Nominate as NomiSenzaLink } from "./legami";
 import { useLink } from "./link";
 import { Riparo } from "./riparo";
@@ -95,7 +98,8 @@ function Gestione({ p }: { p: Nucleo }) {
     date = p.tempo.dubbi(),
     citate = tutte.filter((s) => s.citate),
     copie = p.integrita.copie(),
-    { rotte } = p.integrita;
+    { rotte } = p.integrita,
+    { salvati } = p.elenchi;
   const scegli = (scelta: Scelta) => {
     gestione.scelta = scelta;
     gestione.nota = "";
@@ -117,7 +121,8 @@ function Gestione({ p }: { p: Nucleo }) {
       (chiesta.che === "nominate" && !nominate.length) ||
       (chiesta.che === "citate" && !citate.length) ||
       (chiesta.che === "copie" && !copie.length) ||
-      (chiesta.che === "rotte" && !rotte.length)
+      (chiesta.che === "rotte" && !rotte.length) ||
+      (chiesta.che === "filtro" && !!chiesta.nome && !salvati.some((x) => x.nome === chiesta.nome))
         ? { che: "tutte" }
         : chiesta;
   const nota = gestione.nota ? indice.nota(gestione.nota) : null;
@@ -165,6 +170,21 @@ function Gestione({ p }: { p: Nucleo }) {
         </header>
         <nav class="gdr-colonna-tipi" aria-label="Tipi di nota e controlli">
           {voce({ che: "tutte" }, "layers", "Tutte le note", tutte.length, media(tutte))}
+          <section>
+            <h2>Filtri</h2>
+            {salvati.map((x) => (
+              <div key={x.nome}>
+                {voce({ che: "filtro", nome: x.nome }, "list-filter", x.nome, p.elenchi.note(x.filtro).length)}
+              </div>
+            ))}
+            <button
+              class="gdr-lieve gdr-ramo-gestione"
+              aria-pressed={scelta.che === "filtro" && !scelta.nome}
+              onClick={() => scegli({ che: "filtro", nome: "" })}
+            >
+              <Icona nome="plus" /> <span>Nuovo filtro</span>
+            </button>
+          </section>
           {famiglie.map((f) => (
             <section key={f}>
               <h2>{f}</h2>
@@ -214,6 +234,8 @@ function Gestione({ p }: { p: Nucleo }) {
             <Rotte p={p} />
           ) : scelta.che === "copie" ? (
             <Copie p={p} copie={copie} />
+          ) : scelta.che === "filtro" ? (
+            <Filtrate key={scelta.nome} p={p} nome={scelta.nome} vai={scegli} />
           ) : scelta.che === "date" ? (
             <DateDubbie p={p} dubbi={date} />
           ) : (
@@ -232,6 +254,10 @@ function Gestione({ p }: { p: Nucleo }) {
               controllo={scelta.che === "controllo"}
               aperta={nota}
               apri={apri}
+              filtra={() => {
+                gestione.bozze.set("", p.elenchi.nuovo(scelta.che === "tipo" ? scelta.id : ""));
+                scegli({ che: "filtro", nome: "" });
+              }}
             />
           )}
         </main>
@@ -246,7 +272,7 @@ const FILTRI = {
   complete: "Complete",
   sole: "Senza collegamenti",
 } as const;
-type Filtro = keyof typeof FILTRI;
+type Taglio = keyof typeof FILTRI;
 const ORDINI = { meno: "Meno complete", recenti: "Più recenti", nome: "A–Z", legate: "Più collegate" } as const;
 type Ordine = keyof typeof ORDINI;
 const PRIME = 60;
@@ -259,16 +285,17 @@ function Elenco(props: {
   controllo: boolean;
   aperta: Nota | null;
   apri: (path: string) => void;
+  filtra: () => void;
 }) {
-  const { p, stati, tipo, titolo, controllo, aperta, apri } = props;
+  const { p, stati, tipo, titolo, controllo, aperta, apri, filtra } = props;
   const [q, setQ] = useState(""),
-    [filtro, setFiltro] = useState<Filtro>("tutte"),
+    [filtro, setFiltro] = useState<Taglio>("tutte"),
     [genere, setGenere] = useState(""),
     [ordine, setOrdine] = useState<Ordine>(controllo ? "nome" : "recenti"),
     [quante, setQuante] = useState(PRIME),
     [scelte, setScelte] = useState<Set<string> | null>(null);
   const legate = (s: Stato) => p.indice.legami(s.nota).length;
-  const passa: Record<Filtro, (s: Stato) => boolean> = {
+  const passa: Record<Taglio, (s: Stato) => boolean> = {
     tutte: () => true,
     incomplete: p.gestione.daFinire,
     complete: (s) => s.quanto === 100,
@@ -297,9 +324,9 @@ function Elenco(props: {
         <Crea p={p} tipo={tipo} nome={q} fatto={(path) => (setQ(""), setFiltro("tutte"), apri(path))} scrive={setQ} />
         <div class="gdr-riga gdr-filtri">
           {Object.entries(FILTRI).map(([id, nome]) => {
-            const n = stati.filter(passa[id as Filtro]).length;
+            const n = stati.filter(passa[id as Taglio]).length;
             return n || id === filtro || id === "tutte" ? (
-              <button key={id} class="gdr-piccolo" aria-pressed={id === filtro} onClick={() => setFiltro(id as Filtro)}>
+              <button key={id} class="gdr-piccolo" aria-pressed={id === filtro} onClick={() => setFiltro(id as Taglio)}>
                 {nome} <small>{n}</small>
               </button>
             ) : null;
@@ -331,6 +358,9 @@ function Elenco(props: {
               </option>
             ))}
           </select>
+          <button class="gdr-lieve gdr-piccolo" onClick={filtra}>
+            <Icona nome="list-filter" /> Filtra per campo
+          </button>
           {tipo && viste.length > 1 && (
             <button
               class="gdr-lieve gdr-piccolo"
@@ -508,6 +538,78 @@ function Crea(props: {
         </>
       )}
     </form>
+  );
+}
+
+/** Un filtro, le note che rispondono, e dove lo si può portare. */
+function Filtrate({ p, nome, vai }: { p: Nucleo; nome: string; vai: (s: Scelta) => void }) {
+  const { elenchi, gestione } = p,
+    salvato = elenchi.salvati.find((x) => x.nome === nome)?.filtro;
+  const [f, setF] = useState<Filtro>(() => gestione.bozze.get(nome) ?? salvato ?? elenchi.nuovo("personaggio")),
+    [comeSiChiama, setNome] = useState(nome);
+  const cambia = (x: Filtro) => {
+    gestione.bozze.set(nome, x);
+    setF(x);
+  };
+  const diverso = !salvato || JSON.stringify(salvato) !== JSON.stringify(f) || comeSiChiama.trim() !== nome;
+  const salva = async () => {
+    const nuovo = comeSiChiama.trim();
+    if (!nuovo) return;
+    if (nome && nuovo !== nome) await elenchi.togli(nome);
+    await elenchi.salva(nuovo, f);
+    gestione.bozze.delete(nome);
+    vai({ che: "filtro", nome: nuovo });
+  };
+  return (
+    <section class="gdr-colonna-note" aria-label={nome || "Nuovo filtro"}>
+      <h2>{nome || "Nuovo filtro"}</h2>
+      <ComponiFiltro p={p} filtro={f} cambia={cambia} />
+      <form
+        class="gdr-riga"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void salva();
+        }}
+      >
+        <input
+          type="text"
+          aria-label="Nome del filtro"
+          placeholder="Nome, per ritrovarlo"
+          value={comeSiChiama}
+          onInput={(e) => setNome(e.currentTarget.value)}
+        />
+        <button type="submit" class="gdr-piccolo" disabled={!diverso || !comeSiChiama.trim()}>
+          Salva il filtro
+        </button>
+        <button
+          type="button"
+          class="gdr-piccolo"
+          onClick={() =>
+            new ScegliNota(p, new Set(p.config.modello.tipi.map((t) => t.id)), "", (n) => {
+              if (typeof n !== "string" && !eVoce(n)) void elenchi.inserisci(n.file, f);
+            }).open()
+          }
+        >
+          <Icona nome="file-plus-2" /> Inserisci in una nota
+        </button>
+        {nome && (
+          <button
+            type="button"
+            class="gdr-lieve gdr-piccolo"
+            onClick={() => {
+              gestione.bozze.delete(nome);
+              void elenchi.togli(nome).then(() => vai({ che: "tutte" }));
+            }}
+          >
+            Elimina
+          </button>
+        )}
+      </form>
+      <p class="gdr-piano" aria-live="polite">
+        {quanteNote(p, f, elenchi.note(f).length)}
+      </p>
+      <TabellaFiltro p={p} filtro={f} cambia={cambia} />
+    </section>
   );
 }
 

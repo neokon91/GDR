@@ -10,10 +10,13 @@ In preparazione.
 - Proprietà illeggibili: le note con un errore di scrittura nelle proprietà sono elencate con la riga e il motivo. Gli errori con una sola soluzione si correggono con un pulsante.
 - Sito dei giocatori: tre aspetti nuovi, Bosco, Abisso e Brace. Da telefono «Indice» resta in alto, l'elenco riprende dal punto in cui era stato lasciato e i gruppi lunghi si aprono a richiesta. La ricerca comprende anche i testi. Le mappe si aprono a tutta altezza e si scorrono con il dito, anche su iPhone.
 - Atlas VTT 0.26: token in tre dimensioni, modifica di più token insieme, salvataggi più sicuri. I personaggi del gruppo portati in Atlas compaiono tra i giocatori e hanno la vista sulla mappa.
+- Filtri: tabelle di note secondo più condizioni, su campi, relazioni in entrambe le direzioni, etichette e valori del gioco. Si salvano nella gestione del mondo o si inseriscono in una nota, dove restano aggiornate.
 - Creazione guidata: il cursore parte dal nome, «guer» diventa «Guerriero» e gli aumenti del background sono già proposti.
 
 **Correzioni**
 
+- Schermi stretti: la tabella del gruppo in «Gioca» e le statistiche dei personaggi non superano più la larghezza della pagina.
+- Vault esistenti: una nota personale con la proprietà `tipo` non impedisce più di creare il mondo, e l'aspetto di Obsidian resta invariato. La procedura è nella guida all'installazione.
 - Un file di impostazioni danneggiato non impedisce più l'avvio del plugin: sono ripristinate le ultime impostazioni valide.
 - Su due dispositivi, le impostazioni ricevute dall'altro sono lette subito. In precedenza potevano essere sovrascritte con quelle vecchie.
 - Un vault aperto su un dispositivo privo delle impostazioni del plugin riconosce il mondo esistente, invece di proporne la creazione.

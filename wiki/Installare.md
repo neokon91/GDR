@@ -14,6 +14,21 @@
 
 La lingua si imposta in _Impostazioni → Generale → Lingua_ e viene applicata anche ad Atlas VTT.
 
+## Vault esistente
+
+Si consiglia un vault separato per ogni mondo. Per usare GDR in un vault che contiene già altre note:
+
+1. Creare una copia di sicurezza della cartella del vault e chiudere Obsidian.
+2. Scaricare `gdr-aggiornamento` ed estrarlo nella cartella del vault. Contiene il plugin e il catalogo.
+3. Riaprire Obsidian e abilitare _GDR Nucleo_ in _Impostazioni → Plugin di terze parti_.
+4. Dalla Home, creare il mondo.
+
+Le note esistenti non vengono modificate e l'aspetto di Obsidian resta invariato; la «Modalità app» si attiva dalle impostazioni. Per aggiungere una nota al mondo: clic destro sul file, «Assegna un tipo». Il testo resta invariato e il file viene spostato nella cartella del tipo. Per nascondere le proprietà in cima alle note: _Impostazioni → Editor → Proprietà nel documento → Nascoste_.
+
+GDR riconosce le note dalla proprietà `tipo`. Una nota personale con un valore uguale a un tipo di GDR, per esempio `tipo: evento`, compare nel mondo: rinominare la proprietà per escluderla.
+
+[Atlas VTT](https://github.com/atlas-vtt/atlas-vtt) è facoltativo e si installa separatamente. Senza, restano disponibili tutte le funzioni tranne mappe, token e combattimento su mappa.
+
 ## Aggiornamento
 
 1. Creare una copia di sicurezza della cartella del vault.
@@ -23,7 +38,7 @@ La lingua si imposta in _Impostazioni → Generale → Lingua_ e viene applicata
 
 Il pacchetto contiene solo il plugin e il catalogo: note e impostazioni non vengono modificate. La disponibilità di nuove versioni si verifica in _Impostazioni → GDR Nucleo → Cerca aggiornamenti_.
 
-> Il pacchetto `gdr-vault` è destinato alle nuove installazioni e non va estratto in un vault esistente.
+> Il pacchetto `gdr-vault` è destinato alle nuove installazioni e non va estratto in un vault esistente: ne sostituirebbe le impostazioni.
 
 ## Aspetto
 

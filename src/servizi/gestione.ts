@@ -2,6 +2,7 @@
 import { quanto, tappe, type Tappa } from "../cuore/completezza";
 import { nonCePiu } from "../cuore/conseguenze";
 import type { IdTipo } from "../cuore/entita";
+import type { Filtro } from "../cuore/filtro";
 import type { Tipo } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -20,12 +21,16 @@ export type Scelta =
   | { che: "citate" }
   | { che: "copie" }
   | { che: "rotte" }
-  | { che: "date" };
+  | { che: "date" }
+  /** Un filtro salvato; senza nome, quello che si sta componendo. */
+  | { che: "filtro"; nome: string };
 
 export class Gestione {
   /** Quello che si stava guardando, finché Obsidian è acceso. */
   scelta: Scelta = { che: "tutte" };
   nota = "";
+  /** Il filtro che si sta componendo, per nome di quello da cui si è partiti. */
+  bozze = new Map<string, Filtro>();
   /** Quante volte ci si è arrivati da fuori con una scelta già fatta: la vista ci si porta. */
   arrivi = 0;
   /** L'oggetto cambia a ogni lettura dell'indice: quando non c'è più, il calcolo se ne va con lui. */

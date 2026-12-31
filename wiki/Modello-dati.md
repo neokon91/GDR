@@ -31,6 +31,7 @@ I blocchi con contenuto sono in YAML, a eccezione delle tabelle:
 | `gdr-scene`    | avventura e missione | `scene` (`scena`, `leggi`, `master`, `avversari`, `bottino`, `scontro`)                                                               |
 | `gdr-stanze`   | luogo                | `stanze` (`numero`, `nome`, `pianta`, `vista`, `nasconde`, `bottino`, `visitata`)                                                     |
 | `gdr-esagoni`  | luogo e mondo        | `terreno`, `km`, `caselle` (`luogo`, `testo`), `fiumi`, `vie` e i progressi del gruppo                                                |
+| `gdr-elenco`   | qualsiasi            | `tipo`, `dove` (`campo`, `come`, `valore`), `mostra`, `ordina`, `rovescia`                                                            |
 | `gdr-tabella`  | tabella, o qualsiasi | Una voce per riga                                                                                                                     |
 
 Proprietà di servizio più comuni:

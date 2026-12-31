@@ -82,6 +82,13 @@ export class Integrita {
       new Notice(`Impostazioni del mondo «${dati.mondo}» recuperate dalla copia nel vault.`, 8000);
       return;
     }
+    // `tipo` è una parola comune: in un vault personale può averla anche una ricetta. Le note di GDR hanno i suoi blocchi.
+    let nostre = !!indice.mondo();
+    for (const n of note) {
+      if (nostre) break;
+      nostre = (await app.vault.cachedRead(n.file)).includes("```gdr-");
+    }
+    if (!nostre) return;
     dati.mondo = note.find((n) => n.tipo === "mondo")?.nome ?? app.vault.getName();
     const gioco = config.moduli.find((m) => note.some((n) => Object.values(leggiGioco(n.fm, m, n.tipo)).some(pieno)));
     if (gioco) dati.gioco = gioco.id;

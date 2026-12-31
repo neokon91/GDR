@@ -120,7 +120,11 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
   // Obsidian mette il cursore sulla prima linguetta: qui si comincia dal nome.
   useEffect(() => {
     if (nota) return;
-    const t = window.setTimeout(() => campoNome.current?.focus(), 50);
+    const t = window.setTimeout(() => {
+      // Chi sta già scrivendo altrove non si sposta.
+      const scrive = activeDocument.activeElement?.matches("input, textarea, select");
+      if (!scrive) campoNome.current?.focus();
+    }, 50);
     return () => window.clearTimeout(t);
   }, []);
 

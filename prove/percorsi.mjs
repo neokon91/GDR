@@ -4013,6 +4013,57 @@ prova("ogni generatore produce una nota coi suoi campi, e una tabella si incolla
   assert.ok(esiti.includes("Niente") && esiti.every((x) => x === "Niente" || /^[1-4] lupi$/.test(x)), esiti.join());
 });
 
+prova("un filtro si compone, si salva e si porta in una nota, dove segue le relazioni e i cambi di nome", async () => {
+  const { dentro, pagina, attendi, nota, leggi } = o;
+  await dentro(async (n) => {
+    const porto = await n.note.crea("luogo", "Rada di vetro"),
+      molo = await n.note.crea("luogo", "Molo di vetro", { si_trova_in: [n.note.link(porto, "")] });
+    const sta = (f) => ({ si_trova_in: [n.note.link(f, "")] });
+    await n.note.crea("personaggio", "Barcaiola di vetro", { ambizione: 5, ruolo: "Barcaiola", ...sta(molo) });
+    await n.note.crea("personaggio", "Doganiere di vetro", { ambizione: 1, ruolo: "Doganiere", ...sta(porto) });
+    await n.gestione.apri();
+  });
+  await attendi(1500);
+  const vista = pagina.locator(".gdr-gestione:visible"),
+    scegli = async (t) => {
+      await pagina.locator(".prompt-input").fill(t);
+      await pagina.locator(".suggestion-item", { hasText: t }).first().click();
+    };
+  await vista.locator("button", { hasText: "Nuovo filtro" }).click();
+  await vista.locator("button", { hasText: "Aggiungi una condizione" }).click();
+  await scegli("Si trova in");
+  await vista.locator("button", { hasText: "scegli una nota" }).click();
+  await scegli("Rada di vetro");
+  // Chi sta al molo sta anche nella rada.
+  const righe = (dove) => dove.locator(".gdr-risposte tbody tr").allInnerTexts();
+  await vista.locator(".gdr-risposte tbody tr", { hasText: "Barcaiola di vetro" }).waitFor();
+  assert.equal((await righe(vista)).length, 2);
+  await vista.locator("button", { hasText: "Aggiungi una condizione" }).click();
+  await scegli("Rinuncia – Ambizione");
+  await vista.getByLabel("Valore di Rinuncia – Ambizione").selectOption("4");
+  await vista.locator(".gdr-risposte tbody tr", { hasText: "Doganiere" }).waitFor({ state: "detached" });
+  await vista.getByLabel("Nome del filtro").fill("Ambiziosi della rada");
+  await vista.locator("button", { hasText: "Salva il filtro" }).click();
+  await vista.locator(".gdr-ramo-gestione", { hasText: "Ambiziosi della rada" }).waitFor();
+  await vista.locator("button", { hasText: "Inserisci in una nota" }).click();
+  await scegli("Rada di vetro");
+  await attendi(1200);
+  await dentro((n) => app.fileManager.renameFile(n.note.file("Luoghi/Rada di vetro.md"), "Luoghi/Rada d'argento.md"));
+  await attendi(4000);
+  const file = "Luoghi/Rada d'argento.md";
+  assert.match(await leggi(file), /gdr-elenco[\s\S]*\[\[Rada d'argento\]\][\s\S]*gdr-legami/);
+  assert.match(await dentro((n) => JSON.stringify(n.dati.filtri)), /\[\[Rada d'argento\]\]/);
+  await nota("Rada d'argento");
+  const blocco = pagina.locator(".mod-active .gdr-blocco-elenco");
+  assert.deepEqual((await righe(blocco)).length, 1);
+  await blocco.locator("button", { hasText: "Modifica il filtro" }).click();
+  await blocco.getByLabel("Togli la condizione: Rinuncia – Ambizione").click();
+  await blocco.locator("button", { hasText: "Salva" }).click();
+  await blocco.locator(".gdr-risposte tbody tr", { hasText: "Doganiere" }).waitFor();
+  assert.doesNotMatch(await leggi(file), /campo: ambizione/);
+  await dentro((n) => n.elenchi.togli("Ambiziosi della rada"));
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

@@ -89,6 +89,7 @@
   break-inside: avoid;
 }
 .gdr-scorre {
+  min-width: 0;
   overflow-x: auto;
 }
 .gdr-numeri input {

@@ -4,7 +4,7 @@ Questa guida descrive il percorso dalla creazione delle prime note alla conclusi
 
 Nella Home di un mondo nuovo, il riquadro «Primi passi» propone lo stesso percorso: ogni voce apre la schermata corrispondente e risulta completata appena la nota esiste. «Nascondi» lo rimuove.
 
-Chi usa il vault solo come enciclopedia può scegliere «Nessuno, solo worldbuilding» come sistema di gioco, alla creazione del mondo o in _Impostazioni → GDR Nucleo → Gioco_. La Home non mostra sessioni e gruppo finché non se ne crea uno.
+Chi usa il vault solo come enciclopedia può scegliere «Nessuno: solo worldbuilding» come sistema di gioco, alla creazione del mondo o in _Impostazioni → GDR Nucleo → Gioco_. La Home non mostra sessioni e gruppo finché non se ne crea uno.
 
 ## Interfaccia
 

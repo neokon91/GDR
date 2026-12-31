@@ -57,8 +57,8 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
             new FinestraGioco(p, setGioco).open();
           }}
         >
-          <option value="">Nessuno</option>
-          <option value={SOLO_MONDO}>Nessuno, solo worldbuilding</option>
+          <option value="">Nessuno: sessioni senza regole</option>
+          <option value={SOLO_MONDO}>Nessuno: solo worldbuilding</option>
           {p.config.moduli.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}

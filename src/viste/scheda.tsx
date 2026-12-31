@@ -171,6 +171,12 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           },
         ]
       : []),
+    {
+      icona: "table",
+      titolo: "Elenco filtrato",
+      sotto: "Una tabella delle note che rispondono a certe condizioni, sempre aggiornata",
+      fai: () => void p.elenchi.inserisci(nota.file, p.elenchi.legateA(nota)),
+    },
     ...(p.esagoni.puo(nota) && !p.esagoni.ha(nota)
       ? [
           {
