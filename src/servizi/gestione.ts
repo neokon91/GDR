@@ -18,12 +18,16 @@ export type Scelta =
   | { che: "controllo"; titolo: string }
   | { che: "nominate" }
   | { che: "citate" }
+  | { che: "copie" }
+  | { che: "rotte" }
   | { che: "date" };
 
 export class Gestione {
   /** Quello che si stava guardando, finché Obsidian è acceso. */
   scelta: Scelta = { che: "tutte" };
   nota = "";
+  /** Quante volte ci si è arrivati da fuori con una scelta già fatta: la vista ci si porta. */
+  arrivi = 0;
   /** L'oggetto cambia a ogni lettura dell'indice: quando non c'è più, il calcolo se ne va con lui. */
   private stati = new WeakMap<Nota, Stato>();
   constructor(private p: Nucleo) {}
@@ -57,7 +61,10 @@ export class Gestione {
   daFinire = (s: Stato): boolean => s.quanto < 100 && !nonCePiu(s.nota.fm.stato);
 
   async apri(scelta?: Scelta, nota = "") {
-    if (scelta) this.scelta = scelta;
+    if (scelta) {
+      this.scelta = scelta;
+      this.arrivi++;
+    }
     if (nota) this.nota = nota;
     const { workspace } = this.p.app;
     const gia = workspace.getLeavesOfType(VISTA_GESTIONE)[0];

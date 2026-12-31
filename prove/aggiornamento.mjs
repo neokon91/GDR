@@ -69,6 +69,9 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     assert.ok(prima.length >= quante, `${prima.length} note`);
     const impostazioni = JSON.parse(readFileSync(join(vault, PLUGIN, "data.json"), "utf8"));
 
+    // Le note sono scritte con gli assi della 0.11: il vault lo dichiara, qualunque sia la versione pubblicata.
+    writeFileSync(join(vault, PLUGIN, "data.json"), JSON.stringify({ ...impostazioni, modello: 6 }));
+
     // Quello che c'è in `gdr-aggiornamento`.
     for (const f of ["main.js", "manifest.json", "styles.css"])
       cpSync(join("dist", "vault", PLUGIN, f), join(vault, PLUGIN, f));

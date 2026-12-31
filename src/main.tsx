@@ -70,6 +70,7 @@ import { BLOCCHI } from "./viste/blocchi";
 import { Vista } from "./viste/comuni";
 import { Riparo } from "./viste/riparo";
 import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
+import { Integrita } from "./servizi/integrita";
 import { segueIlClic } from "./servizi/cursore";
 import { Interfaccia, VISTA_NAVIGA } from "./servizi/interfaccia";
 import { TEMA_INIZIALE } from "./cuore/temi";
@@ -221,6 +222,7 @@ export default class Nucleo extends Plugin {
   interfaccia = new Interfaccia(this);
   atlas = new Atlas(this);
   manutenzione = new Manutenzione(this);
+  integrita = new Integrita(this);
 
   /** Cose che valgono solo a schermo: le note col gioco in modifica, il campo a cui ridare il cursore, le righe a metà. */
   schermo = {
@@ -242,7 +244,7 @@ export default class Nucleo extends Plugin {
   private pronto = false;
 
   async onload() {
-    this.dati = { ...this.dati, ...((await this.loadData()) as Partial<DatiPlugin> | null) };
+    this.dati = { ...this.dati, ...((await this.integrita.impostazioni()) as Partial<DatiPlugin> | null) };
     this.addSettingTab(new Impostazioni(this));
     this.tempoReale.riprendi();
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
@@ -268,7 +270,13 @@ export default class Nucleo extends Plugin {
     this.registerEvent(this.app.metadataCache.on("changed", (f) => this.scene.segui(f)));
     this.register(() => this.scene.ferma());
     this.register(() => this.profili.ferma());
-    this.registerEvent(this.app.metadataCache.on("resolved", () => this.cambiato()));
+    this.registerEvent(
+      this.app.metadataCache.on("resolved", () => {
+        this.cambiato();
+        // Su un dispositivo nuovo le note si leggono un po' alla volta: il mondo può comparire adesso.
+        if (this.pronto) void this.integrita.riconosci();
+      }),
+    );
     this.registerEvent(this.app.metadataCache.on("changed", () => this.contenutiPropri()));
     this.registerEvent(this.app.vault.on("delete", () => this.contenutiPropri()));
     this.registerEvent(
@@ -341,6 +349,9 @@ export default class Nucleo extends Plugin {
       this.app.workspace.detachLeavesOfType("gdr-master");
       this.pronto = true;
       this.agganci.presto();
+      this.integrita.presto();
+      await this.integrita.riconosci();
+      void this.integrita.custodisci();
       if (!this.dati.mondo || this.dati.homeAllAvvio) await this.apriHome();
       await this.interfaccia.risveglia([VISTA_HOME, VISTA_GESTIONE, "atlas-vtt-dashboard"]);
       await this.interfaccia.applica();
@@ -360,6 +371,7 @@ export default class Nucleo extends Plugin {
     window.clearTimeout(this.attesa);
     this.agganci.ferma();
     this.manutenzione.ferma();
+    this.integrita.ferma();
   }
 
   private presto = 0;
@@ -534,12 +546,22 @@ export default class Nucleo extends Plugin {
   cambiato() {
     this.indice.scaduto();
     this.agganci.scaduto();
-    if (this.pronto) this.agganci.presto();
+    if (this.pronto) {
+      this.agganci.presto();
+      this.integrita.presto();
+    }
     window.clearTimeout(this.attesa);
     this.attesa = window.setTimeout(() => this.avvisa(), 60);
   }
 
   // --- Impostazioni e altri plugin ---
+  /** Le impostazioni sono cambiate su un altro dispositivo: tenere quelle vecchie vorrebbe dire riscriverle al primo clic. */
+  async onExternalSettingsChange() {
+    this.dati = { ...this.dati, ...((await this.integrita.impostazioni()) as Partial<DatiPlugin> | null) };
+    await this.config.carica();
+    this.vesti();
+    if (this.interfaccia.accesa !== document.body.hasClass("gdr-app")) await this.interfaccia.applica();
+  }
   async salva() {
     await this.saveData(this.dati);
     this.cambiato();

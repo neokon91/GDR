@@ -40,4 +40,6 @@ Con lo stesso metodo si apre la sessione in corso. Un comando può aggiungere un
 
 ## Sincronizzazione
 
-Il vault è una cartella di file e può essere sincronizzato con Obsidian Sync o con un servizio equivalente. Prima di aprire Obsidian su un altro dispositivo occorre attendere il completamento della sincronizzazione, per evitare copie in conflitto della stessa nota.
+Il vault è una cartella di file e può essere sincronizzato con Obsidian Sync o con un servizio equivalente. Prima di aprire Obsidian su un altro dispositivo occorre attendere il completamento della sincronizzazione, per evitare copie in conflitto della stessa nota. Se ne compaiono, la Home le segnala e [[la gestione del mondo|Gestione-del-mondo]] permette di confrontarle con la nota.
+
+Con Obsidian Sync le impostazioni dei plugin si sincronizzano solo se la voce corrispondente è attiva. In caso contrario GDR riconosce comunque il mondo dalle note e recupera le impostazioni dalla copia conservata in `_gdr/copie`.

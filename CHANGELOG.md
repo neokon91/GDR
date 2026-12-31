@@ -1,5 +1,20 @@
 # Novità
 
+## 0.13.0
+
+In preparazione.
+
+**Novità**
+
+- Copie in conflitto: quando la sincronizzazione conserva due versioni di una nota, la copia non compare più come una seconda persona o un secondo luogo. La Home la segnala e una finestra confronta le due versioni, campo per campo.
+- Proprietà illeggibili: le note con un errore di scrittura nelle proprietà sono elencate con la riga e il motivo. Gli errori con una sola soluzione si correggono con un pulsante.
+
+**Correzioni**
+
+- Un file di impostazioni danneggiato non impedisce più l'avvio del plugin: sono ripristinate le ultime impostazioni valide.
+- Su due dispositivi, le impostazioni ricevute dall'altro sono lette subito. In precedenza potevano essere sovrascritte con quelle vecchie.
+- Un vault aperto su un dispositivo privo delle impostazioni del plugin riconosce il mondo esistente, invece di proporne la creazione.
+
 ## 0.12.0
 
 **Novità**

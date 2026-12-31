@@ -205,3 +205,22 @@
     background: none;
   }
 }
+.gdr-avviso {
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--color-orange);
+  border-radius: var(--gdr-raggio);
+}
+.gdr-avviso > .gdr-icona {
+  color: var(--color-orange);
+}
+.gdr-conflitto {
+  width: 100%;
+}
+.gdr-conflitto :is(th, td) {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-bottom: 1px solid var(--gdr-bordo);
+  text-align: start;
+  vertical-align: top;
+  /* Non `anywhere`: su uno schermo stretto spezzerebbe anche le parole corte. */
+  overflow-wrap: break-word;
+}

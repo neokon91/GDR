@@ -42,36 +42,49 @@ export async function apri(esistente = "") {
     join(lavoro, "cfg", "obsidian", "obsidian.json"),
     JSON.stringify({ vaults: { a1: { path: vault, ts: 1, open: true } } }),
   );
-  const processo = spawn(
-    "xvfb-run",
-    [
-      ...[
-        "-a",
-        "-s",
-        "-screen 0 1300x1000x24",
-        await programma(),
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        `--remote-debugging-port=${PORTA}`,
+  const lancia = async () =>
+    spawn(
+      "xvfb-run",
+      [
+        ...[
+          "-a",
+          "-s",
+          "-screen 0 1300x1000x24",
+          await programma(),
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          `--remote-debugging-port=${PORTA}`,
+        ],
+        ...["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
       ],
-      ...["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-    ],
-    { env: { ...process.env, XDG_CONFIG_HOME: join(lavoro, "cfg"), HOME: lavoro }, stdio: "ignore", detached: true },
-  );
-  const chiudi = async () => {
-    await browser?.close().catch(() => {});
+      { env: { ...process.env, XDG_CONFIG_HOME: join(lavoro, "cfg"), HOME: lavoro }, stdio: "ignore", detached: true },
+    );
+  let processo;
+  const uccidi = () => {
     try {
       process.kill(-processo.pid);
     } catch {
       /* si è già chiuso */
     }
+  };
+  const chiudi = async () => {
+    await browser?.close().catch(() => {});
+    uccidi();
     await new Promise((ok) => setTimeout(ok, 500));
     rmSync(lavoro, { recursive: true, force: true });
   };
   let browser;
-  for (let i = 0; i < 150 && !browser; i++) {
-    await new Promise((ok) => setTimeout(ok, 1000));
-    browser = await chromium.connectOverCDP(`http://localhost:${PORTA}`).catch(() => undefined);
+  // Su una macchina carica lo schermo finto a volte non parte: si riprova da capo, invece di dare la colpa al vault.
+  for (let volta = 0; volta < 3 && !browser; volta++) {
+    if (processo) {
+      uccidi();
+      await new Promise((ok) => setTimeout(ok, 3000));
+    }
+    processo = await lancia();
+    for (let i = 0; i < 60 && !browser; i++) {
+      await new Promise((ok) => setTimeout(ok, 1000));
+      browser = await chromium.connectOverCDP(`http://localhost:${PORTA}`).catch(() => undefined);
+    }
   }
   if (!browser) {
     await chiudi();

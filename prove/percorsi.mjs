@@ -3608,6 +3608,65 @@ prova("un'avventura comincia quando entra in sessione, e chi muore al tavolo si 
   await attendi(900);
 });
 
+prova("copie in conflitto, proprietà rotte e impostazioni rovinate si vedono e si rimediano", async () => {
+  const { dentro, qui, leggi, attendi, pagina } = o;
+  const copia = "Personaggi/Tolo Remo.sync-conflict-20261231-101500-ABCDEFG.md";
+  await dentro(async (n, path) => {
+    const f = await n.note.crea("personaggio", "Tolo Remo", { voce: "roca" });
+    const testo = await app.vault.read(f);
+    await app.vault.create(path, `${testo.replace(/voce: .*/, "voce: bassa\nmotto: Resta")}\nHa una barca.\n`);
+    await app.vault.create("Luoghi/Molo Rotto.md", "---\ntipo: luogo\nin_breve: Un molo: storto\n---\n\nTesto.\n");
+  }, copia);
+  await attendi(2500);
+  // La copia non è una seconda persona, e la nota rotta non è sparita in silenzio.
+  assert.equal(await dentro((n) => n.indice.tutte().filter((x) => x.nome.startsWith("Tolo Remo")).length), 1);
+  await dentro((n) => n.apriHome());
+  await attendi(700);
+  assert.match(await pagina.locator(".gdr-home .gdr-avviso").innerText(), /illeggibili: 1[\s\S]*conflitto: 1/);
+  await dentro((n) => n.gestione.apri({ che: "rotte" }));
+  await attendi(700);
+  assert.match(await qui(".gdr-colonna-note").innerText(), /Molo Rotto[\s\S]*riga 3: un valore contiene i due punti/);
+  await qui("button", { hasText: /^Correggi$/ }).click();
+  await attendi(2000);
+  assert.equal(await dentro((n) => n.indice.nota("Luoghi/Molo Rotto.md").fm.in_breve), "Un molo: storto");
+  await dentro((n) => n.gestione.apri({ che: "copie" }));
+  await attendi(700);
+  await qui("button", { hasText: "Confronta" }).click();
+  await pagina.locator(".modal tr", { hasText: "Resta" }).locator("button", { hasText: "Usa la copia" }).click();
+  await attendi(900);
+  await pagina.locator(".modal button", { hasText: "Aggiungi in fondo" }).click();
+  await attendi(900);
+  await pagina.locator(".modal button", { hasText: "elimina la copia" }).click();
+  await attendi(1500);
+  const tolo = await leggi("Personaggi/Tolo Remo.md");
+  assert.match(tolo, /voce: "?roca/);
+  assert.match(tolo, /motto: "?Resta/);
+  assert.match(tolo, /Ha una barca\.\n\n```gdr-legami/);
+  assert.equal(await dentro((n) => n.integrita.copie().length), 0);
+  // Un file di impostazioni a metà: tornano le ultime buone. Uno nuovo, da un altro dispositivo, si legge subito.
+  const dopo = await dentro(async (n) => {
+    const { adapter } = app.vault,
+      suo = `${n.manifest.dir}/data.json`;
+    await n.integrita.custodisci();
+    const prima = await adapter.read(suo);
+    await adapter.write(suo, prima.slice(0, 60));
+    const buone = await n.integrita.impostazioni();
+    await adapter.write(suo, JSON.stringify({ ...JSON.parse(prima), tema: "bosco" }));
+    await n.onExternalSettingsChange();
+    const tema = document.body.className;
+    await adapter.write(suo, prima);
+    await n.onExternalSettingsChange();
+    return { mondo: buone?.mondo, giusto: n.dati.mondo, tema };
+  });
+  assert.equal(dopo.mondo, dopo.giusto);
+  assert.match(dopo.tema, /gdr-tema-bosco/);
+  await dentro(async () => {
+    for (const f of ["Personaggi/Tolo Remo.md", "Luoghi/Molo Rotto.md"])
+      await app.vault.delete(app.vault.getFileByPath(f));
+  });
+  await attendi(900);
+});
+
 prova("la frase suggerisce i legami, e si applicano tutti insieme", async () => {
   const { dentro, qui, leggi, attendi, pagina } = o;
   await dentro(async (n) => {

@@ -1,5 +1,7 @@
 // GESTIONE DEL MONDO: a sinistra che cosa c'è e che cosa manca, al centro le note, a destra quella da compilare. Si crea,
 // si completa e si passa alla prossima senza aprire una scheda per volta.
+import { FinestraConflitto } from "../finestre/conflitto";
+import type { Copia } from "../servizi/integrita";
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -81,6 +83,9 @@ function Gestione({ p }: { p: Nucleo }) {
       if (!g || getComputedStyle(g).getPropertyValue("--gdr-affiancate").trim() === "1") return;
       g.querySelector(dove)?.scrollIntoView({ block: "start" });
     });
+  useEffect(() => {
+    if (gestione.arrivi) porta(gestione.nota ? ".gdr-colonna-scheda" : ".gdr-colonna-note");
+  }, [gestione.arrivi]);
   const tutte = gestione.tutte(),
     lacune = indice.daCompletare(
       (n) => p.qui.senzaNumeri(n),
@@ -88,7 +93,9 @@ function Gestione({ p }: { p: Nucleo }) {
     ),
     nominate = indice.daScrivere(),
     date = p.tempo.dubbi(),
-    citate = tutte.filter((s) => s.citate);
+    citate = tutte.filter((s) => s.citate),
+    copie = p.integrita.copie(),
+    { rotte } = p.integrita;
   const scegli = (scelta: Scelta) => {
     gestione.scelta = scelta;
     gestione.nota = "";
@@ -108,7 +115,9 @@ function Gestione({ p }: { p: Nucleo }) {
       (chiesta.che === "tipo" && !p.config.tipo(chiesta.id)) ||
       (chiesta.che === "date" && !date.length) ||
       (chiesta.che === "nominate" && !nominate.length) ||
-      (chiesta.che === "citate" && !citate.length)
+      (chiesta.che === "citate" && !citate.length) ||
+      (chiesta.che === "copie" && !copie.length) ||
+      (chiesta.che === "rotte" && !rotte.length)
         ? { che: "tutte" }
         : chiesta;
   const nota = gestione.nota ? indice.nota(gestione.nota) : null;
@@ -179,9 +188,11 @@ function Gestione({ p }: { p: Nucleo }) {
                 })}
             </section>
           ))}
-          {lacune.length + nominate.length + date.length + citate.length > 0 && (
+          {lacune.length + nominate.length + date.length + citate.length + copie.length + rotte.length > 0 && (
             <section>
               <h2>Controlli</h2>
+              {rotte.length > 0 && voce({ che: "rotte" }, "file-warning", "Proprietà illeggibili", rotte.length)}
+              {copie.length > 0 && voce({ che: "copie" }, "files", "Copie in conflitto", copie.length)}
               {nominate.length > 0 &&
                 voce({ che: "nominate" }, "file-question", "Nominate, da creare", nominate.length)}
               {citate.length > 0 && voce({ che: "citate" }, "link", "Citate, da collegare", citate.length)}
@@ -199,6 +210,10 @@ function Gestione({ p }: { p: Nucleo }) {
             <Nominate p={p} nomi={nominate.map((d) => d.nome)} apri={apri} />
           ) : scelta.che === "citate" ? (
             <DaCollegare p={p} note={citate.map((s) => s.nota)} apri={apri} />
+          ) : scelta.che === "rotte" ? (
+            <Rotte p={p} />
+          ) : scelta.che === "copie" ? (
+            <Copie p={p} copie={copie} />
           ) : scelta.che === "date" ? (
             <DateDubbie p={p} dubbi={date} />
           ) : (
@@ -569,6 +584,63 @@ function Nominate({ p, nomi, apri }: { p: Nucleo; nomi: string[]; apri: (path: s
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Le note che Obsidian non riesce a leggere: per il mondo, finché sono così, non ci sono. */
+function Rotte({ p }: { p: Nucleo }) {
+  return (
+    <section class="gdr-colonna-note" aria-label="Proprietà illeggibili">
+      <h2>Proprietà illeggibili</h2>
+      <p class="gdr-piano">
+        Le proprietà di queste note contengono un errore di scrittura. Finché non è corretto, le note non compaiono nel
+        mondo; il loro testo è intatto.
+      </p>
+      {p.integrita.rotte.map((r) => (
+        <div key={r.file.path} class="gdr-riga">
+          <strong>{r.file.basename}</strong>
+          <span>
+            riga {r.riga}: {r.motivo}
+          </span>
+          {r.corretta && (
+            <button class="mod-cta gdr-piccolo" onClick={() => void p.integrita.correggi(r.file)}>
+              Correggi
+            </button>
+          )}
+          {(["prima", "seconda"] as const).map(
+            (v, i) =>
+              r.versioni[i] !== undefined && (
+                <button key={v} class="gdr-piccolo" onClick={() => void p.integrita.correggi(r.file, v)}>
+                  Tieni «{r.versioni[i]!.slice(0, 40) || "niente"}»
+                </button>
+              ),
+          )}
+          <button class="gdr-piccolo" onClick={() => void p.integrita.apriTesto(r.file, r.riga)}>
+            Apri il testo
+          </button>
+        </div>
+      ))}
+    </section>
+  );
+}
+function Copie({ p, copie }: { p: Nucleo; copie: Copia[] }) {
+  return (
+    <section class="gdr-colonna-note" aria-label="Copie in conflitto">
+      <h2>Copie in conflitto</h2>
+      <p class="gdr-piano">
+        La stessa nota è stata modificata su due dispositivi e la sincronizzazione ne ha conservate entrambe le
+        versioni. Le copie non fanno parte del mondo finché non si sceglie quale tenere.
+      </p>
+      {copie.map((c) => (
+        <div key={c.copia.path} class="gdr-riga">
+          <strong>{c.originale.basename}</strong>
+          <small>{c.copia.basename}</small>
+          <button class="mod-cta gdr-piccolo" onClick={() => new FinestraConflitto(p, c).open()}>
+            Confronta
+          </button>
+        </div>
+      ))}
     </section>
   );
 }

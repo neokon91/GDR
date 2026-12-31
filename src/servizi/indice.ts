@@ -15,6 +15,7 @@ import type { IdTipo } from "../cuore/entita";
 import { delleNote } from "../cuore/campagne";
 import { piano } from "../cuore/catalogo";
 import { nonCePiu } from "../cuore/conseguenze";
+import { originaleDi } from "../cuore/integrita";
 import { lacune } from "../cuore/lacune";
 import { leggiOrologio, type Orologio, ogniQuantiAnni } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
@@ -73,6 +74,8 @@ export class Indice {
     const note = new Map<string, Nota>();
     for (const file of this.app.vault.getMarkdownFiles()) {
       if (file.path.startsWith("_gdr/")) continue;
+      // La copia di un conflitto direbbe due volte la stessa persona: si risolve dalla gestione.
+      if (originaleDi(file.path, (x) => !!this.app.vault.getFileByPath(x))) continue;
       const letta = this.app.metadataCache.getFileCache(file);
       const fm = letta ? (letta.frontmatter as Dati | undefined) : this.lette.get(file);
       this.lette.set(file, fm);

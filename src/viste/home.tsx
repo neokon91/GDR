@@ -161,8 +161,23 @@ function Home({ p }: { p: Nucleo }) {
       fai: () => new FinestraGiocatori(p).open(),
     },
   ];
+  // Una nota che non si legge, o doppia, è un problema da vedere subito: le altre mancanze possono aspettare.
+  const rotte = p.integrita.rotte.length,
+    copie = p.integrita.copie().length;
   return (
     <div class="gdr gdr-home">
+      {rotte + copie > 0 && (
+        <div class="gdr-riga gdr-avviso" role="status">
+          <Icona nome="triangle-alert" />
+          <span>
+            {rotte > 0 && `Note con proprietà illeggibili: ${rotte}. `}
+            {copie > 0 && `Copie in conflitto: ${copie}.`}
+          </span>
+          <button class="gdr-piccolo" onClick={() => void p.gestione.apri({ che: rotte ? "rotte" : "copie" })}>
+            Risolvi
+          </button>
+        </div>
+      )}
       <header class={copertina ? "gdr-con-copertina" : ""}>
         {copertina && (
           <div class="gdr-copertina" style={{ backgroundImage: `url("${copertina}")` }} aria-hidden="true" />
