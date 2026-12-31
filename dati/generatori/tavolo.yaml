@@ -6,6 +6,8 @@
 # - `campi` compila la scheda della nota creata dal risultato; `"*"` usa i suggerimenti di `spunti.yaml`.
 # - `[durezza>3]` all'inizio di una voce la limita ai profili compatibili, per i quali ha un peso maggiore. Il profilo è
 #   generato prima delle voci.
+# - Le condizioni `speranza`, `leggerezza`, `letalita`, `intrigo` e `sfumature` si riferiscono al tono della campagna o,
+#   in sua assenza, del mondo, e sono valide in tutti i generatori.
 # - `quanti` produce più risultati; tra più valori di `genere` ne viene scelto uno.
 # I generatori sono indipendenti dal gioco: le corrispondenze con il catalogo sono definite nei moduli, sotto
 # `generatori`.
@@ -56,6 +58,9 @@ persona:
       - denti d'oro, messi bene in mostra
       - vestiti sempre fradici, anche quando non piove
     modi:
+      - "[leggerezza>3] racconta aneddoti in cui muore sempre un mulo"
+      - "[leggerezza<3] misura le parole, come se costassero"
+      - "[intrigo>3] ripete quello che dite con una parola diversa"
       - parla piano e costringe gli altri ad avvicinarsi
       - finisce le frasi altrui, spesso sbagliando
       - conta le monete mentre ascolta
@@ -67,6 +72,11 @@ persona:
       - guarda la porta ogni pochi secondi
       - offre sempre qualcosa da mangiare
     vuole:
+      - "[speranza<3] arrivare a domani, e non pensa oltre"
+      - "[speranza>3] rimettere in piedi ciò che altri hanno lasciato cadere"
+      - "[leggerezza>3] vincere una gara che nessun altro sa di disputare"
+      - "[intrigo>3] sapere per chi lavorate davvero, prima di dire il proprio nome"
+      - "[sfumature>3] fare la cosa giusta, a spese di qualcun altro"
       - lasciare questo posto prima dell'inverno
       - ritrovare un fratello partito da anni
       - saldare un debito con {personaggio}
@@ -121,6 +131,9 @@ locanda:
       - Il Chiodo Storto
       - La Capra d'Argento
     atmosfera:
+      - "[speranza<3] metà delle sedie è finita nel camino, e nessuno chiede altro"
+      - "[speranza>3] un tavolo lungo, piatti in comune, posto per chiunque arrivi"
+      - "[leggerezza>3] un'oca gira fra i tavoli, e i clienti le cedono il passo"
       - soffitto basso, fumo denso, tutti si girano quando la porta si apre
       - tavoli lucidi e pochi clienti, troppo silenzio per l'ora
       - un camino enorme e un solo sgabello libero, accanto a uno sconosciuto
@@ -129,6 +142,9 @@ locanda:
       - reti e remi alle pareti, il vento passa dalle assi
       - candele ovunque, e neanche una finestra
     tensione:
+      - "[letalita>3] c'è una macchia sul pavimento, e due clienti in meno di ieri"
+      - "[intrigo>3] tre tavoli ascoltano il quarto, e il quarto lo sa"
+      - "[leggerezza>3] qualcuno ha scambiato le chiavi di tutte le stanze"
       - l'oste non ha ancora trovato chi ha ripulito la cassa
       - al piano di sopra c'è un ospite che nessuno ha visto uscire
       - due tavoli non si parlano da quando è morto il vecchio padrone
@@ -197,6 +213,10 @@ diceria:
   colonne:
     di: ["{personaggio}", "{luogo}", "{fazione}", "{personaggio}", "{luogo}"]
     che:
+      - "[speranza<3] {di}: chi è andato a vedere è tornato con i capelli bianchi"
+      - "[speranza>3] {di}: dopo anni, qualcuno ci ha riacceso le luci"
+      - "[leggerezza>3] {di}: c'è di mezzo un maiale, e tutti giurano di averlo visto"
+      - "[intrigo>3] {di}: le due versioni che girano sono state messe in giro dalla stessa persona"
       - "{di}: di notte c'è un gran movimento, e di giorno nessuno sa niente"
       - "chi ha avuto a che fare con {di} ha smesso di parlarne tutto d'un colpo"
       - "qualcuno paga bene per notizie su {di}"
@@ -225,12 +245,16 @@ incontro:
       - "{creatura}"
       - "{personaggio}"
       - un mercante con un carro troppo pesante
-      - tre pellegrini, uno con stivali da soldato
+      - un gruppo di pellegrini, uno con stivali da soldato
       - una pattuglia che non dovrebbe essere qui
-      - un bambino solo
+      - qualcuno che viaggia senza bagaglio
       - qualcuno che scappa
-      - uomini di {fazione}
+      - un drappello di {fazione}
     fa:
+      - "[letalita>3] ha già le armi in mano"
+      - "[letalita<3] alza le mani e chiede di parlare"
+      - "[leggerezza>3] discute con un mulo, e sta perdendo"
+      - "[speranza<3] scava, e la buca è troppo grande per una persona sola"
       - si è appena accampato
       - segue una pista fresca
       - litiga per qualcosa che ha trovato
@@ -239,6 +263,10 @@ incontro:
       - torna indietro di corsa
       - seppellisce qualcosa
     intoppo:
+      - "[letalita>3] Non ha niente da perdere"
+      - "[intrigo>3] Vi aspettava, e finge il contrario"
+      - "[sfumature>3] Ha ragione, almeno in parte"
+      - "[leggerezza>3] Vi scambia per gente molto importante"
       - Non è solo
       - Vuole la vostra stessa strada
       - Qualcuno lo sta osservando
@@ -294,6 +322,9 @@ scoperta:
       - Un nome graffiato più volte
       - Odore di fumo, ma nessun fuoco
     sotto:
+      - "[speranza<3] ci è finito chi è arrivato prima di voi"
+      - "[speranza>3] qualcuno lo sta rimettendo in piedi, una pietra alla volta"
+      - "[letalita>3] il pericolo che lo ha svuotato è ancora qui"
       - è il nascondiglio di {fazione}
       - è la tana di {creatura}
       - qualcuno ci torna a ogni luna nuova
@@ -312,6 +343,14 @@ complicazione:
     che: "{che}"
   colonne:
     che:
+      - "[letalita>3] qualcuno si fa male, e serve aiuto subito"
+      - "[letalita<3] la minaccia si rivela disposta a trattare"
+      - "[intrigo>3] chi vi parla riferirà ogni parola, e non a chi pensate"
+      - "[intrigo<3] la porta cede, e non c'è più tempo per parlare"
+      - "[leggerezza>3] la persona giusta arriva nel momento più imbarazzante"
+      - "[speranza<3] ciò che contavate di trovare è perduto, non nascosto"
+      - "[sfumature>3] chi vi ostacola ha un motivo che capite fin troppo bene"
+      - "[sfumature<3] il responsabile si mostra, e non nega nulla"
       - arriva qualcuno che non doveva sapere
       - "{personaggio} ha un interesse in questa faccenda, e lo scoprite adesso"
       - la via d'uscita non c'è più

@@ -1,6 +1,6 @@
 /** @file Posizione del gruppo ed elementi circostanti, usati da tabelle, generatori, viaggio e proposte. */
 import type { IdRelazione, IdTipo } from "../cuore/entita";
-import { tiraAsse } from "../cuore/assi";
+import { tiraAsse, tono } from "../cuore/assi";
 import { perLeVoci } from "../cuore/profilo";
 import { genera, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
 import { finitoDavvero } from "../cuore/conseguenze";
@@ -88,7 +88,11 @@ export class Qui {
       genere = pesca(g.generi) ?? "",
       assi = tipo?.campi.filter((c) => c.asse && riguarda(c, [genere])).map((c) => c.chiave) ?? [],
       profilo = this.profilo(assi, qui ? [qui] : []);
-    return genera(g, this.dal, Math.random, perLeVoci(tipo, { ...profilo, genere }));
+    return genera(g, this.dal, Math.random, perLeVoci(tipo, { ...this.tono(), ...profilo, genere }));
+  }
+  /** Tono della campagna attiva o, in sua assenza, del mondo. */
+  tono(): Dati {
+    return tono(this.p.campagne.attiva()?.fm, this.p.indice.mondo()?.fm);
   }
   /** Valore di ogni asse, coerente con le note vicine. */
   profilo(chiavi: string[], vicine: Nota[]): Dati {

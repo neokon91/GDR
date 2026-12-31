@@ -85,7 +85,7 @@ sezioni:
       -si_trova_in,
       -viene_da,
     ]
-  Attività: [uso, economia, servizi, orari, personale, strutture, mantenimento, degrado, manca, retro]
+  Attività: [uso, economia, servizi, orari, personale, strutture, mantenimento, degrado, manca, retro, ricettatore]
   Potere:
     [
       governo,
@@ -186,6 +186,7 @@ campi:
   abitanti: { per: [quartiere], base: true }
   servizi: { per: [insediamento, quartiere, edificio], base: true }
   merce: { per: [insediamento, quartiere, edificio] }
+  ricettatore: { per: [quartiere, edificio] }
   popolazione: { per: [regione, insediamento, quartiere] }
   ricchezza: { per: [insediamento, quartiere] }
   economia: { per: [regione, insediamento, quartiere] }

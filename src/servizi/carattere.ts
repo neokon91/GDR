@@ -89,12 +89,10 @@ export class Carattere {
   }
   /** Suggerimento casuale compatibile con il profilo, diverso da quello attuale. */
   async tira(chiave: string, prima = "", tipo = "personaggio", profilo: Dati = {}): Promise<string> {
-    const sua = this.tabella(chiave, tipo);
-    if (sua)
-      return maiuscola(
-        (await this.p.tabelle.pesca(sua.file.path, perLeVoci(this.p.config.tipo(tipo), profilo))) ?? prima,
-      );
-    const pronte = adatte(this.pronte(chiave, tipo), perLeVoci(this.p.config.tipo(tipo), profilo));
+    const sua = this.tabella(chiave, tipo),
+      suo = perLeVoci(this.p.config.tipo(tipo), { ...this.p.qui.tono(), ...profilo });
+    if (sua) return maiuscola((await this.p.tabelle.pesca(sua.file.path, suo)) ?? prima);
+    const pronte = adatte(this.pronte(chiave, tipo), suo);
     for (let i = 0; i < 12; i++) {
       const x = riempi(pesca(pronte) ?? "", this.p.qui.dal).trim(),
         detta = maiuscola(x);

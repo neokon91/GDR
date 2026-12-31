@@ -42,6 +42,8 @@ export type Regole = {
   monouso: string[];
   /** Quota del prezzo riconosciuta alla rivendita; 0 se non prevista. */
   rivendita: number;
+  /** Quota del prezzo pagata da un ricettatore; in assenza di un valore, metà della rivendita. */
+  ricettazione: number;
   /** Creature per terreno, individuate dall'inizio del nome. */
   habitat: Record<string, string[]>;
   /** Terreno associato al genere di un luogo. */
@@ -127,6 +129,8 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     male("crescita: i punti devono salire da un livello all'altro");
   const rivendita = conta(r.rivendita, "rivendita", 0);
   if (rivendita < 0 || rivendita > 1) male("rivendita: è una parte del prezzo, da 0 a 1");
+  const ricettazione = conta(r.ricettazione, "ricettazione", Math.min(1, Math.max(0, rivendita)) / 2);
+  if (ricettazione < 0 || ricettazione > 1) male("ricettazione: è una parte del prezzo, da 0 a 1");
 
   return {
     creazione: leggiCreazione(r.creazione),
@@ -168,6 +172,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     rarita: numeri(r.rarita, "rarita"),
     monouso: parole(r.monouso),
     rivendita: Math.min(1, Math.max(0, rivendita)),
+    ricettazione: Math.min(1, Math.max(0, ricettazione)),
     habitat: Object.fromEntries(Object.entries(oggetto(r.habitat)).map(([k, x]) => [k, parole(x)])),
     terreno_di: testi(r.terreno_di),
     crescita,
@@ -294,6 +299,7 @@ const CHIAVI = [
   "rarita",
   "monouso",
   "rivendita",
+  "ricettazione",
   "habitat",
   "terreno_di",
   "crescita",

@@ -13,6 +13,7 @@ import {
   rifornisci,
   scriviMerce,
   siConsuma,
+  rischioFurto,
 } from "../src/cuore/bottega";
 import { leggiRaccolta } from "../src/cuore/catalogo";
 import { componi, terrenoDi, terreni, vive } from "../src/cuore/incontri";
@@ -129,4 +130,16 @@ test("ogni nome dell'habitat trova un mostro, e gli scontri proposti stanno nell
     4,
   );
   assert.equal(prima!.chi[0]!.nome, "Bavoso");
+});
+
+test("la merce rubata si riconosce in base alla notorietà, meno facilmente da un ricettatore", () => {
+  assert.deepEqual(
+    [1, 3, 5].map((n) => rischioFurto(n, false)),
+    [1, 3, 5],
+  );
+  assert.deepEqual(
+    [1, 3, 5].map((n) => rischioFurto(n, true)),
+    [0, 0, 2],
+  );
+  assert.equal(rischioFurto(undefined, false), 2);
 });

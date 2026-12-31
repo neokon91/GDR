@@ -4295,6 +4295,52 @@ prova("un compagno viaggia con il gruppo, si accampa e cambia opinione solo dopo
   assert.equal(await dentro((n) => n.compagni.tutti().length), 0);
 });
 
+prova("la merce rubata si vende a un ricettatore, e altrove può essere riconosciuta", async () => {
+  const { qui, dentro, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("oggetto", "Idolo della marea", {
+      genere: "tesoro",
+      valore: "200 mo",
+      rubato: true,
+      notorieta: 2,
+    });
+    await n.note.crea("personaggio", "Mano lesta", { genere: "giocante", possiede: ["[[Idolo della marea]]"] });
+    await n.note.crea("luogo", "Banco dei pegni", { genere: "edificio", merce: ["Corda, 1 mo"], ricettatore: true });
+    await n.note.crea("luogo", "Gioielleria onesta", { genere: "edificio", merce: ["Anello, 10 mo"] });
+  });
+  await attendi(1500);
+  const possiede = () =>
+    dentro((n) => (n.indice.tutte().find((x) => x.nome === "Mano lesta").fm.possiede ?? []).length);
+  const vendi = 'button[aria-label="Mano lesta vende Idolo della marea"]';
+  // Il tiro è reso prevedibile: 1 su 6, quindi riconosciuto.
+  // Attende che Obsidian abbia terminato la ricostruzione dei blocchi della nuova nota.
+  const banco = async (nome) => {
+    await nota(nome);
+    await attendi(1500);
+    await qui(".gdr-bottega summary").last().click();
+  };
+  await banco("Gioielleria onesta");
+  await dentro(() => {
+    window.casoVero = Math.random;
+    Math.random = () => 0;
+  });
+  await qui(vendi).last().click();
+  await dentro(() => void (Math.random = window.casoVero));
+  await qui(".gdr-bottega", { hasText: "Riconosciuto" }).last().waitFor();
+  assert.equal(await possiede(), 1);
+  await qui("button", { hasText: "Peggiora la reputazione" }).click();
+  await attendi(1500);
+  assert.equal(
+    await dentro((n) => n.reputazione.di(n.indice.tutte().find((x) => x.nome === "Gioielleria onesta")).valore),
+    "diffidente",
+  );
+  await banco("Banco dei pegni");
+  assert.match(await qui(vendi).last().innerText(), /50 mo/);
+  await qui(vendi).last().click();
+  await attendi(1500);
+  assert.equal(await possiede(), 0);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

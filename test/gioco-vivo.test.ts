@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { farebbe } from "../src/cuore/assi";
+import { farebbe, TONO } from "../src/cuore/assi";
 import { finitoDavvero, frase } from "../src/cuore/conseguenze";
 import { leggiTutti } from "./aiuti";
 import { genera, leggiGeneratori, nomiDa } from "../src/cuore/generatori";
@@ -125,8 +125,8 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
           t!.generi.some((y) => y.nome === x),
           `${g.id}: ${x}`,
         );
-      // Una condizione su un asse non previsto dal tipo non sarebbe mai valutabile.
-      const suoi = t!.campi.filter((c) => c.asse).map((c) => c.chiave);
+      // Una condizione su un asse non previsto dal tipo né dal tono non sarebbe mai valutabile.
+      const suoi = [...t!.campi.filter((c) => c.asse).map((c) => c.chiave), ...TONO];
       for (const v of Object.values(g.colonne).flat()) {
         const asse = /^\[([a-z_]+)[<>]/.exec(v)?.[1];
         assert.ok(!asse || suoi.includes(asse), `${g.id}: ${v}`);

@@ -466,6 +466,8 @@ campi:
   clandestina: { etichetta: Clandestina, tipo: si_no, segreto: true }
   identificato: { etichetta: Identificato, tipo: si_no }
   maledetto: { etichetta: Maledetto, tipo: si_no, segreto: true }
+  rubato: { etichetta: Rubato, tipo: si_no, segreto: true }
+  ricettatore: { etichetta: Acquista merce rubata, tipo: si_no, segreto: true }
   tana: { etichetta: Tana, segreto: true, aiuto: "Posizione, accessi, difese" }
   dieta:
     {

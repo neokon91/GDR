@@ -94,6 +94,15 @@ export function costo(regole: Regole, v: Pick<Voce, "riga" | "gioco">): Somma | 
   return { quante: meta ? quante / 2 : quante, che: "mo" };
 }
 
+/**
+ * Probabilità su 6 che la merce rubata sia riconosciuta: cresce con la notorietà dell'oggetto, da 1 a 5, ed è minima
+ * presso un ricettatore.
+ */
+export const rischioFurto = (notorieta: number | undefined, ricettatore: boolean): number => {
+  const nota = Math.max(1, Math.min(5, notorieta ?? 2));
+  return ricettatore ? Math.max(0, nota - 3) : nota;
+};
+
 /** Verifica la disponibilità della somma. Se le monete non sono confrontabili, l'acquisto è ammesso. */
 export function basta(resta: Somma[], prezzo: Somma, valori: Valori): boolean {
   const vale = (s: Somma) => s.quante * (valori[s.che] ?? NaN),

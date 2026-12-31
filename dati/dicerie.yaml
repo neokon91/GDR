@@ -2,6 +2,10 @@
 # Una voce è utilizzabile solo se la missione definisce tutti i segnaposti che contiene: `{committente}`, `{luogo}`,
 # `{avversario}`, `{ricompensa}`.
 # Le voci prive di segnaposti sono sempre utilizzabili.
+- "[speranza<3] {luogo}: chi poteva andarsene se n'è già andato"
+- "[leggerezza>3] {committente} offre una ricompensa, e arrossisce appena si chiede perché"
+- "[intrigo>3] due persone diverse cercano gente per lo stesso lavoro, e una è {committente}"
+- "[letalita>3] gli ultimi due che hanno accettato non sono tornati"
 - "{committente} cerca gente fidata, e non dice per che cosa"
 - "chi va da {committente} torna con un lavoro, o con una minaccia"
 - "{committente} ha chiesto a tutti, e tutti hanno trovato una scusa"

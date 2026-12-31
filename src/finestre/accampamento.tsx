@@ -30,7 +30,7 @@ function Accampamento({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const chi = p.compagni.brigata(),
     [s, setS] = useState<Stato>(() => stato ?? { notte: null, fuochi: {}, svegli: [] }),
     [guardia, setGuardia] = useState(() => p.accampamento.guardia()),
-    [rischio, setRischio] = useState<Rischio>("medio");
+    [rischio, setRischio] = useState<Rischio>(() => p.accampamento.rischio());
   const cambia = (x: Partial<Stato>) => setS((prima) => (stato = { ...prima, ...x }));
   const luogo = p.qui.luogo();
   if (!chi.length) return <p>Aggiungi prima un personaggio al gruppo.</p>;

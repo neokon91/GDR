@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { adatte, confronta } from "../src/cuore/assi";
+import { adatte, confronta, tono } from "../src/cuore/assi";
 import { ammette, leggiModello, perGenere, riguarda } from "../src/cuore/modello";
 import { BASE } from "../src/cuore/modello-base";
 import { conTag, etichette, inRiga, perLeVoci, restanti, tagDi } from "../src/cuore/profilo";
@@ -174,4 +174,11 @@ test("due profili a confronto: dove si scontrano e dove si capiscono", () => {
     affinita.map((c) => c.chiave),
     ["ideale"],
   );
+});
+
+test("il tono della campagna prevale su quello del mondo e orienta le voci", () => {
+  assert.deepEqual(tono({ letalita: 5 }, { letalita: 1, speranza: 2, progresso: 4 }), { letalita: 5, speranza: 2 });
+  assert.deepEqual(tono(undefined, undefined), {});
+  const voci = ["[letalita>3] sangue", "[leggerezza>3] risate", "pioggia"];
+  assert.deepEqual([...new Set(adatte(voci, tono({ letalita: 5, leggerezza: 1 }, undefined)))], ["sangue", "pioggia"]);
 });

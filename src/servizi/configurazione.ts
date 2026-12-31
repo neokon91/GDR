@@ -249,6 +249,7 @@ regole:
   # concentrazione: { minimo: 12 }
   # sfida: { livelli: { "1": [40, 60, 90] } }
   # rivendita: 0.3
+  # ricettazione: 0.2
   # mai_in_vendita: []
   # botteghe:
   #   pescheria: { nome: Pescheria, parole: [pesc], nomi: [rete, razione] }

@@ -2,6 +2,7 @@
 import { parse } from "yaml";
 import { Notice } from "obsidian";
 import DICERIE from "../../dati/dicerie.yaml";
+import { adatte } from "../cuore/assi";
 import { voci } from "../cuore/dicerie";
 import { senzaLink } from "../cuore/modello";
 import { finitoDavvero } from "../cuore/conseguenze";
@@ -26,7 +27,7 @@ export class Dicerie {
         avversario: primo("contro"),
         ricompensa: testo(m.fm.rewards),
       };
-    return voci(MODELLI, noto);
+    return [...new Set(voci(adatte(MODELLI, this.p.qui.tono()), noto))];
   }
   /** Possibili fonti: personaggi vicini al gruppo o al luogo, esclusi committenti e avversari. */
   bocche(m: Nota): Nota[] {

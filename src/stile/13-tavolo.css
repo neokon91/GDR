@@ -30,6 +30,10 @@
   border: 1px solid var(--gdr-bordo);
   border-radius: var(--gdr-raggio);
 }
+/* Un risultato privo di etichetta occupa l'intera larghezza. */
+.gdr-generato dd:first-child {
+  grid-column: 1 / -1;
+}
 .gdr-pallini {
   display: inline-flex;
   align-items: center;

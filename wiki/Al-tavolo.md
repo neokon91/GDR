@@ -51,6 +51,15 @@ I compagni seguono gli spostamenti del gruppo, compaiono tra i personaggi in sce
 
 «Concludi la notte» applica il riposo, scrive il riepilogo negli appunti e propone l'avanzamento di un giorno.
 
+## Botteghe e merce rubata
+
+Le note di edifici, quartieri e insediamenti hanno il riquadro «In vendita»: l'assortimento si genera dal catalogo o si scrive a mano, e gli acquisti sono pagati dalla cassa del gruppo. «Il gruppo vende» elenca gli oggetti rivendibili; gioielli e opere d'arte usano il valore indicato nella nota.
+
+- **Rubato:** interruttore della scheda di un oggetto, nella linguetta «Provenienza». Al momento della vendita un tiro determina se l'oggetto è riconosciuto: la probabilità dipende dalla sua notorietà.
+- **Acquista merce rubata:** interruttore di edifici e quartieri, nella linguetta «Società». Un ricettatore paga una quota inferiore, un quarto del prezzo in D&D, e riconosce solo gli oggetti celebri.
+
+Se l'oggetto è riconosciuto la vendita non avviene e il fatto è annotato nella sessione. La reputazione peggiora solo dopo conferma.
+
 ## Dadi e catalogo nelle note
 
 | Sintassi                     | Risultato                           |

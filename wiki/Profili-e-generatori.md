@@ -68,6 +68,12 @@ Il generatore stabilisce prima il profilo, poi sceglie le voci coerenti: una faz
 
 **Completa con suggerimenti**, nel menu «⋯» di una scheda, propone un testo per i campi vuoti di una nota esistente. I campi già compilati non cambiano.
 
+### Tono della campagna
+
+Cinque assi della campagna orientano i risultati: speranza, leggerezza, letalità, intrigo e ambiguità morale. In una campagna cupa e letale gli incontri hanno più spesso le armi in mano; in una leggera compaiono situazioni comiche. Il tono si applica a generatori, suggerimenti dei campi, dicerie delle missioni e notti in accampamento, ed è indicato in cima all'elenco dei generatori.
+
+Gli assi si impostano nella scheda della campagna, linguetta «Al tavolo». Quelli non compilati sono ricavati dal mondo; in loro assenza sono ammesse tutte le voci. Le stesse condizioni sono utilizzabili nelle tabelle personali, per esempio `[letalita>3] qualcuno si fa male`.
+
 ## Tabelle casuali
 
 Una nota di tipo Tabella contiene una voce per riga.

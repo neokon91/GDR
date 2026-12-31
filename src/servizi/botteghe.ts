@@ -4,8 +4,10 @@ import {
   costo,
   dalBanco,
   leggiMerce,
+  leggiPrezzo,
   ritocca,
   rifornisci,
+  rischioFurto,
   scriviMerce,
   siConsuma,
   type Merce,
@@ -14,10 +16,19 @@ import type { Somma } from "../cuore/cassa";
 import { quantiNe } from "../cuore/bottino";
 import { piano } from "../cuore/catalogo";
 import { SENZA_REGOLE, type Bottega } from "../cuore/regole";
-import { lista, testo } from "../cuore/valori";
+import { lista, numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
+/** `rischio`: probabilità su 6 che la merce rubata sia riconosciuta. */
+export type Rivendibile = {
+  oggetto: Nota;
+  chi: Nota;
+  quanti: number;
+  prezzo: Somma;
+  rubato: boolean;
+  rischio: number;
+};
 export type InVendita = { riga: string; merce: Merce; consuma: boolean };
 export class Botteghe {
   constructor(private p: Nucleo) {}
@@ -87,20 +98,44 @@ export class Botteghe {
     });
   }
 
-  /** Oggetti del gruppo rivendibili, con il relativo prezzo. */
-  daRivendere(): { oggetto: Nota; chi: Nota; quanti: number; prezzo: Somma }[] {
-    const { rivendita: parte, monete } = this.regole;
-    if (!parte) return [];
+  /** Oggetti del gruppo rivendibili, con il relativo prezzo. La merce rubata segue le quote dei ricettatori. */
+  daRivendere(n: Nota): Rivendibile[] {
+    const { rivendita, ricettazione, monete } = this.regole,
+      ricettatore = n.fm.ricettatore === true;
+    if (!rivendita) return [];
     return this.p.indice.gruppo().flatMap((chi) =>
       this.p.indice.legami(chi).flatMap((l) => {
         if (l.relazione.id !== "possiede" || l.inversa || l.finito || !l.altra) return [];
-        const { voce } = this.p.contenuti.oggetto(l.altra.nome);
-        const suo = costo(this.regole, { riga: voce?.riga ?? "", gioco: this.p.qui.numeri(l.altra) });
+        const { fm } = l.altra,
+          { voce } = this.p.contenuti.oggetto(l.altra.nome),
+          listino = costo(this.regole, { riga: voce?.riga ?? "", gioco: this.p.qui.numeri(l.altra) }),
+          suo = listino ?? leggiPrezzo(fm.valore, monete),
+          rubato = fm.rubato === true;
+        // Gioielli e opere d'arte mantengono il valore indicato nella nota.
+        const parte = rubato && ricettatore ? ricettazione : !listino && fm.genere === "tesoro" ? 1 : rivendita;
         return suo
-          ? [{ oggetto: l.altra, chi, quanti: quantiNe(l.motivo) ?? 1, prezzo: ritocca(suo, parte, monete) }]
+          ? [
+              {
+                oggetto: l.altra,
+                chi,
+                quanti: quantiNe(l.motivo) ?? 1,
+                prezzo: ritocca(suo, parte, monete),
+                rischio: rubato ? rischioFurto(numero(fm.notorieta), ricettatore) : 0,
+                rubato,
+              },
+            ]
           : [];
       }),
     );
+  }
+  /** Oggetto rubato riconosciuto: la vendita non avviene e il fatto è annotato nella sessione. */
+  async riconosciuto(n: Nota, x: { oggetto: Nota; chi: Nota }) {
+    const s = this.p.indice.ultimaSessione();
+    if (s)
+      await this.p.sessioni.annota(
+        s,
+        `[[${n.nome}]]: riconosciuto [[${x.oggetto.nome}]], rubato, offerto da [[${x.chi.nome}]].`,
+      );
   }
   async vendi(n: Nota, x: { oggetto: Nota; chi: Nota }, prezzo: Somma) {
     await this.p.annulla.insieme(async () => {

@@ -9,6 +9,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { FinestraGenera } from "../finestre/genera";
 import { Tratti } from "./profilo";
+import { inRiga } from "../cuore/profilo";
 import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
 
 /** Tipi di nota creabili dal risultato di una tabella. */
@@ -244,6 +245,7 @@ export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?
   const gruppi = [...new Set(quali.map((g) => g.gruppo))];
   return (
     <>
+      <Tono p={p} />
       {gruppi.map((nome) => (
         <div key={nome} class={gruppi.length > 1 ? "gdr-gruppo-generatori" : ""}>
           {gruppi.length > 1 && <h3>{nome}</h3>}
@@ -275,6 +277,18 @@ export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?
         </div>
       ))}
     </>
+  );
+}
+/** Tono che orienta i risultati, con il collegamento alla nota in cui è definito. */
+function Tono({ p }: { p: Nucleo }) {
+  const di = p.campagne.attiva() ?? p.indice.mondo(),
+    tipo = di && p.config.tipo(di.tipo);
+  if (!di || !tipo) return null;
+  const detto = inRiga(tipo, p.qui.tono());
+  return (
+    <p class="gdr-piano">
+      {detto ? `Tono: ${detto}.` : "Tono non indicato: si imposta con gli assi di"} <LinkNota p={p} nota={di} />
+    </p>
   );
 }
 /** Strumenti rapidi durante la sessione; gli altri sono in una finestra dedicata. */

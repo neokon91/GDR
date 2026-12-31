@@ -2,8 +2,9 @@
 import { parse } from "yaml";
 import DATI from "../../dati/accampamento.yaml";
 import { domande, notte, pertinenti, pescaDomanda, turni, type Rischio } from "../cuore/accampamento";
+import { adatte } from "../cuore/assi";
 import { leggibile } from "../cuore/modello";
-import { lista, oggetto, testo } from "../cuore/valori";
+import { lista, numero, oggetto, testo } from "../cuore/valori";
 import { pesca, type Evento, NOMI } from "../cuore/viaggio";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -29,10 +30,15 @@ export class Accampamento {
       this.p.schermo.guardia,
     );
   }
+  /** Rischio predefinito, in base alla letalità della campagna. */
+  rischio(): Rischio {
+    const x = numero(this.p.qui.tono().letalita) ?? 3;
+    return x > 3 ? "alto" : x < 3 ? "basso" : "medio";
+  }
   notte(rischio: Rischio): Notte {
     const { turno, evento } = notte(rischio),
       che = EVENTI[evento - 1];
-    if (!che) return { turno, che: null, testo: pesca(QUIETE) ?? "", nota: null };
+    if (!che) return { turno, che: null, testo: pesca(adatte(QUIETE, this.p.qui.tono())) ?? "", nota: null };
     const s = succede(this.p, che);
     return { turno, che, testo: s.testo, nota: s.nota ?? null };
   }

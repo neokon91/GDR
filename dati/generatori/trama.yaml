@@ -38,6 +38,9 @@ missione:
       - chi il mese scorso li voleva arrestare
       - una lettera senza firma
     chiede:
+      - "[speranza<3] chiede aiuto senza credere che arriverà"
+      - "[leggerezza>3] chiede aiuto, e omette la parte ridicola"
+      - "[intrigo>3] chiede una cosa semplice, che ha senso solo se mente"
       - chiede aiuto in pubblico, così che sia difficile rifiutare
       - offre il doppio, e guarda la porta
       - pretende discrezione, anche con {fazione}
@@ -64,6 +67,9 @@ missione:
       - 250 mo e il disturbo
       - un nome
     conseguenza:
+      - "[speranza<3] nessuno viene a sapere che si poteva evitare"
+      - "[speranza>3] qualcuno, ispirato dal tentativo, ci riprova"
+      - "[letalita>3] ci sono sepolture, e la prima è di qualcuno che conoscono"
       - "[difficolta>3] chi ha fallito prima di loro torna, cambiato"
       - la questione viene affidata a {fazione}
       - qualcun altro paga al posto del colpevole
@@ -243,6 +249,9 @@ segreto:
         Il pozzo,
       ]
     che:
+      - "[speranza<3] {luogo} non può essere salvato, e chi comanda lo sa da un anno"
+      - "[leggerezza>3] {personaggio} deve tutta la propria fama a uno scambio di persona"
+      - "[intrigo>3] {personaggio} e {fazione} si pagano a vicenda per spiarsi"
       - "{personaggio} vive sotto il nome di una persona morta"
       - "{fazione} è fallita da anni, e nessuno dei suoi creditori lo sa"
       - il fondatore di {luogo} fu ucciso da chi oggi lo celebra
@@ -326,6 +335,12 @@ svolta:
     che: "{che}"
   colonne:
     che:
+      - "[speranza>3] arriva un aiuto che nessuno aveva osato chiedere"
+      - "[speranza<3] la vittoria di ieri ha causato tutto questo"
+      - "[sfumature>3] entrambe le parti hanno detto la verità"
+      - "[sfumature<3] la maschera cade, ed è peggio di quanto si temesse"
+      - "[intrigo>3] il documento che li accusa è autentico, la firma no"
+      - "[leggerezza>3] il temuto nemico chiede scusa, e un prestito"
       - "{personaggio} lavorava per {fazione} fin dall'inizio"
       - chi credevano morto ha pagato tutto questo
       - il nemico vuole la stessa cosa, per la stessa ragione

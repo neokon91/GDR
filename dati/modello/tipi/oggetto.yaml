@@ -42,7 +42,7 @@ sezioni:
   Descrizione: [aspetto, fattura, contenuto, foglio, codifica, valore, stato, fatto_di]
   Uso: [uso, potere, identificato, attivazione, requisiti, preparazione, durata, velocita, equipaggio, carico, usa]
   Rischi: [maledetto, prezzo, rimedio, autenticita, -colpisce]
-  Possesso: [-possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
+  Possesso: [rubato, -possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
   Storia: [inizio, fine, origine, viene_da, -ha_creato, dicerie, -racconta_di]
   Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
 assi:
@@ -65,6 +65,7 @@ campi:
   in_breve: { base: true }
   identificato: {}
   maledetto: {}
+  rubato: {}
   aspetto: { base: true }
   uso: { per: [strumento, sostanza], base: true }
   contenuto: { per: [documento], base: true }

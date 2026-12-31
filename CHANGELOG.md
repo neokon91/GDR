@@ -8,6 +8,9 @@
 - Comando «Modifica i campi di questa nota». Nei vault nuovi è presente nella barra sopra la tastiera, insieme a collegamenti, creazione di note e appunto rapido.
 - Compagni di viaggio: «Viaggia con il gruppo», nel menu di personaggi e creature, li aggiunge al gruppo della campagna attiva. Seguono gli spostamenti, compaiono fra i personaggi in scena e, alla chiusura della sessione, il loro atteggiamento cambia solo dopo conferma, tenendo conto di obiettivo e limite morale.
 - Accampamento: turni di guardia, evento notturno secondo il rischio, domande per i personaggi ricavate dalle schede e riposo lungo per tutto il gruppo. La notte è annotata nella sessione e si annulla in un'unica operazione.
+- Merce rubata: l'interruttore «Rubato» degli oggetti e «Acquista merce rubata» di botteghe e quartieri. Un ricettatore paga meno e non fa domande; altrove l'oggetto può essere riconosciuto, con probabilità legata alla sua notorietà. Le conseguenze sulla reputazione richiedono una conferma.
+- Oggetti di valore: gioielli e opere d'arte con un valore indicato nella nota si vendono in bottega.
+- Tono della campagna: gli assi speranza, leggerezza, letalità, intrigo e ambiguità orientano generatori, suggerimenti, dicerie e notti all'aperto. In loro assenza valgono quelli del mondo.
 - Scheda del personaggio su schermi stretti: classe, sottoclasse e background hanno più spazio.
 
 **Sviluppo**

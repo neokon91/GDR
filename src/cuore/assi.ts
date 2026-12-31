@@ -33,6 +33,17 @@ export function adatte(voci: string[], profilo: Dati): string[] {
   return buone.length ? buone : voci.map(senzaCondizione);
 }
 
+/** Assi della campagna e del mondo che ne definiscono il tono. */
+export const TONO = ["speranza", "leggerezza", "letalita", "intrigo", "sfumature"] as const;
+/** Tono della campagna, completato con quello del mondo. Gli assi non compilati sono omessi. */
+export const tono = (campagna: Dati | undefined, mondo: Dati | undefined): Dati =>
+  Object.fromEntries(
+    TONO.flatMap((k) => {
+      const x = numero(campagna?.[k]) ?? numero(mondo?.[k]);
+      return x === undefined ? [] : [[k, x]];
+    }),
+  );
+
 /** Confronto tra due profili: assi in contrasto e assi con la stessa tendenza marcata. */
 export function confronta(assi: Campo[], a: Dati, b: Dati): { attriti: Campo[]; affinita: Campo[] } {
   const valori = assi.flatMap((c) => {

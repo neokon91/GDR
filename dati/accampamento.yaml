@@ -2,7 +2,7 @@
 # `domande`: rivolte ai personaggi giocanti. `se` è il campo della scheda richiesto, mostrato accanto alla domanda;
 # `{compagno}` è un altro membro del gruppo.
 # `compagni`: domande rivolte ai personaggi non giocanti che viaggiano con il gruppo.
-# `quiete`: episodi privi di conseguenze. Le frasi sono neutre rispetto al genere.
+# `quiete`: episodi privi di conseguenze; `[speranza<3]` li limita al tono della campagna. Le frasi sono neutre rispetto al genere.
 domande:
   - { chiedi: "Che cosa ti manca di più di casa, stanotte?" }
   - { chiedi: "Quale rumore ti tiene ancora all'erta?" }
@@ -35,6 +35,11 @@ compagni:
   - { se: limite, chiedi: "Qualcuno è arrivato vicino a questo limite: a chi lo fai capire?" }
   - { se: sa, chiedi: "È il momento di dirne almeno una parte? A chi?" }
 quiete:
+  - "[speranza<3] Il fuoco si spegne due volte, senza vento."
+  - "[speranza>3] All'alba, dalla cresta, si vede la strada fatta: è più di quanto sembrasse."
+  - "[leggerezza>3] Una volpe ruba uno stivale, e lo riporta."
+  - "[letalita>3] Al mattino ci sono orme intorno al campo, vicino a chi dormiva."
+  - "[intrigo>3] Al risveglio una borsa è chiusa con un nodo diverso."
   - Nulla si muove. Il fuoco dura fino all'alba.
   - Una pioggia breve, poi le stelle.
   - Un animale osserva il campo da lontano e se ne va.

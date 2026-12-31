@@ -519,6 +519,8 @@ regole:
   monouso: [pozione]
   # Quota del prezzo riconosciuta alla rivendita.
   rivendita: 0.5
+  # Quota pagata da un ricettatore per la merce rubata.
+  ricettazione: 0.25
   # Creature per terreno, individuate dall'inizio del nome nel catalogo.
   habitat:
     pianura:
