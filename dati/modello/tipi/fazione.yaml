@@ -46,7 +46,7 @@ linguette:
   Rapporti: [Rapporti, reputazione, Conflitti]
   Trama: [Storia, Nella campagna]
 sezioni:
-  Identità: [stato, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
+  Identità: [stato, clandestina, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
   Scopi: [obiettivo, progetti, metodi, conseguenza, colpo, domande, cerca]
   Organizzazione:
     [
@@ -208,6 +208,7 @@ campi:
   inizio: { etichetta: Fondazione }
   fine: { etichetta: Scioglimento }
   in_breve: { base: true }
+  clandestina: {}
   obiettivo: { base: true, segreto: true }
   metodi: { base: true }
   struttura: { base: true }

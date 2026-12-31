@@ -43,6 +43,12 @@ Le risorse della classe sono calcolate in base al livello. «Risorsa» ne aggiun
 
 Armatura e scudo si scelgono dall'elenco e determinano la classe armatura. La voce «Possedute» comprende gli oggetti del mondo collegati al personaggio con la relazione «Possiede» e provvisti di un valore di CA, anche magici. Il valore si può comunque modificare a mano.
 
+## Percorso
+
+«Percorso», nella Panoramica di un personaggio giocante, registra automaticamente i passaggi di livello, gli oggetti ottenuti o ceduti, i cambi di stato e di appartenenza, con la sessione in cui sono avvenuti. Il campo in fondo aggiunge un'annotazione. Annullando una modifica si annulla anche la riga corrispondente.
+
+La pagina del giocatore riporta soltanto livelli e oggetti.
+
 ## Personaggi non giocanti
 
 La scheda di un PNG comprende descrizione, obiettivi, paure, relazioni e segreti. I campi contrassegnati dall'occhio barrato sono riservati al master e non compaiono nel materiale per i giocatori.

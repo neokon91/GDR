@@ -81,7 +81,7 @@ function Gestione({ p }: { p: Nucleo }) {
     ultima = useRef("");
   // Dove le colonne non stanno affiancate, quello che si è scelto è più in basso o al posto dell'elenco: ci si arriva.
   const porta = (dove: string) =>
-    requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
       const g = griglia.current;
       if (!g || getComputedStyle(g).getPropertyValue("--gdr-affiancate").trim() === "1") return;
       g.querySelector(dove)?.scrollIntoView({ block: "start" });
@@ -714,7 +714,7 @@ function Rotte({ p }: { p: Nucleo }) {
             (v, i) =>
               r.versioni[i] !== undefined && (
                 <button key={v} class="gdr-piccolo" onClick={() => void p.integrita.correggi(r.file, v)}>
-                  Tieni «{r.versioni[i]!.slice(0, 40) || "niente"}»
+                  Tieni «{r.versioni[i].slice(0, 40) || "niente"}»
                 </button>
               ),
           )}

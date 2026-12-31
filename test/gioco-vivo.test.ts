@@ -135,7 +135,7 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
       for (const [k, m] of Object.entries(g.campi)) {
         const c = t!.campi.find((c) => c.chiave === k)!,
           colonna = /^\{(\w+)\}$/.exec(m)?.[1];
-        if (c.tipo === "scelta")
+        if (c.tipo === "scelta" && !c.libera)
           for (const v of g.colonne[colonna!]!)
             assert.ok(
               c.opzioni.some((o) => o.valore === v),

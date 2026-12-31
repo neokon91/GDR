@@ -278,8 +278,15 @@
   position: absolute;
   top: 0;
   right: 0;
-  opacity: 0;
-  background: var(--background-primary);
+  opacity: 0.35;
+}
+/* Tutto il valore si preme: lo dice anche lo sfondo. */
+.gdr-letti .gdr-valore {
+  padding-inline-end: var(--size-4-8);
+  border-radius: var(--radius-s);
+}
+.gdr-letti .gdr-valore:hover {
+  background: var(--background-modifier-hover);
 }
 .gdr-valore:hover > button.gdr-x,
 .gdr-valore > button.gdr-x:focus-visible {
@@ -302,9 +309,6 @@
 .gdr-scrive {
   width: 100%;
   font-style: normal;
-}
-.gdr-mancano {
-  gap: var(--size-4-1);
 }
 .gdr ol.gdr-passi {
   margin: 0;
@@ -358,4 +362,138 @@
 }
 .gdr a.gdr-link {
   text-decoration: none;
+}
+/* Quello che manca: nomi da premere, sempre sotto la loro sezione. Il puntinato vuol dire vuoto. */
+.gdr p.gdr-manca {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0 var(--size-4-2);
+  align-items: baseline;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.gdr-manca > span:first-child {
+  color: var(--text-faint);
+}
+.gdr-manca > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-1) var(--size-4-3);
+}
+.gdr button.gdr-vuoto {
+  height: auto;
+  min-height: 0;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  text-decoration: underline dotted var(--text-faint);
+  text-underline-offset: 4px;
+}
+.gdr button.gdr-vuoto:hover,
+.gdr button.gdr-vuoto:focus-visible {
+  color: var(--gdr-tinta, var(--gdr-accento));
+  background: none;
+  text-decoration-color: currentColor;
+}
+.gdr button.gdr-altri {
+  height: auto;
+  min-height: 0;
+  padding: 2px 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+}
+.is-mobile .gdr button:is(.gdr-vuoto, .gdr-altri) {
+  padding-block: var(--size-4-2);
+}
+
+/* Interruttori: un sì o no si riconosce, acceso o spento, senza leggere altro. */
+.gdr-levette {
+  gap: var(--size-4-2) var(--size-4-6);
+}
+.gdr-levette label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-height: 28px;
+  cursor: pointer;
+}
+.gdr input[type="checkbox"].gdr-levetta {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--background-modifier-border-hover);
+  border-radius: 10px;
+  background: var(--background-modifier-border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.gdr input[type="checkbox"].gdr-levetta::after {
+  content: "";
+  position: absolute;
+  inset: 2px auto auto 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-on-accent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  mask: none;
+  transition: translate 0.15s;
+}
+.gdr input[type="checkbox"].gdr-levetta:checked {
+  background: var(--gdr-tinta, var(--gdr-accento));
+  border-color: transparent;
+}
+.gdr input[type="checkbox"].gdr-levetta:checked::after {
+  translate: 14px 0;
+}
+/* Più risposte insieme: piene quelle scelte, vuote le altre. */
+.gdr-scelte,
+.gdr-scelta-libera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1) var(--size-4-2);
+}
+.gdr .gdr-scelte > button {
+  height: auto;
+  min-height: 26px;
+  padding: 2px var(--size-4-3);
+  border: 1px solid var(--background-modifier-border-hover);
+  border-radius: 13px;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  white-space: normal;
+  text-align: start;
+}
+.gdr .gdr-scelte > button:hover {
+  color: var(--text-normal);
+  border-color: currentColor;
+}
+.gdr .gdr-scelte > button[aria-checked="true"] {
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 24%, transparent);
+  border-color: var(--gdr-tinta, var(--gdr-accento));
+  color: var(--text-normal);
+}
+.gdr input[type="text"].gdr-altro {
+  flex: 0 1 11rem;
+  width: 11rem;
+  min-width: 0;
+  height: 28px;
+}
+.is-mobile .gdr .gdr-scelte > button {
+  min-height: 36px;
+  border-radius: 18px;
+}
+.is-mobile .gdr input[type="text"].gdr-altro {
+  height: 36px;
+}
+/* Nella griglia di una sezione le note collegate non ripetono il titolo. */
+.gdr-letti dd.gdr-collegate {
+  gap: 0;
 }

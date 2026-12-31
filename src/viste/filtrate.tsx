@@ -17,11 +17,13 @@ import type { Dati } from "../cuore/valori";
 import { Scegli, ScegliAzione } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { opzioniDi } from "./campo";
 import { BloccoRotto, ConLink, Icona, LinkNota, useMondo } from "./comuni";
 
 const PRIME = 50;
 const DOVE: Record<Criterio["specie"], string> = {
   scelta: "Scelta",
+  scelte: "Scelta multipla",
   grado: "Scala",
   numero: "Numero",
   si_no: "Sì o no",
@@ -62,7 +64,7 @@ function Valore(props: { p: Nucleo; c: Criterio; x: Condizione; da: string; camb
         onInput={(e) => cambia(e.currentTarget.value)}
       />
     );
-  if (c.specie === "testo")
+  if (c.specie === "testo" || x.come === "contiene")
     return (
       <input
         type="text"
@@ -78,7 +80,9 @@ function Valore(props: { p: Nucleo; c: Criterio; x: Condizione; da: string; camb
           { valore: "si", nome: "sì" },
           { valore: "no", nome: "no" },
         ]
-      : c.opzioni;
+      : c.campo
+        ? opzioniDi(p, c.campo)
+        : c.opzioni;
   return (
     <select class="dropdown" aria-label={nome} value={x.valore} onChange={(e) => cambia(e.currentTarget.value)}>
       {!opzioni.some((o) => o.valore === x.valore) && <option value={x.valore}>{x.valore || "scegli…"}</option>}

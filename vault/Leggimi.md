@@ -29,7 +29,7 @@ La **Home** si apre dall'icona della casa nella barra laterale. In un mondo nuov
 ## Schermate
 
 - **Profilo:** scale da 1 a 5, per esempio tra diplomazia e violenza. Le combinazioni più marcate ricevono un'etichetta, come «trono conteso», che diventa anche un tag e orienta i suggerimenti.
-- **Aggiungi**, in ogni scheda, cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Accanto sono proposti al massimo tre elementi mancanti.
+- **Aggiungi**, in ogni scheda, cerca fra tutto ciò che la nota può contenere: note collegate, campi, immagine, mappa, orologio. Nelle linguette, «Da compilare» e «Collega» elencano per nome ciò che manca a ogni sezione.
 - **⋯** raccoglie le azioni meno frequenti: stampa, condivisione, schermo dei giocatori, carte.
 - **Suggerimenti:** la lampadina accanto a una domanda propone tre risposte. Una nota di tipo Tabella intitolata con il tipo e il campo, per esempio «Luogo, atmosfera», le sostituisce con le proprie.
 - **Sezioni:** in Home e sessione un clic sul titolo le richiude o le riapre. La scelta è conservata.

@@ -11,6 +11,8 @@ import {
   nomeFile,
   relazioniFra,
   type Partenza,
+  type Relazione,
+  type Tipo,
   type Verso,
 } from "../cuore/modello";
 import { quantiNe } from "../cuore/bottino";
@@ -93,6 +95,35 @@ export class Legami {
         }
       new Notice(quanti === 1 ? "Un collegamento aggiunto." : `${quanti} collegamenti aggiunti.`);
     });
+  }
+  /** Sceglie, o crea, la nota all'altro capo di una relazione già decisa. */
+  collegaCon(n: Nota, relazione: Relazione, inversa: boolean) {
+    const { p } = this,
+      detti = inversa ? relazione.da : relazione.a,
+      tipi = p.config.modello.tipi.filter((t) => !t.uno && (!detti.length || detti.includes(t.id)));
+    const nuova = (nome: string) => {
+      const nasce = (t: Tipo) =>
+        void p.annulla.insieme(
+          async () =>
+            void (await this.nasce(
+              n,
+              { nome: t.nome, tipo: t.id, relazione: relazione.id, inversa, per: [], genere: "" },
+              nome,
+              "",
+            )),
+        );
+      if (tipi.length === 1) return nasce(tipi[0]!);
+      new ScegliAzione(
+        p.app,
+        tipi.map((t) => ({ icona: t.icona, titolo: t.nome, sotto: "", fai: () => nasce(t) })),
+        `Che cos'è «${nome}»?`,
+      ).open();
+    };
+    new ScegliNota(p, new Set(tipi.map((t) => t.id)), n.file.path, (altra) => {
+      if (typeof altra === "string") return nuova(altra);
+      if (eVoce(altra)) return;
+      void this.lega(n, altra, { relazione, inversa });
+    }).open();
   }
   /** Tante note dello stesso tipo, collegate tutte alla stessa: gli abitanti di un villaggio, i membri di una gilda. */
   collegaTutte(note: Nota[]) {

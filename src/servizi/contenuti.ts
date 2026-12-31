@@ -28,7 +28,7 @@ export class Contenuti {
       const voci = this.voci().filter((v) => v.tipo === "oggetto");
       this.oggetti = { gioco, voci, nomi: new Map(voci.map((v) => [piano(v.nome), v])) };
     }
-    return this.oggetti!;
+    return this.oggetti;
   }
 
   async carica(guai: string[]) {
@@ -77,15 +77,13 @@ export class Contenuti {
   private letti = "";
   async rileggiPropri() {
     const { vault, metadataCache } = this.p.app,
-      note = vault
-        .getMarkdownFiles()
-        .filter((f) => testo((metadataCache.getFileCache(f)?.frontmatter as Dati | undefined)?.catalogo)),
+      note = vault.getMarkdownFiles().filter((f) => testo(metadataCache.getFileCache(f)?.frontmatter?.catalogo)),
       ora = note.map((f) => `${f.path}@${f.stat.mtime}`).join("|");
     if (ora === this.letti) return;
     this.letti = ora;
     const letti = [];
     for (const f of note) {
-      const fm = (metadataCache.getFileCache(f)?.frontmatter ?? {}) as Dati,
+      const fm = metadataCache.getFileCache(f)?.frontmatter ?? {},
         di = leggiProprio(f.basename, fm, await vault.cachedRead(f));
       if (di) letti.push({ file: f, di, voce: inVoce(di, `propri.${f.path}`) });
     }

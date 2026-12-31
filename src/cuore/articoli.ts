@@ -50,11 +50,11 @@ export function conArticolo(davanti: string, link: string): string {
 }
 
 const DOVE =
-  /(?:(?<![\p{L}'’])([Dd]i|[Aa]|[Dd]a|[Ii]n|[Ss]u|[Cc]on|[Pp]er|[Tt]ra|[Ff]ra|[Cc]ontro|[Vv]erso) )?\{([^{}]+)\}/gu;
+  /(?:(^|[^\p{L}'’])([Dd]i|[Aa]|[Dd]a|[Ii]n|[Ss]u|[Cc]on|[Pp]er|[Tt]ra|[Ff]ra|[Cc]ontro|[Vv]erso) )?\{([^{}]+)\}/gu;
 /** Riempie le graffe di un modello. `chi` dà il valore di una chiave; un nome del mondo prende il suo articolo. */
 export const riempi = (modello: string, chi: (k: string) => string): string =>
-  modello.replace(DOVE, (preso, prep: string | undefined, k: string, dove: number) => {
+  modello.replace(DOVE, (preso, avanti: string | undefined, prep: string | undefined, k: string, dove: number) => {
     const v = chi(k);
-    if (prep) return conArticolo(prep, v);
+    if (prep) return (avanti ?? "") + conArticolo(prep, v);
     return dove === 0 && /^ \p{Ll}/u.test(modello.slice(preso.length)) ? conArticolo("", v) : v;
   });

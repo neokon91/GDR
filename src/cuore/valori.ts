@@ -5,10 +5,14 @@ export const oggetto = (v: unknown): Dati => (v && typeof v === "object" && !Arr
 export const lista = (v: unknown): unknown[] =>
   Array.isArray(v) ? v : v === undefined || v === null || v === "" ? [] : [v];
 export const testo = (v: unknown): string =>
-  (v === undefined || v === null || typeof v === "object" ? "" : String(v)).trim();
+  typeof v === "string"
+    ? v.trim()
+    : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint"
+      ? String(v)
+      : "";
 /** Un numero scritto dall'utente; undefined se manca o non è un numero (mai uno 0 inventato). */
 export const numero = (v: unknown): number | undefined => {
-  if (v === undefined || v === null || v === "" || typeof v === "boolean" || typeof v === "object") return undefined;
+  if (v === "" || (typeof v !== "string" && typeof v !== "number")) return undefined;
   const n = Number(String(v).replace(",", "."));
   return Number.isFinite(n) ? n : undefined;
 };

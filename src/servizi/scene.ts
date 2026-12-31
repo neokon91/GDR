@@ -68,7 +68,7 @@ export class Scene {
           string,
           unknown
         >[],
-        i = tutte.findIndex((x) => stessaScena(String(x.scena ?? ""), scena));
+        i = tutte.findIndex((x) => stessaScena(testo(x.scena), scena));
       if (i < 0) {
         if (!valore) return;
         const nuova = { scena: nuda, [campo]: valore };

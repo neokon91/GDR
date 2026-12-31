@@ -80,7 +80,7 @@ export class Campagne {
       });
     return this.p.annulla.insieme(async () => {
       // Un valore scritto nella nota vale per tutti: prima di cambiarlo per uno, passa alle altre campagne.
-      const comune = (this.p.app.metadataCache.getFileCache(n.file)?.frontmatter as Dati | undefined)?.[k];
+      const comune: unknown = this.p.app.metadataCache.getFileCache(n.file)?.frontmatter?.[k];
       if (comune !== undefined && comune !== null) {
         for (const altra of this.tutte())
           if (altra.file !== a.file) await this.scrivi(altra.file, n.file, k, comune, true);

@@ -105,6 +105,7 @@ sezioni:
   Nella campagna:
     [
       campagna,
+      visitato,
       -rapporti,
       -riguarda,
       gancio,
@@ -159,6 +160,7 @@ assi:
     per: [-stanza]
 campi:
   in_breve: { base: true }
+  visitato: {}
   atmosfera: { base: true }
   tensione: { base: true }
   verso_di_voi: { per: [regione, insediamento, quartiere], etichetta: Reputazione del gruppo }

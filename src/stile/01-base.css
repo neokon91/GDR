@@ -129,15 +129,17 @@
 .gdr dl.gdr-campi {
   margin: 0;
   display: grid;
-  gap: var(--size-4-1);
+  gap: var(--size-4-2);
 }
 .gdr-campi > div {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: start;
   gap: var(--size-4-2);
 }
 .gdr-campi dt {
+  /* All'altezza della prima riga della casella, anche quando il campo ne ha più di una. */
+  padding-top: calc((var(--input-height) - 1lh) / 2);
   color: var(--text-muted);
   font-weight: normal;
 }

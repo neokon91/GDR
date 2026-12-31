@@ -179,7 +179,10 @@ export function disponi(ids: string[], archi: Arco[], di: (id: string) => string
     w = Math.max(m.w, destra - sinistra),
     sposta = (w - (destra - sinistra)) / 2 - sinistra,
     su = centri.length ? Math.min(...centri.map((q, i) => q.y - piante[i]!.r)) : 0;
-  for (const q of posti.values()) ((q.x += sposta), (q.y -= su));
+  for (const q of posti.values()) {
+    q.x += sposta;
+    q.y -= su;
+  }
   return {
     posti,
     isole: isole.map(([id, x], i) => ({

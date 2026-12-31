@@ -37,6 +37,7 @@
   .gdr-fitti > div,
   .gdr-campi > div,
   .gdr-letti > div,
+  .gdr p.gdr-manca,
   .gdr-carte.gdr-verso {
     grid-template-columns: minmax(0, 1fr);
   }

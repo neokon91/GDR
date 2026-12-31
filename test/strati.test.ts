@@ -27,3 +27,8 @@ test("i servizi non dipendono dalle viste, e quelli che aprono finestre non aume
   assert.deepEqual(di("finestre"), [...APRONO, "tempo"]);
   assert.deepEqual(di("viste"), []);
 });
+
+test("nessuna espressione guarda all'indietro: sugli iPhone con iOS precedente al 16.4 fermerebbe tutto il plugin", () => {
+  const con = file("src").filter((f) => /\(\?<[=!]/.test(readFileSync(f, "utf8")));
+  assert.deepEqual(con, []);
+});

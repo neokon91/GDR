@@ -36,6 +36,7 @@ const pagina = () =>
       incantesimi: [
         { livello: "3º", voci: [{ nome: "Palla di fuoco", riga: "invocazione", testo: "Subisce **8d6**." }] },
       ],
+      percorso: [{ sessione: "Sessione 2", cambi: ["livello 1 → 2"] }],
       soloLui: [{ titolo: "Il faro", testo: "Riconosci la voce di [[Tomas]]." }],
     },
     m,
@@ -51,6 +52,7 @@ test("la pagina del giocatore ha i segni da tenere e il testo degli incantesimi"
   assert.doesNotMatch(h, /PF massimi|PF adesso|Velocità/);
   assert.match(h, /<strong>8d6<\/strong>/);
   assert.match(h, /Solo per te[^]*voce di Tomas/);
+  assert.match(h, /Percorso[^]*Sessione 2[^]*livello 1 → 2/);
   assert.ok(!h.includes("<Ravn>"));
 });
 test("senza note pubblicate la pagina è solo la scheda; il sito di tutti resta com'era", () => {

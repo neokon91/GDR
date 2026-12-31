@@ -13,6 +13,8 @@ export type Personale = {
   incantesimi: { livello: string; voci: { nome: string; riga: string; testo: string }[] }[];
   /** Quello che i compagni non leggono: da che nota viene, e il testo. */
   soloLui: { titolo: string; testo: string }[];
+  /** Le sessioni in cui è cresciuto, dalla più recente. */
+  percorso: { sessione: string; cambi: string[] }[];
 };
 
 const STILE = `.io{margin-bottom:2rem}.io .chi{display:flex;gap:1rem;align-items:center}.io .chi img{width:6rem;height:6rem;object-fit:cover;object-position:top;border-radius:8px}.io .chi h1{margin:0}.io .chi p{margin:.2rem 0 0;color:var(--m)}.io .caselle{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.6rem,1fr));gap:.5rem;margin:.8rem 0}.io .caselle div{display:grid;justify-items:center;align-content:space-between;min-height:4rem;padding:.35rem;border:1px solid var(--b);border-radius:8px;text-align:center}.io .caselle small{color:var(--m);font:.68rem/1.2 system-ui}.io .caselle b{font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}.io .caselle i{color:var(--m);font-size:.85rem}.io details{border-top:1px solid var(--b);padding:.2rem 0}.io summary{padding:.55rem 0;font-weight:bold;cursor:pointer}.io summary small{color:var(--m);font-weight:normal}.io details details{margin-left:1rem}.io .solo{margin:1.2rem 0;padding:.2rem 1.1rem;border:1px solid var(--a);border-radius:8px}.io .solo h2{margin-top:.7rem;font-size:1.3rem;color:var(--a)}.conta{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.55rem 0}.conta>span{flex:0 0 9rem}.conta button,.riposi button{min-width:2.3rem;height:2.3rem;font:inherit;color:inherit;background:transparent;border:1px solid var(--m);border-radius:8px;cursor:pointer}.conta button.p{min-width:0;width:1.9rem;height:1.9rem;border-radius:50%;border-width:2px}.conta button.p.s{background:var(--a);border-color:var(--a)}.conta output{min-width:4.2rem;text-align:center;font-size:1.2rem;font-variant-numeric:tabular-nums}.riposi{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}.riposi button{padding:0 .9rem}.fonti{color:var(--m);font:.7rem/1.4 system-ui}.js .nota .io{display:none}`;
@@ -64,7 +66,7 @@ export function personale(x: Personale, m: Modulo | null, trova: (link: string) 
     .join("")}${piega(
     "Equipaggiamento",
     f.oggetti.map((o) => html(`**${o.nome}${o.testo ? ".**" : "**"} ${o.testo}`, niente)).join(""),
-  )}${piega("Carattere", f.carattere.map(([k, v]) => `<p><b>${esc(k)}.</b> ${esc(v)}</p>`).join(""))}${piega("Storia", f.storia ? html(f.storia, trova) : "")}${
+  )}${piega("Carattere", f.carattere.map(([k, v]) => `<p><b>${esc(k)}.</b> ${esc(v)}</p>`).join(""))}${piega("Percorso", x.percorso.map((t) => `<h3>${esc(t.sessione)}</h3><ul>${t.cambi.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`).join(""))}${piega("Storia", f.storia ? html(f.storia, trova) : "")}${
     f.fonti.length ? `<p class="fonti">${f.fonti.map(esc).join(" ")}</p>` : ""
   }</section>`;
   return { titolo: f.nome, html: corpo, stile: STILE, script: SCRIPT };

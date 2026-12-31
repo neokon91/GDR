@@ -6,7 +6,7 @@ import { genera, nomiDa, ritira, type Generato, type Generatore } from "../cuore
 import { finitoDavvero } from "../cuore/conseguenze";
 import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
 import { giorniDi, pesca } from "../cuore/viaggio";
-import { riguarda } from "../cuore/modello";
+import { aElenco, eElenco, riguarda } from "../cuore/modello";
 import { numero, pieno, testo, type Dati } from "../cuore/valori";
 import { ScegliNota, eVoce } from "../finestre/scegli";
 import type Nucleo from "../main";
@@ -121,7 +121,7 @@ export class Qui {
         // Un asse a metà non dice niente: si scrivono quelli che distinguono.
         if (c.asse) return numero(v) === 3 ? [] : [[k, v]];
         if (c.tipo === "righe") return [[k, testo(v).split("\n")]];
-        return [[k, c.tipo === "lista" ? testo(v).split(", ") : v]];
+        return [[k, eElenco(c) ? aElenco(c, testo(v)) : v]];
       }),
     );
     const file = await p.note.crea(tipo, nome, {

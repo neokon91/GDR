@@ -23,7 +23,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
     setVia(true);
     try {
       await p.comincia({ mondo, premessa, gioco, luogo, chi, guaio, gente: profondo ? gente : "" });
-      document.querySelector(".gdr-home")?.scrollIntoView();
+      activeDocument.querySelector(".gdr-home")?.scrollIntoView();
       if (mappa) p.finestraAzgaar();
     } finally {
       setVia(false);

@@ -33,7 +33,7 @@ export function quanto(gs: string): number {
 }
 export const competenza = (gs: string): number => 2 + Math.max(0, Math.floor((quanto(gs) - 1) / 4));
 /** Come sui manuali: 18.000. */
-const pe = (r: Regole, gs: string) => String(r.sfida!.gradi[gs] ?? "").replace(/(?=(\d{3})+$)(?<=\d)/g, ".");
+const pe = (r: Regole, gs: string) => String(r.sfida!.gradi[gs] ?? "").replace(/(\d)(?=(\d{3})+$)/g, "$1.");
 const mod = (v: unknown) => Math.floor(((numero(v) ?? 10) - 10) / 2);
 const piu = (n: number) => (n < 0 ? ` - ${-n}` : n ? ` + ${n}` : "");
 const media = (quanti: number, dado: number, fisso: number) => Math.floor((quanti * (dado + 1)) / 2) + fisso;

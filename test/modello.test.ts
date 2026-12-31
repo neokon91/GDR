@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import {
+  aElenco,
   conTipo,
   destinazione,
   cheCose,
@@ -10,6 +11,7 @@ import {
   conMotivo,
   diBase,
   inVista,
+  leggibile,
   leggiModello,
   nomeFile,
   titolo,
@@ -316,4 +318,17 @@ test("i nomi fra parentesi quadre senza una nota si possono creare, una volta so
   const ce = (l: string) => l.includes("Porto");
   assert.deepEqual(daCreare("Da [[Porto]] a [[Miniera|la miniera]], poi ancora [[Miniera]]", ce), ["Miniera"]);
   assert.deepEqual(daCreare("Nessun nome", ce), []);
+});
+
+test("una scelta multipla legge anche il testo di prima, e divide solo ciò che è un elenco", () => {
+  const luogo = leggiModello(BASE, null, []).tipi.find((t) => t.id === "luogo")!,
+    c = luogo.campi.find((x) => x.chiave === "economia")!;
+  assert.equal(c.tipo, "scelte");
+  assert.ok(c.libera);
+  assert.equal(leggibile(c, "Pesca, e un porto troppo grande"), "Pesca, e un porto troppo grande");
+  assert.equal(leggibile(c, ["pesca", "sale"]), "pesca, sale");
+  assert.deepEqual(aElenco(c, "pesca, contrabbando di sale"), ["pesca", "contrabbando di sale"]);
+  assert.deepEqual(aElenco(c, "stoffe, spezie, vetro soffiato"), ["stoffe", "spezie", "vetro soffiato"]);
+  // Una frase con le sue virgole resta una frase.
+  assert.deepEqual(aElenco(c, "riparano, meglio di chiunque altro"), ["riparano, meglio di chiunque altro"]);
 });

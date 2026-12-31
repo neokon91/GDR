@@ -4,7 +4,7 @@ import { numero, oggetto, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Aggiungi, Icona } from "./comuni";
 
-type Props = { p: Nucleo; path: string; dati: Dati; scrivi: (chiave: string, v: unknown) => void };
+type Props = { p: Nucleo; path: string; dati: Dati; scrivi: (chiave: string, v: unknown) => unknown };
 /** Quello che si spende e torna riposando: della classe, e quello che ci si aggiunge. */
 export function Risorse({ p, path, dati, scrivi }: Props) {
   const [nuova, setNuova] = useState(false),

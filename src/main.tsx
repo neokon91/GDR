@@ -35,6 +35,7 @@ import { Aggiunte } from "./servizi/aggiunte";
 import { Chiusure } from "./servizi/chiusure";
 import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
+import { Percorsi } from "./servizi/percorsi";
 import { Sessioni, type Fase } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
@@ -191,6 +192,7 @@ export default class Nucleo extends Plugin {
   botteghe = new Botteghe(this);
   legami = new Legami(this);
   sessioni = new Sessioni(this);
+  percorsi = new Percorsi(this);
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);

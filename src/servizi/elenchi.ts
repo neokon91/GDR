@@ -136,7 +136,7 @@ export class Elenchi {
   get salvati(): FiltroSalvato[] {
     return this.p.dati.filtri.map((x) => ({
       nome: x.nome,
-      filtro: leggiFiltro(x.filtro as unknown as Record<string, unknown>),
+      filtro: leggiFiltro(x.filtro),
     }));
   }
   /** Con lo stesso nome prende il posto di quello di prima. */

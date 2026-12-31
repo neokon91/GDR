@@ -96,7 +96,7 @@ export class Invia {
 /** Una pagina diventa un'immagine. Tutto quello che mostra deve già stare dentro: immagini e caratteri compresi. */
 export async function disegnaPng(html: string, stile: string, larga: number, fitto: number): Promise<Blob> {
   // Quanto è alta lo dice una pagina vera, fuori dalla vista e senza gli stili di Obsidian.
-  const prova = document.body.createEl("iframe", {
+  const prova = activeDocument.body.createEl("iframe", {
     attr: { style: `position:fixed;left:-9999px;width:${larga}px;height:10px` },
   });
   const regole = `${stile}*{box-sizing:border-box}html{overflow:hidden}html,body{margin:0;font-size:16px}.foglio{max-width:none;box-shadow:none}.carta>em::after{animation:none}.carta img{border-radius:0}`;

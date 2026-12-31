@@ -13,9 +13,11 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 export type Campo = {
   chiave: string;
   etichetta: string;
-  tipo: "testo" | "numero" | "si_no" | "scelta" | "lista" | "righe" | "coppie" | "voci";
+  tipo: "testo" | "numero" | "si_no" | "scelta" | "scelte" | "lista" | "righe" | "coppie" | "voci";
   /** Le scelte: che cosa si scrive nella nota, e come si legge. */
   opzioni: { valore: string; nome: string }[];
+  /** Le opzioni sono un aiuto: se ne può scrivere un'altra. */
+  libera: boolean;
   segreto: boolean;
   /** Sta sotto questa chiave, insieme ad altri. */
   gruppo: string;
@@ -185,11 +187,12 @@ export type Modulo = {
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
 
 export const ID = /^[a-z][a-z0-9_]*$/;
-const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "lista", "righe", "coppie", "voci"]);
+const TIPI_CAMPO = new Set(["testo", "numero", "si_no", "scelta", "scelte", "lista", "righe", "coppie", "voci"]);
 const DI_UN_CAMPO = new Set([
   "etichetta",
   "tipo",
   "opzioni",
+  "libera",
   "segreto",
   "in",
   "aiuto",
@@ -248,6 +251,7 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   aiuto,
   tipo: "testo",
   opzioni: [],
+  libera: false,
   segreto: false,
   gruppo: "",
   base: false,
@@ -286,7 +290,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
     }
     if (!TIPI_CAMPO.has(tipo)) {
       guai.push(
-        `${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, lista, righe, coppie, voci)`,
+        `${dove}.${chiave}: tipo «${tipo}» sconosciuto (testo, numero, si_no, scelta, scelte, lista, righe, coppie, voci)`,
       );
       continue;
     }
@@ -296,7 +300,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
           .filter(Boolean)
           .map((x) => ({ valore: x, nome: x }))
       : Object.entries(oggetto(c.opzioni)).map(([valore, nome]) => ({ valore, nome: testo(nome) || valore }));
-    if (tipo === "scelta" && !opzioni.length) {
+    if ((tipo === "scelta" || tipo === "scelte") && !opzioni.length) {
       guai.push(`${dove}.${chiave}: una scelta vuole le sue opzioni`);
       continue;
     }
@@ -308,6 +312,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       etichetta: testo(c.etichetta) || chiave,
       tipo: tipo as Campo["tipo"],
       opzioni,
+      libera: c.libera === true,
       segreto: c.segreto === true,
       gruppo: testo(c.in),
       aiuto: testo(c.aiuto),
@@ -391,7 +396,7 @@ function fondi(a: Dati, b: Dati): Dati {
     const x = out[k];
     out[k] =
       ["da", "a", "unico", "esclude"].includes(k) && Array.isArray(x)
-        ? [...new Set([...x, ...lista(v)])]
+        ? [...new Set([...lista(x), ...lista(v)])]
         : v && x && typeof v === "object" && typeof x === "object" && !Array.isArray(v) && !Array.isArray(x)
           ? fondi(x as Dati, v as Dati)
           : v;
@@ -491,6 +496,7 @@ const PANNELLI = [
   "trattativa",
   "carattere",
   "conseguenze",
+  "percorso",
   "famiglia",
   "cariche",
 ];
@@ -906,13 +912,27 @@ export const eMappa = (path: string) =>
 /** Le proprietà con cui nasce una nota di questo tipo. */
 export const allaNascita = (tipo: Tipo, mondo: string): Dati =>
   Object.fromEntries(Object.entries(tipo.nasce).map(([k, v]) => [k, typeof v === "string" ? rendi(v, { mondo }) : v]));
+/** Se nella nota è un elenco di valori: scritto, o scelto. */
+export const eElenco = (c: Campo): boolean => c.tipo === "lista" || c.tipo === "scelte";
+/**
+ * Un testo da mettere in un elenco. In una scelta multipla può essere una frase, con le sue virgole: si divide solo se
+ * dentro c'è una delle opzioni, o se sono almeno tre voci brevi.
+ */
+export function aElenco(c: Campo, t: string): string[] {
+  const voci = t.split(/\s*,\s*/).filter(Boolean);
+  const divide =
+    c.tipo === "lista" ||
+    voci.some((v) => c.opzioni.some((o) => o.valore === v)) ||
+    (voci.length > 2 && voci.every((v) => v.split(/\s+/).length < 4));
+  return divide ? voci : t ? [t] : [];
+}
 /** Un valore come si legge: di una scelta, il suo nome. */
 export const leggibile = (c: Campo, v: unknown): string =>
   c.tipo === "righe"
     ? leggiRighe(v)
         .map((r) => r.testo)
         .join("; ")
-    : c.tipo === "lista"
+    : eElenco(c)
       ? lista(v).map(testo).filter(Boolean).join(", ")
       : (c.opzioni.find((o) => o.valore === testo(v))?.nome ?? testo(v));
 

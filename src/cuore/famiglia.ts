@@ -18,10 +18,10 @@ export function albero<T>(chi: T, di: Parentela<T>): Albero<T> | null {
     genitori,
     figli,
     // L'altro genitore dei figli sta accanto anche se nessuno ha scritto che si amano.
-    compagni: nuovi([...di.amati(chi), ...figli.flatMap(di.genitori)]),
-    fratelli: nuovi(genitori.flatMap(di.figli)),
-    nonni: nuovi(genitori.flatMap(di.genitori)),
-    nipoti: nuovi(figli.flatMap(di.figli)),
+    compagni: nuovi([...di.amati(chi), ...figli.flatMap((x) => di.genitori(x))]),
+    fratelli: nuovi(genitori.flatMap((x) => di.figli(x))),
+    nonni: nuovi(genitori.flatMap((x) => di.genitori(x))),
+    nipoti: nuovi(figli.flatMap((x) => di.figli(x))),
   };
 }
 

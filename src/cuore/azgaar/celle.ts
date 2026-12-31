@@ -35,7 +35,7 @@ function vicini(punti: Punto[], bordo: Punto[]): { c: number[][]; orlo: boolean[
       entra = halfedges[dopo(entra)]!;
     } while (entra !== -1 && entra !== e && giro.length < 20);
     c[p] = giro.map((x) => triangles[x]!).filter((x) => x < punti.length);
-    orlo[p] = giro.length > c[p]!.length;
+    orlo[p] = giro.length > c[p].length;
   }
   return { c, orlo };
 }

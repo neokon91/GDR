@@ -29,7 +29,7 @@ export type Filtro = {
 export type Criterio = {
   chiave: string;
   nome: string;
-  specie: "scelta" | "grado" | "numero" | "si_no" | "legame" | "testo";
+  specie: "scelta" | "scelte" | "grado" | "numero" | "si_no" | "legame" | "testo";
   opzioni: { valore: string; nome: string }[];
   /** Di una relazione: si può seguire anche attraverso le note intermedie. */
   catena?: boolean;
@@ -46,6 +46,7 @@ export const QUESTA = "questa";
 
 const CON: Record<Criterio["specie"], Confronto[]> = {
   scelta: ["uguale", "diverso", "compilato", "vuoto"],
+  scelte: ["uguale", "diverso", "contiene", "compilato", "vuoto"],
   grado: ["almeno", "al_massimo", "uguale", "compilato", "vuoto"],
   numero: ["almeno", "al_massimo", "uguale", "compilato", "vuoto"],
   si_no: ["uguale"],
@@ -53,11 +54,18 @@ const CON: Record<Criterio["specie"], Confronto[]> = {
   testo: ["contiene", "compilato", "vuoto"],
 };
 export const confrontiDi = (c: Criterio): Confronto[] =>
-  c.catena ? ["dentro", ...CON.legame] : c.chiave === COMUNI.etichetta ? ["uguale", "diverso"] : CON[c.specie];
+  c.catena
+    ? ["dentro", ...CON.legame]
+    : c.campo?.libera && c.specie === "scelta"
+      ? [...CON.scelte]
+      : c.chiave === COMUNI.etichetta
+        ? ["uguale", "diverso"]
+        : CON[c.specie];
 export const senzaValore = (x: Confronto): boolean => x === "compilato" || x === "vuoto";
 
 const SPECIE: Partial<Record<Campo["tipo"], Criterio["specie"]>> = {
   scelta: "scelta",
+  scelte: "scelte",
   numero: "numero",
   si_no: "si_no",
 };
@@ -155,7 +163,12 @@ export function soddisfa(g: Guardata, c: Criterio, x: Condizione, a = ""): boole
   }
   if (x.come === "contiene")
     return piano(senzaLink(lista(v).map(testo).join(" ") || testo(v))).includes(piano(x.valore));
-  const uguale = c.specie === "numero" ? numero(v) === numero(x.valore) : testo(v) === x.valore;
+  const uguale =
+    c.specie === "scelte"
+      ? lista(v).some((y) => testo(y) === x.valore)
+      : c.specie === "numero"
+        ? numero(v) === numero(x.valore)
+        : testo(v) === x.valore;
   return x.come === "diverso" ? !uguale : uguale;
 }
 

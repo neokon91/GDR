@@ -1,7 +1,10 @@
 // LA VOCE: la pagina di un'enciclopedia. Sopra l'essenziale, in mezzo il testo di chi scrive, sotto tutto il resto.
+import { RigaMancanti } from "./manca";
 import { useLayoutEffect, useRef, useState, useEffect } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import {
+  aElenco,
+  eElenco,
   cheCose,
   leggibile,
   perSezione,
@@ -56,7 +59,7 @@ export function Idee(props: { p: Nucleo; nota: Nota; tipo: Tipo; c: Campo; fatto
   return (
     <div class="gdr-idee">
       {voci.map((v) => (
-        <button key={v} onClick={() => (fatto(), void p.note.scriviCampo(nota, c, c.tipo === "lista" ? [v] : v))}>
+        <button key={v} onClick={() => (fatto(), void p.note.scriviCampo(nota, c, eElenco(c) ? aElenco(c, v) : v))}>
           {senzaLink(v)}
         </button>
       ))}
@@ -150,8 +153,6 @@ export function Domande(props: {
   );
 }
 
-const IN_VISTA = 3,
-  CAMPI_IN_VISTA = 2;
 /**
  * Tutto quello che una nota può avere, dietro un pulsante solo: note da creare o collegare, campi, immagini, orologi.
  * Accanto, le poche cose che le mancano adesso.
@@ -166,8 +167,10 @@ export function AggiungiQui(props: {
   altro?: Azione[];
   scrivi?: (c: Campo) => void;
   soloCampi?: boolean;
+  /** «pulsante»: solo «Aggiungi», che cerca fra tutto. «proposte»: solo ciò che manca, per nome. */
+  mostra?: "pulsante" | "proposte";
 }) {
-  const { p, nota, tipo, campi = [], mancano = [], altro = [], scrivi, soloCampi } = props;
+  const { p, nota, tipo, campi = [], mancano = [], altro = [], scrivi, soloCampi, mostra } = props;
   const [che, setChe] = useState<Partenza | null>(null),
     [fatte, setFatte] = useState<Nota[]>([]),
     casa = useRef<HTMLElement>(null);
@@ -178,11 +181,7 @@ export function AggiungiQui(props: {
   const legami = p.indice.legami(nota),
     ce = (x: Partenza) =>
       legami.some((l) => l.relazione.id === x.relazione && l.inversa === x.inversa && l.altra?.tipo === x.tipo);
-  const spicca = altro.filter((x) => x.spicca).slice(0, 1),
-    scelti = mancano.slice(0, CAMPI_IN_VISTA - spicca.length),
-    proposte = partenze
-      .filter((x) => !ce(x) && x.nome !== che?.nome)
-      .slice(0, IN_VISTA - scelti.length - spicca.length);
+  const spicca = altro.filter((x) => x.spicca).slice(0, 1);
   const comincia = (x: Partenza) => {
     // Già aperto: chi lo sceglie di nuovo vuole aggiungerne un'altra, e si rimette a scrivere.
     if (che?.nome === x.nome) casa.current?.querySelector("input")?.focus();
@@ -215,31 +214,43 @@ export function AggiungiQui(props: {
     ).open();
   return (
     <section class="gdr-aggiungi-qui" ref={casa}>
-      <div class="gdr-riga">
-        <button class="gdr-piccolo gdr-tutto" onClick={tutto}>
-          <Icona nome="plus" /> Aggiungi
-        </button>
-        {spicca.map((x) => (
-          <button key={x.titolo} class="gdr-lieve gdr-piccolo" title={x.sotto} onClick={x.fai}>
-            <Icona nome={x.icona ?? "plus"} /> {x.titolo}
+      {mostra !== "proposte" && (
+        <div class="gdr-riga">
+          <button class="gdr-piccolo gdr-tutto" title="Cerca fra tutto ciò che la nota può contenere" onClick={tutto}>
+            <Icona nome="plus" /> Aggiungi
           </button>
-        ))}
-        {scelti.map((c) => (
-          <button key={c.chiave} class="gdr-lieve gdr-piccolo" title={c.aiuto} onClick={() => scrivi?.(c)}>
-            {c.etichetta}
-          </button>
-        ))}
-        {[...(che ? [che] : []), ...proposte].map((x) => (
-          <button
-            key={x.nome}
-            class="gdr-lieve gdr-piccolo"
-            aria-pressed={che?.nome === x.nome}
-            onClick={() => comincia(x)}
-          >
-            <Icona nome={p.config.tipo(x.tipo)!.icona} /> {x.nome}
-          </button>
-        ))}
-      </div>
+          {spicca.map((x) => (
+            <button key={x.titolo} class="gdr-lieve gdr-piccolo" title={x.sotto} onClick={x.fai}>
+              <Icona nome={x.icona ?? "sparkles"} /> {x.titolo}
+            </button>
+          ))}
+        </div>
+      )}
+      {mostra !== "pulsante" && (
+        <>
+          <RigaMancanti
+            titolo="Da compilare"
+            voci={mancano.map((c) => ({
+              chiave: c.chiave,
+              nome: c.etichetta,
+              aiuto: c.aiuto,
+              fai: () => scrivi?.(c),
+            }))}
+          />
+          <RigaMancanti
+            titolo="Crea o collega"
+            voci={partenze
+              // Quella appena usata resta dov'è: di missioni o abitanti se ne aggiunge spesso più di uno.
+              .filter((x) => !ce(x) || x.nome === che?.nome || fatte.some((n) => n.tipo === x.tipo))
+              .map((x) => ({
+                chiave: x.nome,
+                nome: x.nome,
+                aiuto: p.config.tipo(x.tipo)!.nome,
+                fai: () => comincia(x),
+              }))}
+          />
+        </>
+      )}
       {che && (
         <Nuova
           key={che.nome}

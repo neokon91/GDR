@@ -161,9 +161,11 @@ export class Note {
   async cambiaFm(file: TFile, fn: (fm: Dati) => void) {
     let prima: Dati | null = null,
       dopo: Dati = {};
+    const segna = await this.p.percorsi.osserva(file.path);
     await this.aggiorna(file, (fm) => {
       prima = structuredClone(fm);
       fn(fm);
+      segna?.(prima, fm);
       dopo = structuredClone(fm);
     });
     if (prima) this.p.annulla.campi(file, prima, dopo);

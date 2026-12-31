@@ -39,6 +39,7 @@ import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
 import { PannelloCampagna } from "./campagna";
 import { Icona, LinkNota, prontoDentro, Segreto } from "./comuni";
+import { Percorso } from "./percorso";
 import { Righe } from "./righe";
 
 type Props = { p: Nucleo; nota: Nota; tipo: Tipo };
@@ -57,14 +58,14 @@ function suoi<K extends ChiaveCampo>({ nota, tipo }: Props, ...chiavi: K[]): Par
 }
 const cambia = (p: Nucleo, nota: Nota, fn: (fm: Dati) => void) => void p.note.cambiaFm(nota.file, fn);
 
-/** Finché è vuoto è solo un «+», come i campi: una meccanica che non si usa non occupa la scheda. */
+/** Finché è vuoto è solo il suo nome, come i campi: una meccanica che non si usa non occupa la scheda. */
 function Pannello(props: { titolo: string; segreto?: boolean; vuoto?: boolean; children: ComponentChildren }) {
   const { titolo, segreto, vuoto, children } = props;
   const [aperto, setAperto] = useState(false);
   if (vuoto && !aperto)
     return (
-      <button class="gdr-lieve gdr-piccolo gdr-inizio" onClick={() => setAperto(true)}>
-        <Icona nome="plus" /> {titolo}
+      <button class="gdr-lieve gdr-vuoto gdr-inizio" onClick={() => setAperto(true)}>
+        {titolo}
       </button>
     );
   return (
@@ -576,6 +577,7 @@ const PANNELLI: Record<string, FunctionComponent<Props>> = {
   trattativa: PannelloTrattativa,
   carattere: Carattere,
   conseguenze: Conseguenze,
+  percorso: Percorso,
   famiglia: Famiglia,
   cariche: Cariche,
 };

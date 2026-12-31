@@ -37,13 +37,14 @@ export function estratto(t: string, q: string): string | null {
 
 /** Un nome di poche lettere si trova dappertutto. */
 const CORTO = 3;
+/** Il primo gruppo è quello che viene prima del nome, il secondo il nome. */
 const cerca = (nome: string): RegExp => {
   const fuga = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const [prima = "", ...resto] = [...nome];
   // «Il mulino secco» in mezzo a una frase è «il mulino secco». Una parola sola invece potrebbe non essere un nome.
   const inizio = nome.includes(" ") ? `[${prima.toLowerCase()}${prima.toUpperCase()}]` : fuga(prima);
   return new RegExp(
-    `(?<![\\p{L}\\p{N}])${/\p{L}/u.test(prima) ? inizio : fuga(prima)}${fuga(resto.join(""))}(?![\\p{L}\\p{N}])`,
+    `(^|[^\\p{L}\\p{N}])(${/\p{L}/u.test(prima) ? inizio : fuga(prima)}${fuga(resto.join(""))})(?![\\p{L}\\p{N}])`,
     "u",
   );
 };
@@ -57,7 +58,10 @@ export function nominati(t: string, nomi: string[]): string[] {
     const re = cerca(nome);
     if (!re.test(resta)) continue;
     out.push(nome);
-    resta = resta.replace(new RegExp(re.source, "gu"), (x) => " ".repeat(x.length));
+    resta = resta.replace(
+      new RegExp(re.source, "gu"),
+      (x, avanti: string) => avanti + " ".repeat(x.length - avanti.length),
+    );
   }
   return out;
 }
@@ -65,8 +69,7 @@ export function nominati(t: string, nomi: string[]): string[] {
 export function mettiLink(t: string, nome: string, meta: string): string {
   const m = cerca(nome).exec(prosa(t));
   if (!m) return t;
-  const detto = t.slice(m.index, m.index + m[0].length);
-  return (
-    t.slice(0, m.index) + (detto === meta ? `[[${meta}]]` : `[[${meta}|${detto}]]`) + t.slice(m.index + detto.length)
-  );
+  const da = m.index + m[1]!.length,
+    detto = t.slice(da, da + m[2]!.length);
+  return t.slice(0, da) + (detto === meta ? `[[${meta}]]` : `[[${meta}|${detto}]]`) + t.slice(da + detto.length);
 }

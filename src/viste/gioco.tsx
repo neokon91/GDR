@@ -289,7 +289,7 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
 }
 
 /** Un elenco di voci con nome e testo: i tratti di un popolo. Senza nome né testo, una voce si toglie. */
-function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; scrivi: (v: unknown) => void }) {
+function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; scrivi: (v: unknown) => unknown }) {
   const voci = pezzi(campo, valore).map((x) => ({ nome: testo(oggetto(x).nome), testo: testo(oggetto(x).testo) }));
   const metti = (i: number, k: "nome" | "testo", t: string) => {
     const nuove = [...voci];

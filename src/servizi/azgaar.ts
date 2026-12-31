@@ -559,7 +559,7 @@ async function dipingi(m: Mappa, nn: Nascita[], conNomi: boolean): Promise<Array
   };
   g.strokeStyle = "rgb(120 158 170 / 95%)";
   for (const f of m.fiumi) {
-    const pp = f.celle.flatMap((i) => (t.p[i] ? [t.p[i]!] : []));
+    const pp = f.celle.flatMap((i) => (t.p[i] ? [t.p[i]] : []));
     if (pp.length < 3) continue;
     g.lineWidth = Math.max(1.2, Math.min(5, 1 + pp.length / 14));
     linea(pp);

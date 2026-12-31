@@ -36,7 +36,7 @@ export function tira(formula: string, caso: () => number = Math.random): Tiro | 
     if (m[4] === "s") for (const d of gruppo) d.tenuto = d.valore >= Number(m[5]);
     else if (m[4]) {
       const tieni = Math.min(n, Number(m[5]));
-      const ordine = [...gruppo].sort((a, b) => (m![4] === "kh" ? b.valore - a.valore : a.valore - b.valore));
+      const ordine = [...gruppo].sort((a, b) => (m[4] === "kh" ? b.valore - a.valore : a.valore - b.valore));
       ordine.slice(tieni).forEach((d) => {
         d.tenuto = false;
       });

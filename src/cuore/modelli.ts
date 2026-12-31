@@ -21,7 +21,8 @@ const etichettati =
   (fra: string) =>
   (...a: unknown[]) => {
     const pezzi: string[] = [];
-    for (let i = 0; i + 1 < a.length - 1; i += 2) if (c_e(a[i + 1])) pezzi.push(`**${a[i]}** ${a[i + 1]}`);
+    for (let i = 0; i + 1 < a.length - 1; i += 2)
+      if (c_e(a[i + 1])) pezzi.push(`**${testo(a[i])}** ${testo(a[i + 1])}`);
     return pezzi.join(fra);
   };
 const AIUTANTI = {
@@ -34,9 +35,10 @@ const AIUTANTI = {
   fila: etichettati(" · "),
   righe: etichettati("\n"),
   // `12/20`; un numero solo se sono uguali o se uno dei due manca.
-  su: (a: unknown, b: unknown) => (c_e(a) && c_e(b) && a !== b ? `${a}/${b}` : c_e(a) ? a : c_e(b) ? b : MANCA),
+  su: (a: unknown, b: unknown) =>
+    c_e(a) && c_e(b) && a !== b ? `${testo(a)}/${testo(b)}` : c_e(a) ? a : c_e(b) ? b : MANCA,
   // `21 (6d6)`; senza la nota, solo il valore.
-  nota: (a: unknown, b: unknown) => (c_e(a) && c_e(b) ? `${a} (${b})` : c_e(a) ? a : MANCA),
+  nota: (a: unknown, b: unknown) => (c_e(a) && c_e(b) ? `${testo(a)} (${testo(b)})` : c_e(a) ? a : MANCA),
   massimo: suNumeri((a, b) => Math.max(a, b)),
   oppure: (a: unknown, b: unknown) => (c_e(a) ? a : b),
   se: (si: unknown, a: unknown, b: unknown) => (si ? a : b),
@@ -74,12 +76,12 @@ const AIUTANTI = {
       : MANCA,
   coppie: (v: unknown) =>
     Object.entries(oggetto(v))
-      .map(([k, n]) => `${k} ${numero(n) === undefined ? n : conSegno(numero(n)!)}`)
+      .map(([k, n]) => `${k} ${numero(n) === undefined ? testo(n) : conSegno(numero(n)!)}`)
       .join(", "),
   voci: (titolo: unknown, v: unknown) => {
     const voci = lista(v).map(oggetto);
     return voci.length
-      ? [`### ${titolo}`, ...voci.map((x) => `**${testo(x.nome)}.** ${testo(x.testo)}`)].join("\n\n")
+      ? [`### ${testo(titolo)}`, ...voci.map((x) => `**${testo(x.nome)}.** ${testo(x.testo)}`)].join("\n\n")
       : "";
   },
 };
@@ -127,7 +129,7 @@ export function controlla(modello: string, campi: string[]): string[] {
   };
   const chiamata = (s: { path: hbs.AST.Expression | hbs.AST.Literal; params: hbs.AST.Expression[] }): void => {
     const nome = (s.path as hbs.AST.PathExpression).original;
-    if (!s.params.length) return campo(s.path as hbs.AST.Expression);
+    if (!s.params.length) return campo(s.path);
     if (!(nome in AIUTANTI) && !BLOCCHI.has(nome))
       guai.add(`«${nome}» non è un aiutante (${Object.keys(AIUTANTI).join(", ")})`);
     s.params.forEach(campo);

@@ -7,7 +7,7 @@ import { FinestraIncantesimi } from "../finestre/incantesimi";
 import { cdDi, comeSiDice, magiaDi } from "../servizi/magia";
 import { Icona } from "./comuni";
 
-type Props = { p: Nucleo; nota: Nota; dati: Dati; scrivi: (chiave: string, v: unknown) => void };
+type Props = { p: Nucleo; nota: Nota; dati: Dati; scrivi: (chiave: string, v: unknown) => unknown };
 export function Magia({ p, nota, dati, scrivi }: Props) {
   const m = magiaDi(p, dati);
   if (!m) return null;

@@ -80,7 +80,7 @@ export class Indice {
       // La copia di un conflitto direbbe due volte la stessa persona: si risolve dalla gestione.
       if (originaleDi(file.path, (x) => !!this.app.vault.getFileByPath(x))) continue;
       const letta = this.app.metadataCache.getFileCache(file);
-      const fm = letta ? (letta.frontmatter as Dati | undefined) : this.lette.get(file);
+      const fm = letta ? letta.frontmatter : this.lette.get(file);
       this.lette.set(file, fm);
       const tipo = tipi.get(testo(fm?.tipo));
       if (fm && tipo) note.set(file.path, { file, nome: file.basename, tipo, fm });

@@ -264,7 +264,7 @@ export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) 
           </div>
           {prova && (
             <p class="gdr-piano">
-              {m!.nome}: CD {prova.cd}
+              {m.nome}: CD {prova.cd}
               {prova.nota && `, ${prova.nota}`}. {prova.prove}. Un argomento decisivo non richiede una prova. Ciò che
               contraddice i suoi limiti non si ottiene con alcuna prova.
             </p>

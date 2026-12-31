@@ -314,7 +314,10 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       )}
       <Riparo>
         <Pannelli p={p} nota={nota} tipo={tipo} nomi={tipo.pannelli} />
-        <Ricordi p={p} nota={nota} titolo="Al tavolo" />
+        {/* Di un giocante gli appunti stanno nel suo percorso. */}
+        {!tipo.pannelli.includes("percorso") || fm.genere !== "giocante" ? (
+          <Ricordi p={p} nota={nota} titolo="Al tavolo" />
+        ) : null}
       </Riparo>
       {orologio && (
         <Riparo>
@@ -377,8 +380,9 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     p.avvisa();
   };
   /** Mentre si modifica i campi sono già tutti lì: restano le note e il resto. */
-  const aggiungi = (
+  const daAggiungere = (mostra: "pulsante" | "proposte") => (
     <AggiungiQui
+      mostra={mostra}
       p={p}
       nota={nota}
       tipo={tipo}
@@ -389,6 +393,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       soloCampi={!dove}
     />
   );
+  const aggiungi = daAggiungere("pulsante");
   const tinta = colore && { "--gdr-tinta": `var(--color-${colore})` };
   const lettura = (
     <Lettura
@@ -403,6 +408,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       dove={dove}
     >
       {parti}
+      {parte ? null : daAggiungere("proposte")}
     </Lettura>
   );
   if (dove === "sopra")

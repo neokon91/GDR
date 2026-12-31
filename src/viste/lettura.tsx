@@ -4,6 +4,7 @@ import { FinestraStemma } from "../finestre/stemma";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import {
+  eElenco,
   aParte,
   chiaveLegame,
   cheCose,
@@ -19,7 +20,7 @@ import {
 } from "../cuore/modello";
 import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type { Legame, Nota } from "../servizi/indice";
-import { scegliCampo } from "./campi";
+import { Manca } from "./manca";
 import { Assi } from "./assi";
 import { Tratti } from "./profilo";
 import { RigheDi } from "./rivelazioni";
@@ -178,7 +179,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
       />
     ) : (
       <Valore key={c.chiave} etichetta={c.etichetta} classe={classe} modifica={() => comincia(c)}>
-        {c.tipo === "lista" ? (
+        {eElenco(c) ? (
           <span class="gdr-riga">
             {lista(fm[c.chiave]).map((x, i) => (
               <span key={i} class="gdr-voce-breve">
@@ -206,7 +207,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
       </Valore>
     );
   // Premere il nome del campo che si sta scrivendo non lo chiude.
-  const elenco = (campi: Campo[]) => (
+  const elenco = (campi: Campo[], note: { etichetta: string; suoi: Legame[] }[] = []) => (
     <dl class="gdr-letti">
       {campi.map((c) => (
         <div key={c.chiave} class={c.segreto ? "gdr-riservato" : ""}>
@@ -215,6 +216,15 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
             {c.chiave === "sapere" && <Prova p={p} nota={nota} />}
           </dt>
           <dd>{pezzo(c)}</dd>
+        </div>
+      ))}
+      {/* Le note collegate stanno nella stessa griglia: a sinistra il nome, a destra che cosa c'è. */}
+      {note.map(({ etichetta, suoi }) => (
+        <div key={`nota ${etichetta}`}>
+          <dt>{etichetta}</dt>
+          <dd class="gdr-collegate">
+            <Collegate p={p} da={path} titolo="" legami={suoi} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -236,21 +246,21 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
   const conTesto = sezioni.length > 0;
   /** I temi della linguetta aperta: quelli vuoti si riducono al loro nome. */
   const temi = (parte?.sezioni ?? []).map((titolo) => {
-      const sua = tipo.sezioni.find((x) => x.titolo === titolo)!,
-        suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []),
-        vuoti = suoi.filter((c) => !visto(c) && riguarda(c, che)),
-        consueti = inVista(vuoti, che, p.indice.usati(tipo.id));
-      return {
-        titolo,
-        scritti: suoi.filter(visto),
-        // Prima quelli che si usano di solito.
-        vuoti: [...consueti, ...vuoti.filter((c) => !consueti.includes(c))],
-        note: collegate(sua.relazioni, true),
-      };
-    }),
-    daAprire = temi.filter((x) => !x.scritti.length && !x.note.length && x.vuoti.length),
-    aggiungiFra = (vuoti: Campo[]) =>
-      vuoti.length === 1 ? comincia(vuoti[0]!) : scegliCampo(p, tipo, vuoti, comincia, false);
+    const sua = tipo.sezioni.find((x) => x.titolo === titolo)!,
+      suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []),
+      vuoti = suoi.filter((c) => c.tipo !== "si_no" && !visto(c) && riguarda(c, che)),
+      consueti = inVista(vuoti, che, p.indice.usati(tipo.id));
+    return {
+      titolo,
+      scritti: suoi.filter((c) => c.tipo !== "si_no" && visto(c)),
+      // Un sì o no si vede sempre, acceso o spento.
+      levette: suoi.filter((c) => c.tipo === "si_no" && (visto(c) || riguarda(c, che))),
+      // Prima quelli che si usano di solito.
+      vuoti: [...consueti, ...vuoti.filter((c) => !consueti.includes(c))],
+      note: collegate(sua.relazioni, true),
+      relazioni: sua.relazioni,
+    };
+  });
   return (
     <>
       {dove !== "sotto" && (
@@ -352,46 +362,29 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
       {barra}
       {dove === "sopra" ? null : parte ? (
         <div class="gdr-dedicata">
-          {temi.map(({ titolo, scritti, vuoti, note }) =>
-            scritti.length + note.length ? (
-              <section key={titolo}>
-                <h3>
-                  {titolo}
-                  {vuoti.length > 0 && (
-                    <button
-                      class="gdr-x clickable-icon"
-                      aria-label={`${titolo}: aggiungi un campo`}
-                      onClick={() => aggiungiFra(vuoti)}
-                    >
-                      <Icona nome="plus" />
-                    </button>
-                  )}
-                </h3>
-                {scritti.length > 0 && elenco(scritti)}
-                {note.length > 0 && (
-                  <div class="gdr-collegate gdr-affiancate">
-                    {note.map(({ etichetta, suoi }) => (
-                      <Collegate key={etichetta} p={p} da={path} titolo={etichetta} legami={suoi} />
-                    ))}
-                  </div>
-                )}
-              </section>
-            ) : null,
-          )}
-          {daAprire.length > 0 && (
-            <div class="gdr-riga gdr-mancano">
-              {daAprire.map(({ titolo, vuoti }) => (
-                <button
-                  key={titolo}
-                  class="gdr-lieve gdr-piccolo"
-                  title={vuoti.map((c) => c.etichetta).join(", ")}
-                  onClick={() => aggiungiFra(vuoti)}
-                >
-                  <Icona nome="plus" /> {titolo}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Le sezioni ci sono sempre, nello stesso ordine: si sa dove sta una cosa anche prima di averla scritta. */}
+          {temi.map(({ titolo, scritti, levette, vuoti, note, relazioni }) => (
+            <section key={titolo}>
+              <h3>{titolo}</h3>
+              {scritti.length + note.length > 0 && elenco(scritti, note)}
+              {levette.length > 0 && (
+                <div class="gdr-riga gdr-levette">
+                  {levette.map((c) => (
+                    <label key={c.chiave} title={c.aiuto}>
+                      <input
+                        type="checkbox"
+                        class="gdr-levetta"
+                        checked={fm[c.chiave] === true}
+                        onChange={() => comincia(c)}
+                      />{" "}
+                      {c.etichetta} {c.segreto && <Segreto />}
+                    </label>
+                  ))}
+                </div>
+              )}
+              <Manca p={p} nota={nota} tipo={tipo} campi={vuoti} relazioni={relazioni} comincia={comincia} />
+            </section>
+          ))}
           {parte.pezzi.includes("assi") && <Assi p={p} nota={nota} tipo={tipo} tutti />}
           {mappa}
         </div>
@@ -409,12 +402,12 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
                     pezzo(c)
                   ) : (
                     <button
-                      class="gdr-lieve"
+                      class="gdr-lieve gdr-vuoto"
                       title={c.aiuto}
                       aria-label={`Scrivi: ${c.etichetta}`}
                       onClick={() => comincia(c)}
                     >
-                      <Icona nome="plus" /> da scrivere
+                      da scrivere
                     </button>
                   )}
                 </section>
@@ -462,9 +455,11 @@ function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: s
   const visti = tutte ? legami : legami.slice(0, IN_ELENCO);
   return (
     <section>
-      <h3>
-        {titolo} {legami.length > 1 && <small>{legami.length}</small>}
-      </h3>
+      {titolo && (
+        <h3>
+          {titolo} {legami.length > 1 && <small>{legami.length}</small>}
+        </h3>
+      )}
       <ul>
         {visti.map((l) => {
           const { fm } = l.altra!;
@@ -517,12 +512,26 @@ function Scrive(props: {
   const r = useRef<HTMLDivElement>(null);
   // Subito, prima che si possa premere un tasto.
   useLayoutEffect(() => {
-    const el = r.current?.querySelector<HTMLTextAreaElement>("textarea, input, select, [tabindex='0']");
+    const el = r.current?.querySelector<HTMLTextAreaElement>(
+      // Fra le scelte si preme: aprire la tastiera del telefono le coprirebbe.
+      props.campo.tipo === "scelte" ? "button" : "textarea, input, select, [tabindex='0']",
+    );
     el?.focus();
     if (el?.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length);
   }, []);
   // Chiudendosi, la casella accorcia la pagina: se succede mentre il dito è giù, il bottone sotto scappa e il clic si perde.
-  const giu = useRef(false);
+  const giu = useRef(false),
+    piu = props.campo.tipo === "scelte";
+  // Un clic e non la pressione: scorrere la pagina col dito non chiude le scelte.
+  useEffect(() => {
+    if (!piu) return;
+    const doc = r.current?.doc ?? activeDocument;
+    const fuori = (e: MouseEvent) => {
+      if (!r.current?.contains(e.target as Node)) window.setTimeout(props.fine);
+    };
+    doc.addEventListener("click", fuori, true);
+    return () => doc.removeEventListener("click", fuori, true);
+  }, []);
   useEffect(() => {
     const doc = r.current?.doc ?? activeDocument;
     const segna = () => void (giu.current = true);
@@ -549,8 +558,13 @@ function Scrive(props: {
     <div
       ref={r}
       class="gdr-scrive"
-      onFocusOut={esci}
+      onFocusOut={(e) => {
+        // Dal menu alla casella «Altro» si resta qui; una scelta multipla si chiude premendo altrove.
+        if (piu || r.current?.contains(e.relatedTarget as Node | null)) return;
+        esci();
+      }}
       onKeyDown={(e) => {
+        if (piu && e.key === "Escape") return props.fine();
         if (e.key !== "Tab" || e.ctrlKey || e.altKey) return;
         e.preventDefault();
         // Prima si lascia il campo, che così si salva; poi si apre l'altro.
@@ -559,6 +573,11 @@ function Scrive(props: {
       }}
     >
       <CampoNota p={props.p} campo={props.campo} valore={props.valore} scrivi={props.salva} />
+      {piu && (
+        <button class="gdr-lieve gdr-piccolo" onClick={props.fine}>
+          <Icona nome="check" /> Fatto
+        </button>
+      )}
     </div>
   );
 }

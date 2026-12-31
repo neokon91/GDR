@@ -1,7 +1,7 @@
 // INTEGRITÀ: quello che succede ai file fuori da Obsidian. Due dispositivi cambiano la stessa nota e ne nasce una copia; una
 // virgoletta dimenticata rende illeggibili tutte le proprietà. Qui si riconosce che cosa è successo; nessun file si tocca.
 import { isMap, isScalar, parseDocument } from "yaml";
-import { pieno, type Dati } from "./valori";
+import { lista, pieno, type Dati } from "./valori";
 
 /** I nomi che i programmi di sincronizzazione danno alle copie: Syncthing, Obsidian Sync, Dropbox, Nextcloud. */
 const COPIE = [
@@ -124,7 +124,7 @@ export function unisci(qui: unknown, la: unknown): unknown {
   if (!pieno(qui)) return la;
   if (Array.isArray(qui) && Array.isArray(la)) {
     const gia = new Set(qui.map((x) => JSON.stringify(x)));
-    return [...qui, ...la.filter((x) => !gia.has(JSON.stringify(x)))];
+    return [...lista(qui), ...lista(la).filter((x) => !gia.has(JSON.stringify(x)))];
   }
   return qui;
 }

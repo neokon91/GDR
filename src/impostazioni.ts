@@ -1,4 +1,4 @@
-import { Notice, PluginSettingTab, requestUrl, Setting } from "obsidian";
+import { Notice, PluginSettingTab, requestUrl, type Setting, type SettingDefinitionItem } from "obsidian";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
@@ -36,7 +36,7 @@ export class Impostazioni extends PluginSettingTab {
   }
   private scegli(id: string) {
     this.p.dati.gioco = id;
-    void this.p.salva().then(() => this.display());
+    void this.p.salva().then(() => this.ridisegna());
   }
   private apriGioco() {
     const i = createEl("input", { type: "file", attr: { accept: ".yaml,.yml" } });
@@ -48,30 +48,287 @@ export class Impostazioni extends PluginSettingTab {
     i.click();
   }
   private async modifica(path: string | null) {
-    if (path) new FinestraFile(this.p, path, await this.p.app.vault.adapter.read(path), () => this.display()).open();
+    if (path) new FinestraFile(this.p, path, await this.p.app.vault.adapter.read(path), () => this.ridisegna()).open();
   }
-  /** Quello che si può cambiare del gioco scelto, se è uno di serie. */
-  private regole(el: HTMLElement) {
-    const { config, dati } = this.p;
-    if (!config.diSerie(dati.gioco)) return;
-    const nome = config.modulo?.nome ?? dati.gioco;
-    new Setting(el)
-      .setName(`Regole della casa per ${nome}`)
-      .setDesc("Per usare regole modificate: contiene solo le differenze, il resto continua ad aggiornarsi.")
-      .addButton((b) => b.setButtonText("Scrivi").onClick(async () => this.modifica(await config.regoleDellaCasa())));
-    new Setting(el)
-      .setName(`Riscrivere ${nome}`)
-      .setDesc("Una copia completa, liberamente modificabile. Non riceve più gli aggiornamenti del plugin.")
-      .addButton((b) => b.setButtonText("Copia").onClick(async () => this.modifica(await config.copiaModulo())));
+  /** I file scritti da chi usa il vault. */
+  private miei: string[] = [];
+  /** Leggerli richiede un attimo: l'elenco si completa quando arrivano, e solo se è cambiato. */
+  private async cercaMiei() {
+    const ora = await this.p.config.mieiFile();
+    if (ora.join() === this.miei.join()) return;
+    this.miei = ora;
+    this.update();
   }
-  private async mieiFile(el: HTMLElement) {
-    const { config } = this.p,
-      file = await config.mieiFile();
-    for (const path of file) {
-      const nome = path.split("/").pop()!;
-      new Setting(el)
-        .setName(nome)
-        .setDesc(path)
+  private ridisegna() {
+    this.update();
+  }
+  /** Una riga fatta a mano: Obsidian ne conosce nome e descrizione, e così la trova anche la ricerca delle impostazioni. */
+  private riga = (
+    name: string,
+    desc: string,
+    render: (s: Setting) => unknown,
+    piu: { visible?: boolean; id?: string } = {},
+  ) => ({
+    name,
+    ...(desc && { desc }),
+    ...piu,
+    render: (s: Setting) => void render(s),
+  });
+
+  /** Obsidian lo chiama a ogni apertura, e una volta all'avvio per la ricerca. */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    void this.cercaMiei();
+    const { p, riga } = this,
+      { config, dati } = p,
+      diSerie = config.diSerie(dati.gioco),
+      gioco = config.modulo?.nome ?? dati.gioco,
+      raccolte = p.atlas.raccolte();
+    return [
+      riga("Nome del mondo", "", (s) =>
+        s.addText((t) =>
+          // Alla fine, non a ogni lettera: anche la nota del mondo cambia nome.
+          t.setValue(dati.mondo).inputEl.addEventListener("change", () => void p.rinominaMondo(t.getValue())),
+        ),
+      ),
+      riga(
+        "Gioco",
+        "Il cambio di gioco non modifica il mondo: i dati di ogni gioco restano nelle note, sotto la rispettiva chiave.",
+        (s) =>
+          s.addDropdown((d) => {
+            d.addOption("", "Nessuno: sessioni senza regole");
+            d.addOption(SOLO_MONDO, "Nessuno: solo worldbuilding");
+            for (const m of config.moduli) d.addOption(m.id, m.nome);
+            d.setValue(dati.soloMondo ? SOLO_MONDO : dati.gioco).onChange((v) => {
+              p.scegliGioco(v);
+              // Anche le regole qui sotto sono di quel gioco.
+              void p.salva().then(() => this.ridisegna());
+            });
+          }),
+      ),
+      riga("Calendario", "Mesi, giorni della settimana e feste del mondo.", (s) =>
+        s.addButton((b) => b.setButtonText("Modifica").onClick(() => new FinestraCalendario(p).open())),
+      ),
+      riga(
+        "Tag del profilo",
+        "Le etichette ricavate dagli assi diventano tag, per esempio #profilo/potere-occulto. Il plugin modifica solo quel ramo.",
+        (s) =>
+          s.addToggle((t) =>
+            t.setValue(dati.tagProfilo).onChange((v) => {
+              dati.tagProfilo = v;
+              void p
+                .salva()
+                .then(() => p.profili.tutte())
+                .then((n) => n && new Notice(n === 1 ? "Tag aggiornati in una nota." : `Tag aggiornati in ${n} note.`));
+            }),
+          ),
+      ),
+      ...config.pacchetti.map((k) =>
+        riga(k.nome, `${k.descrizione} La disattivazione non elimina le note.`, (s) =>
+          s.addToggle((t) => t.setValue(dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v))),
+        ),
+      ),
+      {
+        type: "group",
+        heading: "Aspetto",
+        items: [
+          riga("Tema", "Colori e forme di tutto il vault, ciascuno in versione chiara e scura.", (s) =>
+            s.addButton((b) => b.setButtonText("Scegli").onClick(() => new FinestraTema(p).open())),
+          ),
+          riga(
+            "Modalità app",
+            "Il menu del mondo prende il posto dell'elenco dei file e gli strumenti di Obsidian non necessari sono nascosti. Nessuna funzione viene disattivata.",
+            (s) => s.addToggle((t) => t.setValue(dati.app).onChange((v) => void p.interfaccia.cambia(v))),
+          ),
+          riga("Apri la Home all'avvio", "", (s) =>
+            s.addToggle((t) =>
+              t.setValue(dati.homeAllAvvio).onChange((v) => {
+                dati.homeAllAvvio = v;
+                void p.salva();
+              }),
+            ),
+          ),
+          riga(
+            "Caratteri antichi",
+            "Titoli e frasi introduttive delle schede usano un carattere da stampa antica.",
+            (s) =>
+              s.addToggle((t) =>
+                t.setValue(dati.antico).onChange((v) => {
+                  dati.antico = v;
+                  p.vesti();
+                  void p.salva();
+                }),
+              ),
+          ),
+          riga("Sezioni richiuse", "Home e sessione ricordano quali sezioni sono aperte.", (s) =>
+            s.addButton((b) =>
+              b.setButtonText("Ripristina").onClick(async () => {
+                dati.ripiegate = {};
+                await p.salva();
+                p.avvisa();
+                new Notice("Sezioni ripristinate.");
+              }),
+            ),
+          ),
+        ],
+      },
+      {
+        type: "group",
+        heading: "Contenuti",
+        items: [
+          riga(
+            "Raccolte e contenuti personalizzati",
+            "Mostri, incantesimi e oggetti da consultare. Quelli di D&D 5.5e (SRD in italiano) sono già inclusi. " +
+              "È possibile aggiungere altre raccolte nello stesso formato, un file .json ciascuna. " +
+              `Contenuti personalizzati nella cartella «Catalogo»: ${p.contenuti.propri.length}.`,
+            (s) =>
+              s
+                .addButton((b) =>
+                  b
+                    .setButtonText("Condividi i tuoi")
+                    .setTooltip(
+                      "Un file da condividere con un altro master. I contenuti tratti da un manuale sono esclusi",
+                    )
+                    .onClick(() => void p.contenuti.esportaPropri()),
+                )
+                .addButton((b) =>
+                  b
+                    .setButtonText("Aggiungi un file…")
+                    .setTooltip("Una raccolta di contenuti, o un'avventura di un altro master")
+                    .onClick(() => p.contenuti.aggiungi(() => this.ridisegna())),
+                ),
+          ),
+          ...p.contenuti.raccolte.map((r) =>
+            riga(
+              r.nome,
+              (p.contenuti.vecchia(r)
+                ? "Raccolta di una versione precedente. Per aggiornarla, estrarre nel vault il file «gdr-aggiornamento» della versione installata e riaprire Obsidian. Le note non vengono modificate. "
+                : "") + `${r.voci.length} voci. ${r.attribuzione || r.licenza}`,
+              (s) =>
+                s.addButton((b) =>
+                  b.setButtonText("Rimuovi").onClick(async () => {
+                    await p.contenuti.togli(r);
+                    this.ridisegna();
+                  }),
+                ),
+              { id: `raccolta-${r.id}` },
+            ),
+          ),
+        ],
+      },
+      {
+        type: "group",
+        heading: "Giochi e regole",
+        items: [
+          riga(
+            "Un altro gioco",
+            "Definisce tiri e valori di un nuovo gioco, oppure importa il file di un gioco esistente.",
+            (s) =>
+              s
+                .addButton((b) =>
+                  b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()),
+                )
+                .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco())),
+          ),
+          // Quello che si può cambiare del gioco scelto, se è uno di serie.
+          riga(
+            `Regole della casa per ${gioco}`,
+            "Per usare regole modificate: contiene solo le differenze, il resto continua ad aggiornarsi.",
+            (s) =>
+              s.addButton((b) =>
+                b.setButtonText("Scrivi").onClick(async () => this.modifica(await config.regoleDellaCasa())),
+              ),
+            { visible: diSerie, id: "regole-della-casa" },
+          ),
+          riga(
+            `Riscrivere ${gioco}`,
+            "Una copia completa, liberamente modificabile. Non riceve più gli aggiornamenti del plugin.",
+            (s) =>
+              s.addButton((b) =>
+                b.setButtonText("Copia").onClick(async () => this.modifica(await config.copiaModulo())),
+              ),
+            { visible: diSerie, id: "riscrivere" },
+          ),
+          ...this.miei.map((path) => this.mioFile(path)),
+          riga(
+            "Rileggi i file",
+            "Da usare dopo averli modificati fuori da Obsidian.",
+            (s) =>
+              s.addButton((b) =>
+                b.setButtonText("Rileggi").onClick(async () => {
+                  await config.carica();
+                  await p.manutenzione.aggiornaTabelle();
+                  this.ridisegna();
+                }),
+              ),
+            { visible: this.miei.length > 0 },
+          ),
+        ],
+      },
+      {
+        type: "group",
+        heading: "Collegamenti e versione",
+        items: [
+          riga(
+            "Collegamenti per il telefono",
+            "Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.",
+            (s) => {
+              s.setClass("gdr-a-capo");
+              for (const [id, x] of Object.entries(p.daFuori).filter(([id, x]) => id !== "home" && x.nome))
+                s.addButton((b) =>
+                  b
+                    .setButtonText(x.nome)
+                    .setTooltip(`Copia il collegamento a «${x.nome}»`)
+                    .onClick(async () => {
+                      await navigator.clipboard.writeText(p.collegamento(id));
+                      new Notice(`Collegamento a «${x.nome}» copiato.`);
+                    }),
+                );
+            },
+          ),
+          riga(
+            "Raccolta di Atlas",
+            "Cartella di Atlas per i token e le mappe di questo mondo.",
+            (s) =>
+              s.addDropdown((d) => {
+                d.addOption("", "Quella predefinita di Atlas");
+                for (const r of raccolte) d.addOption(r.id, r.name);
+                d.setValue(raccolte.some((r) => r.id === dati.raccolta) ? dati.raccolta : "").onChange((v) => {
+                  dati.raccolta = v;
+                  void p.salva();
+                });
+              }),
+            { visible: raccolte.length > 1 },
+          ),
+          riga(
+            `Versione ${p.manifest.version}`,
+            "Il controllo contatta GitHub solo alla pressione del pulsante.",
+            (s) =>
+              s.addButton((b) =>
+                b.setButtonText("Cerca aggiornamenti").onClick(async () => {
+                  b.setDisabled(true);
+                  s.setDesc(await this.cerca());
+                  b.setDisabled(false);
+                }),
+              ),
+            { id: "versione" },
+          ),
+          riga("Segnala un problema", "Apre un modulo con versioni e dispositivo già compilati.", (s) =>
+            s.addButton((b) => b.setButtonText("Segnala").onClick(() => new FinestraSegnala(p).open())),
+          ),
+        ],
+      },
+      {
+        type: "group",
+        heading: "Da correggere",
+        visible: config.guai.length > 0,
+        items: config.guai.map((g, i) => ({ name: g, id: `guaio-${i}`, searchable: false })),
+      },
+    ];
+  }
+  private mioFile(path: string) {
+    const nome = path.split("/").pop()!;
+    return this.riga(nome, path, (s) =>
+      s
         .addButton((b) => b.setButtonText("Modifica").onClick(() => void this.modifica(path)))
         .addExtraButton((b) =>
           b
@@ -85,195 +342,10 @@ export class Impostazioni extends PluginSettingTab {
                   "Il file viene spostato nella cartella .trash del vault. I dati già scritti nelle note restano invariati.",
                 ],
                 "Cestina",
-                () => void config.cestina(path).then(() => this.display()),
+                () => void this.p.config.cestina(path).then(() => this.ridisegna()),
               ).open(),
             ),
-        );
-    }
-    if (file.length)
-      new Setting(el)
-        .setName("Rileggi i file")
-        .setDesc("Da usare dopo averli modificati fuori da Obsidian.")
-        .addButton((b) =>
-          b.setButtonText("Rileggi").onClick(async () => {
-            await config.carica();
-            await this.p.manutenzione.aggiornaTabelle();
-            this.display();
-          }),
-        );
-  }
-  display() {
-    const { containerEl: el, p } = this;
-    el.empty();
-    new Setting(el).setName("Nome del mondo").addText((t) =>
-      // Alla fine, non a ogni lettera: anche la nota del mondo cambia nome.
-      t.setValue(p.dati.mondo).inputEl.addEventListener("change", () => void p.rinominaMondo(t.getValue())),
+        ),
     );
-    new Setting(el)
-      .setName("Gioco")
-      .setDesc(
-        "Il cambio di gioco non modifica il mondo: i dati di ogni gioco restano nelle note, sotto la rispettiva chiave.",
-      )
-      .addDropdown((d) => {
-        d.addOption("", "Nessuno");
-        d.addOption(SOLO_MONDO, "Nessuno: solo worldbuilding");
-        for (const m of p.config.moduli) d.addOption(m.id, m.nome);
-        d.setValue(p.dati.soloMondo ? SOLO_MONDO : p.dati.gioco).onChange((v) => {
-          p.scegliGioco(v);
-          // Anche le regole qui sotto sono di quel gioco.
-          void p.salva().then(() => this.display());
-        });
-      });
-    new Setting(el)
-      .setName("Calendario")
-      .setDesc("Mesi, giorni della settimana e feste del mondo.")
-      .addButton((b) => b.setButtonText("Modifica").onClick(() => new FinestraCalendario(p).open()));
-    new Setting(el)
-      .setName("Tag del profilo")
-      .setDesc(
-        "Le etichette ricavate dagli assi diventano tag, per esempio #profilo/potere-occulto. Il plugin modifica solo quel ramo.",
-      )
-      .addToggle((t) =>
-        t.setValue(p.dati.tagProfilo).onChange((v) => {
-          p.dati.tagProfilo = v;
-          void p
-            .salva()
-            .then(() => p.profili.tutte())
-            .then((n) => n && new Notice(n === 1 ? "Tag aggiornati in una nota." : `Tag aggiornati in ${n} note.`));
-        }),
-      );
-    for (const k of p.config.pacchetti)
-      new Setting(el)
-        .setName(k.nome)
-        .setDesc(k.descrizione + " La disattivazione non elimina le note.")
-        .addToggle((t) => t.setValue(p.dati.pacchetti.includes(k.id)).onChange((v) => void p.accendi(k.id, v)));
-    new Setting(el).setName("Aspetto").setHeading();
-    new Setting(el)
-      .setName("Tema")
-      .setDesc("Colori e forme di tutto il vault, ciascuno in versione chiara e scura.")
-      .addButton((b) => b.setButtonText("Scegli").onClick(() => new FinestraTema(p).open()));
-    new Setting(el)
-      .setName("Modalità app")
-      .setDesc(
-        "Il menu del mondo prende il posto dell'elenco dei file e gli strumenti di Obsidian non necessari sono nascosti. Nessuna funzione viene disattivata.",
-      )
-      .addToggle((t) => t.setValue(p.dati.app).onChange((v) => void p.interfaccia.cambia(v)));
-    new Setting(el).setName("Apri la Home all'avvio").addToggle((t) =>
-      t.setValue(p.dati.homeAllAvvio).onChange((v) => {
-        p.dati.homeAllAvvio = v;
-        void p.salva();
-      }),
-    );
-    new Setting(el)
-      .setName("Caratteri antichi")
-      .setDesc("Titoli e frasi introduttive delle schede usano un carattere da stampa antica.")
-      .addToggle((t) =>
-        t.setValue(p.dati.antico).onChange((v) => {
-          p.dati.antico = v;
-          p.vesti();
-          void p.salva();
-        }),
-      );
-    new Setting(el)
-      .setName("Sezioni richiuse")
-      .setDesc("Home e sessione ricordano quali sezioni sono aperte.")
-      .addButton((b) =>
-        b.setButtonText("Ripristina").onClick(async () => {
-          p.dati.ripiegate = {};
-          await p.salva();
-          p.avvisa();
-          new Notice("Sezioni ripristinate.");
-        }),
-      );
-    new Setting(el).setName("Contenuti").setHeading();
-    new Setting(el)
-      .setName("Contenuti")
-      .setDesc(
-        "Mostri, incantesimi e oggetti da consultare. Quelli di D&D 5.5e (SRD in italiano) sono già inclusi. " +
-          "È possibile aggiungere altre raccolte nello stesso formato, un file .json ciascuna. " +
-          `Contenuti personalizzati nella cartella «Catalogo»: ${p.contenuti.propri.length}.`,
-      )
-      .addButton((b) =>
-        b
-          .setButtonText("Condividi i tuoi")
-          .setTooltip("Un file da condividere con un altro master. I contenuti tratti da un manuale sono esclusi")
-          .onClick(() => void p.contenuti.esportaPropri()),
-      )
-      .addButton((b) =>
-        b
-          .setButtonText("Aggiungi un file…")
-          .setTooltip("Una raccolta di contenuti, o un'avventura di un altro master")
-          .onClick(() => p.contenuti.aggiungi(() => this.display())),
-      );
-    for (const r of p.contenuti.raccolte)
-      new Setting(el)
-        .setName(r.nome)
-        .setDesc(
-          (p.contenuti.vecchia(r)
-            ? "Raccolta di una versione precedente. Per aggiornarla, estrarre nel vault il file «gdr-aggiornamento» della versione installata e riaprire Obsidian. Le note non vengono modificate. "
-            : "") + `${r.voci.length} voci. ${r.attribuzione || r.licenza}`,
-        )
-        .addButton((b) =>
-          b.setButtonText("Rimuovi").onClick(async () => {
-            await p.contenuti.togli(r);
-            this.display();
-          }),
-        );
-    new Setting(el).setName("Giochi e regole").setHeading();
-    new Setting(el)
-      .setName("Un altro gioco")
-      .setDesc("Definisce tiri e valori di un nuovo gioco, oppure importa il file di un gioco esistente.")
-      .addButton((b) => b.setButtonText("Crea").onClick(() => new FinestraGioco(p, (id) => this.scegli(id)).open()))
-      .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco()));
-    if (p.dati.gioco) this.regole(el);
-    const miei = el.createDiv();
-    void this.mieiFile(miei);
-    new Setting(el).setName("Collegamenti e versione").setHeading();
-    const daFuori = new Setting(el)
-      .setName("Collegamenti per il telefono")
-      .setClass("gdr-a-capo")
-      .setDesc("Da associare a un'icona nella schermata Home, per esempio con l'app Comandi rapidi di iOS.");
-    for (const [id, x] of Object.entries(p.daFuori).filter(([id, x]) => id !== "home" && x.nome))
-      daFuori.addButton((b) =>
-        b
-          .setButtonText(x.nome)
-          .setTooltip(`Copia il collegamento a «${x.nome}»`)
-          .onClick(async () => {
-            await navigator.clipboard.writeText(p.collegamento(id));
-            new Notice(`Collegamento a «${x.nome}» copiato.`);
-          }),
-      );
-    const raccolte = p.atlas.raccolte();
-    if (raccolte.length > 1)
-      new Setting(el)
-        .setName("Raccolta di Atlas")
-        .setDesc("Cartella di Atlas per i token e le mappe di questo mondo.")
-        .addDropdown((d) => {
-          d.addOption("", "Quella predefinita di Atlas");
-          for (const r of raccolte) d.addOption(r.id, r.name);
-          d.setValue(raccolte.some((r) => r.id === p.dati.raccolta) ? p.dati.raccolta : "").onChange((v) => {
-            p.dati.raccolta = v;
-            void p.salva();
-          });
-        });
-    const versione = new Setting(el)
-      .setName(`Versione ${p.manifest.version}`)
-      .setDesc("Il controllo contatta GitHub solo alla pressione del pulsante.")
-      .addButton((b) =>
-        b.setButtonText("Cerca aggiornamenti").onClick(async () => {
-          b.setDisabled(true);
-          versione.setDesc(await this.cerca());
-          b.setDisabled(false);
-        }),
-      );
-    new Setting(el)
-      .setName("Segnala un problema")
-      .setDesc("Apre un modulo con versioni e dispositivo già compilati.")
-      .addButton((b) => b.setButtonText("Segnala").onClick(() => new FinestraSegnala(p).open()));
-    if (p.config.guai.length) {
-      new Setting(el).setName("Da correggere").setHeading();
-      const ul = el.createEl("ul");
-      for (const g of p.config.guai) ul.createEl("li", { text: g });
-    }
   }
 }

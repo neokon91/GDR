@@ -47,8 +47,8 @@ export function scriviGioco(fm: Dati, m: Modulo, tipo: string, valori: Dati, nom
   for (const { chiave, gruppo } of m.campi[tipo] ?? []) {
     if (!(chiave in tutti)) continue;
     const dove = gruppo ? (fm[gruppo] = { ...oggetto(fm[gruppo]) }) : fm;
-    if (pieno(tutti[chiave])) (dove as Dati)[chiave] = tutti[chiave];
-    else delete (dove as Dati)[chiave];
+    if (pieno(tutti[chiave])) dove[chiave] = tutti[chiave];
+    else delete dove[chiave];
   }
   for (const c of m.campi[tipo] ?? []) if (c.da) segueIlMondo(fm, m, tipo, c.da.split(".")[1] ?? "", undefined);
   const { [m.id]: _spostati, ...altri } = oggetto(fm.gioco);

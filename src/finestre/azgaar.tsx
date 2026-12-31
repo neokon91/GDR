@@ -19,7 +19,7 @@ export class FinestraAzgaar extends Modal {
       this.contentEl,
     );
     // Aperta, non deve già avere un bottone acceso.
-    window.setTimeout(() => (document.activeElement as HTMLElement | null)?.blur());
+    window.setTimeout(() => (activeDocument.activeElement as HTMLElement | null)?.blur());
   }
   onClose() {
     render(null, this.contentEl);
@@ -30,6 +30,14 @@ export class FinestraAzgaar extends Modal {
 function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: Aperta) => void }) {
   const [male, setMale] = useState(""),
     [via, setVia] = useState(false);
+  const apri = async (f: File) => {
+    setVia(true);
+    const a = await p.azgaar.leggi(f.name, await f.arrayBuffer());
+    setVia(false);
+    if (typeof a === "string") return setMale(a);
+    setMale("");
+    fatto(a);
+  };
   return (
     <>
       <label class="gdr-scegli-file" data-spento={via || undefined}>
@@ -39,15 +47,9 @@ function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: A
           // Sul telefono un'estensione sconosciuta resterebbe grigia.
           accept={Platform.isMobile ? undefined : ".map,.json,.gz"}
           disabled={via}
-          onChange={async (e) => {
+          onChange={(e) => {
             const f = e.currentTarget.files?.[0];
-            if (!f) return;
-            setVia(true);
-            const a = await p.azgaar.leggi(f.name, await f.arrayBuffer());
-            setVia(false);
-            if (typeof a === "string") return setMale(a);
-            setMale("");
-            fatto(a);
+            if (f) void apri(f);
           }}
         />
       </label>
@@ -147,7 +149,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
   return (
     <form class="gdr gdr-crea" onSubmit={(e) => void importa(e)}>
       <p>
-        <b>{m.nome || a!.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
+        <b>{m.nome || a.nome}</b>: {quante(m.regni.length, "regno", "regni")},{" "}
         {quante(m.citta.length, "città", "città")}.{" "}
         {gia
           ? "Le note esistenti restano invariate."
@@ -269,11 +271,12 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
           <button
             type="button"
             disabled={!!lavoro}
-            onClick={async () => {
-              const aperta = await az.aperta();
-              if (typeof aperta === "string") new Notice(aperta);
-              else setAltri({ aperta, scelte: az.registro!.scelte });
-            }}
+            onClick={() =>
+              void az.aperta().then((aperta) => {
+                if (typeof aperta === "string") new Notice(aperta);
+                else setAltri({ aperta, scelte: az.registro!.scelte });
+              })
+            }
           >
             Importa altri regni e città…
           </button>

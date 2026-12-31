@@ -49,7 +49,7 @@ function succede(p: Nucleo, che: Evento): Succede {
     const scelta = pesca(mosse);
     if (scelta) return { che, ...scelta };
     for (const nota of posti)
-      for (const k of ["indole", "clima", "stagioni", "di_notte"])
+      for (const k of ["indole", "stagioni", "di_notte"])
         if (testo(nota.fm[k])) return { che, nota, testo: testo(nota.fm[k]) };
     const fuori = p.meteo.di();
     if (fuori && !p.meteo.alChiuso()) return { che, testo: [`${dici(fuori)}.`, ...p.meteo.comporta(fuori)].join(" ") };

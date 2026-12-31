@@ -9,7 +9,7 @@ import { Confronto, Etichette } from "./profilo";
 type Props = {
   campo: Campo;
   valore: unknown;
-  scrivi: (v: unknown) => void;
+  scrivi: (v: unknown) => unknown;
   /** Il valore della nota con cui la si confronta. */
   altro?: unknown;
 };

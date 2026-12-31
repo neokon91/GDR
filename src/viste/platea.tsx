@@ -120,7 +120,7 @@ function Davanti({ p }: { p: Nucleo }) {
           })}
         </div>
       )}
-      {document.fullscreenEnabled && (
+      {activeDocument.fullscreenEnabled && (
         <button
           class="gdr-intero clickable-icon"
           aria-label="A tutto schermo"

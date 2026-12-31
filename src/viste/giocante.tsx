@@ -20,7 +20,7 @@ type Props = {
   m: Modulo;
   campi: Campo[];
   dati: Dati;
-  scrivi: (chiave: string, v: unknown) => void;
+  scrivi: (chiave: string, v: unknown) => unknown;
 };
 
 /** La scheda di chi gioca, in tre righe: chi è, le caratteristiche, come sta. Il resto è nello statblock. */

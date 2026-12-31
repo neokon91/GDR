@@ -90,3 +90,15 @@ test("un filtro torna com'era dal suo blocco, e quello che non si capisce si sal
   assert.deepEqual(leggiFiltro(scriviFiltro(f)), f);
   assert.deepEqual(leggiFiltro({}).dove, []);
 });
+
+test("una scelta multipla soddisfa «è» con una qualsiasi delle sue voci, e i filtri di prima valgono ancora", () => {
+  const cc = di("luogo"),
+    economia = cc.find((c) => c.chiave === "economia")!,
+    clima = cc.find((c) => c.chiave === "clima")!,
+    g = guarda({ dati: { economia: ["pesca", "porto"], clima: "freddo e ventoso" } });
+  assert.ok(soddisfa(g, economia, { campo: "economia", come: "uguale", valore: "porto" }));
+  assert.ok(soddisfa(g, economia, { campo: "economia", come: "diverso", valore: "miniere" }));
+  assert.ok(soddisfa(g, economia, { campo: "economia", come: "contiene", valore: "pesc" }));
+  assert.ok(confrontiDi(clima).includes("contiene"));
+  assert.ok(soddisfa(g, clima, { campo: "clima", come: "contiene", valore: "ventoso" }));
+});

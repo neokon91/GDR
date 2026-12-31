@@ -3,7 +3,7 @@
 import { Notice, type TFile } from "obsidian";
 import { leggiGioco } from "../cuore/gioco";
 import { correggi, guasto, originaleDi, scegliVersione, type Guasto } from "../cuore/integrita";
-import { oggetto, pieno, type Dati } from "../cuore/valori";
+import { oggetto, pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 
 export type Copia = { copia: TFile; originale: TFile };
@@ -92,7 +92,7 @@ export class Integrita {
     dati.mondo = note.find((n) => n.tipo === "mondo")?.nome ?? app.vault.getName();
     const gioco = config.moduli.find((m) => note.some((n) => Object.values(leggiGioco(n.fm, m, n.tipo)).some(pieno)));
     if (gioco) dati.gioco = gioco.id;
-    dati.oggi ||= String(indice.campagna()?.fm.oggi ?? "");
+    dati.oggi ||= testo(indice.campagna()?.fm.oggi);
     await this.p.salva();
     new Notice(
       `Riconosciuto il mondo «${dati.mondo}». Verificare il sistema di gioco nelle impostazioni di GDR.`,

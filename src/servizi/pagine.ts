@@ -107,6 +107,7 @@ export class Pagine {
               .map((x) => ({ nome: x.nome, riga: x.voce?.riga ?? "", testo: x.voce?.testo ?? "" })),
           })),
           soloLui: await this.soloLui(n, riservati),
+          percorso: await this.p.percorsi.perChiLoGioca(n),
         },
         config.modulo,
         (l) => trova(l, n.file.path),

@@ -1,10 +1,12 @@
+import { Manca } from "./manca";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";
-import { ScegliAzione } from "../finestre/scegli";
 import {
+  aElenco,
   aParte,
   cheCose,
   diBase,
+  eElenco,
   inVista,
   leggibile,
   perSezione,
@@ -25,6 +27,7 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
   numero: null,
   si_no: false,
   scelta: null,
+  scelte: [],
   lista: [],
   righe: [],
   coppie: {},
@@ -41,17 +44,9 @@ export const sottoCampo = (tipo: Tipo, c: Campo) =>
   ]
     .filter(Boolean)
     .join(" · ");
-/** L'elenco da cui si aggiunge un campo, una sezione dopo l'altra. */
-export function scegliCampo(p: Nucleo, tipo: Tipo, campi: Campo[], fai: (c: Campo) => void, ordina = true) {
-  const ordinati = ordina ? perSezione(tipo, campi).flatMap((x) => x.campi) : campi;
-  new ScegliAzione(
-    p.app,
-    ordinati.map((c) => ({ titolo: c.etichetta, sotto: sottoCampo(tipo, c), fai: () => fai(c) })),
-  ).open();
-}
 /**
  * I campi di una nota, divisi per sezione: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
- * stanno dietro il «+» della loro sezione, o tutti insieme sotto «Altri campi». Un campo scritto resta in vista anche se
+ * stanno sotto la loro sezione, chiamati per nome. Un campo scritto resta in vista anche se
  * il genere cambia: non si perde niente di nascosto.
  */
 export function Campi({
@@ -74,7 +69,7 @@ export function Campi({
   // In Panoramica solo l'essenziale; in una linguetta tutto quello che riguarda il suo tema, anche vuoto.
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
-  // Delle sezioni di una linguetta, i campi che qui si usano: quelli mai usati si cercano da «Altri campi».
+  // Delle sezioni di una linguetta, i campi che qui si usano: gli altri si leggono per nome sotto la loro sezione.
   const consueti = new Set(
     tipo.sezioni.flatMap((x) =>
       parte?.sezioni.includes(x.titolo)
@@ -130,7 +125,9 @@ export function Campi({
             class="gdr-x clickable-icon"
             aria-label={`${c.etichetta}: genera`}
             onClick={() =>
-              void p.carattere.tira(c.chiave, testo(fm[c.chiave]), tipo.id, fm).then((v) => v && scrivi(c, v))
+              void p.carattere
+                .tira(c.chiave, testo(fm[c.chiave]), tipo.id, fm)
+                .then((v) => v && scrivi(c, eElenco(c) ? aElenco(c, v) : v))
             }
           >
             <Icona nome="dices" />
@@ -158,6 +155,8 @@ export function Campi({
       </dd>
     </div>
   );
+  // Le sezioni in cui non c'è ancora niente: i loro campi si vedono per nome.
+  const resto = perSezione(tipo, assenti).filter((x) => !sezioni.some((y) => y.titolo === x.titolo));
   return (
     <>
       {testa.length > 0 && <dl class="gdr-campi">{testa.map(riga)}</dl>}
@@ -165,33 +164,20 @@ export function Campi({
         const altri = assenti.filter((c) => tipo.sezioni.find((x) => x.titolo === a.titolo)?.campi.includes(c.chiave));
         return (
           <section key={a.titolo} class="gdr-tema">
-            {a.titolo && (
-              <h3>
-                {a.titolo}
-                {altri.length > 0 && (
-                  <button
-                    class="gdr-x clickable-icon"
-                    aria-label={`${a.titolo}: aggiungi un campo`}
-                    onClick={() => scegliCampo(p, tipo, altri, aggiungi)}
-                  >
-                    <Icona nome="plus" />
-                  </button>
-                )}
-              </h3>
-            )}
+            {a.titolo && <h3>{a.titolo}</h3>}
             <dl class="gdr-campi">{a.campi.map(riga)}</dl>
+            <Manca p={p} nota={nota} tipo={tipo} campi={altri} comincia={aggiungi} />
           </section>
         );
       })}
       {(parte === undefined || parte?.pezzi.includes("assi")) && <Assi p={p} nota={nota} tipo={tipo} tutti />}
       {children}
-      {assenti.length > 0 && (
-        <div class="gdr-riga gdr-mancano">
-          <button class="gdr-lieve gdr-piccolo" onClick={() => scegliCampo(p, tipo, assenti, aggiungi)}>
-            <Icona nome="plus" /> Altri campi
-          </button>
-        </div>
-      )}
+      {resto.map(({ titolo, campi }) => (
+        <section key={titolo} class="gdr-tema">
+          <h3>{titolo}</h3>
+          <Manca p={p} nota={nota} tipo={tipo} campi={campi} comincia={aggiungi} />
+        </section>
+      ))}
     </>
   );
 }

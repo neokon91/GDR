@@ -30,15 +30,16 @@ Per estendere il modello in un vault si crea `_gdr/tipi.yaml`, con le chiavi `ca
 
 ## Chiavi di un campo
 
-| Chiave    | Valore                                                                            |
-| --------- | --------------------------------------------------------------------------------- |
-| `tipo`    | `testo` (predefinito), `numero`, `si_no`, `scelta`, `lista`, `righe`              |
-| `aiuto`   | Esempio mostrato quando il campo è vuoto                                          |
-| `base`    | Visibile anche se vuoto. Può essere un elenco di generi                           |
-| `per`     | Solo per i generi indicati, oppure quando è selezionato il campo `si_no` indicato |
-| `segreto` | Escluso dal materiale per i giocatori                                             |
-| `opzioni` | Elenco, oppure `valore: descrizione`                                              |
-| `poli`    | Mostra come asse una scelta con cinque opzioni ordinate                           |
+| Chiave    | Valore                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `tipo`    | `testo` (predefinito), `numero`, `si_no`, `scelta`, `scelte` (più di una), `lista`, `righe` |
+| `aiuto`   | Esempio mostrato quando il campo è vuoto                                                    |
+| `base`    | Visibile anche se vuoto. Può essere un elenco di generi                                     |
+| `per`     | Solo per i generi indicati, oppure quando è selezionato il campo `si_no` indicato           |
+| `segreto` | Escluso dal materiale per i giocatori                                                       |
+| `opzioni` | Elenco, oppure `valore: descrizione`. Obbligatorio per `scelta` e `scelte`                  |
+| `libera`  | Con `scelta` e `scelte`: le opzioni sono suggerimenti e si può scrivere altro               |
+| `poli`    | Mostra come asse una scelta con cinque opzioni ordinate                                     |
 
 ## Chiavi di un tipo
 

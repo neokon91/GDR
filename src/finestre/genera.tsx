@@ -3,7 +3,7 @@ import { Modal } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
-import { cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { aElenco, eElenco, cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -107,7 +107,8 @@ function Completa({ p, nota, tipo, chiudi }: { p: Nucleo; nota: Nota; tipo: Tipo
     await p.note.cambiaFm(nota.file, (x) => {
       // Un campo riempito nel frattempo resta com'è.
       for (const c of presi)
-        if (!leggibile(c, x[c.chiave])) x[c.chiave] = c.tipo === "lista" ? [proposte[c.chiave]] : proposte[c.chiave];
+        if (!leggibile(c, x[c.chiave]))
+          x[c.chiave] = eElenco(c) ? aElenco(c, testo(proposte[c.chiave])) : proposte[c.chiave];
       if (conProfilo)
         for (const c of assi)
           if (x[c.chiave] === undefined && profilo[c.chiave] !== 3 && profilo[c.chiave] !== undefined)

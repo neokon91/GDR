@@ -1,5 +1,25 @@
 # Novità
 
+## 0.14.0
+
+In preparazione.
+
+**Novità**
+
+- Schede riordinate: ogni linguetta mostra sempre le stesse sezioni, nello stesso ordine. Campi e note collegate sono allineati in un'unica griglia; sotto, «Da compilare» e «Collega» elencano per nome ciò che manca. Selezionando un nome si scrive o si collega in quel punto. I pulsanti «+» ripetuti sono sostituiti da un solo «Aggiungi», che cerca fra tutto.
+- «Modifica» conserva la disposizione della lettura: stesse sezioni, stesse colonne.
+- Scelte multiple: economia, servizi, difese, metodi, temi, argomenti esclusi e altri dodici campi si compilano selezionando una o più voci. «Altro…» ne aggiunge di proprie, che vengono poi riproposte nelle altre note. I testi già scritti restano invariati.
+- Menu a tendina: governo, clima, successione, livello tecnologico, orari e altri undici campi propongono le risposte più comuni, con «Altro…» per il testo libero.
+- Interruttori: i campi sì o no sono sempre visibili e si cambiano con un tocco. Nuovi: «Visitato dal gruppo» per i luoghi, «Identificato» e «Maledetto» per gli oggetti, «Clandestina» per le fazioni.
+- Percorso: la scheda di un personaggio giocante registra livelli, oggetti, stato e appartenenze ottenuti o perduti, con la sessione in cui è accaduto. Si possono aggiungere annotazioni. La pagina del giocatore riporta livelli e oggetti.
+- Filtri: «è» riconosce ogni voce di una scelta multipla.
+- Impostazioni divise per argomento e comprese nella ricerca di Obsidian.
+
+**Correzioni**
+
+- iPhone e iPad con iOS precedente alla 16.4: il plugin si avvia correttamente.
+- Eventi di viaggio: il clima del luogo non è più proposto come evento.
+
 ## 0.13.0
 
 **Novità**

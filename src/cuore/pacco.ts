@@ -23,7 +23,9 @@ const FM = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 /** Una riga spuntata torna da fare, un avanzamento torna a zero. */
 const daCapo = (v: unknown): unknown =>
   Array.isArray(v)
-    ? v.map((x) => (typeof x === "string" ? x.replace(/^\[x\]\s+/i, "").replace(/^\[\d+\/(\d+)\]/, "[0/$1]") : x))
+    ? lista(v).map((x) =>
+        typeof x === "string" ? x.replace(/^\[x\]\s+/i, "").replace(/^\[\d+\/(\d+)\]/, "[0/$1]") : x,
+      )
     : v;
 
 /**
@@ -103,7 +105,11 @@ export function leggiPacco(json: string, tipi: ReadonlySet<string>): Pacco & { s
     nuovo = (nome: string) => !!nome && !visti.has(nome.toLowerCase()) && !!visti.add(nome.toLowerCase());
   const tutte = lista(g.note)
     .map(oggetto)
-    .map((x) => ({ tipo: testo(x.tipo), nome: pulito(testo(x.nome)), testo: String(x.testo ?? "") }));
+    .map((x) => ({
+      tipo: testo(x.tipo),
+      nome: pulito(testo(x.nome)),
+      testo: typeof x.testo === "string" ? x.testo : testo(x.testo),
+    }));
   const note = tutte.filter((x) => tipi.has(x.tipo) && x.testo.startsWith("---") && nuovo(x.nome));
   if (!note.length) throw new Error("non contiene note");
   return {

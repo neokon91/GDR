@@ -27,7 +27,10 @@ export function legate(da: string[], rami: Ramo[]): Set<string> {
         [a, b],
         [b, a],
       ] as const)
-        if (p === x && !out.has(q)) (out.add(q), coda.push(q));
+        if (p === x && !out.has(q)) {
+          out.add(q);
+          coda.push(q);
+        }
   return out;
 }
 

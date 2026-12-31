@@ -231,7 +231,7 @@ prova("dalla gestione del mondo una nota si crea, si completa e si collega senza
   const scritto = await leggi("Fazioni/Compagnia del Molo.md");
   assert.match(
     scritto,
-    /genere: gilda\nmetodi: .+\n---\n\n```gdr-scheda\n```\n\nTengono le chiavi di \[\[Molo Nuovo\]\]\./,
+    /genere: gilda\nmetodi:\n\s+- .+\n---\n\n```gdr-scheda\n```\n\nTengono le chiavi di \[\[Molo Nuovo\]\]\./,
   );
   assert.ok((await dentro((n) => n.gestione.di(n.indice.nota("Fazioni/Compagnia del Molo.md")).quanto)) > prima);
   // Il nome citato nel testo diventa una nota, e si va subito a compilarla.
@@ -4062,6 +4062,72 @@ prova("un filtro si compone, si salva e si porta in una nota, dove segue le rela
   await blocco.locator(".gdr-risposte tbody tr", { hasText: "Doganiere" }).waitFor();
   assert.doesNotMatch(await leggi(file), /campo: ambizione/);
   await dentro((n) => n.elenchi.togli("Ambiziosi della rada"));
+});
+
+prova("in una linguetta le sezioni sono sempre le stesse: si sceglie, si accende e si collega sul posto", async () => {
+  const { pagina, dentro, leggi, attendi } = o;
+  await dentro(async (n) => {
+    await n.note.crea("personaggio", "Reggente del sale", {});
+    await n.note.apri(
+      await n.note.crea("luogo", "Porto delle scelte", {
+        genere: "insediamento",
+        economia: "Pesca, ma solo d'inverno",
+      }),
+    );
+  });
+  await attendi(2500);
+  const vista = pagina.locator(".mod-root .workspace-leaf.mod-active"),
+    file = "Luoghi/Porto delle scelte.md",
+    vuoto = (nome) => vista.locator(".gdr-manca button", { hasText: nome }).first();
+  await vista.locator('.gdr-fondo [role="tab"]', { hasText: "Società" }).click();
+  const titoli = () => vista.locator(".gdr-dedicata > section > h3").allInnerTexts();
+  const prima = await titoli();
+  // Il testo scritto prima che il campo avesse delle voci resta, e si aggiunge alle altre.
+  await vista.locator(".gdr-valore", { hasText: "Pesca, ma solo" }).click();
+  await vista.locator(".gdr-scelte button", { hasText: "contrabbando" }).click();
+  await vista.locator(".gdr-altro").fill("vetro soffiato");
+  await pagina.keyboard.press("Enter");
+  await vista.locator(".gdr-scrive button", { hasText: "Fatto" }).click();
+  await attendi(900);
+  assert.match(
+    await leggi(file),
+    /economia:\n\s+- .*Pesca, ma solo d'inverno.*\n\s+- contrabbando\n\s+- vetro soffiato/,
+  );
+  // Un menu, con una risposta propria.
+  await vuoto("Governo").click();
+  await vista.locator(".gdr-scelta-libera select").selectOption({ label: "Altro…" });
+  await vista.locator(".gdr-altro").fill("assemblea dei pescatori");
+  await pagina.keyboard.press("Enter");
+  await attendi(900);
+  assert.match(await leggi(file), /governo: assemblea dei pescatori/);
+  assert.deepEqual(await titoli(), prima);
+  await vuoto("Controllato da").click();
+  await pagina.locator(".prompt-input").fill("Reggente");
+  await pagina.locator(".suggestion-item", { hasText: "Reggente del sale" }).first().click();
+  await attendi(1500);
+  assert.match(await vista.locator(".gdr-letti", { hasText: "Reggente del sale" }).innerText(), /Controllato da/);
+  await vista.locator('.gdr-fondo [role="tab"]', { hasText: "Trama" }).first().click();
+  await vista.locator(".gdr-levette label", { hasText: "Visitato dal gruppo" }).click();
+  await attendi(900);
+  assert.match(await leggi(file), /visitato: true/);
+});
+
+prova("il percorso di un giocante si scrive da sé, e si annulla con ciò che lo ha cambiato", async () => {
+  const { dentro, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    if (!n.indice.alTavolo("sessione").length) await n.sessioni.nuova();
+    await n.note.crea("personaggio", "Viandante", { genere: "giocante" });
+  });
+  await attendi(1500);
+  const file = "Personaggi/Viandante.md";
+  await dentro((n, f) => n.note.cambiaFm(n.note.file(f), (fm) => void (fm.stato = "ferito")), file);
+  await attendi(1200);
+  assert.match(await leggi(file), /storico:\n\s+- .*\[\[.*\]\]: stato .*ferito/);
+  await nota("Viandante");
+  assert.match(await o.qui(".gdr-fondo").innerText(), /Percorso/);
+  await dentro((n) => n.annulla.ultima());
+  await attendi(1200);
+  assert.doesNotMatch(await leggi(file), /storico:/);
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

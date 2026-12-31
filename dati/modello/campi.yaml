@@ -47,12 +47,80 @@ campi:
   segni: { etichetta: Segnali, aiuto: "Indizi visibili della sua presenza" }
   resta: { etichetta: Resti, aiuto: "Resti, reperti, testimonianze" }
   # Società
-  economia: { etichetta: Economia, aiuto: "Es. pesca, commercio, contrabbando" }
-  governo: { etichetta: Governo, aiuto: "Forma di governo e chi lo guida" }
-  successione: { etichetta: Successione, aiuto: "Come viene scelto il prossimo capo" }
+  economia:
+    {
+      etichetta: Economia,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          agricoltura,
+          allevamento,
+          pesca,
+          miniere,
+          legname,
+          artigianato,
+          commercio,
+          porto,
+          pellegrinaggi,
+          contrabbando,
+          mercenari,
+          magia,
+        ],
+      aiuto: "Es. pesca, commercio, contrabbando",
+    }
+  governo:
+    {
+      etichetta: Governo,
+      tipo: scelta,
+      libera: true,
+      opzioni:
+        [
+          monarchia,
+          consiglio,
+          oligarchia,
+          teocrazia,
+          democrazia,
+          magocrazia,
+          clan,
+          governo militare,
+          occupazione straniera,
+          nessuno,
+        ],
+      aiuto: "Forma di governo e chi lo guida",
+    }
+  successione:
+    {
+      etichetta: Successione,
+      tipo: scelta,
+      libera: true,
+      opzioni: [primogenitura, scelta del predecessore, elezione, "nomina dall'alto", prova, segno divino, forza],
+      aiuto: "Come viene scelto il prossimo capo",
+    }
   popolazione: { etichetta: Popolazione, aiuto: "Es. 4.000 abitanti" }
   usanza: { etichetta: Usanze, aiuto: "Tradizioni e abitudini locali" }
-  valori: { etichetta: Valori, aiuto: "Principi condivisi" }
+  valori:
+    {
+      etichetta: Valori,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          onore,
+          famiglia,
+          fede,
+          ospitalità,
+          coraggio,
+          conoscenza,
+          ricchezza,
+          libertà,
+          obbedienza,
+          tradizione,
+          vendetta,
+          uguaglianza,
+        ],
+      aiuto: "Principi condivisi",
+    }
   tabu: { etichetta: Divieti, aiuto: "Comportamenti proibiti" }
   credo: { etichetta: Credo, aiuto: "Credenze e ideali" }
   riti: { etichetta: Riti, aiuto: "Cerimonie, periodi, strumenti" }
@@ -86,14 +154,37 @@ campi:
     }
   # Del mondo
   oggi: { etichetta: Data di oggi, aiuto: "Es. 12 marzo 1021" }
-  tono: { etichetta: Tono, aiuto: "Es. dark fantasy, eroico, investigativo" }
-  temi: { etichetta: Temi, tipo: lista, aiuto: "Es. guerra, fede, sopravvivenza" }
+  tono:
+    {
+      etichetta: Tono,
+      tipo: scelte,
+      libera: true,
+      opzioni: [eroico, epico, cupo, avventuroso, investigativo, politico, intimo, umoristico, horror, tragico],
+      aiuto: "Es. dark fantasy, eroico, investigativo",
+    }
+  temi:
+    {
+      etichetta: Temi,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [guerra, potere, fede, sopravvivenza, famiglia, vendetta, libertà, identità, natura, colpa, progresso, memoria],
+      aiuto: "Es. guerra, fede, sopravvivenza",
+    }
   gruppo: { etichetta: Ruolo del gruppo, aiuto: "Es. mercenari al servizio della corona" }
   diverso: { etichetta: Particolarità, aiuto: "Es. il mare si ritira un miglio ogni anno" }
   tutti_sanno: { etichetta: Conoscenze comuni, aiuto: "Fatti noti a qualunque abitante" }
   cambia: { etichetta: Crisi in corso, aiuto: "Evento o conflitto che muove la campagna" }
   non_esiste: { etichetta: Elementi assenti, tipo: lista, aiuto: "Es. elfi, polvere da sparo, resurrezione" }
-  filone: { etichetta: Genere, aiuto: "Es. fantasy, horror, avventura" }
+  filone:
+    {
+      etichetta: Genere,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [fantasy, horror, mistero, avventura, intrigo, storico, fantascienza, postapocalittico, fiaba, steampunk],
+      aiuto: "Es. fantasy, horror, avventura",
+    }
   scala:
     {
       etichetta: Scala della campagna,
@@ -109,10 +200,66 @@ campi:
       poli: [Assente, Onnipresente],
       opzioni: [nessuna, un sospetto, rara, comune, ovunque],
     }
-  tecnica: { etichetta: Livello tecnologico, aiuto: "Es. tardo medioevo, prime armi da fuoco" }
+  tecnica:
+    {
+      etichetta: Livello tecnologico,
+      tipo: scelta,
+      libera: true,
+      opzioni:
+        [
+          preistoria,
+          antichità,
+          alto medioevo,
+          tardo medioevo,
+          rinascimento,
+          prime armi da fuoco,
+          vapore,
+          età contemporanea,
+          futuro,
+        ],
+      aiuto: "Es. tardo medioevo, prime armi da fuoco",
+    }
   ispirazioni: { etichetta: Ispirazioni, tipo: lista, aiuto: "Film, libri, giochi, periodi storici" }
-  fuori: { etichetta: Argomenti esclusi, tipo: lista, aiuto: "Contenuti che non compaiono mai" }
-  velati: { etichetta: Argomenti fuori scena, tipo: lista, aiuto: "Contenuti citati ma mai descritti" }
+  fuori:
+    {
+      etichetta: Argomenti esclusi,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          violenza sessuale,
+          violenza sui minori,
+          tortura,
+          crudeltà sugli animali,
+          discriminazione,
+          autolesionismo,
+          malattia grave,
+          gravidanza e parto,
+          ragni e insetti,
+          spazi chiusi,
+        ],
+      aiuto: "Contenuti che non compaiono mai",
+    }
+  velati:
+    {
+      etichetta: Argomenti fuori scena,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          violenza sessuale,
+          violenza sui minori,
+          tortura,
+          crudeltà sugli animali,
+          discriminazione,
+          autolesionismo,
+          scene romantiche,
+          sangue e ferite,
+          malattia grave,
+          droghe,
+        ],
+      aiuto: "Contenuti citati ma mai descritti",
+    }
   # Dei luoghi
   di_notte: { etichetta: Di notte, aiuto: "Che cosa cambia dopo il tramonto" }
   carattere: { etichetta: Natura del luogo, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
@@ -132,16 +279,44 @@ campi:
       opzioni: [misera, modesta, dignitosa, agiata, ricca],
     }
   manca: { etichetta: Carenze, aiuto: "Beni o servizi che mancano" }
-  stranieri: { etichetta: Accoglienza, aiuto: "Atteggiamento verso i forestieri" }
+  stranieri:
+    {
+      etichetta: Accoglienza,
+      tipo: scelta,
+      libera: true,
+      opzioni: [ostile, diffidente, indifferente, curiosa, cordiale, ospitale],
+      aiuto: "Atteggiamento verso i forestieri",
+    }
   evitare: { etichetta: Persone pericolose, segreto: true, aiuto: "Individui o gruppi da evitare" }
-  orari: { etichetta: Orari, aiuto: "Es. dal tramonto a mezzanotte" }
+  orari:
+    {
+      etichetta: Orari,
+      tipo: scelta,
+      libera: true,
+      opzioni: [sempre aperto, di giorno, di sera, di notte, nei giorni di mercato, su appuntamento, chiuso],
+      aiuto: "Es. dal tramonto a mezzanotte",
+    }
   personale: { etichetta: Personale, aiuto: "Gestore, dipendenti, guardie" }
   retro: { etichetta: Attività nascosta, segreto: true, aiuto: "Che cosa si svolge in segreto" }
-  caduta: { etichetta: Causa della rovina, aiuto: "Assedio, epidemia, disastro" }
+  caduta:
+    {
+      etichetta: Causa della rovina,
+      tipo: scelta,
+      libera: true,
+      opzioni: [assedio, epidemia, disastro naturale, incendio, maledizione, guerra civile, abbandono, sconosciuta],
+      aiuto: "Assedio, epidemia, disastro",
+    }
   occupanti: { etichetta: Occupanti, segreto: true, aiuto: "Chi lo abita ora" }
   reazione: { etichetta: Reazione agli intrusi, segreto: true, aiuto: "Allarmi, rinforzi, trappole" }
   fuga: { etichetta: Uscita segreta, segreto: true, aiuto: "Posizione e destinazione" }
-  tempo: { etichetta: Scorrere del tempo, aiuto: "Rapporto con il tempo del mondo" }
+  tempo:
+    {
+      etichetta: Scorrere del tempo,
+      tipo: scelta,
+      libera: true,
+      opzioni: [uguale al mondo, più lento, più veloce, fermo, irregolare, a ritroso],
+      aiuto: "Rapporto con il tempo del mondo",
+    }
   uscita: { etichetta: Via di ritorno, aiuto: "Portali, rituali, condizioni" }
   effetto: { etichetta: Effetti sui visitatori, segreto: true, aiuto: "Alterazioni fisiche o mentali" }
   # Solo di qualcuno
@@ -160,18 +335,76 @@ campi:
       tipo: scelta,
       opzioni: [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa, mare, fiume, sotterraneo],
     }
-  clima: { etichetta: Clima, aiuto: "Es. temperato, inverni rigidi" }
-  difese: { etichetta: Difese, segreto: true, aiuto: "Mura, guarnigione, protezioni magiche" }
-  servizi: { etichetta: Servizi, tipo: lista, aiuto: "Es. locanda, fabbro, tempio" }
+  clima:
+    {
+      etichetta: Clima,
+      tipo: scelta,
+      libera: true,
+      opzioni: [temperato, mediterraneo, tropicale, desertico, freddo, artico, montano, piovoso, ventoso, nebbioso],
+      aiuto: "Es. temperato, inverni rigidi",
+    }
+  difese:
+    {
+      etichetta: Difese,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          mura,
+          torri,
+          fossato,
+          guarnigione,
+          milizia,
+          porte sorvegliate,
+          posizione naturale,
+          trappole,
+          protezioni magiche,
+          nessuna,
+        ],
+      segreto: true,
+      aiuto: "Mura, guarnigione, protezioni magiche",
+    }
+  servizi:
+    {
+      etichetta: Servizi,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          locanda,
+          taverna,
+          mercato,
+          fabbro,
+          tempio,
+          guaritore,
+          stalla,
+          erborista,
+          alchimista,
+          banca,
+          biblioteca,
+          scuola,
+          bagni,
+          traghetto,
+        ],
+      aiuto: "Es. locanda, fabbro, tempio",
+    }
   livelli: { etichetta: Livelli, tipo: numero }
   era: { etichetta: Funzione originaria, aiuto: "Es. osservatorio, fortezza" }
-  traffico: { etichetta: Viaggiatori, aiuto: "Es. mercanti, pellegrini, soldati" }
+  traffico:
+    {
+      etichetta: Viaggiatori,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [mercanti, pellegrini, contadini, soldati, nobili, messaggeri, contrabbandieri, avventurieri, quasi nessuno],
+      aiuto: "Es. mercanti, pellegrini, soldati",
+    }
   ruolo: { etichetta: Occupazione, aiuto: "Es. guardiano del faro" }
   titolo: { etichetta: Titolo, aiuto: "Es. Capitano della Guardia" }
   eta: { etichetta: Età, aiuto: "Es. 40 anni" }
   nascita: { etichetta: Nascita, aiuto: "Es. 980, oppure 12 marzo 980" }
   morte: { etichetta: Morte, segreto: true, aiuto: "Es. 1021" }
-  pronomi: { etichetta: Pronomi, aiuto: "Es. lei" }
+  pronomi: { etichetta: Pronomi, tipo: scelta, libera: true, opzioni: [lei, lui, loro], aiuto: "Es. lei" }
   modi: { etichetta: Voce e modi, segreto: true, aiuto: "Tono, gesti, modo di parlare" }
   frase: { etichetta: Frase tipica, segreto: true, aiuto: "Una battuta da usare al tavolo" }
   sa: { etichetta: Che cosa sa, segreto: true, aiuto: "Che cosa può rivelare al gruppo" }
@@ -179,7 +412,27 @@ campi:
   addosso: { etichetta: Oggetti personali, segreto: true, aiuto: "Che cosa porta con sé" }
   giocatore: { etichetta: Giocatore, aiuto: "Nome del giocatore" }
   sospeso: { etichetta: Questioni in sospeso, segreto: true, aiuto: "Legami e debiti da riprendere in gioco" }
-  interessi: { etichetta: Preferenze del giocatore, segreto: true, aiuto: "Es. combattimento, indagine, dialogo" }
+  interessi:
+    {
+      etichetta: Preferenze del giocatore,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          combattimento,
+          tattica,
+          esplorazione,
+          indagine,
+          enigmi,
+          dialogo,
+          intrigo,
+          storia del personaggio,
+          umorismo,
+          costruzione,
+        ],
+      segreto: true,
+      aiuto: "Es. combattimento, indagine, dialogo",
+    }
   passato: { etichetta: Passato, aiuto: "Eventi precedenti alla campagna" }
   promessa: { etichetta: Impegni presi, segreto: true, aiuto: "A chi e con quali conseguenze" }
   crede: { etichetta: Credenza, aiuto: "Che cosa ritiene vero, qualunque cosa succeda" }
@@ -189,22 +442,71 @@ campi:
   cambiato: { etichetta: Evoluzione, segreto: true, aiuto: "Cambiamenti durante la campagna" }
   piano: { etichetta: Piano, segreto: true, aiuto: "Fasi previste e stato attuale" }
   ragione: { etichetta: Motivazione, segreto: true, aiuto: "Perché ritiene giusto agire così" }
-  sconfitta: { etichetta: In caso di sconfitta, segreto: true, aiuto: "Fuga, resa, vendetta" }
-  ambiente: { etichetta: Habitat, aiuto: "Es. paludi, grotte costiere" }
+  sconfitta:
+    {
+      etichetta: In caso di sconfitta,
+      tipo: scelta,
+      libera: true,
+      opzioni: [fuga, resa, vendetta, morte, prigionia, tradisce i suoi, un altro ne prende il posto],
+      segreto: true,
+      aiuto: "Fuga, resa, vendetta",
+    }
+  ambiente:
+    {
+      etichetta: Habitat,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [pianura, colline, montagna, foresta, palude, deserto, ghiacci, costa, mare, fiume, grotte, rovine, città],
+      aiuto: "Es. paludi, grotte costiere",
+    }
   comportamento: { etichetta: Comportamento, aiuto: "Es. territoriale, caccia in branco" }
   unica: { etichetta: Creatura unica, tipo: si_no }
+  visitato: { etichetta: Visitato dal gruppo, tipo: si_no }
+  clandestina: { etichetta: Clandestina, tipo: si_no, segreto: true }
+  identificato: { etichetta: Identificato, tipo: si_no }
+  maledetto: { etichetta: Maledetto, tipo: si_no, segreto: true }
   tana: { etichetta: Tana, segreto: true, aiuto: "Posizione, accessi, difese" }
-  dieta: { etichetta: Alimentazione, aiuto: "Es. carnivora, si nutre di magia" }
-  ritmo: { etichetta: Periodo di attività, aiuto: "Es. notturna" }
+  dieta:
+    {
+      etichetta: Alimentazione,
+      tipo: scelta,
+      libera: true,
+      opzioni: [carnivora, erbivora, onnivora, necrofaga, si nutre di magia, si nutre di sangue, non mangia],
+      aiuto: "Es. carnivora, si nutre di magia",
+    }
+  ritmo:
+    {
+      etichetta: Periodo di attività,
+      tipo: scelta,
+      libera: true,
+      opzioni: [diurna, notturna, crepuscolare, sempre attiva, stagionale, letargo],
+      aiuto: "Es. notturna",
+    }
   calmarla: { etichetta: Come ammansirla, segreto: true, aiuto: "Cibo, suoni, oggetti" }
-  addestrarla: { etichetta: Addestramento, aiuto: "Possibilità e difficoltà" }
+  addestrarla:
+    {
+      etichetta: Addestramento,
+      tipo: scelta,
+      libera: true,
+      opzioni: [impossibile, molto difficile, solo da cucciola, possibile, facile],
+      aiuto: "Possibilità e difficoltà",
+    }
   intoccata: { etichetta: Perché non viene cacciata, segreto: true, aiuto: "Chi o che cosa ne impedisce la caccia" }
   orgoglio: { etichetta: Vanto, segreto: true, aiuto: "Argomento con cui adularlo" }
   trattiene: { etichetta: Legame irrisolto, segreto: true, aiuto: "Che cosa lo trattiene tra i vivi" }
   pace: { etichetta: Come liberarlo, segreto: true, aiuto: "Azione che pone fine alla non morte" }
   ordine: { etichetta: Ordine ricevuto, segreto: true, aiuto: "Istruzioni del creatore" }
   materia: { etichetta: Composizione, aiuto: "Materiali o elemento" }
-  presenza: { etichetta: Motivo della presenza, segreto: true, aiuto: "Evocazione, varco, incarico" }
+  presenza:
+    {
+      etichetta: Motivo della presenza,
+      tipo: scelta,
+      libera: true,
+      opzioni: [evocazione, varco, incarico, esilio, prigionia, scelta propria],
+      segreto: true,
+      aiuto: "Evocazione, varco, incarico",
+    }
   vincolo: { etichetta: Vincoli, segreto: true, aiuto: "Patti e regole che deve rispettare" }
   richiamo: { etichetta: Evocazione e congedo, segreto: true, aiuto: "Rituali e componenti" }
   contatto: { etichetta: Effetto al contatto, segreto: true, aiuto: "Danni, veleno, condizioni" }
@@ -212,8 +514,35 @@ campi:
   motto: { etichetta: Motto, aiuto: "Es. Finché arde il faro" }
   membri: { etichetta: Numero di membri, aiuto: "Es. una trentina, sei armati" }
   struttura: { etichetta: Gerarchia, aiuto: "Gradi, comando, criteri di ammissione" }
-  metodi: { etichetta: Metodi, aiuto: "Es. diplomazia, corruzione, violenza" }
-  mezzi: { etichetta: Mezzi, segreto: true, aiuto: "Denaro, uomini, contatti" }
+  metodi:
+    {
+      etichetta: Metodi,
+      tipo: scelte,
+      libera: true,
+      opzioni:
+        [
+          diplomazia,
+          commercio,
+          corruzione,
+          ricatto,
+          spionaggio,
+          propaganda,
+          sabotaggio,
+          intimidazione,
+          violenza,
+          magia,
+        ],
+      aiuto: "Es. diplomazia, corruzione, violenza",
+    }
+  mezzi:
+    {
+      etichetta: Mezzi,
+      tipo: scelte,
+      libera: true,
+      opzioni: [denaro, uomini armati, informatori, contatti politici, terre, navi, magia, segreti altrui],
+      segreto: true,
+      aiuto: "Denaro, uomini, contatti",
+    }
   mestiere: { etichetta: Specializzazione, aiuto: "Es. lavorazione del vetro, alchimia" }
   morale: { etichetta: Morale, tipo: scelta, opzioni: [saldo, incerto, a pezzi], segreto: true }
   inizio: { etichetta: Inizio, aiuto: "Es. 980" }
@@ -221,7 +550,14 @@ campi:
   quando: { etichetta: Data, aiuto: "Es. 12 marzo 1021, oppure 1021" }
   perche: { etichetta: Causa reale, segreto: true, aiuto: "Motivo reale dell'evento" }
   posta: { etichetta: Posta in gioco, aiuto: "Es. controllo dello stretto" }
-  ritorno: { etichetta: Frequenza, aiuto: "Es. ogni solstizio" }
+  ritorno:
+    {
+      etichetta: Frequenza,
+      tipo: scelta,
+      libera: true,
+      opzioni: [ogni mese, ogni stagione, ogni anno, ogni 2 anni, ogni 5 anni, ogni 10 anni, ogni secolo],
+      aiuto: "Es. ogni solstizio",
+    }
   status:
     {
       etichetta: Stato,
@@ -297,11 +633,25 @@ campi:
   danni: { etichetta: Vittime e danni, aiuto: "Perdite, distruzioni, sfollati" }
   bersaglio: { etichetta: Bersaglio, segreto: true, aiuto: "Persona, carica o istituzione da colpire" }
   scoperta: { etichetta: Come si scopre, segreto: true, aiuto: "Errori, delatori, prove" }
-  attivita: { etichetta: Attività, tipo: lista, aiuto: "Es. torneo, processione, mercato" }
+  attivita:
+    {
+      etichetta: Attività,
+      tipo: scelte,
+      libera: true,
+      opzioni: [mercato, banchetto, processione, torneo, danze, teatro, gara, sacrificio, giuramenti, fuochi],
+      aiuto: "Es. torneo, processione, mercato",
+    }
   sospetti: { etichetta: Sospetti, tipo: lista, segreto: true, aiuto: "Persone coinvolte e possibile movente" }
   concorrenti: { etichetta: Concorrenti, segreto: true, aiuto: "Altri interessati allo stesso obiettivo" }
   # Di oggetti e indizi
-  attivazione: { etichetta: Attivazione, aiuto: "Parola, gesto, condizione" }
+  attivazione:
+    {
+      etichetta: Attivazione,
+      tipo: scelte,
+      libera: true,
+      opzioni: [parola, gesto, contatto, sangue, volontà, ora del giorno, condizione, sempre attivo],
+      aiuto: "Parola, gesto, condizione",
+    }
   requisiti: { etichetta: Requisiti, aiuto: "Chi può usarlo" }
   fattura: { etichetta: Materiale e fattura, aiuto: "Es. acciaio brunito, manifattura nanica" }
   codifica: { etichetta: Lingua o cifrario, aiuto: "Lingua, codice, chiave di lettura" }
@@ -309,7 +659,15 @@ campi:
   preparazione: { etichetta: Preparazione, aiuto: "Ingredienti, tempo, strumenti" }
   acquirenti: { etichetta: Possibili acquirenti, aiuto: "Collezionisti, ricettatori, istituzioni" }
   velocita: { etichetta: Velocità e autonomia, aiuto: "Es. 60 km al giorno" }
-  reticenza: { etichetta: Motivo della reticenza, segreto: true, aiuto: "Paura, interesse, ricatto" }
+  reticenza:
+    {
+      etichetta: Motivo della reticenza,
+      tipo: scelte,
+      libera: true,
+      opzioni: [paura, interesse, ricatto, vergogna, lealtà, promessa, diffidenza],
+      segreto: true,
+      aiuto: "Paura, interesse, ricatto",
+    }
   simboli: { etichetta: Simboli, tipo: lista, aiuto: "Es. corvo, porta chiusa, acqua" }
   esame: { etichetta: Esame richiesto, aiuto: "Competenza o strumento per interpretarla" }
   # Dei pericoli
@@ -317,8 +675,23 @@ campi:
   mosse: { etichetta: Mosse, tipo: lista, segreto: true, aiuto: "Es. la nebbia sale, un ponte cede" }
   innesco: { etichetta: Innesco, segreto: true, aiuto: "Che cosa lo attiva" }
   disattivazione: { etichetta: Disattivazione, segreto: true, aiuto: "Meccanismo e strumenti necessari" }
-  ripristino: { etichetta: Ripristino, segreto: true, aiuto: "Se e come torna attivo" }
-  contagio: { etichetta: Contagio, aiuto: "Es. acqua, contatto, morso" }
+  ripristino:
+    {
+      etichetta: Ripristino,
+      tipo: scelta,
+      libera: true,
+      opzioni: [automatico, a mano, una volta sola, "dopo un'ora", "all'alba"],
+      segreto: true,
+      aiuto: "Se e come torna attivo",
+    }
+  contagio:
+    {
+      etichetta: Contagio,
+      tipo: scelte,
+      libera: true,
+      opzioni: [aria, acqua, cibo, contatto, sangue, morso, sogni, magia, non contagiosa],
+      aiuto: "Es. acqua, contatto, morso",
+    }
   decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
   area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
 

@@ -36,7 +36,7 @@ voce:
     Il suo popolo: { tipo: popolo, relazione: appartiene_a }
     Un oggetto suo: { tipo: oggetto, relazione: possiede }
     Un segreto: { tipo: segreto, relazione: -riguarda }
-pannelli: [conseguenze]
+pannelli: [conseguenze, percorso]
 linguette:
   Carattere: [Identità, Personalità, assi, carattere]
   Rapporti: [famiglia, Famiglia e affetti, Potere e appartenenza, Alleati e rivali, trattativa, influenza]
@@ -110,6 +110,7 @@ campi:
   interessi: { per: [giocante], base: true }
   passato: { per: [giocante, principale] }
   promessa: { per: [giocante] }
+  storico: { per: [giocante], etichetta: Percorso, pannello: percorso, aiuto: "Es. promette di tornare" }
   affetti: { per: [giocante] }
   lavori: { per: [giocante] }
   # Di chi conduce

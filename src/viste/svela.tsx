@@ -11,6 +11,7 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
       <label>
         <input
           type="checkbox"
+          class="gdr-levetta"
           checked={svelata}
           onChange={(e) => {
             void p.campagne.segna(nota, "svelata", e.currentTarget.checked);
@@ -23,6 +24,7 @@ export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaT
         <label title="La mappa è visibile per intero, compresi i nomi riportati. Per le mappe a esagoni sono visibili solo quelli esplorati.">
           <input
             type="checkbox"
+            class="gdr-levetta"
             checked={nota.fm.mappa_svelata === true}
             onChange={(e) => void p.campagne.segna(nota, "mappa_svelata", e.currentTarget.checked)}
           />{" "}

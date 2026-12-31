@@ -83,7 +83,7 @@ export function ogniQuantiAnni(ritorno: unknown): number {
   const t = testo(ritorno).toLowerCase(),
     n = /(\S+)\s+anni\b/.exec(t)?.[1];
   if (n) return Number(n) || Math.max(0, PAROLE.indexOf(n)) || 1;
-  return /\b(giorn|settiman|mes|mens|lun[ae]|secol|generazion)/.test(t) ? 0 : 1;
+  return /\b(giorn|settiman|mes|mens|lun[ae]|stagion|secol|generazion)/.test(t) ? 0 : 1;
 }
 /** Il primo giorno, da `dopo` in poi, in cui torna quello che è accaduto il giorno `g`. */
 export function prossimaVolta(c: Calendario, g: number, anni: number, dopo: number): number {

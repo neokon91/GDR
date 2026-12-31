@@ -126,7 +126,7 @@ function Disegno(props: {
   const el = useRef<HTMLDivElement>(null),
     ultimo = useRef(scegli);
   ultimo.current = scegli;
-  const scuro = document.body.classList.contains("theme-dark");
+  const scuro = activeDocument.body.classList.contains("theme-dark");
   useEffect(() => {
     el.current!.empty();
     toDom(figura(t, scuro, true), el.current!);

@@ -1,18 +1,17 @@
 /* Le sezioni: i temi in cui si dividono i campi e i legami di una nota. */
 .gdr-tema {
-  margin-top: var(--size-4-3);
+  display: grid;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-4);
 }
+/* Modificando, i titoli sono quelli che si leggono: la sezione non si sposta e non cambia faccia. */
 .gdr .gdr-tema > h3 {
   display: flex;
   align-items: center;
   gap: var(--size-4-1);
-  min-height: var(--size-4-6);
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--gdr-bordo);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold);
-  color: var(--text-muted);
+  font-size: var(--font-ui-medium);
 }
 
 /* I numeri del gioco stanno nella nostra scheda: il pannello di Atlas li ripeterebbe sopra la nota. */
@@ -316,14 +315,6 @@
   padding: 0;
   font-size: var(--font-ui-medium);
 }
-.gdr-affiancate {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
-  gap: var(--size-4-3);
-}
 .gdr-scheda > .gdr-schede + div h3:first-child {
   margin-top: 0;
-}
-.gdr-dedicata .gdr-affiancate {
-  margin-top: var(--size-4-2);
 }

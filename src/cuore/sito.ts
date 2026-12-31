@@ -144,9 +144,9 @@ export const ancora = (id: string) =>
 /** `trova` dice la pagina di un link, o null se la nota non è svelata: allora resta solo il testo. */
 function inLinea(s: string, trova: (link: string) => string | null): string {
   const pezzi: string[] = [],
-    tieni = (h: string) => `\u0000${pezzi.push(h) - 1}\u0000`;
+    tieni = (h: string) => `\uE000${pezzi.push(h) - 1}\uE000`;
   let t = s
-    .replace(/\u0000/g, "")
+    .replace(/\uE000/g, "")
     .replace(/!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/`([^`]*)`/g, (_, c: string) =>
       tieni(/^dado:/i.test(c) ? esc(c.slice(5).trim()) : `<code>${esc(c)}</code>`),
@@ -162,9 +162,9 @@ function inLinea(s: string, trova: (link: string) => string | null): string {
     );
   t = esc(t)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(?<![\w*])\*(?!\s)(.+?)\*(?!\w)/g, "<em>$1</em>")
-    .replace(/(?<!\w)_(?!\s)(.+?)_(?!\w)/g, "<em>$1</em>");
-  return t.replace(/\u0000(\d+)\u0000/g, (_, i: string) => pezzi[Number(i)]!);
+    .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/(^|\W)_(?!\s)(.+?)_(?!\w)/g, "$1<em>$2</em>");
+  return t.replace(/\uE000(\d+)\uE000/g, (_, i: string) => pezzi[Number(i)]!);
 }
 export function html(md: string, trova: (link: string) => string | null): string {
   const out: string[] = [];
