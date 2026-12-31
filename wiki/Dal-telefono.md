@@ -18,6 +18,16 @@ Il vault è compatibile con Obsidian per Android e iOS.
 
 Le mappe di Atlas sono visibili nelle schede come immagini, con l'elenco dei luoghi.
 
+## Modifica delle note
+
+![Elenco dei campi e modifica di un campo](immagini/telefono-modifica.webp)
+
+Un tocco su un valore della scheda, o su un campo da compilare, apre una finestra dedicata. «Avanti», o il tasto Invio della tastiera, salva e passa al campo successivo; «Cita» inserisce il collegamento a un'altra nota. Le scelte sono mostrate come pulsanti: un secondo tocco rimuove il valore.
+
+«Modifica» elenca tutti i campi con il loro valore, divisi per sezione. Le righe con il segno «+» sono relazioni e collegano altre note. In alto, «Testo» porta al testo della nota e «Immagine» ne sceglie il ritratto o la copertina.
+
+Il comando «Modifica i campi di questa nota» apre la stessa finestra. Nei vault nuovi è nella barra sopra la tastiera; negli altri si aggiunge dalle impostazioni di Obsidian per la barra degli strumenti dei dispositivi mobili.
+
 ## Scontri
 
 ![Uno scontro dal telefono: punti ferita e azioni](immagini/telefono-scontro.webp)

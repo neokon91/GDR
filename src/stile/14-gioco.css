@@ -46,6 +46,9 @@
   .gdr-giocante > dl.gdr-caratteristiche {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .gdr-cella-testo {
+    grid-column: span 2;
+  }
 }
 /* Personaggio presente, aperto nella sessione. */
 .gdr-persona {

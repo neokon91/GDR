@@ -1,6 +1,8 @@
 /** @file Scheda in modalità lettura, con modifica sul posto dei singoli valori. */
+import { Platform } from "obsidian";
 import { classeELivello } from "./gruppo";
 import type { ComponentChildren } from "preact";
+import { FinestraCompila } from "../finestre/compila";
 import { FinestraStemma } from "../finestre/stemma";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
@@ -80,8 +82,12 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     void p.note.scriviCampo(nota, c, v);
     if (c.tipo === "scelta" || c.tipo === "si_no") setScrive("");
   };
-  /** I campi sì/no cambiano con un clic; gli altri si aprono in modifica. */
-  const comincia = (c: Campo) => (c.tipo === "si_no" ? salva(c, fm[c.chiave] !== true) : setScrive(c.chiave));
+  /** I campi sì/no cambiano con un clic; gli altri si aprono in modifica, su telefono e tablet in una finestra. */
+  const comincia = (c: Campo) => {
+    if (c.tipo === "si_no") salva(c, fm[c.chiave] !== true);
+    else if (Platform.isMobile) new FinestraCompila(p, path, c.chiave).open();
+    else setScrive(c.chiave);
+  };
 
   // Campo scelto da «Aggiungi», aperto nella parte di scheda che lo contiene.
   useEffect(() => {
@@ -279,7 +285,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
                   (scrive === "genere" ? (
                     pezzo(genere)
                   ) : (
-                    <button class="gdr-lieve gdr-genere" onClick={() => setScrive("genere")}>
+                    <button class="gdr-lieve gdr-genere" onClick={() => comincia(genere)}>
                       {testo(fm.genere) || "scegli il tipo"}
                     </button>
                   ))}

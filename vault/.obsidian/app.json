@@ -9,5 +9,20 @@
   "userIgnoreFilters": [
     "atlas-vtt/",
     "_gdr/"
+  ],
+  "mobileToolbarCommands": [
+    "editor:undo",
+    "editor:redo",
+    "editor:insert-wikilink",
+    "gdr-nucleo:modifica",
+    "gdr-nucleo:collega",
+    "gdr-nucleo:crea",
+    "gdr-nucleo:appunto",
+    "editor:set-heading",
+    "editor:toggle-bold",
+    "editor:toggle-italics",
+    "editor:toggle-bullet-list",
+    "editor:attach-file",
+    "editor:toggle-keyboard"
   ]
 }

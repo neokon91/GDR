@@ -868,6 +868,23 @@ await foto("telefono", async () => {
   }
   return viste;
 });
+await foto("telefono-modifica", async () => {
+  await dentro(() => app.emulateMobile(true));
+  await attendi(8000);
+  await schermo(390, 844);
+  await pagina.addStyleTag({ content: ".status-bar{display:none!important}" });
+  await dentro((n) => n.note.apri(n.note.file("Personaggi/Livia Morel.md")));
+  await attendi(1800);
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:modifica"));
+  await attendi(900);
+  const finestra = pagina.locator(".modal.gdr-finestra-campi"),
+    elenco = await scatto();
+  await finestra.locator("button.gdr-riga-campo", { hasText: "Aspetto" }).click();
+  await attendi(900);
+  const campo = await scatto();
+  await pagina.keyboard.press("Escape");
+  return [elenco, campo];
+});
 await foto("telefono-scontro", async () => {
   await dentro(() => app.emulateMobile(true));
   await attendi(8000);

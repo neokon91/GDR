@@ -21,6 +21,7 @@ import { FinestraCreazione } from "./finestre/creazione";
 import { FinestraProprio } from "./finestre/proprio";
 import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
+import { FinestraCompila } from "./finestre/compila";
 import { Elenchi, type FiltroSalvato } from "./servizi/elenchi";
 import { Eredita } from "./servizi/eredita";
 import { Agganci } from "./servizi/agganci";
@@ -451,18 +452,18 @@ export default class Nucleo extends Plugin {
       if (che) this.app.workspace.onLayoutReady(() => void che.fai(testo));
       else new Notice(`Collegamento non riconosciuto: «${apri}».`);
     });
-    const comando = (id: string, name: string, callback: () => unknown) =>
-      this.addCommand({ id, name, callback: () => void callback() });
+    const comando = (id: string, name: string, callback: () => unknown, icon?: string) =>
+      this.addCommand({ id, name, ...(icon && { icon }), callback: () => void callback() });
     comando("home", "Apri la Home", () => this.apriHome());
     comando("gestione", "Apri la gestione del mondo", () => this.gestione.apri());
     comando("tema", "Cambia tema", () => new FinestraTema(this).open());
     comando("app", "Modalità app: attiva o disattiva", () => this.interfaccia.cambia(!this.dati.app));
-    comando("crea", "Crea una nota", () => this.finestraCrea());
+    comando("crea", "Crea una nota", () => this.finestraCrea(), "file-plus");
     comando("genera", "Generatori", () => new FinestraGenera(this).open());
     comando("campagna", "Nuova campagna", () => new FinestraCampagna(this).open());
     comando("personaggio", "Creazione guidata di un personaggio", () => new FinestraCreazione(this).open());
     comando("sessione", "Nuova sessione", () => this.sessioni.nuova());
-    comando("appunto", "Appunto rapido nella sessione in corso", () => new FinestraAppunto(this).open());
+    comando("appunto", "Appunto rapido nella sessione in corso", () => new FinestraAppunto(this).open(), "sticky-note");
     comando("gioca", "Apri la sessione in corso", () => this.sessioneInCorso());
     comando("scontro", "Nuovo scontro", () => this.scontri.nuovo(null));
     comando("tempo", "Avanza il tempo", () => this.tempo.chiedi());
@@ -551,7 +552,19 @@ export default class Nucleo extends Plugin {
       },
     });
     this.addCommand({
+      id: "modifica",
+      name: "Modifica i campi di questa nota",
+      icon: "pencil-line",
+      checkCallback: (prova) => {
+        const f = this.app.workspace.getActiveFile();
+        const n = f && this.indice.nota(f.path);
+        if (n && !prova) new FinestraCompila(this, n.file.path).open();
+        return !!n;
+      },
+    });
+    this.addCommand({
       id: "collega",
+      icon: "link",
       name: "Collega questa nota",
       checkCallback: (prova) => {
         const f = this.app.workspace.getActiveFile();

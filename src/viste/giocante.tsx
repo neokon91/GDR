@@ -74,7 +74,7 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
           {riga.map(({ chiave, sigla, mod, c }) => {
             const n = mod ? modificatore(dati[chiave]) : undefined;
             return (
-              <div key={chiave}>
+              <div key={chiave} class={!mod && c.tipo !== "numero" ? "gdr-cella-testo" : ""}>
                 <dt>{sigla || c.etichetta}</dt>
                 <dd>
                   <CampoNota p={p} campo={c} valore={dati[chiave]} scrivi={(v) => scrivi(chiave, v)} />

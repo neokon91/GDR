@@ -1,4 +1,5 @@
 /** @file Composizione della scheda di una nota. */
+import { Platform } from "obsidian";
 import { FinestraDiceria } from "../finestre/diceria";
 import { useEffect, useState } from "preact/hooks";
 import { proprietaRotte } from "../cuore/blocchi";
@@ -11,6 +12,7 @@ import type { Nota } from "../servizi/indice";
 import { Campi } from "./campi";
 import { AltreAzioni, BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
 import { Tracce } from "./aggiunte";
+import { FinestraCompila } from "../finestre/compila";
 import { FinestraStemma } from "../finestre/stemma";
 import { PiantaCitta } from "./citta";
 import { Gioco } from "./gioco";
@@ -120,8 +122,11 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     path = file.path;
   const nuova = () => !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, fm));
   // Una nuova voce mostra le domande iniziali invece dei campi.
-  const [compila, setCompila] = useState(() => p.schermo.compila.has(path) || (!dove && nuova()));
+  const [compila, setCompila] = useState(
+    () => !Platform.isMobile && (p.schermo.compila.has(path) || (!dove && nuova())),
+  );
   const cambia = () => {
+    if (Platform.isMobile) return new FinestraCompila(p, path).open();
     if (compila) p.schermo.compila.delete(path);
     else p.schermo.compila.add(path);
     setCompila(!compila);
@@ -433,7 +438,13 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           comando={
             <span class="gdr-comandi">
               <BottoneAnnulla p={p} path={path} />
-              <small class="gdr-stadio">{p.indice.stadio(nota)}</small>
+              {Platform.isMobile ? (
+                <button class="gdr-x clickable-icon" aria-label="Modifica" onClick={cambia}>
+                  <Icona nome="pencil" />
+                </button>
+              ) : (
+                <small class="gdr-stadio">{p.indice.stadio(nota)}</small>
+              )}
             </span>
           }
           mappa={null}

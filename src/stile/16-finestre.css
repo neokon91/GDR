@@ -102,3 +102,90 @@
   min-width: 3.5rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* Finestra dei campi: elenco e modifica di un campo alla volta. È ancorata in alto, sopra la tastiera del dispositivo. */
+.is-phone .modal.gdr-finestra-campi {
+  align-self: flex-start;
+  margin-top: calc(var(--safe-area-inset-top, 0px) + var(--size-4-4));
+}
+.gdr-un-campo > button {
+  justify-self: start;
+}
+.gdr-indice-campi,
+.gdr-un-campo {
+  display: grid;
+  gap: var(--size-4-3);
+}
+.gdr-indice-campi h3,
+.gdr-un-campo :is(h3, h4) {
+  margin: 0;
+}
+.gdr-indice-campi h3,
+.gdr-un-campo h4 {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+.gdr-un-campo h3 small {
+  color: var(--text-faint);
+  font-weight: var(--font-normal);
+}
+.gdr button.gdr-riga-campo,
+.gdr-riga-campo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: var(--size-4-3);
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: var(--size-4-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  text-align: start;
+  white-space: normal;
+}
+.gdr-riga-campo > b {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-normal);
+  font-weight: var(--font-normal);
+}
+.gdr-riga-campo.gdr-interruttore {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.gdr-opzioni {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.gdr .gdr-opzioni > button {
+  display: grid;
+  justify-content: start;
+  height: auto;
+  min-height: 44px;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: none;
+  background: none;
+  text-align: start;
+  white-space: normal;
+}
+.gdr .gdr-opzioni > button[aria-checked="true"] {
+  border-color: var(--gdr-accento);
+  background: color-mix(in srgb, var(--gdr-accento) 18%, transparent);
+}
+.gdr-opzioni small {
+  color: var(--text-muted);
+}
+.gdr-passi-campo > .mod-cta {
+  margin-inline-start: auto;
+}
+.gdr-riga-campo > .gdr-icona {
+  color: var(--text-faint);
+}

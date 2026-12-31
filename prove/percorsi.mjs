@@ -4193,6 +4193,44 @@ prova("le parole di una lingua si riconoscono mentre si scrive e quando si legge
   await modo("source");
 });
 
+prova("dal telefono i campi si modificano in una finestra, uno dopo l'altro", async () => {
+  const { pagina, dentro, leggi, attendi } = o,
+    file = "Luoghi/Approdo del telefono.md";
+  await dentro(async (n) => void (await n.note.crea("luogo", "Approdo del telefono", { genere: "insediamento" })));
+  await dentro(() => app.emulateMobile(true));
+  try {
+    await attendi(3000);
+    await dentro((n, f) => n.note.apri(n.note.file(f)), file);
+    const finestra = pagina.locator(".modal.gdr-finestra-campi");
+    await dentro(() => app.commands.executeCommandById("gdr-nucleo:modifica"));
+    await finestra.locator("button.gdr-riga-campo", { hasText: "Descrizione breve" }).click();
+    await finestra.locator("textarea").fill("Tre barche e un pontile");
+    const titolo = () => finestra.locator("h3").innerText();
+    const prima = await titolo();
+    // Invio salva e passa al campo successivo, con il cursore attivo se è un testo.
+    await pagina.keyboard.press("Enter");
+    await attendi(1200);
+    assert.notEqual(await titolo(), prima);
+    assert.match(await leggi(file), /in_breve: Tre barche e un pontile/);
+    await finestra.locator("button", { hasText: "Tutti i campi" }).click();
+    await finestra.locator("button.gdr-riga-campo", { hasText: "Governo" }).click();
+    const opzione = finestra.locator('[role="radio"]').first();
+    const nome = (await opzione.innerText()).trim();
+    await opzione.click();
+    await attendi(1200);
+    assert.ok((await leggi(file)).includes(`governo: ${nome}`));
+    await pagina.keyboard.press("Escape");
+    await finestra.waitFor({ state: "detached" });
+    // Un tocco su un valore della scheda apre lo stesso campo.
+    await pagina.locator(".gdr-valore:visible", { hasText: "Tre barche" }).first().click();
+    assert.equal(await finestra.locator("textarea").inputValue(), "Tre barche e un pontile");
+    await pagina.keyboard.press("Escape");
+  } finally {
+    await dentro(() => app.emulateMobile(false));
+    await attendi(3000);
+  }
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

@@ -88,6 +88,10 @@
   min-height: 36px;
 }
 
+.is-mobile .gdr-testata > .gdr-testa {
+  flex-wrap: nowrap;
+}
+
 /* Filtri su una riga a scorrimento orizzontale. */
 .is-phone .gdr-filtri {
   flex-wrap: nowrap;

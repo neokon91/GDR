@@ -1,5 +1,17 @@
 # Novità
 
+## 0.16.0
+
+**Novità**
+
+- Modifica da telefono e tablet: un tocco su un valore lo apre in una finestra dedicata, sopra la tastiera, con le opzioni come pulsanti, i suggerimenti e «Avanti» per passare al campo successivo. «Modifica» mostra tutti i campi della nota con il loro valore, le relazioni e l'accesso a testo e immagine.
+- Comando «Modifica i campi di questa nota». Nei vault nuovi è presente nella barra sopra la tastiera, insieme a collegamenti, creazione di note e appunto rapido.
+- Scheda del personaggio su schermi stretti: classe, sottoclasse e background hanno più spazio.
+
+**Sviluppo**
+
+- Commenti del codice riscritti in forma tecnica e uniforme.
+
 ## 0.15.0
 
 **Novità**
