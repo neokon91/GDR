@@ -1,3 +1,4 @@
+import { intuito } from "../cuore/catalogo";
 import type { Creazione } from "../cuore/creazione";
 import { type Aumento } from "../cuore/progressione";
 import type Nucleo from "../main";
@@ -12,6 +13,10 @@ export function SceltaAumento({ p, c, livello, dono, valore, cambia }: Props) {
   const modo: Modo = dono || valore.talento ? "talento" : valore.dove.length === 2 ? "uno" : "due",
     dove = modo === "uno" ? valore.dove : [valore.dove[0] ?? ""],
     id = `gdr-talenti-${livello}`;
+  const talenti = p.contenuti
+    .voci()
+    .filter((v) => v.genere === "Talenti" && (!dono || /epico/i.test(v.riga)))
+    .map((v) => v.nome);
   const metti = (i: number, k: string) =>
     cambia({ talento: "", dove: dove.map((x, j) => (j === i ? k : x === k ? "" : x)) });
   return (
@@ -41,14 +46,15 @@ export function SceltaAumento({ p, c, livello, dono, valore, cambia }: Props) {
             placeholder={dono ? "Dono epico o talento" : "Nome del talento"}
             value={valore.talento.trimStart()}
             onInput={(e) => cambia({ dove: [], talento: e.currentTarget.value || " " })}
+            onChange={(e) => {
+              const intero = intuito(talenti, e.currentTarget.value);
+              if (intero !== valore.talento) cambia({ dove: [], talento: intero || " " });
+            }}
           />
           <datalist id={id}>
-            {p.contenuti
-              .voci()
-              .filter((v) => v.genere === "Talenti" && (!dono || /epico/i.test(v.riga)))
-              .map((v) => (
-                <option key={v.id} value={v.nome} />
-              ))}
+            {talenti.map((x) => (
+              <option key={x} value={x} />
+            ))}
           </datalist>
         </>
       ) : (

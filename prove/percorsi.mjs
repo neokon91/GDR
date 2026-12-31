@@ -1214,8 +1214,16 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
     n.dati.sistemate = [];
     await n.atlas.gruppo(n.indice.gruppo());
     const s = JSON.parse(await app.vault.adapter.read(f)).settings;
-    return { sistema: api.collections.list().find((x) => x.id === id).systemId, quali: s.conditions.length, s };
+    const suoi = n.indice.gruppo().map((x) => x.file.path),
+      giocanti = (await api.libraryTokens.list(id)).filter((t) => suoi.includes(t.statblockPath));
+    return {
+      sistema: api.collections.list().find((x) => x.id === id).systemId,
+      quali: s.conditions.length,
+      s,
+      giocanti: giocanti.length > 0 && giocanti.every((t) => t.playerCharacter),
+    };
   });
+  assert.ok(gioco.giocanti, "chi è del gruppo sta fra i giocatori di Atlas");
   assert.equal(gioco.sistema, "builtin:dnd5e");
   assert.equal(gioco.quali, 15);
   assert.equal(gioco.s.conditions[0].name, "Accecato");

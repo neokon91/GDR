@@ -1,7 +1,7 @@
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
-import { useMemo, useState } from "preact/hooks";
-import type { Voce } from "../cuore/catalogo";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { intuito, type Voce } from "../cuore/catalogo";
 import {
   componi,
   compra,
@@ -116,6 +116,13 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
       Object.fromEntries(campi.map((k) => [k.chiave, testo(nota?.fm[k.chiave])])),
     );
   const [salva, setSalva] = useState(false);
+  const campoNome = useRef<HTMLInputElement>(null);
+  // Obsidian mette il cursore sulla prima linguetta: qui si comincia dal nome.
+  useEffect(() => {
+    if (nota) return;
+    const t = window.setTimeout(() => campoNome.current?.focus(), 50);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // --- Punteggi ---
   const scegliMetodo = (k: Metodo) => {
@@ -153,9 +160,14 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     modoOra = c?.aumenti[modo] ?? [],
     aumenti: Record<string, number> = {};
   const delFondo: Record<string, number> = {};
+  // Con un background si propone di alzare le più alte: con i punteggi distribuiti sono quelle che servono alla classe. Si può cambiare.
+  const proposte = (b?.caratteristiche.length ? [...fra] : []).sort((x, y) => (base[y] ?? 0) - (base[x] ?? 0)),
+    aChi = (i: number) =>
+      dove[i] ??
+      proposte.filter((x) => !dove.includes(x))[i - dove.filter((d, j) => j < i && d !== undefined).length] ??
+      "";
   modoOra.forEach((quanto, i) => {
-    // Quando le caratteristiche sono tante quanti gli aumenti e gli aumenti sono uguali, non c'è niente da scegliere.
-    const k = dove[i] ?? (new Set(modoOra).size === 1 && fra.length === modoOra.length ? fra[i] : "");
+    const k = aChi(i);
     if (k && fra.includes(k)) aumenti[k] = delFondo[k] = (aumenti[k] ?? 0) + quanto;
   });
   const quale = Math.max(1, numero(livello) ?? 1),
@@ -241,7 +253,20 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
   const elenco = (id: string, etichetta: string, v: string, set: (v: string) => void, vv: Voce[], aiuto: string) => (
     <label>
       <span>{etichetta}</span>
-      <input type="text" list={`gdr-${id}`} value={v} placeholder={aiuto} onInput={(e) => set(e.currentTarget.value)} />
+      <input
+        type="text"
+        list={`gdr-${id}`}
+        value={v}
+        placeholder={aiuto}
+        onInput={(e) => set(e.currentTarget.value)}
+        onChange={(e) => {
+          const intero = intuito(
+            vv.map((x) => x.nome),
+            e.currentTarget.value,
+          );
+          if (intero !== v) set(intero);
+        }}
+      />
       <datalist id={`gdr-${id}`}>
         {vv.map((x) => (
           <option key={x.id} value={x.nome} />
@@ -264,7 +289,13 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
           <label>
             <span>Nome</span>
             <span class="gdr-riga">
-              <input type="text" value={nome} disabled={!!nota} onInput={(e) => setNome(e.currentTarget.value)} />
+              <input
+                ref={campoNome}
+                type="text"
+                value={nome}
+                disabled={!!nota}
+                onInput={(e) => setNome(e.currentTarget.value)}
+              />
               {!nota && (
                 <button
                   class="gdr-x clickable-icon"
@@ -434,9 +465,9 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
                   <select
                     class="dropdown"
                     aria-label={`Caratteristica con +${quanto}`}
-                    value={dove[k] ?? (new Set(modoOra).size === 1 && fra.length === modoOra.length ? fra[k] : "")}
+                    value={aChi(k)}
                     onChange={(e) => {
-                      const nuovo = [...dove],
+                      const nuovo = modoOra.map((_, j) => aChi(j)),
                         v = e.currentTarget.value,
                         altro = nuovo.indexOf(v);
                       // Due aumenti non vanno sulla stessa.
@@ -516,14 +547,30 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
           Da scegliere: {mancanti.join(" e ")}. Modificabile in seguito nella scheda.
         </p>
       )}
+      {!nomeFile(nome) && passo !== "chi" && (
+        <p class="gdr-piano" aria-live="polite">
+          Manca il nome del personaggio:{" "}
+          <button class="gdr-piccolo" onClick={() => setPasso("chi")}>
+            Indica il nome
+          </button>
+        </p>
+      )}
       <div class="modal-button-container">
-        {dopo && <button onClick={() => setPasso(dopo.chiave)}>Avanti: {dopo.nome}</button>}
+        {dopo && (
+          <button class={nota ? "" : "mod-cta"} onClick={() => setPasso(dopo.chiave)}>
+            Avanti: {dopo.nome}
+          </button>
+        )}
         {!nota && (
           <button disabled={salva || !nomeFile(nome) || troppo} onClick={() => void fai(true)}>
             Crea e aggiungi un altro
           </button>
         )}
-        <button class="mod-cta" disabled={salva || !nomeFile(nome) || troppo} onClick={() => void fai()}>
+        <button
+          class={nota || !dopo ? "mod-cta" : ""}
+          disabled={salva || !nomeFile(nome) || troppo}
+          onClick={() => void fai()}
+        >
           {nota ? "Salva nella scheda" : "Crea il personaggio"}
         </button>
       </div>

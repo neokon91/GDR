@@ -92,7 +92,13 @@ export const contaQuanti = (quanti: string, caso?: () => number): number =>
   Math.min(99, Math.max(1, /^\d+$/.test(quanti) ? Number(quanti) : (tira(quanti, caso)?.totale ?? 1)));
 
 /** Un token della libreria di Atlas, come lo vuole un suo incontro. */
-export type TokenAtlas = { id: string; name: string; imagePath: string; statblockPath?: string };
+export type TokenAtlas = {
+  id: string;
+  name: string;
+  imagePath: string;
+  statblockPath?: string;
+  playerCharacter?: true;
+};
 /** Un incontro di Atlas: ogni pedina una volta per quante sono, disposte in un quadrato. */
 export function incontro(id: string, name: string, chi: { token: TokenAtlas; quanti: number }[]) {
   const pedine = chi.flatMap(({ token, quanti }) => Array.from({ length: quanti }, () => token));

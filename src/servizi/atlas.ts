@@ -46,7 +46,8 @@ type Raccolta = { id: string; name: string; systemId?: string | null };
 type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
 /** La parte dell'API che usiamo. */
 type Api = {
-  apiVersion: { major: number; minor: number };
+  /** Quello che offre adesso; `apiVersion` resta 0.3 per i plugin più vecchi. */
+  currentApi?: { major: number; minor: number };
   collections: { list(): readonly Raccolta[]; defaultId(): string | null };
   tokens?: {
     cellSize?(): number | null;
@@ -63,8 +64,12 @@ type Api = {
       name: string;
       image: ArrayBuffer;
       statblockPath?: string;
+      playerCharacter?: boolean;
     }): Promise<{ id: string }>;
-    update?(id: string, cambia: { name?: string; image?: ArrayBuffer }): Promise<{ id: string } | null>;
+    update?(
+      id: string,
+      cambia: { name?: string; image?: ArrayBuffer; playerCharacter?: boolean },
+    ): Promise<{ id: string } | null>;
   };
   libraryMaps: {
     create(m: {
@@ -333,7 +338,11 @@ export class Atlas {
     for (const { nome: name, nota } of chi) {
       const statblockPath = nota?.file.path;
       const suo = gia.find((t) => (nota ? t.statblockPath === statblockPath : !t.statblockPath && t.name === name));
+      // Tra i «Giocatori» di Atlas, e con la vista sulla mappa. Lo sa fare da 0.26: prima, da solo, il comando è rifiutato.
+      const giocante = nota?.fm.genere === "giocante";
       if (suo) {
+        if (giocante && !suo.playerCharacter && (api.currentApi?.minor ?? 0) >= 5)
+          await api.libraryTokens.update?.(suo.id, { playerCharacter: true });
         ids.push(suo.id);
         continue;
       }
@@ -345,6 +354,7 @@ export class Atlas {
         name,
         image,
         ...(statblockPath && { statblockPath }),
+        ...(giocante && { playerCharacter: true }),
       });
       gia.push({ id, name, imagePath: "", ...(statblockPath && { statblockPath }) });
       ids.push(id);

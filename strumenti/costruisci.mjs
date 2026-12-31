@@ -11,8 +11,8 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
   PLUGIN = join(VAULT, ".obsidian", "plugins", "gdr-nucleo");
 /** Plugin di altri, inclusi così come li pubblicano gli autori. `licenza` è il file nel loro repository. */
-const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.25.0", licenza: "LICENSE" }];
-/** `ATLAS_PROVA=0.26.0`: costruisce con un'altra versione, solo per provarla. Non ne fissa l'impronta e non si pubblica. */
+const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.26.0", licenza: "LICENSE" }];
+/** `ATLAS_PROVA=0.27.0`: costruisce con un'altra versione, solo per provarla. Non ne fissa l'impronta e non si pubblica. */
 const { ATLAS_PROVA } = process.env;
 if (ATLAS_PROVA) INCLUSI[0].versione = ATLAS_PROVA;
 const IMPRONTE = "strumenti/impronte.json";

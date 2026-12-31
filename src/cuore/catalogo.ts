@@ -136,3 +136,12 @@ export function conDadi(md: string, dado = "1d20"): string {
       (tutto, codice: string | undefined, f: string) => (codice ? tutto : `\`dado: ${f}\``),
     );
 }
+
+/** Il nome intero di quello che si è cominciato a scrivere, se può essere uno solo: «guer» è Guerriero. */
+export function intuito(nomi: string[], scritto: string): string {
+  const s = piano(scritto.trim());
+  if (s.length < 2) return scritto;
+  const uguale = nomi.find((n) => piano(n) === s),
+    inizia = nomi.filter((n) => piano(n).startsWith(s));
+  return uguale ?? (inizia.length === 1 ? inizia[0]! : scritto);
+}

@@ -9,6 +9,8 @@ In preparazione.
 - Copie in conflitto: quando la sincronizzazione conserva due versioni di una nota, la copia non compare più come una seconda persona o un secondo luogo. La Home la segnala e una finestra confronta le due versioni, campo per campo.
 - Proprietà illeggibili: le note con un errore di scrittura nelle proprietà sono elencate con la riga e il motivo. Gli errori con una sola soluzione si correggono con un pulsante.
 - Sito dei giocatori: tre aspetti nuovi, Bosco, Abisso e Brace. Da telefono «Indice» resta in alto, l'elenco riprende dal punto in cui era stato lasciato e i gruppi lunghi si aprono a richiesta. La ricerca comprende anche i testi. Le mappe si aprono a tutta altezza e si scorrono con il dito, anche su iPhone.
+- Atlas VTT 0.26: token in tre dimensioni, modifica di più token insieme, salvataggi più sicuri. I personaggi del gruppo portati in Atlas compaiono tra i giocatori e hanno la vista sulla mappa.
+- Creazione guidata: il cursore parte dal nome, «guer» diventa «Guerriero» e gli aumenti del background sono già proposti.
 
 **Correzioni**
 
