@@ -13,7 +13,7 @@ const daDove = (e: Etichetta) =>
     .filter(Boolean)
     .join(", ");
 
-/** Un'etichetta: dice da quali valori viene, e porta alle altre note che ce l'hanno. */
+/** Etichetta del profilo, con i valori di origine e le altre note che la condividono. */
 function Pastiglia({ p, e }: { p: Nucleo; e: Etichetta }) {
   return p.dati.tagProfilo ? (
     <button
@@ -30,7 +30,7 @@ function Pastiglia({ p, e }: { p: Nucleo; e: Etichetta }) {
   );
 }
 
-/** Il profilo in una riga: le etichette, poi i valori estremi che nessuna ha già detto. */
+/** Profilo sintetico: etichette e valori estremi residui. */
 export function Tratti({ p, tipo, fm }: { p: Nucleo; tipo: Tipo; fm: Dati }) {
   const dette = etichette(tipo, fm),
     resto = restanti(tipo, fm, dette);
@@ -45,7 +45,7 @@ export function Tratti({ p, tipo, fm }: { p: Nucleo; tipo: Tipo; fm: Dati }) {
   );
 }
 
-/** Le etichette per esteso, sopra gli assi da cui nascono. */
+/** Etichette estese, sopra gli assi corrispondenti. */
 export function Etichette({ p, tipo, fm }: { p: Nucleo; tipo: Tipo; fm: Dati }) {
   const dette = etichette(tipo, fm);
   if (!dette.length) return null;
@@ -61,7 +61,7 @@ export function Etichette({ p, tipo, fm }: { p: Nucleo; tipo: Tipo; fm: Dati }) 
   );
 }
 
-/** Con chi ha senso confrontarla: prima le note collegate, poi le altre del suo tipo, se hanno almeno due assi in comune. */
+/** Note confrontabili: prima quelle collegate, poi quelle dello stesso tipo con almeno due assi in comune. */
 function confrontabili(p: Nucleo, nota: Nota, chiavi: string[]): Nota[] {
   const comuni = (n: Nota) => chiavi.filter((k) => numero(n.fm[k]) !== undefined).length >= 2;
   const vicine = p.indice.legami(nota).flatMap((l) => (l.altra && !l.finito ? [l.altra] : []));

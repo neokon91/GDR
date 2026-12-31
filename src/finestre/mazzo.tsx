@@ -4,7 +4,7 @@ import { render } from "preact";
 import type Nucleo from "../main";
 import { Icona, useMondo } from "../viste/comuni";
 
-/** Le carte messe da parte: si controllano, si tolgono, si stampano. */
+/** Verifica, rimozione e stampa delle carte selezionate. */
 export class FinestraMazzo extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);

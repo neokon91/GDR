@@ -7,14 +7,14 @@ import { rendiCompleto } from "./modelli";
 import type { Aggancio, Campo, Modulo } from "./modello";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 
-/** Una nota o una voce del catalogo da cui si prende: `chi` la ritrova chi la mostra. */
+/** Nota o voce del catalogo di origine. `chi` ne consente l'identificazione nell'interfaccia. */
 export type Fonte<T> = { nome: string; gioco: Dati; chi: T };
 type Pezzo<T> = { valore: unknown; da: T };
-/** Per ogni campo, i pezzi arrivati: uno solo, o tutti quelli che si uniscono. */
+/** Elementi ricevuti per ogni campo: uno solo, oppure tutti quelli da unire. */
 export type Ereditati<T> = Map<string, Pezzo<T>[]>;
 
 export const siUnisce = (m: Modulo, c: Campo) => c.tipo === "voci" || m.uniscono.includes(c.chiave);
-/** Un valore che si unisce agli altri, fatto a pezzi: le voci di un elenco, o quello che sta fra le virgole. */
+/** Scompone un valore cumulativo nei suoi elementi, da un elenco o da un testo separato da virgole. */
 export function pezzi(c: Campo, v: unknown): unknown[] {
   if (c.tipo === "voci") {
     if (typeof v === "string") return v.trim() ? [{ nome: c.etichetta, testo: v.trim() }] : [];
@@ -26,7 +26,7 @@ export function pezzi(c: Campo, v: unknown): unknown[] {
     .filter(Boolean);
 }
 export const unisci = (c: Campo, vv: unknown[]): unknown => (c.tipo === "voci" ? vv : vv.map(testo).join(", "));
-/** Come si riconosce uno stesso pezzo: due voci con lo stesso nome sono la stessa. */
+/** Chiave di confronto: due voci con lo stesso nome sono equivalenti. */
 const chiave = (v: unknown) => (v && typeof v === "object" ? testo(oggetto(v).nome) : testo(v)).toLowerCase();
 
 const ordinato = (v: unknown): unknown =>
@@ -45,7 +45,9 @@ export const impronta = (v: unknown): string => {
   return n.toString(36);
 };
 
-/** Il segno: `velocita:1x2 lingue:aa+bb-cc`. Dopo il `-`, i pezzi che qualcuno ha tolto apposta: non tornano. */
+/**
+ * Formato del segno: `velocita:1x2 lingue:aa+bb-cc`. Dopo `-`, gli elementi rimossi dall'utente, da non ripristinare.
+ */
 export type Segno = Map<string, { messi: string[]; tolti: string[] }>;
 export const leggiSegno = (s: unknown): Segno =>
   new Map(
@@ -65,7 +67,7 @@ export const scriviSegno = (s: Segno): string =>
     .map(([k, x]) => `${k}:${x.messi.join("+")}${x.tolti.length ? `-${x.tolti.join("+")}` : ""}`)
     .join(" ");
 
-/** Quello che è scritto a mano: i valori della nota senza i pezzi arrivati da fuori. */
+/** Valori inseriti manualmente, al netto di quelli derivati. */
 export function aMano(m: Modulo, tipo: string, scritti: Dati, segno: Segno): Dati {
   const out: Dati = {};
   for (const c of m.campi[tipo] ?? []) {
@@ -82,7 +84,9 @@ export function aMano(m: Modulo, tipo: string, scritti: Dati, segno: Segno): Dat
   return out;
 }
 
-/** Tutto quello che arriva da fuori. `dai` dà le fonti di un aggancio; `come` è la voce del catalogo a cui la nota somiglia. */
+/**
+ * Raccoglie i valori derivati. `dai` restituisce le fonti di un aggancio, `come` la voce del catalogo di riferimento.
+ */
 export function eredita<T>(
   m: Modulo,
   tipo: string,
@@ -106,14 +110,14 @@ export function eredita<T>(
     }
   };
   const tuttoDa = (f: Fonte<T>) => {
-    // Un campo che segue il mondo (il tipo di una creatura) lo decide lei.
+    // I campi collegati al mondo sono determinati dalla nota.
     for (const [k, c] of campi) if (!c.da.startsWith(`${tipo}.`)) metti(k, f.gioco[k], f.chi);
   };
   const agganci = (m.agganci[tipo] ?? []).filter(
     (a) => !a.se || testo(mano[a.se.campo]).toLowerCase().includes(a.se.contiene.toLowerCase()),
   );
   const fonti = new Map(agganci.map((a) => [a, dai(a).filter((f) => !a.serve || pieno(f.gioco[a.serve]))]));
-  // Prima i valori presi così come sono; quelli calcolati li usano, e la voce del catalogo riempie quello che resta.
+  // Ordine: valori diretti, valori calcolati a partire da essi, voce del catalogo per i campi rimasti vuoti.
   for (const a of agganci)
     for (const f of fonti.get(a)!) {
       for (const [k, da] of Object.entries(a.prendi)) metti(k, da === "nome" ? f.nome : f.gioco[da], f.chi);
@@ -133,7 +137,7 @@ export function eredita<T>(
         if (detto) metti(campo, [{ nome: rendiCompleto(nome, x) ?? f.nome, testo: detto }], f.chi);
       }
     }
-    // Quello che si porta addosso conta più della voce del catalogo, che ha già il suo.
+    // L'equipaggiamento prevale sulla voce del catalogo, che lo comprende già.
     if (a.somma && ff.length && !base.has(a.somma.campo)) {
       const { campo, valore, senza, massimo } = a.somma;
       const parti = ff.flatMap((f) => {
@@ -173,7 +177,10 @@ function valoriDi<T>(m: Modulo, tipo: string, e: Ereditati<T>): Dati {
 }
 
 export type Insieme<T> = { valori: Dati; segno: Segno; visti: Ereditati<T> };
-/** La mano e il mondo insieme. `visti` è quello che del mondo si vede davvero, `segno` serve a riconoscerlo dopo. */
+/**
+ * Unisce valori manuali e derivati. `visti` contiene i valori effettivi del mondo, `segno` ne consente il
+ * riconoscimento.
+ */
 export function insieme<T>(
   m: Modulo,
   tipo: string,
@@ -198,7 +205,7 @@ export function insieme<T>(
     const suoi = pezzi(c, mano[k]),
       qui = pezzi(c, scritti[k]).map(impronta),
       { messi, tolti } = prima.get(k) ?? { messi: [], tolti: [] };
-    // Un pezzo che c'era, la fonte lo dà ancora, e nella nota non c'è più: l'ha tolto qualcuno, e resta tolto.
+    // Elemento ancora fornito dalla fonte ma assente dalla nota: rimosso dall'utente, resta escluso.
     const via = new Set([...tolti, ...messi.filter((x) => !qui.includes(x))]);
     const buoni = pp.filter((x) => !via.has(impronta(x.valore)) && !suoi.some((y) => chiave(y) === chiave(x.valore)));
     const restaVia = pp.map((x) => impronta(x.valore)).filter((x) => via.has(x));

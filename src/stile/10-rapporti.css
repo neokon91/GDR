@@ -1,4 +1,4 @@
-/* La mappa delle relazioni. Le linee si distinguono anche senza colore: intera, tratteggiata, sottile. */
+/* Mappa delle relazioni. Le linee sono distinguibili anche senza colore: continua, tratteggiata, sottile. */
 .gdr-rete > svg {
   display: block;
   width: 100%;
@@ -40,7 +40,7 @@
 .gdr-rete .gdr-lontano {
   opacity: 0.16;
 }
-/* La stessa faccia che la nota ha altrove: ritratto, stemma o monogramma. */
+/* Ritratto, stemma o monogramma, come nel resto dell'interfaccia. */
 .gdr-nodo > :is(circle, rect) {
   fill: color-mix(in srgb, var(--gdr-tinta) 20%, var(--background-primary));
   stroke: var(--gdr-tinta);
@@ -90,7 +90,7 @@
   outline: 2px solid var(--gdr-accento);
   outline-offset: 4px;
 }
-/* L'albero di famiglia: le carte sopra le linee. */
+/* Albero genealogico: schede sopra le linee. */
 .gdr-albero {
   overflow-x: auto;
   padding: var(--size-4-2) 2px var(--size-4-3);
@@ -149,7 +149,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* La carta resta piena, o si vedrebbe la linea che le passa dietro. */
+/* Sfondo opaco, per coprire le linee sottostanti. */
 .gdr .gdr-albero button.gdr-parente.gdr-finito {
   color: var(--text-muted);
   opacity: 1;

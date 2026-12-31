@@ -79,7 +79,7 @@ function Home({ p }: { p: Nucleo }) {
   );
   const copertina = useCopertina(p, null, true);
   const ultima = p.dati.mondo ? p.indice.ultimaSessione() : null;
-  // I fili lasciati aperti dall'ultima sessione stanno nel suo blocco: si leggono dal file.
+  // Gli elementi aperti dell'ultima sessione sono letti dal blocco nel file.
   useEffect(() => {
     let vivo = true;
     void (async () => {
@@ -103,7 +103,7 @@ function Home({ p }: { p: Nucleo }) {
   const premessa = testo(p.indice.mondo()?.fm.in_breve);
   const conMappa = p.indice.mondo();
   const quante = p.indice.tutte().filter((x) => x.tipo !== "mondo").length;
-  // Un mondo appena nato è tutto da completare: dirlo non aiuta.
+  // Omesso per i mondi con poche note.
   const lacune =
       p.indice.tutte().length < POCHE
         ? []
@@ -115,7 +115,7 @@ function Home({ p }: { p: Nucleo }) {
     quanteLacune = lacune.reduce((n, x) => n + x.note.length, dubbi.length);
   const minacce = p.tempo.daSeguire(),
     daScrivere = p.indice.daScrivere().slice(0, 8),
-    // Quelle da continuare sono già elencate prima.
+    // Esclude le voci già elencate in precedenza.
     invitate = new Set(
       p.indice
         .abbozzi()
@@ -162,7 +162,7 @@ function Home({ p }: { p: Nucleo }) {
       fai: () => new FinestraGiocatori(p).open(),
     },
   ];
-  // Una nota che non si legge, o doppia, è un problema da vedere subito: le altre mancanze possono aspettare.
+  // Note non leggibili o duplicate sono segnalate con priorità.
   const rotte = p.integrita.rotte.length,
     copie = p.integrita.copie().length;
   return (
@@ -230,7 +230,7 @@ function Home({ p }: { p: Nucleo }) {
           setCerca("");
         }}
       />
-      {/* In modalità app i tipi sono già nel menu accanto; per genere si filtra nella gestione. */}
+      {/* In modalità app i tipi sono nel menu laterale; i generi sono filtrabili nella gestione. */}
       {!q && !(p.interfaccia.accesa && !Platform.isMobile) && (
         <Famiglie p={p} genere={genere} scegli={(id) => (setGenere(id), setVista(""))} />
       )}

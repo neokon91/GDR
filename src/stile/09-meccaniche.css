@@ -1,4 +1,4 @@
-/* Le meccaniche: elenchi che si spuntano o avanzano, e i pannelli con i tiri. */
+/* Meccaniche: elenchi con spunte o avanzamenti e pannelli con tiri. */
 .gdr .gdr-righe ul,
 .gdr .gdr-confronto {
   list-style: none;
@@ -16,7 +16,7 @@
 .gdr .gdr-confronto li {
   margin-inline: 0;
 }
-/* La matita ha il suo posto: qui il testo arriva fino in fondo. */
+/* Spazio riservato al pulsante di modifica. */
 .gdr-righe .gdr-valore {
   padding-inline-end: var(--size-4-8);
 }
@@ -134,7 +134,7 @@
 .gdr-fila {
   margin-bottom: var(--size-4-3);
 }
-/* Dentro la sessione il titolo c'è già. */
+/* Titolo omesso, già presente nella sessione. */
 .gdr .gdr-sezione .gdr-fila .gdr-meccanica {
   margin-top: var(--size-4-1);
 }
@@ -147,7 +147,7 @@
   align-items: center;
   gap: var(--size-4-1);
 }
-/* La scheda dentro un'altra nota, o nell'anteprima di un link. */
+/* Scheda incorporata in un'altra nota o in un'anteprima. */
 .gdr-breve {
   display: flex;
   gap: var(--size-4-3);

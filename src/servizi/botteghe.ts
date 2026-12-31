@@ -28,7 +28,7 @@ export class Botteghe {
   tutte(): Bottega[] {
     return this.regole.botteghe;
   }
-  /** Che bottega sembra questo posto. */
+  /** Tipo di bottega ricavato dalla nota. */
   diSolito(n: Nota): Bottega | undefined {
     return cheBottega(this.tutte(), n.nome, testo(n.fm.uso), testo(n.fm.in_breve));
   }
@@ -40,7 +40,7 @@ export class Botteghe {
       return [{ riga: testo(x), merce, consuma: siConsuma(this.regole, voce) }];
     });
   }
-  /** Scaffali nuovi. Quello che qualcuno ha scritto a mano, e che nel catalogo non c'è, resta. */
+  /** Rinnova l'assortimento. Gli articoli aggiunti manualmente e assenti dal catalogo sono conservati. */
   async rifornisci(n: Nota, b: Bottega) {
     const sue = lista(n.fm.merce).filter((x) => {
       const m = leggiMerce(x);
@@ -72,7 +72,7 @@ export class Botteghe {
       else delete fm.merce;
     });
   }
-  /** Uno di questi passa a `chi`; se non è di nessuno, si è mangiato, bevuto o dormito. */
+  /** Assegna un'unità a `chi`, o la considera consumata sul posto. */
   async compra(n: Nota, x: InVendita, chi: Nota | null, prezzo: Somma | null) {
     await this.p.annulla.insieme(async () => {
       if (chi) {
@@ -87,7 +87,7 @@ export class Botteghe {
     });
   }
 
-  /** Quello che il gruppo potrebbe rivendere, e a quanto: solo le cose di cui si sa il prezzo. */
+  /** Oggetti del gruppo rivendibili, con il relativo prezzo. */
   daRivendere(): { oggetto: Nota; chi: Nota; quanti: number; prezzo: Somma }[] {
     const { rivendita: parte, monete } = this.regole;
     if (!parte) return [];
@@ -106,7 +106,7 @@ export class Botteghe {
     await this.p.annulla.insieme(async () => {
       await this.p.legami.possiede(x.chi, x.oggetto.file, -1);
       await this.p.cassa.segna({ ...prezzo, per: this.p.cassa.motivo(`venduto ${x.oggetto.nome}`, n) });
-      // Chi vende roba usata la rimette sul banco.
+      // L'oggetto venduto è aggiunto alla merce.
       const gia = lista(n.fm.merce).find((r) => piano(leggiMerce(r)?.nome ?? "") === piano(x.oggetto.nome));
       if (gia) await this.cambia(n, testo(gia), (m) => (m.quanti === undefined ? m : { ...m, quanti: m.quanti + 1 }));
     });

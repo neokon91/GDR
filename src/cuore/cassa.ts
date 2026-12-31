@@ -8,13 +8,13 @@ const METALLI: Record<string, string> = { oro: "mo", argento: "ma", rame: "mr", 
 const CORRENTI = ["mo", "ma", "mr"];
 const SOMMA = /^([-+−]?)\s*(\d[\d.]*)\s+(monet[ae]\s+(?:d['’]\s*|di\s+)\p{L}+|\p{L}+)(?=$|[\s,;:.)])/iu;
 
-/** «monete d'oro» e «mo» sono la stessa moneta. */
+/** Uniforma le denominazioni: «monete d'oro» e «mo». */
 export function moneta(che: string): string {
   const x = che.trim().toLowerCase(),
     metallo = /^monet[ae]\s+(?:d['’]\s*|di\s+)(\p{L}+)$/u.exec(x)?.[1];
   return (metallo && METALLI[metallo]) || (metallo ? x : x.replace(/^moneta$/, "monete"));
 }
-/** «-30 mo, per la barca». Niente, se non comincia con una somma. */
+/** Formato: «-30 mo, per la barca». `null` se il testo non inizia con una somma. */
 export function leggiMovimento(v: unknown): Movimento | null {
   const t = testo(v),
     m = SOMMA.exec(t);
@@ -34,7 +34,9 @@ export const scriviSomme = (ss: Somma[]): string => ss.map((s) => `${conMigliaia
 export const scriviMovimento = (m: Movimento): string =>
   `${m.quante < 0 ? "-" : "+"}${conMigliaia(Math.abs(m.quante))} ${m.che}${m.per ? `, ${m.per}` : ""}`;
 
-/** Quanto resta, dalla moneta che vale di più. Se una sola va sotto zero si cambiano le altre, quando il gioco dice quanto valgono. */
+/**
+ * Saldo in ordine di valore. Un saldo negativo è compensato con le altre monete, se il gioco ne definisce il cambio.
+ */
 export function saldo(righe: unknown[], valori: Record<string, number>): Somma[] {
   const conto = new Map<string, number>();
   for (const r of righe) {
@@ -48,7 +50,7 @@ export function saldo(righe: unknown[], valori: Record<string, number>): Somma[]
     const segno = resto < 0 ? -1 : 1;
     resto = Math.abs(resto);
     for (const [che] of note) conto.delete(che);
-    // Il resto si dà in oro, argento e rame; platino ed electrum solo se il gruppo ne ha.
+    // Il resto è calcolato in oro, argento e rame; platino ed electrum sono usati solo se già presenti.
     const viste = new Set(note.map(([che]) => che)),
       massima = Math.max(...note.map(([che]) => vale(che)));
     const tagli = Object.keys(valori)

@@ -10,15 +10,15 @@ import { Icona } from "../viste/comuni";
 type Punto = { x: number; y: number };
 export type DaPosare = {
   luogo: Nota;
-  /** L'immagine della mappa. */
+  /** Immagine della mappa. */
   sfondo: TFile;
   luoghi: Nota[];
-  /** Dove stanno quelli già messi, in pixel della mappa. */
+  /** Posizione dei segnaposti esistenti, in pixel della mappa. */
   gia: Map<string, Punto>;
   salva: (posati: Omit<Posato, "icona">[], tolti: string[], larga: number, alta: number) => void;
 };
 
-/** La mappa di un posto e i luoghi che ci stanno dentro: se ne sceglie uno, si clicca dove sta. */
+/** Posizionamento dei luoghi su una mappa. */
 export class FinestraSegnaposti extends Modal {
   constructor(
     private p: Nucleo,
@@ -50,7 +50,7 @@ function Posa({ p, sfondo, luoghi, gia, salva, chiudi }: DaPosare & { p: Nucleo;
     const poi = new Map(mossi).set(path, d);
     setMossi(poi);
     if (!d) return setScelto(path);
-    // Si passa al prossimo che manca: per metterli tutti basta cliccare.
+    // Dopo ogni posizionamento seleziona il luogo successivo.
     const manca = luoghi.find((n) => n.file.path !== path && !gia.has(n.file.path) && !poi.get(n.file.path));
     setScelto(manca?.file.path ?? "");
   };

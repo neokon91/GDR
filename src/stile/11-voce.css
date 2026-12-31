@@ -1,4 +1,4 @@
-/* LA VOCE. Sopra il testo l'essenziale, senza bordo in fondo: la pagina continua con quello che si scrive. */
+/* VOCE. I dati essenziali precedono il testo, senza bordo inferiore. */
 .gdr-stadio {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
@@ -7,7 +7,7 @@
   font-size: 1.15em;
   line-height: var(--line-height-tight);
 }
-/* Sotto non c'è altro: i dati chiudono il riquadro. */
+/* In assenza di altri contenuti il riquadro è chiuso dopo i dati. */
 .gdr-pagina > .gdr-testata:last-child {
   margin-bottom: calc(-1 * var(--size-4-4));
   border-bottom: 0;
@@ -99,7 +99,7 @@
   flex: 1;
   min-width: 0;
 }
-/* Sono possibilità, non passi da fare: restano leggere finché non ci si passa sopra. */
+/* Suggerimenti attenuati fino al passaggio del puntatore. */
 .gdr .gdr-aggiungi-qui > .gdr-riga > button.gdr-lieve {
   color: var(--text-muted);
 }
@@ -134,7 +134,7 @@
   .gdr-nuova {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Una riga sola, da scorrere: in colonna spingerebbe giù tutto il resto. */
+  /* Riga unica a scorrimento orizzontale. */
   .gdr-fondo > .gdr-testa {
     flex-wrap: wrap;
     justify-content: end;

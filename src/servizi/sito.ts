@@ -25,13 +25,13 @@ import type { Nota } from "./indice";
 import type { NotaDatata } from "./tempo";
 
 const LATO_MASSIMO = 900;
-/** Su una mappa si leggono i nomi. */
+/** Risoluzione superiore per le mappe, che contengono testo. */
 const LATO_MAPPA = 1600;
 
 export class Sito {
   constructor(private p: Nucleo) {}
 
-  /** Quello che questi giocatori possono leggere: mai le note di un altro gruppo, né la sua campagna. */
+  /** Note visibili ai giocatori, escluse quelle di altre campagne. */
   svelate(): Nota[] {
     const { indice } = this.p;
     return indice
@@ -42,7 +42,7 @@ export class Sito {
     const titoli = this.p.app.metadataCache.getFileCache(f)?.headings ?? [];
     return titoli.some((h) => h.heading.trim().toLowerCase() === TITOLO_SEZIONE.toLowerCase());
   }
-  /** Aggiunge la sezione prima dei legami e ci porta il cursore. */
+  /** Inserisce la sezione prima dei collegamenti e vi posiziona il cursore. */
   async scriviSezione(f: TFile) {
     const titolo = `## ${TITOLO_SEZIONE}`;
     await this.p.note.cambiaTesto(f.path, (t) => {
@@ -63,7 +63,7 @@ export class Sito {
     }, 150);
   }
 
-  /** Un brano della nota passa fra quello che leggono i giocatori. La nota intera si pubblica solo se lo si chiede. */
+  /** Aggiunge un testo alla sezione per i giocatori. La nota è pubblicata solo su richiesta. */
   async mostra(f: TFile, brano: string) {
     const { note, annulla, campagne, indice } = this.p;
     let prima = "",
@@ -93,7 +93,7 @@ export class Sito {
     );
   }
 
-  /** Le pagine di tutto quello che è pubblicato, e come si trovano fra loro. */
+  /** Pagine pubblicate e relativi collegamenti. */
   async raccogli(): Promise<{ pagine: Pagina[]; trova: (link: string, da: string) => string | null }> {
     const { config } = this.p,
       note = this.svelate().sort(perNome);
@@ -108,7 +108,7 @@ export class Sito {
     };
     return { pagine, trova };
   }
-  /** La sezione «Per i giocatori». Quello che lì dentro è per uno solo («Per Ysolde») non esce per tutti. */
+  /** Sezione «Per i giocatori», escluse le parti riservate a un singolo giocatore. */
   perTutti = (t: string): string => {
     const { indice, schede } = this.p;
     return perIGiocatori(
@@ -179,12 +179,12 @@ export class Sito {
         ? { esagoni: await this.p.esagoni.perIGiocatori(n, (x) => `#${ancora(x.file.path)}`) }
         : {}),
       ...(n.fm.stemma ? { stemma: true } : {}),
-      // Nel foglio ci sono già il testo e l'immagine.
+      // Il documento impaginato comprende già testo e immagine.
       ...(foglio && { foglio }),
       immagine: foglio ? "" : await this.figura(this.p.note.risolvi(n.fm.immagine, n.file.path)),
     };
   }
-  /** Quello che si sa della storia: solo note pubblicate, solo campi pubblici, e niente che debba ancora accadere. */
+  /** Cronologia pubblica: solo note pubblicate, campi non riservati ed eventi trascorsi. */
   storia(tutto = false): Momento[] {
     const { indice, tempo, config } = this.p,
       note = new Set(this.svelate().map((n) => n.file.path)),
@@ -208,19 +208,19 @@ export class Sito {
         epoca: n.tipo === "epoca",
       }));
   }
-  /** La frase della nota del mondo, se è pubblicata. */
+  /** Descrizione del mondo, se pubblicata. */
   premessa(): string {
     const { indice, config } = this.p,
       n = indice.mondo(),
       c = n?.fm.svelata === true && config.tipo("mondo")?.campi.find((x) => x.chiave === "in_breve");
     return n && c && pubblico(n.tipo, c) ? testo(n.fm.in_breve) : "";
   }
-  /** La descrizione breve, se non è riservata. */
+  /** Descrizione breve, se non riservata. */
   private inBreve(n: Nota): string {
     const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === "in_breve");
     return c && pubblico(n.tipo, c) ? senzaLink(testo(n.fm.in_breve)) : "";
   }
-  /** Chi sono i personaggi nominati in un testo per i giocatori: solo quelli già pubblicati, con la loro descrizione breve. */
+  /** Personaggi citati nel testo, limitati a quelli pubblicati, con la descrizione breve. */
   chiSono(t: string, da: string): string[] {
     const { indice, note } = this.p;
     const chi = new Set(
@@ -235,7 +235,7 @@ export class Sito {
         : [];
     });
   }
-  /** I campi pubblici che hanno un valore. */
+  /** Campi pubblici compilati. */
   fatti(n: Nota, t: Tipo): [string, string][] {
     return t.campi.flatMap((c): [string, string][] => {
       const v = n.fm[c.chiave];
@@ -243,7 +243,7 @@ export class Sito {
       return !pubblico(t.id, c) || !valore ? [] : [[c.etichetta, valore]];
     });
   }
-  /** Gli appunti dei giocatori, una riga per volta, solo se la sessione li pubblica. */
+  /** Diario dei giocatori, se pubblicato nella sessione. */
   private diario(grezzo: string): string {
     const d = bloccoSano(grezzo, "sessione");
     return d.diario === true
@@ -252,15 +252,15 @@ export class Sito {
           .join("\n")
       : "";
   }
-  /** Chi va con un altro nome resta quell'altro nome: un collegamento direbbe chi è. */
+  /** I soprannomi non sono collegati, per non rivelare l'identità. */
   senzaIdentita = (t: string, da: string): string =>
     senzaIdentita(t, (l) => lista(this.p.indice.nota(this.p.note.risolvi(l, da)?.path ?? "")?.fm.aliases).map(testo));
-  /** Un campo che i giocatori possono leggere; vuoto, se è riservato. */
+  /** Valore di un campo pubblico; vuoto se riservato. */
   campo(n: Nota, chiave: string): string {
     const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === chiave);
     return c && pubblico(n.tipo, c) ? senzaLink(leggibile(c, n.fm[chiave])) : "";
   }
-  /** Quello che è successo e che hanno scoperto, senza il titolo; niente se il blocco è rotto. */
+  /** Eventi e scoperte della sessione, senza titolo; vuoto se il blocco non è valido. */
   private riassunto(n: Nota, grezzo: string, svelato: (link: string) => boolean): string {
     try {
       return riassumi(n.nome, bloccoSano(grezzo, "sessione"), [], svelato).split("\n").slice(1).join("\n");
@@ -276,7 +276,7 @@ export class Sito {
     });
     return foglio ? { foglio } : {};
   }
-  /** La mappa coi luoghi pubblicati: un tocco apre la loro pagina. */
+  /** Mappa con i luoghi pubblicati, collegati alle rispettive pagine. */
   private async mappa(n: Nota, svelate: Set<string>): Promise<{ mappa?: Carta }> {
     const f = n.fm.mappa_svelata === true && (await this.p.platea.mappaLetta(n));
     if (!f) return {};
@@ -289,7 +289,7 @@ export class Sito {
     );
     return mappa?.immagine ? { mappa } : {};
   }
-  /** L'immagine dentro la pagina, ridotta: il sito resta un file solo. */
+  /** Immagine ridotta e incorporata, per mantenere il sito in un unico file. */
   async figura(f: TFile | null, lato = LATO_MASSIMO): Promise<string> {
     if (!f || !eImmagine(f.path)) return "";
     try {

@@ -1,17 +1,17 @@
 /** @file Linea del tempo: posizione delle date, con compressione degli intervalli privi di eventi. */
 export type Momento<T> = { giorno: number; largo: number; cosa: T };
 export type Posto<T> = { cosa: T; x: number; corsia: number };
-/** Un salto lungo si accorcia, e si dice quanti anni sono. */
+/** Intervallo compresso, con il numero di anni. */
 export type Salto = { x: number; anni: number };
 export type Fascia = { x: number; fino: number; corsia: number };
 
 const VICINO = 14,
   LONTANO = 190;
-/** Un giorno dopo l'altro, quanto spazio: cresce in fretta all'inizio, e poi sempre meno. */
+/** Distanza tra due date, con crescita decrescente. */
 const passo = (giorni: number): number =>
   giorni <= 0 ? 0 : Math.min(LONTANO, Math.round(VICINO + 17 * Math.log2(1 + giorni / 3)));
 
-/** Mette in fila i giorni. `x` torna la posizione di un giorno qualsiasi, anche di uno che sta in mezzo. */
+/** Dispone le date. `x` restituisce la posizione di un giorno qualsiasi. */
 export function scala(giorni: number[], anno: number): { x: (g: number) => number; larga: number; salti: Salto[] } {
   const gg = [...new Set(giorni)].sort((a, b) => a - b),
     dove = new Map<number, number>(),
@@ -40,7 +40,7 @@ export function scala(giorni: number[], anno: number): { x: (g: number) => numbe
   };
 }
 
-/** Ogni momento nella prima corsia dove il suo nome non copre quello prima. */
+/** Assegna ogni evento alla prima corsia priva di sovrapposizioni. */
 export function incorsia<T>(mm: Momento<T>[], x: (g: number) => number): { posti: Posto<T>[]; corsie: number } {
   const fine: number[] = [];
   const posti = [...mm]

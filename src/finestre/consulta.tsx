@@ -10,10 +10,10 @@ import { daVoce } from "../cuore/propri";
 import { FinestraProprio } from "./proprio";
 import { eVoce, ScegliNota } from "./scegli";
 
-/** Il catalogo aperto per scegliere: che cosa si cerca, e che cosa se ne fa. */
+/** Modalità di selezione: criteri di ricerca e azione associata. */
 export type Scelta = { titolo: string; si: string; buona: (v: Voce) => boolean; fatto: (v: Voce) => void };
 
-/** «Consulta»: il catalogo del gioco, da cercare e da leggere senza uscire dalla nota. */
+/** Consultazione del catalogo. */
 export class Consulta extends Modal {
   constructor(
     private p: Nucleo,
@@ -151,7 +151,7 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
         {aggiungi}
       </div>
     );
-  // Quando si sceglie fra poche voci si vedono tutte: chi non sa i nomi non deve indovinarli.
+  // Con poche voci disponibili l'elenco è mostrato per intero.
   const poche = !!per && voci.length <= POCHE;
   const trovate = q || genere || poche ? cerca(voci, q, genere, POCHE) : [];
   const vicine =

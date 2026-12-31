@@ -4,9 +4,9 @@ export type Tiro = { formula: string; totale: number; dadi: Dado[]; bonus: numbe
 
 const TERMINE = /([+-]?)(?:(\d{0,3})d(\d{1,4}|%)(?:(kh|kl|s)(\d{1,4}))?|(\d{1,6}))/gy;
 
-/** Tira una formula; null se non è una formula di dadi. `caso` dà numeri in [0, 1). */
+/** Esegue una formula; `null` se non è valida. `caso` restituisce valori in [0, 1). */
 export function tira(formula: string, caso: () => number = Math.random): Tiro | null {
-  if (/[\dd]\s+[\dd]/i.test(formula)) return null; // «2d6 3» non è «2d63»
+  if (/[\dd]\s+[\dd]/i.test(formula)) return null; // Impedisce di leggere «2d6 3» come «2d63».
   const f = formula
     .toLowerCase()
     .replace(/\s+/g, "")
@@ -17,7 +17,7 @@ export function tira(formula: string, caso: () => number = Math.random): Tiro | 
     fino = 0;
   TERMINE.lastIndex = 0;
   for (let m = TERMINE.exec(f); m; m = TERMINE.exec(f)) {
-    if (m.index > 0 && !m[1]) return null; // «2d63d4»: due termini senza segno
+    if (m.index > 0 && !m[1]) return null; // Due termini senza operatore, come «2d63d4», non sono validi.
     fino = TERMINE.lastIndex;
     const segno = m[1] === "-" ? -1 : 1;
     if (m[6] !== undefined) {
@@ -32,7 +32,7 @@ export function tira(formula: string, caso: () => number = Math.random): Tiro | 
       valore: 1 + Math.floor(caso() * facce),
       tenuto: true,
     }));
-    // Quelli che riescono si contano, invece di sommarli.
+    // Conta i successi invece di sommare i dadi.
     if (m[4] === "s") for (const d of gruppo) d.tenuto = d.valore >= Number(m[5]);
     else if (m[4]) {
       const tieni = Math.min(n, Number(m[5]));
@@ -49,7 +49,7 @@ export function tira(formula: string, caso: () => number = Math.random): Tiro | 
   return { formula: formula.trim(), totale: totale + bonus, dadi, bonus };
 }
 
-/** Se un tiro riesce, da una condizione come `<= 12`; null se non è una condizione. */
+/** Verifica una condizione come `<= 12`; `null` se non è valida. */
 export function riesce(totale: number, condizione: string | null | undefined): boolean | null {
   const m = /^(<=|>=|<|>|=)\s*(-?\d+)$/.exec((condizione ?? "").trim());
   if (!m) return null;
@@ -65,7 +65,7 @@ export function riesce(totale: number, condizione: string | null | undefined): b
           : totale === n;
 }
 
-/** Se la formula conta i successi invece di sommare i dadi. */
+/** Indica se la formula conta i successi. */
 export const conta = (formula: string): boolean => /d[\d%]+s\d/i.test(formula);
 
 export const racconta = (t: Tiro): string =>
@@ -73,8 +73,8 @@ export const racconta = (t: Tiro): string =>
   (t.bonus ? ` ${t.bonus > 0 ? "+" : "-"} ${Math.abs(t.bonus)}` : "");
 
 /**
- * Lo stesso tiro con un aiuto o un ostacolo: dadi in più se si contano i successi, un valore più alto se bisogna starci sotto,
- * altrimenti un numero in più sul totale.
+ * Applica un modificatore al tiro: dadi aggiuntivi nel conteggio dei successi, soglia più alta nei tiri a non superare,
+ * bonus al totale negli altri casi.
  */
 export function aggiusta(formula: string, condizione: string, n: number): { formula: string; condizione: string } {
   if (!n) return { formula, condizione };

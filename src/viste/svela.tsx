@@ -1,7 +1,7 @@
 /** @file Controlli di pubblicazione di una nota. */
 import type Nucleo from "../main";
 
-/** La nota è dei giocatori solo se lo dici tu; anche allora esce solo la parte scritta per loro. */
+/** Pubblicazione della nota, limitata alla sezione destinata ai giocatori. */
 export function Svela({ p, path, senzaTesto }: { p: Nucleo; path: string; senzaTesto?: boolean }) {
   const nota = p.indice.nota(path);
   if (!nota) return null;

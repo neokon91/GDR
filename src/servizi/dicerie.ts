@@ -28,7 +28,7 @@ export class Dicerie {
       };
     return voci(MODELLI, noto);
   }
-  /** Chi può raccontarla: gente che il gruppo ha intorno, o che sta dove si svolge. Non chi la affida, né chi la ostacola. */
+  /** Possibili fonti: personaggi vicini al gruppo o al luogo, esclusi committenti e avversari. */
   bocche(m: Nota): Nota[] {
     const { qui, indice } = this.p,
       fuori = new Set([...qui.verso(m, "affidata_da"), ...qui.verso(m, "contro")]),
@@ -49,7 +49,7 @@ export class Dicerie {
       dove = (chi && qui.verso(chi, "si_trova_in")[0]) ?? qui.luogo(),
       detta = che.trim();
     if (!detta) return;
-    // Il nome della missione direbbe già come va a finire.
+    // Il nome della missione è omesso, perché può rivelarne lo sviluppo.
     const libero = (nome: string, i = 1): string => {
       const x = i === 1 ? nome : `${nome} ${i}`;
       return indice.tutte().some((n) => n.nome === x) ? libero(nome, i + 1) : x;

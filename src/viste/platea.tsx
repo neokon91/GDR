@@ -43,12 +43,12 @@ export class VistaPlatea extends ItemView {
   }
   async onClose() {
     render(null, this.contentEl);
-    // Chi conduce lo legge in «Gioca»: a finestra chiusa non c'è più niente da comandare.
+    // Aggiorna «Gioca», che alla chiusura della finestra non deve più mostrarne i comandi.
     window.setTimeout(() => this.p.avvisa(), 0);
   }
 }
 
-/** I secondi, finché qualcosa corre. */
+/** Aggiornamento ogni secondo in presenza di conti attivi. */
 export function useSecondi(vanno: boolean): number {
   const [ora, setOra] = useState(Date.now());
   useEffect(() => {
@@ -60,7 +60,7 @@ export function useSecondi(vanno: boolean): number {
   return ora;
 }
 
-/** Quello che vedono i giocatori: niente da premere, e nessun link che porti alle note. */
+/** Vista dei giocatori, in sola lettura e priva di collegamenti. */
 function Davanti({ p }: { p: Nucleo }) {
   const giro = useMondo(p),
     el = useRef<HTMLDivElement>(null),
@@ -94,7 +94,7 @@ function Davanti({ p }: { p: Nucleo }) {
               {v.sotto && <p class="gdr-sotto">{v.sotto}</p>}
               <h1>{v.nome}</h1>
               {v.frase && <p class="gdr-frase-grande">{senzaLink(v.frase)}</p>}
-              {/* Lo stesso testo del sito, già ripulito: i link restano parole. */}
+              {/* Usa lo stesso testo del sito, con i collegamenti ridotti a testo. */}
               {v.testo && <div dangerouslySetInnerHTML={{ __html: html(v.testo, () => null) }} />}
             </div>
           )}
@@ -137,7 +137,7 @@ function Davanti({ p }: { p: Nucleo }) {
   );
 }
 
-/** In «Gioca»: che cosa hanno davanti i giocatori, e che cosa si può mettere al suo posto. */
+/** Contenuto mostrato ai giocatori e alternative disponibili. */
 export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
   const { platea } = p;
   if (!platea.aperta)
@@ -151,7 +151,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
       </button>
     );
   const mondo = p.indice.mondo(),
-    // Dove siete, quello che lo contiene fino al mondo intero, e chi c'è.
+    // Luogo corrente, luoghi superiori e personaggi presenti.
     tutte = [...new Set([...p.qui.giro(), ...(mondo ? [mondo] : []), ...note])],
     ora = platea.nota;
   const pronte = tutte.flatMap((nota) => [
@@ -242,7 +242,7 @@ export function SchermoDeiGiocatori({ p, note }: { p: Nucleo; note: Nota[] }) {
   );
 }
 
-/** Quello che di una nota va ai giocatori: sullo schermo, in chat, su carta. Un documento ha i suoi pulsanti sul foglio. */
+/** Condivisione di una nota: schermo, chat, stampa. I documenti hanno comandi dedicati. */
 export function perIGiocatori(p: Nucleo, nota: Nota): AltraAzione[] {
   const { platea } = p,
     puo = (["nota", "mappa"] as const).filter(
@@ -298,7 +298,7 @@ export function perIGiocatori(p: Nucleo, nota: Nota): AltraAzione[] {
       : []),
   ];
 }
-/** Finché i giocatori la vedono, lo si dice e si può togliere: non sta in un menu. */
+/** Lo stato di condivisione è sempre visibile, con il comando per interromperla. */
 export function Mostrata({ p, nota }: { p: Nucleo; nota: Nota }) {
   if (!(["nota", "mappa"] as const).some((x) => p.platea.mostrata(nota, x))) return null;
   return (

@@ -1,8 +1,8 @@
-# Modulo di gioco: solo campi, tiri e scheda. Nessun testo del manuale.
+# Modulo di gioco: campi, tiri e scheda. Non contiene testi del manuale.
 id: cairn
 nome: Cairn
 dado: 1d20
-# Vedi `dati/atlas/` e il modulo di D&D.
+# Si vedano `dati/atlas/` e il modulo `dnd55.yaml`.
 statblock: { personaggio: creatura-cairn-it-gdrcai, creatura: creatura-cairn-it-gdrcai }
 atlas:
   systemPresetId: builtin:cairn
@@ -27,7 +27,7 @@ campi:
     danno: { etichetta: Danno, tipo: testo, per: [arma] }
     armatura: { etichetta: Armatura, tipo: numero, per: [protezione] }
     ingombrante: { etichetta: Ingombrante, tipo: si_no }
-# `riesce`: come si legge il tiro. Un tiro coi suoi valori mancanti non compare.
+# `riesce`: condizione di successo. I tiri con valori mancanti sono omessi.
 tiri:
   personaggio: &tiri
     - { nome: Salvezza FOR, formula: 1d20, riesce: "<= {{for}}" }
@@ -40,10 +40,10 @@ tiri:
 schede:
   personaggio: &scheda "**FOR** {{for}} · **DES** {{des}} · **VOL** {{vol}} · **PF** {{pf}}/{{pf_max}}{{#if armatura}} · **Armatura** {{armatura}}{{/if}}"
   creatura: *scheda
-# Lo schermo del master: che cosa si vede di ogni personaggio.
+# Schermo del master: colonne del gruppo.
 schermo:
   gruppo: { FOR: "{{for}}", DES: "{{des}}", VOL: "{{vol}}", Armatura: "{{oppure armatura 0}}" }
-# Che cosa la scheda prende dal mondo: vedi il modulo di D&D.
+# Valori derivati dal mondo; si veda `dnd55.yaml`.
 agganci:
   personaggio:
     - { via: possiede, serve: danno, tranne: &riposto [ripost, zaino, non indossa], prendi: { danno: danno } }
@@ -54,9 +54,9 @@ agganci:
   creatura:
     - { via: specie_di, tutto: true }
 regole:
-  # Quanto vale ogni moneta, in rame.
+  # Valore delle monete, in rame.
   monete: { mo: 100, ma: 10, mr: 1 }
-  # Tre tiri, e si possono scambiare.
+  # Tre tiri, scambiabili.
   creazione: { caratteristiche: [for, des, vol], tiro: 3d6, pf: 1d6 }
   giocante:
     righe: [[for, des, vol], [pf, pf_max, armatura, danno]]

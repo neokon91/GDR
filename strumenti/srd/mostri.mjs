@@ -1,4 +1,4 @@
-// Le statistiche di un mostro. Un dato che manca o che varia resta fuori: mai un numero inventato.
+// Statistiche dei mostri. I dati mancanti o variabili sono omessi.
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { elenco, metri, parole, prosa } from "./fonte.mjs";
@@ -14,7 +14,7 @@ const CAR = [
 const FACCE = { minuscola: 4, piccola: 6, media: 8, grande: 10, enorme: 12, mastodontica: 20 };
 const leggi = (f) => parse(readFileSync(f, "utf8"));
 const { pe_per_gs: PE } = leggi("contenuti/tabelle.yaml");
-// Da che caratteristica dipende un'abilità lo dice già il modulo del gioco: «Rapidità di Mano» → destrezza.
+// La caratteristica di ogni abilità è definita nel modulo del gioco.
 const ABILITA = Object.fromEntries(
   Object.entries(leggi("dati/moduli/dnd55.yaml").regole.creazione.abilita).map(([nome, caratteristica]) => [
     nome.normalize("NFD").replace(/\p{M}/gu, "").replaceAll(" ", "-"),
@@ -73,7 +73,7 @@ export function mostro(m) {
     ].join(", "),
     lingue: (m.lingue ?? []).map(lingua).join(", "),
     pe: bc === undefined ? undefined : String(PE[gs]).replace(/\B(?=(\d{3})+$)/g, "."),
-    // Senza un grado di sfida non c'è un bonus di competenza da sommare: meglio niente che un totale sbagliato.
+    // Senza grado di sfida il bonus di competenza non è determinabile e il totale è omesso.
     tiri_salvezza: bc && Object.fromEntries(competenti.map(([c]) => [c, mod[c] + bc])),
     abilita:
       bc &&
@@ -95,10 +95,10 @@ export function mostro(m) {
     nome: m.nome,
     genere: "Mostri",
     tipo: "creatura",
-    // Uno sciame, nelle regole, è fatto di bestie.
+    // Secondo le regole uno sciame è composto da bestie.
     campi: { genere: parole(m.tipo) === "sciame" ? "bestia" : parole(m.tipo) },
     riga: [parole(m.tipo), taglie.join(" o "), bc !== undefined && `GS ${gs}`].filter(Boolean).join(", "),
-    // Il testo non c'è: lo compone la scheda del gioco da questi valori, che sono anche quelli della nota.
+    // Il testo è assente, perché generato dalla scheda del gioco a partire dai valori.
     gioco: Object.fromEntries(Object.entries(gioco).filter(([, v]) => !vuoto(v))),
     testo: "",
   };

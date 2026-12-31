@@ -1,4 +1,5 @@
-/* GESTIONE DEL MONDO. Tre colonne dove ci stanno; altrimenti l'elenco, e la scheda al suo posto quando si apre una nota. */
+/* GESTIONE DEL MONDO. Tre colonne se lo spazio lo consente; altrimenti l'elenco, sostituito dalla scheda
+   all'apertura di una nota. */
 .gdr-gestione {
   --gdr-affiancate: 1;
   display: grid;
@@ -123,7 +124,7 @@
   padding: 0;
   color: var(--text-muted);
 }
-/* Sotto il nome: accanto, in una colonna stretta, gli toglierebbe lo spazio. */
+/* Sotto il nome, per non ridurne lo spazio. */
 .gdr-stato-nota {
   display: grid;
   grid-column: 2;
@@ -221,11 +222,11 @@
   border-bottom: 1px solid var(--gdr-bordo);
   text-align: start;
   vertical-align: top;
-  /* Non `anywhere`: su uno schermo stretto spezzerebbe anche le parole corte. */
+  /* `anywhere` dividerebbe anche le parole brevi nelle viste strette. */
   overflow-wrap: break-word;
 }
 
-/* Il filtro e la sua tabella, nella gestione e nelle note. */
+/* Filtri e tabelle, nella gestione e nelle note. */
 .gdr-filtro {
   display: grid;
   gap: var(--size-4-2);

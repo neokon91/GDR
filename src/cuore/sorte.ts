@@ -2,7 +2,7 @@
  * @file Riconoscimento negli appunti dei cambi di stato di un personaggio. Il risultato è una proposta da confermare.
  */
 const LINK = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
-/** Come lo si dice, e come comincia l'opzione del campo «stato» che gli corrisponde. */
+/** Espressione e prefisso dell'opzione corrispondente del campo «stato». */
 const MODI: [detto: RegExp, opzione: string][] = [
   [/(?:mort[oaie]|muore|muoiono|uccis[oaie]|uccid\p{L}+|assassinat[oaie]|perde la vita)(?!\p{L})/iu, "mort"],
   [
@@ -14,10 +14,10 @@ const MODI: [detto: RegExp, opzione: string][] = [
   [/(?:sotto assedio|assediat[oa])(?!\p{L})/iu, "sotto assedio"],
   [/(?:abbandonat[oa])(?!\p{L})/iu, "abbandonat"],
 ];
-/** Quanto può stare fra il nome e il verbo, perché parli ancora di lui. */
+/** Distanza massima tra nome e verbo. */
 const VICINO = 24;
 const NEGA = /(?:^|\P{L})(?:non|quasi|né)(?!\p{L})/iu;
-/** Chi la subisce viene dopo il verbo: «il gruppo uccide [[Bruno]]». */
+/** Forme in cui il soggetto dello stato segue il verbo: «il gruppo uccide [[Bruno]]». */
 const SUBISCE = /^(?:uccid|cattura(?:no)?$|arresta(?:no)?$|imprigiona(?:no)?$)/i;
 
 export type Sorte = { link: string; opzione: string };
@@ -29,7 +29,7 @@ export function sorti(testo: string): Sorte[] {
     for (const m of testo.matchAll(new RegExp(detto.source, "giu"))) {
       const da = m.index,
         a = da + m[0].length;
-      // Dentro un'altra parola non conta. Un controllo all'indietro nell'espressione fermerebbe i vecchi iPhone.
+      // Verifica del confine di parola senza lookbehind, non supportato dalle versioni di iOS precedenti alla 16.4.
       if (/\p{L}$/u.test(testo.slice(0, da))) continue;
       const prima = nomi.filter((n) => n.a <= da).pop(),
         dopo = nomi.find((n) => n.da >= a);

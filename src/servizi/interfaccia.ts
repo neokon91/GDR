@@ -8,7 +8,7 @@ import type Nucleo from "../main";
 
 export const VISTA_NAVIGA = "gdr-naviga";
 const CLASSE = "gdr-app";
-/** I nomi sono quelli di Obsidian: è la sua impostazione, qui solo più a portata. */
+/** Valori dell'impostazione corrispondente di Obsidian. */
 export const LUCI = [
   { id: "system", nome: "Come il sistema" },
   { id: "moonstone", nome: "Chiaro" },
@@ -16,19 +16,19 @@ export const LUCI = [
 ];
 type ConLuce = { getTheme?(): string; changeTheme?(id: string): void };
 
-/** Il nome con cui Obsidian conosce la Home. */
+/** Identificatore della vista Home in Obsidian. */
 export const VISTA_HOME = "gdr-home";
 
 export class Interfaccia {
   constructor(private p: Nucleo) {}
   get accesa() {
-    // Prima che ci sia un mondo non c'è un menu da mostrare.
+    // Senza un mondo il menu non è disponibile.
     return this.p.dati.app && !!this.p.dati.mondo;
   }
   private get foglie() {
     return this.p.app.workspace.getLeavesOfType(VISTA_NAVIGA);
   }
-  /** Mette lo schermo come dice l'impostazione. */
+  /** Applica l'impostazione all'interfaccia. */
   async applica() {
     const { workspace } = this.p.app;
     activeDocument.body.toggleClass(CLASSE, this.accesa);
@@ -42,15 +42,15 @@ export class Interfaccia {
     const foglia: WorkspaceLeaf | null = this.foglie[0] ?? workspace.getLeftLeaf(false);
     if (!foglia) return;
     if (foglia.view.getViewType() !== VISTA_NAVIGA) await foglia.setViewState({ type: VISTA_NAVIGA, active: true });
-    // Sul telefono la barra copre lo schermo: si prepara, e la apre chi la vuole.
+    // Sui dispositivi mobili la barra laterale resta chiusa, perché copre lo schermo.
     await workspace.revealLeaf(foglia);
     if (Platform.isMobile) workspace.leftSplit.collapse();
   }
-  /** Riaprendo Obsidian le nostre schede in secondo piano restano senza nome finché non si guardano. */
+  /** Dopo il riavvio le schede in secondo piano restano prive di titolo fino al caricamento. */
   async risveglia(viste: string[]) {
     for (const v of viste) for (const l of this.p.app.workspace.getLeavesOfType(v)) await l.loadIfDeferred();
   }
-  /** Vuota se questa versione di Obsidian non la fa cambiare da qui. */
+  /** Vuoto se la versione di Obsidian non consente la modifica. */
   get luce(): string {
     const app = this.p.app as unknown as ConLuce;
     return app.changeTheme ? (app.getTheme?.() ?? "") : "";
@@ -58,14 +58,14 @@ export class Interfaccia {
   illumina(id: string) {
     (this.p.app as unknown as ConLuce).changeTheme?.(id);
   }
-  /** Il tema vale per una finestra intera, anche per quelle staccate. */
+  /** Il tema è applicato a tutte le finestre, comprese quelle separate. */
   colora(corpo: HTMLElement) {
     corpo.className = conTema([...corpo.classList], this.p.dati.tema).join(" ");
   }
   private coloraTutte() {
     this.colora(document.body);
     this.p.app.workspace.iterateAllLeaves((l) => this.colora(l.view.containerEl.ownerDocument.body));
-    // Chi disegna da sé, come Atlas, rilegge i colori quando Obsidian dice che sono cambiati.
+    // Notifica il cambio di colori ai plugin con rendering proprio, come Atlas.
     this.p.app.workspace.trigger("css-change");
   }
   async cambiaTema(id: string) {
@@ -78,7 +78,7 @@ export class Interfaccia {
     await this.p.salva();
     await this.applica();
   }
-  /** Chiusa l'ultima scheda Obsidian mostra la sua pagina vuota: qui si torna alla Home. */
+  /** Mostra la Home al posto della scheda vuota di Obsidian. */
   maiVuota() {
     if (!this.accesa) return;
     const { workspace } = this.p.app;
@@ -87,7 +87,7 @@ export class Interfaccia {
     workspace.iterateRootLeaves((l) => void (l.view.getViewType() === "empty" ? vuote++ : altre++));
     if (vuote && !altre) void this.p.apriHome();
   }
-  /** Dopo una scelta dal menu, sul telefono si vede quello che si è scelto. */
+  /** Sui dispositivi mobili chiude il menu dopo la selezione. */
   richiudi() {
     if (Platform.isMobile) this.p.app.workspace.leftSplit.collapse();
   }

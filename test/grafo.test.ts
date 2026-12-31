@@ -21,7 +21,7 @@ const M = { w: 940, nome: 124, raggio: 25, carattere: 14 };
 test("la mappa è sempre uguale, i volti non si coprono e ogni fazione tiene i suoi", () => {
   const ids = Array.from({ length: 30 }, (_, i) => `n${i}`),
     archi = ids.map((id, i) => arco(id, ids[(i * 7 + 1) % 30]!)),
-    // Quattro fazioni, sedici membri, dieci per conto loro.
+    // Quattro fazioni, sedici membri, dieci note indipendenti.
     di = (id: string) =>
       Number(id.slice(1)) >= 4 && Number(id.slice(1)) < 20 ? `n${Number(id.slice(1)) % 4}` : undefined;
   const p = disponi(ids, archi, di, M);
@@ -67,7 +67,7 @@ test("lo storico tiene la data, non si ripete e non cresce all'infinito", () => 
   assert.equal((fm.storico as string[]).length, 100);
   const r = (...x: string[]) => leggiRighe(x);
   assert.deepEqual(compiuti(r("[1/2] a", "[2/2] b"), r("[2/2] a", "[2/2] b")), ["a"]);
-  // Come fa un clic sul «+»: cambiano i passi, il resto della riga è quello di prima.
+  // L'incremento modifica solo l'avanzamento della riga.
   const [riga] = r("[1/2] a");
   assert.deepEqual(compiuti([riga!], [{ ...riga!, passi: 2 }]), ["a"]);
 });
@@ -81,7 +81,7 @@ test("il riepilogo dice tutto, è riservato, e un nome non diventa codice", () =
   assert.match(v, /Riservato al master/);
   assert.match(v, /Sessione &#60;1&#62;/);
   assert.ok(!v.includes("<h2>Scene</h2>"));
-  // Le tabelle dei tiri vengono dalle stesse regole che si usano nelle schede.
+  // Le tabelle dei tiri derivano dalle stesse regole usate nelle schede.
   assert.match(v, /<th>2 o meno<\/th><td>ostile, attacca/);
   assert.match(v, /<th>9–11<\/th><td>disposto a parlare/);
   const p = {

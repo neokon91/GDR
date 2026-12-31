@@ -12,7 +12,7 @@ test("il tempo segue clima, terreno e stagione", () => {
   const bagnato = (t: { cielo: string }) => /piogg|temporale|neve|bufera/.test(t.cielo);
   assert.ok(parte(giorni("", "deserto", 0.5), bagnato) < 0.08);
   assert.ok(parte(giorni("tropicale", "", 0.5), bagnato) > 0.35);
-  // Neve d'inverno, mai in piena estate; il freddo che uccide solo fra i ghiacci.
+  // Neve in inverno e mai in piena estate; freddo estremo solo tra i ghiacci.
   assert.ok(parte(giorni("temperato, inverni rigidi", "", 0), (t) => t.cielo === "neve") > 0.1);
   assert.equal(
     parte(giorni("temperato, inverni rigidi", "", 0.5), (t) => /neve|bufera/.test(t.cielo)),
@@ -23,7 +23,7 @@ test("il tempo segue clima, terreno e stagione", () => {
     0,
   );
   assert.ok(parte(giorni("", "ghiacci", 0), (t) => effetti(t).includes("gelo")) > 0.5);
-  // «Inverni rigidi» non rende fredda l'estate.
+  // «Inverni rigidi» non modifica l'estate.
   assert.ok(leggiClima("temperato, inverni rigidi").media > 9 && leggiClima("freddo").media < 7);
 });
 

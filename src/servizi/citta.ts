@@ -29,7 +29,7 @@ export class Piante {
       fm.citta = c;
     });
 
-  /** I luoghi della città che hanno già la loro nota, per numero. */
+  /** Luoghi della città con una nota, per numero. */
   note(n: Nota): Map<number, Nota> {
     return new Map(
       this.p.qui.verso(n, "si_trova_in", true).flatMap((x): [number, Nota][] => {
@@ -39,7 +39,7 @@ export class Piante {
     );
   }
   async nasce(n: Nota, x: Place): Promise<void> {
-    // «Taverna del Cervo» può esserci già in un'altra città.
+    // Gestisce l'omonimia con luoghi di altre città.
     const gia = this.p.indice.tutte().some((y) => y.nome.toLowerCase() === nomeFile(x.name).toLowerCase());
     const f = await this.p.note.crea("luogo", gia ? `${x.name} (${n.nome})` : x.name, {
       ...daPosto(x),
@@ -48,7 +48,7 @@ export class Piante {
     if (f) new Notice(`«${f.basename}» aggiunto ai luoghi di ${n.nome}.`);
   }
 
-  /** La sola pianta, senza numeri: quelli dicono che c'è qualcosa da trovare. */
+  /** Pianta senza numeri, che rivelerebbero i luoghi di interesse. */
   async immagine(n: Nota): Promise<string> {
     const c = leggiCitta(n.fm);
     if (!c) return "";
@@ -57,7 +57,7 @@ export class Piante {
     return `data:image/webp;base64,${arrayBufferToBase64(dati)}`;
   }
 
-  /** La pianta diventa una scena di Atlas, coi luoghi che hanno una nota già al loro posto. */
+  /** Trasferisce la pianta ad Atlas, con i segnaposti dei luoghi annotati. */
   async inAtlas(n: Nota) {
     const c = leggiCitta(n.fm);
     if (!c) return;
@@ -78,7 +78,7 @@ export class Piante {
   }
 }
 
-/** Un disegno SVG in un'immagine quadrata. */
+/** Converte un SVG in un'immagine quadrata. */
 async function inFigura(svg: string, lato = LATO): Promise<ArrayBuffer> {
   const url = URL.createObjectURL(
     new Blob([svg.replace("<svg ", `<svg width="${lato}" height="${lato}" `)], { type: "image/svg+xml" }),

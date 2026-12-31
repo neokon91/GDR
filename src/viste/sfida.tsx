@@ -16,7 +16,7 @@ import { Livello } from "./livello";
 
 const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
 
-/** Prima: quanto pesa sul gruppo com'è adesso. */
+/** Prima dello scontro: difficoltà per il gruppo attuale. */
 export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Combattente[] }) {
   const m = p.config.modulo;
   if (!m || !m.regole.sfida || !cc.length) return null;
@@ -27,7 +27,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
     livelli = gruppo.flatMap((n) => numero(p.qui.numeri(n).livello) ?? []),
     senza = gruppo.filter((n) => numero(p.qui.numeri(n).livello) === undefined);
   if (!chi.length) return null;
-  // Di nessuno si sa quanto vale: una barra vuota direbbe che è facile.
+  // Omesso se nessun avversario ha un valore noto.
   if (muti.length === chi.length)
     return (
       <section class="gdr-meccanica">
@@ -75,7 +75,7 @@ export function Difficolta({ p, path, cc }: { p: Nucleo; path: string; cc: Comba
   );
 }
 
-/** Chi non ha numeri li prende da qui, senza passare dalla sua nota. */
+/** Assegnazione delle statistiche mancanti. */
 function SenzaGrado({ p, muti }: { p: Nucleo; muti: { c: Combattente; nota?: Nota | null }[] }) {
   const m = p.config.modulo;
   if (!m) return null;
@@ -107,7 +107,7 @@ function SenzaGrado({ p, muti }: { p: Nucleo; muti: { c: Combattente; nota?: Not
   );
 }
 
-/** Durante: quanto toglie davvero questo colpo. Il numero si scrive poi sul token di Atlas. */
+/** Durante lo scontro: calcolo dei danni effettivi, da riportare sul token. */
 export function Colpo({ p, nota }: { p: Nucleo; nota: Nota }) {
   const m = p.config.modulo,
     tipi = m?.regole.danni ?? [],
@@ -144,7 +144,7 @@ export function Colpo({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Le pedine come stanno adesso. Atlas salva la mappa mentre si gioca: si rilegge ogni volta che cambia. */
+/** Stato dei token, aggiornato a ogni salvataggio della mappa. */
 function usePedine(p: Nucleo, path: string, mappa: string): Pedina[] {
   const [pedine, setPedine] = useState<Pedina[]>([]);
   useEffect(() => {
@@ -177,7 +177,7 @@ function Campo({ pedine }: { pedine: Pedina[] }) {
     </ul>
   );
 }
-/** I PF dei giocanti restano sulla pedina: un clic li porta nella scheda, da dove riparte la sessione dopo. */
+/** Trasferisce nella scheda i punti ferita dei token dei personaggi. */
 function Feriti({ p, pedine }: { p: Nucleo; pedine: Pedina[] }) {
   const pg = p.indice.gruppo().flatMap((n) => {
     const x = pedine.find((x) => x.path === n.file.path);
@@ -200,7 +200,7 @@ function Feriti({ p, pedine }: { p: Nucleo; pedine: Pedina[] }) {
   );
 }
 const FINI = { personaggio: ["morto", "prigioniero"], creatura: ["morta", "prigioniera"] } as Record<string, string[]>;
-/** Dopo: chi non c'è più. Solo per chi ha una storia sua; di tre goblin basta sapere che sono finiti. */
+/** Dopo lo scontro: esito per i personaggi con una nota propria. */
 export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati: Dati }) {
   const nota = p.indice.nota(path),
     m = p.config.modulo;
@@ -209,7 +209,7 @@ export function DopoLoScontro({ p, path, dati }: { p: Nucleo; path: string; dati
   if (!nota) return null;
   const cc = combattenti(dati),
     chi = p.scontri.avversari(path, cc),
-    // Chi viene dal catalogo si riconosce dal nome: la sua nota l'ha creata Atlas dopo.
+    // Le creature del catalogo sono riconosciute dal nome, perché la nota è creata in seguito.
     nemici = new Set(chi.flatMap((x) => [x.c.nome, ...(x.nota ? [x.nota.file.path] : [])])),
     aTerra = new Set(sulCampo.filter((x) => x.caduta).map((x) => x.path));
   const loro = chi.flatMap((x) =>

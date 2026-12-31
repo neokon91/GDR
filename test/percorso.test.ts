@@ -14,7 +14,7 @@ test("di un giocante si nota quello che cambia, non quello con cui nasce", () =>
     ["cede [[Spada]]", "cede [[Torcia]] ×3", "ottiene [[Luna]]"],
   );
   assert.deepEqual(fra({}, { fa_parte_di: ["[[Corsari|mozzo]]"] }), ["fa parte di [[Corsari]]"]);
-  // Cambiare il ruolo non è entrare di nuovo; diventare un «ex» è uscirne.
+  // Un cambio di ruolo non è un nuovo ingresso; il passaggio a «ex» è un'uscita.
   assert.deepEqual(fra({ fa_parte_di: ["[[Corsari|mozzo]]"] }, { fa_parte_di: ["[[Corsari|capitano]]"] }), []);
   assert.deepEqual(fra({ fa_parte_di: ["[[Corsari]]"] }, { fa_parte_di: ["[[Corsari|ex mozzo]]"] }), [
     "non più: fa parte di [[Corsari]]",

@@ -12,7 +12,7 @@ const qui = (x) => fileURLToPath(new URL(`../${x}`, import.meta.url));
 const FILE = qui("test/contratto.json");
 const opzioni = (c) => (Array.isArray(c?.opzioni) ? c.opzioni : Object.keys(c?.opzioni ?? {})).map(String);
 
-/** Un nome per riga, per esempio `campo stato = vivo`: così una differenza si legge da sola. */
+/** Un nome per riga, per esempio `campo stato = vivo`, per rendere leggibili le differenze. */
 export function contratto() {
   const nomi = new Set();
   const campi = (cc, chi) => {
@@ -40,7 +40,7 @@ export function contratto() {
   return [...nomi].sort();
 }
 export const scritto = () => (existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : []);
-/** I nomi spariti e quelli non ancora scritti. */
+/** Nomi rimossi e nomi non ancora registrati. */
 export function confronta() {
   const [prima, ora] = [scritto(), contratto()].map((x) => new Set(x));
   return { mancano: [...prima].filter((x) => !ora.has(x)), nuovi: [...ora].filter((x) => !prima.has(x)) };

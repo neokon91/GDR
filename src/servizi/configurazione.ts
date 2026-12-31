@@ -34,9 +34,9 @@ export class Configurazione {
   modello: Modello = { tipi: [], relazioni: [] };
   calendario: Calendario = leggiCalendario(CALENDARIO, null, []);
   moduli: Modulo[] = [];
-  /** Le regole che si possono accendere sopra il gioco: quelle di serie, poi quelle dell'utente. */
+  /** Regole aggiuntive disponibili: predefinite e dell'utente. */
   aggiunte: Aggiunta[] = [];
-  /** Che cosa non va nei file dell'utente: si mostra nelle impostazioni. */
+  /** Errori nei file dell'utente, mostrati nelle impostazioni. */
   guai: string[] = [];
   readonly pacchetti = Object.entries(PACCHETTI).map(([id, y]) => {
     const d = oggetto(parse(y));
@@ -44,11 +44,11 @@ export class Configurazione {
   });
   constructor(private p: Nucleo) {}
 
-  /** Il gioco scelto; null se il vault non ne ha uno. */
+  /** Gioco selezionato; `null` se assente. */
   get modulo(): Modulo | null {
     return this.moduli.find((m) => m.id === this.p.dati.gioco) ?? null;
   }
-  /** Se il gioco è uno di quelli del plugin. */
+  /** Indica se il gioco è incluso nel plugin. */
   diSerie(id: string): boolean {
     return MODULI.some((x) => testo(oggetto(parse(x)).id) === id);
   }
@@ -60,10 +60,10 @@ export class Configurazione {
   private readonly deiPacchetti = new Set<string>(
     Object.values(PACCHETTI).flatMap((y) => leggiModello(BASE, null, [], [y]).tipi.map((t) => t.id)),
   );
-  /** Se un tipo viene da un pacchetto di approfondimento: utile, ma non a chi comincia. */
+  /** Indica se il tipo appartiene a un pacchetto di approfondimento. */
   approfondito = (id: string): boolean => !this.diBase.has(id) && this.deiPacchetti.has(id);
 
-  /** I tipi divisi per famiglia, nell'ordine del modello. */
+  /** Tipi divisi per famiglia, nell'ordine del modello. */
   famiglie(): { nome: string; tipi: Tipo[] }[] {
     const tipi = this.modello.tipi.filter((t) => !t.uno);
     return [...new Set(tipi.map((t) => t.famiglia))].map((nome) => ({
@@ -79,7 +79,7 @@ export class Configurazione {
     const leggi = async (path: string) => ((await adapter.exists(path)) ? adapter.read(path) : null);
     const utente = await leggi(TIPI_MIEI);
     this.modello = leggiModello(BASE, utente, guai, this.accesi());
-    // Le cartelle che l'utente ha rinominato o spostato.
+    // Cartelle rinominate o spostate dall'utente.
     for (const t of this.modello.tipi) t.cartella = this.p.dati.cartelle[t.id] ?? t.cartella;
     this.calendario = leggiCalendario(CALENDARIO, await leggi("_gdr/calendario.yaml"), guai);
     this.moduli = await this.leggiModuli(guai);
@@ -92,13 +92,13 @@ export class Configurazione {
       );
     this.p.cambiato();
   }
-  /** I file con questa estensione in una cartella di `_gdr`, in ordine; nessuno se la cartella non c'è. */
+  /** File con l'estensione indicata in una cartella di `_gdr`; vuoto se la cartella non esiste. */
   async elenca(cartella: string, estensione: RegExp): Promise<string[]> {
     const { adapter } = this.p.app.vault;
     if (!(await adapter.exists(cartella))) return [];
     return (await adapter.list(cartella)).files.filter((f) => estensione.test(f)).sort();
   }
-  /** Una dell'utente con lo stesso id prende il posto di quella di serie. */
+  /** A parità di id, la definizione dell'utente sostituisce quella predefinita. */
   private async leggiAggiunte(guai: string[]): Promise<Aggiunta[]> {
     const tutte = new Map<string, Aggiunta>();
     for (const y of AGGIUNTE) {
@@ -111,7 +111,7 @@ export class Configurazione {
     }
     return [...tutte.values()];
   }
-  /** I moduli di serie stanno nel plugin, così si aggiornano con lui; uno dell'utente con lo stesso id lo sostituisce. */
+  /** I moduli inclusi sono aggiornati con il plugin; a parità di id prevale quello dell'utente. */
   private async leggiModuli(guai: string[]): Promise<Modulo[]> {
     const moduli = new Map<string, Modulo>();
     const dellUtente = new Set<string>();
@@ -141,7 +141,7 @@ export class Configurazione {
       return null;
     }
     const m = leggiModulo(diSerie ?? scritto, file, guai, diSerie ? scritto : "");
-    // Anche un tipo di un pacchetto spento va bene: qui interessa solo se il nome esiste.
+    // Sono ammessi anche i tipi dei pacchetti disattivati, perché è verificata solo l'esistenza del nome.
     const tipi = [...leggiModello(BASE, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
       (t): string => t.id,
     );
@@ -153,8 +153,8 @@ export class Configurazione {
     return m;
   }
 
-  // --- I file dell'utente ---
-  /** Che cosa non va in un file di `_gdr`, prima di salvarlo. */
+  // --- File dell'utente ---
+  /** Errori di un file di `_gdr`, verificati prima del salvataggio. */
   prova(path: string, scritto: string): string[] {
     const guai: string[] = [];
     if (path.startsWith(CARTELLA)) this.unModulo(path, scritto, guai);
@@ -162,7 +162,7 @@ export class Configurazione {
     else leggiModello(BASE, scritto, guai, this.accesi());
     return guai;
   }
-  /** I file che si possono cambiare dalle impostazioni. */
+  /** File modificabili dalle impostazioni. */
   async mieiFile(): Promise<string[]> {
     const { adapter } = this.p.app.vault;
     return [
@@ -178,7 +178,7 @@ export class Configurazione {
     await this.p.atlas.preparaModelli();
     await this.p.manutenzione.aggiornaTabelle();
   }
-  /** Nel cestino di Obsidian. I valori di quel gioco restano nelle note, e tornano se il file torna. */
+  /** Sposta il file nel cestino. I valori del gioco restano nelle note. */
   async cestina(path: string) {
     await this.p.app.vault.adapter.trashLocal(path);
     await this.carica();
@@ -187,7 +187,7 @@ export class Configurazione {
       await this.p.salva();
     }
   }
-  /** Scrive un gioco nuovo e ne torna l'id. */
+  /** Scrive un nuovo modulo e ne restituisce l'id. */
   async nuovoGioco(b: BozzaGioco): Promise<string> {
     const { id, yaml } = scriviGioco(b, new Set(this.moduli.map((m) => m.id)), [
       ...this.modello.tipi.flatMap((t) => t.campi.map((c) => c.chiave)),
@@ -196,13 +196,13 @@ export class Configurazione {
     await this.scrivi(await this.libero(id), yaml);
     return id;
   }
-  /** Una regola aggiuntiva scritta dall'utente; torna il suo id. */
+  /** Scrive una regola aggiuntiva e ne restituisce l'id. */
   async nuovaAggiunta(b: BozzaAggiunta): Promise<string> {
     const id = chiaveDi(b.nome, new Set(this.aggiunte.map((a) => a.id)));
     await this.scrivi(await this.libero(id, LORO), scriviAggiunta(b, id));
     return id;
   }
-  /** Un gioco scritto da altri. Dice che cosa non va, e non sovrascrive quello che c'è. */
+  /** Importa un modulo di gioco, verificandone la validità e senza sovrascrivere quelli esistenti. */
   async installa(nome: string, scritto: string): Promise<Modulo | null> {
     const guai: string[] = [],
       m = this.unModulo(nome, scritto, guai);
@@ -219,7 +219,7 @@ export class Configurazione {
     for (let n = 2; await adapter.exists(path); n++) path = `${cartella}/${nome}-${n}.yaml`;
     return path;
   }
-  /** Un file da modificare: se non c'è lo prepara. Torna dove sta. */
+  /** Prepara un file da modificare, se assente, e ne restituisce il percorso. */
   private async prepara(path: string, scritto: string): Promise<string> {
     const { adapter } = this.p.app.vault;
     if (!(await adapter.exists(path))) {
@@ -228,13 +228,13 @@ export class Configurazione {
     }
     return path;
   }
-  /** Il gioco di serie scelto, copiato per intero: da lì in poi non si aggiorna più col plugin. */
+  /** Copia integrale del gioco selezionato, non più aggiornata con il plugin. */
   async copiaModulo(): Promise<string | null> {
     const { gioco } = this.p.dati,
       yaml = MODULI.find((x) => testo(oggetto(parse(x)).id) === gioco);
     return yaml ? this.prepara(`${CARTELLA}/${gioco}.yaml`, yaml) : null;
   }
-  /** Un file per le regole della casa: solo quello che cambia, così il resto si aggiorna col plugin. */
+  /** File delle regole della casa, limitato alle differenze rispetto al modulo originale. */
   async regoleDellaCasa(): Promise<string | null> {
     const { gioco: id } = this.p.dati;
     if (!this.diSerie(id)) return null;

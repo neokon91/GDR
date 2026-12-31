@@ -1,4 +1,4 @@
-/* La stessa forma del primo avvio, in una finestra. */
+/* Stile del primo avvio, applicato alle finestre. */
 .modal .gdr-avvio {
   display: grid;
   gap: var(--size-4-3);
@@ -8,7 +8,7 @@
   margin: 0;
 }
 
-/* Un file di `_gdr`: si scrive come in un editor di codice. */
+/* Editor dei file di `_gdr`. */
 .gdr-file {
   display: grid;
   gap: var(--size-4-2);
@@ -32,7 +32,7 @@
   margin: 0;
 }
 
-/* Regole aggiuntive: caselle che si riempiono, e che cosa comporta. */
+/* Regole aggiuntive: caselle e relativi effetti. */
 .gdr-spunta {
   display: grid;
   grid-template-columns: auto 1fr;

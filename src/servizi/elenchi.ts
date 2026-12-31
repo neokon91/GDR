@@ -25,7 +25,7 @@ export type FiltroSalvato = { nome: string; filtro: Filtro };
 export class Elenchi {
   constructor(private p: Nucleo) {}
 
-  /** Su che cosa si può filtrare: senza un tipo, solo ciò che hanno tutte le note. */
+  /** Criteri disponibili; in assenza del tipo, solo quelli comuni a tutte le note. */
   criteri(tipo: string): Criterio[] {
     const { modello, modulo } = this.p.config,
       t = this.p.config.tipo(tipo);
@@ -54,10 +54,10 @@ export class Elenchi {
       },
     };
   }
-  /** Le risposte già date, finché il mondo non cambia: la gestione le chiede tutte a ogni disegno. */
+  /** Risultati in cache, validi fino alla modifica successiva del mondo. */
   private date = new Map<string, Nota[]>();
   private lettura = -1;
-  /** Le note che passano, in ordine. `da`: la nota in cui sta il blocco. */
+  /** Note corrispondenti, ordinate. `da`: nota che contiene il blocco. */
   note(f: Filtro, da = ""): Nota[] {
     const { lettura } = this.p.indice;
     if (lettura !== this.lettura) this.date.clear();
@@ -73,7 +73,7 @@ export class Elenchi {
     const { indice, note } = this.p,
       cc = new Map(this.criteri(f.tipo).map((c) => [c.chiave, c]));
     const altroCapo = (v: string) => (v === QUESTA ? da : (note.risolvi(v, da)?.path ?? ""));
-    // Di un campo che non c'è più non si sa niente: la condizione non passa, e si vede che qualcosa non torna.
+    // Una condizione su un campo inesistente non è mai soddisfatta.
     const mete = new Map(f.dove.map((x) => [x, cc.get(x.campo)?.specie === "legame" ? altroCapo(x.valore) : ""]));
     const passate = indice.tutte().filter((n) => {
       if (n.altrui || (f.tipo ? n.tipo !== f.tipo : n.tipo === "mondo")) return false;
@@ -87,7 +87,7 @@ export class Elenchi {
       verso = f.rovescia ? -1 : 1;
     if (!c) return passate.sort((a, b) => verso * perNome(a, b));
     const vale = new Map(passate.map((n) => [n, this.peso(n, c)]));
-    // Chi non ha il valore sta in fondo, in un verso e nell'altro.
+    // Le note prive di valore sono in fondo in entrambi gli ordini.
     return passate.sort((a, b) => {
       const x = vale.get(a)!,
         y = vale.get(b)!;
@@ -108,7 +108,7 @@ export class Elenchi {
     }
     return senzaLink(this.valore(n, c));
   }
-  /** Quello che si legge in una colonna, coi collegamenti fra parentesi quadre. */
+  /** Valore di una colonna, con i collegamenti nel formato `[[ ]]`. */
   valore(n: Nota, c: Criterio): string {
     const { indice, profili, qui, note } = this.p;
     if (c.specie === "legame")
@@ -131,14 +131,14 @@ export class Elenchi {
     return c.campo ? leggibile(c.campo, { ...qui.numeri(n), ...n.fm }[c.chiave]) : "";
   }
 
-  // --- Salvati ---
+  // --- Filtri salvati ---
   get salvati(): FiltroSalvato[] {
     return this.p.dati.filtri.map((x) => ({
       nome: x.nome,
       filtro: leggiFiltro(x.filtro),
     }));
   }
-  /** Con lo stesso nome prende il posto di quello di prima. */
+  /** A parità di nome sostituisce il filtro esistente. */
   async salva(nome: string, filtro: Filtro) {
     const altri = this.p.dati.filtri.filter((x) => x.nome !== nome);
     this.p.dati.filtri = [...altri, { nome, filtro }].sort(perNome);
@@ -148,7 +148,7 @@ export class Elenchi {
     this.p.dati.filtri = this.p.dati.filtri.filter((x) => x.nome !== nome);
     await this.p.salva();
   }
-  /** Quello che si mostra di solito per un tipo: che cos'è e, se si può, dove sta. */
+  /** Colonne predefinite per un tipo: genere e, se previsto, luogo. */
   nuovo(tipo = ""): Filtro {
     const chiavi = new Set(this.criteri(tipo).map((c) => c.chiave));
     return {
@@ -162,7 +162,7 @@ export class Elenchi {
     };
   }
 
-  /** Il punto di partenza dentro una nota: chi è legato a lei. */
+  /** Filtro iniziale in una nota: elementi collegati. */
   legateA(nota: Nota): Filtro {
     const f = this.nuovo("personaggio"),
       qui = { luogo: "si_trova_in", fazione: "fa_parte_di" }[nota.tipo as string];
@@ -173,9 +173,9 @@ export class Elenchi {
     };
   }
 
-  // --- Nelle note ---
+  // --- Blocchi nelle note ---
   blocco = (f: Filtro): string => `\`\`\`gdr-elenco\n${stringify(scriviFiltro(f), { lineWidth: 0 })}\`\`\`\n`;
-  /** Al posto del blocco che contiene `corpo`: una nota può averne più d'uno. */
+  /** Individua il blocco dal contenuto, perché una nota può averne più di uno. */
   async riscrivi(path: string, corpo: string, f: Filtro) {
     const file = this.p.note.file(path);
     if (!file) return;
@@ -190,7 +190,7 @@ export class Elenchi {
     if (prima === dopo) return;
     this.p.annulla.testo(file, prima, dopo);
   }
-  /** Una nota rinominata lo è anche nei filtri salvati. Lo dice la manutenzione, che fa lo stesso coi blocchi. */
+  /** Aggiorna i filtri salvati dopo una ridenominazione. */
   async rinominate(cambia: (dove: string) => string | null) {
     let cambiato = false;
     for (const { filtro } of this.p.dati.filtri)
@@ -202,7 +202,7 @@ export class Elenchi {
       }
     if (cambiato) await this.p.salva();
   }
-  /** In fondo al testo della nota, prima dei legami. */
+  /** Inserisce il blocco in fondo al testo, prima dei collegamenti. */
   async inserisci(file: TFile, f: Filtro) {
     const nuovo = this.blocco(f);
     await this.p.note.cambiaTesto(file.path, (t) => {

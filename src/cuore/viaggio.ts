@@ -27,7 +27,7 @@ const NUMERI: Record<string, number> = {
   quindici: 15,
   venti: 20,
 };
-/** I giorni di un viaggio scritto come si parla: «tre giorni di marcia», «una settimana a cavallo». 0 se meno di uno. */
+/** Durata in giorni da un testo: «tre giorni di marcia», «una settimana a cavallo». 0 se inferiore a un giorno. */
 export function giorniDi(scritto: string, settimana = 7): number {
   const m = /(\d+|\p{L}+)\s+(giorn|settiman)/iu.exec(scritto);
   if (!m) return 0;
@@ -35,6 +35,6 @@ export function giorniDi(scritto: string, settimana = 7): number {
   return m[2]!.toLowerCase() === "giorn" ? n : n * settimana;
 }
 
-/** Uno a caso; niente se non ce n'è. */
+/** Elemento casuale; `undefined` se l'elenco è vuoto. */
 export const pesca = <T>(da: T[], caso: () => number = Math.random): T | undefined =>
   da[Math.floor(caso() * da.length)];

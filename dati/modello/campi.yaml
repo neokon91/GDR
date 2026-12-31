@@ -1,5 +1,5 @@
 campi:
-  # Di tutti
+  # Comuni
   in_breve: { etichetta: Descrizione breve, aiuto: "Una riga di presentazione" }
   aspetto: { etichetta: Aspetto, aiuto: "Forma, dimensioni, segni particolari" }
   gancio: { etichetta: Aggancio, segreto: true, aiuto: "Come coinvolgere il gruppo" }
@@ -31,7 +31,7 @@ campi:
       opzioni: [ostile, diffidente, neutrale, amichevole, alleato],
       segreto: true,
     }
-  # Che cosa vuole, che cosa fa, che cosa succede
+  # Obiettivi e sviluppi
   vuole: { etichetta: Obiettivo, segreto: true, aiuto: "Che cosa vuole ottenere" }
   teme: { etichetta: Paura, segreto: true, aiuto: "Che cosa cerca di evitare" }
   obiettivo: { etichetta: Obiettivo, aiuto: "Risultato da raggiungere" }
@@ -152,7 +152,7 @@ campi:
       poli: [Diffuso, Raro],
       opzioni: [ovunque, comune, non comune, raro, quasi scomparso],
     }
-  # Del mondo
+  # Mondo
   oggi: { etichetta: Data di oggi, aiuto: "Es. 12 marzo 1021" }
   tono:
     {
@@ -260,7 +260,7 @@ campi:
         ],
       aiuto: "Contenuti citati ma mai descritti",
     }
-  # Dei luoghi
+  # Luoghi
   di_notte: { etichetta: Di notte, aiuto: "Che cosa cambia dopo il tramonto" }
   carattere: { etichetta: Natura del luogo, tipo: scelta, opzioni: [sacro, di confine, selvaggio, onirico] }
   confini: { etichetta: Confini, aiuto: "Limiti geografici e politici" }
@@ -319,7 +319,7 @@ campi:
     }
   uscita: { etichetta: Via di ritorno, aiuto: "Portali, rituali, condizioni" }
   effetto: { etichetta: Effetti sui visitatori, segreto: true, aiuto: "Alterazioni fisiche o mentali" }
-  # Solo di qualcuno
+  # Personaggi
   atmosfera: { etichetta: Atmosfera, aiuto: "Luci, suoni, odori" }
   tensione: { etichetta: Conflitto in corso, segreto: true, aiuto: "Parti coinvolte e motivo" }
   dimensione:
@@ -607,7 +607,7 @@ campi:
         },
     }
 
-  # Delle fazioni
+  # Fazioni
   gradi: { etichetta: Gradi, tipo: lista, aiuto: "Dal più basso, es. novizio, fratello, maestro" }
   divisione: { etichetta: Contrasti interni, segreto: true, aiuto: "Correnti, rivalità, motivi" }
   riconoscimento: { etichetta: Segni di riconoscimento, aiuto: "Abiti, gesti, parole d'ordine" }
@@ -627,7 +627,7 @@ campi:
   colpo: { etichetta: Colpo in preparazione, segreto: true, aiuto: "Bersaglio, data, complici" }
   protezioni: { etichetta: Protezioni, segreto: true, aiuto: "Funzionari corrotti, informatori" }
   avversari: { etichetta: Avversari, aiuto: "Istituzioni o gruppi da contrastare" }
-  # Di eventi e missioni
+  # Eventi e missioni
   testimoni: { etichetta: Testimoni, segreto: true, aiuto: "Chi era presente e che cosa ricorda" }
   parti: { etichetta: Parti in conflitto, aiuto: "Schieramenti e forze in campo" }
   danni: { etichetta: Vittime e danni, aiuto: "Perdite, distruzioni, sfollati" }
@@ -643,7 +643,7 @@ campi:
     }
   sospetti: { etichetta: Sospetti, tipo: lista, segreto: true, aiuto: "Persone coinvolte e possibile movente" }
   concorrenti: { etichetta: Concorrenti, segreto: true, aiuto: "Altri interessati allo stesso obiettivo" }
-  # Di oggetti e indizi
+  # Oggetti e indizi
   attivazione:
     {
       etichetta: Attivazione,
@@ -670,7 +670,7 @@ campi:
     }
   simboli: { etichetta: Simboli, tipo: lista, aiuto: "Es. corvo, porta chiusa, acqua" }
   esame: { etichetta: Esame richiesto, aiuto: "Competenza o strumento per interpretarla" }
-  # Dei pericoli
+  # Pericoli
   indole: { etichetta: Tendenza, segreto: true, aiuto: "Es. inghiottire chi lascia il sentiero" }
   mosse: { etichetta: Mosse, tipo: lista, segreto: true, aiuto: "Es. la nebbia sale, un ponte cede" }
   innesco: { etichetta: Innesco, segreto: true, aiuto: "Che cosa lo attiva" }
@@ -695,9 +695,10 @@ campi:
   decorso: { etichetta: Decorso, aiuto: "Fasi e tempi" }
   area: { etichetta: Area interessata, aiuto: "Estensione e punti sicuri" }
 
-  # MECCANICHE. Le `righe` sono un elenco che si spunta (`segno: spunta`) o che avanza (`segno: passi`); nella nota restano
-  # testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`. Un campo con `pannello` lo mostra quel pannello, e non sta
-  # nelle sezioni. I pannelli si mettono in `linguette`, o in `pannelli` per averli in Panoramica.
+  # MECCANICHE. I campi `righe` sono elenchi con spunta (`segno: spunta`) o avanzamento (`segno: passi`), memorizzati
+  # come testo: `[x] Bruciano il molo`, `[2/6] Comprare il porto`.
+  # Un campo con `pannello` è mostrato dal pannello corrispondente e non nelle sezioni. I pannelli sono assegnati in
+  # `linguette` o, per la Panoramica, in `pannelli`.
   istinto: { etichetta: Istinto, segreto: true, aiuto: "Reazione automatica. Es. se sente un corno, scappa" }
   convince: { etichetta: Si convince con, segreto: true, aiuto: "Argomenti, doni, persone" }
   irrita: { etichetta: Si irrita con, segreto: true, aiuto: "Che cosa chiude la conversazione" }

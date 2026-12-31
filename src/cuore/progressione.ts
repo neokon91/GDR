@@ -7,26 +7,26 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Livelli = { aumenti: number[]; sottoclasse: number; dono: number; massimo: number };
 export type Magia = {
-  /** La caratteristica con cui ogni classe lancia. */
+  /** Caratteristica da incantatore di ogni classe. */
   caratteristica: Record<string, string>;
-  /** Le classi che recuperano gli slot con un riposo breve. */
+  /** Classi che recuperano gli slot con un riposo breve. */
   breve: string[];
-  /** `pieno: mago`: gli slot di una classe scritta da chi gioca. */
+  /** Progressione degli slot per le classi personalizzate: `pieno: mago`. */
   come: Record<string, string>;
 };
-/** Quello che un incantatore ha a un certo livello. `slot[0]` sono quelli di 1º. */
+/** Valori di un incantatore per livello. `slot[0]` corrisponde al 1º livello. */
 export type Lancia = { slot: number[]; trucchetti: number; preparati: number; caratteristica: string; breve: boolean };
 
 const minuscolo = (s: unknown) => testo(s).trim().toLowerCase();
 const crescita = (v: Voce | null | undefined): Dati => oggetto(v?.gioco.progressione);
 export const eSottoclasse = (v: Voce): boolean => v.genere === "Classi" && v.riga.startsWith("sottoclasse");
-/** Le sottoclassi di una classe, dal catalogo. */
+/** Sottoclassi disponibili nel catalogo. */
 export const sottoclassi = (voci: Voce[], classe: string): Voce[] =>
   voci.filter((v) => eSottoclasse(v) && minuscolo(v.riga.replace(/^sottoclasse,?/, "")) === minuscolo(classe));
 export const classeDi = (voci: Voce[], nome: string): Voce | null =>
   voci.find((v) => v.genere === "Classi" && !eSottoclasse(v) && minuscolo(v.nome) === minuscolo(nome)) ?? null;
 
-/** Slot, trucchetti e incantesimi preparati; `null` se la classe non lancia, o non si sa. */
+/** Slot, trucchetti e incantesimi preparati; `null` se la classe non lancia incantesimi o non è riconosciuta. */
 export function lancia(regole: Regole, voci: Voce[], classe: string, livello: number): Lancia | null {
   const m = regole.magia,
     sua = classeDi(voci, classe);
@@ -46,40 +46,40 @@ export function lancia(regole: Regole, voci: Voce[], classe: string, livello: nu
     breve: m.breve.includes(nome),
   };
 }
-/** Il livello più alto di incantesimo che può lanciare. */
+/** Livello massimo degli incantesimi lanciabili. */
 export const finoA = (l: Lancia): number => l.slot.reduce((x, n, i) => (n ? i + 1 : x), 0);
-/** Gli slot nella nota: `{ 1: 4, 2: 3 }`, solo quelli che ci sono. */
+/** Slot nel formato della nota: `{ 1: 4, 2: 3 }`. */
 export const slotScritti = (l: Lancia | null): Record<string, number> =>
   Object.fromEntries((l?.slot ?? []).flatMap((n, i) => (n ? [[String(i + 1), n]] : [])));
-/** Il livello di un incantesimo del catalogo, 0 per un trucchetto; `null` se non è un incantesimo. */
+/** Livello di un incantesimo del catalogo, 0 per i trucchetti; `null` per le altre voci. */
 export function livelloDi(v: Voce): number | null {
   if (v.genere !== "Incantesimi") return null;
   const m = /livello (\d)/.exec(v.riga);
   return m ? Number(m[1]) : /trucchetto/i.test(v.riga) ? 0 : null;
 }
-/** Se una classe ha quell'incantesimo nella sua lista. Una voce che non dice di chi è, è di tutti. */
+/** Verifica se l'incantesimo appartiene alla lista della classe. Le voci prive di classe sono ammesse per tutte. */
 export function suo(v: Voce, classe: string): boolean {
   const di = riga(v, "Classi").toLowerCase();
   return !di || di.split(/,\s*/).includes(minuscolo(classe));
 }
-/** Gli incantesimi che una sottoclasse dà sempre pronti, fino a un livello. */
+/** Incantesimi sempre preparati della sottoclasse, fino al livello indicato. */
 export const dallaSottoclasse = (v: Voce | null, livello: number): string[] =>
   [...(v?.testo ?? "").matchAll(/^\*\*(\d+)º livello\*\* (.+)$/gm)]
     .filter((m) => Number(m[1]) <= livello)
     .flatMap((m) => m[2]!.split(/,\s*/).map((x) => x.trim()))
     .filter(Boolean);
 
-// --- Gli aumenti ---
-/** Un aumento a un certo livello: +2 a una, +1 a due, oppure un talento. */
+// --- Aumenti di caratteristica ---
+/** Aumento: +2 a una caratteristica, +1 a due, oppure un talento. */
 export type Aumento = { dove: string[]; talento: string };
-/** I livelli in cui si sceglie un aumento, dopo `da` e fino ad `a`. */
+/** Livelli con aumento, successivi a `da` e fino ad `a`. */
 export function aumentiFra(regole: Regole, classe: Voce | null, da: number, a: number): number[] {
   const l = regole.livelli;
   if (!l) return [];
   const suoi = lista(crescita(classe).aumenti).flatMap((x) => numero(x) ?? []);
   return [...(suoi.length ? suoi : l.aumenti), l.dono].filter((x) => x > da && x <= a).sort((x, y) => x - y);
 }
-/** Quanto si aggiunge a ogni caratteristica: una sola prende 2, due prendono 1 ciascuna. */
+/** Incremento per caratteristica: 2 se è una sola, 1 ciascuna se sono due. */
 export function sommati(aa: Aumento[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const { dove, talento } of aa)
@@ -87,7 +87,7 @@ export function sommati(aa: Aumento[]): Record<string, number> {
   return out;
 }
 
-/** I privilegi presi fra un livello e l'altro, col loro testo: della classe e della sottoclasse. */
+/** Privilegi di classe e sottoclasse ottenuti tra due livelli, con il testo. */
 export const privilegiFra = (
   v: Voce | null,
   da: number,
@@ -101,8 +101,8 @@ export const privilegiFra = (
     .map((m) => ({ livello: Number(m[1]), nome: m[2]!, testo: m[3]!.trim() }))
     .filter((x) => x.livello > da && x.livello <= a);
 
-// --- L'armatura ---
-/** `14 + mod DES (max 2)`: la classe armatura che ne viene. Una formula che non si capisce non si indovina. */
+// --- Classe armatura ---
+/** Calcola la classe armatura da `14 + mod DES (max 2)`. Le formule non riconosciute non producono un valore. */
 export function caCon(formula: string, destrezza: number): number | null {
   const m =
     /^(\d+)\s*(?:\+\s*(?:mod(?:ificatore)?\s*(?:di\s*)?)?des(?:trezza)?\b\.?\s*(?:\((?:max|massimo)\s*(\d+)\))?)?\s*(?:\+\s*(\d+))?$/i.exec(
@@ -115,7 +115,7 @@ export function caCon(formula: string, destrezza: number): number | null {
 }
 export const eArmatura = (v: Voce): boolean =>
   v.genere === "Equipaggiamento" && v.campi.genere === "protezione" && caCon(testo(v.gioco.ca), 0) !== null;
-/** Quella di un personaggio, con quello che indossa. Senza armatura conta la classe. */
+/** Classe armatura con l'equipaggiamento indossato. Senza armatura si applica la regola della classe. */
 export function classeArmatura(regole: Regole, voci: Voce[], d: Dati): number | null {
   const des = modificatore(d.destrezza);
   if (des === undefined) return null;
@@ -127,23 +127,23 @@ export function classeArmatura(regole: Regole, voci: Voce[], d: Dati): number | 
   return (sua ? caCon(testo(sua.gioco.ca), des)! : nuda) + (d.scudo === true ? 2 : 0);
 }
 
-// --- Salire ---
+// --- Passaggio di livello ---
 export type Salita = {
   a: number;
-  /** I PF che si aggiungono, senza la Costituzione che cresce. */
+  /** Punti ferita aggiuntivi, escluso l'effetto dell'aumento di Costituzione. */
   pf: number;
   aumenti: Aumento[];
   sottoclasse: string;
 };
-/** I PF di un livello senza tirare: la metà del dado più uno, e la Costituzione. */
+/** Punti ferita medi per livello: metà del dado più uno, più Costituzione. */
 export const pfMedi = (dado: number, costituzione: unknown, in_piu = 0): number =>
   Math.max(1, dado / 2 + 1 + (modificatore(costituzione) ?? 0)) + in_piu;
 export const dadoDi = (regole: Regole, classe: string, voce: Voce | null): number | null =>
   regole.giocante.dado_vita[minuscolo(classe)] ?? (Number(/^1?d(\d+)$/.exec(riga(voce, "Dado vita"))?.[1]) || null);
 
 /**
- * I numeri dopo la salita. Un valore corretto a mano resta corretto: si aggiunge solo quello che cambia. Chi in un'abilità ha
- * maestria la tiene, perché si vede da quanto somma.
+ * Valori dopo il passaggio di livello. Le modifiche manuali sono conservate e vengono applicate solo le variazioni. La
+ * maestria nelle abilità è dedotta dal bonus.
  */
 export function sali(regole: Regole, voci: Voce[], prima: Dati, s: Salita): Dati {
   const c = regole.creazione,
@@ -168,7 +168,7 @@ export function sali(regole: Regole, voci: Voce[], prima: Dati, s: Salita): Dati
   if (salto("destrezza") && numero(prima.iniziativa) !== undefined)
     out.iniziativa = numero(prima.iniziativa)! + salto("destrezza");
   const conto = classeArmatura(regole, voci, prima);
-  // Una CA diversa dal conto è stata scritta per qualche motivo: un anello, uno stile. La differenza resta.
+  // La differenza rispetto alla CA calcolata è attribuita a modifiche manuali e viene mantenuta.
   if (conto !== null && numero(prima.ca) !== undefined) {
     const nuova = classeArmatura(regole, voci, dopo)!;
     if (nuova !== conto) out.ca = numero(prima.ca)! + nuova - conto;
@@ -206,7 +206,7 @@ export function sali(regole: Regole, voci: Voce[], prima: Dati, s: Salita): Dati
   ]);
   return out;
 }
-/** Il tratto coi nomi dei privilegi si rifà, della classe e della sottoclasse; gli altri restano al loro posto. */
+/** Aggiorna l'elenco dei privilegi di classe e sottoclasse; gli altri tratti restano invariati. */
 export function conPrivilegi(voci: Voce[], d: Dati, livello: number, tratti: unknown[]): unknown[] {
   const classe = testo(d.classe),
     sotto = testo(d.sottoclasse),
@@ -224,7 +224,7 @@ export function conPrivilegi(voci: Voce[], d: Dati, livello: number, tratti: unk
   return dove < 0 ? [...altri, ...nuovi] : [...altri.slice(0, dove), ...nuovi, ...altri.slice(dove)];
 }
 
-/** Quello che in un personaggio nuovo dipende dal livello e da quello che indossa. `dati` viene da `componi`. */
+/** Valori di un nuovo personaggio dipendenti da livello ed equipaggiamento. `dati` è il risultato di `componi`. */
 export function completa(
   regole: Regole,
   voci: Voce[],

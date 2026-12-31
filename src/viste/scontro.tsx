@@ -17,7 +17,7 @@ import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, useMondo, Altr
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
 
-/** Uno scontro preparato: chi c'è e quanti. Si gioca in Atlas, dove ognuno diventa un token coi suoi numeri. */
+/** Partecipanti di uno scontro e quantità, da trasferire in Atlas. */
 export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
   if (errore) return <BloccoRotto errore={errore} />;
@@ -120,14 +120,14 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
 
 function Riga({ p, path, c, cambia }: { p: Nucleo; path: string; c: Combattente; cambia: (fn: Cambia) => void }) {
   const voce = c.voce ? p.contenuti.voce(c.voce) : null;
-  // Un nome che non è nessuno non ha numeri: si propone chi gli somiglia.
+  // Per i nomi non riconosciuti propone voci simili.
   const forse = voce || c.nota ? [] : p.scontri.simili(c.quanti === "1" ? c.nome : `${c.nome} x${c.quanti}`);
-  // Con Atlas si gioca lì, dal token. Senza, sul telefono, le azioni si aprono da qui.
+  // Azioni disponibili nella nota solo in assenza di Atlas.
   const suaNota = c.nota ? p.indice.nota(p.note.risolvi(c.nota, path)?.path ?? "") : null,
     numeri = p.atlas.api ? {} : (voce?.gioco ?? (suaNota ? p.qui.numeri(suaNota) : {})),
     gioca = azioniDi(numeri).length > 0;
   const conta = /^\d+$/.test(c.quanti);
-  // Senza Atlas i punti ferita di ognuno si tengono qui: con Atlas sono del suo token.
+  // Punti ferita gestiti nella nota solo in assenza di Atlas.
   const max = p.atlas.api || !conta ? undefined : numero(numeri.pf_max ?? numeri.pf),
     segna = (k: number, poi: number) =>
       cambia((d) => {

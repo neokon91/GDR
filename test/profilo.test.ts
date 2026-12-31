@@ -23,10 +23,10 @@ test("le etichette seguono i loro criteri", () => {
     for (const r of t.profili) {
       const chi = `${t.id}, ${r.nome}`;
       assert.ok(r.chiede.endsWith("?"), `${chi}: manca la domanda`);
-      // Il centro non dice niente: ogni condizione sta da una parte o dall'altra.
+      // Le condizioni non comprendono il valore centrale.
       for (const s of r.se) assert.equal(s.soglia, 3, chi);
       assert.equal(new Set(r.se.map((s) => s.asse)).size, r.se.length, `${chi}: due volte lo stesso asse`);
-      // Tutti i suoi assi devono poter stare insieme in almeno un genere.
+      // Gli assi di un'etichetta sono applicabili insieme ad almeno un genere.
       const tutti = t.generi.length ? t.generi.map((g) => g.nome) : [""],
         generi = tutti.filter((g) => ammette(r.per, [g]));
       const va = (g: string) =>
@@ -36,14 +36,14 @@ test("le etichette seguono i loro criteri", () => {
             [g],
           ),
         );
-      // Chi nomina i suoi generi deve valere per tutti; chi ne esclude uno, per almeno uno degli altri.
+      // I generi inclusi devono essere tutti validi; per quelli esclusi ne basta uno valido tra i restanti.
       const nominati = r.per.some((g) => !g.startsWith("-"));
       assert.ok(nominati ? generi.every(va) : generi.some(va), `${chi}: un asse non riguarda i suoi generi`);
       for (const g of r.per) assert.ok(tutti.includes(g.replace(/^-/, "")), `${chi}: ${g}`);
-      // Il tag è uno solo per tutto il vault: lo stesso nome non può voler dire due cose.
+      // Ogni etichetta genera un tag univoco nel vault.
       assert.ok(!nomiVisti.has(r.nome), `${chi}: è già di ${nomiVisti.get(r.nome)}`);
       nomiVisti.set(r.nome, t.id);
-      // Due nomi diversi per la stessa combinazione sarebbero un'opinione.
+      // Una combinazione non può avere due etichette.
       const chiave = `${t.id}|${r.se
         .map((s) => s.asse + s.verso)
         .sort()
@@ -51,7 +51,7 @@ test("le etichette seguono i loro criteri", () => {
       assert.ok(!viste.has(chiave), `${chi} e ${viste.get(chiave)}: stesse condizioni`);
       viste.set(chiave, r.nome);
     }
-    // Ogni asse serve ad almeno un'etichetta, o sarebbe un numero che non cambia niente.
+    // Ogni asse è usato da almeno un'etichetta.
     for (const c of assi)
       assert.ok(
         t.profili.some((r) => r.se.some((s) => s.asse === c.chiave)),
@@ -67,7 +67,7 @@ test("in ogni genere, un profilo estremo ha sempre un nome e uno di mezzo mai", 
       const suoi = t.campi.filter((c) => c.asse && riguarda(c, [genere]));
       assert.ok(suoi.length >= 2, `${t.id}, ${genere}: ${suoi.length} assi`);
       assert.deepEqual(etichette(t, { genere, ...Object.fromEntries(suoi.map((c) => [c.chiave, 3])) }), []);
-      // Tutte le combinazioni in cui ogni asse sta a uno dei due capi.
+      // Combinazioni con ogni asse a uno dei due estremi.
       for (let i = 0; i < 2 ** suoi.length; i++) {
         const fm = { genere, ...Object.fromEntries(suoi.map((c, k) => [c.chiave, (i >> k) & 1 ? 5 : 1])) };
         const e = etichette(t, fm),
@@ -89,7 +89,7 @@ test("un'etichetta tiene conto di che cos'è la nota", () => {
   assert.deepEqual(nomi("luogo", { genere: "edificio", integrita: 1, affollamento: 5 }), ["vita fra le crepe"]);
   assert.deepEqual(nomi("fazione", { genere: "regno", gerarchia: 5, unita: 1 }), ["trono conteso"]);
   assert.deepEqual(nomi("fazione", { genere: "gilda", gerarchia: 5, unita: 1 }), ["vertice conteso"]);
-  // Rimasto da quando era un'altra cosa: un regno non è nascosto, e un costrutto non è innaturale.
+  // Valori residui di un genere precedente: la segretezza di un regno, l'innaturalità di un costrutto.
   assert.deepEqual(nomi("fazione", { genere: "regno", notorieta: 1, influenza: 5 }), []);
   assert.deepEqual(nomi("creatura", { genere: "costrutto", innaturale: 5, visibilita: 5 }), []);
   const costrutto = perGenere(
@@ -109,7 +109,7 @@ test("vince l'etichetta che spiega di più, e il resto non ripete", () => {
     p = tipo("personaggio");
   assert.deepEqual(restanti(p, fm, etichette(p, fm)), ["mente per abitudine"]);
   assert.equal(inRiga(p, fm), "testa calda, mente per abitudine");
-  // Un'etichetta limitata ad alcuni generi non esce per gli altri.
+  // Le etichette limitate ad alcuni generi sono escluse dagli altri.
   assert.deepEqual(nomi("luogo", { genere: "insediamento", fortificazione: 5, sicurezza: 1 }), ["ultimo baluardo"]);
   assert.deepEqual(nomi("luogo", { genere: "edificio", fortificazione: 5, sicurezza: 1 }), []);
 });
@@ -145,10 +145,10 @@ test("il profilo decide quali voci possono uscire", () => {
   assert.deepEqual(adatte(voci, { durezza: 3 }), ["denaro"]);
   assert.deepEqual(adatte(voci, {}), ["fuoco", "parole", "denaro"]);
   assert.deepEqual(adatte(["[durezza>3] fuoco"], { durezza: 1 }), ["fuoco"]);
-  // Un villaggio non ha un'integrità: le voci sui muri che cedono non lo riguardano.
+  // L'integrità non si applica a un villaggio: le voci relative sono escluse.
   const per = perLeVoci(tipo("luogo"), { genere: "insediamento" });
   assert.deepEqual(adatte(["[integrita<3] crepe", "[affollamento>3] folla"], per), ["folla"]);
-  // Negli spunti, ogni condizione è su un asse che il tipo ha.
+  // Le condizioni dei suggerimenti usano assi previsti dal tipo.
   const spunti = parse(readFileSync("dati/spunti.yaml", "utf8")) as Record<string, Record<string, string[]>>;
   for (const [t, x] of Object.entries(spunti))
     for (const [k, vv] of Object.entries(x))

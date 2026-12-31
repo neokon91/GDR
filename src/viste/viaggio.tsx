@@ -11,7 +11,7 @@ import type { Nota } from "../servizi/indice";
 import { EsagoniQui } from "./esagoni";
 import { ConLink, Icona, LinkNota, Sezione } from "./comuni";
 
-/** `nota`: chi c'entra. `orologio`: se accettarlo fa avanzare qualcosa. `scorta`: se consuma qualcosa. */
+/** `nota`: elemento coinvolto. `orologio`: orologio da avanzare. `scorta`: risorsa consumata. */
 type Succede = { d6?: number; che: Evento; testo: string; nota?: Nota; orologio?: Nota; scorta?: Nota };
 
 function succede(p: Nucleo, che: Evento): Succede {
@@ -67,7 +67,7 @@ function succede(p: Nucleo, che: Evento): Succede {
   return { che, testo: "La strada è buona: guadagnate tempo, trovate un riparo o vedete per primi." };
 }
 
-/** Le CD del terreno, se il gioco le ha. */
+/** CD del terreno, se definite dal gioco. */
 export function Terreno({ p, qui }: { p: Nucleo; qui: string }) {
   const t = p.config.modulo?.regole.viaggio.terreni[qui];
   if (!t?.passo) return null;
@@ -80,7 +80,7 @@ export function Terreno({ p, qui }: { p: Nucleo; qui: string }) {
   );
 }
 
-/** Che tempo fa qui, che cosa comporta, e che cosa porta domani. */
+/** Meteo corrente, effetti e previsione. */
 function CheTempoFa({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
   const oggi = p.meteo.di();
   if (!oggi) return null;
@@ -115,7 +115,7 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
   const posti = p.qui.giro(),
     luogo = posti[0];
   const metti = (x: Succede | null) => setS((ultimo.s = x));
-  // Quello che esce si legge qui sotto: un avviso in più lo direbbe due volte.
+  // Il risultato è mostrato nel componente, senza notifica.
   const tira = () => {
     const d6 = 1 + Math.floor(Math.random() * 6);
     metti({ ...succede(p, evento(d6)), d6 });
@@ -193,13 +193,13 @@ export function Viaggio({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void
       )}
       <EsagoniQui p={p} {...(prendi && { prendi })} />
       <CheTempoFa p={p} prendi={prendi} />
-      {/* Con gli esagoni il terreno è quello su cui si cammina, e sta accanto alla mappa. */}
+      {/* Con una mappa a esagoni il terreno è quello dell'esagono corrente. */}
       {!p.esagoni.attiva() && <Terreno p={p} qui={posti.map((n) => testo(n.fm.terreno)).find(Boolean) ?? ""} />}
     </Sezione>
   );
 }
 
-/** Quello che un posto sa fare da sé: una mossa a caso, o quella che serve. */
+/** Azioni proprie di un luogo, casuali o selezionabili. */
 export function MosseDelPosto({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
   const posti = p.qui.giro().filter((n) => lista(n.fm.mosse).length || testo(n.fm.indole));
   if (!posti.length) return null;

@@ -61,7 +61,7 @@ export function Percorso({ p, nota, tipo }: { p: Nucleo; nota: Nota; tipo: Tipo 
       vivo = false;
     };
   }, [nota.file.path, giro]);
-  // Finché non si gioca non c'è una storia da raccontare.
+  // Omesso in assenza di sessioni.
   if (nota.fm.genere !== "giocante" || !x || !p.indice.ultimaSessione()) return null;
   const righe = lista(nota.fm.storico).map(testo),
     cresce = crescita(righe),

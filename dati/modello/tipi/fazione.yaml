@@ -134,7 +134,7 @@ assi:
           nessuno osa affrontarlo,
         ]
       banda: [qualche vicolo, un quartiere, mezza città, tutta la città, più regioni]
-  # Un regno non si nasconde: si può solo dimenticare.
+  # Per un regno l'asse misura la notorietà e non la segretezza.
   notorieta:
     poli: [Segretezza, Notorietà]
     gradi:

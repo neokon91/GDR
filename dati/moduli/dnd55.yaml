@@ -1,14 +1,13 @@
-# Modulo di gioco: campi, tiri, scheda e regole in numeri. Nessun testo del manuale.
-# Per usare regole modificate non serve copiarlo: basta un file con `modifica: dnd55` e le sole differenze
-# (Impostazioni, «Regole della casa»).
+# Modulo di gioco: campi, tiri, scheda e valori numerici. Non contiene testi del manuale.
+# Per personalizzare le regole è sufficiente un file con `modifica: dnd55` e le sole differenze (Impostazioni, «Regole
+# della casa»).
 id: dnd55
 nome: D&D 5.5e
 dado: 1d20
-# Le note di questi tipi sono anche statblock di Atlas VTT, disegnati col modello `dati/atlas/` che ha questo id.
-# I valori stanno allora fra le proprietà della nota, una volta sola: li leggono sia questo plugin sia Atlas.
+# Tipi di nota che sono anche statblock di Atlas VTT, con il modello di `dati/atlas/` corrispondente all'id. I valori
+# sono memorizzati nelle proprietà della nota, comuni ai due plugin.
 statblock: { personaggio: creatura-55-it-gdr55e, creatura: creatura-55-it-gdr55e }
-# Come si prepara la raccolta di Atlas la prima volta che ci si porta qualcosa: il suo sistema, le condizioni con i nomi
-# del manuale italiano, un quadretto da un metro e mezzo.
+# Configurazione iniziale della raccolta di Atlas: sistema, condizioni con la terminologia italiana, quadretto da 1,5 m.
 atlas:
   systemPresetId: builtin:dnd5e
   conditions:
@@ -46,16 +45,16 @@ campi:
     background: { etichetta: Background, tipo: testo, per: [giocante], aiuto: "Es. soldato" }
     armatura: { etichetta: Armatura, tipo: testo, per: [giocante], aiuto: "Es. cotta di maglia" }
     scudo: { etichetta: Scudo, tipo: si_no, per: [giocante] }
-    # Gli slot che ha a ogni livello e quelli già spesi, e i nomi degli incantesimi pronti.
+    # Slot totali e spesi per livello, incantesimi preparati.
     slot: { etichetta: Slot incantesimo, tipo: coppie, per: [giocante] }
     slot_usati: { etichetta: Slot usati, tipo: coppie, per: [giocante] }
     preparati: { etichetta: Incantesimi, tipo: lista, per: [giocante] }
-    # Quelle in più oltre alle risorse della classe, e quanto se n'è speso.
+    # Risorse aggiuntive rispetto a quelle della classe, con il consumo.
     risorse: { etichetta: Risorse, tipo: coppie, per: [giocante] }
     risorse_usate: { etichetta: Risorse usate, tipo: coppie, per: [giocante] }
     gs: { etichetta: GS, tipo: testo }
     taglia: { etichetta: Taglia, tipo: scelta, opzioni: [minuscola, piccola, media, grande, enorme, mastodontica] }
-    # Atlas lo legge nello statblock; per una creatura segue il suo tipo.
+    # Valore letto da Atlas nello statblock; per le creature deriva dal tipo.
     creatura: { etichetta: Specie o tipo, tipo: testo, da: creatura.genere }
     ca: { etichetta: CA, tipo: numero }
     pf: { etichetta: PF, tipo: numero }
@@ -64,7 +63,7 @@ campi:
     iniziativa: { etichetta: Bonus di iniziativa, tipo: numero }
     bc: { etichetta: Bonus di competenza, tipo: numero }
     velocita: { etichetta: Velocità, tipo: testo }
-    # `in`: questi valori stanno insieme, sotto una chiave sola.
+    # `in`: chiave che raggruppa i valori.
     forza: { etichetta: Forza, tipo: numero, in: caratteristiche }
     destrezza: { etichetta: Destrezza, tipo: numero, in: caratteristiche }
     costituzione: { etichetta: Costituzione, tipo: numero, in: caratteristiche }
@@ -77,7 +76,7 @@ campi:
     sensi: { etichetta: Sensi, tipo: testo }
     lingue: { etichetta: Lingue, tipo: testo }
     pe: { etichetta: PE, tipo: testo }
-    # `coppie`: nome e numero. `voci`: nome e testo. Si modificano nello statblock di Atlas o fra le proprietà.
+    # `coppie`: nome e numero. `voci`: nome e testo. Si modificano nello statblock di Atlas o nelle proprietà.
     tiri_salvezza: { etichetta: Tiri salvezza, tipo: coppie }
     abilita: { etichetta: Abilità, tipo: coppie }
     tratti: { etichetta: Tratti, tipo: voci }
@@ -97,7 +96,7 @@ campi:
     cariche: { etichetta: Cariche, tipo: testo, aiuto: "7, ne torna 1d6+1 all'alba" }
     costo: { etichetta: Costo, tipo: testo, aiuto: "50 mo" }
     peso: { etichetta: Peso, tipo: testo, aiuto: "1,5 kg" }
-  # Un popolo è una specie: quello che un personaggio ne prende.
+  # Popolo come specie: tratti trasmessi al personaggio.
   popolo:
     creatura: { etichetta: Tipo di creatura, tipo: testo, aiuto: umanoide }
     taglia: { etichetta: Taglia, tipo: testo, aiuto: media o piccola }
@@ -123,7 +122,7 @@ campi:
     tipo_danno: { etichetta: Tipo di danno, tipo: testo, aiuto: contundente }
     riuscita: { etichetta: Se il tiro salvezza riesce, tipo: testo, aiuto: metà danni }
     condizione: { etichetta: Condizione, tipo: testo, aiuto: avvelenato per 1 ora }
-  # Una tradizione magica: chi la insegna e che cosa insegna.
+  # Tradizione magica: insegnanti e incantesimi.
   magia:
     classi: { etichetta: Classi che la usano, tipo: testo, aiuto: "mago, warlock" }
     caratteristica: { etichetta: Caratteristica da incantatore, tipo: testo, aiuto: Intelligenza }
@@ -151,7 +150,7 @@ tiri:
     - { nome: Danno, formula: "{{danno}}" }
   pericolo:
     - { nome: Danni, formula: "{{danno}}" }
-# Lo schermo del master: che cosa si vede di ogni personaggio, e le regole da fissare per cominciare (nomi del catalogo).
+# Schermo del master: colonne del gruppo e regole suggerite, con i nomi del catalogo.
 schermo:
   gruppo:
     CA: "{{ca}}"
@@ -168,7 +167,7 @@ schermo:
     - Riposo Breve
     - Riposo lungo
     - Terreno difficile
-# Gli aiutanti saltano da soli quello che manca: vedi `src/cuore/modelli.ts`.
+# Le funzioni dei modelli gestiscono i valori mancanti: si veda `src/cuore/modelli.ts`.
 schede:
   personaggio: &scheda |
     {{fila "Classe" classe "Livello" livello "Background" background}}
@@ -213,9 +212,9 @@ schede:
     {{righe "Allineamento" allineamento "Domini" domini}}
   lingua: |
     {{righe "Lingua" rarita}}
-# Che cosa la scheda prende dal mondo. Il mondo non cambia: qui si dice solo come D&D lo legge, e quello che è scritto a mano
-# vince. `prendi`: campo della scheda, e campo della nota a cui porta la relazione (`nome` è il suo nome). `voce` e `somma`
-# calcolano: `da` è quella nota, il resto è di chi ha la scheda.
+# Valori derivati dal mondo. I valori manuali hanno la precedenza.
+# `prendi`: campo della scheda e campo della nota collegata (`nome` indica il nome della nota).
+# `voce`, `somma`: valori calcolati; `da` è la nota collegata, gli altri nomi appartengono alla scheda.
 uniscono: [lingue, sensi, resistenze, immunita, vulnerabilita, incantesimi]
 agganci:
   personaggio:
@@ -225,7 +224,7 @@ agganci:
         { creatura: nome, taglia: taglia, velocita: velocita, sensi: sensi, resistenze: resistenze, tratti: tratti }
     - &lingue { via: parla, prendi: { lingue: nome } }
     - { via: [appartiene_a, parla], prendi: { lingue: nome } }
-    # Competenza e addestramento si danno per buoni: chi porta un'arma di solito la sa usare.
+    # Competenza e addestramento sono considerati acquisiti.
     - via: possiede
       serve: danno
       tranne: &riposto [ripost, zaino, non indossa, non la porta, non lo porta]
@@ -260,10 +259,10 @@ agganci:
     - { via: specie_di, tutto: true }
     - *lingue
     - *magia
-# Per riempire un campo scegliendo dal catalogo.
+# Campi compilabili dal catalogo.
 raccoglie:
   magia: { campo: incantesimi, genere: Incantesimi }
-# A quale voce del catalogo somiglia chi esce da «Improvvisa».
+# Voci del catalogo associate ai risultati dei generatori.
 generatori:
   persona:
     colonna: mestiere
@@ -284,9 +283,9 @@ generatori:
       pascola capre: Popolano
       fa nascere i bambini: Popolano
       scava le tombe: Popolano
-# Le regole in numeri (SRD 5.2.1, CC-BY-4.0). Cambiarle qui, o in un file `modifica: dnd55`, cambia il gioco.
+# Valori numerici delle regole (SRD 5.2.1, CC-BY-4.0), modificabili anche da un file `modifica: dnd55`.
 regole:
-  # La scheda di chi gioca: che cosa si scrive, in che ordine, e come si abbrevia.
+  # Scheda del personaggio giocante: campi, ordine e abbreviazioni.
   giocante:
     righe:
       - [classe, sottoclasse, livello, background]
@@ -320,14 +319,14 @@ regole:
         stregone: 6,
         warlock: 8,
       }
-  # Come cresce: i livelli in cui aumentano le caratteristiche se la classe non lo dice, quello della sottoclasse e del dono.
+  # Avanzamento: livelli predefiniti per aumenti di caratteristica, sottoclasse e dono.
   livelli:
     aumenti: [4, 8, 12, 16]
     sottoclasse: 3
     dono: 19
     massimo: 20
-  # Chi lancia incantesimi, con che cosa, e chi recupera gli slot con un riposo breve. `come` dà a una classe scritta da chi
-  # gioca gli slot di una di queste.
+  # Incantatori: caratteristica e recupero degli slot con riposo breve. `come` associa a una classe personalizzata la
+  # progressione di una esistente.
   magia:
     caratteristica:
       bardo: carisma
@@ -340,7 +339,7 @@ regole:
       warlock: carisma
     breve: [warlock]
     come: { pieno: mago, mezzo: paladino, patto: warlock }
-  # Come nasce un personaggio: i punteggi pronti, a punti o tirati, e quello che ne segue.
+  # Creazione del personaggio: serie di punteggi, acquisto a punti, tiro e valori derivati.
   creazione:
     caratteristiche: [forza, destrezza, costituzione, intelligenza, saggezza, carisma]
     serie: [15, 14, 13, 12, 10, 8]
@@ -359,7 +358,7 @@ regole:
       ranger: [destrezza, saggezza, costituzione, forza, carisma, intelligenza]
       stregone: [carisma, costituzione, destrezza, saggezza, forza, intelligenza]
       warlock: [carisma, destrezza, costituzione, intelligenza, saggezza, forza]
-    # Dopo, fra le caratteristiche del background.
+    # Aumenti applicati successivamente, tra le caratteristiche del background.
     aumenti: [[2, 1], [1, 1, 1]]
     massimo: 20
     abilita:
@@ -383,7 +382,7 @@ regole:
       storia: intelligenza
     pf_in_piu: { nano: 1 }
     ca: { barbaro: costituzione, monaco: saggezza }
-  # Che cosa si tira per sapere qualcosa di una nota: per tipo, o per tipo e genere. Dall'azione Studiare.
+  # Prove di conoscenza per tipo, o per tipo e genere, dall'azione Studiare.
   sapere:
     cd: 15
     prove:
@@ -417,9 +416,9 @@ regole:
       personaggio: Storia
       popolo: Storia
       risorsa: Natura
-  # Quanto vale ogni moneta, in rame.
+  # Valore delle monete, in rame.
   monete: { mp: 1000, mo: 100, me: 50, ma: 10, mr: 1 }
-  # Che cosa vende una bottega. `parole`: come la si riconosce; `righe`: le categorie del catalogo; `nomi`: come cominciano.
+  # Assortimento delle botteghe. `parole`: riconoscimento; `righe`: categorie del catalogo; `nomi`: inizio del nome.
   botteghe:
     fabbro:
       nome: Fabbro o armeria
@@ -507,11 +506,10 @@ regole:
       parole: [empor, rigatt, mercat, mercan, bazar, botteg, negoz]
       righe: [equipaggiamento avventura, strumenti]
       quante: 12
-  # Si paga e si consuma lì: non finisce nello zaino di nessuno.
-  # Solo se nel tuo mondo ci sono: allora togli il nome da qui.
+  # Articoli consumati sul posto. Rimuovere un nome dall'elenco per renderlo trasportabile.
   mai_in_vendita: [Pistola, Moschetto, Proiettili]
   a_consumo: [vitto e alloggio, servizi magici, gregari, valuta, Stallaggio al giorno, Nutrimento al giorno]
-  # Il valore degli oggetti magici, in mo. Quelli che si usano una volta valgono la metà.
+  # Valore degli oggetti magici in monete d'oro, dimezzato per quelli a uso singolo.
   rarita:
     comune: 100
     non comune: 400
@@ -519,9 +517,9 @@ regole:
     molto raro: 40000
     leggendario: 200000
   monouso: [pozione]
-  # Chi rivende prende questa parte del prezzo.
+  # Quota del prezzo riconosciuta alla rivendita.
   rivendita: 0.5
-  # Chi si può incontrare, per terreno: come cominciano i nomi del catalogo.
+  # Creature per terreno, individuate dall'inizio del nome nel catalogo.
   habitat:
     pianura:
       [
@@ -880,7 +878,7 @@ regole:
         topo mannaro,
         vampiro,
       ]
-  # Quando il terreno non è scritto, quello che si capisce dal genere di un luogo.
+  # Terreno dedotto dal genere del luogo, se non indicato.
   terreno_di:
     {
       dungeon: sotterraneo,
@@ -891,7 +889,7 @@ regole:
       edificio: abitato,
       rifugio: abitato,
     }
-  # Punti esperienza per arrivare a ogni livello, dal primo.
+  # Punti esperienza per livello, dal primo.
   crescita:
     [
       0,
@@ -915,7 +913,7 @@ regole:
       305000,
       355000,
     ]
-  # Punti esperienza per giocante, dal livello: fino al primo numero lo scontro è facile, e così via.
+  # Soglie di difficoltà degli scontri in punti esperienza per personaggio, per livello.
   sfida:
     nomi: [bassa, moderata, alta]
     oltre: più che alta
@@ -977,8 +975,8 @@ regole:
         "29": 135000,
         "30": 155000,
       }
-    # Com'è di solito un mostro di ogni GS: CA, PF, bonus per colpire, CD, danni a round. Sono i valori di mezzo dei
-    # mostri dell'SRD 5.2.1; dal GS 17 in su ce ne sono pochi, e i numeri sono raccordati fra quelli.
+    # Valori tipici per grado di sfida: CA, PF, bonus per colpire, CD, danni per round. Sono le mediane dei mostri
+    # dell'SRD 5.2.1; dal GS 17, per la scarsità di dati, i valori sono interpolati.
     tipici:
       "0": [12, 3, 2, 10, 1]
       "1/8": [12, 9, 4, 11, 4]

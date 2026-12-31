@@ -1,4 +1,5 @@
-/* Qui si scrive dalle caselle: il bottone «modifica il blocco» mostrerebbe solo il codice. Un blocco rotto lo tiene, per rimediare. */
+/* Nasconde il pulsante «Modifica blocco» di Obsidian, che mostrerebbe il codice. Resta visibile nei blocchi con
+   errori. */
 .cm-preview-code-block:has(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro) .edit-block-button {
   display: none;
 }
@@ -6,22 +7,22 @@
   padding-right: var(--size-4-8);
 }
 
-/* Ogni componente si adatta allo spazio che ha lui, non alla finestra: una nota può stare in un riquadro stretto. */
+/* I componenti si adattano al proprio contenitore e non alla finestra. */
 .gdr {
   container-type: inline-size;
 }
 
-/* Un solo sistema di variabili, agganciato al tema di chi usa il vault. */
+/* Variabili comuni, derivate dal tema attivo. */
 .gdr,
 .gdr-dado {
   --gdr-accento: var(--interactive-accent);
-  /* Fra il foglio e il grigio del tema: si stacca col bordo, non col peso. */
+  /* Colore intermedio tra lo sfondo e il grigio del tema. */
   --gdr-pannello: color-mix(in srgb, var(--background-secondary) 32%, var(--background-primary));
   --gdr-carattere: inherit;
   --gdr-bordo: var(--background-modifier-border);
   --gdr-raggio: var(--radius-m);
   --gdr-spazio: var(--size-4-3);
-  /* I titoli di sezione, ovunque siano, hanno la stessa riga sotto. */
+  /* I titoli di sezione hanno la stessa linea inferiore. */
   --gdr-riga-titolo: 1px solid var(--gdr-bordo);
 }
 .gdr p {
@@ -141,7 +142,7 @@
 }
 .gdr-campi dt {
   font-size: var(--font-ui-small);
-  /* All'altezza della prima riga della casella, anche quando il campo ne ha più di una. */
+  /* Allineamento alla prima riga del campo, anche con più righe. */
   padding-top: calc((var(--input-height) - 1lh) / 2);
   color: var(--text-muted);
   font-weight: normal;
@@ -165,7 +166,7 @@
 .gdr-campi input[type="checkbox"] {
   margin: 0;
 }
-/* Il campo cresce col testo: una copia invisibile dà l'altezza, senza misurare da script. */
+/* Altezza adattata al testo tramite una copia invisibile, senza misurazioni da script. */
 .gdr-cresce {
   display: grid;
   flex: 1 1 10rem;

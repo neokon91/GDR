@@ -118,7 +118,7 @@ test("ogni nome dell'habitat trova un mostro, e gli scontri proposti stanno nell
       assert.ok(pp.length >= 2, `${t} ${max}: ${pp.length}`);
       for (const p of pp) assert.ok(p.pe >= min && p.pe <= max && p.chi.every((c) => c.quanti >= 1 && c.quanti <= 8));
     }
-  // Chi vive lì viene per primo.
+  // Gli abitanti del luogo hanno la priorità.
   const [prima] = componi(
     [
       { nome: "Bavoso", pe: 100, famiglia: "melma", suo: true },

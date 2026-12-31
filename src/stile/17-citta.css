@@ -1,4 +1,4 @@
-/* La pianta di una città: numeri ed edifici si toccano. */
+/* Pianta di una città, con numeri ed edifici selezionabili. */
 .gdr-citta {
   display: grid;
   gap: var(--size-4-2);
@@ -33,7 +33,7 @@
   columns: 14rem;
   margin: 0;
 }
-/* Sul telefono la pianta è piccola: i numeri si ingrandiscono. */
+/* Numeri ingranditi sui dispositivi mobili. */
 @container (max-width: 30rem) {
   .gdr-citta-disegno .mapsmith-badge {
     transform: scale(1.9);
@@ -46,7 +46,7 @@
   vertical-align: middle;
 }
 
-/* I salti fra le parti di una sessione, sul telefono. Il blocco di Obsidian taglierebbe quello che resta fermo. */
+/* Indice delle sezioni della sessione su dispositivi mobili. Il blocco di Obsidian taglierebbe gli elementi fissi. */
 .cm-preview-code-block:has(.gdr-salta) {
   overflow: visible !important;
   contain: none !important;
@@ -54,7 +54,7 @@
 .gdr-salta:not([hidden]) {
   position: sticky;
   z-index: 2;
-  /* Sotto i pulsanti di Obsidian; quando scorrendo spariscono, al loro posto. */
+  /* Posizione sotto i pulsanti di Obsidian, o al loro posto quando sono nascosti. */
   top: -0.5rem;
   transition: top 0.2s;
   display: flex;

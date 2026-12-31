@@ -29,7 +29,7 @@ import type { Legame, Nota } from "./indice";
 export class Legami {
   constructor(private p: Nucleo) {}
 
-  /** Chiede con che cosa collegare la nota, e poi con quale relazione. */
+  /** Selezione della nota da collegare e della relazione. */
   collega(n: Nota) {
     const { modello } = this.p.config;
     const possibili = modello.tipi.filter((t) => relazioniFra(modello, n.tipo, t.id).length);
@@ -52,14 +52,14 @@ export class Legami {
       ).open();
     }).open();
   }
-  /** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
+  /** Note citate e non collegate, con le relazioni possibili. */
   daLegare(nota: Nota): { nota: Nota; versi: Verso[] }[] {
     return this.p.indice.citate(nota).flatMap((c) => {
       const versi = relazioniFra(this.p.config.modello, nota.tipo, c.tipo);
       return versi.length ? [{ nota: c, versi }] : [];
     });
   }
-  /** Le note citate e non collegate, ognuna col rapporto che la frase fa pensare, quando lo fa pensare. */
+  /** Note citate e non collegate, con la relazione suggerita dal contesto. */
   async proposti(nota: Nota): Promise<{ nota: Nota; verso: Verso }[]> {
     const citate = this.daLegare(nota);
     if (!citate.length) return [];
@@ -74,7 +74,7 @@ export class Legami {
       return verso ? [{ nota: c, verso }] : [];
     });
   }
-  /** Scrive in una volta i rapporti proposti. Uno che può essere uno solo non prende il posto di quello che c'è già. */
+  /** Applica le relazioni proposte. Le relazioni uniche già presenti non sono sostituite. */
   accettaProposti(note: Nota[]) {
     return this.p.annulla.insieme(async () => {
       const occupati = new Set<string>();
@@ -85,7 +85,7 @@ export class Legami {
             { relazione } = verso,
             posto = `${da.file.path} ${relazione.id}`,
             coppia = [n.file.path, altra.file.path].sort().join(" ");
-          // Se si citano a vicenda, basta il legame della prima: l'altra direzione si ricava.
+          // Per le citazioni reciproche è scritta una sola relazione.
           if (occupati.has(coppia)) continue;
           if (relazione.unico.includes(da.tipo)) {
             const preso = this.p.indice.legami(da).some((l) => l.relazione.id === relazione.id && !l.inversa);
@@ -99,7 +99,7 @@ export class Legami {
       new Notice(quanti === 1 ? "Un collegamento aggiunto." : `${quanti} collegamenti aggiunti.`);
     });
   }
-  /** Sceglie, o crea, la nota all'altro capo di una relazione già decisa. */
+  /** Selezione o creazione della nota per una relazione definita. */
   collegaCon(n: Nota, relazione: Relazione, inversa: boolean) {
     const { p } = this,
       detti = inversa ? relazione.da : relazione.a,
@@ -128,7 +128,7 @@ export class Legami {
       void this.lega(n, altra, { relazione, inversa });
     }).open();
   }
-  /** Tante note dello stesso tipo, collegate tutte alla stessa: gli abitanti di un villaggio, i membri di una gilda. */
+  /** Collega più note dello stesso tipo in un'unica operazione. */
   collegaTutte(note: Nota[]) {
     const { modello } = this.p.config,
       prima = note[0];
@@ -159,7 +159,7 @@ export class Legami {
     const versi = relazioniFra(this.p.config.modello, n.tipo, altra.tipo);
     const sola = versi[0];
     if (versi.length === 1 && sola) return void this.lega(n, altra, sola);
-    // Sotto ogni nome, la frase intera: così si vede da che parte va.
+    // Mostra la frase completa, per chiarire la direzione della relazione.
     const frase = ({ relazione: r, inversa }: Verso) => {
       const [chi, cosa] = inversa ? [altra, n] : [n, altra];
       return `${chi.nome} · ${nomeDa(r, chi.tipo, false).toLowerCase()} · ${cosa.nome}`;
@@ -171,7 +171,7 @@ export class Legami {
     ).open();
   }
 
-  /** Una nota nuova che nasce da `n`, già collegata. Se c'è già, si collega e basta. Torna la nota. */
+  /** Crea una nota già collegata a `n`; se esiste, la collega. Restituisce la nota. */
   async nasce(n: Nota, che: Partenza, nome: string, frase: string): Promise<Nota | null> {
     const relazione = this.p.config.modello.relazioni.find((r) => r.id === che.relazione),
       t = this.p.config.tipo(che.tipo),
@@ -185,7 +185,7 @@ export class Legami {
     const file = await this.p.note.crea(t.id, pulito, {
       ...(che.genere && { genere: che.genere }),
       ...(frase && campoFrase(t) && { [campoFrase(t)]: frase }),
-      // Quando il legame lo scrive lei, nasce già con quello.
+      // Se la relazione appartiene alla nuova nota, è inclusa alla creazione.
       ...(che.inversa && relazione && { [relazione.id]: [this.p.note.link(n.file, `${t.cartella}/${pulito}.md`)] }),
     });
     if (!file) return null;
@@ -194,7 +194,7 @@ export class Legami {
     return nuova;
   }
 
-  /** Un nome scritto nel testo diventa un link, la prima volta che compare. */
+  /** Converte in collegamento la prima occorrenza di un nome. */
   async linkNelTesto(n: Nota, altra: Nota, nome: string) {
     let prima = "",
       dopo = "";
@@ -223,14 +223,14 @@ export class Legami {
       fm[r.id] = [...ora, this.p.note.link(a.file, da.file.path)];
     });
   }
-  /** Dà a qualcuno `n` di questi oggetti, o glieli toglie. Il dettaglio del legame dice quanti: «×3». */
+  /** Aggiunge o rimuove `n` unità. La quantità è riportata nel dettaglio della relazione: «×3». */
   async possiede(chi: Nota, oggetto: TFile, n: number) {
     await this.p.note.cambiaFm(chi.file, (fm) => {
       const tutti = lista(fm.possiede),
         i = tutti.findIndex((x) => this.p.note.risolvi(x, chi.file.path)?.path === oggetto.path),
         detto = i < 0 ? "" : motivo(tutti[i]);
       const ora = i < 0 ? 0 : quantiNe(detto);
-      // «eredità di famiglia» non è un numero: resta com'è scritto, finché non lo si toglie.
+      // Un dettaglio non numerico è conservato fino alla rimozione della relazione.
       const dopo = ora === null ? (n > 0 ? null : 0) : Math.max(0, ora + n);
       if (dopo === null) return;
       const link = conMotivo(this.p.note.link(oggetto, chi.file.path), dopo > 1 ? `×${dopo}` : "");
@@ -250,19 +250,19 @@ export class Legami {
       else delete fm[relazione];
     });
   }
-  /** Chiede ruolo, motivo o durata di questo legame. Quello che si scrive sta nel link, dalla parte che lo ha scritto. */
+  /** Modifica del dettaglio di una relazione, nella nota che la contiene. */
   chiediMotivo(l: Legame) {
     new Domanda(
       this.p.app,
       `${l.da.basename} · ${l.relazione.etichetta} · ${l.link.split("/").pop()}`,
-      // La distanza scritta qui la legge «Sposta il gruppo».
+      // La distanza indicata è usata da «Sposta il gruppo».
       ["vicino_a", "collega"].includes(l.relazione.id) ? "Es. due giorni di marcia" : "Es. capitano, dal 1002 al 1015",
       "Salva",
       (t) => void this.motiva(l, t),
       l.motivo,
     ).open();
   }
-  /** Scrive il dettaglio di un legame, nella nota che lo ha. */
+  /** Scrive il dettaglio di una relazione. */
   motiva(l: Legame, t: string) {
     return this.p.note.cambiaFm(l.da, (fm) => {
       fm[l.relazione.id] = lista(fm[l.relazione.id]).map((x) =>
@@ -270,7 +270,7 @@ export class Legami {
       );
     });
   }
-  /** Rimuove il legame dalla nota che lo ha scritto, da qualunque dei due lati si guardi. */
+  /** Rimuove la relazione dalla nota che la contiene, da entrambi i lati. */
   scollega(l: Legame) {
     return this.p.annulla.insieme(() => this.stacca(l));
   }
@@ -280,7 +280,7 @@ export class Legami {
       if (resto.length) fm[l.relazione.id] = resto;
       else delete fm[l.relazione.id];
     });
-    // Una relazione uguale nei due versi può essere scritta in tutte e due le note.
+    // Una relazione simmetrica può essere presente in entrambe le note.
     if (l.altra && l.relazione.etichetta === l.relazione.inversa) {
       const qui = l.inversa ? this.p.indice.legami(l.altra).find((x) => x.relazione === l.relazione && !x.inversa) : l;
       if (qui?.altra) await this.togli(qui.altra.file, l.relazione.id, qui.da);

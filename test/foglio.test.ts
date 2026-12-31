@@ -9,11 +9,11 @@ const base = { aspetto: "lettera" as const, testo: "Ciao **tu**", immagine: "", 
 test("un documento porta titolo, immagine e stemma al posto giusto", () => {
   assert.deepEqual(titolato("### Per ordine\n\nTutti"), { titolo: "Per ordine", resto: "\nTutti" });
   const lettera = foglio({ ...base, stemma: "s.svg" });
-  // Il sigillo sta in fondo a una lettera, lo stemma in testa a un bando.
+  // Il sigillo è in fondo alle lettere, lo stemma in testa ai bandi.
   assert.ok(lettera.indexOf("sigillo") > lettera.indexOf("<strong>tu</strong>"));
   const bando = foglio({ ...base, aspetto: "bando", testo: "# Avviso\nTutti", stemma: "s.svg" });
   assert.ok(bando.indexOf('class="stemma"') < bando.indexOf("<h2>Avviso</h2>"));
-  // Una taglia senza titolo ha comunque il suo.
+  // Una taglia priva di titolo usa quello predefinito.
   assert.ok(foglio({ ...base, aspetto: "taglia" }).includes("<h2>Ricercato</h2>"));
   assert.equal(aspetto("boh"), "lettera");
   assert.ok(!foglio({ ...base, testo: "<script>x</script>" }).includes("<script>"));

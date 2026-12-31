@@ -1,4 +1,4 @@
-/* La linea del tempo: fasce delle epoche, asse, fili e carte, dal fondo in su. */
+/* Linea del tempo. Livelli, dal basso: epoche, asse, collegamenti, eventi. */
 .gdr-linea {
   overflow-x: auto;
   padding: var(--size-4-2) 0;
@@ -66,7 +66,7 @@
   background: color-mix(in srgb, var(--gdr-tinta) 9%, transparent);
   border-inline: 1px solid color-mix(in srgb, var(--gdr-tinta) 35%, transparent);
 }
-/* Un'epoca che dura ancora non ha un bordo a destra. */
+/* Un'epoca in corso non ha il bordo destro. */
 .gdr-fascia.gdr-aperta {
   border-right: 0;
 }
@@ -149,7 +149,7 @@
 .gdr-momento small {
   color: var(--text-muted);
 }
-/* Le missioni e le loro diramazioni. Il colore del bordo dice a che punto è ognuna. */
+/* Schema delle missioni. Il colore del bordo indica lo stato. */
 .gdr-diramazioni {
   overflow-x: auto;
   padding: var(--size-4-2) 2px;
@@ -295,7 +295,7 @@ button.gdr-dado {
   border-radius: var(--radius-xl);
   overflow: hidden;
   isolation: isolate;
-  /* Senza un'immagine del mondo, una trama a esagoni nel colore di chi usa il vault. */
+  /* In assenza di un'immagine del mondo, motivo a esagoni nel colore di accento. */
   background: linear-gradient(
     100deg,
     color-mix(in srgb, var(--gdr-accento) 18%, var(--background-primary)),

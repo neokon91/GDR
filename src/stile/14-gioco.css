@@ -1,4 +1,4 @@
-/* La scheda di chi gioca: tre righe di caselle, le caratteristiche in riquadri col modificatore sotto. */
+/* Scheda del personaggio giocante: tre righe, con le caratteristiche in riquadri. */
 .gdr-giocante {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -47,7 +47,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* Chi si ha davanti, aperto dentro la sessione. */
+/* Personaggio presente, aperto nella sessione. */
 .gdr-persona {
   display: grid;
   gap: var(--size-4-2);
@@ -116,7 +116,7 @@
   min-width: 0;
   box-sizing: border-box;
 }
-/* Un elenco coi nomi lunghi non allarga la scheda. */
+/* I nomi lunghi non allargano la scheda. */
 .gdr-giocante .gdr-riga > label {
   display: flex;
   align-items: center;
@@ -127,7 +127,7 @@
   margin: 0;
   padding-left: var(--size-4-5);
 }
-/* L'albero di famiglia: una generazione per riga, unite da un filo. */
+/* Albero genealogico: una riga per generazione. */
 .gdr-periodo > summary {
   padding-block: var(--size-4-1);
   font-weight: var(--font-semibold);
@@ -136,12 +136,12 @@
 .gdr-periodo > ol {
   margin: var(--size-4-1) 0 var(--size-4-3);
 }
-/* Nella testata i comandi stanno insieme, a destra. */
+/* Comandi dell'intestazione, allineati a destra. */
 .gdr-comandi-testa {
   gap: var(--size-4-1) var(--size-4-3);
   margin-left: auto;
 }
-/* Una parola di una lingua del mondo: si vede che c'è qualcosa da sapere, senza disturbare chi legge. */
+/* Vocabolo di una lingua del mondo, con sottolineatura discreta. */
 .gdr-vocabolo {
   text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;

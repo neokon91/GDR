@@ -5,7 +5,7 @@ import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 
-/** Sceglie una voce da un elenco. */
+/** Selezione di una voce da un elenco. */
 export class Scegli<T> extends FuzzySuggestModal<T> {
   constructor(
     app: App,
@@ -28,9 +28,9 @@ export class Scegli<T> extends FuzzySuggestModal<T> {
   }
 }
 
-/** `spicca`: è il momento giusto per proporla, senza che la si debba cercare. */
+/** `spicca`: azione messa in evidenza nel contesto corrente. */
 export type Azione = { titolo: string; sotto: string; fai: () => void; icona?: string; spicca?: boolean };
-/** Che cosa aggiungere a una nota: si cerca per nome, e sotto c'è scritto di che si tratta. */
+/** Selezione di un'azione, con ricerca per nome e descrizione. */
 export class ScegliAzione extends FuzzySuggestModal<Azione> {
   constructor(
     app: App,
@@ -63,7 +63,7 @@ export class ScegliAzione extends FuzzySuggestModal<Azione> {
 
 export const eVoce = (v: Nota | Voce | string): v is Voce => typeof v !== "string" && "raccolta" in v;
 
-/** Sceglie una nota del mondo; un nome nuovo si può creare da qui. */
+/** Selezione di una nota del mondo, con possibilità di crearla. */
 export class ScegliNota extends SuggestModal<Nota | Voce | string> {
   constructor(
     private p: Nucleo,

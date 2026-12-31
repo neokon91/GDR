@@ -4,7 +4,7 @@
  */
 import { oggetto, testo, type Dati } from "./valori";
 
-/** `numero` è quello di una stanza, nelle mappe generate da Atlas. */
+/** `numero`: numero della stanza nelle mappe generate da Atlas. */
 export type Segnaposto = { id: string; path: string; x: number; y: number; numero?: string };
 export type Scena = { sfondo: string; segnaposti: Segnaposto[] };
 
@@ -14,7 +14,7 @@ const parti = (json: string) => {
     oggetti = oggetto(stato.objects);
   return { tutto, stato, oggetti, pins: oggetto(oggetti.pins) };
 };
-/** Lo sfondo e i segnaposti che portano a una nota, con le coordinate di Atlas; `null` se non è una scena leggibile. */
+/** Sfondo e segnaposti collegati a note, con le coordinate di Atlas; `null` se la scena non è leggibile. */
 export function leggiSegnaposti(json: string): Scena | null {
   try {
     const { stato, pins } = parti(json),
@@ -36,7 +36,7 @@ export function leggiSegnaposti(json: string): Scena | null {
 }
 
 export type Posato = { path: string; icona: string; x: number; y: number };
-/** La scena coi luoghi al loro posto. Uno che c'è già si sposta e tiene icona, nome e quello che vedono i giocatori. */
+/** Aggiorna i segnaposti. Quelli esistenti sono spostati e conservano icona, nome e visibilità. */
 export function conSegnaposti(json: string, posati: Posato[], tolti: string[], larga: number, alta: number): string {
   const { tutto, stato, oggetti, pins } = parti(json),
     nuovi: Dati = {};
@@ -55,7 +55,7 @@ export function conSegnaposti(json: string, posati: Posato[], tolti: string[], l
   return JSON.stringify({ ...tutto, state: { ...stato, objects: { ...oggetti, pins: nuovi } } }, null, 2);
 }
 
-/** Una mappa del mondo non ha quadretti: si misura in chilometri. `lungo` è quanto è larga tutta. */
+/** Le mappe del mondo usano una scala in chilometri. `lungo` è la larghezza complessiva. */
 export function inScala(json: string, lungo: number, unita: string, larga: number): string {
   const { tutto, stato } = parti(json),
     grid = {
@@ -72,7 +72,10 @@ export function inScala(json: string, lungo: number, unita: string, larga: numbe
   return JSON.stringify({ ...tutto, state: { ...stato, grid } }, null, 2);
 }
 const QUADRETTO = 70;
-/** La griglia di Atlas sopra i nostri esagoni: lato piatto in alto, `x` e `y` l'angolo del riquadro che contiene il primo. */
+/**
+ * Griglia di Atlas corrispondente agli esagoni: lato piatto in alto; `x` e `y` indicano l'angolo del riquadro del primo
+ * esagono.
+ */
 export function aEsagoni(json: string, e: { esagono: number; x: number; y: number; km: number }): string {
   const { tutto, stato } = parti(json),
     grid = {
@@ -94,8 +97,10 @@ export function aEsagoni(json: string, e: { esagono: number; x: number; y: numbe
 
 type Punto = { x: number; y: number };
 const NEBBIA = "fog_gdr_";
-/** La nebbia sopra una mappa a esagoni: copre tutto, e si apre dove il gruppo è stato. Quella messa dal master resta com'è.
- * `misure`: solo quando la scena nasce. Dopo, se il master ha tolto la nebbia, non torna. */
+/**
+ * Nebbia su una mappa a esagoni, aperta nelle aree esplorate. Le modifiche manuali sono conservate. `misure` è indicato
+ * solo alla creazione, per non ripristinare la nebbia rimossa dal master.
+ */
 export function conNebbia(
   json: string,
   scoperti: Map<string, Punto[]>,
@@ -120,13 +125,13 @@ export function conNebbia(
   let n = 0;
   for (const [i, points] of scoperti) {
     const id = `${NEBBIA}${i}`;
-    // Chi c'era resta al suo posto: dopo, il master può averci rimesso la nebbia.
+    // Gli elementi esistenti mantengono lo stato, eventualmente modificato dal master.
     fog[id] ??= { id, kind: "fog", type: "lasso", points, isErasing: true, timestamp: quando + ++n };
   }
   return JSON.stringify({ ...tutto, state: { ...stato, objects: { ...oggetti, fog } } }, null, 2);
 }
 
-/** Dal nome, l'icona di Atlas che gli somiglia. L'ordine conta: «Torre del tempio» è una torre. */
+/** Icona di Atlas corrispondente al nome. L'ordine delle regole è significativo: «Torre del tempio» è una torre. */
 const DAL_NOME: [RegExp, string][] = [
   [/\b(locanda|taverna|osteria)/, "inn"],
   [/\b(fucina|fabbro|forgia)/, "smithy"],
@@ -174,9 +179,9 @@ const DAL_GENERE: Record<string, string> = {
 };
 export function iconaDi(nome: string, fm: Dati): string {
   const genere = testo(fm.genere);
-  // «Ponte Nero» è una città, se è scritto che è un insediamento.
+  // Il genere prevale sul nome: «Ponte Nero» può essere un insediamento.
   if (genere === "insediamento") return /^(città|metropoli)$/.test(testo(fm.dimensione)) ? "city" : "village";
-  // Un mulino dove si esplora è un dungeon, non una fattoria.
+  // I luoghi di genere dungeon usano sempre la relativa icona.
   if (["regione", "dungeon", "stanza", "rovina", "piano"].includes(genere)) return DAL_GENERE[genere]!;
   const dice = DAL_NOME.find(([r]) => r.test(nome.toLowerCase()))?.[1];
   return dice ?? DAL_GENERE[genere] ?? "location";

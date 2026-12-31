@@ -4,18 +4,18 @@ import { dici, effetti, EFFETTI, leggiClima, meteo, type Tempo } from "../cuore/
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 
-/** Qui dentro il cielo non si vede. */
+/** Generi di luogo sotterranei o chiusi. */
 const AL_CHIUSO = ["dungeon", "stanza"];
 
 export class Meteo {
   constructor(private p: Nucleo) {}
 
-  /** Se siete sotto un tetto di roccia: il tempo è quello di fuori, e non vi tocca. */
+  /** Indica se il luogo è al chiuso: il meteo è mostrato senza effetti. */
   alChiuso(): boolean {
     const qui = this.p.qui.luogo();
     return !!qui && (AL_CHIUSO.includes(testo(qui.fm.genere)) || qui.fm.terreno === "sotterraneo");
   }
-  /** Il tempo di oggi, o fra `fra` giorni; niente se non si sa che giorno è, o se il posto è un altro mondo senza clima. */
+  /** Meteo corrente o tra `fra` giorni; assente senza una data o per i piani privi di clima. */
   di(fra = 0): Tempo | null {
     const { tempo, qui, config, dati } = this.p,
       oggi = tempo.oggi(),
@@ -25,9 +25,9 @@ export class Meteo {
       terreno = primo("terreno");
     if (!primo("clima") && posti.some((n) => n.fm.genere === "piano")) return null;
     const giorno = oggi + fra,
-      // Cambiato a mano: vale per quel giorno solo.
+      // Le modifiche manuali valgono per un solo giorno.
       giro = dati.meteo.giorno === giorno ? dati.meteo.giro : 0;
-    // La regione di fuori dà il seme: due villaggi della stessa valle hanno lo stesso cielo.
+    // Il seme deriva dalla regione, per garantire lo stesso meteo ai luoghi vicini.
     return meteo(
       leggiClima(primo("clima"), terreno),
       giorno,
@@ -39,20 +39,20 @@ export class Meteo {
     const t = this.di(fra);
     return t ? dici(t) : "";
   };
-  /** Che cosa comporta: con le parole del gioco, se le ha. */
+  /** Effetti del meteo, con la terminologia del gioco se disponibile. */
   comporta(t: Tempo): string[] {
     if (this.alChiuso()) return [];
     const suoi = this.p.config.modulo?.regole.viaggio.meteo ?? {};
     return effetti(t).map((e) => suoi[e] || EFFETTI[e]);
   }
-  /** Oggi il tempo è un altro. */
+  /** Modifica il meteo del giorno corrente. */
   async cambia() {
     const giorno = this.p.tempo.oggi();
     if (giorno === null) return;
     const prima = this.detto(),
       { meteo: m } = this.p.dati;
     let giro = m.giorno === giorno ? m.giro : 0;
-    // Chi chiede un altro tempo non vuole rileggere lo stesso.
+    // Garantisce un risultato diverso dal precedente.
     for (let i = 0; i < 12; i++) {
       this.p.dati.meteo = { giorno, giro: ++giro };
       if (this.detto() !== prima) break;

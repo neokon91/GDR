@@ -12,7 +12,7 @@ export class Aggiunte {
     return this.p.config.aggiunte.filter((a) => ids.includes(a.id));
   }
   async accendi(id: string, si: boolean) {
-    // Chi non ha ancora descritto il mondo non ha la sua nota: nasce adesso.
+    // Crea la nota del mondo se non esiste.
     const f = this.p.cassa.dove()?.file ?? (await this.p.notaMondo());
     if (!f) return;
     await this.p.note.cambiaFm(f, (fm) => {

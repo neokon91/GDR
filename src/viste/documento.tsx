@@ -14,7 +14,7 @@ const NOMI: Record<Aspetto, string> = {
   libro: "Libro",
 };
 
-/** Il foglio com'è: i giocatori vedranno questo, e niente altro. */
+/** Anteprima identica alla versione mostrata ai giocatori. */
 export function Foglio({ p, html }: { p: Nucleo; html: string }) {
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -28,7 +28,7 @@ export function Foglio({ p, html }: { p: Nucleo; html: string }) {
   );
 }
 
-/** Nella scheda di un documento: l'anteprima, e che cosa se ne fa. */
+/** Anteprima e azioni di un documento. */
 export function Documento({ p, nota }: { p: Nucleo; nota: Nota }) {
   const giro = useMondo(p),
     [html, setHtml] = useState<string | null>(null);

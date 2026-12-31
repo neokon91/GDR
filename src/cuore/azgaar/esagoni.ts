@@ -4,7 +4,7 @@ import { aggiungi, intera } from "../percorsi";
 import { MARE } from "./celle";
 import type { Mappa } from "./mappa";
 
-/** I biomi di Azgaar coi nostri terreni. */
+/** Corrispondenza tra biomi di Azgaar e terreni. */
 const BIOMI: Record<number, Lettera> = {
   1: "d",
   2: "d",
@@ -21,7 +21,7 @@ const BIOMI: Record<number, Lettera> = {
 };
 const COLLINE = 48,
   MONTI = 66;
-/** Quanto può essere largo un esagono, in chilometri: il primo che ci sta. */
+/** Dimensioni ammesse di un esagono in chilometri; si usa la prima compatibile. */
 const LARGHI = [5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500];
 
 export type Ritaglio = {
@@ -31,12 +31,12 @@ export type Ritaglio = {
   terreno: Map<string, Lettera>;
   fiumi: string[][];
   vie: string[][];
-  /** In che esagono cade un punto della mappa, in frazioni; vuoto se sta fuori. */
+  /** Esagono che contiene un punto della mappa; `null` se esterno. */
   dove: (x: number, y: number) => string;
 };
-/** I dintorni di un punto, da girare a piedi: esagoni piccoli, e il punto nel mezzo. */
+/** Griglia di piccola scala centrata su un punto. */
 export type Dintorni = { x: number; y: number; km: number; colonne: number; righe: number };
-/** `cosa`: il numero di un regno, i dintorni di un punto, o null per tutta la mappa. */
+/** `cosa`: numero di un regno, area intorno a un punto, oppure `null` per l'intera mappa. */
 export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20): Ritaglio | null {
   const t = m.terra;
   if (!t) return null;
@@ -53,7 +53,7 @@ export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20)
   const inKm = m.passo.quanto * (/^mi/i.test(m.passo.unita) ? 1.61 : 1),
     w = x1 - x0,
     h = y1 - y0,
-    // Da un lato all'altro in verticale; in orizzontale le colonne sono più fitte.
+    // Distanza verticale tra due lati; in orizzontale le colonne sono parzialmente sovrapposte.
     perColonna = Math.sqrt(3) / 2,
     ciStanno = (km: number) => ({
       colonne: Math.max(3, Math.ceil((w * inKm) / (km * perColonna)) + 1),
@@ -63,12 +63,12 @@ export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20)
       vicino?.km ?? LARGHI.find((k) => ciStanno(k).colonne <= colonne + 2 && ciStanno(k).righe <= 30) ?? LARGHI.at(-1)!,
     g = vicino ? { colonne: vicino.colonne, righe: vicino.righe } : ciStanno(km),
     d = misure(g),
-    // Quanti punti della mappa vale un punto del disegno; il regno sta nel mezzo.
+    // Fattore di scala tra mappa e disegno, con il regno al centro.
     k = km / inKm / d.esagono,
     sx = (x0 + x1) / 2 - (d.larga * k) / 2,
     sy = (y0 + y1) / 2 - (d.alta * k) / 2;
   if (g.colonne > 40 || g.righe > 40) return null;
-  // Per ogni esagono, che cosa c'è di più: contano le celle che ci cadono dentro, o la più vicina.
+  // Terreno prevalente tra le celle comprese nell'esagono o, in loro assenza, nella più vicina.
   const conta = new Map<string, Map<Lettera, number>>();
   const dove = (x: number, y: number): string => {
     const fx = (x - sx) / k / d.larga,
@@ -106,11 +106,11 @@ export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20)
         const q = (px - x) ** 2 + (py - y) ** 2;
         if (q < quanto) [chi, quanto] = [i, q];
       });
-      // In alto mare le celle non ci sono.
+      // In mare aperto le celle sono assenti.
       terreno.set(e, quanto > (d.esagono * k * 1.5) ** 2 ? "a" : lettera(chi));
     }
   rive(g, terreno, () => true);
-  // Fiumi e strade passano dagli esagoni in cui cadono i loro punti; fuori dal ritaglio la linea si interrompe.
+  // Fiumi e strade attraversano gli esagoni che ne contengono i punti e si interrompono fuori dall'area.
   const inLinea = (punti: ([number, number] | undefined)[]): string[][] =>
     punti
       .reduce<string[][]>(
@@ -130,9 +130,9 @@ export function ritaglia(m: Mappa, cosa: number | Dintorni | null, colonne = 20)
     ...g,
     km,
     terreno,
-    // I rigagnoli di un esagono solo riempirebbero la mappa di trattini.
+    // Esclude i corsi d'acqua limitati a un solo esagono.
     fiumi: unite(m.fiumi.flatMap((f) => inLinea(f.celle.map((c) => t.p[c]))).filter((l) => l.length > 2)),
-    // Le rotte per mare e i sentieri non sono strade.
+    // Esclude rotte marittime e sentieri.
     vie: unite(m.strade.filter((s) => /^(?:roads|highways)/.test(s.tipo)).flatMap((s) => inLinea(s.punti))),
     dove,
   };

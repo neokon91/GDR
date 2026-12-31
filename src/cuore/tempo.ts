@@ -3,13 +3,13 @@ import { festa, leggiData, scriviData, type Calendario, type Data } from "./cale
 import { inCorsoOra, leggiRighe, scriviRiga } from "./meccaniche";
 import { lista, numero, testo, type Dati, perNome } from "./valori";
 
-/** Un orologio sta nelle proprietà di una nota: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
+/** Proprietà di un orologio: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
 export type Orologio = {
   passi: number;
   totali: number;
-  /** Che cosa si vede a ogni passo: il primo è ciò che succede quando si passa da 0 a 1. */
+  /** Effetto di ogni passo; il primo corrisponde al passaggio da 0 a 1. */
   presagi: string[];
-  /** Ogni quanti giorni avanza da solo; 0 se lo muove solo il DM. */
+  /** Intervallo di avanzamento automatico in giorni; 0 se manuale. */
   ogni: number;
   fermato: boolean;
 };
@@ -30,12 +30,12 @@ export function leggiOrologio(fm: Dati): Orologio | null {
 export const inCorso = (o: Orologio) => !o.fermato && o.passi < o.totali;
 export const compiuto = (o: Orologio) => !o.fermato && o.passi >= o.totali;
 
-/** Che cosa succederà col prossimo passo: il presagio, la mossa scritta nella nota, o quello a cui lavora. */
+/** Effetto del passo successivo: presagio, prossima mossa o obiettivo in corso. */
 export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] || testo(fm.mossa) || inCorsoOra(fm);
 
-/** `scade`: la sua data non è quando accade, ma entro quando va fatta. */
-/** `cosa`: che cosa succede quel giorno, se non è la nota stessa ad accadere. */
-/** `anni`: ogni quanti anni ritorna; 0 o niente, accade una volta sola. */
+/** `scade`: la data è un termine e non il momento dell'evento. */
+/** `cosa`: descrizione dell'evento, se diverso dalla nota stessa. */
+/** `anni`: periodicità in anni; 0 per gli eventi singoli. */
 type Voce = { nome: string; fm: Dati; data: string; scade?: boolean; cosa?: string; anni?: number };
 export type Mossa<T extends Voce> = {
   nota: T;
@@ -47,22 +47,22 @@ export type Mossa<T extends Voce> = {
 };
 export type Arrivo<T extends Voce> = { nota: T; giorno: number };
 export type Passaggio<T extends Voce> = {
-  /** Orologi che contano i giorni da adesso: va segnato, o a piccoli passi non scatterebbero mai. */
+  /** Orologi con conteggio avviato dalla data corrente, da registrare per gli avanzamenti brevi. */
   avviati: T[];
   mosse: Mossa<T>[];
   arrivi: Arrivo<T>[];
   feste: { giorno: number; nome: string }[];
-  /** Gli obiettivi delle fazioni che avanzano da soli. */
+  /** Obiettivi delle fazioni ad avanzamento automatico. */
   obiettivi: Obiettivo<T>[];
 };
 export type Obiettivo<T extends Voce> = {
   nota: T;
-  /** Le righe come diventano; e per ognuna che si è mossa, da dove a dove. Nessuna, se si comincia solo a contare. */
+  /** Righe aggiornate e relative variazioni; nessuna variazione se il conteggio è appena iniziato. */
   righe: string[];
   mossi: { testo: string; a: number; totali: number }[];
   turno_il: string;
 };
-/** I passi di `quanti` turni, su un obiettivo alla volta: finito uno, si passa al seguente. */
+/** Applica `quanti` turni a un obiettivo alla volta, passando al successivo al completamento. */
 function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" | "mossi"> {
   const tutte = leggiRighe(righe, PASSI_OBIETTIVO),
     mossi: Obiettivo<Voce>["mossi"] = [];
@@ -78,21 +78,21 @@ function lavora(righe: unknown, quanti: number): Pick<Obiettivo<Voce>, "righe" |
 const PASSI_OBIETTIVO = 6;
 
 const PAROLE = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
-/** «ogni sette anni» → 7. Una festa torna ogni anno, se non è scritto un altro ritmo. */
+/** Interpreta la periodicità: «ogni sette anni» vale 7. In assenza di indicazioni è annuale. */
 export function ogniQuantiAnni(ritorno: unknown): number {
   const t = testo(ritorno).toLowerCase(),
     n = /(\S+)\s+anni\b/.exec(t)?.[1];
   if (n) return Number(n) || Math.max(0, PAROLE.indexOf(n)) || 1;
   return /\b(giorn|settiman|mes|mens|lun[ae]|stagion|secol|generazion)/.test(t) ? 0 : 1;
 }
-/** Il primo giorno, da `dopo` in poi, in cui torna quello che è accaduto il giorno `g`. */
+/** Prima ricorrenza, a partire da `dopo`, di un evento avvenuto il giorno `g`. */
 export function prossimaVolta(c: Calendario, g: number, anni: number, dopo: number): number {
   if (!anni || g >= dopo) return g;
   const giro = anni * c.anno;
   return g + Math.ceil((dopo - g) / giro) * giro;
 }
 
-/** Che cosa succede dal giorno `da` (escluso) al giorno `a` (compreso). Tornare indietro non disfa niente. */
+/** Eventi tra il giorno `da` (escluso) e il giorno `a` (incluso). Un arretramento non produce effetti. */
 export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number, a: number): Passaggio<T> {
   const mosse: Mossa<T>[] = [];
   const arrivi: Arrivo<T>[] = [];
@@ -138,7 +138,7 @@ export function passaTempo<T extends Voce>(c: Calendario, note: T[], da: number,
   return { avviati, mosse, arrivi: arrivi.sort((x, y) => x.giorno - y.giorno), feste, obiettivi };
 }
 
-/** Il passaggio raccontato, una riga per cosa: va nelle note della sessione. */
+/** Resoconto per le note della sessione, una riga per evento. */
 export function racconta<T extends Voce>(c: Calendario, p: Passaggio<T>): string[] {
   const link = (n: T) => `[[${n.nome}]]`;
   return [
@@ -161,7 +161,7 @@ export function racconta<T extends Voce>(c: Calendario, p: Passaggio<T>): string
   ];
 }
 
-/** Le note con una data, in ordine; quelle che non ne hanno una riconoscibile a parte. */
+/** Note con data, in ordine; quelle con data non riconosciuta sono restituite a parte. */
 export function cronologia<T extends Voce>(
   c: Calendario,
   note: T[],

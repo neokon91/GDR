@@ -6,7 +6,7 @@ import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 
 export type Suoi = { nome: string; livello: number | null; voce: Voce | null; sempre: boolean };
-/** Quello che un personaggio lancia: con che cosa, quanti slot restano, quali incantesimi ha pronti. */
+/** Dati da incantatore: caratteristica, slot residui, incantesimi preparati. */
 export function magiaDi(
   p: Nucleo,
   d: Dati,
@@ -14,7 +14,7 @@ export function magiaDi(
   const voci = p.contenuti.voci(),
     r = p.config.modulo?.regole,
     l = r ? lancia(r, voci, testo(d.classe), numero(d.livello) ?? 1) : null,
-    // Gli slot scritti nella nota vincono: chi ha due classi li corregge a mano.
+    // Gli slot indicati nella nota hanno la precedenza, per gestire il multiclasse.
     scritti = oggetto(d.slot),
     totali = Object.keys(scritti).length ? scritti : slotScritti(l),
     usati = oggetto(d.slot_usati);
@@ -35,7 +35,7 @@ export function magiaDi(
   });
   return { l, slot, suoi };
 }
-/** La CD e il bonus per colpire dei suoi incantesimi. */
+/** CD e bonus per colpire degli incantesimi. */
 export function cdDi(d: Dati, l: Lancia | null): { cd: number; colpire: number } | null {
   const m = l && modificatore(d[l.caratteristica]),
     bc = numero(d.bc) ?? 2 + Math.floor(((numero(d.livello) ?? 1) - 1) / 4);

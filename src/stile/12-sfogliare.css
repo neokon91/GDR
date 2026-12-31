@@ -1,4 +1,4 @@
-/* IL FRONTESPIZIO. Le famiglie sono l'indice del mondo: una riga per famiglia. */
+/* INDICE DEL MONDO. Una riga per ogni famiglia. */
 .gdr-famiglie {
   display: grid;
   gap: var(--size-4-3) var(--size-4-4);
@@ -7,7 +7,7 @@
   border-radius: var(--radius-l);
   background: var(--gdr-pannello);
 }
-/* Un tipo di nota: la sua icona nel suo colore, il nome, quante sono. */
+/* Tipo di nota: icona, nome e numero di note. */
 .gdr .gdr-famiglie button.gdr-casella {
   padding: 3px var(--size-4-3) 3px 3px;
   border-radius: var(--radius-m);
@@ -141,7 +141,7 @@
 .gdr-importa-quanti small {
   grid-column: 2 / -1;
 }
-/* Il bottone è l'etichetta: quello del browser parlerebbe la lingua del computer. */
+/* L'etichetta sostituisce il pulsante nativo, che userebbe la lingua del sistema. */
 .gdr-crea .gdr-scegli-file {
   position: relative;
   justify-self: start;

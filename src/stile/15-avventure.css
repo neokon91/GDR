@@ -1,4 +1,4 @@
-/* Una sessione è lunga: un filo fra una sezione e l'altra aiuta a trovare quella che serve senza leggere. */
+/* Separatore tra le sezioni della sessione. */
 .gdr-pannello > .gdr-sezione + .gdr-sezione,
 .gdr-pannello > .gdr-sezione + :is(.gdr-campi, dl) {
   padding-top: var(--size-4-3);
@@ -34,13 +34,13 @@
   }
 }
 
-/* Missioni e sessioni di un'avventura: una accanto all'altra, se ci stanno. */
+/* Missioni e sessioni di un'avventura, affiancate se lo spazio lo consente. */
 .gdr-fianco {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: var(--size-4-4);
 }
-/* La prova da tirare sta sotto il nome del campo, da leggere e non da premere. */
+/* Prova prevista, sotto il nome del campo, non interattiva. */
 .gdr-prova {
   display: block;
   color: var(--text-muted);
@@ -53,7 +53,7 @@
   gap: var(--size-4-1);
   margin-block: var(--size-4-2);
 }
-/* Lo stesso numero del segnaposto sulla mappa. */
+/* Numero corrispondente al segnaposto sulla mappa. */
 .gdr-numero {
   min-width: 1.6em;
   padding-inline: 0.3em;
@@ -72,7 +72,7 @@
   color: var(--text-accent);
   font-weight: var(--font-semibold);
 }
-/* La mappa intera, senza scorrere: si deve vedere dove si sta mettendo. */
+/* Mappa mostrata per intero, senza scorrimento. */
 .gdr-pianta {
   position: relative;
   justify-self: center;
@@ -90,7 +90,7 @@
   position: absolute;
   display: grid;
   justify-items: center;
-  /* La punta sta sul punto. */
+  /* La punta del segnaposto coincide con la posizione. */
   transform: translate(-50%, calc(-1 * var(--icon-size, 18px)));
   pointer-events: none;
   line-height: 1.2;
@@ -104,13 +104,13 @@ button.gdr-segnaposto {
   pointer-events: auto;
   cursor: pointer;
 }
-/* Sul dito il bersaglio è più largo di quello che si vede. */
+/* Area di tocco più ampia dell'elemento visibile. */
 button.gdr-segnaposto::after {
   content: "";
   position: absolute;
   inset: -8px;
 }
-/* Il numero di una stanza, sul punto. */
+/* Numero di una stanza, centrato sulla posizione. */
 .gdr-pianta .gdr-segno {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -135,7 +135,7 @@ button.gdr-segnaposto::after {
   white-space: nowrap;
 }
 
-/* In un gioco scritto dall'utente i nomi possono essere lunghi. */
+/* Gestisce i nomi lunghi dei giochi personalizzati. */
 .gdr-giocante dt {
   overflow: hidden;
   text-overflow: ellipsis;

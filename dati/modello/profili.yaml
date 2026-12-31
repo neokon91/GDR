@@ -1,14 +1,15 @@
-# I PROFILI: come si chiama una nota i cui assi, messi insieme, dicono qualcosa che nessuno dice da solo.
+# PROFILI: etichette associate a una combinazione di assi.
 #
 # Criteri:
-# 1. Almeno due assi, tutti lontani dal centro: 3 non dice niente, e un asse solo ha già il suo grado.
-# 2. Il nome dice quello che dicono gli assi, e niente di più: segreta e potente non vuol dire anche malvagia.
-# 3. Deve andare bene per ogni genere a cui si applica. Dove non va, `per` lo limita, o con `-` ne esclude uno; un'etichetta
-#    scritta per un genere preciso vince su quella che vale per tutti.
-# 4. Le parole vanno bene per qualunque nome, maschile o femminile.
-# 5. `chiede` è la domanda che quella combinazione lascia aperta: la risposta deve servire a chi scrive il mondo.
+# 1. Sono richiesti almeno due assi, tutti con valori diversi da quello centrale.
+# 2. L'etichetta esprime solo quanto indicato dagli assi, senza giudizi aggiuntivi.
+# 3. L'etichetta è valida per tutti i generi a cui si applica. `per` ne limita l'uso o, con `-`, esclude un genere;
+#    un'etichetta specifica per un genere prevale su quella generale.
+# 4. Le etichette sono neutre rispetto al genere grammaticale.
+# 5. `chiede` è la domanda suggerita dalla combinazione, utile allo sviluppo della nota.
 #
-# Vale di più l'etichetta che spiega più assi, poi quella coi valori più estremi; due etichette non si dividono lo stesso asse.
+# Priorità: numero di assi spiegati, poi valori più estremi. Due etichette assegnate alla stessa nota non condividono
+# assi.
 profili:
   personaggio:
     testa calda: { se: [coraggio>3, impulso>3], chiede: "Chi ha pagato, l'ultima volta?" }
@@ -51,7 +52,7 @@ profili:
     stoffa da eroe: { se: [altruismo>3, coraggio>3, sincerita>3], chiede: "Qual è la sconfitta che non racconta?" }
     vocazione al martirio: { se: [altruismo>3, coraggio>3, idealismo>3], chiede: "Chi ha bisogno che resti in vita?" }
   fazione:
-    # Chi si vede, e quanto pesa. Un regno non si può nascondere: quell'asse non lo ha.
+    # Visibilità e influenza. L'asse della segretezza non si applica ai regni.
     potere occulto: { se: [notorieta<3, influenza>3], chiede: "Quale autorità ufficiale obbedisce senza saperlo?" }
     cellula nascosta: { se: [notorieta<3, influenza<3], chiede: "Che cosa aspettano per uscire allo scoperto?" }
     potenza dichiarata: { se: [notorieta>3, influenza>3], chiede: "Chi osa ancora dire di no?" }
@@ -97,7 +98,7 @@ profili:
     impero criminale:
       { se: [legalita<3, influenza>3], per: [banda, gilda, famiglia], chiede: "Quale attività onesta fa da copertura?" }
     corona usurpata: { se: [legalita<3, influenza>3], per: [regno], chiede: "Dov'è chi avrebbe diritto al trono?" }
-    # Chi comanda, e su chi
+    # Autorità
     catena di ferro: { se: [gerarchia>3, unita>3], chiede: "Che cosa succede se il vertice sparisce?" }
     vertice conteso: { se: [gerarchia>3, unita<3], chiede: "Chi sono i due contendenti, e chi li appoggia?" }
     trono conteso:
@@ -108,7 +109,7 @@ profili:
     guardia del passato:
       { se: [innovazione<3, gerarchia>3], chiede: "Quale regola non ha più senso, e nessuno abolisce?" }
     cantiere aperto: { se: [innovazione>3, gerarchia<3], chiede: "Chi ha smesso di seguire i cambiamenti?" }
-    # Perché lo fanno
+    # Motivazioni
     avanguardia: { se: [innovazione>3, ideale>3], chiede: "Che cosa sono disposti a distruggere per ricostruire?" }
     custodi dell'idea: { se: [innovazione<3, ideale>3], chiede: "Che cosa considerano un tradimento?" }
     vecchia fede: { se: [innovazione<3, ideale>3], per: [culto, ordine], chiede: "Che cosa considerano un'eresia?" }
@@ -133,7 +134,7 @@ profili:
       { se: [influenza>3, gerarchia>3, legalita>3], per: [-regno], chiede: "Che cosa resta da governare al governo?" }
     resistenza: { se: [legalita<3, ideale>3, notorieta<3], chiede: "Chi, fra loro, ha già parlato?" }
   luogo:
-    # Dove si vive
+    # Insediamenti
     zona franca: { se: [apertura>3, ordine_sociale<3], chiede: "Chi garantisce che gli affari si concludano?" }
     crocevia ordinato: { se: [apertura>3, ordine_sociale>3], chiede: "Che cosa bisogna dichiarare all'ingresso?" }
     porte sbarrate: { se: [apertura<3, ordine_sociale>3], chiede: "Che cosa non vogliono che si veda?" }
@@ -150,7 +151,7 @@ profili:
     pace armata: { se: [fortificazione>3, sicurezza>3], chiede: "Contro chi furono costruite le mura?" }
     porte senza chiave:
       { se: [fortificazione<3, sicurezza>3], chiede: "Chi se ne accorgerà per primo, quando cambierà?" }
-    # Terre e strade
+    # Territori e vie
     frontiera ostile:
       {
         se: [civilta<3, sicurezza<3],
@@ -168,7 +169,7 @@ profili:
       { se: [integrita>3, affollamento<3], per: [via], chiede: "Chi continua a ripararla, se non la usa nessuno?" }
     collo di bottiglia: { se: [integrita<3, affollamento>3], per: [via], chiede: "A chi conviene che resti così?" }
     traccia perduta: { se: [integrita<3, affollamento<3], per: [via], chiede: "Chi la ricorda ancora?" }
-    # Costruzioni
+    # Edifici
     guscio vuoto:
       { se: [integrita>3, affollamento<3], per: [-via], chiede: "Perché se ne sono andati lasciandolo intatto?" }
     cuore pulsante:
@@ -188,7 +189,7 @@ profili:
     ritorno del bosco: { se: [integrita<3, civilta<3], per: [rovina], chiede: "Che cosa ci abita, adesso?" }
     monumento curato:
       { se: [integrita>3, civilta>3], per: [rovina], chiede: "Chi paga perché si visiti, e che cosa non mostra?" }
-    # Ovunque
+    # Generali
     meta di pellegrinaggio:
       { se: [sovrannaturale>3, notorieta>3], chiede: "Che cosa cerca chi arriva, e chi ci guadagna?" }
     soglia nascosta: { se: [sovrannaturale>3, notorieta<3], chiede: "Chi altro sa che si apre?" }

@@ -8,7 +8,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
-/** Si sceglie quanto dev'essere forte, e i numeri vengono da sé: da zero, o da quelli che ha già. */
+/** Statistiche calcolate per un grado di sfida, da zero o a partire da quelle esistenti. */
 export function Misura({ p, nota, m, dati }: { p: Nucleo; nota: Nota; m: Modulo; dati: Dati }) {
   const [aperto, setAperto] = useState(false),
     [scelto, setScelto] = useState(""),

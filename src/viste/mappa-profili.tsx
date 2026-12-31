@@ -10,7 +10,7 @@ const LATO = 100,
   PASSO = (LATO - 2 * BORDO) / 4;
 const dove = (v: number) => BORDO + (v - 1) * PASSO;
 
-/** Gli assi che almeno due note hanno scelto, dai più usati. */
+/** Assi compilati in almeno due note, dai più usati. */
 export function assiUsati(tipo: Tipo, note: Nota[]) {
   return tipo.campi
     .filter((c) => c.asse)
@@ -25,7 +25,7 @@ export function MappaProfili({ p, tipo, note }: { p: Nucleo; tipo: Tipo; note: N
   const [x, setX] = useState(assi[0]?.chiave ?? ""),
     [y, setY] = useState(assi[1]?.chiave ?? "");
   const [ax, ay] = [assi.find((c) => c.chiave === x) ?? assi[0]!, assi.find((c) => c.chiave === y) ?? assi[1]!];
-  // Più note nello stesso punto si leggono in colonna.
+  // Le note nella stessa posizione sono incolonnate.
   const punti = new Map<string, { px: number; py: number; note: Nota[] }>();
   for (const n of note) {
     const [vx, vy] = [numero(n.fm[ax.chiave]), numero(n.fm[ay.chiave])];

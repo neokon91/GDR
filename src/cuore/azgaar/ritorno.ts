@@ -2,17 +2,17 @@
 import { lista, numero, oggetto, testo, type Dati } from "../valori";
 import { eMap, inRighe, RIGHE } from "./mappa";
 
-/** Che cosa cambia di una cosa della mappa: il nome, la frase che la descrive, o tutt'e due. */
+/** Modifiche a un elemento della mappa: nome, descrizione o entrambi. */
 export type Ritocco = { nome?: string; frase?: string };
 
 export const esc = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-/** La nostra frase sta in un paragrafo suo, in testa: la volta dopo si riscrive quello, e il resto della nota non si tocca. */
+/** La descrizione del plugin occupa un paragrafo iniziale distinto, l'unico riscritto agli aggiornamenti successivi. */
 const conFrase = (nota: string, frase: string, che: string): string =>
   (frase ? `<p data-gdr="${che}">${esc(frase)}</p>` : "") +
   nota.replace(new RegExp(`<p data-gdr="${che}">[\\s\\S]*?</p>`), "");
 
-/** Dove sta ognuna delle nostre cose, e come la chiamano le note nelle versioni vecchie. */
+/** Posizione degli elementi nel file e loro identificatore nelle versioni precedenti. */
 const POSTO: Record<string, { riga: number; id: string }> = {
   terra: { riga: RIGHE.regni, id: "state" },
   regno: { riga: RIGHE.regni, id: "state" },
@@ -24,7 +24,7 @@ const POSTO: Record<string, { riga: number; id: string }> = {
   segno: { riga: RIGHE.segni, id: "marker" },
 };
 
-/** Il file coi ritocchi, e quanti ne sono entrati; `null` se non è un salvataggio che si può riscrivere. */
+/** File modificato e numero di modifiche applicate; `null` se il formato non è riscrivibile. */
 export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { file: string; quanti: number } | null {
   if (!eMap(contenuto)) return null;
   const aCapo = contenuto.includes("\r\n") ? "\r\n" : "\n",
@@ -34,7 +34,7 @@ export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { fi
     if (!lette.has(r)) lette.set(r, lista(JSON.parse(righe[r] || "[]")));
     return lette.get(r)!;
   };
-  // Le versioni vecchie tengono tutte le note in una riga; le nuove, ognuna sulla cosa che descrive.
+  // Le versioni precedenti conservano le note in un'unica riga, le recenti nell'elemento descritto.
   const aParte = !!righe[RIGHE.note]?.startsWith("[");
   let quanti = 0,
     disegno = righe[RIGHE.disegno] ?? "";
@@ -47,7 +47,7 @@ export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { fi
     if (!x) continue;
     quanti++;
     if (che === "dio") {
-      // Più fedi possono venerarlo: cambia per tutte. Quello che viene dopo la virgola lo descrive.
+      // Una divinità può essere condivisa da più fedi. Il testo dopo la virgola è la sua descrizione.
       const [prima = "", ...detto] = testo(x.deity).split(", "),
         poi = [nome ?? prima, frase ?? detto.join(", ")].filter(Boolean).join(", ");
       for (const f of elenco(posto.riga).map(oggetto)) if (testo(f.deity).split(", ")[0] === prima) f.deity = poi;
@@ -57,17 +57,17 @@ export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { fi
     if (nome) {
       if (che === "regno") {
         x.fullName = nome;
-        // L'etichetta sulla mappa va a capo dove c'è una sbarra.
+        // La barra indica l'andata a capo nell'etichetta.
         if (testo(etichetta.text)) x.label = { ...etichetta, text: nome };
       } else {
         const prima = testo(x.name);
-        // «Anor (Human)»: la gente fra parentesi resta.
+        // Conserva la popolazione tra parentesi: «Anor (Human)».
         x.name = nome + (che === "cultura" || che === "culto" ? (/ \([^)]*\)/.exec(prima)?.[0] ?? "") : "");
-        // «Duchy of Crystormia»: dentro il nome intero c'è quello breve.
+        // Il nome completo contiene quello breve: «Duchy of Crystormia».
         if (prima && testo(x.fullName).includes(prima)) x.fullName = testo(x.fullName).replace(prima, () => nome);
         if (prima && testo(etichetta.text).includes(prima))
           x.label = { ...etichetta, text: testo(etichetta.text).replace(prima, () => nome) };
-        // Nelle versioni che salvano anche il disegno, il nome di una città è scritto pure lì.
+        // Aggiorna anche il nome presente nel disegno, nelle versioni che lo salvano.
         if (che === "citta" && disegno)
           disegno = disegno.replace(
             new RegExp(`(<text[^>]*\\bid="burgLabel${n}"[^>]*>)[^<]*(</text>)`),

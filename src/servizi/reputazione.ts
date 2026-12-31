@@ -6,7 +6,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Da chi si eredita un'opinione, dal legame più stretto. */
+/** Relazioni che trasmettono l'atteggiamento, dalla più stretta. */
 const VIE = [
   { id: "guida", peso: 5, come: "guida" },
   { id: "fa_parte_di", peso: 4, come: "fa parte di" },
@@ -19,12 +19,12 @@ export type Proposta = { nota: Nota; da: string; a: string; perche: string };
 export class Reputazioni {
   constructor(private p: Nucleo) {}
 
-  /** Come guarda il gruppo: a modo suo, o come il gruppo di persone a cui appartiene. */
+  /** Atteggiamento verso il gruppo, proprio o ereditato. */
   di(n: Nota): Atteggiamento<Nota> {
     return atteggiamento(testo(n.fm.verso_di_voi), this.gruppi(n));
   }
   private gruppi(n: Nota): Appartenenza<Nota>[] {
-    // Un giocante non ha un'opinione del gruppo, e una città non prende quella della regione.
+    // Sono esclusi i personaggi giocanti; una città non eredita dalla regione.
     if (n.fm.genere === "giocante" || !["personaggio", "creatura", "fazione"].includes(n.tipo)) return [];
     return VIE.flatMap(({ id, peso, come }) =>
       n.tipo === "fazione" && id === "si_trova_in"
@@ -35,7 +35,7 @@ export class Reputazioni {
           }),
     );
   }
-  /** Una divisione senza un'opinione sua ha quella della fazione di cui fa parte. */
+  /** Una divisione eredita dalla fazione superiore. */
   private sopra(n: Nota): string {
     const r = this.p.config.modello.relazioni.find((x) => x.id === "fa_parte_di");
     return r
@@ -46,14 +46,14 @@ export class Reputazioni {
       : "";
   }
 
-  /** Chi altro cambierebbe idea se qui la reputazione sale o scende. */
+  /** Note influenzate da una variazione della reputazione. */
   onde(n: Nota, verso: 1 | -1): Proposta[] {
     const visti = new Set([n.file.path]);
     return this.p.indice.legami(n).flatMap((l) => {
       const x = l.altra,
         v = riflesso(l.relazione.id, verso);
       if (!x || l.finito || !v || visti.has(x.file.path) || x.fm.genere === "giocante") return [];
-      // I membri senza un'opinione loro cambiano già da soli.
+      // I membri privi di atteggiamento proprio seguono automaticamente quello del gruppo.
       const suo = testo(x.fm.verso_di_voi);
       if (["fa_parte_di", "serve"].includes(l.relazione.id) && (l.inversa || !suo)) return [];
       if (!["fazione", "personaggio", "luogo"].includes(x.tipo)) return [];
@@ -62,7 +62,7 @@ export class Reputazioni {
       return a === suo ? [] : [{ nota: x, da: suo || "neutrale", a, perche: `${l.etichetta.toLowerCase()} ${n.nome}` }];
     });
   }
-  /** Cambia quello che pensano, e scrive quando e perché. */
+  /** Aggiorna gli atteggiamenti e registra data e motivo. */
   async cambia(n: Nota, a: string, perche: string) {
     const { campagne, note, tempo, annulla } = this.p;
     const prima = testo(n.fm.verso_di_voi) || "neutrale";

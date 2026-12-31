@@ -49,7 +49,7 @@ export class VistaNaviga extends ItemView {
 const PRIME = 60,
   TROVATE = 14;
 
-/** Quello che si sta guardando: la vista e, se è una nota, il suo file. */
+/** Vista attiva ed eventuale file associato. */
 function useAperta(p: Nucleo) {
   const leggi = () => {
     const { workspace } = p.app;

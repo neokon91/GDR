@@ -8,7 +8,7 @@ const INTERESSE: Record<string, number> = { ostile: 1, diffidente: 2, neutrale: 
 const PAZIENZA: Record<string, number> = { ostile: 2, diffidente: 3, neutrale: 3, amichevole: 4, alleato: 5 };
 const fra = (n: number) => Math.max(0, Math.min(5, n));
 
-/** `fiducia`: il suo asse, da 1 a 5, se qualcuno l'ha scelto. */
+/** `fiducia`: valore dell'asse da 1 a 5, se indicato. */
 export function comincia(atteggiamento: string, fiducia = 3): Trattativa {
   const pazienza = (PAZIENZA[atteggiamento] ?? 3) + (fiducia >= 5 ? 1 : fiducia <= 1 ? -1 : 0);
   return { interesse: INTERESSE[atteggiamento] ?? 2, pazienza: Math.max(1, fra(pazienza)), detto: [] };

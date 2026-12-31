@@ -4,7 +4,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 type Dono = { nota: Nota; via: Nota | null; righe: { etichetta: string; testo: string }[] };
-/** Di chi si raccoglie che cosa. Un tipo che non c'è, perché il suo pacchetto è spento, si salta. */
+/** Dati ereditati per tipo. I tipi dei pacchetti disattivati sono ignorati. */
 const DA: Record<string, string[]> = {
   cultura: ["usanza", "tabu", "nomi", "valori"],
   popolo: ["aspetto", "dote", "nomi"],
@@ -16,7 +16,9 @@ const QUANTI = 4;
 export class Eredita {
   constructor(private p: Nucleo) {}
 
-  /** Le note che dicono com'è la vita da quelle parti, dalle più vicine: prima le sue, poi quelle del luogo in cui sta. */
+  /**
+   * Note che descrivono la cultura locale, dalle più vicine: quelle della nota e quelle dei luoghi che la contengono.
+   */
   di(nota: Nota): Dono[] {
     const { indice, config } = this.p;
     const verso = (n: Nota, id: string, inversa = false) =>
@@ -28,7 +30,7 @@ export class Eredita {
       const gente = verso(n, "appartiene_a");
       const tutti = [
         ...gente,
-        // Un popolo ha a sua volta una cultura.
+        // Un popolo può rimandare a una cultura.
         ...gente.flatMap((x) => verso(x, "appartiene_a")),
         ...(n.tipo === "luogo" ? [...verso(n, "si_trova_in", true).filter((x) => x.tipo === "cultura")] : []),
         ...verso(n, "venera"),

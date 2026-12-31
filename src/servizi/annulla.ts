@@ -8,7 +8,7 @@ type Voce = { file: TFile; gruppo: number; quando: number } & (
   { campi: Differenza[] } | { prima: string; dopo: string }
 );
 const QUANTE = 50;
-/** Chi scrive una frase la salva a pezzi: entro questo tempo è la stessa modifica. */
+/** Intervallo entro cui più salvataggi dello stesso campo sono un'unica modifica. */
 const STESSA = 8000;
 
 export class Annulla {
@@ -17,7 +17,7 @@ export class Annulla {
   private aperto = 0;
   constructor(private p: Nucleo) {}
 
-  /** Più scritture che per chi guarda sono una sola. */
+  /** Raggruppa più scritture in un'unica operazione annullabile. */
   async insieme(fn: () => Promise<void>) {
     if (this.aperto) return fn();
     this.aperto = ++this.gruppo;
@@ -56,11 +56,11 @@ export class Annulla {
     this.voci = [...this.voci, v].slice(-QUANTE);
   }
 
-  /** Se l'ultima modifica riguarda questa nota. */
+  /** Indica se l'ultima modifica riguarda la nota. */
   di(path: string): boolean {
     return this.voci.at(-1)?.file.path === path;
   }
-  /** Disfa l'ultima modifica. Quello che nel frattempo è cambiato di nuovo non si tocca. */
+  /** Annulla l'ultima modifica. I valori cambiati in seguito restano invariati. */
   async ultima() {
     const ultima = this.voci.at(-1);
     if (!ultima) return void new Notice("Niente da annullare.");

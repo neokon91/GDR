@@ -8,13 +8,13 @@ import { iniziali } from "./volto";
 import { Icona, LinkNota, useNome } from "./comuni";
 
 const TIPI = ["fazione", "personaggio"];
-/** Su un foglio stretto ci stanno meno nomi, scritti più grandi. */
+/** Limiti per le viste strette: meno nomi, in dimensione maggiore. */
 const LARGO = { w: 940, nome: 124, raggio: 25, carattere: 14, quante: 40 },
   STRETTO = { w: 400, nome: 112, raggio: 24, carattere: 14, quante: 16 };
-/** I colori delle isole. Verde e rosso restano ad alleati e nemici. */
+/** Colori delle isole. Verde e rosso sono riservati ad alleati e nemici. */
 const TINTE = ["purple", "cyan", "orange", "pink", "blue", "yellow"];
 
-/** «Lisandro Valdrin» va a capo fra due parole; un nome lungo si accorcia. */
+/** Divide i nomi composti su due righe e abbrevia quelli lunghi. */
 function righe(nome: string, larga: number): string[] {
   const out: string[] = [];
   for (const x of nome.split(" ")) {
@@ -27,8 +27,8 @@ function righe(nome: string, larga: number): string[] {
 }
 
 /**
- * Chi sta con chi, e chi contro. Ogni fazione è un'isola coi suoi dentro; le linee sono gli altri rapporti. Un clic su
- * un nome tiene accesi solo i suoi, e dice quali sono.
+ * Mappa delle relazioni. Ogni fazione è un'isola che comprende i propri membri; le linee rappresentano gli altri
+ * rapporti. Un clic su un nome ne evidenzia le relazioni.
  */
 export function Rete({ p }: { p: Nucleo }) {
   const [centro, setCentro] = useState(""),
@@ -52,7 +52,7 @@ export function Rete({ p }: { p: Nucleo }) {
       .filter((n) => (soloFazioni ? n.tipo === "fazione" : TIPI.includes(n.tipo)))
       .map((n) => [n.file.path, n]),
   );
-  // La fazione di ognuno: la prima, se ne ha più d'una. Le altre restano linee.
+  // Fazione di riferimento: la prima indicata; le altre sono rappresentate da linee.
   const isola = new Map<string, string>();
   const presenti = new Set<Rapporto>();
   const tutti = unisci(
@@ -82,15 +82,16 @@ export function Rete({ p }: { p: Nucleo }) {
   const nota = note.get(centro),
     suoi = nota ? tutti.filter((x) => x.a === centro || x.b === centro) : [],
     base = piuLegate(tutti, m.quante);
-  // Se un suo rapporto è rimasto fuori dalla mappa, si disegnano solo i suoi: altrimenti nessuno si sposta.
+  // Se la mappa esclude alcune relazioni del nodo selezionato, sono disegnate solo le sue; altrimenti la disposizione
+  // resta invariata.
   const manca = suoi.some((x) => !base.includes(x.a) || !base.includes(x.b)),
     visti = manca ? [centro, ...piuLegate(suoi, m.quante).filter((x) => x !== centro)] : base,
     dentro = new Set(visti),
     archi = tutti.filter((x) => dentro.has(x.a) && dentro.has(x.b));
   const di = (id: string) => isola.get(id),
-    // Chi appartiene sta già dentro l'isola: la linea in più è solo rumore, se non dice altro.
+    // L'appartenenza all'isola è implicita; la linea è disegnata solo se ha un significato ulteriore.
     eDentro = (x: Arco) => !x.tono && x.nomi.length === 1 && (di(x.a) === x.b || di(x.b) === x.a);
-  // Il disegno costa: si rifà solo quando cambiano le note o le linee.
+  // La disposizione è ricalcolata solo al variare di note o relazioni.
   const chiave = `${m.w}|${visti.map((x) => `${x}<${di(x) ?? ""}`).join("|")}|${archi.map((x) => `${x.a}>${x.b}${x.tono}${x.nomi.length}`).join("|")}`;
   const { mappa, linee } = useMemo(() => {
     const mappa = disponi(visti, archi, di, m),
@@ -240,10 +241,10 @@ export function Rete({ p }: { p: Nucleo }) {
             </path>
           ))}
           {visti.map((id) => nodo(note.get(id)!))}
-          {/* Sopra a tutto: che rapporto è, solo per chi si è scelto. */}
+          {/* Etichette delle relazioni del nodo selezionato. */}
           {centro &&
             linee
-              // Fra due vicini non c'è posto: lo dice l'elenco sotto.
+              // Tra nodi vicini l'etichetta è omessa e riportata nell'elenco.
               .filter(({ x, c }) => tocca(x) && c.lunga > m.nome * 1.3)
               .map(({ x, c }) => (
                 <text

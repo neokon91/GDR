@@ -2,11 +2,11 @@
 import { punti, type Regole } from "./regole";
 import { numero, type Dati } from "./valori";
 
-/** I PE di un personaggio: quelli scritti, o almeno quelli che servono per il suo livello. */
+/** Punti esperienza indicati, o minimo previsto per il livello. */
 export function peDi(regole: Regole, gioco: Dati): number {
   return punti(gioco.pe) ?? regole.crescita[(numero(gioco.livello) ?? 1) - 1] ?? 0;
 }
-/** Il livello a cui può arrivare, se è più alto del suo; 0 se deve ancora aspettare. */
+/** Livello raggiungibile, se superiore all'attuale; altrimenti 0. */
 export function puoSalire(regole: Regole, gioco: Dati): number {
   const livello = numero(gioco.livello),
     pe = punti(gioco.pe);

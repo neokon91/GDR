@@ -1,4 +1,4 @@
-// Armi, armature, strumenti, veicoli e il resto che si compra.
+// Armi, armature, strumenti, veicoli e altro equipaggiamento.
 import { nome, numero, parole, prosa, righe } from "./fonte.mjs";
 
 const costo = (c) =>
@@ -32,7 +32,7 @@ export function equipaggiamento(o) {
             .join(", "),
     ),
   ].join(", ");
-  // Quello che la nota avrà come valore di gioco non si ripete nel testo.
+  // I dati presenti come valori di gioco non sono ripetuti nel testo.
   const ca = o.categoria === "armature" ? classeArmatura(o) : o.classe_armatura;
   const veicolo = o.velocita || o.equipaggio || o.capacita_trasporto;
   const dati = righe([

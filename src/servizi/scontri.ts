@@ -12,7 +12,7 @@ import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Chi può stare in uno scontro coi suoi numeri. */
+/** Tipi di nota utilizzabili come partecipanti. */
 const CHI = new Set<IdTipo>(["creatura", "personaggio"]);
 
 export class Scontri {
@@ -32,7 +32,7 @@ export class Scontri {
     await this.p.note.apri(f);
   }
 
-  /** Chi sta contro il gruppo, quanti sono e quanto valgono. */
+  /** Avversari, quantità e valore. */
   avversari(path: string, cc: Combattente[]) {
     const { note, indice, reputazione, config, qui, contenuti } = this.p,
       regole = config.modulo?.regole ?? SENZA_REGOLE;
@@ -44,7 +44,7 @@ export class Scontri {
       return amico ? [] : [{ c, nota, vale: valgono(regole, gioco), quanti: inMedia(c.quanti) }];
     });
   }
-  /** Gli scontri ancora da giocare: prima quelli della sessione o dei suoi luoghi, poi gli altri. */
+  /** Scontri da giocare, con priorità a quelli della sessione e dei suoi luoghi. */
   pronti(sessione: Nota): Nota[] {
     const vicini = new Set(this.p.indice.legami(sessione).flatMap((l) => (l.altra ? [l.altra.file.path] : [])));
     const vicino = (n: Nota) =>
@@ -56,7 +56,7 @@ export class Scontri {
       .sort((a, b) => Number(vicino(b)) - Number(vicino(a)) || b.file.stat.mtime - a.file.stat.mtime)
       .slice(0, 6);
   }
-  /** Com'è finito resta nello scontro, e una riga lo ricorda nella sessione in cui si è giocato. */
+  /** L'esito è registrato nello scontro e nella sessione. */
   async finito(n: Nota, esito: string) {
     const sessione = this.p.indice
       .legami(n)
@@ -67,7 +67,7 @@ export class Scontri {
       if (sessione) await this.p.sessioni.annota(sessione, `${esito} ([[${n.nome}]])`);
     });
   }
-  /** Porta in Atlas uno scontro senza aprirne la nota. */
+  /** Trasferisce uno scontro ad Atlas senza aprirne la nota. */
   async inAtlas(n: Nota) {
     const dati = bloccoSano(await this.p.app.vault.cachedRead(n.file), "scontro");
     const cc = combattenti(dati);
@@ -75,7 +75,10 @@ export class Scontri {
     else await this.p.note.apri(n.file);
   }
 
-  /** Chi potrebbe essere, mentre si scrive: «capitano dei banditi» trova «Capo dei Banditi». Il mondo viene prima. */
+  /**
+   * Suggerimenti durante la digitazione, con priorità alle note del mondo. «Capitano dei banditi» corrisponde a «Capo
+   * dei Banditi».
+   */
   simili(scritto: string): string[] {
     const { nome, quanti } = leggiQuanti(scritto);
     const nomi = [
@@ -86,10 +89,10 @@ export class Scontri {
     if (giusti.some((n) => piano(n) === piano(nome))) return [];
     return giusti.slice(0, 5).map((n) => (quanti === "1" ? n : `${n} x${quanti}`));
   }
-  /** Un nome scritto a mano: se il mondo o il catalogo ce l'hanno, porta con sé i suoi numeri. */
+  /** Risolve un nome digitato in una nota o voce del catalogo. */
   async schieraScritto(path: string, scritto: string) {
     const intero = piano(scritto.trim()),
-      // «Sette Occhi» può essere un nome: se c'è già una nota che si chiama così, è lei.
+      // Una nota omonima prevale sull'interpretazione come quantità: «Sette Occhi».
       { nome, quanti } = [...CHI].some((t) => this.p.indice.diTipo(t).some((n) => piano(n.nome) === intero))
         ? { nome: scritto.trim(), quanti: "1" }
         : leggiQuanti(scritto);
@@ -98,7 +101,7 @@ export class Scontri {
     const voce = this.p.contenuti.voci().find((v) => CHI.has(v.tipo) && uguale(v));
     const intesa = this.p.indice.intesa(nome, CHI);
     const nota = intesa && (uguale(intesa) || !voce) ? intesa : null;
-    // «scheletri x4»: sono quattro di uno che si conosce al singolare.
+    // Riconosce la forma singolare: «scheletri x4».
     if (!nota && !voce && quanti !== "1") {
       const uno = (x: { nome: string }) => alPlurale(x.nome, nome);
       const sua = [...CHI].flatMap((t) => this.p.indice.diTipo(t)).find((n) => uno(n) && !n.altrui);
@@ -109,14 +112,14 @@ export class Scontri {
     if (nota) await this.schieraNota(path, nota, quanti);
     else await this.entra(path, voce ? { nome: voce.nome, quanti, voce: voce.id } : { nome, quanti });
   }
-  /** Una riga scritta a mano che non è nessuno diventa uno di quelli che ci somigliano. */
+  /** Sostituisce una riga non riconosciuta con una voce simile. */
   sostituisci(path: string, i: number, scritto: string) {
     return this.p.annulla.insieme(async () => {
       await this.p.note.cambiaBlocco(path, "scontro", (d) => void d.deleteIn(["combattenti", i]));
       await this.schieraScritto(path, scritto);
     });
   }
-  /** Un avversario inventato che il gioco non conosce diventa una creatura, da riempire coi suoi numeri. */
+  /** Crea una nota Creatura per un avversario non riconosciuto. */
   nasce(path: string, c: { i: number; nome: string; quanti: string }) {
     const crea = async (nome: string) => {
       const pulito = nomeFile(nome);
@@ -130,7 +133,7 @@ export class Scontri {
             d.createNode({ nome: f.basename, quanti: c.quanti, nota: this.p.note.link(f, path) }),
           );
         });
-        // Chi la crea da qui ne cerca subito i valori, non la descrizione.
+        // Apre la nota sulla sezione delle statistiche.
         if (this.p.dati.gioco) {
           this.p.schermo.linguette.set(f.path, "Statistiche");
           this.p.schermo.aperte.add(f.path);
@@ -143,7 +146,7 @@ export class Scontri {
     if (c.quanti === "1") void crea(nome);
     else new Domanda(this.p.app, "Nome al singolare", "Es. Lupo", "Crea", (t) => void crea(t), nome).open();
   }
-  /** Chiede chi schierare, dal mondo o dal catalogo. */
+  /** Selezione di un partecipante dal mondo o dal catalogo. */
   scegliChi(path: string) {
     const schiera = (v: Nota | Voce | string) => {
       if (typeof v === "string") return this.schieraScritto(path, v);

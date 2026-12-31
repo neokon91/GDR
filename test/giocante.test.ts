@@ -10,7 +10,7 @@ test("quello che manca a un giocante si ricava, quello che c'è non si tocca", (
   assert.deepEqual(ricava(regole, { ...tullia, ca: 18, iniziativa: 0 }), { pf_max: 25, pf: 25, bc: 2 });
   assert.equal(ricava(regole, { ...tullia, pf: 9 }).pf, undefined);
   assert.equal(ricava(regole, { ...tullia, pf_max: 30 }).pf, 30);
-  // Due classi: i dadi vita sono diversi, i PF li sa chi gioca.
+  // Con due classi i dadi vita differiscono e i punti ferita non sono calcolati.
   assert.equal("pf_max" in ricava(regole, { ...tullia, classe: "guerriero 2, mago 1" }), false);
   assert.deepEqual(ricava(SENZA_REGOLE, tullia), {});
 });

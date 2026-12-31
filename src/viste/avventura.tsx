@@ -9,9 +9,9 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, ConLink, Icona, LinkNota, AltreAzioni } from "./comuni";
 
-/** Le sessioni in vista: quelle di una campagna lunga spingerebbero giù tutto il resto. */
+/** Numero di sessioni mostrate. */
 const ULTIME = 4;
-/** Che cosa lascia dietro di sé quello che è appena finito: si legge al tavolo, e può diventare un fatto del mondo. */
+/** Conseguenze di una missione o avventura conclusa, convertibili in evento. */
 export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: unknown; annota?: (t: string) => void }) {
   const { p, nota, frase, note, annota } = props,
     nati = p.avventure.nati(nota);
@@ -50,7 +50,7 @@ export function Effetto(props: { p: Nucleo; nota: Nota; frase: string; note?: un
   );
 }
 
-/** Nella nota di un'avventura: a che punto è, le sue missioni, le sessioni giocate, e come finisce. */
+/** Avanzamento di un'avventura: missioni, sessioni, conclusione. */
 export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
   const [chiude, setChiude] = useState(false);
   const { avventure, config } = p,
@@ -194,7 +194,7 @@ export function PannelloAvventura({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Nella Home: l'avventura in corso e a che punto è. */
+/** Avventura attiva nella Home. */
 export function InCorso({ p }: { p: Nucleo }) {
   const tutte = p.avventure.inCorso();
   if (!tutte.length) return null;

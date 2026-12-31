@@ -9,16 +9,19 @@ import { lista, numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Le relazioni che raccontano una storia. Dove si trova e chi frequenta cambia di continuo, e lo dicono gli appunti. */
+/**
+ * Relazioni registrate nello storico. Posizione e frequentazioni sono escluse, perché cambiano spesso e sono riportate
+ * negli appunti.
+ */
 const DI_RILIEVO: IdRelazione[] = ["fa_parte_di", "serve", "guida", "deve_a", "ama", "nemico_di", "ha_tradito"];
 
 export type Tappa = {
-  /** Nessuna: è successo prima delle sessioni, o la sua sessione non c'è più. */
+  /** Assente per gli eventi precedenti alle sessioni o relativi a sessioni eliminate. */
   sessione: Nota | null;
-  /** Null quando per quella sessione non si è segnato chi c'era. */
+  /** `null` se le presenze della sessione non sono indicate. */
   presente: boolean | null;
   cambi: string[];
-  /** Gli appunti e le scene che lo nominano. */
+  /** Appunti e scene che citano il personaggio. */
   righe: string[];
 };
 export type Percorso = { tappe: Tappa[]; presenze: number; segnate: number };
@@ -26,12 +29,12 @@ export type Percorso = { tappe: Tappa[]; presenze: number; segnate: number };
 export class Percorsi {
   constructor(private p: Nucleo) {}
 
-  /** Se di questa nota si tiene il conto: un giocante, da quando esiste una sessione. */
+  /** Indica se la nota ha uno storico: personaggi giocanti, in presenza di sessioni. */
   private segue = (fm: Dati): boolean => fm.tipo === "personaggio" && fm.genere === "giocante";
 
   /**
-   * La sessione a cui appartiene ciò che succede adesso. Quella appena preparata, in cui non è ancora successo niente, non
-   * lo è: chi sale di livello fra una serata e l'altra lo deve alla precedente.
+   * Sessione a cui attribuire le modifiche. Una sessione preparata e non iniziata è esclusa: le variazioni tra due
+   * sessioni appartengono alla precedente.
    */
   private async adesso(): Promise<Nota | null> {
     const ss = this.p.indice
@@ -48,7 +51,9 @@ export class Percorsi {
     return cominciata ? ultima : prima;
   }
 
-  /** Da chiamare prima di scrivere in una nota: torna chi aggiunge le righe, o null se non ce n'è bisogno. */
+  /**
+   * Da invocare prima di una scrittura; restituisce la funzione che aggiorna lo storico, o `null` se non necessaria.
+   */
   async osserva(path: string): Promise<((prima: Dati, dopo: Dati) => void) | null> {
     const n = this.p.indice.nota(path);
     if (!n || !this.segue({ ...n.fm, tipo: n.tipo })) return null;
@@ -62,7 +67,7 @@ export class Percorsi {
         .map((r) => ({ id: r.id, nome: nomeDa(r, "personaggio", false) }));
     return (prima, dopo) => {
       if (!this.segue(prima) || !this.segue(dopo)) return;
-      // Chi corregge lo storico a mano ha già detto che cosa vuole.
+      // Le modifiche manuali allo storico non sono elaborate.
       if (JSON.stringify(prima.storico) !== JSON.stringify(dopo.storico)) return;
       const nuovi = cambi(prima, dopo, livello, legami);
       if (!nuovi.length) return;
@@ -71,7 +76,7 @@ export class Percorsi {
       else delete dopo.storico;
     };
   }
-  /** Una cosa da ricordare, scritta da chi conduce, nella sessione di adesso. */
+  /** Annotazione del master nella sessione corrente. */
   async annota(n: Nota, t: string) {
     const s = await this.adesso(),
       riga = t.trim();
@@ -81,7 +86,7 @@ export class Percorsi {
     });
   }
 
-  /** Il bottino diviso prima che si tenesse lo storico: lo dicono lo scontro o la missione, con chi l'ha preso. */
+  /** Oggetti assegnati prima dell'introduzione dello storico, ricavati dallo scontro o dalla missione. */
   private bottino(n: Nota): { sessione: Nota; testo: string }[] {
     const { indice, note, qui } = this.p,
       out: { sessione: Nota; testo: string }[] = [];
@@ -96,7 +101,7 @@ export class Percorsi {
     return out;
   }
 
-  /** Quello che il giocatore sa già: i suoi livelli e i suoi oggetti. Stato, legami e ricordi restano a chi conduce. */
+  /** Dati visibili al giocatore: livelli e oggetti. Stato, relazioni e annotazioni sono riservati. */
   async perChiLoGioca(n: Nota): Promise<{ sessione: string; cambi: string[] }[]> {
     const suoi = (await this.di(n)).tappe.map((t) => ({
       sessione: t.sessione?.nome ?? "",
@@ -105,7 +110,7 @@ export class Percorsi {
     return suoi.filter((t) => t.sessione && t.cambi.length);
   }
 
-  /** Tutto il percorso, dalla sessione più recente. */
+  /** Storico completo, dalla sessione più recente. */
   async di(n: Nota): Promise<Percorso> {
     const { indice, note, sessioni, chiusure } = this.p;
     const ss = indice.alTavolo("sessione").sort((a, b) => (numero(b.fm.numero) ?? 0) - (numero(a.fm.numero) ?? 0));

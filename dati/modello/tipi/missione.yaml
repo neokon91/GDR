@@ -1,5 +1,6 @@
-# Una missione è anche una missione di Atlas VTT, della campagna che si chiama come il mondo: `status`, `kind` e
-# `rewards` sono le sue parole. Nasce nascosta: i giocatori non la vedono finché non lo dici tu.
+# La nota è anche una missione di Atlas VTT, nella campagna con il nome del mondo: `status`, `kind` e `rewards` sono le
+# proprietà previste da Atlas.
+# Alla creazione non è visibile ai giocatori.
 nome: Missione
 icona: scroll-text
 cartella: Missioni

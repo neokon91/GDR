@@ -5,11 +5,11 @@ import type Nucleo from "../main";
 
 const AVVISO = 5 * 60_000;
 export class TempoReale {
-  /** Di chi si è già detto che sta per finire, o che è finito. */
+  /** Conti alla rovescia già notificati. */
   private detti = new Set<string>();
   constructor(private p: Nucleo) {}
 
-  /** Quello che è finito a Obsidian chiuso si legge nella sessione: non si ripete a ogni avvio. */
+  /** I conti scaduti a Obsidian chiuso sono mostrati nella sessione, senza notifica. */
   riprendi() {
     for (const r of this.tutti()) if (r.fino !== null && r.fino <= Date.now()) this.detti.add(`${r.id}!`);
   }
@@ -35,7 +35,7 @@ export class TempoReale {
       ),
     );
   }
-  /** Ogni secondo: avvisa una volta quando manca poco, e una quando è finito. */
+  /** Verifica ogni secondo, con una notifica in prossimità della scadenza e una al termine. */
   guarda() {
     for (const r of this.tutti()) {
       if (r.fino === null) continue;

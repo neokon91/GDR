@@ -6,7 +6,7 @@ import type Nucleo from "../main";
 import { Icona, LinkNota, Sezione, useMondo } from "../viste/comuni";
 import { FinestraMazzo } from "./mazzo";
 
-/** Tutto quello che esce verso i giocatori, in un posto solo: il sito, le pagine personali, lo schermo, la chat, la carta. */
+/** Punto di accesso a sito, pagine personali, secondo schermo, messaggi e stampe. */
 export class FinestraGiocatori extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);

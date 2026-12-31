@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { Icona } from "../viste/comuni";
 
-/** Per chi è il libro, e quali parti del mondo ci entrano. */
+/** Destinatari e contenuto del libro del mondo. */
 export class FinestraLibro extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);

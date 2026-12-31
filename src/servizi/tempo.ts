@@ -28,7 +28,7 @@ import type { IdRelazione } from "../cuore/entita";
 import { conMotivo } from "../cuore/modello";
 import type { Legame, Nota } from "./indice";
 
-/** Chi ha avuto un posto: chi guidava una fazione, chi controllava un luogo. */
+/** Titolare di una carica o di un controllo nel tempo. */
 export type Carica = { nota: Nota; arco: Arco; periodo: Periodo; legame: Legame };
 export type NotaDatata = Nota & { data: string; scade: boolean; cosa?: string; campo?: string; anni?: number };
 
@@ -38,12 +38,12 @@ export class Tempo {
     return this.p.config.calendario;
   }
 
-  /** Oggi, contato in giorni; null finché nessuno l'ha detto. */
+  /** Data corrente in giorni; `null` se non impostata. */
   oggi(): number | null {
     const d = leggiData(this.c, this.p.dati.oggi);
     return d?.precisione === "giorno" ? d.giorno : null;
   }
-  /** Dice che giorno è. False se la data non è di questo calendario. */
+  /** Imposta la data corrente. `false` se non è valida per il calendario. */
   async decidi(scritta: string): Promise<boolean> {
     const d = leggiData(this.c, conAnno(this.c, scritta, this.oggi()));
     if (d?.precisione !== "giorno") return false;
@@ -52,20 +52,20 @@ export class Tempo {
     await this.p.salva();
     return true;
   }
-  /** La data di una nota, con l'anno se non l'ha scritto. */
+  /** Data di una nota, completata con l'anno se omesso. */
   conAnno(scritta: string, campo: string): string {
     return conAnno(this.c, scritta, this.oggi(), campo === "entro");
   }
-  /** Se è una data di questo calendario. */
+  /** Indica se il testo è una data valida del calendario. */
   riconosce(scritta: string): boolean {
     return leggiData(this.c, scritta) !== null;
   }
-  /** Una data scritta bene, coi mesi di questo mondo e intorno all'anno in corso. */
+  /** Esempio di data valida, nel calendario del mondo e vicina all'anno corrente. */
   esempio(): string {
     const anno = /-?\d+$/.exec(this.p.dati.oggi)?.[0] ?? "1021";
     return `12 ${this.c.mesi[Math.min(2, this.c.mesi.length - 1)]!.nome} ${anno}`;
   }
-  /** «fra 3 giorni»; vuoto se la data non si riconosce, o se non si sa che giorno è. */
+  /** Formato: «fra 3 giorni»; vuoto se la data non è valida o manca quella corrente. */
   quanto(scritta: string): string {
     const d = leggiData(this.c, scritta);
     const oggi = this.oggi();
@@ -79,7 +79,7 @@ export class Tempo {
     const giorno = this.oggi();
     return giorno === null ? null : ({ giorno, precisione: "giorno" } as const);
   }
-  /** Gli anni di qualcuno o di qualcosa, e se sono finiti; vuoto se non si può dire. */
+  /** Età o durata, con l'indicazione della conclusione; vuoto se non determinabile. */
   anni(n: Nota): { quanti: string; finito: boolean } | null {
     const a = this.arco(n),
       quanti = eta(this.c, a, this.adessoData);
@@ -89,7 +89,7 @@ export class Tempo {
       finito: !!a.fine && (!this.adessoData || a.fine.giorno <= this.adessoData.giorno),
     };
   }
-  /** Inizi e fini come momenti della cronologia: una nascita, una fondazione. I tipi che hanno già una data ci sono da sé. */
+  /** Date di inizio e fine da includere nella cronologia. I tipi con una data propria sono già compresi. */
   vite(): NotaDatata[] {
     return this.p.indice.tutte().flatMap((n) => {
       const t = this.p.config.tipo(n.tipo);
@@ -102,7 +102,7 @@ export class Tempo {
       });
     });
   }
-  /** Chi ha avuto questo posto, dal primo: `guida` per una fazione, `controlla` per un luogo. */
+  /** Titolari in ordine cronologico: `guida` per una fazione, `controlla` per un luogo. */
   cariche(n: Nota, relazione: IdRelazione): Carica[] {
     const giorno = (x: Carica) =>
       leggiData(this.c, x.periodo.dal)?.giorno ?? leggiData(this.c, x.periodo.al)?.giorno ?? Infinity;
@@ -115,7 +115,7 @@ export class Tempo {
       )
       .sort((a, b) => Number(b.legame.finito) - Number(a.legame.finito) || giorno(a) - giorno(b));
   }
-  /** Da oggi il posto è di un altro: chi c'era finisce, chi arriva comincia. */
+  /** Registra un passaggio di carica alla data corrente. */
   async subentra(n: Nota, relazione: IdRelazione, chi: Nota) {
     const r = this.p.config.modello.relazioni.find((x) => x.id === relazione);
     if (!r) return;
@@ -127,7 +127,7 @@ export class Tempo {
       prima = this.cariche(n, relazione).filter((x) => !x.legame.finito);
     await this.p.annulla.insieme(async () => {
       for (const x of prima) {
-        // Chi è morto prima ha finito quel giorno, non quando si trova il successore.
+        // Se il titolare precedente è morto, la fine corrisponde alla data di morte.
         const vita = this.p.config.tipo(x.nota.tipo)?.vita,
           fine = x.arco.fine && this.adessoData && x.arco.fine.giorno < this.adessoData.giorno && vita;
         await this.p.legami.motiva(x.legame, chiudi(x.legame.motivo, fine ? testo(x.nota.fm[fine.fine]) : oggi));
@@ -137,29 +137,32 @@ export class Tempo {
       });
     });
   }
-  /** Un luogo e i posti in cui sta, dal più vicino. */
+  /** Luogo e luoghi che lo contengono, dal più vicino. */
   private attornoA(luogo: Nota): Nota[] {
     const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
     return [luogo, ...(r ? this.p.indice.catena(luogo, r) : [])];
   }
-  /** Tutti quelli che hanno controllato un luogo, o un posto in cui sta, più piccolo di `fino`. */
+  /** Controllo di un luogo o dei luoghi che lo contengono, di dimensione inferiore a `fino`. */
   padroni = (luogo: Nota, fino: Nota): Carica[] => this.padroniPerPosto(luogo, fino).flat();
   private padroniPerPosto(luogo: Nota, fino: Nota): Carica[][] {
     const giro = this.attornoA(luogo),
       k = giro.findIndex((x) => x.file === fino.file);
     return (k < 0 ? giro : giro.slice(0, k)).map((x) => this.cariche(x, "controlla"));
   }
-  /** Chi controllava un luogo in una data; senza data, adesso. Una città senza padrone segue la sua contea. */
+  /**
+   * Controllo di un luogo a una data, o a quella corrente. In assenza di un controllo diretto vale quello del luogo
+   * superiore.
+   */
   padrone(luogo: Nota, fino: Nota, d: Data | null): Nota | null {
     if (d && esisteva(this.c, this.arco(luogo), d) === "no") return null;
     for (const chi of this.padroniPerPosto(luogo, fino)) {
-      // Se in quell'anno sono stati in due, vale l'ultimo arrivato.
+      // Con più titolari nello stesso anno prevale l'ultimo.
       const uno = (d ? inCarica(this.c, chi, d) : chi.filter((x) => !x.legame.finito)).at(-1);
       if (uno) return uno.nota;
     }
     return null;
   }
-  /** Le date in cui un luogo nasce, finisce o cambia padrone. */
+  /** Date di fondazione, fine e cambio di controllo di un luogo. */
   passaggi(luogo: Nota, fino: Nota): Data[] {
     const a = this.arco(luogo);
     return [
@@ -168,7 +171,7 @@ export class Tempo {
       ...this.padroni(luogo, fino).flatMap((x) => [leggiData(this.c, x.periodo.dal), leggiData(this.c, x.periodo.al)]),
     ].filter((d): d is Data => !!d);
   }
-  /** Il mondo in una certa data: chi c'era, quanti anni aveva, chi guidava che cosa. */
+  /** Stato del mondo a una data: persone, età, cariche. */
   nel(d: Data) {
     const senza = new Map<string, number>(),
       vivi = (tipo: string) =>
@@ -189,7 +192,7 @@ export class Tempo {
         anni: anni(this.c, this.arco(nota).inizio, d),
         guida: inCarica(this.c, this.cariche(nota, "guida"), d),
       }))
-      // Una fazione senza date né guida nota a quel tempo non dice niente.
+      // Le fazioni prive di date e di guida nota sono omesse.
       .filter((x) => x.anni !== null || x.guida.length);
     const personaggi = vecchi(vivi("personaggio")),
       luoghi = vecchi(vivi("luogo")).map((x) => ({
@@ -199,7 +202,7 @@ export class Tempo {
       epoche = vivi("epoca").map((x) => x.nota);
     return { epoche, fazioni: vecchi(fazioni), personaggi, luoghi, senza };
   }
-  /** Le date che si contraddicono: in tutto il mondo, o solo quelle che toccano una nota. */
+  /** Date in contraddizione, per l'intero mondo o per una nota. */
   dubbi(di?: Nota): (Dubbio<Nota & Datata> & { chiave: string })[] {
     const tutte = new Map<string, Nota & Datata>(),
       carta = (n: Nota) => {
@@ -235,46 +238,48 @@ export class Tempo {
       .map((d) => ({ ...d, chiave: [...d.note.map((n) => n.file.path), d.testo].join("|") }))
       .filter((d) => !this.p.dati.dateBuone.includes(d.chiave));
   }
-  /** Va bene così: è un non morto, un viaggio nel tempo, una leggenda. */
+  /** Ignora un'incongruenza confermata dall'utente. */
   async vaBene(chiave: string) {
     this.p.dati.dateBuone = [...this.p.dati.dateBuone, chiave];
     await this.p.salva();
   }
 
-  /** Se a oggi è già cominciata: di un anno intero basta il primo giorno. Senza un oggi non si sa, e allora sì. */
+  /**
+   * Indica se la data è iniziata; per una data parziale vale il primo giorno. `true` in assenza della data corrente.
+   */
   successo(scritta: string): boolean {
     const d = leggiData(this.c, scritta),
       oggi = this.oggi();
     return !!d && (oggi === null || d.giorno <= oggi);
   }
-  /** Se è già passata. Una data che non si riconosce, o senza un oggi, vale come passata: chi scrive «fino a» parla di prima. */
+  /** Indica se la data è trascorsa; `true` se non riconosciuta o in assenza della data corrente. */
   passata(scritta: string): boolean {
     const d = leggiData(this.c, scritta),
       oggi = this.oggi();
     return !d || oggi === null || d.giorno <= oggi;
   }
 
-  /** Come si data una cosa che succede adesso: il giorno nel mondo, o la sessione se non si sa. */
+  /** Riferimento temporale di un nuovo evento: data del mondo o sessione. */
   adesso(): string {
     return this.p.dati.oggi || this.p.indice.ultimaSessione()?.nome || "";
   }
-  /** Quanti giorni mancano perché nel mondo sia questa data; 0 se ci si è già, o se non si sa. */
+  /** Giorni mancanti alla data indicata; 0 se trascorsa o non determinabile. */
   mancano(scritta: string): number {
     const d = leggiData(this.c, scritta),
       oggi = this.oggi();
     return d?.precisione === "giorno" && oggi !== null ? Math.max(0, d.giorno - oggi) : 0;
   }
-  /** `giorni`: quanti proporne, e `perche`. */
+  /** `giorni`: durata proposta. `perche`: motivazione. */
   chiedi(giorni = 1, perche = "") {
     new FinestraTempo(this.p, giorni, perche).open();
   }
-  /** Che cosa succederebbe: non scrive niente. */
+  /** Anteprima degli effetti, senza scritture. */
   prova(giorni: number): Passaggio<NotaDatata> | null {
     const oggi = this.oggi();
     if (oggi === null) return null;
-    // Il tempo del mondo passa una volta sola: dove un'altra campagna è già stata, gli orologi si sono già mossi.
+    // Gli orologi del mondo non avanzano per i giorni già trascorsi in un'altra campagna.
     const vissuto = this.vissuto() ?? oggi;
-    // Una missione chiusa non scade, una sessione non accade: contano solo le cose ancora in ballo.
+    // Sono considerate solo le note attive: missioni aperte e scadenze non soddisfatte.
     const chiusa = (n: Nota) => n.tipo === "sessione" || ["done", "failed"].includes(testo(n.fm.status));
     const datate = new Map<string, NotaDatata>(this.p.indice.nelTempo().map((n) => [n.file.path, n]));
     for (const { nota } of this.p.indice.orologi())
@@ -301,16 +306,16 @@ export class Tempo {
       obiettivi: [...tutto.obiettivi.filter((o) => nostre(o.nota)), ...mondo.obiettivi],
     };
   }
-  /** Il giorno a cui è già arrivata un'altra campagna, se è dopo oggi. */
+  /** Data raggiunta da un'altra campagna, se successiva a quella corrente. */
   vissuto(): number | null {
     const oggi = this.oggi();
     return oggi === null ? null : (this.p.campagne.oltre(oggi)[0]?.giorno ?? null);
   }
-  /** La data da segnare su un orologio: per il mondo, il giorno della campagna più avanti. */
+  /** Data di riferimento di un orologio; per il mondo, quella della campagna più avanzata. */
   segno(n: Nota): string {
     return lista(n.fm.campagna).length ? this.p.dati.oggi : this.p.campagne.finDove();
   }
-  /** Passano i giorni: si spostano la data e gli orologi. Torna il racconto. */
+  /** Avanza la data e gli orologi. Restituisce il resoconto. */
   async passa(giorni: number): Promise<string[]> {
     const oggi = this.oggi();
     const p = this.prova(giorni);
@@ -335,7 +340,7 @@ export class Tempo {
     await this.p.salva();
     return racconta(this.c, p);
   }
-  /** Il racconto nelle note dell'ultima sessione, così non si perde. */
+  /** Aggiunge il resoconto alle note dell'ultima sessione. */
   async annota(righe: string[], giorni: number) {
     const s = this.p.indice.ultimaSessione();
     if (!s || !righe.length) return;
@@ -346,7 +351,7 @@ export class Tempo {
     new Notice(`Scritto negli appunti di «${s.nome}».`);
   }
 
-  /** I rifugi col mantenimento a scadenza, e il giorno del prossimo pagamento. */
+  /** Rifugi con mantenimento periodico e data del pagamento successivo. */
   daPagare(): { nota: Nota; giorno: number; data: string; detto: string }[] {
     const oggi = this.oggi();
     return this.p.indice.alTavolo("luogo").flatMap((nota) => {
@@ -361,14 +366,14 @@ export class Tempo {
   }
 
   // --- Orologi ---
-  /** Quelli da tenere d'occhio. A fine sessione anche i compiuti da cui non è ancora nato niente. */
+  /** Orologi da mostrare. A fine sessione comprende quelli completati e privi di conseguenze. */
   daSeguire(ancheCompiuti = false) {
     const conSeguito = (n: Nota) => this.p.indice.legami(n).some((l) => l.relazione.id === "causa" && !l.inversa);
     return this.p.indice
       .orologi()
       .filter(({ nota, orologio: o }) => inCorso(o) || (ancheCompiuti && compiuto(o) && !conSeguito(nota)));
   }
-  /** Avanti o indietro di un passo, a mano. */
+  /** Modifica manuale di un passo. */
   async muovi(n: Nota, verso: 1 | -1) {
     await this.cambia(n, (fm) => {
       const o = leggiOrologio(fm);
@@ -377,7 +382,7 @@ export class Tempo {
       if (o.ogni && this.p.dati.oggi) fm.mosso_il = this.segno(n);
     });
   }
-  /** Quanti passi: 0 toglie l'orologio, ma i presagi scritti restano nella nota. */
+  /** Imposta il numero di passi; 0 rimuove l'orologio e conserva i presagi. */
   async passi(n: Nota, totali: number) {
     await this.cambia(n, (fm) => {
       const giusti = Math.min(MASSIMO, Math.max(0, Math.floor(totali)));
@@ -399,7 +404,7 @@ export class Tempo {
       else delete fm.presagi;
     });
   }
-  /** Ogni quanti giorni avanza da solo; 0 per muoverlo solo a mano. */
+  /** Intervallo di avanzamento automatico in giorni; 0 per l'avanzamento manuale. */
   async ogni(n: Nota, giorni: number) {
     await this.cambia(n, (fm) => {
       if (giorni > 0) {
@@ -411,7 +416,7 @@ export class Tempo {
       }
     });
   }
-  /** I personaggi l'hanno fermato, o riparte. */
+  /** Interrompe o riprende l'orologio. */
   async ferma(n: Nota, si: boolean) {
     await this.cambia(n, (fm) => {
       if (si) fm.fermato = true;
@@ -428,7 +433,7 @@ export class Tempo {
       fai,
     ).open();
   }
-  /** Da quello che è successo ne nasce un altro, già collegato. */
+  /** Crea un nuovo evento collegato all'orologio completato. */
   async conseguenza(n: Nota, nome: string) {
     const f = await this.p.note.crea("evento", nome, { quando: this.p.dati.oggi });
     if (!f) return;

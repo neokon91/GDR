@@ -14,7 +14,7 @@ export type Riepilogo = {
   inScena: Persona[];
   indizi: { nome: string; dice: string; dove: string }[];
   missioni: { nome: string; righe: string[] }[];
-  /** Quello che si muove da solo: orologi, ritorsioni, obiettivi. */
+  /** Elementi in evoluzione: orologi, ritorsioni, obiettivi. */
   muove: { nome: string; cosa: string }[];
   scontri: { nome: string; chi: string }[];
   gruppo: Persona[];
@@ -65,12 +65,12 @@ export function riepilogo(r: Riepilogo): string {
   return foglio(r.titolo, [r.mondo, r.quando], corpo);
 }
 
-/** Un'avventura intera: si legge una volta per prepararsi, e si tiene davanti giocando. */
+/** Riepilogo completo di un'avventura. */
 export type Copione = {
   titolo: string;
   mondo: string;
   premessa: string;
-  /** Come comincia, che cosa c'è in gioco, che cosa c'è sotto. */
+  /** Introduzione, posta in gioco e retroscena. */
   trama: [string, string][];
   scene: { titolo: string; righe: [string, string][] }[];
   domande: string[];

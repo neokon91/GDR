@@ -14,17 +14,17 @@ before(
 after(() => o?.chiudi());
 const prova = (nome, fn) => test(nome, { timeout: 120000 }, fn);
 
-/** Le azioni secondarie stanno nel menu «⋯» più vicino. */
+/** Apre il menu «⋯» più vicino per le azioni secondarie. */
 const daMenu = async (dove, voce) => {
   await dove.locator(".gdr-altre").first().click();
   await o.pagina.locator(".menu-item", { hasText: voce }).first().click();
 };
-/** Apre una sezione, se è richiusa. */
+/** Apre una sezione richiusa. */
 const apriSezione = async (titolo) => {
   const b = o.qui(".gdr-ripiega", { hasText: titolo }).first();
   if ((await b.getAttribute("aria-expanded")) === "false") await b.click();
 };
-/** Quello che si aggiunge a una nota si cerca dietro «Aggiungi». */
+/** Seleziona un elemento dal menu «Aggiungi». */
 const aggiungiA = async (voce, dove = "") => {
   await o.qui(`${dove} .gdr-tutto`.trim()).first().click();
   await o.pagina.locator(".prompt-input").fill(voce);
@@ -41,7 +41,7 @@ prova("il primo avvio crea un mondo già collegato", async () => {
   await pagina.getByRole("button", { name: "Crea il mondo" }).or(pagina.locator(".gdr button.mod-cta")).first().click();
   await attendi(2000);
   assert.match(await leggi("Mondo/Astaria.md"), /in_breve: "?Un arcipelago conteso/);
-  // Luogo e personaggio ci sono già: il prossimo passo è scrivere.
+  // Luogo e personaggio sono già presenti: il passo successivo è la scrittura.
   assert.match(await pagina.locator(".gdr-primi-passi").innerText(), /2 di 5/);
   assert.match(
     await pagina.locator(".gdr-primi-passi li", { has: pagina.locator(".mod-cta") }).innerText(),
@@ -55,7 +55,7 @@ prova("la modalità app mette il menu del mondo al posto dei file, e si toglie s
   const { dentro, pagina, attendi } = o;
   const menu = pagina.locator(".gdr-naviga"),
     nastro = pagina.locator(".workspace-ribbon").first();
-  // Un mondo nuovo comincia già così.
+  // Impostazione predefinita dei mondi nuovi.
   assert.ok(await menu.isVisible());
   assert.ok(!(await nastro.isVisible()));
   await menu.locator(".gdr-ramo-menu button", { hasText: "Luoghi" }).click();
@@ -234,12 +234,12 @@ prova("dalla gestione del mondo una nota si crea, si completa e si collega senza
     /genere: gilda\nmetodi:\n\s+- .+\n---\n\n```gdr-scheda\n```\n\nTengono le chiavi di \[\[Molo Nuovo\]\]\./,
   );
   assert.ok((await dentro((n) => n.gestione.di(n.indice.nota("Fazioni/Compagnia del Molo.md")).quanto)) > prima);
-  // Il nome citato nel testo diventa una nota, e si va subito a compilarla.
+  // Un nome citato nel testo è convertito in nota e aperto in compilazione.
   await qui(".gdr-ramo-gestione", { hasText: "Nominate, da creare" }).click();
   await qui('select[aria-label="Crea Molo Nuovo come"]').selectOption("luogo");
   await attendi(1500);
   assert.match(await qui(".gdr-compila").innerText(), /Molo Nuovo/);
-  // Citata nel testo, senza legame: si sceglie dall'elenco.
+  // Nota citata e non collegata: relazione scelta dall'elenco.
   await qui(".gdr-ramo-gestione", { hasText: "Citate, da collegare" }).click();
   await qui(".gdr-colonna-note section", { hasText: "Compagnia del Molo" })
     .locator("button", { hasText: "Ha sede in" })
@@ -247,7 +247,7 @@ prova("dalla gestione del mondo una nota si crea, si completa e si collega senza
     .click();
   await attendi(1200);
   assert.match(await leggi("Fazioni/Compagnia del Molo.md"), /ha_sede_in:\n\s+- "\[\[Molo Nuovo\]\]"/);
-  // Più note insieme, e un solo passo per tornare indietro.
+  // Modifica multipla con un'unica operazione di annullamento.
   await qui(".gdr-ramo-gestione", { hasText: "Fazioni" }).first().click();
   await qui(".gdr-colonna-note button", { hasText: "Seleziona" }).click();
   await qui(".gdr-insieme button", { hasText: "Tutte" }).click();
@@ -306,10 +306,10 @@ prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra
   await attendi(1500);
   const pedine = await dentro((n) => n.atlas.api.tokens.list().map((t) => t.name));
   assert.deepEqual(pedine.sort(), ["Corsaro", "Corsaro", "Corsaro", "Voss"]);
-  // Dal menu di un token si apre la sua nota.
+  // Il menu di un token apre la relativa nota.
   await pagina.keyboard.press("Escape");
   const voce = pagina.getByText("Apri la nota", { exact: true }).last();
-  // Le pedine stanno attorno al punto toccato: si prova da più lati.
+  // I token sono distribuiti intorno al punto selezionato: sono provate più posizioni.
   for (const [x, y] of [
     [-20, -20],
     [20, -20],
@@ -334,7 +334,7 @@ prova("uno scontro finisce in Atlas con tutte le sue pedine, e la sessione sopra
   await regia.locator(".gdr-voce input").first().click();
   await attendi(900);
   assert.match(await o.leggi("Sessioni/Sessione 1.md"), /fatta: false/);
-  // Con D&D, quanto toglie un colpo a chi resiste: i punti ferita restano sul token.
+  // Calcolo dei danni con resistenze; i punti ferita restano sul token.
   await dentro(async (n) => {
     n.dati.gioco = "dnd55";
     await n.salva();
@@ -405,7 +405,7 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   await nota("Dogana");
   await qui(".gdr-schede button", { hasText: "Rapporti" }).click();
   await qui("button", { hasText: "Peggiora" }).click();
-  // Il cursore è già nella casella: si scrive e basta.
+  // Il cursore è già nel campo.
   await pagina.keyboard.type("avete forzato il blocco");
   await pagina.keyboard.press("Enter");
   await attendi(1200);
@@ -418,7 +418,7 @@ prova("chi incontri ti guarda come il suo gruppo, e il posto risponde al dado", 
   assert.match(await qui(".gdr-trattativa").innerText(), /la fretta[\s\S]*CD 15/);
   for (let i = 0; i < 2; i++) await qui(".gdr-trattativa button", { hasText: "Argomento sbagliato" }).click();
   assert.match(await qui(".gdr-trattativa").innerText(), /Finisce così: rifiuta/);
-  // Il gruppo è alla secca: il viaggio e le tabelle pescano da lì.
+  // Il gruppo è alla secca, da cui dipendono viaggio e tabelle.
   const posto = await dentro((n) => n.qui.giro().map((x) => x.nome));
   assert.ok(posto.length > 0, "si sa dove sta il gruppo");
   const generati = await dentro((n) => n.qui.generatori.map((g) => n.qui.genera(g).titolo));
@@ -448,7 +448,7 @@ prova("la scheda del gioco si riempie dal mondo, segue chi la riempie e rispetta
     });
   });
   await attendi(1500);
-  // Il mondo resta suo: il popolo non sa di essere un nano, se non nella riga del gioco.
+  // L'associazione alla specie compare solo nella riga del gioco.
   assert.doesNotMatch(await leggi("Popoli/Genti della pietra.md"), /scurovisione|velocita/);
   await nota("Orsa");
   await qui(".gdr-schede button", { hasText: "Statistiche" }).click();
@@ -477,7 +477,7 @@ prova("la scheda del gioco si riempie dal mondo, segue chi la riempie e rispetta
   await metti("Genti della pietra", "velocita", "6 m");
   await attendi(2500);
   assert.match(await leggi("Personaggi/Orsa.md"), /velocita: 12 m/);
-  // Senza più quel popolo, i suoi valori se ne vanno; quello scritto a mano resta.
+  // Rimosso il popolo, i valori derivati sono eliminati e quelli manuali conservati.
   await dentro(async (n) => {
     const x = n.indice.tutte().find((x) => x.nome === "Orsa");
     await n.legami.scollega(n.indice.legami(x).find((l) => l.relazione.id === "appartiene_a"));
@@ -506,7 +506,7 @@ prova("un segreto si scopre, una fine ha conseguenze, e nessuno dei due finisce 
   assert.match(await qui(".gdr-fondo").innerText(), /La Dogana chiude il porto/);
   await nota("Clelia");
   assert.match(await qui(".gdr-fondo").innerText(), /Conseguenze registrate[\s\S]*Dogana[\s\S]*resta senza una guida/);
-  // Un segreto non finisce mai nel sito, nemmeno il suo nome.
+  // Il sito non contiene i segreti, compreso il loro nome.
   assert.ok(!(await dentro((n) => n.sito.svelate().some((x) => x.tipo === "segreto"))));
   assert.equal(await pagina.locator(".modal").count(), 0);
 });
@@ -533,7 +533,7 @@ prova("gli assi si scelgono con un clic, e una mappa non porta via la nota", asy
   await attendi(1200);
   assert.match(await leggi("Personaggi/Mara.md"), /^coraggio: [1-5]$/m);
   assert.match(await leggi("Personaggi/Mara.md"), /^sincerita: 1$/m);
-  // Come fa Atlas: la scena nella scheda che si ha davanti.
+  // Comportamento di Atlas: la scena si apre nella scheda attiva.
   await dentro(async (n) => {
     for (const l of n.app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
     const f = n.app.vault.getFiles().find((x) => x.extension === "atlasmap");
@@ -577,7 +577,7 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   await attendi(900);
   assert.match(await leggi("Missioni/Chi ha spento il faro.md"), /avanzamento: 8/);
   await nota("Sessione 1");
-  // Aggiungere una scena non cancella gli altri che si sono fatti vivi.
+  // L'aggiunta di una scena conserva gli altri contatti.
   await dentro(
     (n) => (n.sessioni.siFannoVivi = () => n.sessioni.rapporti().map((r) => ({ ...r, scena: r.altra.nome }))),
   );
@@ -589,7 +589,7 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   await attendi(1200);
   assert.equal(await vivi.count(), 2);
   await linguetta("Chiudi");
-  // Una proposta non scrive niente; confermata, muove la fazione ed entra negli appunti.
+  // Una proposta non modifica le note; la conferma aggiorna la fazione e gli appunti.
   await qui("button", { hasText: "Proponi le mosse" }).click();
   await attendi(400);
   assert.doesNotMatch(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
@@ -617,7 +617,7 @@ prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
   await nota("Locanda");
   await qui(".gdr-generi button", { hasText: "edificio" }).click();
   await attendi(900);
-  // L'atmosfera è anche la citazione: si apre una volta sola. Tab porta alla domanda dopo.
+  // L'atmosfera è anche citazione e si apre una sola volta. Tab passa alla domanda successiva.
   await qui(".gdr-domande button", { hasText: "Che cosa si vede" }).click();
   await pagina.keyboard.type("Corde e sale");
   await pagina.keyboard.press("Tab");
@@ -628,7 +628,7 @@ prova("da una voce ne nasce un'altra, e si scrive rispondendo", async () => {
   const scritta = await leggi("Luoghi/Locanda.md");
   assert.match(scritta, /atmosfera: Corde e sale/);
   assert.match(scritta, /tensione: Manca un secchio/);
-  // Quello che vale nel paese vale anche nella locanda.
+  // La cultura del paese si applica anche alla locanda.
   assert.match(await qui(".gdr-eredita").innerText(), /Gente del sale[\s\S]*versare acqua/);
 });
 
@@ -638,7 +638,7 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
     n.note.crea("leggenda", "La sete lunga", { in_breve: "Cento giorni senza pozzo" }, "A Salina la contano a secchi."),
   );
   await attendi(1200);
-  // Col menu accanto i tipi non si ripetono nella Home.
+  // Con il menu laterale i tipi non sono ripetuti nella Home.
   await dentro((n) => n.apriHome());
   await attendi(500);
   const home = pagina.locator(".gdr-home");
@@ -646,7 +646,7 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
   await dentro((n) => n.interfaccia.cambia(false));
   await attendi(500);
   await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
-  // La locanda sta dentro il paese.
+  // La locanda appartiene al paese.
   assert.match(await home.locator(".gdr-sfoglia li li", { hasText: "Locanda" }).last().innerText(), /Si paga in acqua/);
   await home.locator(".gdr-famiglie button", { hasText: "Luoghi" }).click();
   assert.match(await home.innerText(), /Da continuare/);
@@ -659,11 +659,11 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
   await qui(".gdr-citate button", { hasText: "Salina" }).click();
   await attendi(1000);
   assert.match(await leggi("Leggende/La sete lunga.md"), /A \[\[Salina\]\] la contano/);
-  // «Crea»: nome, frase, tipo.
+  // «Crea»: nome, descrizione, tipo.
   await dentro((n) => n.finestraCrea());
   await pagina.locator(".gdr-crea input").first().fill("Legge del sale");
   await pagina.locator(".gdr-crea input").nth(1).fill("Chi versa acqua paga");
-  // I tipi di approfondimento si chiedono, e da lì in poi restano in elenco.
+  // I tipi di approfondimento, mostrati su richiesta, restano poi in elenco.
   await pagina.locator(".gdr-crea button", { hasText: /^\s*Altri \d+ tipi/ }).click();
   await pagina.locator(".gdr-crea .gdr-tipo", { hasText: /^\s*Legge$/ }).click();
   await attendi(1200);
@@ -672,7 +672,7 @@ prova("la Home presenta il mondo: si sfoglia, si cerca nel testo, un nome divent
 
 prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è già", async () => {
   const { dentro, pagina, nota, qui, leggi, attendi } = o;
-  // Prima il tipo, poi il nome e Invio.
+  // Selezione del tipo, poi nome e Invio.
   await dentro((n) => n.finestraCrea());
   await pagina.locator(".gdr-crea .gdr-tipo", { hasText: "Oggetto" }).click();
   await pagina.keyboard.type("chiave della torre");
@@ -692,7 +692,7 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
     (await leggi("Oggetti/Chiave della torre.md")) + (await leggi("Personaggi/Ottavia Merli.md")),
     /\[\[(Ottavia Merli|Chiave della torre)\]\]/,
   );
-  // Una sessione aperta anche in una scheda nascosta: due righe di seguito, e il cursore resta dov'era.
+  // Sessione aperta anche in una scheda nascosta: due inserimenti consecutivi mantengono il cursore.
   await dentro(async (n) => {
     const f = await n.note.crea("sessione", "Prova di scrittura", { numero: 90 });
     await n.note.apri(f, true);
@@ -706,7 +706,7 @@ prova("si parte dal tipo o dal nome, e un nome scritto a metà trova chi c'è gi
     await attendi(500);
   }
   assert.match(await leggi("Sessioni/Prova di scrittura.md"), /Prima riga[\s\S]*Seconda riga/);
-  // Chi non c'è più non è un avversario da portare in gioco.
+  // Un personaggio morto non è proposto come avversario.
   assert.equal(await qui(".gdr-proposta", { hasText: "Ottavia Merli" }).count(), 0);
   assert.ok(await qui(".gdr-proposta").count());
   await dentro((n) => app.vault.delete(n.note.file("Sessioni/Prova di scrittura.md")));
@@ -728,7 +728,7 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
     doc.replaceAll("\n", "\n"),
   );
   await attendi(1500);
-  // Un link nella scena apre la nota accanto: la sessione resta dov'è.
+  // Un collegamento nella scena apre la nota nel riquadro adiacente, mantenendo la sessione.
   await qui(".gdr-sessione blockquote a", { hasText: "Berta" }).click();
   await attendi(1000);
   const aperte = await dentro(() => app.workspace.getLeavesOfType("markdown").map((l) => l.getViewState().state.file));
@@ -746,7 +746,7 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
   await pagina.keyboard.press("Enter");
   await attendi(900);
   assert.match(await leggi("Sessioni/Tavolo 1.md"), /\[\[Berta\]\]: nasconde una chiave/);
-  // Quello che è successo per caso entra nel riassunto; chi è nominato lo ritrova nella sua nota.
+  // Un risultato generato entra nel riassunto e nello storico delle note citate.
   await qui('.gdr-sessione [role="tab"]', { hasText: "Chiudi" }).click();
   await qui(".gdr-nota", { hasText: "nasconde una chiave" }).locator("button").click();
   await attendi(900);
@@ -754,7 +754,7 @@ prova("al tavolo: chi c'è, la trattativa, gli appunti e quello che resta dopo",
   await dentro((n) => n.note.apri(n.note.file("Personaggi/Berta.md")));
   await attendi(1200);
   assert.match(await qui(".gdr-ricordi").innerText(), /Tavolo 1[\s\S]*nasconde una chiave/);
-  // «capitano dei banditi» non è nel catalogo, ma si capisce chi è.
+  // «Capitano dei banditi» corrisponde a una voce simile del catalogo.
   assert.ok((await dentro((n) => n.scontri.simili("capitano dei banditi x2"))).includes("Capo dei Banditi x2"));
   await dentro((n) => app.vault.delete(n.note.file("Sessioni/Tavolo 1.md")));
   await attendi(500);
@@ -782,7 +782,7 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
   await qui(".gdr-giocante button", { hasText: "Calcola" }).click();
   await attendi(1200);
   assert.match(await leggi("Personaggi/Tosca Brandi.md"), /destrezza: 14[\s\S]*pf_max: 25[\s\S]*iniziativa: 2/);
-  // Mentre Obsidian rilegge la nota appena scritta dice di non conoscerla: la scheda non deve sparire sotto le dita.
+  // Durante la rilettura della nota la scheda resta montata.
   const resta = await dentro((n) => {
     app.metadataCache.getFileCache = () => null;
     n.indice.scaduto();
@@ -792,7 +792,7 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
     return nota?.fm.classe;
   });
   assert.equal(resta, "guerriero");
-  // Un appunto scritto in fretta: chi c'è già si collega da sé, chi è nuovo diventa una nota.
+  // Appunto rapido: i nomi esistenti sono collegati, quelli nuovi diventano note.
   await dentro(async (n) => {
     const f = await n.note.crea("sessione", "Appunti 1", { numero: 92 });
     n.sessioni.ricordaFase(f.path, "gioca");
@@ -810,7 +810,7 @@ prova("la scheda di chi gioca si riempie da tastiera, e gli appunti fanno nascer
   await attendi(1200);
   assert.match(await leggi("Sessioni/Appunti 1.md"), /fabbro \[\[Gualtiero\]\]/);
   assert.match(await leggi("Personaggi/Gualtiero.md"), /genere: "?comparsa/);
-  // Dalla ricerca si passa a una vista senza cancellarla a mano.
+  // Il cambio di vista azzera la ricerca.
   await dentro((n) => n.apriHome());
   await attendi(600);
   const home = pagina.locator(".gdr-home");
@@ -839,7 +839,7 @@ prova("la nota del mondo è la prima pagina: si scrive a domande, e da lì nasce
   await attendi(900);
   assert.match(await leggi("Mondo/Astaria.md"), /diverso: "?Le isole si spostano/);
   await pagina.keyboard.press("Escape");
-  // Chi ha tolto le righe vuote non deve ritrovarsi il testo attaccato al blocco.
+  // Il testo resta separato dal blocco anche senza righe vuote.
   await dentro((n) =>
     n.note.cambiaTesto("Mondo/Astaria.md", (t) => t.replace(/\n{2,}```gdr-legami/, "\n```gdr-legami")),
   );
@@ -875,7 +875,7 @@ prova("quello che si cambia da una scheda si annulla, con la freccia o con Ctrl+
   await pagina.keyboard.press("Control+z");
   await attendi(900);
   assert.equal(await altruismo(), "2");
-  // Un legame che ne toglie un altro si annulla tutto insieme.
+  // La sostituzione di una relazione si annulla con un'unica operazione.
   await dentro(async (n) => {
     const { relazioni } = n.config.modello;
     const lega = (id) =>
@@ -1033,7 +1033,7 @@ prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e
   await finestra.locator("input[type=text]").last().fill(`1 ${mese} 1021`);
   await finestra.getByRole("button", { name: "Crea la campagna" }).click();
   await attendi(3000);
-  // Quello che si era già giocato è dell'altra, con la sua data.
+  // I dati di gioco precedenti appartengono all'altra campagna, con la relativa data.
   const prima = await leggi("Campagne/La rotta dei fari.md");
   assert.match(prima, /"?\[\[Ilario\|ostile\]\]"?/);
   assert.match(prima, new RegExp(`oggi: 10 ${mese} 1021`));
@@ -1056,11 +1056,11 @@ prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e
     svelato: false,
     passi: 0,
   });
-  // Dove il mondo è già passato, gli orologi non girano una seconda volta.
+  // Gli orologi non avanzano per i giorni già trascorsi.
   await dentro((n) => n.tempo.passa(5));
   await attendi(900);
   assert.equal((await come()).passi, 0);
-  // Dalla Home si torna ai fari, e lì Ilario muore.
+  // Ritorno alla campagna dei fari, in cui Ilario muore.
   await dentro((n) => n.apriHome());
   await attendi(500);
   await pagina.locator(".gdr-quale-campagna select").selectOption({ label: "La rotta dei fari" });
@@ -1076,12 +1076,12 @@ prova("due campagne nello stesso mondo: ognuna ha il suo giorno, il suo gruppo e
   });
   await attendi(900);
   assert.match(await leggi("Personaggi/Ilario.md"), new RegExp(`stato_dal: 10 ${mese} 1021`));
-  // Per gli altri, che sono al 6, non è ancora successo; ci arrivano, e lo è.
+  // Per l'altra campagna, ferma al giorno 6, l'evento è futuro fino al raggiungimento della data.
   await dentro((n) => n.campagne.scegli("Campagne/I contrabbandieri.md"));
   await attendi(600);
   await nota("Ilario");
   assert.match(await qui(".gdr-futuro").innerText(), /morto[\s\S]*I contrabbandieri[\s\S]*non è ancora successo/);
-  // Da qui lo stato futuro non si cancella.
+  // Lo stato futuro non è modificabile da questa campagna.
   await dentro(async (n) => {
     const stato = n.config.tipo("personaggio").campi.find((c) => c.chiave === "stato");
     await n.note.scriviCampo(n.indice.nota("Personaggi/Ilario.md"), stato, "ferito");
@@ -1112,7 +1112,7 @@ prova("appunti presi in fretta: nessuna lettera persa, e una riga a metà resta"
   }
   await pagina.keyboard.type("Lasciata a", { delay: 5 });
   await attendi(1500);
-  // Qualcos'altro riscrive il blocco: la riga cominciata non va persa.
+  // Una modifica esterna del blocco conserva la riga in scrittura.
   await dentro((n) => n.note.aggiornaBlocco("Sessioni/Di corsa.md", "sessione", (d) => d.set("apertura", "Piove")));
   await attendi(1200);
   assert.equal(await casella.inputValue(), "Lasciata a");
@@ -1204,7 +1204,7 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   const da = (oggetto, a) => qui(`.gdr-bottino button[aria-label="${oggetto} a ${a}"]`);
   await da("Pozione di guarigione", chi[0]).click();
   await attendi(1500);
-  // Dal catalogo viene coi suoi numeri.
+  // La voce del catalogo comprende le statistiche.
   assert.match(await leggi("Oggetti/Pozione di guarigione.md"), /costo: 50 mo/);
   await da("Pozione di guarigione", chi[1]).click();
   await attendi(1500);
@@ -1213,7 +1213,7 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   assert.doesNotMatch(await ha(chi[0]), /Pozione/);
   assert.match(await ha(chi[1]), /Pozione di guarigione/);
 
-  // Una raccolta che non ha ancora un sistema lo prende dal gioco del vault, la prima volta che serve.
+  // Una raccolta priva di sistema è configurata al primo utilizzo.
   const gioco = await dentro(async (n) => {
     const { api } = n.atlas,
       id = api.collections.defaultId(),
@@ -1235,7 +1235,7 @@ prova("il gruppo sale di livello insieme, il bottino passa di mano, e Atlas ha l
   assert.equal(gioco.quali, 15);
   assert.equal(gioco.s.conditions[0].name, "Accecato");
   assert.equal(gioco.s.gridDefaults.unitDistance, 1.5);
-  // La libreria di Atlas può comparire con calma: si aspetta, e si chiude davvero prima di passare ad altro.
+  // Attende l'apertura della libreria di Atlas e la chiude prima di proseguire.
   const libreria = o.pagina.locator(".atlas-asset-manager-content").first();
   await libreria.waitFor({ state: "visible" });
   for (let i = 0; i < 10 && (await libreria.isVisible()); i++) {
@@ -1346,7 +1346,7 @@ prova(
     await qui(`button[aria-label="Torcia eterna a ${chi[0]}"]`).click();
     await attendi(1200);
     assert.ok(await leggi("Oggetti/Torcia eterna.md"));
-    // «2 pozioni»: una a testa, e ognuno ha la sua nel catalogo.
+    // «2 pozioni»: una per personaggio, con la relativa voce del catalogo.
     await dentro(
       (n, path) => n.note.cambiaFm(n.note.file(path), (fm) => void (fm.bottino = "40 mo e 2 pozioni di guarigione")),
       "Luoghi/Cripta allagata.md",
@@ -1362,7 +1362,7 @@ prova(
         /Pozione di guarigione/,
       );
     assert.match(await leggi("Luoghi/Cripta allagata.md"), /1 × Pozione di guarigione/);
-    // Un altro clic la toglie: non era stata presa.
+    // Un secondo clic annulla l'assegnazione.
     await qui('button[aria-label="25 ma in cassa"]').click();
     await attendi(1000);
     assert.equal(await cassa(), "40 mo");
@@ -1524,7 +1524,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   });
   await attendi(1200);
   await nota("La valle di cenere");
-  // Due di fila, senza aspettare che la prima sia nata: non si perde una lettera.
+  // Due inserimenti consecutivi senza attesa conservano tutto il testo.
   await qui("button", { hasText: "Una missione" }).click();
   await pagina.keyboard.type("Salvare i carbonai");
   await pagina.keyboard.press("Enter");
@@ -1536,7 +1536,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await attendi(1500);
   for (const m of ["Salvare i carbonai", "Rubare l'uovo", "Parlare al drago"])
     assert.match(await leggi(`Missioni/${m}.md`), /avventura:\n\s+- "\[\[La valle di cenere\]\]"/, m);
-  // Un elenco vuoto, appena aperto, ha già il cursore.
+  // Un elenco vuoto appena aperto riceve il cursore.
   await qui('[role="tab"]', { hasText: "Al tavolo" }).click();
   await aggiungiA("Scene pronte");
   await attendi(400);
@@ -1554,10 +1554,10 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await qui(".gdr-proposta", { hasText: "Piove cenere" }).locator("button").click();
   await attendi(1000);
   assert.match(await leggi(sessione), /testo: Piove cenere sul mercato/);
-  // Nell'avventura si spunta quando si gioca, e intanto non si ripropone.
+  // La scena giocata è contrassegnata nell'avventura e non più proposta.
   assert.match(await leggi("Avventure/La valle di cenere.md"), /scene:\n\s+- Piove cenere sul mercato/);
   assert.equal(await qui(".gdr-proposta", { hasText: "Piove cenere" }).count(), 0);
-  // Una missione completata lascia un segno nel mondo.
+  // Una missione conclusa genera un evento.
   await dentro(async (n) => {
     const m = n.indice.tutte().find((x) => x.nome === "Salvare i carbonai");
     await n.note.cambiaFm(m.file, (fm) =>
@@ -1572,7 +1572,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   await attendi(1200);
   assert.match(await leggi("Eventi/I carbonai tornano a casa.md"), /quando: "?10 aprile 812/);
   assert.match(await leggi("Missioni/Salvare i carbonai.md"), /causa:\n\s+- "\[\[I carbonai tornano a casa\]\]"/);
-  // La festa torna ogni anno, e la strada scritta fra due posti si conta in giorni.
+  // La festività è annuale e la distanza indicata è convertita in giorni.
   const viaggio = await dentro((n) => {
     const t = (x) => n.indice.tutte().find((y) => y.nome === x);
     return {
@@ -1583,7 +1583,7 @@ prova("un'avventura raccoglie missioni e sessioni, prepara la serata e si conclu
   });
   assert.ok(viaggio.feste.includes("Festa delle braci"), viaggio.feste.join());
   assert.deepEqual([viaggio.giorni, viaggio.restare], [3, 0]);
-  // Una creatura prende i numeri dal grado di sfida, sale di grado, e finisce nella stampa dell'avventura.
+  // Statistiche dal grado di sfida, aumento di grado e stampa dell'avventura.
   await dentro((n) => n.note.crea("creatura", "Verme di brace"));
   await attendi(900);
   await nota("Verme di brace");
@@ -1651,11 +1651,11 @@ prova(
     });
     await attendi(900);
     await nota("Cripta sommersa");
-    // Il bottone c'è solo se Atlas ha ancora il suo generatore: se gli cambia nome, lo si sa da qui.
+    // Il pulsante richiede il generatore di Atlas: il test ne rileva un'eventuale ridenominazione.
     await qui("button", { hasText: "Genera la mappa in Atlas" }).click();
     await attendi(2500);
     assert.ok(await dentro(() => app.workspace.getLeavesOfType("atlas-dungeon-generator").length));
-    // Disegnarla davvero dura troppo per una prova: si scrivono i due file come li scrive lui.
+    // La generazione effettiva richiede troppo tempo: i due file sono creati nello stesso formato.
     await dentro(
       async (n, { SCENA, SUA, DOVE }) => {
         await n.note.cartella(`${DOVE}/scenes`);
@@ -1734,7 +1734,7 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
   assert.deepEqual([borgo.notePath, borgo.icon, borgo.gmOnly], ["Luoghi/Borgo Salso.md", "village", true]);
   assert.deepEqual([grotta.notePath, grotta.icon], ["Luoghi/Grotta del Tonno.md", "cave"]);
   assert.ok(Math.abs(borgo.x - 200) < 6 && Math.abs(borgo.y - 200) < 6, `${borgo.x}, ${borgo.y}`);
-  // Aperta in Atlas, che alla chiusura salva la sua copia: la modifica deve restare.
+  // Con la scena aperta in Atlas, che la salva alla chiusura, la modifica deve essere conservata.
   await nota("Costa alta");
   await qui("button", { hasText: "Apri la mappa in Atlas" }).click();
   await attendi(5000);
@@ -1747,7 +1747,7 @@ prova("i luoghi si mettono sulla mappa con un clic, anche se la scena è aperta 
   const dopo = await segni();
   assert.equal(dopo.length, 1);
   assert.ok(Math.abs(dopo[0].x - 400) < 6 && Math.abs(dopo[0].y - 300) < 6, `${dopo[0].x}, ${dopo[0].y}`);
-  // Senza Atlas, come sul telefono: l'immagine si vede lo stesso, e un segnaposto apre il suo luogo.
+  // In assenza di Atlas, come sui dispositivi mobili: immagine visibile e segnaposti attivi.
   await dentro(async () => {
     for (const l of app.workspace.getLeavesOfType("atlas-vtt")) l.detach();
     await new Promise((ok) => setTimeout(ok, 800));
@@ -1779,7 +1779,7 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   const prima = await dentro((n) => n.dati.gioco);
   await dentro(() => app.setting.open());
   await attendi(2500);
-  // Le impostazioni hanno una finestra loro; le nostre si aprono in quella che si sta usando.
+  // Le impostazioni usano una finestra propria; le altre si aprono in quella attiva.
   const finestra =
     pagina
       .context()
@@ -1797,7 +1797,7 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   await attendi(2000);
   assert.deepEqual(await dentro((n) => [n.dati.gioco, n.config.guai]), ["prove_d_orrore", []]);
 
-  // Un errore si dice mentre si scrive, e chiudendo non si perde niente senza saperlo.
+  // Gli errori sono segnalati durante la scrittura e la chiusura non scarta le modifiche.
   await premi("Modifica");
   const area = finestra.locator(".gdr-file textarea"),
     scritto = await area.inputValue();
@@ -1825,7 +1825,7 @@ prova("un gioco che non c'è si crea dalle impostazioni, si gioca e si cambia se
   assert.ok(await dentro((n, x) => app.vault.adapter.exists(x), modello));
   assert.match(await leggi("Creature/Cosa nel pozzo.md"), /atlas-template: creatura-prove-d-orrore-it-gdr/);
 
-  // Cestinato il file, il gioco non è più scelto; quello che è scritto nella nota resta.
+  // Eliminato il file, il gioco è deselezionato e i valori della nota sono conservati.
   await finestra.locator('[aria-label^="Cestina prove_d_orrore"]').last().click();
   await premi("Cestina");
   await attendi(1500);
@@ -1949,7 +1949,7 @@ prova("la pianta di una città: un numero diventa una nota, e in Atlas arriva co
   await qui("button", { hasText: "Disegna la pianta" }).click();
   await attendi(1500);
   assert.match(await leggi("Luoghi/Porto Livido.md"), /acqua: costa/);
-  // Il disegno cambia ogni volta: al centro della finestra, il numero non finisce sotto la barra di stato.
+  // La disposizione è variabile: il numero è portato al centro della finestra, lontano dalla barra di stato.
   const numero = qui('.gdr-citta-disegno .mapsmith-badge[data-place="1"]');
   await numero.evaluate((x) => x.scrollIntoView({ block: "center" }));
   await attendi(300);
@@ -2005,7 +2005,7 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
   );
   assert.deepEqual(file, ["Stemma - Casa Merlana.svg"]);
   assert.ok(await qui(".gdr-testata img").evaluate((i) => i.naturalWidth > 0));
-  // Nel sito lo stemma c'è, e con lui il segnalino di Atlas.
+  // Il sito contiene lo stemma, usato anche per il token di Atlas.
   await dentro((n) => n.note.cambiaFm(n.note.file("Fazioni/Casa Merlana.md"), (fm) => void (fm.svelata = true)));
   await attendi(1000);
   assert.match(
@@ -2022,7 +2022,7 @@ prova("lo stemma di una casata nasce dal simbolo, si cambia e resta lo stesso fi
       return tutti.flat().some((t) => t.name === "Casa Merlana");
     }),
   );
-  // Atlas apre la sua libreria sopra tutto: si chiude, o copre le prove che seguono.
+  // Chiude la libreria di Atlas, che coprirebbe i test successivi.
   for (let i = 0; i < 4 && (await pagina.locator(".atlas-asset-grid-virtual").count()); i++) {
     await pagina
       .locator(".atlas-portal-host button[aria-label*='lose' i], .atlas-portal-host button[aria-label*='hiudi' i]")
@@ -2079,7 +2079,7 @@ prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è 
   assert.ok(await schermo.locator(".gdr-davanti img").evaluate((i) => i.decode().then(() => i.naturalWidth > 0)));
   const vede = () => schermo.locator(".gdr-scena").innerText();
   assert.doesNotMatch(await vede(), /Spia|stoffe/);
-  // Il suo orologio si vede, ma senza dire di chi è.
+  // L'orologio è visibile senza il nome della nota.
   await dentro((n) => n.platea.cambia("Personaggi/La Spia Velata.md"));
   await schermo.locator(".gdr-accanto .gdr-orologio").waitFor();
   assert.doesNotMatch(await vede(), /Spia/);
@@ -2088,7 +2088,7 @@ prova("lo schermo dei giocatori mostra l'immagine, e il nome solo se la nota è 
   );
   await schermo.locator("h1", { hasText: "La Spia Velata" }).waitFor();
   assert.match(await vede(), /Una mercante di stoffe/);
-  // Un link aperto adesso non finisce davanti a loro.
+  // I collegamenti successivi non si aprono nella vista dei giocatori.
   await dentro(() => app.workspace.openLinkText("La Spia Velata", "", false));
   await attendi(800);
   assert.ok(await dentro((n) => n.platea.aperta));
@@ -2131,7 +2131,7 @@ prova("a fine sessione esperienza, monete e punti vanno nelle schede con un clic
   );
   assert.ok(await dentro((n) => n.cassa.righe().some((r) => r.includes("300 mo") && r.includes("Il fanale spento"))));
   assert.match(await leggi("Missioni/Il fanale spento.md"), /pe_dati: 90/);
-  // Una volta sola: il bottone non c'è più, e l'anello aspetta qualcuno.
+  // L'oggetto è assegnato una sola volta; l'anello resta disponibile.
   assert.equal(await qui("button", { hasText: "Scrivi nelle schede" }).count(), 0);
   await qui("[aria-label^='Anello a ']").first().waitFor();
   await dentro((n) => n.annulla.ultima());
@@ -2175,7 +2175,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   const finestra = () => dentro(() => app.commands.executeCommandById("gdr-nucleo:azgaar"));
   const messaggi = () =>
     pagina.evaluate(() => [...document.querySelectorAll(".notice")].map((x) => x.innerText).join(" "));
-  // Questa c'era già: è quella della mappa, non un'altra.
+  // La nota esistente è associata alla mappa, senza duplicati.
   await dentro((n) => n.note.crea("luogo", "Guado", { in_breve: "Ci si passa a piedi" }, "Una riga mia."));
   await attendi(1200);
   await finestra();
@@ -2214,7 +2214,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await pagina.keyboard.press("Escape");
   await attendi(1800);
 
-  // Dalla mappa alle note: da Azgaar torna un salvataggio aperto da prima, con altre novità.
+  // Dalla mappa alle note: salvataggio di Azgaar basato su una versione precedente, con altre modifiche.
   await dentro(async (n) => {
     await n.note.cambiaFm(
       app.vault.getAbstractFileByPath("Luoghi/Guado.md"),
@@ -2232,7 +2232,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   const dopo = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
   assert.ok(dopo.includes("Luoghi/Portochiaro.md") && !dopo.includes("Luoghi/Portoscuro.md"));
   assert.ok(dopo.includes("Luoghi/Torrenera.md"));
-  // Il nome nuovo scritto qui non torna indietro perché là era aperta la mappa vecchia.
+  // Il nome aggiornato nella nota prevale sulla versione obsoleta della mappa.
   assert.ok(dopo.includes("Luoghi/Karrun.md"));
   assert.match(await leggi("Fazioni/Ducato di Salaria.md"), /\[\[Portochiaro\]\]/);
   const poi = await leggi("Luoghi/Guado.md");
@@ -2240,7 +2240,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   assert.match(poi, /Una riga mia\.[^]*Qui il fiume è basso\./);
   assert.ok((await dentro((n) => [...n.azgaar.daRiportare().keys()])).includes("citta:2"));
 
-  // Chi non era stato preso si prende dopo; chi è stato cancellato non torna.
+  // Gli elementi esclusi sono importabili in seguito; quelli eliminati non sono ripristinati.
   await dentro(async (n) => {
     n.azgaar.registro.scelte.fedi = false;
     await app.vault.delete(app.vault.getAbstractFileByPath("Luoghi/Vulcano vicino a Guado.md"));
@@ -2259,7 +2259,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   assert.ok(ancora.includes("Divinità/Olu.md") && !ancora.includes("Luoghi/Vulcano vicino a Guado.md"));
   await finestra();
 
-  // Si può tornare indietro: resta quello che è stato toccato.
+  // L'annullamento dell'importazione conserva le note modificate.
   await pagina.getByRole("button", { name: /Rimuovi l.importazione/ }).click();
   await pagina.getByRole("button", { name: "Rimuovi", exact: true }).click();
   await attendi(4000);
@@ -2333,7 +2333,7 @@ prova("sulla mappa dei giocatori ci sono solo i luoghi pubblicati e la strada fa
     const di = (x) => n.indice.tutte().find((y) => y.nome === x);
     await n.campagne.segna(di("Approdo"), "svelata", true);
     await new Promise((ok) => setTimeout(ok, 800));
-    // I segnaposti li mette Atlas: qui si provano le posizioni che dà.
+    // I segnaposti sono creati da Atlas: il test verifica le posizioni fornite.
     n.carte.posti = async () =>
       new Map([
         [di("Approdo").file.path, { x: 0.2, y: 0.5 }],
@@ -2366,7 +2366,7 @@ prova("«Gioca» tiene regole e note fissate, aggiorna i PF del gruppo e si stam
     await n.agganci.aMano(eroe, "pf_max", 30);
     await n.agganci.aMano(n.indice.nota(eroe.file.path), "pf", 20);
     await n.note.crea("personaggio", "Oste da fissare", { in_breve: "Sa tutto di tutti" });
-    // Il collegamento che sul telefono apriva lo schermo del master porta qui.
+    // Il collegamento precedente dello schermo del master apre la vista corrente.
     const s = await n.note.crea("sessione", "Serata con le regole", { numero: 995 });
     await new Promise((ok) => setTimeout(ok, 1200));
     await n.daFuori.master.fai("");
@@ -2388,7 +2388,7 @@ prova("«Gioca» tiene regole e note fissate, aggiorna i PF del gruppo e si stam
   await pf.fill("-7");
   await pf.press("Enter");
   await attendi(1200);
-  // Chi cambia nome resta fissato.
+  // Una nota rinominata resta fissata.
   await dentro(() =>
     app.fileManager.renameFile(
       app.vault.getAbstractFileByPath("Personaggi/Oste da fissare.md"),
@@ -2407,7 +2407,7 @@ prova("«Gioca» tiene regole e note fissate, aggiorna i PF del gruppo e si stam
   );
   assert.equal(ora, 13);
   assert.match(h, /Copertura[^]*Condizioni[^]*Accecato[^]*Oste fissato[^]*Creative/);
-  // In un altro gioco le regole di D&D non si vedono, ma le note fissate restano.
+  // Con un altro gioco le regole di D&D sono nascoste e le note fissate restano.
   await dentro(async (n) => {
     n.dati.gioco = "cairn";
     await n.config.carica();
@@ -2515,10 +2515,10 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   assert.ok(g.ore > 0);
   assert.match(dove, /Rocca segreta/);
   assert.equal(frase, "Un ponte spezzato");
-  // La rocca non è pubblicata: nemmeno il nome.
+  // La rocca non è pubblicata: il nome è omesso.
   assert.doesNotMatch(loro, /Rocca|ponte/);
   assert.match(loro, /<svg class="esagoni"/);
-  // La scena di Atlas ha tutto il terreno: né lo schermo né il sito la mostrano.
+  // La scena di Atlas contiene l'intero terreno: è esclusa dallo schermo dei giocatori e dal sito.
   const intera = await dentro(async (n) => {
     const f = n.indice.tutte().find((y) => y.nome === "Landa Grigia").file;
     await app.vault.create("landa.png", "");
@@ -2540,7 +2540,7 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   });
   assert.deepEqual(intera, [true, false]);
   await attendi(800);
-  // Si dipinge anche con un tocco solo.
+  // Il disegno funziona anche con un singolo tocco.
   await e.getByRole("button", { name: "Terreno" }).click();
   await e.getByRole("button", { name: "deserto" }).click();
   await e.locator("[data-id='0202']").click();
@@ -2550,7 +2550,7 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
       (await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"))).terreno.get("0202"),
     );
   assert.equal(await lettera(), "d");
-  // Chi controlla la rocca colora i dintorni, e solo negli anni in cui la controllava.
+  // Il controllo della rocca colora gli esagoni vicini solo negli anni corrispondenti.
   await dentro(async (n) => {
     await n.note.crea("fazione", "Casa Corvina", { controlla: ["[[Rocca segreta|dal 700 al 750]]"] });
     await n.note.crea("fazione", "Lega dei Guadi", { controlla: ["[[Rocca segreta|dal 750]]"] });
@@ -2574,7 +2574,7 @@ prova("una regione si esplora a esagoni, e i giocatori vedono solo dove sono sta
   await attendi(300);
   assert.equal(await tiene.count(), 0);
   await e.getByRole("button", { name: "Terreno" }).click();
-  // Una strada si traccia trascinando, e la gomma la toglie.
+  // Una strada è tracciata con il trascinamento e rimossa con la gomma.
   const linee = () =>
     dentro(async (n) => {
       const g = await n.esagoni.leggi(n.indice.tutte().find((y) => y.nome === "Landa Grigia"));
@@ -2627,7 +2627,7 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   await m.getByText("Punti rimasti: 27 su 27").waitFor();
   await m.getByRole("button", { name: "Proponi una distribuzione" }).click();
   await m.getByText("Punti rimasti: 0 su 27").waitFor();
-  // Un punto di troppo, e non si può salvare.
+  // Un punto in eccesso impedisce il salvataggio.
   await m.getByLabel("Carisma", { exact: false }).first().selectOption("15");
   assert.equal(await m.getByRole("button", { name: "Crea il personaggio" }).isDisabled(), true);
   await m.getByRole("radio", { name: /Serie/ }).click();
@@ -2660,10 +2660,10 @@ prova("un personaggio nasce coi tre metodi e il carattere, e il gruppo si riempi
   await m.getByRole("button", { name: "Salva" }).click();
   await attendi(2000);
   assert.deepEqual((await leggi("Tobia senza numeri")).g, { forza: undefined, ca: 16, pf: 22, percezione: 4 });
-  // Chi non era stato toccato resta com'era.
+  // I personaggi non modificati restano invariati.
   assert.deepEqual((await leggi("Nerina dei Pozzi")).g, nerina.g);
 
-  // La tabella di chi conduce vince sulle voci pronte.
+  // La tabella dell'utente sostituisce i suggerimenti predefiniti.
   await dentro(async (n) => {
     const f = await n.note.crea("tabella", "Paure");
     await app.vault.process(f, (t) => t.replace(/```gdr-tabella\n/, "```gdr-tabella\nil mare che non torna\n"));
@@ -2695,7 +2695,7 @@ prova(
       app.commands.executeCommandById("gdr-nucleo:contenuto");
     });
     const m = pagina.locator(".modal");
-    // Una classe incollata: i dati vanno nelle caselle.
+    // Classe incollata da testo: i dati compilano i relativi campi.
     await m.getByLabel("Che cos'è").selectOption("classe");
     await m.getByLabel("Nome", { exact: true }).fill("Guardiano del faro");
     await m
@@ -2707,7 +2707,7 @@ prova(
     assert.equal(await m.getByLabel("Dado vita").inputValue(), "1d10");
     await m.getByRole("button", { name: "Aggiungi al catalogo" }).click();
     await attendi(1500);
-    // Un mostro da un manuale: si leggono i numeri, e resta fuori dal file da condividere.
+    // Mostro tratto da un manuale: i valori sono riconosciuti e la voce è esclusa dall'esportazione.
     await dentro(() => app.commands.executeCommandById("gdr-nucleo:contenuto"));
     await m.getByLabel("Che cos'è").selectOption("mostro");
     await m.getByLabel("Nome", { exact: true }).fill("Granchio lanterna");
@@ -2730,7 +2730,7 @@ prova(
     assert.equal(mostro.riga, "mostruosità, grande, GS 3");
     assert.deepEqual([mostro.fm.ca, mostro.fm.pf_max, mostro.fm.genere], [15, 45, "mostruosità"]);
     assert.equal(mostro.fm.fonte, "Bestiario di prova, p. 12");
-    // La classe si sceglie creando un personaggio, e i PF vengono dal suo dado.
+    // La classe personalizzata è selezionabile e ne è usato il dado vita.
     await dentro(() => app.commands.executeCommandById("gdr-nucleo:personaggio"));
     await m.getByLabel("Nome", { exact: true }).fill("Livia del molo");
     // Il livello proposto è quello del gruppo.
@@ -2753,7 +2753,7 @@ prova(
     });
     assert.match(json, /Guardiano del faro/);
     assert.doesNotMatch(json, /Granchio|Bestiario/);
-    // Cancellata la nota, sparisce anche la voce.
+    // L'eliminazione della nota rimuove la voce.
     await dentro(() => app.vault.delete(app.vault.getAbstractFileByPath("Catalogo/Guardiano del faro.md")));
     await attendi(1200);
     assert.equal(await dentro((n) => n.contenuti.voci().some((x) => x.nome === "Guardiano del faro")), false);
@@ -2780,7 +2780,7 @@ prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apr
   await nota("La marea di prova");
   await qui("[role=tab]", { hasText: "Schema" }).click();
   await qui("p", { hasText: "2 scene sono irraggiungibili" }).waitFor();
-  // Un indizio nuovo: dove porta lo dice la scena scelta, dove si trova si sceglie.
+  // Nuovo indizio: destinazione dalla scena selezionata, posizione a scelta.
   await qui("button.gdr-scena", { hasText: "Il covo nella" }).click();
   await qui("button", { hasText: "Indizio che conduce qui" }).click();
   await pagina.locator(".prompt-input").fill("Sabbia nera nella cassa");
@@ -2791,7 +2791,7 @@ prova("lo schema delle scene dice dove il gruppo può fermarsi, e un indizio apr
   const fm = await dentro(() => app.metadataCache.getCache("Indizi/Sabbia nera nella cassa.md").frontmatter);
   assert.match(String(fm.porta_a), /Grotta di prova/);
   assert.match(String(fm.si_trova_in), /Molo di prova/);
-  // L'altra succede comunque: resta scritto nella scena, e si legge.
+  // L'altra scena avviene in ogni caso, come annotato nel testo.
   await qui("button.gdr-scena", { hasText: "Il rito nella" }).click();
   await qui("label", { hasText: "Succede comunque" }).locator("input").check();
   await qui("p", { hasText: "Tutte le scene sono raggiungibili" }).waitFor();
@@ -2829,7 +2829,7 @@ prova("un'avventura parte con le sue note, senza quelle di un manuale, e arriva 
   await attendi(1500);
   const json = await dentro(() => app.vault.adapter.read("Documenti/Sotto la cava, avventura.json"));
   assert.doesNotMatch(json, /Bestiario/);
-  // Torna nello stesso mondo: i nomi ci sono già, e arriva una copia.
+  // Importazione nello stesso mondo: i nomi esistono e viene creata una copia.
   await dentro((n, j) => n.pacchi.apri(j, "prova.json"), json);
   await m.getByText("Nomi già presenti").waitFor();
   await m.getByRole("button", { name: "Aggiungi al mondo" }).click();
@@ -2878,10 +2878,10 @@ prova("una scena scritta coi nomi crea le sue note, e conta come giocata solo qu
   await qui(".gdr-voce", { hasText: "La casa di" }).locator("input").check();
   await attendi(1200);
   assert.equal(await scene(), "[x] La casa di [[Fumonero di prova]]");
-  // Il riassunto non dice da quale avventura viene.
+  // Il riassunto omette l'avventura di origine.
   await qui("[role=tab]", { hasText: "Chiudi" }).click();
   const riassunto = qui(".gdr-sezione", { hasText: "Riassunto per i giocatori" }).first();
-  // Obsidian disegna il testo un momento dopo.
+  // Obsidian completa il rendering del testo in modo asincrono.
   await riassunto.getByText("La casa di").first().waitFor();
   const testo = await riassunto.innerText();
   assert.doesNotMatch(testo, /Il conto di prova/);
@@ -2910,7 +2910,7 @@ prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e
     await c.blur();
     await attendi(1200);
   };
-  // Scrivere e uscire nello stesso istante, prima che la pagina si ridisegni: il testo deve restare.
+  // Il testo è conservato anche uscendo prima dell'aggiornamento della pagina.
   await qui(".gdr-schema-dettaglio")
     .getByRole("textbox", { name: /testo da leggere/ })
     .evaluate((el) => {
@@ -2928,7 +2928,7 @@ prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e
     /```gdr-scene\nscene:\n {2}- scena: La miniera di \[\[Pozzo di prova\]\]/,
   );
 
-  // Cambiare il testo della scena non li perde.
+  // La ridenominazione della scena conserva i dettagli.
   await dentro(async (n) => {
     const a = n.indice.tutte().find((x) => x.nome === "La forgia di prova"),
       s = n.avventure.scene(a)[0];
@@ -2950,7 +2950,7 @@ prova("i dettagli di una scena si scrivono nell'avventura, si leggono giocando e
   assert.match(await leggi(scontro), /Scheletro[^]*quanti: "3"[^]*goblin/i);
   assert.match(await leggi(sessione), /in_gioco:[^]*La miniera allagata/);
 
-  // Giocata la scena, resta il tesoro da dividere.
+  // Dopo la scena resta il tesoro da assegnare.
   await dentro((_, f) => app.workspace.openLinkText(f, "", false), sessione);
   await attendi(1500);
   await qui("[role=tab]", { hasText: "Gioca" }).click();
@@ -2973,7 +2973,7 @@ prova("un mago sale di livello, sceglie gli incantesimi e spende gli slot", asyn
     await n.config.carica();
     app.commands.executeCommandById("gdr-nucleo:personaggio");
   });
-  // Uno nuovo di quinto: sottoclasse, un aumento già preso, l'armatura.
+  // Nuovo personaggio di 5º livello: sottoclasse, aumento, armatura.
   await m.getByLabel("Nome", { exact: true }).fill("Ysolde di prova");
   await m.getByLabel("Classe").fill("Mago");
   await m.getByLabel("Livello").fill("5");
@@ -3013,7 +3013,7 @@ prova("un mago sale di livello, sceglie gli incantesimi e spende gli slot", asyn
   await attendi(1500);
   const dopo = await numeri();
   assert.deepEqual([dopo.livello, dopo.slot[3], dopo.pf_max - prima.pf_max > 0], [6, 3, true]);
-  // L'armatura cambia la CA, e toglierla la riporta com'era.
+  // L'armatura modifica la CA, ripristinata alla rimozione.
   const veste = qui(".gdr-indossa select");
   await veste.selectOption("Armatura di Cuoio");
   await attendi(900);
@@ -3056,10 +3056,10 @@ prova("una missione ne apre un'altra secondo com'è andata", async () => {
   const scritta = await leggi("Missioni/Aprire le chiuse.md");
   assert.match(scritta, /riesce:\n {2}- "\[\[Il lago vuoto\]\]"/);
   assert.match(scritta, /fallisce:\n {2}- "\[\[La piena di prova\]\]"/);
-  // La nuova entra nella stessa avventura.
+  // La nuova missione appartiene alla stessa avventura.
   assert.match(await leggi("Missioni/Il lago vuoto.md"), /La diga di prova/);
 
-  // Finché non si sa com'è andata, le successive non si propongono; poi solo quella giusta.
+  // Le missioni successive sono proposte solo dopo l'esito, limitatamente alla diramazione corrispondente.
   const proposte = () =>
     dentro((n) =>
       n.sessioni
@@ -3081,7 +3081,7 @@ prova("una missione ne apre un'altra secondo com'è andata", async () => {
   );
   assert.ok(!dopo.some((x) => /Il lago vuoto/.test(x)));
   await qui("button.gdr-missione", { hasText: "Il lago vuoto" }).getByText("non più raggiungibile").waitFor();
-  // La strada non presa non tiene aperta l'avventura.
+  // La diramazione esclusa non impedisce la conclusione dell'avventura.
   await dentro((n) =>
     n.note.cambiaFm(
       n.indice.tutte().find((x) => x.nome === "La piena di prova").file,
@@ -3159,7 +3159,7 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
     await m.getByRole("button", { name: "Attacco +5" }).first().click();
     const tiro = () => dentro((n) => ({ f: n.dadi.ultimi[0].formula, nome: n.dadi.ultimi[0].nome }));
     assert.deepEqual(await tiro(), { f: "2d20kh1+5", nome: "Sacerdote: Mazza, attacco" });
-    // Il vantaggio vale una volta; il critico raddoppia i dadi e non il bonus.
+    // Il vantaggio vale per un tiro; il critico raddoppia i dadi e non il bonus.
     await m.getByRole("button", { name: "Attacco +5" }).first().click();
     assert.equal((await tiro()).f, "1d20+5");
     await m.getByText("Danni critici").click();
@@ -3172,7 +3172,7 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
     assert.match(await dentro((n) => n.dadi.ultimi[0].detto), /disponibile/);
     if (process.env.FOTO) await pagina.screenshot({ path: process.env.FOTO });
     await pagina.keyboard.press("Escape");
-    // Ognuno coi suoi punti ferita: danni e cure come differenza, e i caduti si vedono.
+    // Punti ferita individuali, con danni e cure come variazione e indicazione dei caduti.
     await dentro((n) => n.scontri.schieraScritto("Scontri/Agguato sul tetto.md", "Lupo x3"));
     const secondo = qui('input[aria-label="PF di Lupo 2"]');
     await secondo.fill("-4");
@@ -3183,7 +3183,7 @@ prova("senza Atlas un avversario si gioca dallo scontro", async () => {
     await secondo.press("Enter");
     await qui(".gdr-caduto").waitFor();
     assert.equal(await secondo.inputValue(), "0");
-    // I turni: tirano gli avversari, i giocatori dicono il loro.
+    // Turni: tiro automatico per gli avversari, inserimento manuale per i giocatori.
     await qui("button", { hasText: "Avvia i turni" }).click();
     const lupo = qui('input[aria-label="Iniziativa di Lupo"]');
     await lupo.waitFor();
@@ -3257,7 +3257,7 @@ prova("le date di nascita danno l'età, e quelle che non tornano si segnalano", 
   await nota("Madre di gesso");
   await qui(".gdr-scheda", { hasText: "41 anni" }).first().waitFor();
   await qui(".gdr-dubbi li", { hasText: "il figlio è nato prima del genitore" }).first().waitFor();
-  // Corretta la data, la segnalazione cambia; una che va bene così si ignora.
+  // La correzione della data aggiorna la segnalazione, che può essere ignorata.
   await dentro(() =>
     app.fileManager.processFrontMatter(
       app.vault.getAbstractFileByPath("Personaggi/Figlia di gesso.md"),
@@ -3340,13 +3340,13 @@ prova("un appunto rapido, dal comando o da un collegamento, va nella sessione in
   await campo.waitFor({ state: "detached" });
   await attendi(600);
   assert.match(await leggi(s), /Il portone era già aperto[\s\S]*\[\[Barcaiolo di gesso\]\] torna al porto/);
-  // Da fuori si apre e si propone: senza una conferma non si scrive niente.
+  // Gli URI aprono una proposta; la scrittura richiede conferma.
   const prima = await leggi(s);
   await dentro((n) => {
     const url = new URL(n.collegamento("appunto") + "&testo=" + encodeURIComponent("Dettato dal telefono"));
     window.OBS_ACT({ action: url.hostname, ...Object.fromEntries(url.searchParams) });
   });
-  // Obsidian 1.13 chiede conferma prima di eseguire l'azione di un collegamento.
+  // Obsidian 1.13 richiede conferma prima di eseguire un URI.
   const continua = pagina.locator(".modal button", { hasText: "Continue" });
   await campo.or(continua).first().waitFor();
   if (await continua.count()) await continua.click();
@@ -3361,12 +3361,12 @@ prova("in vista c'è poco, e il resto si raggiunge: Aggiungi, menu, sezioni che 
   await dentro((n) => n.note.crea("fazione", "Compagnia del Vetro", { genere: "gilda" }));
   await attendi(1200);
   await nota("Compagnia del Vetro");
-  // Accanto ad «Aggiungi» al massimo tre proposte; dietro, tutto il resto.
+  // Accanto ad «Aggiungi» al massimo tre proposte; il resto è nella ricerca.
   assert.ok((await qui(".gdr-aggiungi-qui > .gdr-riga > button").count()) <= 4);
   await qui(".gdr-tutto").click();
   assert.ok((await pagina.locator(".suggestion-item").count()) > 25);
   await pagina.keyboard.press("Escape");
-  // Un campo di un'altra linguetta: ci si arriva col cursore pronto.
+  // Un campo di un'altra linguetta è raggiunto con il cursore attivo.
   await qui('[role="tab"]', { hasText: "Collegamenti" }).click();
   await aggiungiA("Motto");
   await attendi(700);
@@ -3374,12 +3374,12 @@ prova("in vista c'è poco, e il resto si raggiunge: Aggiungi, menu, sezioni che 
   await pagina.keyboard.press("Tab");
   await attendi(1000);
   assert.match(await leggi("Fazioni/Compagnia del Vetro.md"), /motto: "?Fragili mai/);
-  // Uno che si legge in alto si scrive in alto.
+  // Un campo mostrato in alto si modifica nella stessa posizione.
   await aggiungiA("Descrizione breve");
   await attendi(700);
   assert.ok(await dentro(() => !!activeDocument.activeElement?.closest(".gdr-pagina")));
   await pagina.keyboard.press("Escape");
-  // Una sezione della Home resta come la si lascia, anche riaprendola.
+  // Lo stato delle sezioni della Home è conservato alla riapertura.
   const dadi = pagina.locator(".gdr-home .gdr-ripiega", { hasText: "Dadi" });
   const apri = async () => {
     await dentro(() => app.workspace.getLeavesOfType("gdr-home").forEach((l) => l.detach()));
@@ -3404,7 +3404,7 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
       await n.apriHome();
       n.avvisa();
     }, v);
-  // Quando è già tutto fatto non si vedono, e non tornano.
+  // A completamento avvenuto i primi passi restano nascosti.
   await accendi(true);
   await attendi(1200);
   assert.equal(await passi.count(), 0);
@@ -3445,7 +3445,7 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
   assert.doesNotMatch(sera, /testo: Il ponte crolla/);
   assert.equal(await sospeso.locator(".gdr-proposta").count(), 0);
 
-  // Una scena riscritta nella sua avventura cambia anche nella sessione che deve ancora giocarla.
+  // Una scena rinominata nell'avventura è aggiornata nella sessione da giocare.
   await dentro(async (n) => {
     const f = await n.note.crea("avventura", "Il peso falso", { scene: ["La pesa all'alba", "Il molo"] });
     await new Promise((ok) => setTimeout(ok, 1200));
@@ -3459,7 +3459,7 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
   assert.doesNotMatch(await leggi("Sessioni/Sera B.md"), /alba/);
   await dentro((n) => app.vault.delete(n.note.file("Avventure/Il peso falso.md")));
 
-  // Nel riassunto si dice chi è chi, ma solo di chi è già pubblicato.
+  // Il riassunto descrive solo i personaggi pubblicati.
   await dentro((n) =>
     n.note.cambiaBlocco("Sessioni/Sera B.md", "sessione", (d) =>
       d.set("scene", d.createNode([{ testo: "[[Orsola Fanti]] litiga con [[Nestore Buio]]", fatta: true }])),
@@ -3471,7 +3471,7 @@ prova("i primi passi guidano e spariscono, quello che resta in sospeso si ripren
   assert.match(riassunto, /Orsola Fanti: Pesatrice del dazio/);
   assert.doesNotMatch(riassunto, /Spia/);
 
-  // Nel sito c'è chi hanno incontrato, se la sessione e la sua nota sono pubblicate.
+  // Il sito elenca i personaggi incontrati, se sessione e nota sono pubblicate.
   await dentro((n) => n.note.cambiaFm(n.note.file("Sessioni/Sera B.md"), (fm) => void (fm.svelata = true)));
   await attendi(1200);
   const pagine = await leggi(await dentro((n) => n.sito.genera(false)));
@@ -3529,7 +3529,7 @@ prova("da un posto solo si pubblica per i giocatori, e niente dice più del dovu
   assert.match(h, /Bacheca delle missioni[\s\S]*Il registro bruciato<\/a> Trovare il registro/);
   assert.match(h, /Da Ettore Vanni · Ricompensa: 80 mo/);
   assert.doesNotMatch(h, /paga due volte/);
-  // Chi è il Pesatore non lo dice nemmeno il collegamento, e di Vanni non si sa che è l'antagonista.
+  // Il soprannome non è collegato e il ruolo di antagonista non è rivelato.
   assert.match(h, /<li>il Pesatore scappa dai moli/);
   assert.doesNotMatch(h, /antagonista/);
   assert.ok(!h.includes("Diario dei giocatori"));
@@ -3541,7 +3541,7 @@ prova("da un posto solo si pubblica per i giocatori, e niente dice più del dovu
   h = await sito();
   assert.match(h, /id="diario"[\s\S]*il Pesatore ci deve dei soldi/);
 
-  // Il libro: tutto per chi conduce, solo il pubblicato per gli altri.
+  // Libro completo per il master, limitato ai contenuti pubblicati per i giocatori.
   await dentro(() => app.commands.executeCommandById("gdr-nucleo:libro"));
   await finestra.getByLabel("Al tavolo").check();
   await finestra.getByRole("button", { name: "Crea il libro" }).click();
@@ -3605,7 +3605,7 @@ prova("un'avventura comincia quando entra in sessione, e chi muore al tavolo si 
   assert.ok(await dentro((n) => n.avventure.daCominciare(n.indice.nota("Avventure/Le botti vuote.md"))));
   await dentro((n) => n.avventure.comincia(n.indice.nota("Avventure/Le botti vuote.md")));
   await attendi(900);
-  // Il bottone lascia il posto a una casella: quello che si scrive va lì, non nel testo della nota.
+  // Il pulsante è sostituito da un campo, che riceve il testo digitato.
   await nota("Le botti vuote");
   await qui("button", { hasText: "Concludi" }).click();
   await attendi(200);
@@ -3637,7 +3637,7 @@ prova("copie in conflitto, proprietà rotte e impostazioni rovinate si vedono e 
     await app.vault.create("Luoghi/Molo Rotto.md", "---\ntipo: luogo\nin_breve: Un molo: storto\n---\n\nTesto.\n");
   }, copia);
   await attendi(2500);
-  // La copia non è una seconda persona, e la nota rotta non è sparita in silenzio.
+  // La copia in conflitto non è duplicata e la nota danneggiata è segnalata.
   assert.equal(await dentro((n) => n.indice.tutte().filter((x) => x.nome.startsWith("Tolo Remo")).length), 1);
   await dentro((n) => n.apriHome());
   await attendi(700);
@@ -3662,7 +3662,8 @@ prova("copie in conflitto, proprietà rotte e impostazioni rovinate si vedono e 
   assert.match(tolo, /motto: "?Resta/);
   assert.match(tolo, /Ha una barca\.\n\n```gdr-legami/);
   assert.equal(await dentro((n) => n.integrita.copie().length), 0);
-  // Un file di impostazioni a metà: tornano le ultime buone. Uno nuovo, da un altro dispositivo, si legge subito.
+  // Impostazioni danneggiate: ripristino dell'ultima copia valida. Impostazioni aggiornate da un altro dispositivo:
+  // lettura immediata.
   const dopo = await dentro(async (n) => {
     const { adapter } = app.vault,
       suo = `${n.manifest.dir}/data.json`;
@@ -3710,7 +3711,7 @@ prova("la frase suggerisce i legami, e si applicano tutti insieme", async () => 
   assert.match(await leggi("Personaggi/Ersilia Granaio.md"), /nemico_di:\n\s+- "\[\[Lega dei Pesi\]\]"/);
   assert.match(await leggi("Personaggi/Tullio Stadera.md"), /guida:\n\s+- "\[\[Lega dei Pesi\]\]"/);
   assert.match(await leggi("Personaggi/Tullio Stadera.md"), /parente_di:\n\s+- "\[\[Ersilia Granaio\]\]"/);
-  // Un solo passo indietro li toglie tutti.
+  // Un'unica operazione di annullamento li rimuove tutti.
   await dentro((n) => n.annulla.ultima());
   await attendi(1500);
   assert.doesNotMatch(await leggi("Personaggi/Ersilia Granaio.md"), /nemico_di/);
@@ -3741,7 +3742,7 @@ prova("in una campagna lunga niente si perde per strada", async () => {
   const schede = await pagina.locator(".mod-root .workspace-tab-header").count();
   await dentro((n) => n.sessioni.nuova());
   await attendi(2500);
-  // La sessione nuova prende il posto della precedente.
+  // La nuova sessione sostituisce la precedente nella scheda.
   assert.equal(await pagina.locator(".mod-root .workspace-tab-header").count(), schede);
   const sospeso = qui(".gdr-sezione", { hasText: "Rimasto in sospeso" }).first(),
     detto = await sospeso.innerText();
@@ -3801,7 +3802,7 @@ prova("una scena riscritta a mano nella nota resta la stessa, coi suoi dettagli 
       d.set("scene", d.createNode([{ testo: "La torre vuota ([[Riscritta a mano]])", fatta: false }])),
     );
     await new Promise((ok) => setTimeout(ok, 4000));
-    // Come chi scrive nella nota aperta in modalità sorgente, con un salvataggio a metà.
+    // Modifica in modalità sorgente, con un salvataggio intermedio.
     await app.vault.process(a, (t) => t.replace(`- "La torre vuota"`, "- Il faro"));
     await new Promise((ok) => setTimeout(ok, 1000));
     await app.vault.process(a, (t) => t.replace("- Il faro", "- Il faro abbandonato"));
@@ -3813,7 +3814,7 @@ prova("una scena riscritta a mano nella nota resta la stessa, coi suoi dettagli 
     /scena: Il faro abbandonato\n\s+leggi: Vento, e nessuno\./,
   );
   assert.match(await leggi(s), /testo: Il faro abbandonato \(\[\[Riscritta a mano\]\]\)/);
-  // Giocata, si spunta anche là.
+  // La scena giocata è contrassegnata anche nell'avventura.
   await dentro((n) => n.sessioni.giocata("Il faro abbandonato ([[Riscritta a mano]])", true));
   assert.match(await leggi("Avventure/Riscritta a mano.md"), /\[x\] Il faro abbandonato/);
   await dentro(async (n, s) => {
@@ -3850,7 +3851,7 @@ prova("una creatura creata da uno scontro si apre sulle statistiche, pronte da c
 
 prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano la volta dopo", async () => {
   const { dentro, qui, leggi, attendi, nota, pagina } = o;
-  // Una campagna appena nata, senza sessioni: il primo appunto le crea la sua.
+  // Campagna priva di sessioni: il primo appunto ne crea una.
   await dentro(async (n) => {
     n.schermo ??= {};
     n.schermo.campagna = n.campagne.attiva()?.file.path ?? "";
@@ -3884,7 +3885,7 @@ prova("chi improvvisa scrive subito, i nomi diventano note con un clic e tornano
   await proposte.locator(".gdr-proposta", { hasText: "Gatto Verde" }).waitFor();
   assert.match(await proposte.innerText(), /Gatto Verde\s+dalla sessione precedente/);
 
-  // «3 goblin» e «un ogre» si scrivono così, e chi non ha un valore si dice.
+  // Formati «3 goblin» e «un ogre»; gli avversari privi di valore sono segnalati.
   const chi = await dentro(async (n) => {
     const f = await n.note.crea("scontro", "Alla spicciolata");
     await new Promise((ok) => setTimeout(ok, 800));
@@ -3932,7 +3933,7 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
     await assi.innerText(),
     /potere occulto[^]*nessuno regna senza la sua benedizione[^]*Quale autorità ufficiale/,
   );
-  // Cambiando un asse cambia l'etichetta, e il tag la segue.
+  // La modifica di un asse aggiorna etichetta e tag.
   await assi
     .getByRole("radiogroup", { name: /Debolezza/ })
     .getByRole("radio")
@@ -3942,7 +3943,7 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
   assert.match(await leggi(path), /- mio\n\s+- profilo\/cellula-nascosta/);
   assert.doesNotMatch(await leggi(path), /potere-occulto/);
 
-  // Solo voci di chi si nasconde, mai quelle di chi si mostra.
+  // Solo voci compatibili con il profilo segreto.
   const volti = await dentro(async (n) => {
     const out = new Set();
     for (let i = 0; i < 60; i++) out.add(await n.carattere.tira("volto", "", "fazione", { notorieta: 1 }));
@@ -3951,7 +3952,7 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
   assert.ok(volti.some((x) => /ricorda troppi nomi/.test(x)));
   assert.ok(!volti.some((x) => /voce rovinata/.test(x)));
 
-  // La scheda si completa in una volta, senza toccare quello che c'è.
+  // La compilazione automatica conserva i valori esistenti.
   await dentro((n) => n.note.cambiaFm(n.note.file("Fazioni/Lega del profilo.md"), (fm) => void (fm.metodi = "I miei")));
   await attendi(1200);
   await qui(".gdr-comandi button").last().click();
@@ -3962,7 +3963,7 @@ prova("gli assi danno un'etichetta e un tag, e i suggerimenti ne tengono conto",
   assert.match(await leggi(path), /metodi: I miei/);
   assert.match(await leggi(path), /obiettivo: \S+/);
 
-  // Spenti i tag, restano solo quelli di chi scrive.
+  // Disattivata l'opzione, restano i tag dell'utente.
   await dentro(async (n) => {
     n.dati.tagProfilo = false;
     await n.salva();
@@ -4041,7 +4042,7 @@ prova("un filtro si compone, si salva e si porta in una nota, dove segue le rela
   await scegli("Si trova in");
   await vista.locator("button", { hasText: "scegli una nota" }).click();
   await scegli("Rada di vetro");
-  // Chi sta al molo sta anche nella rada.
+  // Una nota nel molo è compresa anche nella rada.
   const righe = (dove) => dove.locator(".gdr-risposte tbody tr").allInnerTexts();
   await vista.locator(".gdr-risposte tbody tr", { hasText: "Barcaiola di vetro" }).waitFor();
   assert.equal((await righe(vista)).length, 2);
@@ -4089,7 +4090,7 @@ prova("in una linguetta le sezioni sono sempre le stesse: si sceglie, si accende
   await vista.locator('.gdr-fondo [role="tab"]', { hasText: "Società" }).click();
   const titoli = () => vista.locator(".gdr-dedicata > section > h3").allInnerTexts();
   const prima = await titoli();
-  // Il testo scritto prima che il campo avesse delle voci resta, e si aggiunge alle altre.
+  // Il testo precedente all'introduzione delle opzioni è conservato insieme alle nuove selezioni.
   await vista.locator(".gdr-valore", { hasText: "Pesca, ma solo" }).click();
   await vista.locator(".gdr-scelte button", { hasText: "contrabbando" }).click();
   await vista.locator(".gdr-altro").fill("vetro soffiato");
@@ -4100,7 +4101,7 @@ prova("in una linguetta le sezioni sono sempre le stesse: si sceglie, si accende
     await leggi(file),
     /economia:\n\s+- .*Pesca, ma solo d'inverno.*\n\s+- contrabbando\n\s+- vetro soffiato/,
   );
-  // Un menu, con una risposta propria.
+  // Menu a tendina con un valore personalizzato.
   await vuoto("Governo").click();
   await vista.locator(".gdr-scelta-libera select").selectOption({ label: "Altro…" });
   await vista.locator(".gdr-altro").fill("assemblea dei pescatori");
@@ -4162,7 +4163,7 @@ prova("una missione si fa conoscere con una diceria, e un brano passa ai giocato
   assert.doesNotMatch(await leggi(file), /svelata/);
   await pagina.locator(".notice button", { hasText: "Pubblica la nota" }).click();
   await attendi(900);
-  // Con più campagne lo ricorda quella che si gioca, non la nota.
+  // Con più campagne il valore è memorizzato in quella attiva.
   assert.equal(await dentro((n, f) => n.indice.nota(f).fm.svelata, file), true);
 });
 

@@ -9,7 +9,7 @@ import type { InSospeso as Resto } from "../servizi/sessioni";
 import { daAssegnare, Spartisci } from "./bottino";
 import { ConLink, Icona, LinkNota, Sezione, useMondo } from "./comuni";
 
-/** Quante se ne vedono senza chiedere le altre. */
+/** Numero di voci mostrate inizialmente. */
 const SUBITO = 6;
 
 export function InSospeso({ p, nota, dati }: { p: Nucleo; nota: Nota; dati: Dati }) {

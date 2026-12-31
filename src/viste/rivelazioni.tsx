@@ -7,7 +7,7 @@ import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 import { Righe } from "./righe";
 
-/** Le righe di un campo; una rivelazione dice anche quanti indizi ci portano, e ne aggiunge. */
+/** Righe di un campo; per le rivelazioni riporta il numero di indizi e consente di aggiungerne. */
 export function RigheDi({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: Campo }) {
   if (campo.chiave !== "rivelazioni") return <Righe p={p} nota={nota} campo={campo} />;
   const indizio = (cita: (link: string) => void) =>

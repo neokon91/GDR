@@ -2,7 +2,7 @@
 import type Nucleo from "../main";
 import { Icona } from "./comuni";
 
-/** Mette da parte una nota o una voce del catalogo, per stamparla come carta. */
+/** Aggiunge una nota o una voce del catalogo alle carte da stampare. */
 export function AlleCarte({ p, id }: { p: Nucleo; id: string }) {
   const c = p.mazzo.ha(id);
   return (

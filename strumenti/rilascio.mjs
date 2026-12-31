@@ -17,7 +17,7 @@ if (tag && tag !== version) throw new Error(`Il tag è ${tag}, ma manifest.json 
 const PLUGIN = join(".obsidian", "plugins", "gdr-nucleo"),
   VAULT = join("dist", "vault"),
   A = resolve("dist", "rilascio");
-// Da zero: in `dist/vault` possono restare file di una costruzione di prima, o di chi l'ha aperto.
+// Ricrea la cartella, perché `dist/vault` può contenere file di compilazioni precedenti.
 rmSync(VAULT, { recursive: true, force: true });
 execFileSync(process.execPath, [join("strumenti", "costruisci.mjs")], { stdio: "inherit" });
 rmSync(A, { recursive: true, force: true });
@@ -30,7 +30,7 @@ zip(
   ...["main.js", "manifest.json", "styles.css", "LICENZE.txt"].map((f) => join(PLUGIN, f)),
   join("_gdr", "contenuti"),
 );
-// Che cosa c'è di nuovo, per la pagina del rilascio: la voce di questa versione in CHANGELOG.md.
+// Note di versione, dalla sezione corrispondente di CHANGELOG.md.
 const voce = readFileSync("CHANGELOG.md", "utf8")
   .split(/^## /m)
   .find((x) => x.startsWith(version));

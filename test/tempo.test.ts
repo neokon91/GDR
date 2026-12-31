@@ -105,7 +105,7 @@ test("i giorni passano: orologi, scadenze e feste, senza contare due volte", () 
     "[[Marea]], da 1 a 2: Sale.",
     "[[Culto]], da 0 a 2: Il tempio cade.",
   ]);
-  // Dieci giorni in due volte muovono quanto dieci giorni insieme: il resto non si perde.
+  // Due avanzamenti di cinque giorni equivalgono a uno di dieci: il resto è conservato.
   const a = passaTempo(c, note.slice(0, 1), da, da + 5);
   assert.equal(a.mosse.length, 0);
   assert.deepEqual(
@@ -149,13 +149,13 @@ test("gli obiettivi di una fazione avanzano coi giorni, uno alla volta, comunque
   const [o] = passaTempo(c, [nota(da)], g("1 marzo 1021"), g("5 aprile 1021")).obiettivi;
   assert.deepEqual(o!.righe, ["[2/2] Il porto", "[2/6] Il faro"]);
   assert.equal(o!.turno_il, "31 marzo 1021");
-  // Un giorno alla volta arriva allo stesso punto.
+  // L'avanzamento giornaliero produce lo stesso risultato.
   let fm: Record<string, unknown> = { ...da };
   for (let x = g("1 marzo 1021"); x < g("5 aprile 1021"); x++)
     for (const y of passaTempo(c, [nota(fm)], x, x + 1).obiettivi)
       fm = { ...fm, progetti: y.righe, turno_il: y.turno_il };
   assert.deepEqual([fm.progetti, fm.turno_il], [o!.righe, o!.turno_il]);
-  // Senza un turno segnato comincia a contare; sciolta o senza ritmo resta ferma.
+  // Senza una data di riferimento avvia il conteggio; le fazioni sciolte o prive di intervallo restano ferme.
   assert.deepEqual(passaTempo(c, [nota({ ...da, turno_il: "" })], 5, 6).obiettivi[0]!.mossi, []);
   assert.equal(passaTempo(c, [nota({ ...da, stato: "sciolta" })], 5, 90).obiettivi.length, 0);
   assert.equal(passaTempo(c, [nota({ progetti: ["Il porto"] })], 5, 90).obiettivi.length, 0);

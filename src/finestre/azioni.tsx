@@ -8,7 +8,7 @@ import { testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Icona, Md } from "../viste/comuni";
 
-/** Un avversario da giocare senza Atlas: che cosa può fare, coi tiri a portata di dito. */
+/** Azioni e tiri di un avversario, per gli scontri senza Atlas. */
 export class FinestraAzioni extends Modal {
   constructor(
     private p: Nucleo,
@@ -45,7 +45,7 @@ function Azioni({ p, nome, dati, path }: { p: Nucleo; nome: string; dati: Dati; 
           {a.colpire !== null && (
             <button
               onClick={() => {
-                // Vantaggio e svantaggio valgono per un tiro solo.
+                // Vantaggio e svantaggio si applicano a un solo tiro.
                 p.dadi.tira(perColpire(a.colpire!, come), `${chi}, attacco`);
                 setCome("normale");
               }}
@@ -59,7 +59,7 @@ function Azioni({ p, nome, dati, path }: { p: Nucleo; nome: string; dati: Dati; 
             </b>
           )}
           {a.danni.map(([f, tipo]) => {
-            // Un tiro salvezza non fa critico.
+            // I tiri salvezza non prevedono colpi critici.
             const x = crit && a.colpire !== null ? critico(f) : f;
             return (
               <button key={f + tipo} onClick={() => p.dadi.tira(x, `${chi}, danni (${tipo})`)}>

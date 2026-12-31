@@ -7,15 +7,15 @@ import { Icona, LinkNota, Sezione } from "./comuni";
 import { InData } from "./in-data";
 import { Linea } from "./linea";
 
-/** Con poche date basta un elenco; con molte si divide per anni, o per secoli. */
+/** Con poche date un unico elenco; altrimenti divisione per anni o secoli. */
 const FILA = 25;
-/** Tutto quello che ha una data, in fila, con «oggi» al suo posto. */
+/** Eventi datati in ordine, con la data corrente. */
 export function Cronologia({ p }: { p: Nucleo }) {
   const [tipo, setTipo] = useState(""),
     [modo, setModo] = useState<"" | "linea" | "data">(""),
     accadute = p.indice.nelTempo(),
     vite = p.tempo.vite(),
-    // Con tante persone le nascite coprirebbero la storia: allora si chiedono.
+    // Con molti personaggi le nascite sono mostrate su richiesta.
     [conVite, setConVite] = useState(accadute.length + vite.length <= FILA * 2);
   const note: NotaDatata[] = conVite ? [...accadute, ...vite] : accadute;
   const tipi = [...new Set(note.map((n) => n.tipo))].flatMap((id) => p.config.tipo(id) ?? []);
@@ -113,7 +113,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
               {dopo.map((x) => riga(x.nota, x.nota.data))}
             </ol>
           );
-          // Aperto è il periodo di oggi: il passato lontano resta a un tocco.
+          // È aperto il periodo corrente; gli altri sono richiudibili.
           return divisa ? (
             <details key={k} class="gdr-periodo" open={k === adessoIn || (adessoIn === null && k === primo)}>
               <summary>

@@ -7,11 +7,11 @@ import { cambiaBlocchi, cambiaLink, cambiaValore } from "../cuore/rinomina";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 
-/** Dove stanno le tabelle del mondo. */
+/** Percorso delle basi del mondo. */
 export const TABELLE = "Tutto il mondo.base";
-/** Quella del file che le prime versioni mettevano nel vault. */
+/** Hash del file distribuito con le prime versioni. */
 const VECCHIE = 4252908924;
-/** Obsidian aggiorna i suoi link, e chi sposta una cartella rinomina molti file insieme: si aspetta che finisca. */
+/** Attende il completamento delle ridenominazioni multiple e dei relativi collegamenti. */
 const PAUSA = 600;
 
 export class Manutenzione {
@@ -34,7 +34,7 @@ export class Manutenzione {
     this.coda.clear();
     const da = (path: string) => (dove: string) => {
       const r = rinominati.find((x) => [x.prima, x.corto].some((y) => y === dove || y.endsWith(`/${dove}`)));
-      // Se il link porta ancora da qualche parte, è di un'altra nota con lo stesso nome: non si tocca.
+      // Un collegamento ancora valido appartiene a un'altra nota omonima e resta invariato.
       return r && !cache.getFirstLinkpathDest(dove, path) ? cache.fileToLinktext(r.f, path) : null;
     };
     await this.p.elenchi.rinominate(da(""));
@@ -50,7 +50,7 @@ export class Manutenzione {
     }
   }
 
-  /** Tiene le tabelle al passo col modello. Se l'utente le ha cambiate, sono sue: non si toccano più. */
+  /** Aggiorna le basi generate. Quelle modificate dall'utente restano invariate. */
   async aggiornaTabelle() {
     const { adapter } = this.p.app.vault,
       nuove = basi(this.p.config.modello);
@@ -62,7 +62,7 @@ export class Manutenzione {
     await this.p.salva();
   }
 
-  /** All'avvio: porta le note alla versione del modello di questo plugin. */
+  /** Aggiorna le note alla versione corrente del modello. */
   async aggiornaModello() {
     const { dati, note, app } = this.p;
     const da = dati.modello || MODELLO;
@@ -70,7 +70,7 @@ export class Manutenzione {
       new Notice("Il vault usa una versione più recente di GDR Nucleo: aggiornare il plugin prima di modificarlo.", 0);
       return;
     }
-    // Finché Obsidian non ha letto tutto il vault non si sa quali note sono da aggiornare: si riprova dopo.
+    // L'aggiornamento richiede l'indicizzazione completa del vault.
     if (!app.vault.getMarkdownFiles().every((f) => app.metadataCache.getFileCache(f))) {
       const dopo = app.metadataCache.on("resolved", () => {
         app.metadataCache.offref(dopo);

@@ -3,7 +3,7 @@ import { piano } from "./catalogo";
 import { senzaLink, type Campo, type Relazione } from "./modello";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 
-/** Come si confronta un valore. Le parole sono quelle scritte nel blocco: non cambiano. */
+/** Operatori di confronto. Le chiavi sono scritte nei blocchi e non devono cambiare. */
 export const CONFRONTI = {
   uguale: "è",
   diverso: "non è",
@@ -19,29 +19,29 @@ export type Condizione = { campo: string; come: Confronto; valore: string };
 export type Filtro = {
   tipo: string;
   dove: Condizione[];
-  /** Le colonne accanto al nome. */
+  /** Colonne aggiuntive. */
   mostra: string[];
   ordina: string;
-  /** Dal più grande. */
+  /** Ordine decrescente. */
   rovescia: boolean;
 };
-/** Ciò su cui si può filtrare: un campo, una relazione in un verso, o una delle voci comuni a ogni nota. */
+/** Criterio di filtro: campo, relazione in una direzione o valore comune a tutte le note. */
 export type Criterio = {
   chiave: string;
   nome: string;
   specie: "scelta" | "scelte" | "grado" | "numero" | "si_no" | "legame" | "testo";
   opzioni: { valore: string; nome: string }[];
-  /** Di una relazione: si può seguire anche attraverso le note intermedie. */
+  /** Relazione percorribile attraverso note intermedie. */
   catena?: boolean;
-  /** Di una relazione: i tipi che stanno all'altro capo. */
+  /** Tipi di nota ammessi all'altro capo della relazione. */
   tipi?: string[];
   campo?: Campo;
 };
 
-/** Le chiavi che non sono campi. Una relazione letta dall'altro capo è `inversa.guida`. */
+/** Chiavi che non corrispondono a campi. Le relazioni inverse hanno la forma `inversa.guida`. */
 export const INVERSA = "inversa.";
 export const COMUNI = { legame: "legame", etichetta: "etichetta", svelata: "svelata" } as const;
-/** Al posto del nome di una nota: quella in cui sta il blocco. */
+/** Valore che indica la nota contenente il blocco. */
 export const QUESTA = "questa";
 
 const CON: Record<Criterio["specie"], Confronto[]> = {
@@ -77,7 +77,7 @@ const daCampo = (c: Campo): Criterio => ({
   campo: c,
 });
 
-/** I criteri di un tipo: i suoi campi, quelli del gioco, le relazioni nei due versi, e le voci comuni. */
+/** Criteri disponibili per un tipo: campi, campi del gioco, relazioni nelle due direzioni e valori comuni. */
 export function criteri(
   tipo: string,
   campi: Campo[],
@@ -94,7 +94,7 @@ export function criteri(
         capi = { specie: "legame" as const, opzioni: [] };
       return [
         ...(va(r.da) ? [{ ...capi, chiave: r.id, nome, catena: r.catena, tipi: r.a }] : []),
-        // Un legame uguale nei due versi si chiede una volta sola.
+        // Le relazioni simmetriche sono elencate una sola volta.
         ...(va(r.a) && r.inversa !== r.etichetta
           ? [{ ...capi, chiave: INVERSA + r.id, nome: r.inversa, tipi: r.da }]
           : []),
@@ -115,17 +115,17 @@ export function criteri(
   ].filter((c) => !visti.has(c.chiave) && visti.add(c.chiave));
 }
 
-/** Una nota come la vede un filtro. Le note legate sono indicate dal loro percorso. */
+/** Dati di una nota usati nella valutazione. Le note collegate sono identificate dal percorso. */
 export type Guardata = {
   dati: Dati;
   etichette: string[];
-  /** Per ogni relazione, `id` o `inversa.id`, chi c'è all'altro capo. */
+  /** Note collegate per ogni relazione, `id` o `inversa.id`. */
   legami: Record<string, string[]>;
-  /** Come `legami`, ma con tutto ciò che si raggiunge seguendo la relazione. */
+  /** Come `legami`, con le note raggiungibili indirettamente. */
   catene: (relazione: string) => string[];
 };
 
-/** Il posto di un valore in una scala: il gradino, o il numero. */
+/** Posizione di un valore in una scala, o valore numerico. */
 const grado = (c: Criterio, v: unknown): number | undefined => {
   if (c.specie === "numero") return numero(v);
   const i = c.opzioni.findIndex((o) => o.valore === testo(v));
@@ -134,7 +134,7 @@ const grado = (c: Criterio, v: unknown): number | undefined => {
 
 const detto = (v: unknown): boolean => pieno(v) && !(Array.isArray(v) && !v.length);
 
-/** Vero se la nota soddisfa la condizione. `a` è il percorso della nota indicata, quando il valore è una nota. */
+/** Valuta una condizione. `a` è il percorso della nota indicata, se il valore è una nota. */
 export function soddisfa(g: Guardata, c: Criterio, x: Condizione, a = ""): boolean {
   if (c.specie === "legame") {
     const suoi =
@@ -172,12 +172,12 @@ export function soddisfa(g: Guardata, c: Criterio, x: Condizione, a = ""): boole
   return x.come === "diverso" ? !uguale : uguale;
 }
 
-/** Una condizione a cui manca ancora il valore non toglie niente. */
+/** Le condizioni prive di valore sono ignorate. */
 export const completa = (x: Condizione): boolean => senzaValore(x.come) || x.valore.trim() !== "";
 
 /**
- * Tutte le condizioni insieme. Più «è» sullo stesso campo valgono come un elenco: lo stato è vivo oppure ferito. Gli altri
- * confronti restringono sempre.
+ * Applica tutte le condizioni. Più uguaglianze sullo stesso campo sono alternative; gli altri confronti sono
+ * cumulativi.
  */
 export function passa(quali: Condizione[], prova: (x: Condizione) => boolean): boolean {
   const pronte = quali.filter(completa),
@@ -186,7 +186,7 @@ export function passa(quali: Condizione[], prova: (x: Condizione) => boolean): b
 }
 
 const eConfronto = (x: string): x is Confronto => Object.hasOwn(CONFRONTI, x);
-/** Dal blocco: quello che non si capisce si salta, senza perdere il resto. */
+/** Legge un filtro dal blocco, ignorando le parti non valide. */
 export function leggiFiltro(d: Dati): Filtro {
   const ordina = testo(d.ordina);
   return {
@@ -194,7 +194,7 @@ export function leggiFiltro(d: Dati): Filtro {
     dove: lista(d.dove).flatMap((x): Condizione[] => {
       const { campo, come, valore } = oggetto(x),
         c = testo(come) || "uguale";
-      // `valore: sì` in YAML può essere un vero e proprio sì.
+      // In YAML `valore: sì` può essere interpretato come booleano.
       const v = valore === true ? "si" : valore === false ? "no" : testo(valore);
       return testo(campo) && eConfronto(c) ? [{ campo: testo(campo), come: c, valore: v }] : [];
     }),
@@ -203,7 +203,7 @@ export function leggiFiltro(d: Dati): Filtro {
     rovescia: d.rovescia === true,
   };
 }
-/** Per il blocco: solo ciò che dice qualcosa. */
+/** Serializza solo i valori significativi. */
 export function scriviFiltro(f: Filtro): Dati {
   return {
     ...(f.tipo && { tipo: f.tipo }),

@@ -11,7 +11,7 @@ import { Icona, Md } from "../viste/comuni";
 import { Oggi } from "../viste/oggi";
 import { Stagione } from "../viste/stagione";
 
-/** «Avanza il tempo»: prima si vede che cosa succederebbe, poi si decide. */
+/** Avanzamento del tempo, con anteprima degli effetti. */
 export class FinestraTempo extends Modal {
   constructor(
     private p: Nucleo,
@@ -23,7 +23,7 @@ export class FinestraTempo extends Modal {
   onOpen() {
     this.setTitle("Avanza il tempo");
     render(<Passa p={this.p} inizio={this.giorni} perche={this.perche} chiudi={() => this.close()} />, this.contentEl);
-    // I giorni sono già quelli giusti: resta solo da dire di sì.
+    // Il numero di giorni è già impostato e richiede solo la conferma.
     if (this.perche) window.setTimeout(() => this.contentEl.querySelector<HTMLElement>(".mod-cta")?.focus());
   }
   onClose() {
@@ -64,7 +64,7 @@ function Passa(props: { p: Nucleo; inizio: number; perche: string; chiudi: () =>
     if (giorni < stagione) chiudi();
     const fatte = await p.tempo.passa(giorni);
     if (annota) await p.tempo.annota(fatte, giorni);
-    // Dopo mesi il mondo ha notizie sue: si guardano prima di chiudere.
+    // Dopo periodi lunghi mostra gli eventi stagionali prima della chiusura.
     if (giorni >= stagione) setDopo(true);
   };
   const scelte: [string, number][] = [

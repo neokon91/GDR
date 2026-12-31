@@ -6,7 +6,7 @@ import type { Nota } from "../servizi/indice";
 import { salgono as sali } from "../finestre/livello";
 import { Icona } from "./comuni";
 
-/** A chi bastano i punti per il livello dopo, e il clic che glielo dà. */
+/** Personaggi con esperienza sufficiente per il livello successivo. */
 export function PossonoSalire({ p, chi }: { p: Nucleo; chi: Nota[] }) {
   const regole = p.config.modulo?.regole;
   const salgono = chi.flatMap((n) => {
@@ -28,7 +28,7 @@ export function PossonoSalire({ p, chi }: { p: Nucleo; chi: Nota[] }) {
     </div>
   );
 }
-/** Il livello si scrive una volta per tutti. Se il gioco non ha livelli, non c'è. */
+/** Livello del gruppo; omesso se il gioco non prevede livelli. */
 export function Livello({
   p,
   chi,
@@ -36,7 +36,7 @@ export function Livello({
 }: {
   p: Nucleo;
   chi: Nota[];
-  /** Senza dire chi ha che livello. */ solo?: boolean;
+  /** Omette i dettagli dei singoli personaggi. */ solo?: boolean;
 }) {
   if (!chi.length || !p.config.modulo?.campi.personaggio?.some((c) => c.chiave === "livello")) return null;
   const livelli = chi.map((n) => numero(p.qui.numeri(n).livello)),
@@ -48,7 +48,7 @@ export function Livello({
         return a !== undefined && a !== livelli[i] ? [{ n, a, sale: a > (livelli[i] ?? 99) }] : [];
       }),
       altri = cambiano.filter((x) => !x.sale);
-    // Chi sale sceglie; a chi scende, o non aveva un livello, basta il numero.
+    // L'aumento avvia la procedura guidata; negli altri casi viene aggiornato solo il numero.
     void p.annulla
       .insieme(async () => {
         for (const { n, a } of altri) await p.agganci.aMano(n, "livello", a);
@@ -70,7 +70,8 @@ export function Livello({
             type="number"
             min={1}
             max={20}
-            // Finché manca a qualcuno il campo resta vuoto: riscriverlo lo dà anche a lui.
+            // Il campo resta vuoto finché il livello non è indicato per tutti; reinserendolo è applicato anche ai
+            // mancanti.
             defaultValue={scritti.length === chi.length ? scritti[0] : ""}
             key={livelli.join()}
             onChange={(e) => {

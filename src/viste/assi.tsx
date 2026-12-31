@@ -11,12 +11,12 @@ type Props = {
   campo: Campo;
   valore: unknown;
   scrivi: (v: unknown) => unknown;
-  /** Il valore della nota con cui la si confronta. */
+  /** Valore della nota di confronto. */
   altro?: unknown;
 };
 /**
- * Cinque gradini fra due poli, e sotto che cosa vuol dire quello scelto. Un clic sceglie, un altro sullo stesso toglie;
- * da tastiera si usano le frecce.
+ * Scala a cinque livelli tra due poli, con la descrizione di quello selezionato. Un secondo clic rimuove il valore; da
+ * tastiera sono supportate le frecce.
  */
 export function Scala({ campo, valore, scrivi, altro }: Props) {
   const [nome, nascosto] = useNome(campo.etichetta);
@@ -57,10 +57,10 @@ export function Scala({ campo, valore, scrivi, altro }: Props) {
   );
 }
 
-/** Gli assi di una nota. Leggendo si vedono quelli scelti; compilando tutti. Quelli vuoti si possono tirare a caso. */
+/** Assi di una nota: in lettura quelli compilati, in modifica tutti, con generazione casuale dei mancanti. */
 export function Assi({ p, nota, tipo, tutti }: { p: Nucleo; nota: Nota; tipo: Tipo; tutti: boolean }) {
   const [aperti, setAperti] = useState(false);
-  // Quello che si è appena scelto si vede subito, senza aspettare che Obsidian rilegga la nota.
+  // Aggiornamento immediato, prima della rilettura della nota.
   const [appena, setAppena] = useState<Dati>({}),
     [con, setCon] = useState<Nota | null>(null);
   const fm = { ...nota.fm, ...appena };

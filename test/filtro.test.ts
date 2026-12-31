@@ -34,9 +34,9 @@ test("i criteri di un tipo: campi, relazioni nei due versi, voci comuni, senza d
   assert.equal(new Set(chiavi).size, chiavi.length);
   assert.ok(chiavi.includes("si_trova_in") && chiavi.includes(`${INVERSA}si_trova_in`) && chiavi.includes("svelata"));
   assert.ok(confrontiDi(cc.find((c) => c.chiave === "si_trova_in")!).includes("dentro"));
-  // Un luogo non ha né genitori né figli.
+  // I luoghi non prevedono relazioni di parentela.
   assert.ok(!chiavi.includes("genitore_di"));
-  // Senza un tipo restano solo le voci di tutti.
+  // Senza un tipo sono disponibili solo i criteri comuni.
   assert.ok(!criteri("", [], [], modello.relazioni, []).some((c) => c.campo));
 });
 
@@ -47,9 +47,9 @@ test("ogni specie di campo si confronta a modo suo", () => {
       soddisfa(guarda(g), c(k), { campo: k, come, valore }, a);
   assert.ok(prova({ dati: { ambizione: 4 } }, "ambizione", "almeno", "4"));
   assert.ok(!prova({ dati: { ambizione: 3 } }, "ambizione", "almeno", "4"));
-  // Chi non ha un valore non sta né sopra né sotto.
+  // Le note prive di valore non soddisfano i confronti numerici.
   assert.ok(!prova({}, "ambizione", "al_massimo", "5"));
-  // Le scelte in scala seguono l'ordine delle opzioni, non l'alfabeto.
+  // Le scelte in scala seguono l'ordine delle opzioni.
   assert.ok(prova({ dati: { verso_di_voi: "alleato" } }, "verso_di_voi", "almeno", "amichevole"));
   assert.ok(prova({ dati: { ruolo: "Fabbro di [[Città Alta|Cittadella]]" } }, "ruolo", "contiene", "cittadella"));
   assert.ok(prova({ dati: { ruolo: "" } }, "ruolo", "vuoto"));

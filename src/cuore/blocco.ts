@@ -43,7 +43,7 @@ const TITOLI: Record<string, string> = {
   reazioni: "Reazioni",
   azioni_leggendarie: "Azioni leggendarie",
 };
-/** I dati a riga: l'etichetta dei manuali, e il campo in cui vanno. */
+/** Righe di dati: etichetta usata dai manuali e campo corrispondente. */
 const RIGHE: [string, RegExp][] = [
   ["ca", /^(?:CA|Classe Armatura)\b/i],
   ["pf", /^(?:PF|Punti Ferita)\b/i],
@@ -65,20 +65,20 @@ const numero = (s: string | undefined) =>
 const coppie = (s: string): [string, number][] =>
   [...s.matchAll(/([A-Za-zÀ-ù][A-Za-zÀ-ù' ]*?)\s*:?\s*([+−–-]\s*\d+)/g)].map((m) => [m[1]!.trim(), numero(m[2])!]);
 const carattere = (s: string) => SEI.find((k) => k.startsWith(s.toLowerCase().slice(0, 3)));
-/** Con che cosa comincia una frase, e non il nome di un'azione. */
+/** Parole che introducono una frase e non il nome di un'azione. */
 const FRASE =
   /^(?:(?:all|dall|nell|sull|dell|un|l)['’]|(?:il|lo|la|i|gli|le|un|uno|una|se|ogni|quando|finché|dopo|prima|qualsiasi|questo|questa|colpito|mancato|fallimento|successo|tiro salvezza|tiro per colpire|altrimenti|inoltre|in|al|alla|a|non|può|per|con|una volta|tutte|tutti|entrambi|ciascuna|essa|esso)(?:\s|$))/i;
-/** «Dr. Hess»: il punto non chiude il nome. */
+/** Il punto di un'abbreviazione non termina il nome: «Dr. Hess». */
 const ABBREVIATO = /(?:^|\s)(?:dr|dott|sig|es|ecc|art|pag|p|n)$/i;
 /**
- * «Multiattacco. Il goblin…»: il nome e quello che segue. `finita`: la riga prima si era chiusa. `prima`: è la prima di una
- * sezione, dove un nome ci vuole: «Il conto è aperto. Ogni creatura…».
+ * Separa nome e testo: «Multiattacco. Il goblin…». `finita`: la riga precedente era conclusa. `prima`: prima voce della
+ * sezione, che richiede un nome.
  */
 export function voceDi(r: string, finita: boolean, prima = false): { nome: string; testo: string } | null {
   if (!finita) return null;
   const m = /^([A-ZÀ-Ý][^.:?]{1,70}?(?:\([^)]*\))?)\.(?:\s+(\S.*))?$/.exec(r);
   if (!m || ABBREVIATO.test(m[1]!)) return null;
-  // «Non Puoi Sfuggire alla Legge» comincia come una frase, ma le maiuscole dicono che è un nome.
+  // Le maiuscole distinguono un nome da una frase: «Non Puoi Sfuggire alla Legge».
   const lunghe = m[1]!
       .replace(/\([^)]*\)/, "")
       .split(/[\s'’]+/)
@@ -94,7 +94,7 @@ export function voceDi(r: string, finita: boolean, prima = false): { nome: strin
     : null;
 }
 export const chiusa = (r: string): boolean => /[.!?):]\*?$/.test(r);
-/** Un nome con una parentesi spezzata a fine riga: «Ira della natura (si ricarica dopo un riposo» / «breve). Quando…». */
+/** Nome con parentesi divisa su due righe: «Ira della natura (si ricarica dopo un riposo» / «breve). Quando…». */
 export const ricuci = (righe: string[]): string[] =>
   righe.reduce<string[]>((o, x) => {
     const su = o.at(-1);
@@ -109,11 +109,11 @@ export const ricuci = (righe: string[]): string[] =>
     return o;
   }, []);
 
-/** Le sei caratteristiche, e i tiri salvezza dove il manuale li scrive accanto. */
+/** Caratteristiche e, se presenti, tiri salvezza affiancati. */
 function sei(t: string): { valori: Dati; salvezze: Dati; via: string } {
   const valori: Dati = {},
     salvezze: Dati = {};
-  // Del 2014: le sei sigle, poi i sei valori.
+  // Formato 2014: sei sigle seguite da sei valori.
   const fila = /\bFOR\s+DES\s+COS\s+INT\s+SAG\s+CAR\s+((?:\d{1,2}\s*\(\s*[+−–-]?\s*\d+\s*\)\s*){6})/i.exec(t);
   if (fila) {
     [...fila[1]!.matchAll(/(\d{1,2})\s*\(/g)].forEach((m, i) => (valori[SEI[i]!] = Number(m[1])));
@@ -139,15 +139,15 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
   const gioco: Dati = {},
     resto: string[] = [];
   let genere = "";
-  // Una parola spezzata a fine riga nel PDF torna intera.
+  // Ricompone le parole divise a fine riga nei PDF.
   const pulito = incollato.replace(/\r/g, "").replace(/([a-zà-ù])-\n([a-zà-ù])/g, "$1$2"),
     inGrassetto = /^\s*\*{2,3}[^*\n]+[.]\s*\*{2,3}/m.test(pulito);
-  // Prima della prima voce con un nome stanno i dati; il resto è diviso in sezioni.
+  // I dati precedono la prima voce con nome; il resto è diviso in sezioni.
   const righe = ricuci(pulito.split("\n")),
     sezioneDi = (r: string) => SEZIONI.find(([, re]) => re.test(r.replace(/[#*_:]/g, "").trim()))?.[0];
   const voce = (r: string, finita: boolean, prima = false): { nome: string; testo: string } | null => {
     const g = /^\*{2,3}([^*]+?)[.]?\s*\*{2,3}\s*[.]?\s*(.*)$/.exec(r);
-    // «**Colpito:**» è un pezzo dell'azione, non un'altra azione.
+    // «**Colpito:**» appartiene all'azione corrente.
     if (g?.[1]!.trim().endsWith(":")) return null;
     if (g) return { nome: g[1]!.trim(), testo: g[2]! };
     return inGrassetto ? null : voceDi(r, finita, prima);
@@ -158,13 +158,13 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
   Object.assign(gioco, valori);
   if (Object.keys(salvezze).length) gioco.tiri_salvezza = salvezze;
 
-  // --- I dati in cima ---
+  // --- Dati iniziali ---
   const dati: Record<string, string> = {},
     entrate: string[] = [];
   let ultimo = "";
   const nudo = via
     .replace(/\*\*/g, inGrassetto ? "**" : "")
-    // «CA 15 Iniziativa +2 (12)» sta su una riga sola.
+    // Più valori sulla stessa riga: «CA 15 Iniziativa +2 (12)».
     .replace(/(\S)[ \t|]+(\*{0,2}Iniziativa\b)/g, "$1\n$2")
     .split("\n");
   for (const [i, cruda] of nudo.entries()) {
@@ -181,23 +181,23 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
       continue;
     }
     const sciame = /\bsciame\b/i.test(liscia),
-      // Uno sciame senza altro è di bestie.
+      // Tipo predefinito di uno sciame: bestia.
       tipo = TIPI.find(([, re]) => re.test(liscia)) ?? (sciame ? TIPI.find(([k]) => k === "bestia") : undefined),
       taglie = TAGLIE.filter(([, re]) => re.test(liscia)).sort((a, b) => liscia.search(a[1]) - liscia.search(b[1]));
     if (!genere && !ultimo && tipo && taglie.length && liscia.length < 120) {
       genere = tipo[0];
       gioco.creatura = sciame ? "sciame" : genere;
-      // «Sciame medio di bestie minuscole»: conta quella dello sciame.
+      // Per gli sciami vale la taglia dello sciame, non quella delle singole creature.
       gioco.taglia = (sciame ? taglie.slice(0, 1) : taglie).map(([k]) => k).join(" o ");
       continue;
     }
-    // La prima riga è il nome della creatura, anche se ha un punto: «Dr. Hess».
+    // La prima riga è il nome della creatura, anche se contiene un punto.
     const x = i > 0 || r.startsWith("**") ? voce(r, true) : null;
-    // Un nome senza testo conta solo dopo i dati: prima, «Nessuno l'ha vista.» è una frase.
+    // Un nome senza testo è riconosciuto solo dopo i dati.
     if (entrate.length || (x && (x.testo || Object.keys(dati).length))) entrate.push(r);
-    // Una riga di dati andata a capo.
+    // Continuazione di una riga di dati.
     else if (ultimo && !sezioneDi(r)) dati[ultimo] += ` ${liscia}`;
-    // La prima riga è il nome: sta già altrove.
+    // La prima riga è il nome, già acquisito.
     else if (i > 0 || nudo.length === 1) resto.push(r);
   }
   const metti = (k: string, v: unknown) => pieno(v) && (gioco[k] = v),
@@ -253,7 +253,7 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
     appena = false;
     if (x) qui.push(x);
     else if (qui.length) qui.at(-1)!.testo += `${finita ? "\n" : " "}${r}`;
-    // «Il drago può effettuare 3 azioni leggendarie…»: l'introduzione della sezione.
+    // Introduzione di una sezione: «Il drago può effettuare 3 azioni leggendarie…».
     else if (dove === "azioni_leggendarie") qui.push({ nome: "Come si usano", testo: r });
     else resto.push(r);
     finita = chiusa(r);
@@ -262,7 +262,7 @@ export function leggiBlocco(incollato: string): { gioco: Dati; genere: string; r
   return { gioco, genere, resto: resto.join("\n") };
 }
 
-/** Il contrario: le statistiche di una voce scritte per esteso, da cambiare a mano. */
+/** Operazione inversa: produce il testo modificabile delle statistiche di una voce. */
 export function scriviBlocco(g: Dati): string {
   const segno = (n: unknown) => (Number(n) < 0 ? String(n) : `+${testo(n)}`),
     insieme = (v: unknown) =>

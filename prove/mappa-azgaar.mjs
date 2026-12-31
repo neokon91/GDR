@@ -1,4 +1,4 @@
-// Una mappa di Azgaar piccola quanto basta: un'isola, due regni in guerra, tre città. Per le prove; i nomi si possono cambiare.
+// Mappa di Azgaar minima per i test: un'isola, due regni in guerra, tre città. I nomi sono configurabili.
 export function mappaAzgaar({ capitale = "Portoscuro", nota = "", aggiunta = false } = {}) {
   const larga = 60,
     alta = 40,

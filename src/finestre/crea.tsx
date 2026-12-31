@@ -8,9 +8,9 @@ import type Nucleo from "../main";
 import { FinestraCampagna } from "./campagna";
 import { Icona } from "../viste/comuni";
 
-/** Chi ha chiesto una volta l'elenco completo lo ritrova. */
+/** Memorizza la visualizzazione dell'elenco completo. */
 const TUTTI = "Tutti i tipi di nota";
-/** «Crea»: un nome, una frase se c'è, e che cos'è. I tipi stanno divisi per famiglia. */
+/** Creazione di una nota: nome, descrizione e tipo, con i tipi divisi per famiglia. */
 export class FinestraCrea extends Modal {
   constructor(
     private p: Nucleo,
@@ -40,12 +40,12 @@ function Crea(props: { p: Nucleo; nome: string; file: TFile | null; tipo: IdTipo
     campoNome = useRef<HTMLInputElement>(null),
     valido = nomeFile(n) !== "",
     gia = valido && !file ? p.indice.cerca(n).slice(0, 4) : [];
-  // I tipi degli approfondimenti compaiono quando il mondo ne ha già uno; gli altri si chiedono.
+  // I tipi di approfondimento sono mostrati se già in uso, altrimenti su richiesta.
   const [tutti, setTutti] = useState(p.dati.ripiegate[TUTTI] === false),
     inVista = (id: IdTipo) => !p.config.approfondito(id) || p.indice.diTipo(id).length > 0,
     altri = p.config.modello.tipi.filter((t) => !t.uno && t.id !== "sessione" && !inVista(t.id));
   const crea = (che: IdTipo) => {
-    // Si può partire dal tipo: resta scelto, e manca solo il nome.
+    // Con un tipo preselezionato è richiesto solo il nome.
     if (!valido) {
       setScelto(che);
       campoNome.current?.focus();

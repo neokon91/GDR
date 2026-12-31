@@ -9,10 +9,10 @@ export type Azione = {
   testo: string;
   colpire: number | null;
   salvezza: { su: string; cd: number } | null;
-  /** Chi supera il tiro salvezza subisce la metà. */
+  /** Metà dei danni se il tiro salvezza riesce. */
   meta: boolean;
   danni: [dadi: string, tipo: string][];
-  /** Il risultato minimo su un d6 per riaverla. */
+  /** Risultato minimo del d6 per la ricarica. */
   ricarica: number | null;
 };
 const SU = "forza|destrezza|costituzione|intelligenza|saggezza|carisma";
@@ -20,7 +20,7 @@ const stretta = (f: string) => f.replace(/\s+/g, "").replace(/[\u2212\u2013]/g, 
 
 export function leggiAzione(nome: string, t: string): Azione {
   const colpire = /tir[oi] per colpire[^+\-\u2212\u2013\d]{0,40}([+\-\u2212\u2013]\s?\d+)/i.exec(t),
-    // Quello scritto come effetto, col suo CD: «CD del tiro salvezza sull'incantesimo» è un'altra cosa.
+    // Individua il CD associato a un effetto, escludendo «CD del tiro salvezza sull'incantesimo».
     ts = new RegExp(`tiro salvezza su (${SU})[^.\\d]{0,20}CD\\s*(\\d+)`, "i").exec(t),
     cd = ts
       ? null
@@ -30,7 +30,7 @@ export function leggiAzione(nome: string, t: string): Azione {
         ).exec(t),
     su = ts?.[1] ?? cd?.[1] ?? cd?.[4],
     quanto = ts?.[2] ?? cd?.[2] ?? cd?.[3];
-  // «4 (1d8) danni necrotici se…» è un danno in più che non spetta sempre: resta nel testo, coi suoi dadi.
+  // I danni condizionati («4 (1d8) danni necrotici se…») restano nel testo.
   const danni = [
     ...t.matchAll(
       /(più\s+)?(?:\d+\s*)?\((\d+d\d+(?:\s*[+\-\u2212\u2013]\s*\d+)?)\)\s+danni\s+(?:da\s+|di\s+)?([a-zà-ù]+)(\s+(?:extra|se|all'inizio))?/gi,
@@ -64,7 +64,7 @@ export const azioniDi = (d: Dati): Gruppo[] =>
     return azioni.length ? [{ titolo, azioni }] : [];
   });
 
-/** In un colpo critico si tira il doppio dei dadi; il bonus resta quello. */
+/** Un colpo critico raddoppia i dadi e lascia invariato il bonus. */
 export const critico = (f: string): string =>
   f.replace(/(\d+)d(\d+)/g, (_, n: string, facce: string) => `${Number(n) * 2}d${facce}`);
 export type Come = "normale" | "vantaggio" | "svantaggio";

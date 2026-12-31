@@ -13,7 +13,7 @@ test("gli assi con un nome contrario al loro verso cambiano chiave, e tengono il
     notorieta: 1,
     innovazione: 4,
   });
-  // Un testo con quel nome è di chi scrive; una nota già a posto non si riscrive.
+  // Un testo con lo stesso nome appartiene all'utente; una nota aggiornata non è riscritta.
   assert.equal(migra({ tradizione: "Si brucia un fantoccio" }, 6), null);
   assert.equal(migra({ segretezza: 1 }, 7), null);
   assert.equal(MODELLO, 7);

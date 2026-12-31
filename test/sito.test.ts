@@ -50,9 +50,9 @@ test("sito: i campi che servono solo al master sono tutti riservati", () => {
     "legge.interesse",
   ])
     assert.ok(!pubblici.includes(k), k);
-  // Nessun tipo ha un campo «Segreto», «Aggancio» o «Prossima mossa» che esca.
+  // I campi «Segreto», «Aggancio» e «Prossima mossa» sono sempre riservati.
   for (const k of pubblici) assert.doesNotMatch(k, /\.(verita|gancio|mossa|debolezza|vuole|teme|sa)$/);
-  // La difesa di una missione è quella che prepara il gruppo.
+  // La difesa di una missione è quella organizzata dal gruppo.
   assert.ok(pubblici.includes("missione.difese"));
 });
 
@@ -80,7 +80,7 @@ test("sito: in cima c'è l'ultima serata, e le sessioni vanno dalla più recente
     aspetto: "notte",
     premessa: "Una <valle>",
   });
-  // L'undicesima non ha ancora un riassunto.
+  // L'undicesima sessione è priva di riassunto.
   assert.match(s, /L'ultima volta&#44; 10 marzo|L'ultima volta, 10 marzo/);
   assert.match(s, /class="u">.*Sessione 10.*Il molo brucia/s);
   const elenco = /<nav>.*<\/nav>/s.exec(s)![0];
@@ -106,7 +106,7 @@ test("la mappa del mondo sta in prima pagina solo se la sua pagina ce l'ha", () 
       mondoId: mondo.id,
     });
   assert.ok(con("data:x").includes('<div class="c"'));
-  // Una volta sola: in cima la copia il browser, e il file resta leggero.
+  // L'immagine è incorporata una sola volta, per ridurre la dimensione del file.
   assert.equal(con("data:x").split("data:x").length, 2);
   assert.ok(!con().includes('<div class="c"'));
 });

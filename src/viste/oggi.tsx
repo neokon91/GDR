@@ -4,7 +4,7 @@ import { nomeGiorno, festa } from "../cuore/calendario";
 import type Nucleo from "../main";
 import { Icona } from "./comuni";
 
-/** Che giorno è nel mondo. Si scrive a parole, col calendario del mondo. */
+/** Data corrente del mondo, in formato testuale. */
 export function Oggi({ p, fatto }: { p: Nucleo; fatto?: () => void }) {
   const oggi = p.tempo.oggi();
   const [cambia, setCambia] = useState(false);

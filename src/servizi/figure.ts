@@ -3,7 +3,7 @@ import type { App, TFile } from "obsidian";
 
 const TIPI: Record<string, string> = { svg: "image/svg+xml", jpg: "image/jpeg" };
 
-/** L'immagine su un foglio, col lato più lungo ridotto a `massimo`. */
+/** Ridimensiona l'immagine a un lato massimo di `massimo`. */
 export async function suFoglio(app: App, f: TFile, massimo: number): Promise<HTMLCanvasElement> {
   const tipo = TIPI[f.extension.toLowerCase()] ?? `image/${f.extension.toLowerCase()}`,
     url = URL.createObjectURL(new Blob([await app.vault.readBinary(f)], { type: tipo }));
@@ -24,7 +24,7 @@ export async function suFoglio(app: App, f: TFile, massimo: number): Promise<HTM
   }
 }
 
-/** Quanto è grande, senza ridisegnarla. */
+/** Dimensioni dell'immagine. */
 export async function misura(app: App, f: TFile): Promise<{ larga: number; alta: number }> {
   const img = new Image();
   img.src = app.vault.getResourcePath(f);

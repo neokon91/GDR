@@ -4,7 +4,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
-/** In cima alla Home, quando le campagne sono almeno due: quale si gioca. */
+/** Selezione della campagna attiva, mostrata in presenza di almeno due campagne. */
 export function ScegliCampagna({ p }: { p: Nucleo }) {
   const tutte = p.campagne.tutte(),
     attiva = p.campagne.attiva();
@@ -23,7 +23,7 @@ export function ScegliCampagna({ p }: { p: Nucleo }) {
   );
 }
 
-/** Nella nota di una campagna: se è quella che si gioca, a che giorno è, e quanto sanno i giocatori. */
+/** Stato della campagna: attivazione, data corrente, conoscenze dei giocatori. */
 export function PannelloCampagna({ p, nota }: { p: Nucleo; nota: Nota }) {
   const attiva = p.campagne.attiva()?.file === nota.file;
   const sanno = lista(nota.fm.svelate).length,
@@ -51,7 +51,7 @@ export function PannelloCampagna({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Uno stato che, per il giorno di questa campagna, deve ancora arrivare. */
+/** Stato con data futura rispetto alla campagna. */
 export function NonAncora({ p, nota }: { p: Nucleo; nota: Nota }) {
   if (!nota.futuro) return null;
   const c = p.campagne.attiva();

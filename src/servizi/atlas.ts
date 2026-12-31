@@ -31,7 +31,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 type Token = TokenAtlas;
-/** Lo statblock di Atlas disegnato dentro un nostro riquadro. */
+/** Rendering dello statblock di Atlas in un contenitore del plugin. */
 export type StatblockAtlas = { update(cosa: CosaDisegna): void; destroy(): void };
 type CosaDisegna = {
   templateId: string;
@@ -39,15 +39,15 @@ type CosaDisegna = {
   art: { src: string | null; onChoose: () => void };
   onChange: (values: Dati) => void;
 };
-/** Un token sulla mappa. `assetId` è quello della libreria da cui viene, da Atlas 0.25. */
+/** Token sulla mappa. `assetId` identifica la risorsa di origine, disponibile da Atlas 0.25. */
 type SullaMappa = { id: string; name: string; assetId?: string };
 type VoceMenu = { title: string; icon?: string; onClick(token: SullaMappa): void };
 type Raccolta = { id: string; name: string; systemId?: string | null };
-/** Lo strato che Atlas mette sopra una sua mappa per i pannelli degli altri plugin. */
+/** Livello di Atlas per i pannelli di altri plugin. */
 type Strato = { el: HTMLElement; onGone(f: () => void): () => void };
-/** La parte dell'API che usiamo. */
+/** Parte dell'API utilizzata. */
 type Api = {
-  /** Quello che offre adesso; `apiVersion` resta 0.3 per i plugin più vecchi. */
+  /** API corrente; `apiVersion` resta 0.3 per retrocompatibilità. */
   currentApi?: { major: number; minor: number };
   collections: { list(): readonly Raccolta[]; defaultId(): string | null };
   tokens?: {
@@ -101,11 +101,11 @@ const LATO = 512;
 const chiEra = (nota: Nota) => ({ nome: nota.nome, nota });
 
 export class Atlas {
-  /** Chi disegna il pannello del master sopra Atlas: una vista, che questo servizio non conosce. */
+  /** Funzione di rendering del pannello della sessione, assegnata dal livello delle viste. */
   disegna: ((el: HTMLElement, path: string, chiudi: () => void) => void) | null = null;
   constructor(private p: Nucleo) {}
 
-  /** L'API, se Atlas è acceso e ha quello che serve. */
+  /** API di Atlas, se disponibile e compatibile. */
   get api(): Api | null {
     const plugin = (this.p.app as unknown as { plugins?: { plugins?: Record<string, { api?: Api }> } }).plugins
       ?.plugins;
@@ -113,12 +113,12 @@ export class Atlas {
     return api?.libraryTokens && api.libraryMaps && api.playerView && api.assetManager && api.dice ? api : null;
   }
 
-  /** Le raccolte di Atlas; nessuna finché non le ha lette. */
+  /** Raccolte di Atlas; vuoto fino al loro caricamento. */
   raccolte(): readonly Raccolta[] {
     return this.api?.collections.list() ?? [];
   }
 
-  /** I modelli italiani di statblock, dove Atlas li cerca. Uno già presente è dell'utente: non si tocca. */
+  /** Installa i modelli italiani di statblock. Quelli dell'utente non vengono modificati. */
   async preparaModelli() {
     if (!this.p.acceso("atlas-vtt")) return;
     const { adapter } = this.p.app.vault;
@@ -131,7 +131,7 @@ export class Atlas {
         ora = (await adapter.exists(path)) ? await adapter.read(path) : null,
         nostro = impronta(json);
       if (ora !== null && ora !== json) {
-        // Diverso da quello di adesso: se è uno dei nostri di prima si aggiorna, se l'ha cambiato qualcuno è suo.
+        // Aggiorna i modelli installati dal plugin e conserva quelli modificati.
         if (this.p.dati.modelli[nome] !== impronta(ora)) continue;
       }
       if (ora !== json) {
@@ -146,7 +146,7 @@ export class Atlas {
     if (nuovi) await this.p.salva();
   }
 
-  /** Una volta per raccolta: chi poi in Atlas sceglie altro, o niente, non se lo ritrova cambiato. */
+  /** Configurazione eseguita una sola volta per raccolta, per rispettare le scelte successive dell'utente. */
   private async preparaRaccolta(id: string) {
     const m = this.p.config.modulo,
       { sistemate } = this.p.dati;
@@ -158,7 +158,7 @@ export class Atlas {
     if (nuova) {
       await adapter.write(path, nuova);
       new Notice(`Atlas è configurato per ${m.nome}: le condizioni sono nel menu contestuale dei token.`, 8000);
-      // Atlas si accorge del file da sé, in un momento: la mappa che sta per nascere deve trovarlo già letto.
+      // Attende che Atlas rilevi il file prima di creare la scena.
       for (let i = 0; i < 20 && !this.raccolte().find((r) => r.id === id)?.systemId; i++)
         await new Promise((ok) => window.setTimeout(ok, 100));
     }
@@ -166,9 +166,9 @@ export class Atlas {
     await this.p.salva();
   }
 
-  /** Il nome dello statblock segue quello della nota, finché nessuno gliene dà uno suo. */
+  /** Il nome dello statblock segue quello della nota, salvo personalizzazione. */
   async rinominata(f: TFile, prima: string) {
-    // Il suo incontro porta il nome di prima: si rifà la prossima volta che lo scontro va in Atlas.
+    // L'incontro conserva il nome precedente fino al trasferimento successivo.
     const incontroVecchio = `${idIncontro(prima)}.json`;
     for (const r of this.raccolte()) {
       const dove = `${RACCOLTE}/${r.id}/encounters/${incontroVecchio}`;
@@ -182,11 +182,11 @@ export class Atlas {
     });
   }
 
-  /** I token di queste note: chi ne ha già uno lo tiene, agli altri si fa dal ritratto (o dalle iniziali). */
+  /** Token delle note indicate: quelli esistenti sono mantenuti, gli altri creati dal ritratto o dalle iniziali. */
   async token(note: Nota[]) {
     await this.con((api, collezione) => this.porta(api, collezione, note.map(chiEra)));
   }
-  /** Il gruppo dei giocanti. Di più pedine scelte Atlas posa solo la prima; di un incontro le posa tutte, in un clic. */
+  /** Gruppo dei personaggi giocanti, trasferito come incontro perché Atlas posiziona più token solo in quella forma. */
   async gruppo(note: Nota[]) {
     await this.con(async (api, collezione) => {
       const chi = note.map(chiEra),
@@ -199,7 +199,7 @@ export class Atlas {
       api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
     });
   }
-  /** Se in Atlas c'è già il suo token, gli dà il nome e il ritratto di adesso: le mappe che lo usano si aggiornano da sole. */
+  /** Aggiorna nome e ritratto del token esistente in Atlas. */
   async aggiornaToken(nota: Nota) {
     await this.con(async (api, collezione) => {
       const suo = (await api.libraryTokens.list(collezione)).find((t) => t.statblockPath === nota.file.path);
@@ -211,8 +211,8 @@ export class Atlas {
     });
   }
   /**
-   * Uno scontro diventa un incontro di Atlas, con una pedina per ogni partecipante: lì si posano tutte insieme. Chi
-   * viene dal catalogo diventa prima una nota: in Atlas uno statblock è una nota.
+   * Trasferisce uno scontro come incontro di Atlas, con un token per partecipante. Le voci del catalogo sono prima
+   * convertite in note, richieste da Atlas per gli statblock.
    */
   async scontro(path: string, cc: Combattente[], scelta: TFile | null = null) {
     const trovata = scelta ? { mappa: scelta, di: this.p.note.file(path) } : this.mappaDi(path);
@@ -225,7 +225,7 @@ export class Atlas {
         this.p.note.scegliMappa(f, (m) => void this.scontro(path, cc, m), "Mappa da usare");
         return;
       }
-      // Si gioca sulla mappa che c'è già: lo scontro se la ricorda, per dire alla fine com'è andata.
+      // Registra la mappa usata, per ricavarne l'esito dello scontro.
       await this.p.note.aggiorna(f, (fm) => {
         fm.mappa = `[[${aperta.path}]]`;
       });
@@ -249,7 +249,7 @@ export class Atlas {
       api.assetManager.open(id ? "encounters" : "tokens", { ids: id ? [id] : ids });
     });
   }
-  /** Come stanno le pedine sulla mappa di uno scontro, da quello che Atlas ha salvato. */
+  /** Stato dei token sulla mappa di uno scontro, dai dati salvati da Atlas. */
   async pedine(path: string): Promise<Pedina[]> {
     const mappa = this.mappaDi(path)?.mappa;
     return mappa?.extension === "atlasmap" ? leggiScena(await this.p.app.vault.cachedRead(mappa)) : [];
@@ -262,7 +262,7 @@ export class Atlas {
     const f = foglia && this.p.note.file(testo(foglia.getViewState().state?.file));
     return f || null;
   }
-  /** La mappa di uno scontro, e di che nota è: la sua, o quella del luogo in cui si svolge. */
+  /** Mappa di uno scontro e nota a cui appartiene: lo scontro stesso o il luogo. */
   private mappaDi(path: string): { mappa: TFile; di: TFile } | null {
     const n = this.p.indice.nota(path);
     if (!n) return null;
@@ -275,7 +275,7 @@ export class Atlas {
     }
     return null;
   }
-  /** Porta davanti la mappa e aspetta che Atlas l'abbia caricata: prima non accetta pedine. */
+  /** Apre la mappa e attende il caricamento, necessario per l'inserimento dei token. */
   private async apriMappa(api: Api, collectionId: string, nota: TFile | null, mappa: TFile) {
     let scena: TFile | null = mappa;
     if (mappa.extension !== "atlasmap") {
@@ -287,7 +287,7 @@ export class Atlas {
         createScene: true,
       });
       scena = scenePath ? await this.attendi(scenePath) : null;
-      // La nota di chi è la mappa punta alla scena: il prossimo scontro lì la trova già pronta.
+      // Aggiorna la nota proprietaria con la scena, riutilizzabile negli scontri successivi.
       if (scena && nota)
         await this.p.note.aggiorna(nota, (fm) => {
           fm.mappa = `[[${scenePath}]]`;
@@ -298,7 +298,7 @@ export class Atlas {
     for (let i = 0; i < 60 && !api.tokens?.cellSize?.(); i++) await new Promise((r) => window.setTimeout(r, 100));
     await new Promise((r) => window.setTimeout(r, 300));
   }
-  /** Scrive l'incontro fra i file della raccolta, dove Atlas lo trova da sé. Vuoto se la raccolta non è dove dovrebbe. */
+  /** Scrive l'incontro nella raccolta. Vuoto se la raccolta non è disponibile. */
   private async scriviIncontro(
     collezione: string,
     chiave: string,
@@ -313,7 +313,7 @@ export class Atlas {
       `${RACCOLTE}/${collezione}/encounters/${id}.json`,
       JSON.stringify(incontro(id, nome, pedine), null, 2),
     );
-    // Atlas lo registra da sé quando il file compare. Prima di allora la libreria si aprirebbe senza averlo scelto.
+    // Attende che Atlas registri il file, prima di aprirne la libreria.
     const quante = pedine.reduce((n, x) => n + x.quanti, 0);
     for (let i = 0; i < 50; i++) {
       await new Promise((r) => window.setTimeout(r, 150));
@@ -323,7 +323,7 @@ export class Atlas {
         };
         if (assets?.[id]?.tokens?.length === quante) break;
       } catch {
-        // Lo sta scrivendo adesso: si riprova.
+        // File in corso di scrittura: nuovo tentativo.
       }
     }
     await new Promise((r) => window.setTimeout(r, 200));
@@ -332,14 +332,14 @@ export class Atlas {
   private async porta(api: Api, collezione: string, chi: { nome: string; nota?: Nota }[]) {
     api.assetManager.open("tokens", { ids: [...new Set(await this.prepara(api, collezione, chi))] });
   }
-  /** Un token per ciascuno: chi ne ha già uno lo tiene, agli altri si fa dal ritratto. Torna i loro id, in ordine. */
+  /** Garantisce un token per ogni nota e restituisce gli identificatori in ordine. */
   private async prepara(api: Api, collectionId: string, chi: { nome: string; nota?: Nota }[]) {
     const gia = [...(await api.libraryTokens.list(collectionId))];
     const ids: string[] = [];
     for (const { nome: name, nota } of chi) {
       const statblockPath = nota?.file.path;
       const suo = gia.find((t) => (nota ? t.statblockPath === statblockPath : !t.statblockPath && t.name === name));
-      // Tra i «Giocatori» di Atlas, e con la vista sulla mappa. Lo sa fare da 0.26: prima, da solo, il comando è rifiutato.
+      // Contrassegna i token come personaggi dei giocatori, con visione. Richiede Atlas 0.26.
       const giocante = nota?.fm.genere === "giocante";
       if (suo) {
         if (giocante && !suo.playerCharacter && (api.currentApi?.minor ?? 0) >= 5)
@@ -362,7 +362,7 @@ export class Atlas {
     }
     return ids;
   }
-  /** Una nota importata o ancora senza numeri diventa uno statblock: senza, il token non saprebbe chi è. */
+  /** Converte in statblock le note prive di statistiche, richieste dal token. */
   private async statblock(n: Nota) {
     const { modulo } = this.p.config;
     if (n.fm.statblock || !modulo?.statblock[n.tipo]) return;
@@ -373,7 +373,7 @@ export class Atlas {
     return gia ? gia.file : this.p.contenuti.crea(v);
   }
 
-  /** La nota che ha chiesto un dungeon al generatore di Atlas, finché il generatore è aperto. */
+  /** Nota in attesa di un dungeon dal generatore di Atlas. */
   private aspetta = "";
   get generatore(): boolean {
     return !!this.api && !!(this.p.app as unknown as { commands: { commands: Dati } }).commands.commands[GENERA];
@@ -385,7 +385,7 @@ export class Atlas {
     );
     new Notice(`Scegliere la pianta e premere «Crea scena»: mappa e stanze saranno collegate a «${n.nome}».`, 8000);
   }
-  /** Una scena appena nata: se è il dungeon che una nota aspettava, è suo. */
+  /** Associa la nuova scena alla nota in attesa. */
   async nata(f: TFile) {
     const per = this.aspetta;
     if (!per || f.extension !== "atlasmap") return;
@@ -393,7 +393,7 @@ export class Atlas {
     this.aspetta = "";
     await this.p.stanze.arrivata(per, f);
   }
-  /** Chi chiude il generatore senza creare niente ha cambiato idea. */
+  /** La chiusura del generatore senza risultato annulla l'attesa. */
   smetteDiAspettare() {
     const { workspace } = this.p.app;
     if (!this.aspetta || workspace.getLeavesOfType(VISTA_GENERATORE).length) return;
@@ -403,7 +403,7 @@ export class Atlas {
     }, 5000);
   }
 
-  /** L'immagine di una mappa diventa una scena di Atlas, e la nota punta a quella. */
+  /** Converte l'immagine di una mappa in una scena di Atlas e aggiorna la nota. */
   async scena(n: Nota, mappa: TFile, apri = true): Promise<TFile | null> {
     let nata: TFile | null = null;
     await this.con(async (api, collectionId) => {
@@ -419,7 +419,7 @@ export class Atlas {
     return nata;
   }
 
-  /** Un disegno nostro diventa la mappa di questa nota, coi segnaposti già messi. Torna dove Atlas ha messo l'immagine. */
+  /** Crea la scena da un disegno del plugin, con i segnaposti. Restituisce il percorso dell'immagine. */
   async daDisegno(
     n: Nota,
     image: ArrayBuffer,
@@ -447,7 +447,7 @@ export class Atlas {
         fm.mappa = `[[${scenePath}]]`;
         if (altro && "esagono" in altro) fm.esagoni = fm.mappa;
       });
-      // Un mondo intero si guarda dalla sua nota; una città, dalla mappa.
+      // Per il mondo resta aperta la nota, per una città la mappa.
       if (!altro || !("lungo" in altro)) await this.p.note.apri(scena, true);
     });
     return sfondo;
@@ -455,7 +455,7 @@ export class Atlas {
   nebbia(scena: TFile, scoperti: Map<string, { x: number; y: number }[]>) {
     return this.riscrivi(scena, (json) => conNebbia(json, scoperti, Date.now()));
   }
-  /** Cambia l'immagine sotto una mappa che c'è già. Falso se la mappa non è più quella. */
+  /** Sostituisce lo sfondo di una scena esistente. `false` se la mappa è cambiata. */
   async ridisegna(
     mappa: TFile,
     sfondo: string,
@@ -477,14 +477,14 @@ export class Atlas {
     return true;
   }
 
-  /** L'immagine sotto una scena, letta dal file. */
+  /** Immagine di sfondo di una scena, letta dal file. */
   private sfondi = new Map<string, { quando: number; dove: string }>();
   async leggiSfondo(scena: TFile): Promise<TFile | null> {
     const dove = leggiSegnaposti(await this.p.app.vault.cachedRead(scena))?.sfondo ?? "";
     this.sfondi.set(scena.path, { quando: scena.stat.mtime, dove });
     return dove ? this.p.note.file(dove) : null;
   }
-  /** Quella che si sa già; se non si sa o è cambiata la va a leggere, e poi ridisegna. */
+  /** Valore in cache; se assente o obsoleto avvia la lettura e aggiorna la vista. */
   sfondoDi(scena: TFile): TFile | null {
     const sa = this.sfondi.get(scena.path);
     if (sa?.quando !== scena.stat.mtime) {
@@ -494,8 +494,8 @@ export class Atlas {
     return sa?.dove ? this.p.note.file(sa.dove) : null;
   }
 
-  // --- I luoghi sulla mappa ---
-  /** I luoghi che stanno in questo, da mettere sulla sua mappa. Le stanze hanno già i loro numeri. */
+  // --- Segnaposti dei luoghi ---
+  /** Luoghi da posizionare sulla mappa, escluse le stanze numerate. */
   suoiLuoghi = (n: Nota): Nota[] =>
     this.p.qui
       .verso(n, "si_trova_in", true)
@@ -503,7 +503,7 @@ export class Atlas {
       .sort((a, b) => a.nome.localeCompare(b.nome, "it"));
   async segnaposti(n: Nota) {
     const mappa = this.p.note.risolvi(n.fm.mappa, n.file.path);
-    // Un'immagine diventa prima una scena: i segnaposti stanno lì.
+    // Converte prima l'immagine in scena, necessaria per i segnaposti.
     const scena = mappa && eImmagine(mappa.path) ? await this.scena(n, mappa, false) : mappa;
     if (scena?.extension !== "atlasmap") return;
     const { vault } = this.p.app,
@@ -535,10 +535,10 @@ export class Atlas {
       },
     }).open();
   }
-  /** Cambia il file di una scena. Se è aperta la si chiude prima: Atlas salva quello che ha in memoria, e coprirebbe il nostro. */
+  /** Modifica il file di una scena. Se aperta viene prima chiusa, per evitare la sovrascrittura da parte di Atlas. */
   private async riscrivi(scena: TFile, fai: (json: string) => string) {
     const { workspace, vault } = this.p.app;
-    // Con lo stato di adesso tornano anche le altre scene che Atlas tiene aperte.
+    // Ripristina anche le altre scene aperte in Atlas.
     const aperte = workspace
       .getLeavesOfType(VISTA_MAPPA)
       .map((l) => ({ l, com: l.getViewState() }))
@@ -548,7 +548,7 @@ export class Atlas {
     await vault.process(scena, fai);
     for (const { l, com } of aperte) await l.setViewState({ ...com, active: false });
   }
-  /** Quello che Atlas scrive su disco può comparire nel vault un attimo dopo. */
+  /** I file scritti da Atlas possono essere rilevati dal vault con ritardo. */
   private async attendi(path: string): Promise<TFile | null> {
     for (let i = 0; i < 20; i++) {
       const f = this.p.app.vault.getAbstractFileByPath(path);
@@ -558,8 +558,8 @@ export class Atlas {
     return null;
   }
 
-  // --- Lo statblock nella scheda ---
-  /** Se lo statblock di questa nota si disegna dentro la nostra scheda, invece che in un pannello a parte. */
+  // --- Statblock nella scheda ---
+  /** Indica se lo statblock è mostrato nella scheda invece che nel pannello di Atlas. */
   nellaScheda(n: Nota | null): boolean {
     const m = this.p.config.modulo;
     return !!n && !!m && n.fm.statblock === true && !!modelloAtlas(n.fm, m, n.tipo) && !!this.api?.statblocks?.sheet;
@@ -567,7 +567,7 @@ export class Atlas {
   disegnaStatblock(el: HTMLElement, cosa: CosaDisegna): StatblockAtlas | null {
     return this.api?.statblocks?.sheet(el, cosa) ?? null;
   }
-  /** Atlas apre un suo pannello sopra ogni statblock: dove i numeri stanno già nella scheda, sarebbero due volte. */
+  /** Nasconde il pannello di Atlas quando lo statblock è già nella scheda. */
   togliDoppioni() {
     for (const l of this.p.app.workspace.getLeavesOfType("markdown")) {
       const { file } = l.view as { file?: TFile | null };
@@ -575,11 +575,11 @@ export class Atlas {
     }
   }
 
-  /** Se c'è una mappa di Atlas aperta: solo lì sopra può far vedere un'immagine. */
+  /** Indica se una mappa di Atlas è aperta, condizione per mostrare immagini ai giocatori. */
   get conMappa(): boolean {
     return !!this.api && this.p.app.workspace.getLeavesOfType(VISTA_MAPPA).length > 0;
   }
-  /** Un'immagine sopra la mappa, nella vista dei giocatori di Atlas. */
+  /** Mostra un'immagine nella vista dei giocatori di Atlas. */
   async mostra(f: TFile) {
     await this.con(async (api) => {
       const png = await figura(this.p.app, f, f.basename, 1600);
@@ -587,21 +587,21 @@ export class Atlas {
     });
   }
 
-  /** Se i giocatori hanno un'immagine davanti, mostrata da Atlas. */
+  /** Indica se Atlas sta mostrando un'immagine ai giocatori. */
   get mostrata(): boolean {
     return this.api?.playerView.handoutShown?.() ?? false;
   }
   togliDalloSchermo() {
     this.api?.playerView.takeBackHandout?.();
   }
-  /** Avvisa quando quello che vedono i giocatori, o la mappa aperta, può essere cambiato. */
+  /** Notifica i cambiamenti della mappa attiva o della vista dei giocatori. */
   ascolta(f: () => void): () => void {
     const { api } = this;
     const via = [api?.playerView.onHandoutChange?.(f), api?.tokens?.onChange(f)];
     return () => via.forEach((x) => x?.());
   }
   private viaMenu: (() => void) | null = null;
-  /** Nel menu di ogni token, la sua nota. Si richiama quando Atlas arriva o se ne va. */
+  /** Aggiunge al menu dei token il collegamento alla nota. Da ripetere all'attivazione di Atlas. */
   menuDeiToken() {
     this.togliMenu();
     this.viaMenu =
@@ -615,7 +615,7 @@ export class Atlas {
     this.viaMenu?.();
     this.viaMenu = null;
   }
-  /** La nota di un token: quella del suo statblock, o quella che porta il suo nome. */
+  /** Nota associata a un token: quella dello statblock o quella omonima. */
   private async apriDi(t: SullaMappa) {
     let path = "";
     for (const r of t.assetId ? this.raccolte() : [])
@@ -624,7 +624,7 @@ export class Atlas {
     if (nota) await this.p.note.apri(nota, true);
     else new Notice(`Nessuna nota collegata a «${t.name}».`);
   }
-  /** Le note di chi sta sulla mappa aperta, riconosciute dal nome del token: «Goblin 2» è il Goblin. */
+  /** Note dei token presenti sulla mappa, riconosciute dal nome: «Goblin 2» corrisponde a Goblin. */
   sullaMappa = (): Nota[] => this.conNome(this.api?.tokens?.list() ?? []);
   private conNome(token: readonly SullaMappa[]): Nota[] {
     const nomi = new Set(token.flatMap((t) => [piano(t.name), piano(t.name.replace(/\s*#?\d+$/, ""))]));
@@ -637,7 +637,7 @@ export class Atlas {
       );
   }
 
-  // --- La regia: la sessione aperta sopra la mappa. Lo strato è solo nella vista del master. ---
+  // --- Pannello della sessione sulla mappa, visibile solo al master ---
   private pannello: HTMLElement | null = null;
   async regia() {
     const sessione = this.p.indice.ultimaSessione();
@@ -665,7 +665,7 @@ export class Atlas {
     this.pannello = null;
   }
 
-  /** Coi dadi 3D di Atlas, sulla mappa aperta o sopra la nota. */
+  /** Tiro con i dadi 3D di Atlas. */
   tira(formula: string, nome: string): boolean {
     try {
       return this.api?.dice.roll(formula, nome ? { label: nome } : {}) ?? false;
@@ -693,13 +693,13 @@ export class Atlas {
   }
 }
 
-/** Sempre lo stesso per la stessa nota: preparare di nuovo uno scontro aggiorna l'incontro che c'è. */
+/** Identificatore stabile per nota, così che un nuovo trasferimento aggiorni l'incontro. */
 const idIncontro = (path: string) =>
   `encounter-gdr-${Array.from(path)
     .reduce((n, x) => (Math.imul(n, 31) + x.codePointAt(0)!) >>> 0, 7)
     .toString(36)}`;
 
-/** Un'immagine in PNG; senza, le iniziali su un fondo che dipende dal nome. */
+/** Immagine PNG o, in sua assenza, iniziali su sfondo colorato. */
 async function figura(app: App, f: TFile | null, nome: string, massimo = LATO): Promise<ArrayBuffer> {
   const c = f ? await suFoglio(app, f, massimo) : createEl("canvas");
   if (!f) {

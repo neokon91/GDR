@@ -8,7 +8,7 @@ import type { Nota } from "../servizi/indice";
 import { CampoNota } from "./campo";
 import { Icona, LinkNota } from "./comuni";
 
-/** L'orologio a spicchi. */
+/** Rappresentazione circolare dell'orologio. */
 export function Spicchi({ o }: { o: Orologio }) {
   const p = (i: number) => {
     const a = (i / o.totali) * 2 * Math.PI - Math.PI / 2;
@@ -55,7 +55,7 @@ function Bottoni({ p, nota, o }: Props) {
   );
 }
 
-/** Un orologio fuori dalla sua nota: di chi è, che cosa sta per succedere, e i comandi. */
+/** Orologio all'esterno della nota: origine, passo successivo e comandi. */
 export function Minaccia({ p, nota, o }: Props) {
   const cosa = compiuto(o) ? testo(nota.fm.conseguenza) : prossimo(o, nota.fm);
   return (
@@ -74,7 +74,7 @@ export function Minaccia({ p, nota, o }: Props) {
   );
 }
 
-/** L'orologio quando si legge: a che punto è, e che cosa si è già visto. I passi si scrivono con la matita. */
+/** Orologio in lettura: avanzamento e presagi già avvenuti. */
 export function LeggiOrologio(props: Props) {
   const { o } = props;
   const [scrivi, setScrivi] = useState(false);
@@ -108,7 +108,7 @@ export function LeggiOrologio(props: Props) {
 }
 
 const PRESAGIO = campoLibero("presagi", "", "Effetto visibile di questo passo");
-/** L'orologio nella sua nota: qui si scrive che cosa si vede a ogni passo. */
+/** Orologio in modifica, con l'effetto di ogni passo. */
 export function SchedaOrologio({ p, nota, o }: Props) {
   return (
     <div class="gdr-parte">

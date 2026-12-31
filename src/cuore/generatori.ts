@@ -13,32 +13,32 @@ export type Generatore = {
   id: string;
   nome: string;
   icona: string;
-  /** Con quali altri sta nell'elenco. */
+  /** Gruppo di appartenenza nell'elenco. */
   gruppo: string;
-  /** Quanti risultati insieme: uno, o un elenco di nomi fra cui scegliere. */
+  /** Numero di risultati prodotti insieme. */
   quanti: number;
-  /** Che nota nasce, se la tieni. Vuoto, resta un appunto. */
+  /** Tipo della nota creata; vuoto se il risultato è un semplice appunto. */
   tipo: IdTipo | "";
-  /** Fra questi se ne sceglie uno, prima del profilo; nessuno, se il tipo non ne ha. */
+  /** Generi possibili, selezionati prima del profilo. */
   generi: string[];
-  /** Come si chiama: un modello coi nomi delle colonne. */
+  /** Modello del nome, con i segnaposti delle colonne. */
   titolo: string;
-  /** Campo della scheda, e il modello con cui si scrive. */
+  /** Campi della scheda e relativi modelli. */
   campi: Record<string, string>;
   colonne: Record<string, string[]>;
 };
-/** `usciti`: che cosa è venuto da ogni colonna. Un modulo di gioco ci riconosce una sua voce. */
+/** `usciti`: valore estratto da ogni colonna, usato dai moduli per associare una voce del catalogo. */
 export type Generato = {
   di: Generatore;
   titolo: string;
   campi: Record<string, string>;
   usciti: Record<string, string>;
-  /** Il profilo tirato prima di tutto il resto, che decide quali voci possono uscire. */
+  /** Profilo generato per primo, che determina le voci ammesse. */
   assi: Dati;
 };
 export type Spunti = Record<string, Record<string, string[]>>;
 
-/** Un campo scritto `"*"` pesca dagli spunti del suo tipo: gli stessi che la scheda propone accanto alla domanda. */
+/** Il valore `"*"` usa i suggerimenti predefiniti del campo. */
 export function leggiGeneratori(yaml: string, spunti: Spunti = {}): Generatore[] {
   return Object.entries(oggetto(parse(yaml))).map(([id, x]) => {
     const g = oggetto(x),
@@ -65,14 +65,14 @@ export function leggiGeneratori(yaml: string, spunti: Spunti = {}): Generatore[]
     };
   });
 }
-/** Le note citate, con qualunque articolo siano dette. */
+/** Note citate, indipendentemente dall'articolo. */
 const link = (t: string): string[] => (t.match(/\[\[[^\]|]+/g) ?? []).map((l) => l.slice(2));
-/** Mette in un modello `{colonna}` quello che è uscito; quello che nessuno conosce lo si chiede al mondo. */
+/** Sostituisce `{colonna}` con il valore estratto; le chiavi sconosciute sono richieste al mondo. */
 const riempi = (modello: string, usciti: Record<string, string>, dal: (k: string) => string) =>
   conNomi(modello, (k) => usciti[k] ?? tira(k)?.totale.toString() ?? dal(k)).trim();
 
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** Una voce da una colonna, diversa da quella di prima. Può citare a sua volta il mondo: «deve dei soldi a {personaggio}». */
+/** Estrae una voce diversa dalla precedente. Può contenere riferimenti al mondo: «deve dei soldi a {personaggio}». */
 function esce(
   g: Generatore,
   k: string,
@@ -84,14 +84,14 @@ function esce(
   const { [k]: prima, ...altri } = usciti,
     v = adatte(g.colonne[k]!, assi),
     pesca = () => riempi(v[Math.floor(caso() * v.length)] ?? "", altri, dal);
-  // Chi vuole entrare nelle grazie di una fazione non si irrita a sentirla nominare: una nota esce una volta sola.
+  // Ogni nota è citata una sola volta, per evitare contraddizioni.
   const gia = link(Object.values(altri).join(" "));
   let x = pesca();
   for (let i = 0; i < 20 && (x === prima || link(x).some((l) => gia.includes(l))); i++) x = pesca();
   return x;
 }
 
-/** Ritira un pezzo solo, `titolo` o un campo, e lascia il resto com'era. */
+/** Rigenera un solo elemento, `titolo` o un campo. */
 export function ritira(
   g: Generato,
   quale: string,
@@ -104,7 +104,7 @@ export function ritira(
     nuove = Object.keys(di.colonne).filter((k) => cita(modello, k)),
     usciti = { ...g.usciti };
   for (const k of nuove) usciti[k] = esce(di, k, usciti, dal, caso, g.assi);
-  // Due campi possono dire la stessa cosa con parole diverse: cambiano insieme.
+  // I campi che usano la stessa colonna sono aggiornati insieme.
   const cambia = (chi: string, m: string) => chi === quale || nuove.some((k) => cita(m, k));
   return {
     di,
@@ -133,7 +133,7 @@ export function genera(
     assi,
   };
 }
-/** I nomi scritti in una cultura: «Es. Marek, Ilse; di famiglia Torvald» diventa un elenco da cui pescare. */
+/** Estrae i nomi dal campo di una cultura: «Es. Marek, Ilse; di famiglia Torvald». */
 export const nomiDa = (t: string): string[] =>
   t
     .split(/[,;:.\n]|\be\b/)

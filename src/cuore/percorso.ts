@@ -9,16 +9,16 @@ export type Cambio =
   | { che: "livello"; da: number; a: number }
   | { che: "stato"; da: string; a: string }
   | { che: "oggetto"; link: string; quanti: number }
-  /** `nome` è quello della relazione: «Fa parte di». */
+  /** `nome`: etichetta della relazione, per esempio «Fa parte di». */
   | { che: "legame"; nome: string; link: string; finito: boolean };
 
 const INTEGRO = "vivo";
 const solo = (link: string) => `[[${destinazione(link)}]]`;
-/** Quanti ne dice il dettaglio di un legame: «×3». */
+/** Quantità nel dettaglio di una relazione: «×3». */
 const quanti = (link: string): number => Number(/×\s*(\d+)/.exec(motivo(link))?.[1] ?? 1);
 const conta = (v: unknown): Map<string, number> => new Map(lista(v).map((x) => [solo(testo(x)), quanti(testo(x))]));
 
-/** Che cosa è cambiato fra due versioni della stessa nota. `livello` dice dove il gioco lo tiene. */
+/** Differenze tra due versioni della nota. `livello` restituisce la posizione del valore nel gioco. */
 export function cambi(
   prima: Dati,
   dopo: Dati,
@@ -27,7 +27,7 @@ export function cambi(
 ): Cambio[] {
   const out: Cambio[] = [],
     [da, a] = [numero(livello(prima)), numero(livello(dopo))];
-  // Il primo livello scritto è quello con cui comincia: non è una crescita.
+  // Il primo livello indicato è quello iniziale e non costituisce una variazione.
   if (da !== undefined && a !== undefined && a > 0 && da !== a) out.push({ che: "livello", da, a });
   const [era, ora] = [testo(prima.stato) || INTEGRO, testo(dopo.stato) || INTEGRO];
   if (era !== ora) out.push({ che: "stato", da: era, a: ora });
@@ -63,7 +63,7 @@ export function dici(c: Cambio): string {
 }
 const OGGETTO = /^(ottiene|cede) (\[\[[^\]]+\]\])(?: ×(\d+))?$/,
   LEGAME = /^(non più: )?(.+?) (\[\[[^\]]+\]\])$/;
-/** Una riga scritta così si riconosce; una scritta a mano no, e resta com'è. */
+/** Le righe generate sono riconoscibili; quelle manuali restano invariate. */
 export function capisci(t: string): Cambio | null {
   const l = /^livello (\d+) → (\d+)$/.exec(t);
   if (l) return { che: "livello", da: Number(l[1]), a: Number(l[2]) };
@@ -74,7 +74,7 @@ export function capisci(t: string): Cambio | null {
   return null;
 }
 
-/** Due cambi della stessa cosa nella stessa sessione sono uno solo; se si annullano, nessuno. */
+/** Più variazioni dello stesso elemento nella stessa sessione sono unite; se si annullano, la riga è rimossa. */
 function unisci(vecchio: string, c: Cambio): string | null | undefined {
   const v = capisci(vecchio);
   if (c.che === "legame") {
@@ -94,13 +94,13 @@ function unisci(vecchio: string, c: Cambio): string | null | undefined {
 }
 
 export type Riga = { sessione: string; testo: string };
-/** Il link della sessione davanti alla riga, se c'è, e il resto. */
+/** Separa il collegamento alla sessione dal resto della riga. */
 export function leggi(riga: string): Riga {
   const m = /^(\[\[[^\]]+\]\]):\s*(.*)$/.exec(riga);
   return m ? { sessione: m[1]!, testo: m[2]! } : { sessione: "", testo: riga };
 }
 
-/** Le righe con questi cambi segnati nella sessione. */
+/** Aggiunge le variazioni alla sessione indicata. */
 export function registra(storico: unknown, sessione: string, nuovi: Cambio[]): string[] {
   const righe = lista(storico).map(testo).filter(Boolean);
   for (const c of nuovi) {
@@ -119,7 +119,7 @@ export function registra(storico: unknown, sessione: string, nuovi: Cambio[]): s
   return righe;
 }
 
-/** Da che livello è partito e dove è arrivato, per quel che ne dicono le righe. */
+/** Livello iniziale e finale ricavati dalle righe. */
 export function crescita(righe: string[]): { da: number; a: number } | null {
   const ll = righe.flatMap((r) => {
     const c = capisci(leggi(r).testo);

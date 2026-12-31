@@ -98,52 +98,52 @@ import { disegnaRegia } from "./viste/regia";
 type DatiPlugin = {
   mondo: string;
   gioco: string;
-  /** Il vault serve a costruire il mondo, non a giocarci: la Home non propone il tavolo. */
+  /** Solo worldbuilding: nella Home sono omessi gli strumenti di gioco. */
   soloMondo: boolean;
-  /** Le etichette del profilo diventano tag della nota. */
+  /** Converte le etichette del profilo in tag. */
   tagProfilo: boolean;
-  /** Modalità app: il menu del mondo al posto degli strumenti di Obsidian. */
+  /** Modalità app. */
   app: boolean;
-  /** Il tema del plugin; vuoto lascia l'aspetto di Obsidian. */
+  /** Tema del plugin; vuoto per mantenere l'aspetto di Obsidian. */
   tema: string;
   homeAllAvvio: boolean;
   pacchetti: string[];
-  /** I conti alla rovescia in corso, in minuti veri. */
+  /** Conti alla rovescia attivi, in tempo reale. */
   rovescia: Rovescia[];
-  /** La versione del modello dati con cui sono scritte le note; 0 se nessuno l'ha mai segnata. */
+  /** Versione del modello dati delle note; 0 se non registrata. */
   modello: number;
-  /** L'impronta delle tabelle scritte dal plugin; 0 se non le ha mai scritte. */
+  /** Hash delle basi generate; 0 se mai generate. */
   tabelle: number;
-  /** Le impronte dei modelli di scheda messi in Atlas: uno cambiato da chi gioca non si tocca più. */
+  /** Hash dei modelli di statblock installati in Atlas. Quelli modificati dall'utente non vengono aggiornati. */
   modelli: Record<string, number>;
-  /** Le raccolte di Atlas già preparate per il gioco scelto. */
+  /** Raccolte di Atlas già configurate per il gioco selezionato. */
   sistemate: string[];
-  /** Dove nascono le note di un tipo, quando la sua cartella ha cambiato nome o posto. */
+  /** Cartelle personalizzate per tipo di nota. */
   cartelle: Record<string, string>;
-  /** I filtri salvati nella gestione del mondo. */
+  /** Filtri salvati. */
   filtri: FiltroSalvato[];
-  /** L'ultimo catalogo di cui si è già detto che è vecchio. */
+  /** Ultima versione obsoleta del catalogo già segnalata. */
   avvisato: string;
-  /** La raccolta di Atlas dove vanno token e mappe di questo mondo; vuota, quella di Atlas. */
+  /** Raccolta di Atlas usata per token e mappe; vuota per quella predefinita. */
   raccolta: string;
-  /** Le carte da stampare messe da parte: note, o `voce:…` del catalogo. */
+  /** Carte da stampare: note o voci del catalogo (`voce:…`). */
   mazzo: string[];
-  /** Regole e note fissate, in «Gioca». */
+  /** Regole e note fissate. */
   master: { fissate: string[] };
-  /** Le date che sembrano contraddirsi e vanno bene così. */
+  /** Incongruenze tra date ignorate dall'utente. */
   dateBuone: string[];
-  /** Le parti che chi gioca ha aperto o richiuso, per titolo: vero se è richiusa. */
+  /** Stato delle sezioni richiudibili, per titolo: `true` se chiusa. */
   ripiegate: Record<string, boolean>;
-  /** Un mondo appena nato mostra da dove cominciare, finché non è fatto o non si nasconde. */
+  /** Mostra i primi passi fino al completamento o alla chiusura. */
   primiPassi: boolean;
-  /** Come si presenta il sito dei giocatori. */
+  /** Aspetto del sito dei giocatori. */
   aspettoSito: string;
-  /** I nomi grandi coi caratteri da libro antico. */
+  /** Usa il carattere decorativo per i titoli. */
   antico: boolean;
-  /** Il giorno in cui il tempo è stato cambiato a mano, e quante volte. */
+  /** Data dell'ultima modifica manuale del meteo e numero di modifiche. */
   meteo: { giorno: number; giro: number };
-  /** Che giorno è nel mondo, scritto col suo calendario. */ oggi: string;
-  /** La nota della campagna che si gioca; vuoto finché il mondo non ne ha. */ campagna: string;
+  /** Data corrente del mondo, nel formato del calendario. */ oggi: string;
+  /** Percorso della campagna attiva; vuoto in assenza di campagne. */ campagna: string;
 };
 type PrimoMondo = {
   mondo: string;
@@ -155,7 +155,7 @@ type PrimoMondo = {
   gente?: string;
 };
 
-/** Il paragrafo in cui sta il cursore: righe piene fra due vuote. Un blocco non è un paragrafo. */
+/** Paragrafo in cui si trova il cursore. I blocchi di codice sono esclusi. */
 function paragrafo(editor: Editor): string {
   let da = editor.getCursor().line,
     a = da;
@@ -260,7 +260,7 @@ export default class Nucleo extends Plugin {
   manutenzione = new Manutenzione(this);
   integrita = new Integrita(this);
 
-  /** Cose che valgono solo a schermo: le note col gioco in modifica, il campo a cui ridare il cursore, le righe a metà. */
+  /** Stato dell'interfaccia non persistente: schede in modifica, focus da ripristinare, testi non salvati. */
   schermo = {
     aperte: new Set<string>(),
     compila: new Set<string>(),
@@ -268,16 +268,16 @@ export default class Nucleo extends Plugin {
     vivi: new Map<string, unknown>(),
     mosse: new Map<string, unknown>(),
     fuoco: "",
-    /** Il campo che si è scelto di scrivere: lo apre la metà di scheda in cui sta. */
+    /** Campo da aprire in modifica nella sezione di scheda che lo contiene. */
     chiede: null as { path: string; chiave: string } | null,
-    /** Le righe cominciate e non ancora mandate, per casella. */
+    /** Testi non ancora inviati, per campo. */
     bozze: new Map<string, string>(),
   };
-  /** Lo chiede l'anteprima dei link di Obsidian. */
+  /** Richiesto dall'interfaccia `HoverParent` di Obsidian. */
   hoverPopover = null;
   private ascoltatori = new Set<() => void>();
   private attesa = 0;
-  /** Obsidian ha letto tutto il vault: prima di allora un legame può sembrare rotto. */
+  /** `true` al termine dell'indicizzazione del vault; prima i collegamenti possono risultare non risolti. */
   private pronto = false;
 
   async onload() {
@@ -295,7 +295,7 @@ export default class Nucleo extends Plugin {
     this.addRibbonIcon("library-big", "Gestione del mondo", () => void this.gestione.apri());
     this.addRibbonIcon("dices", "Sessione in corso", () => void this.sessioneInCorso("gioca"));
     this.comandi();
-    // Un linguaggio per blocco: Obsidian non dice sempre la riga di apertura, il linguaggio sì.
+    // Un processore per ogni linguaggio, perché la riga di apertura del blocco non è sempre disponibile.
     for (const [nome, vista] of Object.entries(BLOCCHI))
       this.registerMarkdownCodeBlockProcessor(`gdr-${nome}`, (corpo, el, ctx) =>
         this.monta((path) => vista(this, path, corpo), el, ctx),
@@ -314,7 +314,8 @@ export default class Nucleo extends Plugin {
     this.registerEvent(
       this.app.metadataCache.on("resolved", () => {
         this.cambiato();
-        // Su un dispositivo nuovo le note si leggono un po' alla volta: il mondo può comparire adesso.
+        // Su un nuovo dispositivo le note sono sincronizzate progressivamente e il mondo può risultare disponibile in
+        // seguito.
         if (this.pronto) void this.integrita.riconosci();
       }),
     );
@@ -334,7 +335,7 @@ export default class Nucleo extends Plugin {
           this.mazzo.rinominata(prima, f.path);
           this.master.rinominata(prima, f.path);
         }
-        // Il mondo si chiama come la sua nota.
+        // Il nome del mondo coincide con quello della sua nota.
         const nota = this.indice.nota(prima) ?? this.indice.nota(f.path);
         if (f instanceof TFile && nota?.tipo === "mondo" && f.basename !== nomeFile(this.dati.mondo)) {
           this.dati.mondo = f.basename;
@@ -343,7 +344,7 @@ export default class Nucleo extends Plugin {
         this.cambiato();
       }),
     );
-    // Atlas può arrivare dopo di noi, o andarsene: chi mostra i suoi bottoni si ridisegna.
+    // Atlas può essere attivato o disattivato dopo l'avvio del plugin.
     for (const e of ["atlas-vtt:api-ready", "atlas-vtt:api-unload"])
       this.registerEvent(
         this.app.workspace.on(e as "quit", () => {
@@ -352,7 +353,7 @@ export default class Nucleo extends Plugin {
           this.avvisa();
         }),
       );
-    // Atlas mette il suo pannello quando si apre una nota o cambia la disposizione.
+    // Atlas mostra il proprio pannello all'apertura di una nota o al cambio di layout.
     for (const e of ["layout-change", "file-open", "atlas-vtt:statblock-panel-changed"])
       this.registerEvent(this.app.workspace.on(e as "layout-change", () => this.atlas.togliDoppioni()));
     this.registerEvent(this.app.workspace.on("layout-change", () => this.atlas.smetteDiAspettare()));
@@ -386,7 +387,7 @@ export default class Nucleo extends Plugin {
       this.atlas.menuDeiToken();
       await this.contenuti.avvisaSeVecchio();
       await this.azgaar.carica();
-      // Fino alla 0.10 era una schermata a parte: chi l'aveva aperta non resti con una scheda vuota.
+      // Chiude la vista autonoma dello schermo del master, rimossa dopo la 0.10.
       this.app.workspace.detachLeavesOfType("gdr-master");
       this.pronto = true;
       this.agganci.presto();
@@ -421,22 +422,22 @@ export default class Nucleo extends Plugin {
     this.presto = window.setTimeout(() => void this.contenuti.rileggiPropri(), 400);
   }
 
-  /** I caratteri dei nomi grandi, nella finestra principale. */
+  /** Caratteri della finestra principale. */
   vesti() {
     this.documenti.caratteri(activeDocument);
     activeDocument.body.toggleClass("gdr-antico", this.dati.antico);
     this.interfaccia.colora(activeDocument.body);
   }
-  /** Quello che si può aprire da fuori: un'icona sul telefono, un comando rapido. Aprono soltanto: niente si scrive da solo. */
+  /** Azioni invocabili tramite URI. Aprono viste o finestre e non eseguono scritture automatiche. */
   readonly daFuori: Record<string, { nome: string; fai: (testo: string) => unknown }> = {
     appunto: { nome: "Appunto rapido", fai: (t) => new FinestraAppunto(this, t).open() },
     sessione: { nome: "Sessione in corso", fai: () => this.sessioneInCorso() },
-    /** Fino alla 0.10 apriva lo schermo del master: i collegamenti già sul telefono portano dove sta adesso. */
+    /** Conservata per i collegamenti creati con le versioni fino alla 0.10. */
     master: { nome: "", fai: () => this.sessioneInCorso("gioca") },
     home: { nome: "Home", fai: () => this.apriHome() },
     gestione: { nome: "Gestione del mondo", fai: () => this.gestione.apri() },
   };
-  /** Il collegamento da mettere sul telefono: `obsidian://gdr?vault=…&apri=appunto`. */
+  /** URI per il dispositivo mobile: `obsidian://gdr?vault=…&apri=appunto`. */
   collegamento = (che: string): string =>
     `obsidian://gdr?vault=${encodeURIComponent(this.app.vault.getName())}&apri=${che}`;
   async sessioneInCorso(fase?: Fase) {
@@ -560,11 +561,11 @@ export default class Nucleo extends Plugin {
       },
     });
   }
-  /** Disegna un componente in un blocco e lo smonta quando il blocco sparisce. */
+  /** Monta un componente in un blocco e lo smonta alla rimozione. */
   private monta(cosa: (path: string) => ComponentChild, el: HTMLElement, ctx: MarkdownPostProcessorContext) {
     const figlio = new MarkdownRenderChild(el);
     figlio.register(() => render(null, el));
-    // Dentro la scheda Ctrl+Z annulla la scheda; in una casella di testo, quello che si sta scrivendo.
+    // Ctrl+Z annulla le modifiche della scheda, tranne che nei campi di testo.
     figlio.registerDomEvent(el, "keydown", (e) => {
       if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
       const dove = e.target as HTMLElement;
@@ -580,7 +581,7 @@ export default class Nucleo extends Plugin {
         </Vista.Provider>,
         el,
       );
-    // Se la nota cambia nome mentre è aperta, Obsidian non rifà i blocchi: resterebbero su quella di prima.
+    // Aggiorna il percorso alla ridenominazione, perché Obsidian non ricrea i blocchi.
     let path = ctx.sourcePath;
     figlio.registerEvent(
       this.app.vault.on("rename", (f, prima) => {
@@ -591,7 +592,7 @@ export default class Nucleo extends Plugin {
     disegna(path);
   }
 
-  /** La cartella di un tipo ha cambiato nome o posto: le note nuove nascono lì, e quella di prima non si ricrea. */
+  /** Aggiorna la cartella di destinazione di un tipo dopo una ridenominazione o uno spostamento. */
   private spostata(path: string, prima: string) {
     const suoi = this.config.modello.tipi.filter((t) => t.cartella === prima);
     if (!suoi.length) return;
@@ -599,12 +600,12 @@ export default class Nucleo extends Plugin {
     void this.salva();
   }
 
-  // --- Avvisare chi disegna ---
+  // --- Notifica dei componenti ---
   ascolta(f: () => void): () => void {
     this.ascoltatori.add(f);
     return () => void this.ascoltatori.delete(f);
   }
-  /** Ridisegna subito. */
+  /** Aggiornamento immediato. */
   finestraAzgaar() {
     new FinestraAzgaar(this).open();
   }
@@ -612,7 +613,7 @@ export default class Nucleo extends Plugin {
     for (const f of [...this.ascoltatori]) f();
     this.atlas.togliDoppioni();
   }
-  /** Il mondo è cambiato: si rilegge, e si ridisegna una volta sola per una raffica di modifiche. */
+  /** Aggiornamento differito, unico per modifiche ravvicinate. */
   cambiato() {
     this.indice.scaduto();
     this.agganci.scaduto();
@@ -625,7 +626,7 @@ export default class Nucleo extends Plugin {
   }
 
   // --- Impostazioni e altri plugin ---
-  /** Le impostazioni sono cambiate su un altro dispositivo: tenere quelle vecchie vorrebbe dire riscriverle al primo clic. */
+  /** Ricarica le impostazioni modificate da un altro dispositivo, per evitarne la sovrascrittura. */
   async onExternalSettingsChange() {
     this.dati = { ...this.dati, ...((await this.integrita.impostazioni()) as Partial<DatiPlugin> | null) };
     await this.config.carica();
@@ -641,7 +642,7 @@ export default class Nucleo extends Plugin {
   }
 
   // --- Home ---
-  /** Un nome e un tipo. Con `file`, il tipo lo prende una nota che c'è già. */
+  /** Creazione di una nota. Con `file` assegna un tipo a una nota esistente. */
   finestraCrea(nome = "", file: TFile | null = null, tipo: IdTipo | "" = "") {
     new FinestraCrea(this, nome, file, tipo).open();
   }
@@ -653,18 +654,18 @@ export default class Nucleo extends Plugin {
       workspace.setActiveLeaf(gia, { focus: true });
       return;
     }
-    // Al primo avvio prende il posto del `Leggimi`: in una scheda accanto resterebbe nascosta.
+    // Al primo avvio sostituisce la nota `Leggimi`.
     const accanto = this.dati.mondo && workspace.getActiveFile();
     await workspace.getLeaf(accanto ? "tab" : false).setViewState({ type: VISTA_HOME, active: true });
   }
-  /** Le tabelle del mondo, su una vista. */
+  /** Apre una base del mondo sulla vista indicata. */
   async apriTabelle(vista = "") {
     const { workspace } = this.app;
     const gia = workspace.getLeavesOfType("bases")[0];
     if (gia) workspace.setActiveLeaf(gia, { focus: true });
     await workspace.openLinkText(`${TABELLE}${vista && `#${vista}`}`, "", gia ? false : "tab");
   }
-  /** La nota del mondo; se non c'è ancora, nasce adesso. */
+  /** Apre la nota del mondo, creandola se necessario. */
   async notaMondo(): Promise<TFile | null> {
     return this.indice.mondo()?.file ?? (await this.note.crea("mondo", nomeFile(this.dati.mondo) || "Mondo"));
   }
@@ -672,11 +673,11 @@ export default class Nucleo extends Plugin {
     const f = await this.notaMondo();
     if (f) await this.note.apri(f);
   }
-  /** Vale finché non c'è niente di giocato: una sessione o un personaggio dei giocatori riportano il tavolo nella Home. */
+  /** Modalità solo worldbuilding, valida in assenza di sessioni e personaggi giocanti. */
   get senzaTavolo(): boolean {
     return this.dati.soloMondo && !this.indice.ultimaSessione() && !this.indice.gruppo().length;
   }
-  /** Le altre note con lo stesso tag, nella ricerca di Obsidian. */
+  /** Cerca le note con lo stesso tag. */
   cercaTag(tag: string) {
     const { internalPlugins } = this.app as unknown as {
       internalPlugins?: { getPluginById(id: string): { instance?: { openGlobalSearch?(q: string): void } } | null };
@@ -685,12 +686,12 @@ export default class Nucleo extends Plugin {
     if (cerca?.openGlobalSearch) cerca.openGlobalSearch(`tag:#${tag}`);
     else new Notice("La ricerca di Obsidian è disattivata: si riattiva tra i plugin di base.");
   }
-  /** Un gioco, nessuno, o solo il mondo. */
+  /** Imposta il gioco, nessun gioco o il solo worldbuilding. */
   scegliGioco(id: string) {
     this.dati.soloMondo = id === SOLO_MONDO;
     this.dati.gioco = this.dati.soloMondo ? "" : id;
   }
-  /** Il mondo cambia nome, e la sua nota con lui. */
+  /** Rinomina il mondo e la relativa nota. */
   async rinominaMondo(nome: string) {
     if (!nome.trim()) return;
     this.dati.mondo = nome.trim();
@@ -702,21 +703,20 @@ export default class Nucleo extends Plugin {
     }
     await this.salva();
   }
-  /** Accende o spegne un pacchetto di tipi. Le note restano come sono. */
+  /** Attiva o disattiva un pacchetto di tipi. Le note restano invariate. */
   async accendi(id: string, si: boolean) {
     this.dati.pacchetti = [...this.dati.pacchetti.filter((x) => x !== id), ...(si ? [id] : [])];
     await this.salva();
     await this.config.carica();
     await this.manutenzione.aggiornaTabelle();
   }
-  /** Dal primo avvio: tre note già collegate fra loro. Quello che è vuoto non si crea. */
+  /** Creazione iniziale del mondo con le note collegate. I campi vuoti sono ignorati. */
   async comincia(r: PrimoMondo) {
-    // Prima il nome del mondo: ci sono note che nascono portandolo con sé.
+    // Il nome del mondo è impostato per primo, perché usato nelle proprietà delle note.
     this.dati.mondo = r.mondo.trim();
     this.scegliGioco(r.gioco);
     this.dati.primiPassi = true;
-    // Un mondo nuovo comincia così; chi ne ha già uno lo sceglie.
-    // In un vault che ha già altre note l'aspetto di Obsidian resta quello di prima: lì non si viene solo per il mondo.
+    // Modalità app e tema sono attivati solo nei vault vuoti; negli altri l'aspetto resta invariato.
     const nuovo = !this.app.vault
       .getMarkdownFiles()
       .some((f) => f.path !== "Leggimi.md" && !f.path.startsWith("_gdr/"));
@@ -724,7 +724,7 @@ export default class Nucleo extends Plugin {
     this.dati.tema = nuovo ? TEMA_INIZIALE : "";
     this.vesti();
     if (r.premessa.trim()) await this.note.crea("mondo", this.dati.mondo, { in_breve: r.premessa.trim() });
-    // Un luogo può chiamarsi come il mondo: il link lo sceglie Obsidian, non il nome.
+    // Il collegamento è generato da Obsidian, per gestire l'omonimia tra luogo e mondo.
     const link = (f: TFile | null) => (f ? [this.note.link(f, "")] : []);
     const gente = r.gente ? await this.note.crea("cultura", r.gente) : null;
     const luogo = await this.note.crea("luogo", r.luogo, gente ? { appartiene_a: link(gente) } : {});

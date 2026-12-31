@@ -20,7 +20,7 @@ Ogni sera conta i secchi.
 test("la ricerca legge il testo e la frase, non i legami né il tipo", () => {
   assert.match(estratto(NOTA, "chiave mulino")!, /^Tiene la chiave del mulino/);
   assert.equal(estratto(NOTA, "ostéssa"), "Ostessa di Pozzoalto");
-  // Le parole possono stare in righe diverse.
+  // Le parole cercate possono trovarsi in righe diverse.
   assert.ok(estratto(NOTA, "ostessa secchi"));
   assert.equal(estratto(NOTA, "personaggio"), null);
   assert.equal(estratto(NOTA, "drago"), null);
@@ -36,7 +36,7 @@ test("i nomi scritti senza link si riconoscono, e un clic ne fa uno", () => {
   assert.deepEqual(nominati("Pozzoalto Vecchio brucia", ["Pozzoalto", "Pozzoalto Vecchio"]), ["Pozzoalto Vecchio"]);
   assert.match(mettiLink(NOTA, "Casa Tarsi", "Casa Tarsi"), /teme \[\[Casa Tarsi\]\]\./);
   assert.match(mettiLink(NOTA, "Mulino secco", "Mulino secco"), /del \[\[Mulino secco\|mulino secco\]\]\. Ne/);
-  // Nelle proprietà e nei link già fatti non si entra.
+  // Proprietà e collegamenti esistenti sono esclusi.
   assert.equal(mettiLink(NOTA, "Pozzoalto", "Pozzoalto"), NOTA);
   assert.deepEqual(nominati("Che cos'è C++ (nuovo)?", ["C++ (nuovo)"]), ["C++ (nuovo)"]);
 });

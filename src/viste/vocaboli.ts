@@ -7,7 +7,7 @@ import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 
 const CLASSE = "gdr-vocabolo";
-/** Dentro questi una parola è un nome, o codice. */
+/** Elementi esclusi: titoli, collegamenti e codice. */
 const FUORI = "a, code, pre, h1, h2, h3, h4, h5, h6, button, .gdr";
 
 export class Vocaboli {
@@ -15,7 +15,7 @@ export class Vocaboli {
   private ora: Vocabolario = new Map();
   constructor(private p: Nucleo) {}
 
-  /** Lo stesso oggetto finché le lingue non cambiano: chi disegna sa se deve rifare. */
+  /** Mantiene lo stesso oggetto finché le lingue non cambiano, per evitare aggiornamenti superflui. */
   get tutte(): Vocabolario {
     const lingue = this.p.config.tipo("lingua")
         ? this.p.indice.diTipo("lingua").map((n) => ({ nome: n.nome, parole: lista(n.fm.parole).map(testo) }))
@@ -27,7 +27,7 @@ export class Vocaboli {
     }
     return this.ora;
   }
-  /** Nella vista di lettura. */
+  /** Modalità di lettura. */
   segna(el: HTMLElement) {
     const v = this.tutte;
     if (!v.size) return;
@@ -49,7 +49,7 @@ export class Vocaboli {
       n.replaceWith(f);
     }
   }
-  /** Mentre si scrive: solo le righe che si vedono. */
+  /** Modalità di modifica, limitata alle righe visibili. */
   editor() {
     const disegna = (vista: EditorView): DecorationSet => {
       const b = new RangeSetBuilder<Decoration>(),
@@ -58,7 +58,7 @@ export class Vocaboli {
       let blocco = false;
       const { doc } = vista.state,
         prima = doc.lineAt(vista.visibleRanges[0]?.from ?? 0).number;
-      // Se la parte visibile comincia dentro un blocco, si sa solo guardando prima.
+      // Verifica se l'area visibile inizia all'interno di un blocco.
       for (let i = 1; i < prima; i++) if (/^\s*(`{3,}|~{3,}|---\s*$)/.test(doc.line(i).text)) blocco = !blocco;
       const fine = doc.lineAt(vista.visibleRanges.at(-1)?.to ?? 0).number;
       for (let i = prima; i <= fine; i++) {
@@ -68,7 +68,7 @@ export class Vocaboli {
           continue;
         }
         if (blocco || /^#{1,6}\s/.test(riga.text)) continue;
-        // Link e codice restano come sono: al loro posto spazi, così le posizioni non si spostano.
+        // Collegamenti e codice sono sostituiti da spazi, per conservare le posizioni.
         const nuda = riga.text.replace(/\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)|`[^`]*`/g, (x) => " ".repeat(x.length));
         for (const { da, a, senso } of trova(nuda, v))
           b.add(riga.from + da, riga.from + a, Decoration.mark({ class: CLASSE, attributes: { "aria-label": senso } }));
@@ -93,7 +93,7 @@ export class Vocaboli {
       { decorations: (x) => x.decorations },
     );
   }
-  /** Sul telefono non c'è un puntatore da fermare sulla parola: la si tocca. */
+  /** Sui dispositivi touch il significato è mostrato al tocco. */
   tocco = (e: MouseEvent) => {
     const el = Platform.isMobile && (e.target as HTMLElement).closest?.(`.${CLASSE}`);
     if (el) new Notice(`${el.textContent}: ${el.getAttribute("aria-label")}`);

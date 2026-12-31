@@ -46,7 +46,7 @@ type Props = { p: Nucleo; nota: Nota; tipo: Tipo };
 const segno = (n: number) => (n > 0 ? `+${n}` : n < 0 ? String(n) : "");
 const limita = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
-/** I campi di un pannello che riguardano questa nota, per chiave. */
+/** Campi di un pannello pertinenti alla nota, per chiave. */
 function suoi<K extends ChiaveCampo>({ nota, tipo }: Props, ...chiavi: K[]): Partial<Record<K, Campo>> {
   const che = cheCose(tipo.campi, nota.fm);
   return Object.fromEntries(
@@ -58,7 +58,7 @@ function suoi<K extends ChiaveCampo>({ nota, tipo }: Props, ...chiavi: K[]): Par
 }
 const cambia = (p: Nucleo, nota: Nota, fn: (fm: Dati) => void) => void p.note.cambiaFm(nota.file, fn);
 
-/** Finché è vuoto è solo il suo nome, come i campi: una meccanica che non si usa non occupa la scheda. */
+/** Un pannello vuoto è ridotto al titolo. */
 function Pannello(props: { titolo: string; segreto?: boolean; vuoto?: boolean; children: ComponentChildren }) {
   const { titolo, segreto, vuoto, children } = props;
   const [aperto, setAperto] = useState(false);
@@ -107,7 +107,7 @@ function Conta(props: { nome: string; ora: number; max?: number; metti: (n: numb
   );
 }
 
-/** I due tiri di un incontro: come reagisce, e se regge. Servono anche sopra la mappa. */
+/** Tiri di reazione e di morale, disponibili anche sulla mappa. */
 export function TiriIncontro({ p, nota }: { p: Nucleo; nota: Nota }) {
   const pensa = p.reputazione.di(nota),
     peso = pesoAtteggiamento(pensa.valore),
@@ -259,7 +259,7 @@ function PosizioneFazione({ p, nota, tipo }: Props) {
   );
 }
 
-/** In Panoramica si vede a che cosa sta lavorando, senza cercarlo fra gli scopi. */
+/** Obiettivo corrente, mostrato in Panoramica. */
 function Obiettivi(props: Props) {
   const { p, nota } = props,
     { progetti, turno_ogni: ogni } = suoi(props, "progetti", "turno_ogni");
@@ -274,7 +274,7 @@ function Obiettivi(props: Props) {
   );
 }
 
-/** Dieci caselle; quanto vale una tappa lo dice la difficoltà. */
+/** Traccia a dieci caselle, con avanzamento determinato dalla difficoltà. */
 export function Avanzamento(props: Props) {
   const { p, nota } = props,
     { avanzamento } = suoi(props, "avanzamento");
@@ -367,7 +367,7 @@ const LIVELLI = [
   ["affollamento", "Popolazione"],
   ["fortificazione", "Difese"],
 ] as const;
-/** I livelli di un insediamento, un gradino alla volta: sono i suoi assi, visti da un evento. */
+/** Livelli di un insediamento, corrispondenti ai suoi assi. */
 function Gradini({ p, nota }: { p: Nucleo; nota: Nota }) {
   const campi = LIVELLI.flatMap(([k, nome]) => {
     const c = p.config.tipo(nota.tipo)?.campi.find((c) => c.chiave === k);
@@ -415,7 +415,7 @@ function Gradini({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 const eAbitato = (n: Nota) => n.tipo === "luogo" && n.fm.genere === "insediamento";
-/** Un evento cambia gli insediamenti che tocca: si fa da qui, senza andare a cercarli. */
+/** Effetti di un evento sugli insediamenti collegati. */
 function Effetti({ p, nota }: Props) {
   const luoghi = new Set(
     p.indice.legami(nota).flatMap((l) => (l.altra && !l.finito && eAbitato(l.altra) ? [l.altra] : [])),
@@ -433,7 +433,7 @@ function Effetti({ p, nota }: Props) {
   );
 }
 
-/** «Ogni N giorni», per quello che il tempo muove da solo. */
+/** Intervallo in giorni per l'avanzamento automatico. */
 function OgniGiorni(props: { p: Nucleo; nota: Nota; campo: Campo; prima: string; poi: string; segna: string }) {
   const { p, nota, campo, prima, poi, segna } = props;
   return (
@@ -447,7 +447,7 @@ function OgniGiorni(props: { p: Nucleo; nota: Nota; campo: Campo; prima: string;
         onChange={(e) => {
           const n = Math.min(9999, Math.max(0, Math.floor(Number(e.currentTarget.value) || 0)));
           cambia(p, nota, (fm) => {
-            // Si conta da oggi: cambiare ritmo non fa scattare quello che è già passato.
+            // Il conteggio parte dalla data corrente, senza effetti retroattivi.
             if (n) fm[campo.chiave] = n;
             else delete fm[campo.chiave];
             if (n && p.dati.oggi && (segna === "turno_il" || !testo(fm[segna]))) fm[segna] = p.tempo.segno(nota);
@@ -460,7 +460,7 @@ function OgniGiorni(props: { p: Nucleo; nota: Nota; campo: Campo; prima: string;
   );
 }
 
-/** La casa del gruppo: se il mantenimento salta, si rovina di un gradino. */
+/** Rifugio del gruppo: il mancato mantenimento ne riduce le condizioni di un livello. */
 export function Rifugio(props: Props) {
   const { p, nota } = props,
     { pagato_il: pagato, pagare_ogni: ogni } = suoi(props, "pagato_il", "pagare_ogni");
@@ -540,7 +540,7 @@ function InVendita({ p, nota }: Props) {
     </Pannello>
   );
 }
-/** Il bottino scritto in un luogo, da dare a chi lo trova. */
+/** Bottino di un luogo, assegnabile. */
 function Tesoro({ p, nota }: Props) {
   const scritto = testo(nota.fm.bottino);
   if (!scritto || !p.indice.gruppo().length) return null;

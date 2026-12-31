@@ -9,7 +9,7 @@ import type Nucleo from "../main";
 export class Stanze {
   constructor(private p: Nucleo) {}
 
-  /** Se la nota ha già il suo elenco. */
+  /** Indica se la nota contiene l'elenco delle stanze. */
   async elencate(path: string): Promise<boolean> {
     const f = this.p.note.file(path);
     return !f || corpoBlocco(await this.p.app.vault.cachedRead(f), "stanze") !== null;
@@ -17,13 +17,13 @@ export class Stanze {
   elenca(path: string) {
     return this.p.note.cambiaTesto(path, conStanze);
   }
-  /** La stanza diventa una nota, dentro il luogo in cui sta. Nell'elenco resta il link: un dato in un posto solo. */
+  /** Converte una stanza in una nota collegata al luogo. Nell'elenco resta il solo collegamento. */
   async promuovi(path: string, s: Stanza) {
     const qui = this.p.note.file(path);
     const tipo = this.p.indice.nota(path)?.tipo;
     if (!qui || !tipo) return;
     const gia = new Set(this.p.indice.tutte().map((n) => n.nome.toLowerCase()));
-    // «Cripta» ce n'è più d'una nel mondo: quella che arriva dopo porta il nome del suo luogo.
+    // In caso di omonimia aggiunge il nome del luogo.
     const nome = gia.has(s.nome.toLowerCase()) ? `${s.nome} (${qui.basename})` : s.nome;
     if (gia.has(nome.toLowerCase())) return;
     const f = await this.p.note.crea(tipo, nome, {
@@ -48,18 +48,18 @@ export class Stanze {
     await this.sullaMappa(path);
   }
 
-  /** La nota che Atlas ha scritto con la scena generata, se la mappa di questo luogo è una di quelle. */
+  /** Nota generata da Atlas insieme alla scena, se presente. */
   private async diAtlas(path: string, scena?: TFile): Promise<TFile | null> {
     const n = this.p.indice.nota(path),
       mappa = scena ?? (n && this.p.note.risolvi(n.fm.mappa, path));
     if (mappa?.extension !== "atlasmap") return null;
     const dove = notaDellaScena(await this.p.app.vault.cachedRead(mappa));
-    // Appena generata, la nota può comparire nel vault un attimo dopo la scena.
+    // La nota può essere rilevata dopo la creazione della scena.
     for (let i = 0; dove && scena && i < 30 && !this.p.note.file(dove); i++)
       await new Promise((ok) => window.setTimeout(ok, 100));
     return dove ? this.p.note.file(dove) : null;
   }
-  /** Quante stanze ha la mappa che nell'elenco non ci sono. */
+  /** Numero di stanze della mappa assenti dall'elenco. */
   async daPrendere(path: string): Promise<number> {
     const f = this.p.note.file(path),
       sua = await this.diAtlas(path);
@@ -68,7 +68,7 @@ export class Stanze {
     return nuove(stanzeDiAtlas(await vault.cachedRead(sua)), stanze(bloccoSano(await vault.cachedRead(f), "stanze")))
       .length;
   }
-  /** Le stanze disegnate da Atlas entrano nell'elenco, dopo quelle che ci sono già. Torna quante. */
+  /** Aggiunge all'elenco le stanze generate da Atlas e ne restituisce il numero. */
   async prendi(path: string, scena?: TFile): Promise<number> {
     const f = this.p.note.file(path),
       sua = await this.diAtlas(path, scena);
@@ -81,7 +81,7 @@ export class Stanze {
     });
     return mancano.length;
   }
-  /** Una stanza già scritta prende il posto di quella vuota che sulla mappa ha questo numero. */
+  /** Associa una stanza già descritta al numero corrispondente sulla mappa. */
   async numera(path: string, s: Stanza, vuota: Stanza) {
     await this.p.note.cambiaBlocco(path, "stanze", (d) => {
       const sua = lista(oggetto(d.toJS()).stanze)[s.i];
@@ -97,7 +97,7 @@ export class Stanze {
     });
     await this.sullaMappa(path);
   }
-  /** Quello che si è scritto delle stanze si legge anche dai segnaposti della mappa. */
+  /** Riporta le descrizioni delle stanze nella nota di Atlas, accessibile dai segnaposti. */
   async sullaMappa(path: string) {
     const f = this.p.note.file(path),
       sua = await this.diAtlas(path);
@@ -109,7 +109,7 @@ export class Stanze {
     if (tutte.length && nuova !== ora) await vault.process(sua, (t) => conStanzeScritte(t, tutte));
   }
 
-  /** Atlas ha finito il dungeon chiesto da questa nota: la mappa è sua, e le stanze anche. */
+  /** Associa alla nota la mappa e le stanze del dungeon generato. */
   async arrivata(path: string, scena: TFile) {
     const f = this.p.note.file(path);
     if (!f) return;

@@ -1,5 +1,6 @@
-/* TEMI. Ognuno cambia la scala dei colori di base e l'accento: il resto di Obsidian, Atlas e le schede ne discende. Le classi
-   valgono anche su un elemento solo, così l'anteprima di un tema è quel tema. Senza classe resta l'aspetto di Obsidian. */
+/* TEMI. Ogni tema definisce la scala dei colori di base e l'accento, da cui derivano Obsidian, Atlas e le schede. Le
+   classi sono applicabili anche a un singolo elemento, per l'anteprima. Senza classe è mantenuto l'aspetto di
+   Obsidian. */
 .gdr-tema-ardesia.theme-light {
   --color-base-00: #ffffff;
   --color-base-05: #fbfcfd;
@@ -264,7 +265,7 @@
   --interactive-accent-hover: #ffe66d;
   --text-on-accent: #000000;
 }
-/* La forma, uguale di giorno e di notte. */
+/* Forme comuni alle versioni chiara e scura. */
 .gdr-tema-ardesia {
   --radius-s: 6px;
   --radius-m: 10px;
@@ -276,7 +277,7 @@
   --radius-l: 4px;
   --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
-/* Tinte da pigmento: sulla carta quelle di Obsidian sembrano evidenziatori. */
+/* Colori desaturati, adatti allo sfondo carta. */
 .gdr-tema-pergamena.theme-light {
   --color-red: #a1362b;
   --color-orange: #a8591a;
@@ -301,7 +302,7 @@
   --radius-l: 4px;
 }
 
-/* Di notte i bottoni prendono il grigio dei bordi, che qui è chiaro: tornano neri, col contorno. */
+/* Nella versione scura i pulsanti sono neri con contorno, perché il grigio dei bordi è troppo chiaro. */
 .gdr-tema-contrasto.theme-dark {
   --interactive-normal: #000000;
   --interactive-hover: #333333;
@@ -309,7 +310,7 @@
   --input-shadow: inset 0 0 0 1px var(--color-base-30);
   --input-shadow-hover: inset 0 0 0 1px var(--color-base-100);
 }
-/* Il blu di Obsidian, sui fondi colorati della notte, si perde. */
+/* Colore dei collegamenti con contrasto adeguato agli sfondi scuri. */
 :is(
   .gdr-tema-ardesia,
   .gdr-tema-pergamena,
@@ -334,7 +335,7 @@
   align-content: start;
   justify-items: stretch;
   padding: var(--size-4-2);
-  /* Sul telefono i bottoni sono pillole, e un riquadro così alto ci finirebbe fuori. */
+  /* Sui dispositivi mobili il raggio dei pulsanti non si applica ai riquadri alti. */
   border-radius: var(--radius-m) !important;
   text-align: start;
 }
@@ -347,7 +348,7 @@
   color: var(--text-muted);
   font-weight: var(--font-normal);
 }
-/* Metà di giorno, metà di notte. */
+/* Anteprima divisa tra versione chiara e scura. */
 .gdr-anteprima-tema {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -356,7 +357,7 @@
   border-radius: var(--radius-m);
 }
 .gdr-anteprima-tema > span {
-  /* L'accento di serie di Obsidian; ogni tema mette il suo. */
+  /* Accento predefinito di Obsidian, sostituito da ogni tema. */
   --text-accent: #8a5cf5;
   display: grid;
   gap: 5px;

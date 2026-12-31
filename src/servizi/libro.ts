@@ -13,12 +13,12 @@ export type Scelte = { giocatori: boolean; famiglie: string[] };
 export class LibroDelMondo {
   constructor(private p: Nucleo) {}
 
-  /** Quante note ci sarebbero, famiglia per famiglia. */
+  /** Numero di note per famiglia. */
   famiglie(giocatori: boolean): { nome: string; quante: number; subito: boolean }[] {
     return this.p.config.famiglie().map(({ nome, tipi }) => ({
       nome,
       quante: tipi.reduce((n, t) => n + this.note(t, giocatori).length, 0),
-      // Sessioni e scontri sono appunti di gioco: nel libro di un mondo si aggiungono, non si danno per scontati.
+      // Sessioni e scontri sono esclusi per impostazione predefinita.
       subito: nome !== DEL_TAVOLO,
     }));
   }
@@ -81,7 +81,7 @@ export class LibroDelMondo {
       id = n.file.path,
       genere = giocatori ? sito.campo(n, "genere") : testo(n.fm.genere),
       frase = sito.campo(n, "in_breve");
-    // La descrizione breve e il genere stanno già in cima.
+    // Descrizione breve e genere sono già riportati nell'intestazione.
     const campi = t.campi.filter(
       (c) => !["in_breve", "genere"].includes(c.chiave) && !c.poli.length && c.tipo !== "si_no",
     );

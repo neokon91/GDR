@@ -43,7 +43,7 @@ test("si legge quello che è scritto, e si riscrive uguale", () => {
   const d = parseDocument(YAML);
   scriviEsagoni(d, g);
   assert.deepEqual(leggiEsagoni(d.toJS() as never), g);
-  // Righe di lunghezza diversa, numeri senza virgolette, lettere sconosciute: niente si rompe.
+  // Righe di lunghezza diversa, numeri senza virgolette e codici sconosciuti non generano errori.
   const storto = leggi("terreno: [p, 'f?m', '']\nqui: 102\ncaselle: { 9999: { testo: via } }");
   assert.deepEqual([storto.colonne, storto.righe, storto.qui, storto.caselle.size], [3, 3, "0102", 0]);
   assert.equal(leggiEsagoni({}), null);
@@ -117,7 +117,7 @@ test("il blocco si aggiunge sotto la scheda e si toglie senza lasciare segni", (
 });
 
 test("un territorio arriva a metà strada fra due padroni, e si ferma al mare", () => {
-  // Una fila sola: le sedi alle due punte, il mare dopo la quinta casella nella seconda prova.
+  // Una sola riga con le sedi agli estremi; nel secondo caso il mare segue la quinta casella.
   const fila = (terreno: string) => leggiEsagoni({ terreno: [terreno] })!,
     sedi = new Map([
       ["0101", "nord"],

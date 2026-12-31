@@ -12,15 +12,18 @@ import { base, profondo } from "./modello.mjs";
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
   PLUGIN = join(VAULT, ".obsidian", "plugins", "gdr-nucleo");
-/** Plugin di altri, inclusi così come li pubblicano gli autori. `licenza` è il file nel loro repository. */
+/**
+ * Plugin di terzi, inclusi nella versione pubblicata dagli autori. `licenza`: percorso del file nel repository di
+ * origine.
+ */
 const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.26.0", licenza: "LICENSE" }];
-/** `ATLAS_PROVA=0.27.0`: costruisce con un'altra versione, solo per provarla. Non ne fissa l'impronta e non si pubblica. */
+/** `ATLAS_PROVA=0.27.0` usa un'altra versione solo per i test, senza verificarne l'hash. */
 const { ATLAS_PROVA } = process.env;
 if (ATLAS_PROVA) INCLUSI[0].versione = ATLAS_PROVA;
 const IMPRONTE = "strumenti/impronte.json";
 
 mkdirSync(PLUGIN, { recursive: true });
-// Il catalogo con cui esce questa versione: chi ne ha uno più vecchio lo viene a sapere.
+// Edizione del catalogo inclusa nella versione.
 const catalogo = {};
 for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : []) {
   const { id, edizione } = JSON.parse(readFileSync(join("dist", "contenuti", f), "utf8"));
@@ -43,10 +46,10 @@ await build({
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 cpSync("manifest.json", join(PLUGIN, "manifest.json"));
-// Un foglio solo, nell'ordine dei file: chi viene dopo ha la precedenza.
+// Foglio di stile unico, nell'ordine dei file.
 const fogli = readdirSync("src/stile").sort();
 writeFileSync(join(PLUGIN, "styles.css"), fogli.map((f) => readFileSync(join("src/stile", f), "utf8")).join("\n"));
-// Le librerie dentro main.js chiedono di portarsi dietro la loro licenza.
+// Le librerie incluse in `main.js` richiedono la distribuzione della licenza.
 writeFileSync(
   join(PLUGIN, "LICENZE.txt"),
   [
@@ -60,9 +63,9 @@ writeFileSync(
     .map(([n, f]) => `=== ${n} ===\n\n${readFileSync(f, "utf8").trim()}\n`)
     .join("\n"),
 );
-// Impostazioni e appunti di chi usa il vault: si creano la prima volta e poi non si toccano più.
+// Impostazioni e note dell'utente: create solo se assenti.
 cpSync("vault", VAULT, { recursive: true, force: false });
-// Il grafo di Obsidian già leggibile: un colore per tipo di nota, gli stessi delle schede, e fuori le cartelle di servizio.
+// Configurazione del grafo di Obsidian: un colore per tipo ed esclusione delle cartelle di servizio.
 const COLORI = {
   ...{ red: 0xe93147, orange: 0xec7500, yellow: 0xe0ac00, green: 0x08b94e },
   ...{ cyan: 0x00bfbc, blue: 0x086ddd, purple: 0x7852ee, pink: 0xd53984 },
@@ -87,16 +90,16 @@ if (!existsSync(GRAFO)) {
     ),
   );
 }
-// Mostri, incantesimi e oggetti dell'SRD: chi sceglie D&D li trova già in «Consulta». Gli altri giochi non li vedono.
+// Catalogo dell'SRD, visibile solo con il gioco corrispondente.
 for (const f of existsSync("dist/contenuti") ? readdirSync("dist/contenuti") : []) {
   const json = readFileSync(join("dist", "contenuti", f), "utf8");
   mkdirSync(join(VAULT, "_gdr", "contenuti"), { recursive: true });
   writeFileSync(join(VAULT, "_gdr", "contenuti", `${JSON.parse(json).id}.json`), json);
 }
-// I modelli italiani di statblock. Trovando la sua cartella, Atlas non apre la propria pagina iniziale sopra la nostra.
+// Modelli italiani di statblock. La presenza della cartella evita l'apertura della pagina iniziale di Atlas.
 cpSync("dati/atlas", join(VAULT, "atlas-vtt", "statblock-templates"), { recursive: true });
 
-/** GitHub ogni tanto non risponde: si riprova, aspettando ogni volta di più. */
+/** In caso di errore di GitHub ripete la richiesta con attesa crescente. */
 async function scarica(url, tentativi = 5) {
   for (let i = 1; ; i++) {
     const r = await fetch(url).catch((e) => ({ ok: false, status: e.message }));

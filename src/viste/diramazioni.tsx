@@ -21,10 +21,10 @@ const ICONE: Record<string, string> = {
   failed: "x",
 };
 const DICE: Partial<Record<Sorte, string>> = { attende: "in attesa", persa: "non più raggiungibile" };
-/** Quella scelta resta scelta anche quando Obsidian ridisegna la nota. */
+/** Selezione conservata tra gli aggiornamenti. */
 const scelte = new Map<string, string>();
 
-/** Le missioni e quelle che si aprono riuscendo o fallendo. In un'avventura sono le sue; in una missione, la sua catena. */
+/** Schema delle missioni e delle diramazioni, per un'avventura o per una singola catena. */
 export function Diramazioni({ p, nota }: { p: Nucleo; nota: Nota }) {
   useMondo(p);
   const [, ridisegna] = useState(0),
@@ -52,12 +52,12 @@ export function Diramazioni({ p, nota }: { p: Nucleo; nota: Nota }) {
     const primo = (larga - (r.length * (L + FRA_X) - FRA_X)) / 2;
     r.forEach((id, k) => posto.set(id, { x: primo + k * (L + FRA_X), y: i * (A + FRA_Y) }));
   });
-  // Se non ci sta tutto, si comincia da quella che si sta guardando.
+  // Se lo schema eccede lo spazio, parte dalla missione corrente.
   const qui = scelta && posto.get(scelta.file.path)?.x;
   useEffect(() => {
     if (el.current && qui !== undefined) el.current.scrollLeft = qui + L / 2 - el.current.clientWidth / 2;
   }, [qui, larga]);
-  // Una missione da sola non ha uno schema: le diramazioni si aggiungono dai suoi bottoni.
+  // Una missione isolata non ha uno schema; le diramazioni sono aggiunte dai relativi pulsanti.
   if (!da.length || (nota.tipo !== "avventura" && !rami.length)) return null;
   const scegli = (id: string) => {
     scelte.set(nota.file.path, scelte.get(nota.file.path) === id ? "" : id);
@@ -102,14 +102,14 @@ export function Diramazioni({ p, nota }: { p: Nucleo; nota: Nota }) {
                 {rami.map((r) => {
                   const a = posto.get(r.a)!,
                     b = posto.get(r.b)!,
-                    // Le due uscite partono staccate: a sinistra chi riesce, a destra chi fallisce.
+                    // Uscite distinte: a sinistra il successo, a destra il fallimento.
                     x1 = a.x + L / 2 + { riesce: -22, comunque: 0, fallisce: 22 }[r.esito],
                     y1 = a.y + A,
                     x2 = b.x + L / 2,
                     y2 = b.y - 7,
                     m = Math.max(26, Math.abs(y2 - y1) / 2),
                     s = testo(note.get(r.a)!.fm.status),
-                    // La strada non presa si vede appena.
+                    // Le diramazioni escluse sono attenuate.
                     presa = s === "done" ? r.esito !== "fallisce" : s === "failed" ? r.esito !== "riesce" : null;
                   return (
                     <g

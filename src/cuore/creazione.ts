@@ -10,24 +10,24 @@ import { numero, oggetto, lista, testo, type Dati } from "./valori";
 
 export type Creazione = {
   caratteristiche: string[];
-  /** I punteggi già pronti, da distribuire. */
+  /** Serie predefinita di punteggi. */
   serie: number[];
-  /** Quanto costa ogni punteggio, e quanti punti ci sono. */
+  /** Costo di ogni punteggio e totale dei punti disponibili. */
   punti: { totale: number; costi: Record<string, number> } | null;
-  /** Come si tira un punteggio: `4d6kh3`. */
+  /** Formula di tiro di un punteggio: `4d6kh3`. */
   tiro: string;
-  /** Per classe, dalla caratteristica che le serve di più: dove vanno i punteggi alti. */
+  /** Priorità delle caratteristiche per classe. */
   consigliate: Record<string, string[]>;
-  /** Quanto si aggiunge dopo, scegliendo fra le caratteristiche del background: `[2, 1]` o `[1, 1, 1]`. */
+  /** Distribuzioni degli aumenti da background: `[2, 1]` o `[1, 1, 1]`. */
   aumenti: number[][];
   massimo: number;
-  /** Ogni abilità, e la caratteristica con cui si tira. */
+  /** Abilità e caratteristica associata. */
   abilita: Record<string, string>;
-  /** Punti ferita quando non dipendono da una classe: `1d6`. */
+  /** Punti ferita indipendenti dalla classe: `1d6`. */
   pf: string;
-  /** PF in più a ogni livello, per specie. */
+  /** Punti ferita aggiuntivi per livello, per specie. */
   pf_in_piu: Record<string, number>;
-  /** Senza armatura: la caratteristica che si aggiunge alla Destrezza, per classe. */
+  /** Caratteristica sommata alla Destrezza senza armatura, per classe. */
   ca: Record<string, string>;
 };
 export type Metodo = "serie" | "punti" | "tiro";
@@ -43,7 +43,7 @@ export const tiraPunteggi = (c: Creazione, caso: () => number = Math.random): Ti
     const t = tira(c.tiro, caso);
     return { valore: t?.totale ?? 10, dadi: t?.dadi.map(({ valore, tenuto }) => ({ valore, tenuto })) ?? [] };
   });
-/** Il più alto dove serve di più; senza una classe, nell'ordine in cui sono usciti. */
+/** Assegna i punteggi in base alla priorità della classe o, in sua assenza, nell'ordine ottenuto. */
 export function distribuisci(
   c: Creazione,
   valori: number[],
@@ -53,7 +53,7 @@ export function distribuisci(
   const primarie = parole(riga(voce, "Caratteristica primaria")).filter((k) => c.caratteristiche.includes(k)),
     ordine =
       c.consigliate[classe.toLowerCase()] ??
-      // Una classe scritta da chi gioca dice almeno la sua caratteristica primaria; dopo, serve sempre resistere.
+      // Per le classi personalizzate usa la caratteristica primaria, seguita dalla Costituzione.
       (primarie.length
         ? [...new Set([...primarie, "costituzione"])].filter((k) => c.caratteristiche.includes(k))
         : null);
@@ -62,12 +62,12 @@ export function distribuisci(
     prima = [...ordine, ...c.caratteristiche.filter((k) => !ordine.includes(k))];
   return Object.fromEntries(c.caratteristiche.map((k) => [k, alti[prima.indexOf(k)] ?? 10]));
 }
-/** Dare a una caratteristica il valore che ha un'altra le scambia: i punteggi restano quelli usciti. */
+/** Assegnare il valore di un'altra caratteristica equivale a scambiarle. */
 export function scambia(ora: Record<string, number>, k: string, valore: number): Record<string, number> {
   const altra = Object.keys(ora).find((x) => x !== k && ora[x] === valore);
   return altra ? { ...ora, [altra]: ora[k]!, [k]: valore } : ora;
 }
-/** I punti che restano; negativo, se n'è speso troppi. `null` se un punteggio non si può comprare. */
+/** Punti residui, negativi se superati. `null` se un punteggio non è acquistabile. */
 export function restano(c: Creazione, ora: Record<string, number>): number | null {
   let r = c.punti?.totale ?? 0;
   for (const k of c.caratteristiche) {
@@ -82,7 +82,7 @@ export const compra = (c: Creazione): Record<string, number> => {
   return Object.fromEntries(c.caratteristiche.map((k) => [k, minimo]));
 };
 
-// --- I fatti del catalogo ---
+// --- Dati del catalogo ---
 export const riga = (v: Voce | null, che: string): string =>
   new RegExp(`^\\*\\*${che}\\*\\* (.+)$`, "m").exec(v?.testo ?? "")?.[1]?.trim() ?? "";
 const parole = (t: string) =>
@@ -90,7 +90,7 @@ const parole = (t: string) =>
     .split(/,| e /)
     .map((x) => x.trim().toLowerCase())
     .filter(Boolean);
-/** Quante abilità si scelgono, e fra quali; senza un elenco, fra tutte. */
+/** Numero di abilità selezionabili ed elenco; senza elenco sono ammesse tutte. */
 export function daScegliere(c: Creazione, classe: Voce | null): { quante: number; fra: string[] } {
   const m = /^(\d+) a scelta(?: fra (.+))?$/.exec(riga(classe, "Abilità")),
     tutte = Object.keys(c.abilita),
@@ -103,7 +103,7 @@ export const delBackground = (c: Creazione, b: Voce | null) => ({
   talento: riga(b, "Talento"),
   strumenti: riga(b, "Strumenti"),
 });
-/** I privilegi avuti fino a un livello, solo i nomi: il testo sta nel catalogo. */
+/** Nomi dei privilegi ottenuti fino al livello indicato. */
 export const privilegi = (classe: Voce | null, livello: number): string[] =>
   [...(classe?.testo ?? "").matchAll(/^\*\*(\d+)º livello: ([^*]+?)\.?\*\*/gm)]
     .filter((m) => Number(m[1]) <= livello)
@@ -114,7 +114,7 @@ export type Scelte = {
   specie: string;
   background: string;
   livello: number;
-  /** Prima degli aumenti; vuoto, se i punteggi non si sono scelti. */
+  /** Punteggi prima degli aumenti; vuoto se non assegnati. */
   base: Record<string, number>;
   aumenti: Record<string, number>;
   abilita: string[];
@@ -126,7 +126,7 @@ export const finali = (c: Creazione, s: Pick<Scelte, "base" | "aumenti">): Recor
     Object.entries(s.base).map(([k, v]) => [k, Math.max(v, Math.min(c.massimo, v + (s.aumenti[k] ?? 0)))]),
   );
 
-/** I valori della scheda. Quello che non si è scelto non c'è: non si scrive niente di inventato. */
+/** Valori della scheda. Le scelte mancanti non sono compilate. */
 export function componi(regole: Regole, s: Scelte, caso: () => number = Math.random): Dati {
   const c = regole.creazione;
   if (!c) return {};
@@ -147,7 +147,7 @@ export function componi(regole: Regole, s: Scelte, caso: () => number = Math.ran
   if (s.specie && conClasse)
     out.creatura = specie ? `${testo(di.creatura) || "umanoide"} (${s.specie.toLowerCase()})` : s.specie;
   for (const k of ["velocita", "sensi", "resistenze"]) if (testo(di[k])) out[k] = testo(di[k]);
-  // «media o piccola»: sceglie chi gioca, e quasi sempre è la prima.
+  // Con più taglie ammesse («media o piccola») propone la prima.
   if (testo(di.taglia)) out.taglia = testo(di.taglia).split(" o ")[0]!;
   const tratti = lista(di.tratti).map(oggetto),
     suoi = privilegi(classe, livello);

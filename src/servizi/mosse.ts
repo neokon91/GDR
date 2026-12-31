@@ -7,13 +7,13 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export type Proposta = { path: string; mossa: Mossa };
-/** Di quelle lontane dal gruppo se ne muove qualcuna: tutte insieme non si seguono. */
+/** Numero massimo di fazioni lontane attive per turno. */
 const LONTANE = 3;
 
 export class Mosse {
   constructor(private p: Nucleo) {}
 
-  /** Una mossa per questa fazione, diversa da quella appena vista. */
+  /** Propone una mossa diversa dalla precedente. */
   una(n: Nota, tranne = ""): Mossa | null {
     const { indice } = this.p,
       asse = (k: string) => numero(n.fm[k]) ?? 3,
@@ -49,7 +49,7 @@ export class Mosse {
       return mossa ? [{ path: n.file.path, mossa }] : [];
     });
   }
-  /** Scrive nelle note le mosse confermate, e una riga per ognuna negli appunti della sessione. Si annulla tutto insieme. */
+  /** Applica le mosse confermate e le riporta negli appunti, in un'unica operazione annullabile. */
   async conferma(quali: Proposta[], sessione: string, titolo: string): Promise<void> {
     const righe: string[] = [],
       quando = this.p.tempo.adesso();

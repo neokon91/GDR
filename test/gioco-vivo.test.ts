@@ -24,7 +24,7 @@ test("chi non ha un'opinione sua prende quella del gruppo più vicino", () => {
   assert.deepEqual(atteggiamento("", [porto, lega]), { valore: "ostile", da: "Lega", come: "fa parte di" });
   assert.deepEqual(atteggiamento("amichevole", [lega]), { valore: "amichevole", da: null, come: "" });
   assert.equal(atteggiamento("", []).valore, "");
-  // A pari distanza pesa il più marcato.
+  // A parità di distanza prevale l'atteggiamento più marcato.
   assert.equal(atteggiamento("", [{ ...lega, nota: "Altra", valore: "diffidente" }, lega]).da, "Lega");
   assert.deepEqual([muovi("", 1), muovi("ostile", -1), muovi("alleato", -1)], ["amichevole", "ostile", "amichevole"]);
   assert.deepEqual([riflesso("alleato_di", -1), riflesso("nemico_di", -1), riflesso("ama", 1)], [-1, 1, 0]);
@@ -53,7 +53,7 @@ test("ogni faccia dei dadi vuol dire qualcosa", () => {
 });
 
 test("la difficoltà di D&D 5.5 torna con gli esempi del manuale", () => {
-  // Cinque personaggi di livello 5, uno scontro moderato: 750 × 5.
+  // Cinque personaggi di livello 5, difficoltà moderata: 750 × 5.
   const s = sfida(dnd.regole, [5, 5, 5, 5, 5], 3750)!;
   assert.deepEqual([s.nome, s.soglie[1]!.punti], ["moderata", 3750]);
   assert.equal(sfida(dnd.regole, [5, 5, 5, 5, 5], 3751)!.nome, "alta");
@@ -97,7 +97,7 @@ test("le regole della casa cambiano solo quello che nominano", () => {
   assert.ok(m.campi.personaggio!.some((c) => c.chiave === "sanita"));
   assert.ok(m.campi.personaggio!.some((c) => c.chiave === "ca"));
   assert.equal(m.id, "dnd55");
-  // Il file appena preparato, tutto commentato, non cambia niente.
+  // Il file iniziale, interamente commentato, non modifica le regole.
   assert.deepEqual(
     leggiModulo(DND, "casa", [], "modifica: dnd55\nregole:\n  # influenza: { cd: 13 }\n")!.regole,
     dnd.regole,
@@ -125,13 +125,13 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
           t!.generi.some((y) => y.nome === x),
           `${g.id}: ${x}`,
         );
-      // Una voce che dipende da un asse che il tipo non ha uscirebbe sempre, o mai.
+      // Una condizione su un asse non previsto dal tipo non sarebbe mai valutabile.
       const suoi = t!.campi.filter((c) => c.asse).map((c) => c.chiave);
       for (const v of Object.values(g.colonne).flat()) {
         const asse = /^\[([a-z_]+)[<>]/.exec(v)?.[1];
         assert.ok(!asse || suoi.includes(asse), `${g.id}: ${v}`);
       }
-      // Le scelte escono come le conosce il campo.
+      // I valori generati corrispondono alle opzioni del campo.
       for (const [k, m] of Object.entries(g.campi)) {
         const c = t!.campi.find((c) => c.chiave === k)!,
           colonna = /^\{(\w+)\}$/.exec(m)?.[1];
@@ -144,7 +144,7 @@ test("i generatori riempiono campi che esistono, e non lasciano graffe", () => {
         for (const x of g.generi) assert.ok(riguarda(c, [x]), `${g.id}: ${k} non riguarda ${x}`);
       }
     }
-    // Il generatore non sa di D&D: è il modulo a riconoscere le sue voci, e tutte esistono nel catalogo.
+    // Le corrispondenze sono definite dal modulo e le voci esistono nel catalogo.
     const suo = dnd.generatori[g.id];
     if (suo) {
       assert.deepEqual(Object.keys(suo.voci).sort(), [...g.colonne[suo.colonna]!].sort());

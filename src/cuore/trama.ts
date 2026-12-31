@@ -1,51 +1,53 @@
 /** @file Analisi dei collegamenti tra le scene e individuazione di quelle irraggiungibili. */
-/** Una scena, o una missione che non ne ha di scritte. */
+/** Scena, o missione priva di scene. */
 export type Nodo = {
   id: string;
-  /** Le note che la scena nomina, o in cui la missione si svolge. */
+  /** Note citate dalla scena o luoghi in cui si svolge la missione. */
   tappe: string[];
-  /** Gli indizi che si trovano lì perché la scena li nomina. */
+  /** Indizi citati dalla scena. */
   indizi: string[];
   fatta: boolean;
-  /** Succede comunque: nessuno deve scoprirla. */
+  /** Evento indipendente dalle azioni del gruppo. */
   libera: boolean;
 };
 export type Filo = { id: string; trovato: string[]; porta: string[]; svelato: boolean };
-/** Senza `filo` è un collegamento tra due luoghi. */
+/** In assenza di `filo` il collegamento unisce due luoghi. */
 export type Passo = { a: string; b: string; filo: string };
 export type Trama = {
   passi: Passo[];
-  /** A quanti passaggi dall'inizio sta ogni scena: le sue colonne. */
+  /** Distanza di ogni scena dall'inizio, usata come colonna. */
   colonne: string[][];
-  /** Non ci porta niente. */
+  /** Scena priva di collegamenti in entrata. */
   isolate: string[];
-  /** Ci si arriva solo da scene che nessuno raggiunge. */
+  /** Scena raggiungibile solo da altre irraggiungibili. */
   lontane: string[];
-  /** Un indizio solo: se lo mancano, la perdono. */
+  /** Scena con un unico indizio di accesso. */
   fragili: string[];
-  /** Porta a una scena, ma non è detto dove si trova. */
+  /** Indizio privo di una posizione. */
   sospesi: string[];
 };
 
-/** In fondo, o prima del nome dell'avventura da cui viene la scena. */
+/** Annotazione collocata in fondo, o prima del nome dell'avventura di origine. */
 const LIBERA = /\s*\(succede comunque\)(?=\s*(?:\(\[\[[^\]]*\]\]\)\s*)?$)/i;
-/** «L'assalto alla locanda (succede comunque)»: si legge anche nella nota, e si può scrivere a mano. */
+/** Formato nella nota: «L'assalto alla locanda (succede comunque)». */
 export const eLibera = (t: string): boolean => LIBERA.test(t);
 export const senzaNota = (t: string): string => t.replace(LIBERA, "");
 export const conNota = (t: string, si: boolean): string => senzaNota(t) + (si ? " (succede comunque)" : "");
 
-/** «Il banco del mercante (indizio: [[Una ricevuta]])»: dice che si trova proprio in quella scena. */
+/** Formato nella nota: «Il banco del mercante (indizio: [[Una ricevuta]])». */
 export const conIndizio = (t: string, link: string): string =>
   conNota(`${senzaNota(t)} (indizio: ${link})`, eLibera(t));
 export const senzaIndizi = (t: string): string => t.replace(/\s*\(indizio: \[\[[^\]]+\]\]\)/gi, "");
 
-/** La scena di un'avventura come la scrive la scaletta di una sessione: in fondo dice da dove viene. Che succeda
- *  comunque riguarda lo schema, non chi gioca. */
+/**
+ * Testo della scena nella scaletta di una sessione, con l'avventura di origine. L'indicazione «succede comunque» è
+ * omessa.
+ */
 export const inScaletta = (nota: string, t: string): string => {
   const scena = senzaNota(t);
   return scena.includes(`[[${nota}`) ? scena : `${scena} ([[${nota}]])`;
 };
-/** Un indizio aggiunto dopo non ne fa un'altra scena. */
+/** L'aggiunta di un indizio non modifica l'identità della scena. */
 export const stessaScena = (a: string, b: string): boolean => {
   const nuda = (t: string) =>
     senzaIndizi(t)
@@ -59,7 +61,7 @@ export function trama(nodi: Nodo[], fili: Filo[], vie: [string, string][]): Tram
     sospesi: string[] = [],
     comune = (a: string[], b: string[]) => a.some((x) => b.includes(x));
   for (const f of fili) {
-    // Dove una scena lo nomina, si trova lì; se no, nella prima che si svolge in quel posto.
+    // Posizione di un indizio: scena che lo cita o, in mancanza, prima scena ambientata nello stesso luogo.
     const da = nodi.find((n) => n.indizi.includes(f.id)) ?? nodi.find((n) => comune(n.tappe, f.trovato)),
       a = nodi.filter((n) => n !== da && comune(n.tappe, f.porta));
     if (!a.length) continue;
@@ -72,7 +74,7 @@ export function trama(nodi: Nodo[], fili: Filo[], vie: [string, string][]): Tram
         if (a !== b && a.tappe.includes(x) && b.tappe.includes(y) && !b.tappe.includes(x) && !a.tappe.includes(y))
           if (!passi.some((q) => q.a === a.id && q.b === b.id && !q.filo)) passi.push({ a: a.id, b: b.id, filo: "" });
 
-  // La prima scena è l'inizio; le altre si raggiungono da lì, o accadono da sole.
+  // La prima scena è l'inizio; le altre sono raggiunte dai collegamenti o avvengono in ogni caso.
   const passo = new Map<string, number>();
   const coda = nodi.filter((n, i) => i === 0 || n.libera).map((n) => n.id);
   for (const id of coda) passo.set(id, 0);
@@ -91,7 +93,7 @@ export function trama(nodi: Nodo[], fili: Filo[], vie: [string, string][]): Tram
   for (const [i, n] of nodi.entries()) {
     const entra = passi.filter((q) => q.b === n.id),
       raggiunta = passo.has(n.id);
-    // Chi accade da sé sta dopo la scena che lo precede nell'elenco, e così chi non si raggiunge.
+    // Gli eventi indipendenti e le scene irraggiungibili seguono la scena precedente nell'elenco.
     if (!raggiunta || (n.libera && i > 0)) passo.set(n.id, prima + 1);
     prima = passo.get(n.id)!;
     if (i === 0 || n.libera || n.fatta) continue;
@@ -102,7 +104,7 @@ export function trama(nodi: Nodo[], fili: Filo[], vie: [string, string][]): Tram
   const colonne: string[][] = [];
   for (const k of [...new Set(passo.values())].sort((a, b) => a - b))
     colonne.push(nodi.filter((n) => passo.get(n.id) === k).map((n) => n.id));
-  // In ogni colonna, all'altezza di chi ci porta: le linee si incrociano meno.
+  // Ordine verticale basato sulle scene di origine, per ridurre gli incroci.
   for (let i = 1; i < colonne.length; i++) {
     const su = colonne[i - 1]!,
       altezza = (id: string) => {

@@ -3,13 +3,13 @@
  * memorizzato.
  */
 export type Clima = {
-  /** Gradi in un giorno qualunque di mezza stagione. */
+  /** Temperatura media nelle mezze stagioni. */
   media: number;
-  /** Quanto l'inverno è più freddo e l'estate più calda. */
+  /** Escursione termica stagionale. */
   stagioni: number;
-  /** Quanto è facile che piova, da 0 a 1. */
+  /** Probabilità di pioggia, da 0 a 1. */
   umido: number;
-  /** Quanto tira vento, da 0 a 1. */
+  /** Intensità del vento, da 0 a 1. */
   vento: number;
 };
 export type Tempo = {
@@ -17,7 +17,7 @@ export type Tempo = {
   cielo: "sereno" | "velato" | "coperto" | "nebbia" | "pioggia" | "pioggia battente" | "temporale" | "neve" | "bufera";
   vento: "" | "vento" | "vento forte";
 };
-/** Quello di cui un viaggio risente. */
+/** Effetti rilevanti per il viaggio. */
 export type Effetto = "gelo" | "caldo" | "precipitazioni" | "vento" | "nebbia";
 export const EFFETTI: Record<Effetto, string> = {
   gelo: "Freddo che uccide: servono fuoco, vestiti pesanti o un riparo prima di notte.",
@@ -28,7 +28,7 @@ export const EFFETTI: Record<Effetto, string> = {
 };
 const TEMPERATO: Clima = { media: 13, stagioni: 10, umido: 0.4, vento: 0.35 };
 
-/** Dalle parole del clima, o da un terreno se il clima non è scritto. */
+/** Clima ricavato dalla descrizione o, in sua assenza, dal terreno. */
 const PAROLE: [RegExp, Partial<Clima>][] = [
   [/artic|polar|ghiacci|perenne/i, { media: -8, stagioni: 14 }],
   [/tropic|equator|giungla/i, { media: 27, stagioni: 3, umido: 0.6 }],
@@ -42,7 +42,7 @@ const PAROLE: [RegExp, Partial<Clima>][] = [
   [/palud/i, { umido: 0.6, vento: 0.15 }],
   [/cost[ae]|costier|marittim|\bmare\b|oceanic/i, { stagioni: 7, vento: 0.6 }],
 ];
-/** Quello che si aggiunge a tutto il resto. */
+/** Modificatori cumulativi. */
 const DETTAGLI: [RegExp, (c: Clima) => Clima][] = [
   [
     /inverni?\s+(?:\p{L}+\s+)?(rigid|gelid|dur|lung|fredd)/iu,
@@ -56,12 +56,12 @@ const DETTAGLI: [RegExp, (c: Clima) => Clima][] = [
 ];
 export function leggiClima(clima: string, terreno = ""): Clima {
   const da = (t: string, c: Clima) => PAROLE.filter(([r]) => r.test(t)).reduceRight((x, [, y]) => ({ ...x, ...y }), c);
-  // «Inverni rigidi» parla dell'inverno, non di tutto l'anno.
+  // «Inverni rigidi» modifica solo l'inverno.
   const tutto = clima.replace(/(inverni?|estat[ei])\s+[\p{L} ]+/giu, "");
   return DETTAGLI.reduce((c, [r, f]) => (r.test(clima) ? f(c) : c), da(tutto, da(terreno, TEMPERATO)));
 }
 
-/** Un numero da 0 a 1 che dipende solo da queste parole. */
+/** Valore da 0 a 1 determinato dal testo. */
 function sorte(t: string): number {
   let h = 2166136261;
   for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
@@ -69,10 +69,10 @@ function sorte(t: string): number {
   h = Math.imul(h ^ (h >>> 13), 3266489909);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-/** Il tempo ha memoria: ogni giorno assomiglia a quelli accanto. Vicino a 0 o a 1 è raro, come dev'essere. */
+/** Valore giornaliero correlato a quelli adiacenti, con estremi poco frequenti. */
 const tira = (seme: string, che: string, giorno: number): number =>
   [0, 1, 2].reduce((n, k) => n + sorte(`${seme}|${che}|${giorno + k}`) * [0.25, 0.5, 0.25][k]!, 0);
-/** Riporta la somma di tre dadi a una probabilità: sotto `p` cade circa una volta su 1/p. */
+/** Converte la somma di tre valori in una probabilità uniforme. */
 const PARI = Array.from({ length: 4000 }, (_, i) => tira("conto", "x", i * 3)).sort((a, b) => a - b);
 const quota = (v: number): number => {
   let a = 0,
@@ -85,7 +85,7 @@ const quota = (v: number): number => {
   return a / PARI.length;
 };
 
-/** `stagione`: 0 nel cuore dell'inverno, 0,5 in piena estate. */
+/** `stagione`: 0 in pieno inverno, 0,5 in piena estate. */
 export function meteo(c: Clima, giorno: number, stagione: number, seme: string): Tempo {
   const caso = (che: string) => quota(tira(seme, che, giorno));
   const gradi = Math.round(c.media - c.stagioni * Math.cos(stagione * 2 * Math.PI) + (caso("gradi") - 0.5) * 12);
@@ -128,7 +128,7 @@ const sente = (g: number): string =>
               : g < 38
                 ? "caldo pesante"
                 : "caldo estremo";
-/** «Pioggia battente, vento forte, freddo». */
+/** Esempio: «Pioggia battente, vento forte, freddo». */
 export const dici = (t: Tempo): string =>
   [CIELO[t.cielo], t.cielo === "bufera" ? "" : t.vento, sente(t.gradi)].filter(Boolean).join(", ");
 export function effetti(t: Tempo): Effetto[] {

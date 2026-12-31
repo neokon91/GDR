@@ -2,11 +2,11 @@
 import { stringify } from "yaml";
 import { aParte, type Modello, type Tipo } from "./modello";
 
-/** Oltre, su uno schermo normale una tabella si scorre di lato. */
+/** Numero di colonne visibili senza scorrimento orizzontale. */
 const COLONNE = 6;
-/** Con pochi assi non c'è niente da confrontare. */
+/** Numero minimo di assi per la vista di confronto. */
 const COLONNE_ASSI = 5;
-/** Il nome della vista di un tipo: quello della sua cartella. */
+/** Nome della vista, uguale a quello della cartella. */
 export const nomeVista = (t: Tipo): string => t.cartella.split("/").pop()!;
 
 export function basi(m: Modello): string {
@@ -30,7 +30,7 @@ export function basi(m: Modello): string {
       const nome = t.campi.find((c) => c.chiave === k)?.etichetta ?? m.relazioni.find((r) => r.id === k)?.etichetta;
       if (nome) nomi[`note.${k}`] ??= { displayName: nome };
     }
-  // Una scelta può scrivere nella nota una parola di Atlas («active»): in tabella si legge la sua traduzione.
+  // Mostra la traduzione dei valori definiti da Atlas («active»).
   const formule: Record<string, string> = {};
   const colonna = (t: Tipo, k: string) => {
     const opzioni = t.campi.find((c) => c.chiave === k)?.opzioni ?? [];
@@ -66,7 +66,7 @@ export function basi(m: Modello): string {
           order: tabella,
           sort: perNome,
         })),
-        // Un confronto fra note dello stesso tipo: gli assi in colonna, da 1 a 5, che si ordinano con un clic.
+        // Vista di confronto con gli assi in colonna, ordinabili.
         ...tipi
           .filter((t) => t.campi.filter((c) => c.asse).length >= COLONNE_ASSI)
           .map((t) => ({

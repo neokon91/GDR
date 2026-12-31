@@ -1,6 +1,6 @@
 /** @file Eventi stagionali per insediamenti, casate e rifugi. */
 type Annata = { detto: string; verso: 1 | 0 | -1 };
-/** Come è andata un'annata in un insediamento, con 2d6. Chi ha carestie o pericoli in corso tira peggio. */
+/** Esito stagionale di un insediamento, con 2d6 e penalità per carestie o pericoli in corso. */
 export function annata(totale: number): Annata {
   if (totale <= 3) return { detto: "un anno da dimenticare: raccolti persi, gente che parte", verso: -1 };
   if (totale <= 5) return { detto: "un anno magro, e qualcuno ne approfitta", verso: 0 };

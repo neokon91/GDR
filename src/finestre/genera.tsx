@@ -47,7 +47,7 @@ function Genera({ p, prendi, chiudi }: { p: Nucleo; prendi?: (t: string) => void
   );
 }
 
-/** I campi vuoti di una nota per cui esistono suggerimenti. */
+/** Campi vuoti per cui sono disponibili suggerimenti. */
 export const daCompletare = (p: Nucleo, nota: Nota, tipo: Tipo): Campo[] =>
   tipo.campi.filter(
     (c) =>
@@ -73,7 +73,7 @@ export class FinestraCompleta extends Modal {
     render(null, this.contentEl);
   }
 }
-/** Prima il profilo, attorno a quello delle note vicine; poi una proposta per ogni campo, che gli somigli. */
+/** Genera prima il profilo, coerente con le note vicine, poi una proposta per ogni campo. */
 function Completa({ p, nota, tipo, chiudi }: { p: Nucleo; nota: Nota; tipo: Tipo; chiudi: () => void }) {
   const che = cheCose(tipo.campi, nota.fm),
     chieste = new Set(tipo.voce?.domande.map((d) => d.campo)),
@@ -83,7 +83,7 @@ function Completa({ p, nota, tipo, chiudi }: { p: Nucleo; nota: Nota; tipo: Tipo
     [conProfilo, setConProfilo] = useState(true),
     [proposte, setProposte] = useState<Record<string, string>>({}),
     [tolti, setTolti] = useState<Set<string>>(
-      // Subito quelli che la scheda chiede; gli altri si aggiungono, o la nota nasce già piena.
+      // Mostra i campi principali; gli altri sono aggiungibili.
       () => new Set(campi.filter((c) => !diBase(c, che) && !chieste.has(c.chiave)).map((c) => c.chiave)),
     );
   const fm = conProfilo ? { ...nota.fm, ...profilo } : nota.fm;
@@ -105,7 +105,7 @@ function Completa({ p, nota, tipo, chiudi }: { p: Nucleo; nota: Nota; tipo: Tipo
   const compila = async () => {
     chiudi();
     await p.note.cambiaFm(nota.file, (x) => {
-      // Un campo riempito nel frattempo resta com'è.
+      // I campi compilati nel frattempo restano invariati.
       for (const c of presi)
         if (!leggibile(c, x[c.chiave]))
           x[c.chiave] = eElenco(c) ? aElenco(c, testo(proposte[c.chiave])) : proposte[c.chiave];

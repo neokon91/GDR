@@ -1,5 +1,5 @@
-// Chi ha già un mondo scompatta l'aggiornamento sopra l'ultima versione pubblicata: le sue note non devono cambiare.
-// `GDR_PRIMA` indica un altro `gdr-vault-….zip` da cui partire.
+// Verifica l'aggiornamento di un vault esistente: le note devono restare invariate. `GDR_PRIMA` indica il file
+// `gdr-vault-….zip` di partenza.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { apri } from "./obsidian.mjs";
 const VERSIONE = JSON.parse(readFileSync("manifest.json", "utf8")).version;
 const PLUGIN = join(".obsidian", "plugins", "gdr-nucleo");
 
-/** L'ultimo vault pubblicato che non è questa versione; vuoto se non ce n'è ancora. */
+/** Ultima versione pubblicata diversa da quella corrente; vuota se assente. */
 async function precedente(dove) {
   if (process.env.GDR_PRIMA) return process.env.GDR_PRIMA;
   const { GH_TOKEN } = process.env;
@@ -28,7 +28,7 @@ async function precedente(dove) {
   writeFileSync(zip, Buffer.from(await (await fetch(file.browser_download_url)).arrayBuffer()));
   return zip;
 }
-/** Le note del vault e il loro testo. */
+/** Note del vault e relativo testo. */
 function note(vault, sotto = "") {
   return readdirSync(join(vault, sotto)).flatMap((f) => {
     const path = join(sotto, f);
@@ -52,7 +52,7 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     await o.pagina.fill("#gdr-chi", "Mara");
     await o.pagina.getByRole("button", { name: "Crea il mondo" }).click();
     await o.attendi(2500);
-    // Una nota per tipo, coi campi riempiti: è quello che può rompersi quando il modello cambia.
+    // Una nota per tipo con i campi compilati, per rilevare incompatibilità del modello.
     const quante = await o.dentro(async (n) => {
       for (const tipo of n.config.modello.tipi) {
         if (tipo.id === "mondo") continue;
@@ -69,10 +69,10 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     assert.ok(prima.length >= quante, `${prima.length} note`);
     const impostazioni = JSON.parse(readFileSync(join(vault, PLUGIN, "data.json"), "utf8"));
 
-    // Le note sono scritte con gli assi della 0.11: il vault lo dichiara, qualunque sia la versione pubblicata.
+    // Le note usano gli assi della 0.11, dichiarati dal vault indipendentemente dalla versione di partenza.
     writeFileSync(join(vault, PLUGIN, "data.json"), JSON.stringify({ ...impostazioni, modello: 6 }));
 
-    // Quello che c'è in `gdr-aggiornamento`.
+    // Contenuto di `gdr-aggiornamento`.
     for (const f of ["main.js", "manifest.json", "styles.css"])
       cpSync(join("dist", "vault", PLUGIN, f), join(vault, PLUGIN, f));
     cpSync(join("dist", "vault", "_gdr", "contenuti"), join(vault, "_gdr", "contenuti"), { recursive: true });
@@ -88,20 +88,20 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     assert.equal(ora.mondo, "Astaria");
     assert.deepEqual(ora.pacchetti, impostazioni.pacchetti);
     assert.deepEqual(ora.guai, []);
-    // Ogni nota si apre, e la sua scheda si disegna.
+    // Apertura di ogni nota e rendering della scheda.
     for (const [path] of prima.filter(([p]) => p.includes("Prova ") || p.includes("Aster"))) {
       await o.nota(path);
       await o.qui('[class*="gdr"]').first().waitFor({ timeout: 10000 });
     }
     assert.deepEqual(o.errori, []);
     await o.attendi(1500);
-    // Quando un passo di `cuore/migrazioni.ts` cambia davvero le note, qui si dice quali e come.
+    // Modifiche attese dai passi di `cuore/migrazioni.ts`.
     const dopo = note(vault),
       assi = (tutte) => tutte.find(([p]) => p.endsWith("Prova degli assi.md"))[1],
       resto = (tutte) => tutte.filter(([p]) => !p.endsWith("Prova degli assi.md"));
     assert.deepEqual(resto(dopo), resto(prima));
     if (!assi(prima).includes("segretezza")) return;
-    // Dalla 0.12 gli assi hanno un nome concorde col valore, e la combinazione il suo tag.
+    // Dalla 0.12 il nome degli assi è concorde con il valore e i profili generano un tag.
     assert.match(assi(dopo), /notorieta: 1/);
     assert.match(assi(dopo), /innovazione: 5/);
     assert.match(assi(dopo), /motto: "?Resta/);

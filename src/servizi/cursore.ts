@@ -2,7 +2,7 @@
 import type Nucleo from "../main";
 
 const CASELLE = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea';
-/** Il tempo di ridisegnare il pezzo toccato, non di rileggere la nota. */
+/** Tempo necessario al solo aggiornamento del componente. */
 const DOPO = 40;
 
 export function segueIlClic(p: Nucleo, doc: Document) {
@@ -15,7 +15,7 @@ export function segueIlClic(p: Nucleo, doc: Document) {
       if (!bottone || !radice) return;
       const prima = new Set(radice.querySelectorAll(CASELLE));
       doc.defaultView?.setTimeout(() => {
-        // Una linguetta resta dov'è e mostra altre caselle: lì il cursore non lo ha chiesto nessuno.
+        // Le linguette sono escluse, perché il cambio di contenuto non richiede lo spostamento del cursore.
         if (bottone.isConnected || !radice.isConnected || doc.activeElement?.matches(`.gdr :is(${CASELLE}, select)`))
           return;
         const nuova = [...radice.querySelectorAll<HTMLElement>(CASELLE)].find((x) => !prima.has(x) && x.isShown());

@@ -19,14 +19,14 @@ const CARTELLA = "Documenti";
 export class Documenti {
   constructor(private p: Nucleo) {}
 
-  /** Lettere, bandi, libri: oggetti e indizi scritti. */
+  /** Documenti: oggetti e indizi con un testo. */
   e = (n: Nota): boolean => ["oggetto", "indizio"].includes(n.tipo) && n.fm.genere === "documento";
 
-  /** Quello che c'è scritto: la sezione «Per i giocatori», o il campo «Testo». */
+  /** Testo della sezione «Per i giocatori» o del campo «Testo». */
   async testo(n: Nota): Promise<string> {
     return this.p.sito.perTutti(await this.p.app.vault.cachedRead(n.file)).trim() || testo(n.fm.contenuto);
   }
-  /** Lo stemma di chi l'ha scritto o, se è una persona, della sua gente. */
+  /** Stemma dell'autore o del gruppo a cui appartiene. */
   private stemma(n: Nota): string {
     const { qui, note, app } = this.p,
       autori = [...qui.verso(n, "ha_creato", true), ...qui.verso(n, "possiede", true)];
@@ -36,7 +36,7 @@ export class Documenti {
     }
     return "";
   }
-  /** Il foglio pronto da mostrare; vuoto se non c'è scritto niente. `intere` mette le immagini dentro la pagina. */
+  /** Documento impaginato; vuoto in assenza di testo. `intere` incorpora le immagini nella pagina. */
   async foglio(n: Nota, intere = false, trova?: (link: string) => string | null): Promise<string> {
     const t = await this.testo(n);
     if (!t) return "";
@@ -52,7 +52,7 @@ export class Documenti {
     }
     return foglio({ aspetto: aspetto(testo(n.fm.foglio)), testo: t, immagine, stemma }, trova);
   }
-  /** Una pagina da stampare, in un file che si apre nel browser. */
+  /** Pagina per la stampa, salvata in un file apribile nel browser. */
   async stampa(n: Nota) {
     const { app } = this.p,
       corpo = await this.foglio(n, true);
@@ -63,7 +63,7 @@ export class Documenti {
     new Notice(`Documento pronto per la stampa: «${path}», nella cartella del vault.`, 7000);
     (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
   }
-  /** I caratteri si caricano una volta per finestra: quella dei giocatori è un'altra. */
+  /** Caricamento dei caratteri, distinto per ogni finestra. */
   private pronte = new WeakSet<Document>();
   caratteri(d: Document) {
     if (this.pronte.has(d)) return;

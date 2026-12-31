@@ -20,18 +20,18 @@ export type InSospeso = {
   che: string;
   scena: boolean;
   da: Nota;
-  /** Viene dalla sessione appena prima. */
+  /** Proviene dalla sessione immediatamente precedente. */
   ultima: boolean;
-  /** Un indizio o un segreto che ha una nota sua. */
+  /** Indizio o segreto con una nota propria. */
   nota: Nota | null;
 };
 export type Ricordo = { sessione: Nota; righe: string[] };
-/** Posti dove non si vive. */
+/** Generi di luogo non abitati. */
 const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
-/** Davanti alle righe scritte dai giocatori, quando si leggono insieme a quelle di chi conduce. */
+/** Prefisso delle righe dei giocatori, se mostrate insieme a quelle del master. */
 const LORO = "Dai giocatori: ";
 const LINK = /\[\[[^\]]+\]\]/g;
-/** Quanti, fra i nominati l'ultima volta. */
+/** Numero massimo di personaggi citati di recente. */
 const RIMASTI = 3;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
@@ -39,7 +39,7 @@ type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
 export class Sessioni {
   constructor(private p: Nucleo) {}
 
-  /** Quelle giocate prima di questa, dalla più recente. */
+  /** Sessioni precedenti, dalla più recente. */
   precedenti(sessione: Nota): Nota[] {
     const suo = numero(sessione.fm.numero) ?? Infinity;
     return this.p.indice
@@ -49,7 +49,7 @@ export class Sessioni {
   }
   precedente = (sessione: Nota): Nota | null => this.precedenti(sessione)[0] ?? null;
 
-  /** Scene, segreti e indizi rimasti aperti, e quello che la sessione di prima ha fatto guadagnare. */
+  /** Elementi rimasti aperti e ricompense della sessione precedente. */
   async sospesi(s: Nota, ora: Dati): Promise<{ voci: InSospeso[]; guadagni: Guadagni | null }> {
     const { app, qui, chiusure, scene: servizio } = this.p,
       prima = this.precedenti(s),
@@ -64,7 +64,7 @@ export class Sessioni {
       ultima: x.da === 0,
       nota: null,
     });
-    // Una scena può essere stata spuntata nella sua avventura, senza passare dalla sessione.
+    // Una scena può essere stata contrassegnata direttamente nell'avventura.
     const daFare = (t: string) => {
       const o = servizio.origine(t);
       return !o || !leggiRighe(o.nota.fm.scene).some((r) => r.fatta && stessaScena(r.testo, o.scena));
@@ -87,27 +87,27 @@ export class Sessioni {
       guadagni: prima[0] ? await chiusure.guadagni(prima[0], dati[0]!) : null,
     };
   }
-  /** Che cosa è successo in una sessione: scene fatte, segreti usciti, appunti. */
+  /** Indica se la sessione contiene scene giocate, segreti rivelati o appunti. */
   async successo(s: Nota): Promise<string[]> {
     const dati = bloccoSano(await this.p.app.vault.cachedRead(s.file), "sessione");
     const fatte = [...voci(dati.scene, "fatta"), ...voci(dati.segreti, "svelato")].filter((v) => v.si);
     return [...new Set([...fatte.map((v) => v.testo), ...lista(dati.note).map(testo)])].filter(Boolean);
   }
 
-  /** Una sessione vuota, già sulla fase di gioco e senza aprirla: per chi comincia a giocare senza preparare. */
+  /** Crea una sessione nella fase di gioco senza aprirla. */
   async improvvisa(): Promise<Nota | null> {
     const f = await this.crea();
     if (!f) return null;
     this.ricordaFase(f.path, "gioca");
     return { file: f, nome: f.basename, tipo: "sessione", fm: {} };
   }
-  /** Una sessione col numero seguente, aperta in preparazione; `resto` è quello che la precedente ha lasciato aperto. */
+  /** Crea la sessione successiva nella fase di preparazione. `resto`: elementi rimasti aperti. */
   async nuova(resto?: Resto, avventura?: Nota) {
     const prima = this.p.indice.ultimaSessione(),
       f = await this.crea(resto, avventura);
     if (!f) return;
     this.ricordaFase(f.path, "prepara");
-    // Prende il posto della precedente: dopo una campagna intera le schede non sono una per sessione.
+    // Riutilizza la scheda della sessione precedente.
     await this.p.note.apriAlPostoDi(prima?.file.path ?? "", f);
   }
   private crea(resto: Resto = { scene: [], segreti: [] }, avventura?: Nota) {
@@ -116,10 +116,10 @@ export class Sessioni {
     if (resto.scene.length) d.scene = resto.scene.map((v) => ({ testo: senzaNota(v.testo), fatta: false }));
     if (resto.segreti.length) d.segreti = resto.segreti.map((v) => ({ testo: v.testo, svelato: false }));
     const corpo = Object.keys(d).length ? stringify(d, { lineWidth: 0 }) : "";
-    // Con più campagne i numeri si ripetono: la nota porta anche il nome della sua.
+    // Con più campagne il nome include quello della campagna.
     const campagna = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
     const nome = campagna ? `${campagna.nome}, sessione ${n}` : `Sessione ${n}`;
-    // Se si sta giocando una sola avventura, la sessione è sua.
+    // Con una sola avventura attiva la sessione vi è associata.
     const inCorso = this.p.avventure.inCorso(),
       sua = avventura ?? (inCorso.length === 1 ? inCorso[0] : undefined);
     const props = {
@@ -130,7 +130,7 @@ export class Sessioni {
     return this.p.note.crea("sessione", nome, props, corpo);
   }
 
-  /** Una scena giocata si spunta anche nell'avventura o nella missione da cui viene. */
+  /** Contrassegna la scena anche nell'avventura o missione di origine. */
   async giocata(scena: string, si: boolean) {
     const { indice, note } = this.p;
     for (const n of [...indice.alTavolo("avventura"), ...indice.alTavolo("missione")]) {
@@ -142,7 +142,7 @@ export class Sessioni {
     }
   }
 
-  /** Persone, luoghi, fazioni e oggetti nominati nella sessione di prima. */
+  /** Note citate nella sessione precedente. */
   async citate(s: Nota): Promise<Nota[]> {
     const prima = this.precedente(s);
     if (!prima) return [];
@@ -154,7 +154,7 @@ export class Sessioni {
     );
   }
 
-  /** Che cosa può succedere nella prossima sessione: orologi, avversari, missioni e indizi alla portata del gruppo. */
+  /** Eventi proposti: orologi, avversari, missioni e indizi pertinenti al gruppo. */
   proposte(sessione: Nota, scene: string[], citate: Nota[] = []): Proposta<Nota>[] {
     const { indice, tempo } = this.p,
       out: Proposta<Nota>[] = [];
@@ -162,9 +162,9 @@ export class Sessioni {
       indice.legami(n).flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra) || []);
     const inGioco = legate(sessione, "in_gioco");
     for (const { nota, orologio: o } of tempo.daSeguire()) {
-      // Senza presagi scritti il segno è generico: se di lei c'è già una scena, basta quella.
+      // Senza presagi la proposta è generica ed è omessa se la nota ha già una scena.
       if (!prossimo(o, nota.fm) && scene.some((s) => s.includes(`[[${nota.nome}]]`))) continue;
-      // Un guaio di cui non si sono scritti i presagi resta un guaio: la scena dice solo che si fa sentire.
+      // Le minacce prive di presagi sono indicate con una descrizione generica.
       const passo =
         prossimo(o, nota.fm) ||
         (o.passi ? "Un altro segno, più grave del precedente" : "Il primo segno che qualcosa non va");
@@ -172,7 +172,7 @@ export class Sessioni {
         nota,
         perche: `orologio a ${o.passi} di ${o.totali}`,
         scena: `${passo} ([[${nota.nome}]])`,
-        // Uno che sta per finire viene prima di tutto; uno appena partito, dopo le missioni.
+        // Gli orologi vicini al completamento hanno la priorità massima; quelli appena iniziati seguono le missioni.
         peso: 35 + (65 * o.passi) / o.totali,
       });
     }
@@ -182,12 +182,12 @@ export class Sessioni {
       if (mossa && !nota.fm.passi_totali && contro(nota))
         out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
     }
-    // Chi ha un conto aperto col gruppo passa alla ritorsione seguente, dalla più lieve alla più grave.
+    // Gli avversari del gruppo propongono la ritorsione successiva, in ordine di gravità.
     for (const nota of indice.tutte()) {
       const colpo = contro(nota) && prossimaRitorsione(nota.fm);
       if (colpo) out.push({ nota, perche: "ritorsione", scena: `${colpo} ([[${nota.nome}]])`, peso: 58 });
     }
-    // Un obiettivo a un passo dalla fine si comincia a vedere.
+    // Obiettivi a un passo dal completamento.
     for (const nota of indice.diTipo("fazione")) {
       const quasi = leggiRighe(nota.fm.progetti).find((r) => r.totali && !r.fatta && r.passi >= r.totali - 1);
       if (quasi)
@@ -196,7 +196,7 @@ export class Sessioni {
     const { avventure } = this.p,
       attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
     const pronte = (nota: Nota, peso: number) => {
-      // Quelle già in scaletta lasciano il posto alle seguenti.
+      // Le scene già in scaletta sono sostituite dalle successive.
       const libere = leggiRighe(nota.fm.scene).filter(
         (r) => !r.fatta && !scene.some((s) => stessaScena(s, inScaletta(nota.nome, r.testo))),
       );
@@ -223,20 +223,20 @@ export class Sessioni {
       pronte(nota, 68);
       ostacola(nota, 56);
     }
-    // Senza un'avventura in corso si può cominciare la prossima.
+    // In assenza di avventure attive propone la prossima.
     if (!avventure.inCorso().some((n) => !avventure.giocata(n)))
       for (const nota of avventure.prossime().slice(0, 1))
         out.push({ nota, perche: "avventura pronta da cominciare", scena: "", peso: 60 });
-    // Prima di essere attiva una missione va presentata: anche questo è un modo di cominciare una sessione.
+    // Le missioni non ancora presentate sono proposte come possibile inizio.
     const daPresentare = indice
       .alTavolo("missione")
       .filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)) && !avventure.finita(avventure.di(n)))
-      // Quelle che aspettano l'esito di un'altra, o che non si apriranno più, non si propongono.
+      // Esclude le missioni in attesa di un esito o non più disponibili.
       .filter((n) => this.p.missioni.sorte(n) === "aperta");
     for (const nota of daPresentare) {
       const sua = avventure.di(nota),
         prima = this.p.missioni.apertaDa(nota),
-        // Quelle dell'avventura che si gioca prima delle altre.
+        // Priorità alle missioni dell'avventura attiva.
         spinta = (sua?.fm.stato === "in corso" ? 14 : 0) + (prima ? 10 : 0);
       out.push({
         nota,
@@ -250,7 +250,7 @@ export class Sessioni {
     }
     for (const nota of this.p.scontri.pronti(sessione))
       out.push({ nota, perche: "scontro ancora da giocare", scena: "", peso: 36 });
-    // Dove sta il gruppo, e chi si trova lì.
+    // Luogo del gruppo e note presenti.
     const luoghi = new Set(indice.gruppo().flatMap((n) => legate(n, "si_trova_in")));
     for (const luogo of luoghi) {
       out.push({ nota: luogo, perche: "il gruppo si trova qui", scena: "", peso: 65 });
@@ -264,12 +264,13 @@ export class Sessioni {
           });
       }
     }
-    // Se nessuno ha scritto dove sta il gruppo: i posti dell'ultima sessione, o all'inizio uno da cui cominciare.
+    // Se la posizione del gruppo è ignota usa i luoghi dell'ultima sessione o, in assenza di sessioni, un luogo
+    // iniziale.
     const ultima = this.precedente(sessione);
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "luogo della sessione precedente", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
-      // Si comincia da dove c'è gente: un paese, non un regno intero né il fondo di un dungeon.
+      // Come luogo iniziale sono preferiti gli insediamenti.
       for (const nota of indice
         .diTipo("luogo")
         .map((n) => ({
@@ -299,8 +300,7 @@ export class Sessioni {
       const verso = legate(nota, "porta_a").find((x) => portano.has(x));
       if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
     }
-    // Chi improvvisa non collega niente: contano i nomi scritti negli appunti dell'altra volta.
-    // Gli ultimi nominati sono dove si è rimasti, e vengono prima di un antagonista qualsiasi.
+    // In assenza di collegamenti usa i nomi citati negli appunti, dai più recenti.
     for (const nota of citate.slice(-RIMASTI))
       out.push({ nota, perche: "dalla sessione precedente", scena: "", peso: 51 });
     return scegliProposte(
@@ -309,7 +309,7 @@ export class Sessioni {
     );
   }
 
-  /** Gli indizi che si possono trovare adesso: nel posto in cui si è, o su una missione accettata. */
+  /** Indizi disponibili nel luogo corrente o relativi a una missione accettata. */
   indiziVicini(s: Nota): { nota: Nota; perche: string }[] {
     const { indice, qui } = this.p,
       gia = new Set(qui.verso(s, "in_gioco")),
@@ -320,14 +320,14 @@ export class Sessioni {
       if (nota.fm.svelato === true || gia.has(nota)) return [];
       const dove = qui.verso(nota, "si_trova_in").find((n) => posti.has(n));
       if (dove) return [{ nota, perche: `a ${dove.nome}` }];
-      // Se si sa che è altrove, qui non si trova.
+      // Esclude gli indizi collocati altrove.
       if (qui.verso(nota, "si_trova_in").length) return [];
       const su = qui.verso(nota, "porta_a").find((n) => n.tipo === "missione" && n.fm.status === "active" && !n.altrui);
       return su ? [{ nota, perche: `per ${su.nome}` }] : [];
     });
   }
 
-  /** Chi i giocatori possono avere davanti: chi è fra le note utili, chi è nominato nelle scene, chi sta dove sono loro. */
+  /** Personaggi disponibili: note utili, nomi citati nelle scene, presenti nel luogo. */
   presenti(utili: Nota[], path: string, testi: string[]): Nota[] {
     const nominati = testi
       .flatMap((t) => t.match(LINK) ?? [])
@@ -338,7 +338,7 @@ export class Sessioni {
       .slice(0, 8);
   }
 
-  /** Ce l'ha col gruppo: per come lo guarda, o perché è nemico di uno di loro. */
+  /** Avversari del gruppo, per atteggiamento o relazione. */
   contro(n: Nota): boolean {
     if (nonCePiu(n.fm.stato)) return false;
     return (
@@ -350,7 +350,7 @@ export class Sessioni {
         )
     );
   }
-  /** Chi ha un rapporto forte con un giocante: alleati, nemici, chi li comanda, chi è in debito. */
+  /** Note con una relazione significativa con un personaggio giocante. */
   rapporti(): { pg: Nota; altra: Nota; come: string; ostile: boolean }[] {
     const CONTANO = ["alleato_di", "nemico_di", "serve", "deve_a", "fa_parte_di", "ha_tradito", "caccia"];
     return this.p.indice.gruppo().flatMap((pg) =>
@@ -372,9 +372,9 @@ export class Sessioni {
       ),
     );
   }
-  /** Un d6 per ogni rapporto: col 6 si fa vivo, col 5 anche, ma vuole qualcosa. */
+  /** Un d6 per relazione: con 6 prende contatto, con 5 chiede qualcosa in cambio. */
   siFannoVivi() {
-    // Anche con tanti rapporti, più di tre in una sessione non ci stanno: si pescano a caso.
+    // Limita a tre i contatti per sessione, scelti casualmente.
     const inOrdineSparso = this.rapporti()
       .map((r) => ({ r, k: Math.random() }))
       .sort((a, b) => a.k - b.k)
@@ -395,7 +395,7 @@ export class Sessioni {
       .slice(0, 3);
   }
 
-  /** Che cosa è successo con questa nota: gli appunti, le scene fatte e i segreti svelati che la nominano. */
+  /** Riferimenti alla nota in appunti, scene giocate e segreti rivelati. */
   async ricordi(n: Nota, tranne = ""): Promise<Ricordo[]> {
     const sessioni = this.p.indice
       .alTavolo("sessione")
@@ -408,7 +408,7 @@ export class Sessioni {
         .filter((r) =>
           (r.match(LINK) ?? []).some((l) => this.p.note.risolvi(l, sessione.file.path)?.path === n.file.path),
         )
-        // «[[Agnese]]: chiede di tacere», letto nella nota di Agnese, è «chiede di tacere».
+        // Omette il nome della nota corrente dall'inizio della riga.
         .map((r) =>
           r.replace(/^\[\[([^\]|]+)[^\]]*\]\]: /, (x) =>
             this.p.note.risolvi(x, sessione.file.path)?.path === n.file.path ? "" : x,
@@ -419,13 +419,13 @@ export class Sessioni {
     return out;
   }
 
-  /** Una riga nelle note rapide di una sessione. Chi ha già una nota diventa un link, così la ritrova «Al tavolo». */
+  /** Aggiunge una riga agli appunti. I nomi delle note esistenti sono convertiti in collegamenti. */
   annota(s: Nota, riga: string) {
     return this.p.note.cambiaBlocco(s.file.path, "sessione", (d) =>
       aggiungi(d, "note", this.conLink(riga, s.file.path)),
     );
   }
-  /** Quello che mandano i giocatori resta loro: sta a parte, e non entra nel riassunto se non ce lo si mette. */
+  /** I contributi dei giocatori sono separati ed esclusi dal riassunto, salvo inclusione esplicita. */
   async daiGiocatori(s: Nota, incollato: string) {
     const righe = daChat(incollato).map((r) => this.conLink(r, s.file.path));
     if (!righe.length) return;
@@ -451,7 +451,7 @@ export class Sessioni {
         note.find((n) => n.nome === nome),
         nome,
       );
-    // Al tavolo si scrive «Tullia», non «Tullia Ferro».
+    // Riconosce i nomi parziali: «Tullia» per «Tullia Ferro».
     const persone = note.filter((n) => n.tipo === "personaggio");
     for (const [parola] of out.replace(LINK, "").matchAll(/\p{Lu}\p{Ll}{2,}/gu)) {
       const sue = persone.filter((n) => comeSiChiama(n.nome) === parola);
@@ -459,7 +459,10 @@ export class Sessioni {
     }
     return out;
   }
-  /** Un nome scritto in fretta diventa una nota, già collegata a ogni riga che lo dice. Chi è una persona sta dove siete. */
+  /**
+   * Crea una nota da un nome citato e la collega alle righe che lo contengono. I personaggi sono associati al luogo
+   * corrente.
+   */
   async nasce(s: Nota, nome: string, tipo: IdTipo) {
     const qui = tipo === "personaggio" ? this.p.qui.luogo() : null;
     await this.p.annulla.insieme(async () => {
@@ -487,7 +490,7 @@ export class Sessioni {
     });
   }
 
-  // La fase è solo la scheda aperta: resta su questo dispositivo, non nella nota.
+  // La fase corrente è uno stato locale, non salvato nella nota.
   fase(path: string): Fase {
     const v: unknown = this.p.app.loadLocalStorage(`gdr-fase:${path}`);
     return v === "gioca" || v === "chiudi" ? v : "prepara";

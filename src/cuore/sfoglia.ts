@@ -1,7 +1,7 @@
 /** @file Ordinamento delle note di un tipo: ad albero se contenute l'una nell'altra, a gruppi negli altri casi. */
 export type Ramo<T> = { cosa: T; figli: Ramo<T>[] };
 
-/** Chi non ha un padre fra queste, o gira in tondo, sta in cima. L'ordine dentro ogni ramo è quello di partenza. */
+/** Gli elementi privi di padre, o in un ciclo, sono al primo livello. L'ordine originale è mantenuto. */
 export function albero<T>(cose: T[], padre: (t: T) => T | null): Ramo<T>[] {
   const rami = new Map(cose.map((c) => [c, { cosa: c, figli: [] as Ramo<T>[] }]));
   const inTondo = (c: T) => {
@@ -20,7 +20,10 @@ export function albero<T>(cose: T[], padre: (t: T) => T | null): Ramo<T>[] {
   }
   return cima;
 }
-/** Per ogni valore le sue cose; quelle senza stanno in fondo, sotto `null`. Una cosa può stare in più gruppi. */
+/**
+ * Elementi raggruppati per valore; quelli privi di valore sono in fondo, sotto `null`. Un elemento può appartenere a
+ * più gruppi.
+ */
 export function gruppi<T, K>(cose: T[], di: (t: T) => K[], nome: (k: K) => string): { chiave: K | null; cose: T[] }[] {
   const m = new Map<K | null, T[]>();
   for (const c of cose) {

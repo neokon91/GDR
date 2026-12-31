@@ -6,16 +6,16 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 
 type Casella = HTMLInputElement | HTMLTextAreaElement;
-/** Un `[[` lasciato aperto prima del cursore, e quello che c'è scritto dopo. */
+/** Rileva un `[[` aperto prima del cursore e il testo che segue. */
 const APERTO = /\[\[([^[\]|]*)$/;
 
-/** Dopo `[[` propone le note del mondo, come fa Obsidian nel testo. */
+/** Suggerisce le note del mondo dopo `[[`. */
 class SuggerisciLink extends AbstractInputSuggest<Nota> {
   constructor(
     private p: Nucleo,
     private casella: Casella,
   ) {
-    // Obsidian qui nomina solo `input`, ma di una casella usa solo quello che ha anche `textarea`.
+    // La firma di Obsidian prevede solo `input`, ma sono usate proprietà comuni a `textarea`.
     super(p.app, casella as HTMLInputElement);
     this.limit = 12;
   }
@@ -44,7 +44,9 @@ class SuggerisciLink extends AbstractInputSuggest<Nota> {
   }
 }
 
-/** Accende i suggerimenti su una casella. Torna se in questo momento sono aperti: allora Invio sceglie, non salva. */
+/**
+ * Attiva i suggerimenti su un campo. Restituisce una funzione che indica se sono aperti, nel qual caso Invio seleziona.
+ */
 export function useLink(p: Nucleo, r: RefObject<Casella>): () => boolean {
   const s = useRef<SuggerisciLink | null>(null);
   useEffect(() => {

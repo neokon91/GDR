@@ -11,10 +11,12 @@ export type Tecnici = {
   errori: string[];
 };
 const MODULO = "https://github.com/neokon91/GDR/issues/new";
-/** Oltre, qualche browser taglia l'indirizzo. */
+/** Lunghezza massima dell'indirizzo supportata dai browser. */
 const LUNGO = 1500;
 
-/** Di un errore resta che cosa è andato storto: percorsi, link e testi fra virgolette potrebbero venire dalle note. */
+/**
+ * Rimuove dal messaggio di errore percorsi, collegamenti e testi tra virgolette, che potrebbero provenire dalle note.
+ */
 export const anonimo = (e: unknown): string =>
   (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
     .split("\n")[0]!
@@ -26,7 +28,7 @@ export const anonimo = (e: unknown): string =>
 
 const ultimi: string[] = [];
 const QUANTI = 5;
-/** Tiene gli ultimi, uno per tipo: chi segnala non deve cercarli nella console. */
+/** Conserva gli ultimi errori, uno per tipo. */
 export function ricorda(e: unknown) {
   const x = anonimo(e);
   if (!ultimi.includes(x)) ultimi.push(x);

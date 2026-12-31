@@ -1,4 +1,4 @@
-/* Sul telefono caselle e bottoni sono bianchi su bianco: qui si devono vedere. */
+/* Contrasto di campi e pulsanti sui dispositivi mobili. */
 .gdr-feriti .gdr-pf input {
   border: 1px solid var(--background-modifier-border-hover);
 }
@@ -68,7 +68,7 @@
     max-width: 12rem;
   }
 }
-/* Sul telefono bottoni e campi non hanno bordo: su un pannello dello stesso grigio non si vedrebbero. */
+/* Bordo per campi e pulsanti, assente nello stile mobile di Obsidian. */
 .is-mobile :is(.gdr-scheda, .gdr-legami, .gdr-sessione, .gdr-scontro, .gdr-stanze, .gdr-tabella) {
   --interactive-normal: var(--background-primary);
   --interactive-hover: var(--background-primary);
@@ -76,7 +76,7 @@
   --dropdown-background: var(--background-primary);
   --dropdown-background-hover: var(--background-primary);
 }
-/* La barra di Obsidian copre il fondo dello schermo. */
+/* Spazio per la barra di navigazione di Obsidian. */
 .is-mobile .gdr-home {
   padding-bottom: 6rem;
 }
@@ -88,7 +88,7 @@
   min-height: 36px;
 }
 
-/* Sul telefono i filtri stanno su una riga che scorre: sotto c'è quello che serve davvero. */
+/* Filtri su una riga a scorrimento orizzontale. */
 .is-phone .gdr-filtri {
   flex-wrap: nowrap;
   overflow-x: auto;

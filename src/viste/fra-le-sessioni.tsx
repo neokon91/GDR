@@ -17,7 +17,7 @@ const campoDi = (p: Nucleo, n: Nota, chiave: ChiaveCampo): Campo | undefined =>
   p.config.tipo(n.tipo)?.campi.find((c) => c.chiave === chiave);
 
 type Trovato = ReturnType<Nucleo["sessioni"]["siFannoVivi"]>[number];
-/** Preparando: un d6 per ogni rapporto dei giocanti dice chi entra in scena; e chi deve qualcosa a chi. */
+/** Preparazione: contatti dei personaggi e debiti. */
 export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scena: (t: string) => void }) {
   const { p, path, scene, scena } = props;
   const [vivi, setVivi] = useState((p.schermo.vivi.get(path) as Trovato[] | undefined) ?? null);
@@ -47,7 +47,7 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
         <button
           class="gdr-piccolo"
           onClick={() => {
-            // Aggiungere una scena riscrive il blocco, e Obsidian lo ridisegna da capo: il tiro si tiene fuori.
+            // I risultati sono conservati all'esterno del componente, ricostruito a ogni scrittura.
             const nuovi = p.sessioni.siFannoVivi();
             p.schermo.vivi.set(path, nuovi);
             setVivi(nuovi);
@@ -76,7 +76,7 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
   );
 }
 
-/** I progetti dei giocanti: un passo quando fra una sessione e l'altra hanno avuto tempo per sé. */
+/** Progetti dei personaggi, avanzati tra le sessioni. */
 function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: string) => void }) {
   const gruppo = p.indice.gruppo().filter((n) => campoDi(p, n, "lavori"));
   if (!gruppo.length) return null;
@@ -108,7 +108,7 @@ function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: st
   );
 }
 
-/** Chiudendo: le missioni attive, le domande a cui il gioco ha risposto, gli obiettivi delle fazioni, il rifugio. */
+/** Chiusura: missioni, domande del gioco, obiettivi delle fazioni, rifugio. */
 export function FraLeSessioni(props: {
   p: Nucleo;
   path: string;
@@ -123,11 +123,11 @@ export function FraLeSessioni(props: {
   const fazioni = p.indice
     .diTipo("fazione")
     .filter((n) => n.fm.stato !== "sciolta" && leggiRighe(n.fm.progetti, 6).some((r) => !r.fatta));
-  // In vista solo le fazioni che toccano la sessione o il gruppo; le altre si muovono lo stesso.
+  // In evidenza le fazioni legate alla sessione o al gruppo.
   const intorno = (nn: Iterable<Nota>) =>
     new Set([...nn].flatMap((n) => [n, ...p.indice.legami(n).flatMap((l) => l.altra ?? [])]));
   const primi = intorno(usate);
-  // Chi sta nel posto della sessione porta con sé la sua fazione.
+  // Comprende le fazioni dei personaggi presenti nel luogo.
   const vicine = new Set(
     [...primi, ...intorno([...primi].filter((n) => n.tipo === "personaggio"))].map((n) => n.file.path),
   );
@@ -143,7 +143,7 @@ export function FraLeSessioni(props: {
     </div>
   );
   const rifugi = p.indice.alTavolo("luogo").filter((n) => n.fm.genere === "rifugio");
-  /** Chi avanza da solo coi giorni non fa anche una mossa: si muoverebbe due volte. */
+  /** Le fazioni ad avanzamento automatico sono escluse dal turno, per evitare un doppio avanzamento. */
   const aDado = (nn: Nota[]) => nn.filter((n) => !numero(n.fm.turno_ogni)),
     coinvolteADado = aDado(coinvolte),
     altreADado = aDado(altre);

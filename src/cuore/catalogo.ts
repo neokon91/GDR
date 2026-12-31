@@ -11,7 +11,7 @@ export type Voce = {
   genere: string;
   tipo: IdTipo;
   riga: string;
-  /** Campi del mondo che la nota avrà già scritti. */
+  /** Campi precompilati della nota. */
   campi: Dati;
   gioco: Dati;
   testo: string;
@@ -23,13 +23,13 @@ export type Raccolta = {
   gioco: string;
   licenza: string;
   attribuzione: string;
-  /** Cambia quando cambia il contenuto; vuota per le raccolte che non la dicono. */
+  /** Versione del contenuto; vuota se non dichiarata dalla raccolta. */
   edizione: string;
   file: string;
   voci: Voce[];
 };
 
-/** Legge un file di contenuti; lancia un errore leggibile se non lo è. */
+/** Legge un file di raccolta. Genera un errore descrittivo se non è valido. */
 export function leggiRaccolta(json: string, file: string): Raccolta {
   let g: Dati;
   try {
@@ -74,16 +74,16 @@ export function leggiRaccolta(json: string, file: string): Raccolta {
   return r;
 }
 
-/** Il nome confrontabile: minuscolo e senza accenti. */
+/** Forma normalizzata di un nome: minuscola e senza accenti. */
 export const piano = (s: string) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-/** La parola senza la vocale che fa il plurale: «lunghe» e «lunga», «frecce» e «freccia». */
+/** Radice di una parola senza vocale finale, per confrontare singolare e plurale. */
 const radice = (w: string) => (w.length > 3 ? w.slice(0, -1).replace(/[hi]$/, "") : w);
-/** «pozioni di guarigione» è la «Pozione di guarigione»: gli stessi nomi, a meno del plurale. */
+/** Confronta due nomi ignorando il numero: «pozioni di guarigione» e «Pozione di guarigione». */
 export function alPlurale(a: string, b: string): boolean {
   const [x, y] = [a, b].map((t) =>
     piano(t)
@@ -95,9 +95,9 @@ export function alPlurale(a: string, b: string): boolean {
   return x === y;
 }
 
-/** Fra questi nomi, chi somiglia a quello scritto: «capitano dei banditi» trova «Capo dei Banditi». */
+/** Nome più simile a quello indicato: «capitano dei banditi» corrisponde a «Capo dei Banditi». */
 export function simili(nomi: string[], scritto: string): string[] {
-  // Bastano le radici delle parole: plurali e preposizioni non contano.
+  // Confronta le radici, ignorando plurali e preposizioni.
   const radici = piano(scritto)
     .split(/[^\p{L}]+/u)
     .filter((x) => x.length > 2 && !/^(del|dei|degli|dell|della|delle|con|per|uno|una|gli)$/.test(x))
@@ -108,7 +108,7 @@ export function simili(nomi: string[], scritto: string): string[] {
   return [...new Set(nomi)].filter(quante).sort((a, b) => quante(b) - quante(a) || dista(a) - dista(b));
 }
 
-/** Le voci che contengono ogni parola cercata, prima quelle il cui nome comincia così. */
+/** Voci che contengono tutte le parole cercate, con priorità a quelle il cui nome inizia con il testo. */
 export function cerca(voci: Voce[], q: string, genere = "", quante = 50): Voce[] {
   const parole = piano(q).split(/\s+/).filter(Boolean),
     tutto = piano(q),
@@ -126,7 +126,10 @@ export function cerca(voci: Voce[], q: string, genere = "", quante = 50): Voce[]
     .map(([, v]) => v);
 }
 
-/** Rende tirabili i dadi di un testo: `(1d6 + 2)` e il bonus dopo «per colpire». Il dado base lo dice il gioco. */
+/**
+ * Rende eseguibili i tiri contenuti in un testo: `(1d6 + 2)` e il bonus dopo «per colpire». Il dado base è definito dal
+ * gioco.
+ */
 export function conDadi(md: string, dado = "1d20"): string {
   return md
     .replace(
@@ -139,7 +142,7 @@ export function conDadi(md: string, dado = "1d20"): string {
     );
 }
 
-/** Il nome intero di quello che si è cominciato a scrivere, se può essere uno solo: «guer» è Guerriero. */
+/** Completa un nome parziale se la corrispondenza è unica: «guer» diventa Guerriero. */
 export function intuito(nomi: string[], scritto: string): string {
   const s = piano(scritto.trim());
   if (s.length < 2) return scritto;

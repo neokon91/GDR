@@ -10,7 +10,7 @@ export const leggiArco = (c: Calendario, fm: Dati, campi: Campi): Arco => ({
   fine: campi?.fine ? leggiData(c, fm[campi.fine]) : null,
 });
 
-/** L'ultimo giorno di una data: «1021» è tutto l'anno, «marzo 1021» tutto il mese. */
+/** Ultimo giorno di una data parziale: fine dell'anno o del mese. */
 function ultimo(c: Calendario, d: Data): number {
   if (d.precisione === "giorno") return d.giorno;
   if (d.precisione === "anno") return d.giorno + c.anno - 1;
@@ -21,24 +21,24 @@ function ultimo(c: Calendario, d: Data): number {
   }
   return d.giorno;
 }
-/** Se `a` è di sicuro prima di `b`: fra «1021» e «marzo 1021» non si può dire. */
+/** Indica se `a` precede con certezza `b`; tra «1021» e «marzo 1021» non è determinabile. */
 const prima = (c: Calendario, a: Data | null, b: Data | null): boolean => !!a && !!b && ultimo(c, a) < b.giorno;
 
-/** Gli anni compiuti a un certo giorno. Null prima dell'inizio, o se l'inizio non si sa. */
+/** Anni compiuti in un dato giorno. `null` se precedente all'inizio o se l'inizio è ignoto. */
 export function anni(c: Calendario, inizio: Data | null, al: Data | null): number | null {
   if (!inizio || !al || al.giorno < inizio.giorno) return null;
-  // Con un anno intero non si sa se il compleanno è già passato: si contano gli anni.
+  // Con il solo anno di nascita il calcolo usa la differenza tra gli anni.
   if (inizio.precisione === "anno" || al.precisione === "anno")
     return Math.floor(al.giorno / c.anno) - Math.floor(inizio.giorno / c.anno);
   return Math.floor((al.giorno - inizio.giorno) / c.anno);
 }
-/** Quanti anni ha adesso, o quanti ne aveva alla fine. */
+/** Età attuale o al momento della fine. */
 export function eta(c: Calendario, { inizio, fine }: Arco, oggi: Data | null): number | null {
   return anni(c, inizio, fine && (!oggi || fine.giorno <= oggi.giorno) ? fine : oggi);
 }
 export const inAnni = (n: number): string => (n === 0 ? "meno di un anno" : n === 1 ? "1 anno" : `${n} anni`);
 
-/** Da quando a quando vale un legame, scritto nel suo dettaglio: «capitano, dal 790 all'805», «990–1010», «ex capitano». */
+/** Periodo di validità di una relazione, dal suo dettaglio: «capitano, dal 790 all'805», «990–1010», «ex capitano». */
 export type Periodo = { dal: string; al: string; ruolo: string; ex: boolean };
 const DA_ANNO_A_ANNO = /(?:^|[\s,(])(-?\d{2,6})\s*[–—-]\s*(\d{2,6})(?=[\s,;)]|$)/,
   ESTREMO =
@@ -63,9 +63,9 @@ export function periodo(motivo: string): Periodo {
     .replace(/^[\s,;]+|[\s,;]+$/g, "");
   return { dal, al, ruolo: pulito.replace(/^ex\s+/i, ""), ex: /^ex\b/i.test(pulito) };
 }
-/** «al 790», ma «all'811». */
+/** Elisione davanti a vocale: «al 790», «all'811». */
 const alla = (data: string): string => (/^(8\d*|11|11\d{3})\b/.test(data) ? `all'${data}` : `al ${data}`);
-/** Il dettaglio di un legame che finisce, e quello di uno che comincia. */
+/** Dettagli della relazione che si conclude e di quella che inizia. */
 export function chiudi(motivo: string, data: string): string {
   const { dal, al, ex } = periodo(motivo);
   if (al || ex) return motivo;
@@ -74,12 +74,12 @@ export function chiudi(motivo: string, data: string): string {
 }
 export const comincia = (data: string): string => (data ? `d${alla(data)}` : "");
 
-/** Se c'era in quella data. «forse» quando non c'è scritto né quando comincia né quando finisce. */
+/** Presenza a una data; «forse» in assenza di date di inizio e fine. */
 export function esisteva(c: Calendario, a: Arco, d: Data): "si" | "no" | "forse" {
   if (prima(c, a.fine, d) || prima(c, d, a.inizio)) return "no";
   return a.inizio || a.fine ? "si" : "forse";
 }
-/** Chi aveva questo posto in quella data. Con qualcuno di certo, chi non ha un periodo non si nomina. */
+/** Titolari di una carica a una data. Se almeno uno è certo, quelli privi di periodo sono omessi. */
 export function inCarica<T extends { arco: Arco; periodo: Periodo }>(c: Calendario, chi: T[], d: Data): T[] {
   const come = chi.map((x) => {
     const suo = { inizio: leggiData(c, x.periodo.dal), fine: leggiData(c, x.periodo.al) },
@@ -89,7 +89,7 @@ export function inCarica<T extends { arco: Arco; periodo: Periodo }>(c: Calendar
   });
   const certi = chi
     .filter((_, i) => come[i] === "si")
-    // Il giorno del passaggio è già di chi arriva.
+    // Il giorno del passaggio appartiene al nuovo titolare.
     .filter(
       (x, _, tutti) =>
         d.precisione !== "giorno" ||
@@ -100,27 +100,27 @@ export function inCarica<T extends { arco: Arco; periodo: Periodo }>(c: Calendar
   return certi.length ? certi : chi.filter((_, i) => come[i] === "forse");
 }
 
-/** Una nota coi suoi legami scritti: le inverse sono già dall'altra parte. */
+/** Nota con le sole relazioni scritte, senza le inverse. */
 export type Datata = {
   nome: string;
   tipo: string;
   fm: Dati;
   arco: Arco;
-  /** Il giorno di quello che accade una volta sola. */
+  /** Data di un evento singolo. */
   quando: Data | null;
   legami: { id: string; altra: Datata; durata?: Arco }[];
 };
 export type Dubbio<T> = { note: T[]; testo: string };
 
-/** Relazioni che chiedono di essere vissuti nello stesso tempo. */
+/** Relazioni che presuppongono la contemporaneità. */
 const INSIEME = ["guida", "fa_parte_di", "ama", "maestro_di", "alleato_di", "ha_tradito"];
-/** Di quanto l'età scritta può scostarsi da quella calcolata. */
+/** Scarto massimo tra età indicata ed età calcolata. */
 const SCARTO = 2;
 
-/** Sotto questa età non si hanno figli. */
+/** Età minima per la genitorialità. */
 const BAMBINO = 10;
 
-/** Le date che si contraddicono. Quelle che non si riconoscono, o troppo larghe per dirlo, non contano. */
+/** Date in contraddizione. Quelle non riconosciute o troppo generiche sono ignorate. */
 export function dubbi<T extends Datata>(c: Calendario, note: T[], oggi: Data | null): Dubbio<T>[] {
   const out: Dubbio<T>[] = [];
   for (const n of note) {

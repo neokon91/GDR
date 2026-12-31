@@ -24,7 +24,7 @@ import type { Nota } from "./indice";
 export type Origine = Nota | Voce;
 type Lettura = Insieme<Origine> & {
   mano: Dati;
-  /** Se tutte le fonti si sono trovate: altrimenti la nota resta com'è, per non svuotarla per sbaglio. */
+  /** `true` se tutte le fonti sono disponibili; in caso contrario la nota non viene aggiornata. */
   intera: boolean;
 };
 const VUOTA: Lettura = { valori: {}, segno: new Map(), visti: new Map(), mano: {}, intera: true };
@@ -32,7 +32,7 @@ const VUOTA: Lettura = { valori: {}, segno: new Map(), visti: new Map(), mano: {
 export class Agganci {
   private memoria = new Map<string, Lettura>();
   private attesa = 0;
-  /** L'ultima cosa scritta in ogni nota: la stessa due volte di fila vorrebbe dire girare in tondo. */
+  /** Ultimo valore scritto in ogni nota, per interrompere eventuali cicli di aggiornamento. */
   private scritte = new Map<string, string>();
   constructor(private p: Nucleo) {}
 
@@ -42,7 +42,7 @@ export class Agganci {
   private suo(fm: Dati, m: Modulo): Dati {
     return oggetto(oggetto(fm.agganci)[m.id]);
   }
-  /** La voce del catalogo a cui la nota somiglia; `manca` se è scritta ma quei contenuti non ci sono. */
+  /** Voce del catalogo associata alla nota; `manca` se indicata ma non disponibile. */
   come(n: Nota): { voce: Voce | null; manca: boolean } {
     const m = this.p.config.modulo,
       id = m ? testo(this.suo(n.fm, m).come) : "",
@@ -50,7 +50,7 @@ export class Agganci {
     return { voce, manca: !!id && !voce };
   }
 
-  /** I valori di gioco di una nota: i suoi, e quelli che le arrivano dal mondo. */
+  /** Valori di gioco della nota, propri e derivati. */
   di(n: Nota, catena: string[] = []): Lettura {
     const m = this.p.config.modulo,
       { path } = n.file;
@@ -93,7 +93,10 @@ export class Agganci {
     return this.di(n).valori;
   }
 
-  /** Porta nella nota quello che le arriva. Solo gli statblock ne tengono una copia: gli altri si leggono al momento. */
+  /**
+   * Scrive nella nota i valori derivati. Solo gli statblock ne conservano una copia; negli altri casi sono calcolati
+   * alla lettura.
+   */
   private riempi(n: Nota, fm: Dati, m: Modulo) {
     const { valori, segno, intera } = this.di({ ...n, fm }, []);
     if (!intera) return;
@@ -113,11 +116,11 @@ export class Agganci {
     if (Object.keys(tutti).length) fm.agganci = tutti;
     else delete fm.agganci;
   }
-  /** Quando una nota diventa uno statblock Atlas la ridisegna, e la pagina salterebbe in cima: la si riporta dov'era. */
+  /** Ripristina la posizione di scorrimento, persa quando Atlas ridisegna la nota. */
   private async fermo<T>(n: Nota, fai: () => Promise<T>): Promise<T> {
     const vista = this.p.app.workspace.getActiveViewOfType(MarkdownView);
     if (n.fm.statblock === true || vista?.file !== n.file) return fai();
-    // Nelle note con lo statblock Atlas fa scorrere un altro riquadro: di volta in volta si prende quello che scorre davvero.
+    // Individua l'elemento effettivamente scorrevole, che varia con lo statblock di Atlas.
     const fogli = () => [
       vista.contentEl,
       ...vista.contentEl.querySelectorAll<HTMLElement>(".cm-scroller, .markdown-preview-view"),
@@ -131,13 +134,13 @@ export class Agganci {
       }, dopo);
     return fatto;
   }
-  /** Comincia, o rimette a posto, lo statblock di una nota. */
+  /** Crea o riallinea lo statblock di una nota. */
   async scrivi(n: Nota) {
     const m = this.p.config.modulo;
     if (m && modelloAtlas(n.fm, m, n.tipo))
       await this.fermo(n, () => this.p.note.aggiorna(n.file, (fm) => this.riempi(n, fm, m)));
   }
-  /** Se nella nota c'è scritto altro da quello che ora le arriva. */
+  /** Indica se i valori scritti differiscono da quelli derivati. */
   private indietro(n: Nota, m: Modulo): boolean {
     if (n.fm.statblock !== true || !modelloAtlas(n.fm, m, n.tipo)) return false;
     const { valori, segno, intera } = this.di(n);
@@ -148,7 +151,7 @@ export class Agganci {
       (m.campi[n.tipo] ?? []).some((c) => impronta(ora[c.chiave]) !== impronta(valori[c.chiave]))
     );
   }
-  /** Il mondo è cambiato: fra un momento, quando si smette di scrivere, le schede che ne dipendono si aggiornano. */
+  /** Pianifica l'aggiornamento delle schede dipendenti al termine delle modifiche. */
   presto() {
     window.clearTimeout(this.attesa);
     this.attesa = window.setTimeout(() => void this.rivedi(), 900);
@@ -168,7 +171,7 @@ export class Agganci {
     }
   }
 
-  /** «Nel gioco è come…»: la nota prende i numeri di una voce, e resta quello che è nel mondo. `null` scioglie il legame. */
+  /** Associa la nota a una voce del catalogo, di cui eredita le statistiche. `null` rimuove l'associazione. */
   async collega(n: Nota, v: Voce | null) {
     const m = this.p.config.modulo;
     if (!m) return;
@@ -176,7 +179,7 @@ export class Agganci {
     await this.fermo(n, () =>
       this.p.note.cambiaFm(n.file, (fm) => {
         this.segna(fm, m, { come: v?.id ?? null });
-        // Chi è come un lupo è una bestia: se non è ancora scritto che cos'è, lo dice la voce.
+        // Compila il tipo di creatura dalla voce associata, se assente.
         if (v?.tipo === n.tipo && !testo(fm.genere) && testo(v.campi.genere)) fm.genere = v.campi.genere;
         if (modelloAtlas(fm, m, n.tipo)) this.riempi(n, fm, m);
       }),
@@ -186,7 +189,7 @@ export class Agganci {
         `«${n.nome}» usa le statistiche di ${v.nome}.${restano ? " I valori inseriti a mano sono stati conservati." : ""}`,
       );
   }
-  /** Rimuove quello che è scritto a mano: resta solo quello che arriva dal mondo e dal catalogo. */
+  /** Rimuove i valori manuali, mantenendo quelli derivati. */
   async soloDalMondo(n: Nota) {
     const m = this.p.config.modulo;
     if (!m) return;
@@ -203,7 +206,7 @@ export class Agganci {
       if (modelloAtlas(fm, m, n.tipo)) this.riempi(n, fm, m);
     });
   }
-  /** Scrive un valore a mano. Dove i valori si uniscono, quelli che arrivano da fuori restano accanto a quello scritto. */
+  /** Scrive un valore manuale. Nei campi cumulativi i valori derivati sono mantenuti. */
   aMano(n: Nota, chiave: string, v: unknown) {
     const m = this.p.config.modulo,
       c = m?.campi[n.tipo]?.find((c) => c.chiave === chiave);
@@ -216,7 +219,7 @@ export class Agganci {
     }
     return this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, m, n.tipo, { [chiave]: valore }, n.nome));
   }
-  /** Più valori insieme, in una scrittura sola: quello che c'era già e non è nominato resta. */
+  /** Scrive più valori in un'unica operazione. Quelli non indicati restano invariati. */
   tutti(n: Nota, valori: Dati) {
     const m = this.p.config.modulo;
     if (!m) return;
@@ -224,7 +227,7 @@ export class Agganci {
       buoni = Object.fromEntries(Object.entries(valori).filter(([k]) => noti.has(k)));
     return this.p.note.cambiaFm(n.file, (fm) => scriviGioco(fm, m, n.tipo, buoni, n.nome));
   }
-  /** Aggiunge il nome di una voce a un elenco fra virgole: gli incantesimi di una magia. */
+  /** Aggiunge una voce a un elenco separato da virgole. */
   async aggiungi(n: Nota, campo: string, nome: string) {
     const m = this.p.config.modulo,
       c = m?.campi[n.tipo]?.find((c) => c.chiave === campo);

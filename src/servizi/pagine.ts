@@ -16,13 +16,13 @@ const CARTELLA = "Documenti";
 export class Pagine {
   constructor(private p: Nucleo) {}
 
-  /** I personaggi del gruppo di adesso. */
+  /** Personaggi del gruppo attivo. */
   giocanti = (): Nota[] => this.p.indice.gruppo().filter((n) => this.p.schede.puo(n));
 
-  /** I segreti legati a lui con «Conosce». */
+  /** Segreti collegati con «Conosce». */
   private segreti = (n: Nota): Nota[] => this.p.qui.verso(n, "conosce").filter((x) => testo(x.fm.in_breve));
 
-  /** Che cosa c'è di riservato lo decide chi conduce, e prima vede di che cosa si tratta. */
+  /** I contenuti riservati sono mostrati al master, che ne decide l'inclusione. */
   chiedi(nn: Nota[]) {
     if (!nn.length) return void new Notice("Nessun personaggio giocante.");
     const righe = nn.flatMap((n) => {
@@ -76,7 +76,7 @@ export class Pagine {
       m = magiaDi(this.p, numeri),
       usati = m?.suoi.flatMap((x) => (x.voce ? [x.voce] : [])) ?? [],
       gradi = [...new Set(m?.suoi.map((x) => x.livello))].sort((a, b) => (a ?? 99) - (b ?? 99));
-    // Il testo degli incantesimi viene da una raccolta: si dice quale.
+    // Riporta l'attribuzione delle raccolte da cui provengono gli incantesimi.
     foglio.fonti = [...new Set([...foglio.fonti, ...usati.map((v) => v.raccolta?.attribuzione ?? "")])].filter(Boolean);
     return sito(dati.mondo, pagine, trova, {
       aspetto: dati.aspettoSito,
@@ -114,12 +114,12 @@ export class Pagine {
       ),
     });
   }
-  /** Le sezioni «Per Ysolde» di ogni nota, e i segreti che conosce se si è scelto di dirli. */
+  /** Sezioni riservate al giocatore e, se inclusi, segreti conosciuti. */
   private async soloLui(n: Nota, riservati: boolean): Promise<{ titolo: string; testo: string }[]> {
     const { app, indice } = this.p,
       titoli = titoliDi(n.nome),
       out: { titolo: string; testo: string }[] = [];
-    // «Per Ysolde» vale solo se nel gruppo ce n'è una: con due, serve il nome intero.
+    // Il nome breve è valido solo se univoco nel gruppo.
     const altri = this.giocanti().filter((x) => x.file !== n.file && x.nome.split(" ")[0] === n.nome.split(" ")[0]),
       miei = altri.length ? titoli.slice(0, 1) : titoli;
     for (const x of indice.tutte()) {

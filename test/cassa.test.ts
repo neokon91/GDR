@@ -29,7 +29,7 @@ test("il totale tiene separate le monete, e le cambia solo quando servono", () =
   assert.equal(resta("+10 mo", "-30 mo"), "-20 mo");
   assert.equal(resta("+10 mo", "-10 mo"), "");
   assert.equal(resta("scritta male", "+3 mo"), "3 mo");
-  // Senza un gioco che dica quanto valgono, ognuna fa da sé.
+  // Senza un cambio definito le monete sono indipendenti.
   assert.equal(scriviSomme(saldo(["+10 corone", "-3 soldi"], {})), "10 corone, -3 soldi");
 });
 test("i punti esperienza dicono quando si sale", () => {

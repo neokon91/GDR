@@ -17,7 +17,7 @@ export class Cassa {
     return saldo(this.righe(), this.p.config.modulo?.regole.monete ?? {});
   }
   async segna(m: Movimento) {
-    // Chi non ha ancora descritto il mondo non ha la sua nota: nasce adesso.
+    // Crea la nota del mondo se non esiste.
     const f = this.dove()?.file ?? (await this.p.notaMondo());
     if (f) await this.p.note.cambiaFm(f, (fm) => void (fm.cassa = [...lista(fm.cassa), scriviMovimento(m)]));
   }
@@ -32,7 +32,7 @@ export class Cassa {
       else delete fm.cassa;
     });
   }
-  /** La riga che porta qui questa somma da questa nota, se c'è già. */
+  /** Movimento già registrato per la stessa nota di origine. */
   da(nota: Nota, s: Somma): string | undefined {
     return this.righe().find((r) => {
       const m = leggiMovimento(r);
@@ -45,7 +45,7 @@ export class Cassa {
       );
     });
   }
-  /** «bottino ([[Alla cala]])» */
+  /** Formato: «bottino ([[Alla cala]])». */
   motivo(che: string, nota: Nota): string {
     return `${che} (${this.p.note.link(nota.file, this.dove()?.file.path ?? "")})`;
   }

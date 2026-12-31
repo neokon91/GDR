@@ -31,7 +31,7 @@ test("una scena ritrova i suoi dettagli anche con un indizio in più, e quelli r
     orfani(dd, ["Il banco del [[Mercante]]"]).map((x) => x.scena),
     ["Una scena tolta"],
   );
-  // Nel sito dei giocatori non arriva niente.
+  // I contenuti riservati non compaiono nel sito dei giocatori.
   assert.doesNotMatch(perIGiocatori(nota), /cenere|SEGRETO/);
 });
 

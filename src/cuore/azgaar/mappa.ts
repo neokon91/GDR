@@ -7,18 +7,18 @@ import { celle, type Celle, type Punto } from "./celle";
 
 type Cosa = { i: number; nome: string; nota: string };
 export type Regno = Cosa & {
-  /** Come si governa: «Duchy», «Kingdom». */
+  /** Forma di governo: «Duchy», «Kingdom». */
   forma: string;
   intero: string;
   capitale: number;
   cultura: number;
   colore: string;
   stemma: Dati;
-  /** Quanta gente, e quante celle. */
+  /** Popolazione e numero di celle. */
   gente: number;
   celle: number;
   centro: Punto | null;
-  /** Che cosa pensa degli altri, per numero di regno. */
+  /** Relazioni diplomatiche, per numero di regno. */
   verso: Record<number, string>;
 };
 export type Citta = Cosa &
@@ -40,7 +40,7 @@ export type Mappa = {
   versione: string;
   larga: number;
   alta: number;
-  /** Quanto è lungo un passo della mappa: «3 km». */
+  /** Scala della mappa: «3 km». */
   passo: { unita: string; quanto: number };
   regni: Regno[];
   citta: Citta[];
@@ -50,11 +50,11 @@ export type Mappa = {
   segni: Segno[];
   fiumi: Fiume[];
   strade: { tipo: string; punti: Punto[] }[];
-  /** Le celle con quello che ci sta sopra; niente, se il file non basta a rifarle. */
+  /** Celle con i relativi dati; `null` se il file non consente di ricostruirle. */
   terra: (Celle & { bioma: number[]; regno: number[]; fede: number[] }) | null;
 };
 
-/** Le righe del `.map` che ci servono, per posto. */
+/** Indici delle righe utilizzate del file `.map`. */
 export const RIGHE = {
   testa: 0,
   impostazioni: 1,
@@ -92,11 +92,11 @@ const punto = (v: unknown): Punto | null => {
   const [x, y] = lista(v).map(numero);
   return x !== undefined && y !== undefined ? [x, y] : null;
 };
-/** Le note di Azgaar sono HTML: restano le parole e gli a capo. */
+/** Converte in testo semplice le note HTML di Azgaar. */
 export const senzaHtml = (t: string): string =>
   t
     .replace(/<(script|style|iframe)[\s\S]*?<\/\1>/gi, "")
-    // Le frasi che abbiamo scritto noi sono già nelle note.
+    // Le frasi inserite dal plugin sono già presenti nelle note.
     .replace(/<p data-gdr="[a-z]*">[\s\S]*?<\/p>/g, "")
     .replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]*>/g, "")
@@ -110,7 +110,7 @@ export const senzaHtml = (t: string): string =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-/** I pezzi grezzi, da un formato o dall'altro. */
+/** Sezioni grezze, indipendenti dal formato di origine. */
 type Grezzo = {
   versione: string;
   larga: number;
@@ -149,7 +149,8 @@ function daRighe(r: string[]): Grezzo {
     versione: testa[0] ?? "",
     larga: n(testa[4]),
     alta: n(testa[5]),
-    // Nei vecchi file il nome della mappa sta fra le impostazioni, dopo quelle che finiscono con le parentesi.
+    // Nei file meno recenti il nome della mappa si trova tra le impostazioni, dopo quelle che terminano con le
+    // parentesi.
     nome: testo(oggetto(nuove.lore).name) || (vecchie[20] && !/^[\d{]/.test(vecchie[20]) ? vecchie[20] : ""),
     passo: {
       unita: testo(distanza.unit) || (/^[a-z]+$/i.test(vecchie[0] ?? "") ? vecchie[0]! : "km"),
@@ -209,7 +210,7 @@ function daJson(t: Dati): Grezzo {
   };
 }
 
-/** `null` se non è una mappa di Azgaar. */
+/** `null` se il file non è una mappa di Azgaar. */
 export function leggiMappa(contenuto: string): Mappa | null {
   let g: Grezzo;
   if (eMap(contenuto)) g = daRighe(inRighe(contenuto));
@@ -218,7 +219,7 @@ export function leggiMappa(contenuto: string): Mappa | null {
     if (!oggetto(t.pack).states && !oggetto(t.pack).burgs) return null;
     g = daJson(t);
   }
-  /** Le cose vive di un elenco: la prima è sempre un segnaposto, e quelle tolte restano nel file. */
+  /** Elementi validi di un elenco: il primo è un segnaposto e quelli rimossi restano nel file. */
   const vive = (k: string, dallaPrima = false) =>
     lista(g.pack[k])
       .map(oggetto)
@@ -226,7 +227,7 @@ export function leggiMappa(contenuto: string): Mappa | null {
   const cosa = (x: Dati, id: string): Cosa => ({
     i: n(x.i),
     nome: testo(x.name).trim(),
-    // Le versioni nuove tengono la nota sulla cosa, le vecchie in un elenco a parte.
+    // Le versioni recenti associano la nota all'elemento, le precedenti usano un elenco separato.
     nota: senzaHtml(testo(x.note) || g.note.get(`${id}${n(x.i)}`)?.testo || ""),
   });
   const abitanti = (x: Dati) => Math.round((n(x.rural) + n(x.urban) * g.inCitta) * g.abitanti);

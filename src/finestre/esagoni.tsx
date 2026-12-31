@@ -9,7 +9,7 @@ import type { Da } from "../servizi/esagoni";
 import type { Nota } from "../servizi/indice";
 import { Numero } from "../viste/esagoni";
 
-/** Come nasce una mappa a esagoni. */
+/** Parametri iniziali di una mappa a esagoni. */
 export class FinestraEsagoni extends Modal {
   constructor(
     private p: Nucleo,

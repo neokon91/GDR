@@ -16,7 +16,7 @@ generi:
   natura: "bosco, fiume, montagna"
   via: "strada, rotta, valico"
   piano: "altro piano d'esistenza"
-# Dove le stanze si possono elencare nella nota.
+# Generi che ammettono l'elenco delle stanze.
 stanze: [dungeon, edificio, rovina]
 scheda:
   colore: green
@@ -120,13 +120,13 @@ sezioni:
       -in_gioco,
     ]
 assi:
-  # Dove vive una comunità
+  # Insediamenti
   ordine_sociale: { per: [regione, insediamento, quartiere] }
   apertura: { per: [regione, insediamento, quartiere] }
   innovazione: { per: [regione, insediamento, quartiere] }
   fortificazione: { per: [insediamento] }
   sicurezza: { per: [regione, insediamento, quartiere, natura, via, piano] }
-  # Quanto è rimasto alla natura
+  # Naturalità
   civilta:
     per: [regione, rovina, natura, via]
     generi:
@@ -153,7 +153,7 @@ assi:
       rovina: [nessuno, visite rare, qualche occupante, abitata stabilmente, un villaggio fra le macerie]
       via: [nessuno in vista, un viandante al giorno, traffico moderato, carri in fila, ressa continua]
   sovrannaturale: {}
-  # Una stanza la conosce chi conosce l'edificio.
+  # Per una stanza vale la notorietà dell'edificio.
   notorieta:
     gradi:
       [nessuno sa che esiste, lo conoscono in pochi, ne parlano i viaggiatori, celebre nella regione, celebre ovunque]
@@ -166,7 +166,7 @@ campi:
   verso_di_voi: { per: [regione, insediamento, quartiere], etichetta: Reputazione del gruppo }
   indole: { per: [regione, dungeon, rovina, natura, via, piano], base: [natura, piano] }
   mosse: { per: [-stanza] }
-  # Terre e strade
+  # Territori e vie
   confini: { per: [regione] }
   coesione: { per: [regione], base: true }
   terreno: { per: [regione, natura, via], base: true }
@@ -179,7 +179,7 @@ campi:
   pedaggio: { per: [via] }
   durata: { per: [via] }
   chiusura: { per: [via] }
-  # Dove si vive
+  # Insediamenti
   dimensione: { per: [insediamento], base: true }
   governo: { per: [regione, insediamento], base: true }
   comanda: { per: [insediamento] }
@@ -193,7 +193,7 @@ campi:
   stranieri: { per: [regione, insediamento, quartiere] }
   usanza: { per: [regione, insediamento, quartiere] }
   evitare: { per: [quartiere] }
-  # Che cosa si costruisce
+  # Edifici
   uso: { per: [edificio], base: true, aiuto: "Es. locanda, bisca clandestina" }
   orari: { per: [edificio] }
   personale: { per: [edificio, rifugio] }
@@ -212,7 +212,7 @@ campi:
       etichetta: Abbandono o distruzione,
     }
   origine: { per: [edificio, rifugio, dungeon, rovina, via], aiuto: "Costruttore e scopo" }
-  # Che cosa si esplora
+  # Luoghi di esplorazione
   era: { per: [rovina], base: true }
   caduta: { per: [rovina], base: true }
   resta: { per: [rovina] }

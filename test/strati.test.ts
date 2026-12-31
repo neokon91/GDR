@@ -16,7 +16,7 @@ test("il cuore non conosce Obsidian, né i servizi, né le viste", () => {
   assert.deepEqual(fuori, []);
 });
 
-/** I servizi che aprono ancora una finestra da soli. L'elenco si può solo accorciare: gli altri rispondono a chi chiede. */
+/** Servizi che aprono direttamente una finestra. L'elenco può essere solo ridotto. */
 const APRONO = ["atlas", "contenuti", "esagoni", "legami", "note", "pacchi", "pagine", "qui", "schede", "scontri"];
 test("i servizi non dipendono dalle viste, e quelli che aprono finestre non aumentano", () => {
   const di = (cosa: string) =>

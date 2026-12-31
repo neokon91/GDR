@@ -11,7 +11,7 @@ export function RigaMancanti({ titolo, voci }: { titolo: string; voci: Mancante[
   const [tutte, setTutte] = useState(false);
   if (!voci.length) return null;
   const altre = voci.length - IN_VISTA;
-  // Una sola nascosta occupa quanto il pulsante che la mostra.
+  // Una singola voce nascosta è mostrata direttamente, a parità di spazio.
   const viste = tutte || altre <= 1 ? voci : voci.slice(0, IN_VISTA);
   return (
     <p class="gdr-manca">
@@ -32,7 +32,7 @@ export function RigaMancanti({ titolo, voci }: { titolo: string; voci: Mancante[
   );
 }
 
-/** I campi vuoti e le relazioni di una sezione. `relazioni`: le chiavi del modello, `-` davanti se lette dall'altro capo. */
+/** Campi vuoti e relazioni di una sezione. `relazioni`: chiavi del modello, precedute da `-` se inverse. */
 export function Manca(props: {
   p: Nucleo;
   nota: Nota;
@@ -47,7 +47,7 @@ export function Manca(props: {
   const legami = relazioni.flatMap((k): Mancante[] => {
     const inversa = k.startsWith("-"),
       r = modello.relazioni.find((x) => chiaveLegame(x, inversa) === k);
-    // Dove può essercene una sola e c'è già, si cambia quella.
+    // Una relazione unica già presente viene sostituita.
     if (!r || (!inversa && r.unico.includes(tipo.id) && suoi.some((l) => l.relazione === r && !l.inversa))) return [];
     const capi = (inversa ? r.da : r.a).filter((t) => p.config.tipo(t));
     if ((inversa ? r.da : r.a).length && !capi.length) return [];

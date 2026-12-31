@@ -1,4 +1,4 @@
-/* La mappa a esagoni: grande quanto serve per toccarli, e scorre se non ci sta. */
+/* Mappa a esagoni, con dimensione adatta al tocco e scorrimento. */
 .gdr-esagoni {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -81,7 +81,7 @@
   width: 100%;
   height: 100%;
 }
-/* Nella nota in modifica, Obsidian mette il suo pulsante in quest'angolo. */
+/* In modifica l'angolo è occupato dal pulsante di Obsidian. */
 .markdown-source-view .gdr-esagoni > .gdr-testa {
   padding-inline-end: var(--size-4-8);
 }
@@ -90,7 +90,7 @@
   gap: var(--size-4-1);
   align-items: center;
 }
-/* Accanto a un'altra nota lo spazio è poco: il testo prende la sua riga, i pulsanti quella sotto. */
+/* Nelle viste strette i pulsanti sono sotto il testo. */
 @container (max-width: 24rem) {
   .gdr-pannello .gdr-voce.gdr-nota {
     flex-wrap: wrap;

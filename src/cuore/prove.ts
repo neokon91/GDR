@@ -22,14 +22,14 @@ export const proveLunghe = (v: unknown): ProvaLunga[] =>
       },
     ];
   });
-/** «Fuga sui tetti 4/2»: quattro successi prima di due fallimenti. Senza numeri, tre e tre. */
+/** Formato: «Fuga sui tetti 4/2», quattro successi prima di due fallimenti. Valori predefiniti: tre e tre. */
 export function nuovaProva(t: string): { nome: string; servono: number; concessi: number } {
   const m = /^(.*\S)\s+(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(t.trim());
   return { nome: m?.[1] ?? t.trim(), servono: conto(m?.[2], 3), concessi: conto(m?.[3], 3) };
 }
-/** null finché è in corso. */
+/** `null` finché la prova è in corso. */
 export const comeFinisce = (p: ProvaLunga): boolean | null =>
   p.si >= p.servono ? true : p.no >= p.concessi ? false : null;
-/** La riga che ne resta nel riassunto. */
+/** Riga per il riassunto. */
 export const raccontaProva = (p: ProvaLunga): string =>
   `${p.nome}: ${comeFinisce(p) ? (p.no ? "ci riescono, ma non senza intoppi" : "ci riescono senza un intoppo") : "non ci riescono"}`;

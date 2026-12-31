@@ -6,12 +6,12 @@ export type Rovescia = {
   id: string;
   nome: string;
   minuti: number;
-  /** Quando finisce, in millisecondi; null se è in pausa. */
+  /** Istante di fine in millisecondi; `null` se in pausa. */
   fino: number | null;
-  /** Quanto restava quando si è messa in pausa. */
+  /** Tempo residuo al momento della pausa. */
   resta: number;
 };
-/** «Torcia 60», «Rituale 10 min»; null senza minuti. */
+/** Formati ammessi: «Torcia 60», «Rituale 10 min». `null` se mancano i minuti. */
 export function leggiRovescia(t: string): { nome: string; minuti: number } | null {
   const m = /^(.*?)\s*(\d{1,3})\s*(?:'|m|min|minut[oi])?$/i.exec(t.trim()),
     minuti = Number(m?.[2]);

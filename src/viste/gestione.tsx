@@ -78,7 +78,7 @@ function Gestione({ p }: { p: Nucleo }) {
   const [, ridisegna] = useState(0),
     griglia = useRef<HTMLDivElement>(null),
     ultima = useRef("");
-  // Dove le colonne non stanno affiancate, quello che si è scelto è più in basso o al posto dell'elenco: ci si arriva.
+  // Con le colonne impilate, scorre alla selezione.
   const porta = (dove: string) =>
     window.requestAnimationFrame(() => {
       const g = griglia.current;
@@ -111,7 +111,7 @@ function Gestione({ p }: { p: Nucleo }) {
     ridisegna((n) => n + 1);
     porta(path ? ".gdr-colonna-scheda" : `[data-nota="${CSS.escape(ultima.current)}"]`);
   };
-  // Un controllo risolto sparisce dall'elenco: si torna a tutte le note.
+  // Al completamento di un controllo torna all'elenco completo.
   const { scelta: chiesta } = gestione,
     scelta: Scelta =
       (chiesta.che === "controllo" && !lacune.some((l) => l.titolo === chiesta.titolo)) ||
@@ -310,7 +310,7 @@ function Elenco(props: {
     .filter(passa[filtro])
     .filter((s) => (!genere || testo(s.nota.fm.genere) === genere) && piano(s.nota.nome).includes(piano(q)))
     .sort((a, b) => confronta[ordine](a, b) || perNome(a.nota, b.nota));
-  // Compilando, una nota può uscire dal filtro: la prossima è quella che ne ha preso il posto.
+  // Se la nota compilata esce dal filtro, seleziona quella che ne occupa la posizione.
   const posto = useRef(0),
     qui = aperta ? viste.findIndex((s) => s.nota.file.path === aperta.file.path) : -1;
   if (qui >= 0) posto.current = qui;
@@ -467,7 +467,7 @@ function Riga(props: {
   );
 }
 
-/** Cerca e crea nella stessa casella: quello che non c'è, con Invio, nasce. */
+/** Campo unico di ricerca e creazione. Invio crea una nota se il nome non esiste. */
 function Crea(props: {
   p: Nucleo;
   tipo: Tipo | undefined;
@@ -483,7 +483,7 @@ function Crea(props: {
     if (!t || !nomeFile(nome)) return;
     const f = await p.note.crea(t.id, nome.trim(), genere ? { genere } : {});
     if (!f) return;
-    // La prossima nota non è per forza dello stesso genere: ripeterlo da sé sarebbe un errore che non si vede.
+    // Il genere non è mantenuto per la nota successiva, per evitare assegnazioni involontarie.
     setGenere("");
     fatto(f.path);
   };
@@ -540,7 +540,7 @@ function Crea(props: {
   );
 }
 
-/** Un filtro, le note che rispondono, e dove lo si può portare. */
+/** Filtro, risultati ed esportazione in una nota. */
 function Filtrate({ p, nome, vai }: { p: Nucleo; nome: string; vai: (s: Scelta) => void }) {
   const { elenchi, gestione } = p,
     salvato = elenchi.salvati.find((x) => x.nome === nome)?.filtro;
@@ -612,7 +612,7 @@ function Filtrate({ p, nome, vai }: { p: Nucleo; nome: string; vai: (s: Scelta) 
   );
 }
 
-/** Più note in una volta: lo stesso genere, lo stesso collegamento, un profilo per ognuna. */
+/** Modifiche multiple: genere, collegamento, profilo. */
 function Insieme({ p, tipo, note, tutte }: { p: Nucleo; tipo: Tipo; note: Nota[]; tutte: () => void }) {
   const n = note.length;
   return (
@@ -652,7 +652,7 @@ function Insieme({ p, tipo, note, tutte }: { p: Nucleo; tipo: Tipo; note: Nota[]
   );
 }
 
-/** Nomi scritti fra parentesi quadre in qualche nota, che non ne hanno ancora una loro. */
+/** Nomi citati privi di nota. */
 function Nominate({ p, nomi, apri }: { p: Nucleo; nomi: string[]; apri: (path: string) => void }) {
   return (
     <section class="gdr-colonna-note" aria-label="Nominate, da creare">
@@ -689,7 +689,7 @@ function Nominate({ p, nomi, apri }: { p: Nucleo; nomi: string[]; apri: (path: s
   );
 }
 
-/** Le note che Obsidian non riesce a leggere: per il mondo, finché sono così, non ci sono. */
+/** Note con proprietà non leggibili, escluse dal mondo. */
 function Rotte({ p }: { p: Nucleo }) {
   return (
     <section class="gdr-colonna-note" aria-label="Proprietà illeggibili">
@@ -746,7 +746,7 @@ function Copie({ p, copie }: { p: Nucleo; copie: Copia[] }) {
   );
 }
 
-/** Chi cita chi, senza un legame: si scelgono uno dopo l'altro, senza aprire le note. */
+/** Citazioni prive di relazione, da completare in sequenza. */
 function DaCollegare({ p, note, apri }: { p: Nucleo; note: Nota[]; apri: (path: string) => void }) {
   const [quante, setQuante] = useState(PRIME),
     [proposti, setProposti] = useState(0);
@@ -795,7 +795,7 @@ function DaCollegare({ p, note, apri }: { p: Nucleo; note: Nota[]; apri: (path: 
   );
 }
 
-/** Quello che la scheda chiede, tutto in fila: i campi vuoti prima, e restano dove sono mentre si riempiono. */
+/** Campi della scheda in sequenza, con priorità a quelli vuoti. L'ordine resta stabile durante la compilazione. */
 function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; prima?: Nota; poi?: Nota }) {
   const { p, nota, apri, prima, poi } = props;
   const { fm, file } = nota,
@@ -808,7 +808,7 @@ function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; p
     if (cima.current?.parentElement) cima.current.parentElement.scrollTop = 0;
   }, []);
   const fatta = (id: string) => stato.tappe.find((t) => t.id === id)?.fatta ?? true;
-  // L'ordine si decide aprendo la nota, e quando cambia che cos'è: non sotto le dita di chi scrive.
+  // L'ordine è determinato all'apertura e al cambio di genere.
   const campi = useMemo(() => {
     const tutti = campiChiave(tipo, fm);
     return [...tutti.filter((c) => !fatta(c.chiave)), ...tutti.filter((c) => fatta(c.chiave))].map((c) => c.chiave);
@@ -925,7 +925,7 @@ function Compila(props: { p: Nucleo; nota: Nota; apri: (path: string) => void; p
 }
 const PRIMI = 12;
 
-/** Le prime righe si scrivono qui; per il resto c'è la nota, con tutto quello che Obsidian sa fare. */
+/** Modifica rapida dell'inizio del testo; per il resto è disponibile l'editor di Obsidian. */
 function Testo({ p, nota, vuoto }: { p: Nucleo; nota: Nota; vuoto: boolean }) {
   const [t, setT] = useState(""),
     casella = useRef<HTMLTextAreaElement>(null);

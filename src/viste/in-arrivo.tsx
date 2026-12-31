@@ -12,7 +12,7 @@ const APERTE = ["active", "open"];
 
 const scadenza = (quanto: string) => quanto && `${quanto.endsWith(" fa") ? "scaduta" : "scade"} ${quanto}`;
 
-/** Le missioni in ballo e quello che sta per succedere, nello stesso posto: è ciò che un DM guarda prima di giocare. */
+/** Missioni attive ed eventi imminenti. */
 export function InArrivo({ p }: { p: Nucleo }) {
   const missioni = p.indice
     .alTavolo("missione")
@@ -33,7 +33,7 @@ export function InArrivo({ p }: { p: Nucleo }) {
     })
     .sort((a, b) => a.giorno - b.giorno)
     .slice(0, 8);
-  // Un affitto scaduto resta in vista finché non si paga.
+  // I pagamenti scaduti restano visibili fino al saldo.
   const conti = oggi === null ? [] : p.tempo.daPagare().filter((x) => x.giorno <= oggi + VICINO);
   const stato = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
   return (

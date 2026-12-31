@@ -3,7 +3,7 @@ import type { Regole } from "./regole";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 
 export type Tipico = { ca: number; pf: number; colpire: number; cd: number; danni: number };
-/** Come si distingue dalle altre del suo grado. */
+/** Profilo della creatura rispetto a quelle dello stesso grado. */
 export const CORPORATURE = {
   equilibrata: { pf: 1, danni: 1, ca: 0, agile: false },
   robusta: { pf: 1.25, danni: 0.85, ca: 0, agile: false },
@@ -23,15 +23,15 @@ const DADO_DI: Record<string, number> = {
 };
 const CON_TESTO = ["tratti", "azioni", "azioni_bonus", "reazioni", "azioni_leggendarie"];
 
-/** I gradi che si possono chiedere, dal più debole. */
+/** Gradi di sfida disponibili, in ordine crescente. */
 export const gradi = (r: Regole): string[] => Object.keys(r.sfida?.tipici ?? {}).sort((a, b) => quanto(a) - quanto(b));
-/** «1/4» vale 0,25. */
+/** Conversione delle frazioni: «1/4» vale 0,25. */
 export function quanto(gs: string): number {
   const [a, b] = gs.split("/").map(Number);
   return b ? a! / b : (a ?? 0);
 }
 export const competenza = (gs: string): number => 2 + Math.max(0, Math.floor((quanto(gs) - 1) / 4));
-/** Come sui manuali: 18.000. */
+/** Formato numerico dei manuali: 18.000. */
 const pe = (r: Regole, gs: string) => String(r.sfida!.gradi[gs] ?? "").replace(/(\d)(?=(\d{3})+$)/g, "$1.");
 const mod = (v: unknown) => Math.floor(((numero(v) ?? 10) - 10) / 2);
 const piu = (n: number) => (n < 0 ? ` - ${-n}` : n ? ` + ${n}` : "");
@@ -41,7 +41,7 @@ function dadiVita(pf: number, dado: number, cos: number) {
   const n = Math.max(1, Math.round(pf / Math.max(1, (dado + 1) / 2 + cos)));
   return { pf: Math.max(1, media(n, dado, n * cos)), dadi_vita: `${n}d${dado}${piu(n * cos)}` };
 }
-/** I dadi che in media fanno `danni`, col bonus già deciso: pochi, e vicini. */
+/** Dadi con media vicina a `danni`, dato il bonus. */
 function dadi(danni: number, fisso: number): string {
   let meglio = { quanti: 1, dado: 4, scarto: Infinity };
   for (let quanti = 1; quanti <= 20; quanti++)
@@ -53,7 +53,7 @@ function dadi(danni: number, fisso: number): string {
   return `${Math.max(1, media(quanti, dado, fisso))} (${quanti}d${dado}${piu(fisso)})`;
 }
 
-/** Uno statblock da zero. Quello che c'è già in `dati` resta, e gli altri numeri ci si accordano. */
+/** Statblock completo. I valori già presenti in `dati` sono conservati e gli altri vi si adeguano. */
 export function misura(r: Regole, gs: string, forma: Corporatura, dati: Dati): Dati {
   const t = r.sfida?.tipici[gs];
   if (!t) return {};
@@ -91,11 +91,11 @@ export function misura(r: Regole, gs: string, forma: Corporatura, dati: Dati): D
       testo: `*Tiro per colpire in mischia:* +${bonus + bc}, portata 1,5 m *Colpito:* ${dadi((t.danni * f.danni) / colpi, bonus)} danni ${f.agile ? "perforanti" : "contundenti"}.`,
     },
   ];
-  // I gradi sotto non si riscrivono: il grado e i suoi punti sì, perché è quello che si è appena chiesto.
+  // Aggiorna grado e punti esperienza.
   return Object.fromEntries(Object.entries(out).filter(([k]) => ["gs", "pe", "bc"].includes(k) || !pieno(dati[k])));
 }
 
-/** Un mostro più forte o più debole di quello che è: tiene mosse e carattere, e cambia i numeri quanto serve. */
+/** Adatta una creatura esistente a un altro grado, conservando azioni e caratteristiche distintive. */
 export function adatta(r: Regole, a: string, dati: Dati): Dati {
   const da = r.sfida?.tipici[testo(dati.gs)],
     t = r.sfida?.tipici[a];
@@ -116,7 +116,7 @@ export function adatta(r: Regole, a: string, dati: Dati): Dati {
     Object.assign(out, dadiVita((pf * t.pf) / da.pf, dado, mod(dati.costituzione)));
     out.pf_max = out.pf;
   }
-  // Colpisce meglio perché è più forte, o più svelto: cresce quello in cui era già bravo.
+  // Il miglioramento per colpire deriva dalla caratteristica prevalente tra Forza e Destrezza.
   const bravo = mod(dati.destrezza) > mod(dati.forza) ? "destrezza" : "forza";
   if (piuMod && pieno(dati[bravo])) {
     out[bravo] = Math.min(30, Math.max(1, (numero(dati[bravo]) ?? 10) + 2 * piuMod));
@@ -143,7 +143,7 @@ export function adatta(r: Regole, a: string, dati: Dati): Dati {
       .replace(/\b\d+ \((\d+)d(\d+)(?: ([+-]) (\d+))?\)/g, (_, n: string, d: string, segno?: string, k?: string) => {
         const dado = Number(d),
           prima = segno ? Number(`${segno}${k}`) : 0,
-          // Un bonus segue la caratteristica; i danni extra, che non l'hanno, restano solo dadi.
+          // Il bonus ai danni segue la caratteristica; i danni aggiuntivi sono espressi in soli dadi.
           fisso = segno ? prima + piuMod : 0,
           voluti = (media(Number(n), dado, prima) * t.danni) / da.danni,
           quanti = Math.max(1, Math.round((voluti - fisso) / ((dado + 1) / 2)));

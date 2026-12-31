@@ -15,7 +15,7 @@ const MODI: [Modo, string][] = [
   ["nessuno", "Nessun tiro, solo i numeri"],
 ];
 
-/** Un gioco che non c'è: come si tira e quali valori ha. Il resto lo scrive `cuore/nuovo-gioco.ts`. */
+/** Definizione di tiri e valori di un nuovo gioco. Il modulo è generato da `cuore/nuovo-gioco.ts`. */
 export class FinestraGioco extends Modal {
   constructor(
     private p: Nucleo,

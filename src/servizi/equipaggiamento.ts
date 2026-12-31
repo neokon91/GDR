@@ -5,7 +5,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Le armature che possiede. Il nome è il link: se la nota cambia nome, quella indossata la segue. */
+/** Armature possedute, identificate dal collegamento per gestire le ridenominazioni. */
 export function armatureSue(p: Nucleo, n: Nota): Voce[] {
   return p.qui.verso(n, "possiede").flatMap((o): Voce[] => {
     const ca = testo(p.qui.numeri(o).ca);

@@ -1,4 +1,4 @@
-// Quello che serve a fare un personaggio: classi, sottoclassi, specie, background, talenti.
+// Classi, sottoclassi, specie, background e talenti.
 import { metri, nome, parole, prosa, righe } from "./fonte.mjs";
 
 const scelte = (c) =>
@@ -22,8 +22,8 @@ const privilegi = (ps, livello = (p) => p.livello ?? p.Livello) =>
     .sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))
     .map(([l, p]) => `**${l ? `${l}º livello: ` : ""}${p.nome}.** ${prosa(p.descrizione)}`);
 /**
- * Le risorse che si spendono e tornano riposando: quante a ogni livello, e quante ne rende un riposo breve. Un nome di
- * caratteristica vuol dire «quanto il suo modificatore, almeno una».
+ * Risorse recuperate con il riposo: quantità per livello e recupero con riposo breve. Il nome di una caratteristica
+ * indica il relativo modificatore, con minimo uno.
  */
 const RISORSE = {
   numero_ira: ["Ira", 1],
@@ -38,7 +38,7 @@ const risorse = (bb) => [
   ...Object.entries(RISORSE).flatMap(([k, [nome, breve]]) =>
     bb.some((l) => l[k]) ? [{ nome, breve, quante: bb.map((l) => l[k] ?? 0) }] : [],
   ),
-  // Dal 5º livello l'ispirazione torna anche con un riposo breve.
+  // Dal 5º livello l'ispirazione si recupera anche con un riposo breve.
   ...(bb.some((l) => l.dado_bardico)
     ? [
         {
@@ -51,7 +51,7 @@ const risorse = (bb) => [
       ]
     : []),
 ];
-/** Quello che cresce col livello, in poco spazio: una voce per livello, gli slot separati da spazi. */
+/** Progressione in forma compatta: una voce per livello, slot separati da spazi. */
 function crescita(c) {
   const bb = c.tabella_progressione.benefici,
     slot = bb.map((l) => {
@@ -126,7 +126,7 @@ export const sottoclasse = (s) => ({
     .filter(Boolean)
     .join("\n\n"),
 });
-/** Quello che i tratti dicono di sensi e resistenze, e i tratti come voci. */
+/** Sensi e resistenze ricavati dai tratti, e tratti come voci. */
 function daiTratti(tratti, { scurovisione, resistenze } = {}) {
   const vede =
       scurovisione ??
@@ -139,7 +139,10 @@ function daiTratti(tratti, { scurovisione, resistenze } = {}) {
     tratti: tratti.map((t) => ({ nome: t.nome, testo: prosa(t.descrizione) })),
   };
 }
-/** Una specie nel mondo è un popolo, coi suoi valori di gioco. Ogni variante è una voce sua: cambia sensi, passo e resistenze. */
+/**
+ * Una specie corrisponde a un tipo di nota Popolo. Ogni variante è una voce distinta, con sensi, velocità e resistenze
+ * propri.
+ */
 export const specie = (s) => {
   const voce = (x, riga, tratti, suo = {}, testo = "") => ({
     id: x.id,

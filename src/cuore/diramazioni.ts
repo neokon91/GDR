@@ -4,10 +4,10 @@
  */
 export type Esito = "riesce" | "fallisce" | "comunque";
 export type Ramo = { a: string; b: string; esito: Esito };
-/** Che cosa ne è di una missione: `attende` una di prima, è `aperta`, è `chiusa`, o è `persa` perché è andata altrimenti. */
+/** Condizione di una missione: `attende` una precedente, `aperta`, `chiusa`, oppure `persa` per esito diverso. */
 export type Sorte = "aperta" | "attende" | "persa" | "chiusa";
 
-/** La stessa missione scritta sotto tutti e due gli esiti si apre comunque. */
+/** Una missione indicata sotto entrambi gli esiti si apre in ogni caso. */
 export function unisciRami(rami: Ramo[]): Ramo[] {
   const per = new Map<string, Ramo>();
   for (const r of rami) {
@@ -19,7 +19,7 @@ export function unisciRami(rami: Ramo[]): Ramo[] {
   return [...per.values()];
 }
 
-/** Tutte quelle che si toccano, partendo da alcune. */
+/** Componente connessa a partire dalle missioni indicate. */
 export function legate(da: string[], rami: Ramo[]): Set<string> {
   const out = new Set(da),
     coda = [...da];
@@ -36,7 +36,7 @@ export function legate(da: string[], rami: Ramo[]): Set<string> {
   return out;
 }
 
-/** `stato`: quello scritto nella missione, `done` o `failed` se è chiusa. */
+/** `stato`: valore scritto nella missione; `done` o `failed` se conclusa. */
 export function sorti(ids: Iterable<string>, rami: Ramo[], stato: (id: string) => string): Map<string, Sorte> {
   const out = new Map<string, Sorte>();
   const di = (id: string, via: Set<string>): Sorte => {
@@ -45,7 +45,7 @@ export function sorti(ids: Iterable<string>, rami: Ramo[], stato: (id: string) =
     const s = stato(id);
     let sorte: Sorte = "aperta";
     if (s === "done" || s === "failed") sorte = "chiusa";
-    // Chi l'ha già accettata la gioca, qualunque cosa dica lo schema.
+    // Una missione già accettata è sempre considerata aperta.
     else if (s !== "active") {
       const prima = rami.filter((r) => r.b === id && !via.has(r.a));
       if (prima.length) {
@@ -65,12 +65,12 @@ export function sorti(ids: Iterable<string>, rami: Ramo[], stato: (id: string) =
   return out;
 }
 
-/** Le righe dello schema: ognuna sotto tutte quelle da cui si apre, e in ordine perché le linee si incrocino poco. */
+/** Righe dello schema: ogni missione segue quelle da cui dipende, con ordinamento che riduce gli incroci. */
 export function righeDi(ids: string[], rami: Ramo[]): string[][] {
   const dentro = new Set(ids),
     veri = rami.filter((r) => dentro.has(r.a) && dentro.has(r.b)),
     livello = new Map(ids.map((id) => [id, 0]));
-  // Tante passate quante sono le missioni: un giro in tondo si ferma lì, senza scendere per sempre.
+  // Numero di iterazioni limitato al numero di missioni, per gestire i cicli.
   const su = new Set<string>();
   const giu = (id: string, n: number) => {
     if (su.has(id)) return;
@@ -90,7 +90,7 @@ export function righeDi(ids: string[], rami: Ramo[]): string[][] {
         const peso = new Map(
           r.map((id) => {
             const vicini = veri.flatMap((x) => (verso > 0 ? (x.b === id ? [x] : []) : x.a === id ? [x] : []));
-            // A parità, chi si apre riuscendo sta a sinistra di chi si apre fallendo.
+            // A parità di posizione, gli sviluppi del successo precedono quelli del fallimento.
             const m = vicini.length
               ? vicini.reduce(
                   (s, x) =>

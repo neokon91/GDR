@@ -6,14 +6,14 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
-/** Ridisegna quando in Atlas cambia la mappa aperta, o quello che vedono i giocatori. */
+/** Aggiorna il componente al variare della mappa attiva o della vista dei giocatori. */
 export function useAtlas(p: Nucleo) {
   const [, setN] = useState(0);
   const { api } = p.atlas;
   useEffect(() => p.atlas.ascolta(() => setN((x) => x + 1)), [api]);
 }
 
-/** Dalla nota al tavolo di Atlas: solo quello che questa nota può fare, e niente se Atlas non c'è. */
+/** Azioni di Atlas disponibili per la nota; omesse in assenza di Atlas. */
 export function Tavolo({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | null }) {
   useAtlas(p);
   const api = !!p.atlas.api;

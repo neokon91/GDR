@@ -41,7 +41,7 @@ import { SceltaAnno } from "./in-data";
 import { useLink } from "./link";
 import { Terreno } from "./viaggio";
 
-/** Ogni volta che la nota cambia Obsidian rifà il blocco: come lo si stava usando resta qui. */
+/** Stato della vista, conservato alla ricostruzione del blocco. */
 type Colore = Lettera | typeof VUOTA | Linea;
 type Uso = { modo: Modo; scelto: string; colore: Colore; data?: string; raggio?: number };
 const LINEE: [Linea, string, string][] = [
@@ -60,7 +60,7 @@ type PropsMappa = {
   scelto: string;
   scegli: (i: string) => void;
   attorno?: number;
-  /** Dipingendo: gli esagoni toccati da quando si preme a quando si lascia. */
+  /** Esagoni interessati dal trascinamento in corso. */
   dipinto?: (quali: string[]) => void;
   colore?: Colore;
   territori?: Map<string, string>;
@@ -74,7 +74,7 @@ const FRECCE: Record<string, (c: number, r: number) => [number, number]> = {
 function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore, territori }: PropsMappa) {
   const [bozza, setBozza] = useState<Set<string>>(new Set()),
     preso = useRef<Set<string> | null>(null);
-  // Quello che si sta dipingendo si vede subito; si scrive una volta sola, alla fine.
+  // L'anteprima è immediata; la scrittura avviene al termine.
   const vista = useMemo(() => {
     if (!bozza.size || !colore) return g;
     if (colore === "gomma") {
@@ -92,7 +92,7 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore, territori
   const centro = scelto || g.qui,
     el = useRef<HTMLDivElement>(null),
     chiave = nota.file.path;
-  // Una mappa più grande del riquadro si apre dove sta il gruppo.
+  // Se la mappa eccede il riquadro, parte dalla posizione del gruppo.
   useEffect(() => {
     const r = el.current,
       q = r?.querySelector(`[data-id="${g.qui || id(g.colonne >> 1, g.righe >> 1)}"]`);
@@ -165,7 +165,7 @@ function Mappa({ p, nota, g, scelto, scegli, attorno, dipinto, colore, territori
   );
 }
 
-/** Che cosa c'è in un esagono, e il viaggio per arrivarci. */
+/** Dettagli di un esagono e percorso per raggiungerlo. */
 function Dettaglio(props: {
   p: Nucleo;
   nota: Nota;
@@ -173,7 +173,7 @@ function Dettaglio(props: {
   i: string;
   prendi?: (t: string) => void;
   breve?: boolean;
-  /** Di chi è il territorio, quando si guarda la mappa politica. */
+  /** Controllo territoriale nella vista politica. */
   di?: Nota | null;
 }) {
   const { p, nota, g, i, prendi, breve, di } = props,
@@ -265,7 +265,7 @@ function Dettaglio(props: {
   );
 }
 
-/** Le ore fatte oggi, il passo, e quando è ora di fermarsi. */
+/** Ore di marcia, andatura e limite giornaliero. */
 function Marcia({ p, nota, g }: { p: Nucleo; nota: Nota; g: Griglia }) {
   if (!g.qui) return null;
   const troppo = g.ore > GIORNATA,
@@ -301,10 +301,10 @@ function Marcia({ p, nota, g }: { p: Nucleo; nota: Nota; g: Griglia }) {
 }
 
 type Modo = "esplora" | "politica" | "terreno" | "misure";
-/** Quanti esagoni attorno a un luogo segue chi lo controlla, finché non si sceglie altro. */
+/** Raggio predefinito del controllo intorno a un luogo. */
 const RAGGIO = 2,
   RAGGI = [0, 1, 2, 3, 5, 8];
-/** Chi controlla che cosa, in un anno a scelta. */
+/** Controllo territoriale nell'anno selezionato. */
 function Politica(props: {
   p: Nucleo;
   chi: { nota: Nota; colore: string; luoghi: number }[];
@@ -363,7 +363,7 @@ function Politica(props: {
     </>
   );
 }
-/** Nella nota della regione. */
+/** Mappa nella nota della regione. */
 export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
   const [uso, setUso] = useState<Uso>(usi.get(path) ?? { modo: "esplora", scelto: "", colore: "f" }),
@@ -616,7 +616,7 @@ export function Numero({ nome, v, metti }: { nome: string; v: string; metti: (v:
   );
 }
 
-/** Al tavolo: gli esagoni attorno al gruppo. Un tocco sceglie, un altro ci va. */
+/** Mappa durante la sessione, centrata sul gruppo. Il primo tocco seleziona, il secondo sposta. */
 export function EsagoniQui({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
   const giro = useMondo(p),
     nota = p.esagoni.attiva(),

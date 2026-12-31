@@ -6,7 +6,7 @@ import { senzaIndizi, senzaNota, stessaScena } from "./trama";
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type VoceSessione = { testo: string; si: boolean; i: number; semplice: boolean };
-/** Una voce può essere scritta a mano anche come semplice testo. */
+/** Una voce può essere un semplice testo. */
 export const voci = (v: unknown, spunta: string): VoceSessione[] =>
   lista(v).map((x, i) => ({
     testo: typeof x === "object" ? testo(oggetto(x).testo) : testo(x),
@@ -15,13 +15,10 @@ export const voci = (v: unknown, spunta: string): VoceSessione[] =>
     semplice: typeof x !== "object" || x === null,
   }));
 
-/** Una scena non giocata invecchia: dopo tante sessioni la storia è altrove. Un segreto no. */
+/** Le scene non giocate sono escluse dopo un certo numero di sessioni; i segreti no. */
 const FRESCHE = 3;
-export type Sospeso = { testo: string; /** Da quale delle sessioni precedenti viene. */ da: number };
-/**
- * Quello che le sessioni precedenti hanno lasciato aperto, dalla più recente. Una voce ripresa o lasciata perdere in una
- * sessione successiva non torna: vale com'è finita lì.
- */
+export type Sospeso = { testo: string; /** Indice della sessione di origine. */ da: number };
+/** Elementi rimasti aperti, dalla sessione più recente. Vale lo stato dell'ultima sessione in cui compaiono. */
 export function inSospeso(prime: Dati[], ora: Dati) {
   const lasciati = [ora, ...prime].flatMap((d) => lista(d.lasciati).map(testo));
   const resta = (chiave: string, spunta: string, quante = Infinity): Sospeso[] => {
@@ -52,8 +49,8 @@ Avete scoperto:
 {{/if}}`;
 
 /**
- * Il riassunto per i giocatori: solo ciò che il DM ha spuntato. Di una scena restano fuori l'indizio che ci si poteva trovare e,
- * se `svelata` non dice altro, il nome di chi c'è dietro.
+ * Riassunto per i giocatori, limitato agli elementi contrassegnati dal master. Dalle scene sono esclusi gli indizi e,
+ * se la nota non è pubblicata, il nome del responsabile.
  */
 export const riassumi = (
   titolo: string,
@@ -69,7 +66,7 @@ export const riassumi = (
     svelati: [...voci(dati.segreti, "svelato").filter((s) => s.si), ...indizi.map((testo) => ({ testo }))],
   }).trim();
 
-/** Lo stesso testo per una chat: niente segni di Markdown, che ognuna legge a modo suo. */
+/** Versione in testo semplice, per le applicazioni di messaggistica. */
 export const inChat = (md: string): string =>
   senzaLink(md)
     .replace(/^#{1,6} +/gm, "")
@@ -79,10 +76,10 @@ export const inChat = (md: string): string =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-/** Data e ora con cui WhatsApp e Telegram cominciano un messaggio copiato: `[27/12/26, 21:04] `, `27/12/26, 21:04 - `. */
+/** Intestazioni dei messaggi copiati da WhatsApp e Telegram: `[27/12/26, 21:04] `, `27/12/26, 21:04 - `. */
 const QUANDO =
   /^\[?(?:\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},? *)?\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?: ?[ap]\.?m\.?)?(?:, *\d{1,2}[/.]\d{1,2}[/.]\d{2,4})?(?:\] *| +- +)/i;
-/** Quello che un giocatore ha mandato, una riga per volta: senza orari, elenchi e titoli della chat. */
+/** Messaggi di un giocatore, uno per riga, senza orari, segni di elenco e titoli. */
 export const daChat = (t: string): string[] =>
   t
     .split(/\r?\n/)

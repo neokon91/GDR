@@ -1,7 +1,7 @@
 /** @file Generazione del modello di statblock di Atlas per i moduli con `statblock: true`. */
 import type { Campo, Modulo } from "./modello";
 
-/** Come quelli di serie: sempre lo stesso per lo stesso gioco, e riconoscibile come nostro dalla fine. */
+/** Identificatore stabile per gioco, con il suffisso dei modelli del plugin. */
 export function idStatblock(gioco: string): string {
   let h = 7;
   for (const c of gioco) h = (h * 31 + c.charCodeAt(0)) % 46656;
@@ -14,7 +14,7 @@ const TIPI: Partial<Record<Campo["tipo"], string>> = { numero: "number", testo: 
 
 export function scriviStatblock(m: Modulo): string {
   const campi = (m.campi.creatura ?? m.campi.personaggio ?? []).filter((c) => TIPI[c.tipo] && !c.gruppo),
-    // I punti sono i primi che hanno un massimo: `pf` e `pf_max`. Quelli di adesso li tiene il segnalino.
+    // Punti del token: primo valore con un massimo, `pf` e `pf_max`. Il valore corrente è gestito dal token.
     massimo = campi.find((c) => c.chiave.endsWith("_max") && campi.some((x) => `${x.chiave}_max` === c.chiave)),
     ora = massimo?.chiave.slice(0, -4);
   const mostrati = campi.filter((c) => c.chiave !== ora);

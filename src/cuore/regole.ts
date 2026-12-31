@@ -12,43 +12,43 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 export type Bottega = {
   id: string;
   nome: string;
-  /** Come cominciano le parole che la fanno riconoscere: «fucin» per la Fucina di Gaspare. */
+  /** Radici delle parole che identificano la bottega: «fucin» per la Fucina di Gaspare. */
   parole: string[];
-  /** Le categorie del catalogo che vende. */
+  /** Categorie del catalogo in vendita. */
   righe: string[];
-  /** O le singole cose, da come comincia il nome. */
+  /** Singoli articoli, individuati dall'inizio del nome. */
   nomi: string[];
   quante: number;
   magici: { righe: string[]; rarita: string[]; quanti: number };
 };
 export type Terreno = { passo: string; foraggiare?: number; orientarsi?: number; cercare?: number };
 export type Regole = {
-  /** La scheda di chi gioca: che cosa si scrive, in che ordine, e come si abbrevia. */
+  /** Scheda del personaggio giocante: campi, ordine e abbreviazioni. */
   giocante: {
     righe: string[][];
     sigle: Record<string, string>;
     modificatori: string[];
     dado_vita: Record<string, number>;
   };
-  /** Quanto vale ogni moneta, nella più piccola. Vuoto: le monete non si confrontano. */
+  /** Valore delle monete rispetto alla più piccola. Se vuoto, le monete non sono convertibili. */
   monete: Record<string, number>;
   botteghe: Bottega[];
   mai_in_vendita: string[];
-  /** Si paga e si consuma lì: categorie o nomi del catalogo. */
+  /** Categorie o voci consumate sul posto. */
   a_consumo: string[];
-  /** Il valore in mo di un oggetto magico, per rarità. */
+  /** Valore in monete d'oro degli oggetti magici, per rarità. */
   rarita: Record<string, number>;
-  /** Le categorie magiche che si usano una volta: valgono la metà. */
+  /** Categorie di oggetti magici a uso singolo, con valore dimezzato. */
   monouso: string[];
-  /** La parte del prezzo che prende chi rivende; 0, non si rivende. */
+  /** Quota del prezzo riconosciuta alla rivendita; 0 se non prevista. */
   rivendita: number;
-  /** Chi si incontra in ogni terreno: come cominciano i nomi del catalogo. */
+  /** Creature per terreno, individuate dall'inizio del nome. */
   habitat: Record<string, string[]>;
-  /** Il terreno che si capisce dal genere di un luogo. */
+  /** Terreno associato al genere di un luogo. */
   terreno_di: Record<string, string>;
-  /** I PE che servono per ogni livello, dal primo. */
+  /** Punti esperienza per livello, dal primo. */
   crescita: number[];
-  /** Quanto è duro uno scontro: per livello, i punti fino a cui arriva ogni grado; per GS, quanto vale un avversario. */
+  /** Difficoltà degli scontri: soglie per livello e valore degli avversari per grado di sfida. */
   sfida: {
     nomi: string[];
     oltre: string;
@@ -60,15 +60,15 @@ export type Regole = {
   concentrazione: { minimo: number; massimo: number };
   influenza: { cd: number; o_la_sua: string; prove: string; atteggiamento: Record<string, string> } | null;
   viaggio: { fatica: string; terreni: Record<string, Terreno>; meteo: Partial<Record<Effetto, string>> };
-  /** Che cosa si tira per sapere qualcosa di una nota: per `tipo`, o per `tipo.genere`. */
+  /** Prove di conoscenza per `tipo` o `tipo.genere`. */
   sapere: { cd: number; prove: Record<string, string> };
-  /** Come nasce un personaggio; null se il gioco non lo dice. */
+  /** Regole di creazione del personaggio; `null` se non definite. */
   creazione: Creazione | null;
   livelli: Livelli | null;
   magia: Magia | null;
 };
 
-/** `5.900` e `1/4` si leggono come si scrivono sui manuali. */
+/** Interpreta i formati numerici dei manuali: `5.900`, `1/4`. */
 export function punti(v: unknown): number | undefined {
   const s = testo(v).trim();
   return /^\d{1,3}(\.\d{3})+$/.test(s) ? Number(s.replace(/\./g, "")) : numero(s);
@@ -76,7 +76,7 @@ export function punti(v: unknown): number | undefined {
 
 const parole = (v: unknown) => lista(v).map(testo).filter(Boolean);
 const testi = (v: unknown) => Object.fromEntries(Object.entries(oggetto(v)).map(([k, x]) => [k, testo(x)]));
-/** Quale di queste parole voleva scrivere, se una le somiglia: una lettera di troppo, di meno, o sbagliata. */
+/** Suggerisce la parola corretta in caso di errore di battitura. */
 export function forse(scritta: string, note: string[]): string {
   const vicine = (a: string, b: string) => {
     if (Math.abs(a.length - b.length) > 1) return false;
@@ -89,7 +89,7 @@ export function forse(scritta: string, note: string[]): string {
   return note.find((x) => vicine(scritta, x)) ?? "";
 }
 
-/** Le regole di un modulo. Una voce sbagliata si salta e si dice in `guai`; il resto vale. */
+/** Regole di un modulo. Le voci non valide sono ignorate e segnalate in `guai`. */
 export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole {
   const g = oggetto(v),
     male = (x: string) => void guai.push(dove ? `${dove}, regole: ${x}` : x);
@@ -140,7 +140,7 @@ export function leggiRegole(v: unknown, dove = "", guai: string[] = []): Regole 
     },
     monete: numeri(r.monete, "monete"),
     botteghe: Object.entries(oggetto(r.botteghe)).flatMap(([id, x]) => {
-      // `fabbro: ~` nelle regole della casa la toglie.
+      // Nelle regole della casa, `fabbro: ~` rimuove la voce.
       if (x === null) return [];
       const b = solo(oggetto(x), ["nome", "parole", "righe", "nomi", "quante", "magici"], `botteghe, ${id}`),
         magici = solo(oggetto(b.magici), ["righe", "rarita", "quanti"], `botteghe, ${id}, magici`),
@@ -308,5 +308,5 @@ const CHIAVI = [
   "magia",
 ] as const satisfies readonly (keyof Regole)[];
 
-/** Quelle di chi gioca senza un modulo: tutte vuote. */
+/** Regole vuote, in assenza di un modulo. */
 export const SENZA_REGOLE: Regole = leggiRegole({});

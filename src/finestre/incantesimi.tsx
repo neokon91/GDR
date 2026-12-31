@@ -10,7 +10,7 @@ import type { Nota } from "../servizi/indice";
 import { Icona } from "../viste/comuni";
 import { comeSiDice, magiaDi } from "../servizi/magia";
 
-/** Gli incantesimi che un personaggio ha pronti, scelti dal catalogo. */
+/** Selezione degli incantesimi preparati dal catalogo. */
 export class FinestraIncantesimi extends Modal {
   constructor(
     private p: Nucleo,
@@ -34,7 +34,7 @@ function Scelta({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
     [scelti, setScelti] = useState(() => new Map((m?.suoi ?? []).map((x) => [piano(x.nome), x.nome]))),
     [q, setQ] = useState(""),
     [tutti, setTutti] = useState(!m?.l),
-    // Uno slot corretto a mano può andare oltre la tabella della classe.
+    // Gli slot modificati manualmente possono superare quelli previsti dalla classe.
     massimo = Math.max(m?.l ? finoA(m.l) : 0, ...(m?.slot ?? []).map(([k]) => k)) || 9;
   const sempre = new Set((m?.suoi ?? []).filter((x) => x.sempre).map((x) => piano(x.nome))),
     voci = p.contenuti
@@ -113,7 +113,7 @@ function Scelta({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
         <button
           class="mod-cta"
           onClick={() => {
-            // L'ordine è quello del livello; i nomi che il catalogo non conosce restano in fondo.
+            // Ordine per livello; i nomi assenti dal catalogo sono in fondo.
             const noti = voci.filter(({ k }) => scelti.has(k)).sort((a, b) => a.livello - b.livello),
               suoi = new Set(noti.map((x) => x.k)),
               altri = [...scelti].filter(([k]) => !suoi.has(k)).map(([, nome]) => nome),

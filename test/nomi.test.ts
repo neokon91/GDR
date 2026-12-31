@@ -9,7 +9,7 @@ test("da un appunto escono i nomi propri, non le parole a inizio frase", () => {
   ]);
   assert.deepEqual(nomiPropri(["Incontrano Berta del Molo, che teme [[Vanni]]"]), ["Berta del Molo"]);
   assert.deepEqual(nomiPropri(["Berta Molo arriva tardi"]), ["Berta Molo"]);
-  // «Oreste» a inizio riga non basta; se torna in mezzo a un'altra, sì.
+  // «Oreste» a inizio riga è riconosciuto solo se ricorre all'interno di un'altra riga.
   assert.deepEqual(nomiPropri(["Oreste mente"]), []);
   assert.deepEqual(nomiPropri(["Oreste mente", "seguono Oreste fino al molo"]), ["Oreste"]);
   assert.deepEqual(nomiPropri(["Tornano sabato, Sabato notte piove. CD 15 e 9 PF"]), []);

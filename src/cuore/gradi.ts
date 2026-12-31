@@ -5,17 +5,17 @@ import type { Tiro } from "./dadi";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 type Clausola = { cosa: "totale" | "dado" | "valore"; segno: string; valore: boolean; diviso: number; numero: number };
-/** Le clausole valgono tutte insieme; nessuna vuol dire «in ogni altro caso». */
+/** Le clausole sono cumulative; un elenco vuoto corrisponde al caso predefinito. */
 export type Grado = { nome: string; se: Clausola[] };
 export type Gradi = {
   righe: Grado[];
-  /** Critico e disastro a tanti punti dalla difficoltà, che il plugin non sa: si dice fino a quale si riesce. */
+  /** Margine rispetto a una difficoltà ignota al plugin: è indicata la difficoltà massima superata. */
   margine: number | null;
 };
 export const SENZA_GRADI: Gradi = { righe: [], margine: null };
 
 const CLAUSOLA = /^(?:(dado|valore)\s*)?(<=|>=|<|>|=)\s*(?:(valore)(?:\s*\/\s*(\d+))?|(-?\d+))$/;
-/** `<= valore/5`, `dado = 20`, `>= 96 e valore < 50`; null se non si capisce. */
+/** Formati ammessi: `<= valore/5`, `dado = 20`, `>= 96 e valore < 50`. `null` se non valido. */
 export function leggiCondizione(t: string): Clausola[] | null {
   if (!t.trim()) return [];
   const out: Clausola[] = [];
@@ -58,7 +58,7 @@ export function leggiGradi(v: unknown, file: string, guai: string[]): Gradi {
 const confronta = (a: number, segno: string, b: number) =>
   segno === "<=" ? a <= b : segno === ">=" ? a >= b : segno === "<" ? a < b : segno === ">" ? a > b : a === b;
 
-/** Il primo grado che torna. `valore` è quello sotto cui bisognava stare, se il tiro ne ha uno. */
+/** Primo grado soddisfatto. `valore` è la soglia da non superare, se prevista. */
 export function grado(t: Tiro, gradi: Gradi, valore: number | null): string {
   if (gradi.margine) return controDifficolta(t, gradi.margine);
   const dado = t.dadi.length === 1 ? t.dadi[0]!.valore : null;
@@ -69,7 +69,7 @@ export function grado(t: Tiro, gradi: Gradi, valore: number | null): string {
   };
   return gradi.righe.find((g) => g.se.every(vale))?.nome ?? "";
 }
-/** Un 20 sul dado migliora di un grado, un 1 lo peggiora: contro una difficoltà che si conosce solo al tavolo. */
+/** Con difficoltà definita al tavolo, un 20 naturale migliora di un grado e un 1 lo riduce. */
 function controDifficolta(t: Tiro, m: number): string {
   const n = t.totale,
     d20 = t.dadi.length === 1 && t.dadi[0]!.facce === 20 ? t.dadi[0]!.valore : 0;

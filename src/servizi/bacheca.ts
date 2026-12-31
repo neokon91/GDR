@@ -9,11 +9,11 @@ const IN_BACHECA = ["open", "active"];
 export class Bacheca {
   constructor(private p: Nucleo) {}
 
-  /** Quelle disponibili o in corso, pubblicate o no: le guarda chi conduce, per scegliere. */
+  /** Missioni disponibili o in corso, comprese quelle non pubblicate, per il master. */
   missioni = (): Nota[] =>
     this.p.indice.alTavolo("missione").filter((n) => !n.altrui && IN_BACHECA.includes(testo(n.fm.status)));
 
-  /** Solo quelle pubblicate, coi campi che non sono riservati. */
+  /** Missioni pubblicate, con i soli campi non riservati. */
   avvisi(): Avviso[] {
     const { sito, qui } = this.p;
     return this.missioni()
@@ -36,7 +36,7 @@ export class Bacheca {
       })
       .sort((a, b) => Number(a.attiva) - Number(b.attiva));
   }
-  /** Per la chat, e per lo schermo dei giocatori. */
+  /** Testo per la chat e per il secondo schermo. */
   inTesto(): string {
     const parte = (titolo: string, aa: Avviso[]) =>
       aa.length

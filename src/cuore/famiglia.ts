@@ -6,7 +6,10 @@ type Parentela<T> = {
 };
 export type Albero<T> = { nonni: T[]; genitori: T[]; fratelli: T[]; compagni: T[]; figli: T[]; nipoti: T[] };
 
-/** Tre generazioni sopra e sotto. Ognuno compare una volta, nel posto più vicino. Vuoto se non c'è né sopra né sotto. */
+/**
+ * Tre generazioni precedenti e successive. Ogni persona compare una sola volta, nella posizione più vicina. Vuoto in
+ * assenza di ascendenti e discendenti.
+ */
 export function albero<T>(chi: T, di: Parentela<T>): Albero<T> | null {
   const visti = new Set<T>([chi]);
   const nuovi = (x: T[]) => x.filter((y) => !visti.has(y) && visti.add(y));
@@ -16,7 +19,7 @@ export function albero<T>(chi: T, di: Parentela<T>): Albero<T> | null {
   return {
     genitori,
     figli,
-    // L'altro genitore dei figli sta accanto anche se nessuno ha scritto che si amano.
+    // L'altro genitore è affiancato anche senza la relazione «Ama».
     compagni: nuovi([...di.amati(chi), ...figli.flatMap((x) => di.genitori(x))]),
     fratelli: nuovi(genitori.flatMap((x) => di.figli(x))),
     nonni: nuovi(genitori.flatMap((x) => di.genitori(x))),
@@ -24,13 +27,13 @@ export function albero<T>(chi: T, di: Parentela<T>): Albero<T> | null {
   };
 }
 
-// --- Il disegno ---
+// --- Disposizione ---
 export type Carta<T> = { chi: T; x: number; y: number };
-/** `coppia` unisce due carte alla stessa altezza; `discende` va da un genitore, o dal mezzo di una coppia, a un figlio. */
+/** `coppia` unisce due persone alla stessa altezza; `discende` collega un genitore, o una coppia, a un figlio. */
 export type Filo = { che: "coppia" | "discende"; d: string };
 export type Misura = { larga: number; alta: number; aria: number; salto: number };
 
-/** L'albero steso: una riga per generazione, i figli sotto i loro genitori, le coppie vicine. */
+/** Disposizione dell'albero: una riga per generazione, figli sotto i genitori, coppie affiancate. */
 export function stendi<T>(chi: T, a: Albero<T>, genitori: (x: T) => T[], m: Misura) {
   const righe = [a.nonni, a.genitori, [...a.fratelli, chi, ...a.compagni], a.figli, a.nipoti].filter((r) => r.length),
     passo = m.larga + m.aria,
@@ -40,17 +43,17 @@ export function stendi<T>(chi: T, a: Albero<T>, genitori: (x: T) => T[], m: Misu
   const suoi = new Map(righe.flat().map((q) => [q, genitori(q).filter((g) => riga.get(g) === riga.get(q)! - 1)])),
     media = (qq: T[]) => qq.reduce((s, q) => s + x.get(q)!, 0) / qq.length;
   const figliDi = (g: T) => [...suoi].flatMap(([q, gg]) => (gg.includes(g) ? [q] : []));
-  // Ognuno tende al mezzo di chi gli sta sopra e sotto; poi la riga si riallarga senza cambiare l'ordine trovato.
+  // Ogni elemento tende alla media dei parenti adiacenti; la riga è poi distanziata mantenendo l'ordine.
   const assesta = (r: T[]) => {
     const vuole = new Map(
       r.map((q) => {
         const vicini = [...suoi.get(q)!, ...figliDi(q)];
-        // Chi non ha nessuno sopra né sotto resta accanto a chi era.
+        // Chi non ha collegamenti verticali resta vicino al proprio partner.
         return [q, vicini.length ? media(vicini) : q !== chi && a.compagni.includes(q) ? x.get(chi)! + 1 : x.get(q)!];
       }),
     );
     r.sort((p, q) => vuole.get(p)! - vuole.get(q)!);
-    // I compagni stanno sempre subito accanto.
+    // I partner sono sempre adiacenti.
     if (r.includes(chi)) {
       const loro = r.filter((q) => a.compagni.includes(q)),
         altri = r.filter((q) => !a.compagni.includes(q)),
@@ -59,7 +62,7 @@ export function stendi<T>(chi: T, a: Albero<T>, genitori: (x: T) => T[], m: Misu
     }
     const xs: number[] = [];
     r.forEach((q, i) => xs.push(i ? Math.max(vuole.get(q)!, xs[i - 1]! + passo) : vuole.get(q)!));
-    // Lo scarto che si è accumulato a destra si divide.
+    // Ridistribuisce lo scarto accumulato a destra.
     const scarto = r.reduce((s, q, i) => s + xs[i]! - vuole.get(q)!, 0) / r.length;
     r.forEach((q, i) => x.set(q, xs[i]! - scarto));
   };
@@ -94,7 +97,7 @@ export function stendi<T>(chi: T, a: Albero<T>, genitori: (x: T) => T[], m: Misu
       da = gg.length > 1 ? (mezzo(gg[0]!) + mezzo(gg[1]!)) / 2 : mezzo(gg[0]!);
     if (gg.length > 1) fili.push({ che: "coppia", d: `M${n(mezzo(gg[0]!))} ${n(meta)}H${n(mezzo(gg[1]!))}` });
     if (!ff.length) continue;
-    // Due famiglie nella stessa riga scendono ad altezze diverse, o le loro linee si confondono.
+    // Le linee di famiglie diverse nella stessa riga usano altezze diverse.
     perRiga.set(i, volta + 1);
     const giu = alto(i) + m.alta + m.salto * (0.5 + ((volta % 3) - (coppie.size > 1 ? 0.5 : 0)) * 0.22),
       parte = gg.length > 1 ? meta : alto(i) + m.alta;

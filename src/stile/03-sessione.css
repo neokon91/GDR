@@ -1,4 +1,4 @@
-/* La testata di sessioni, scontri e tabelle è la stessa delle schede. */
+/* Sessioni, scontri e tabelle usano la stessa intestazione delle schede. */
 .gdr-testata.gdr-testa {
   display: flex;
 }
@@ -16,10 +16,10 @@
 .gdr-proposta > button {
   flex: none;
 }
-/* La regia sta sopra la mappa, e lascia libera la barra di Atlas in basso. */
+/* Pannello della sessione sulla mappa, posizionato sopra la barra inferiore di Atlas. */
 .gdr-regia {
   position: absolute;
-  /* A destra Atlas mette i dadi e l'iniziativa, in alto a sinistra i nomi delle scene. */
+  /* Le aree a destra e in alto a sinistra sono occupate dai controlli di Atlas. */
   left: var(--size-4-2);
   top: 3.75rem;
   width: min(23rem, calc(100% - 2 * var(--size-4-4)));
@@ -43,7 +43,7 @@
   padding: 0 var(--size-4-3) var(--size-4-3);
   overflow-y: auto;
 }
-/* Dentro Atlas i bottoni perdono l'aspetto che hanno in Obsidian. */
+/* All'interno di Atlas i pulsanti non ereditano lo stile di Obsidian. */
 .gdr-regia button:not(.gdr-lieve, .gdr-x, .mod-cta) {
   padding: var(--size-4-1) var(--size-4-2);
   border: 1px solid var(--gdr-bordo);

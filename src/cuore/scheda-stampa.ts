@@ -6,26 +6,26 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Foglio = {
   nome: string;
-  /** Il mondo o la campagna, in piccolo. */
+  /** Nome del mondo o della campagna. */
   dove: string;
   immagine: string;
   frase: string;
   numeri: Dati;
-  /** Chi è: credenze, legami e quello che si è scelto di dire. */
+  /** Descrizione: credenze, legami e altri tratti. */
   carattere: [string, string][];
   oggetti: { nome: string; testo: string }[];
-  /** Quello che i giocatori sanno già di lui: la sezione «Per i giocatori». */
+  /** Contenuto della sezione «Per i giocatori». */
   storia: string;
   fonti: string[];
-  /** Ira, punti stregoneria: il nome e quante caselle. */
+  /** Risorse: nome e numero di caselle. */
   risorse?: [string, number][];
-  /** La CD, gli slot e gli incantesimi pronti, per livello. */
+  /** CD, slot e incantesimi preparati, per livello. */
   magia: { cd: string; slot: [string, number][]; pronti: [string, string[]][] } | null;
 };
 
-/** I valori che si aggiungono a un tiro si leggono col segno. */
+/** I modificatori sono preceduti dal segno. */
 const SI_SOMMANO = ["iniziativa", "bc"];
-/** Stanno in una parte tutta loro. */
+/** Campi con una sezione propria. */
 const DELLA_MAGIA = ["slot", "slot_usati", "preparati", "risorse", "risorse_usate"];
 const niente = () => null;
 function valore(c: Campo, v: unknown): string {
@@ -37,13 +37,15 @@ function valore(c: Campo, v: unknown): string {
   return Array.isArray(v) ? v.map(testo).filter(Boolean).join(", ") : testo(v);
 }
 
-/** I pezzi che servono sia al foglio da stampare sia alla pagina del giocatore. `schermo`: senza caselle vuote, che lì
- * non si riempiono a matita, e senza i punti ferita, che hanno il loro contatore. */
+/**
+ * Elementi comuni alla scheda stampata e alla pagina del giocatore. `schermo` esclude le caselle da compilare e i punti
+ * ferita, gestiti da un contatore.
+ */
 export function pezziScheda(f: Foglio, m: Modulo | null, schermo = false) {
   const campi = m?.campi.personaggio ?? [],
     righe = m ? righeGiocante(m.regole) : [],
     di = (k: string) => campi.find((c) => c.chiave === k);
-  // La prima riga, se non sono numeri, dice chi è: sta sotto il nome.
+  // La prima riga non numerica è mostrata sotto il nome.
   const chi = righe[0]?.some((x) => di(x.chiave)?.tipo === "testo") ? righe[0] : [],
     caselle = righe.slice(chi.length ? 1 : 0),
     dette = new Set(righe.flat().map((x) => x.chiave));
@@ -56,7 +58,7 @@ export function pezziScheda(f: Foglio, m: Modulo | null, schermo = false) {
     const c = di(x.chiave);
     if (!c) return "";
     const n = x.mod ? modificatore(f.numeri[x.chiave]) : undefined;
-    // I punti ferita di adesso si scrivono a matita: la casella resta vuota.
+    // La casella dei punti ferita attuali è vuota, da compilare a mano.
     const quanto = numero(f.numeri[x.chiave]),
       v =
         x.chiave === "pf"

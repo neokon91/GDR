@@ -1,13 +1,13 @@
 /** @file Ricerca nel testo delle note e riconoscimento dei nomi citati senza collegamento. */
 import { piano } from "./catalogo";
 
-/** Lo stesso testo con spazi al posto di ciò che non è prosa: proprietà, blocchi di codice, link già fatti. Le posizioni restano. */
+/** Testo con spazi al posto di proprietà, blocchi di codice e collegamenti. Le posizioni sono conservate. */
 const prosa = (t: string): string =>
   t.replace(
     /^---\n[\s\S]*?\n---(?=\n|$)|^```[\s\S]*?^```|`[^`\n]*`|!?\[\[[^\]\n]*\]\]|\[[^\]\n]*\]\([^)\n]*\)/gm,
     (x) => x.replace(/[^\n]/g, " "),
   );
-/** Una riga da mostrare: senza la chiave della proprietà, i link e i segni di elenco. */
+/** Riga leggibile, priva di chiavi, collegamenti e segni di elenco. */
 const pulita = (r: string): string =>
   r
     .replace(/^\s*(- )?([a-z][a-z0-9_]*: )?/, "")
@@ -15,13 +15,13 @@ const pulita = (r: string): string =>
     .replace(/^[#>*\s"']+|["'\s]+$/g, "");
 
 const LARGO = 60;
-/** Se in questa nota ci sono tutte le parole cercate, la riga in cui stanno; altrimenti null. */
+/** Riga che contiene le parole cercate, se tutte presenti nella nota; altrimenti `null`. */
 export function estratto(t: string, q: string): string | null {
   const parole = piano(q).split(/\s+/).filter(Boolean);
   if (!parole.length) return null;
   const righe = t
     .split("\n")
-    // Il tipo, le recinzioni e le righe che sono solo un link non raccontano niente.
+    // Esclude tipo, delimitatori e righe composte da soli collegamenti.
     .filter((r) => !/^(```|---|tipo: |genere: )/.test(r) && !/^\s*-?\s*"?\[\[[^\]]*\]\]"?\s*$/.test(r))
     .map(pulita)
     .filter(Boolean);
@@ -35,20 +35,20 @@ export function estratto(t: string, q: string): string | null {
   return (da ? "… " : "") + riga.slice(da, a).trim() + (a < riga.length ? " …" : "");
 }
 
-/** Un nome di poche lettere si trova dappertutto. */
+/** Lunghezza minima di un nome riconoscibile. */
 const CORTO = 3;
-/** Il primo gruppo è quello che viene prima del nome, il secondo il nome. */
+/** Gruppi: testo che precede il nome, nome. */
 const cerca = (nome: string): RegExp => {
   const fuga = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const [prima = "", ...resto] = [...nome];
-  // «Il mulino secco» in mezzo a una frase è «il mulino secco». Una parola sola invece potrebbe non essere un nome.
+  // I nomi di più parole sono riconosciuti anche con iniziale minuscola: «il mulino secco».
   const inizio = nome.includes(" ") ? `[${prima.toLowerCase()}${prima.toUpperCase()}]` : fuga(prima);
   return new RegExp(
     `(^|[^\\p{L}\\p{N}])(${/\p{L}/u.test(prima) ? inizio : fuga(prima)}${fuga(resto.join(""))})(?![\\p{L}\\p{N}])`,
     "u",
   );
 };
-/** I nomi che compaiono nella prosa senza link, i più lunghi per primi: «Pozzoalto Vecchio» non è «Pozzoalto». */
+/** Nomi presenti nel testo senza collegamento, con priorità ai più lunghi. */
 export function nominati(t: string, nomi: string[]): string[] {
   let resta = prosa(t);
   const basso = resta.toLowerCase();
@@ -65,7 +65,7 @@ export function nominati(t: string, nomi: string[]): string[] {
   }
   return out;
 }
-/** La prima volta che il nome compare nella prosa diventa un link; il testo intorno non cambia. */
+/** Converte in collegamento la prima occorrenza del nome. */
 export function mettiLink(t: string, nome: string, meta: string): string {
   const m = cerca(nome).exec(prosa(t));
   if (!m) return t;

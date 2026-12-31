@@ -29,14 +29,14 @@ export type Nota = {
   file: TFile;
   nome: string;
   tipo: IdTipo;
-  /** Le proprietà come le vede la campagna che si gioca: quello che riguarda il gruppo viene dalla sua nota. */
+  /** Proprietà viste dalla campagna attiva, che fornisce i valori relativi al gruppo. */
   fm: Dati;
-  /** È di un'altra campagna: al tavolo non c'entra. */
+  /** Appartiene a un'altra campagna. */
   altrui?: boolean;
-  /** Uno stato con una data che per questa campagna deve ancora venire. */
+  /** Stato con una data futura rispetto alla campagna attiva. */
   futuro?: { stato: string; dal: string };
 };
-/** Una nota trovata nel testo, con la riga che risponde. */
+/** Risultato di ricerca nel testo, con la riga corrispondente. */
 export type Trovata = { nota: Nota; riga: string };
 export type Legame = {
   relazione: Relazione;
@@ -44,9 +44,9 @@ export type Legame = {
   etichetta: string;
   altra: Nota | null;
   link: string;
-  /** Ruolo, motivo o durata, se qualcuno li ha scritti: «capitano, fino al 1015». */
+  /** Dettaglio della relazione: «capitano, fino al 1015». */
   motivo: string;
-  /** Vale per il passato: «ex guardia», o una fine già arrivata. */
+  /** Relazione conclusa: «ex guardia» o termine già trascorso. */
   finito: boolean;
   da: TFile;
 };
@@ -56,12 +56,12 @@ export class Indice {
   constructor(
     private app: App,
     private modello: () => Modello,
-    /** Se questa data è già passata; senza calendario o senza un oggi, sì. */
+    /** Indica se la data è trascorsa; `true` in assenza di calendario o data corrente. */
     private passata: (data: string) => boolean = () => true,
-    /** La campagna che si gioca, e la sua data. */
+    /** Campagna attiva e relativa data. */
     private gioco: () => { campagna: string; oggi: string } = () => ({ campagna: "", oggi: "" }),
   ) {}
-  /** Cambia ogni volta che il mondo cambia: chi tiene da parte un conto sa quando rifarlo. */
+  /** Versione dell'indice, usata per invalidare le cache. */
   lettura = 0;
   scaduto() {
     this.lettura++;
@@ -69,8 +69,8 @@ export class Indice {
   }
 
   /**
-   * L'ultima lettura buona di ogni nota. Appena una nota è scritta, e finché non l'ha riletta, Obsidian risponde che non la
-   * conosce: senza questa la sua scheda sparirebbe per un attimo, portandosi via il cursore di chi sta scrivendo.
+   * Ultime proprietà valide di ogni nota. Dopo una scrittura la cache di Obsidian è temporaneamente vuota: senza questa
+   * copia la scheda verrebbe smontata, con perdita del cursore.
    */
   private lette = new WeakMap<TFile, Dati | undefined>();
   private leggi() {
@@ -79,7 +79,7 @@ export class Indice {
     const note = new Map<string, Nota>();
     for (const file of this.app.vault.getMarkdownFiles()) {
       if (file.path.startsWith("_gdr/")) continue;
-      // La copia di un conflitto direbbe due volte la stessa persona: si risolve dalla gestione.
+      // Le copie in conflitto sono escluse e gestite separatamente.
       if (originaleDi(file.path, (x) => !!this.app.vault.getFileByPath(x))) continue;
       const letta = this.app.metadataCache.getFileCache(file);
       const fm = letta ? letta.frontmatter : this.lette.get(file);
@@ -98,7 +98,7 @@ export class Indice {
       }
     return (this.memoria = { note, entranti, campagna });
   }
-  /** Su ogni nota, quello che ne dice la campagna che si gioca. Senza campagne non cambia niente. */
+  /** Applica alle note i valori della campagna attiva. */
   private sovrapponi(note: Map<string, Nota>): Nota | null {
     const { campagna, oggi } = this.gioco();
     const tutte = [...note.values()].filter((n) => n.tipo === "campagna");
@@ -125,11 +125,11 @@ export class Indice {
         delete n.fm.stato;
       }
     }
-    // La data della campagna che si gioca la sa il plugin: la nota ne tiene una copia.
+    // La data corrente è gestita dal plugin; la nota della campagna ne conserva una copia.
     if (scelta && oggi) scelta.fm = { ...scelta.fm, oggi };
     return scelta ?? null;
   }
-  /** La campagna che si gioca; null se il mondo non ne ha. */
+  /** Campagna attiva; `null` se assente. */
   campagna(): Nota | null {
     return this.leggi().campagna;
   }
@@ -156,7 +156,7 @@ export class Indice {
   }
 
   private usatiDi: { per: unknown; campi: Map<string, Set<string>> } = { per: null, campi: new Map() };
-  /** I campi che almeno una nota di questo tipo ha scritto: sono quelli che a questo mondo servono. */
+  /** Campi compilati in almeno una nota del tipo. */
   usati(tipo: IdTipo): ReadonlySet<string> {
     const per = this.leggi();
     if (this.usatiDi.per !== per) this.usatiDi = { per, campi: new Map() };
@@ -167,13 +167,13 @@ export class Indice {
     return ora;
   }
 
-  /** Quante lettere ha il testo di una nota, senza proprietà né blocchi: Obsidian lo sa già, non si rilegge il file. */
+  /** Lunghezza del testo, esclusi proprietà e blocchi, ricavata dalla cache senza leggere il file. */
   lettere(n: Nota): number {
     return (this.app.metadataCache.getFileCache(n.file)?.sections ?? [])
       .filter((s) => !["yaml", "code"].includes(s.type))
       .reduce((somma, s) => somma + s.position.end.offset - s.position.start.offset, 0);
   }
-  /** A che punto è una voce. */
+  /** Livello di completamento di una voce. */
   stadio(n: Nota): Stadio {
     const tipo = this.modello().tipi.find((t) => t.id === n.tipo),
       prima = tipo ? campoFrase(tipo) : "",
@@ -183,11 +183,11 @@ export class Indice {
       frase: testo(n.fm[prima]) !== "",
       risposte: domande.filter((d) => d.campo !== prima && (testo(n.fm[d.campo]) || lista(n.fm[d.campo]).length))
         .length,
-      // Il mondo non ha legami suoi: gli appartiene tutto.
+      // Il mondo non ha relazioni proprie.
       legami: tipo?.uno ? this.tutte().length : this.legami(n).length,
     });
   }
-  /** La riga che presenta una nota negli elenchi. */
+  /** Riga descrittiva negli elenchi. */
   frase(n: Nota): string {
     const tipo = this.modello().tipi.find((t) => t.id === n.tipo);
     for (const k of [tipo ? campoFrase(tipo) : "", "ruolo", "genere"]) {
@@ -197,7 +197,7 @@ export class Indice {
     }
     return "";
   }
-  /** Le voci rimaste a un abbozzo, prima quelle a cui altre note sono più legate. */
+  /** Voci incomplete, ordinate per numero di relazioni. */
   abbozzi(): Nota[] {
     const voci = new Set(
       this.modello()
@@ -207,7 +207,7 @@ export class Indice {
     return (
       this.tutte()
         .filter((n) => voci.has(n.tipo) && !n.altrui && (n.tipo !== "campagna" || n === this.campagna()))
-        // Chi sono i giocanti lo racconta chi li gioca.
+        // I personaggi giocanti sono esclusi.
         .filter((n) => n.fm.genere !== "giocante")
         .filter((n) => this.stadio(n) === "abbozzo" && !nonCePiu(n.fm.stato))
         .map((n) => ({ n, peso: n.tipo === "mondo" ? Infinity : this.legami(n).length }))
@@ -215,7 +215,7 @@ export class Indice {
         .map((x) => x.n)
     );
   }
-  /** Le note che hanno tutte queste parole nel testo o nella scheda. */
+  /** Note che contengono tutte le parole cercate nel testo o nella scheda. */
   async cercaNelTesto(q: string, quante = 30): Promise<Trovata[]> {
     if (q.trim().length < 3) return [];
     const out: Trovata[] = [];
@@ -226,7 +226,7 @@ export class Indice {
     }
     return out;
   }
-  /** Le note che questa nomina nel testo senza un link, e che non cita già altrove. */
+  /** Note nominate nel testo senza collegamento e non citate altrove nella stessa nota. */
   async nominate(n: Nota): Promise<{ nota: Nota; nome: string }[]> {
     const t = await this.app.vault.cachedRead(n.file);
     const citate = new Set(Object.keys(this.app.metadataCache.resolvedLinks[n.file.path] ?? {}));
@@ -248,7 +248,7 @@ export class Indice {
   nota(path: string): Nota | null {
     return this.leggi().note.get(path) ?? null;
   }
-  /** Le note che hanno queste parole nel nome o in un soprannome (`aliases`), prima quelle che cominciano così. */
+  /** Note che contengono le parole nel nome o negli `aliases`, con priorità alle corrispondenze iniziali. */
   cerca(q: string, tipi?: Set<string>): Nota[] {
     const c = piano(q);
     const parole = c.split(/\s+/).filter(Boolean);
@@ -257,13 +257,13 @@ export class Indice {
       if (tipi && !tipi.has(n.tipo)) continue;
       const nomi = [n.nome, ...lista(n.fm.aliases).map(testo)].map(piano);
       const i = nomi.findIndex((x) => parole.every((p) => x.includes(p)));
-      // Le sessioni portano il nome della campagna: in fondo, o coprirebbero tutto il resto.
+      // Le sessioni sono in fondo, perché contengono il nome della campagna.
       const dopo = n.tipo === "sessione" || n.tipo === "scontro" ? 3 : 0;
       if (i >= 0) out.push([nomi.some((x) => x === c) ? 0 : dopo + (nomi.some((x) => x.startsWith(c)) ? 1 : 2), n]);
     }
     return out.sort((a, b) => a[0] - b[0] || perNome(a[1], b[1])).map(([, n]) => n);
   }
-  /** Chi s'intende con un nome scritto a metà: «Tullia» è Tullia Ferro, se è l'unica. Si va a parole intere. */
+  /** Risolve un nome parziale se la corrispondenza è unica, per parole intere: «Tullia» per Tullia Ferro. */
   intesa(q: string, tipi: Set<IdTipo>): Nota | undefined {
     const parole = (t: string) =>
         piano(t)
@@ -273,11 +273,11 @@ export class Indice {
       sue = this.cerca(q, tipi).filter((n) => scritte.length && scritte.every((x) => parole(n.nome).includes(x)));
     return sue.find((n) => piano(n.nome) === piano(q.trim())) ?? (sue.length === 1 ? sue[0] : undefined);
   }
-  /** La nota del mondo, se qualcuno l'ha scritta. */
+  /** Nota del mondo, se presente. */
   mondo(): Nota | null {
     return this.diTipo("mondo")[0] ?? null;
   }
-  /** Come `diTipo`, senza quello che è di altre campagne. */
+  /** Come `diTipo`, escluse le note di altre campagne. */
   alTavolo(tipo: IdTipo): Nota[] {
     return this.diTipo(tipo).filter((n) => !n.altrui);
   }
@@ -291,7 +291,7 @@ export class Indice {
       .slice(0, quante);
   }
 
-  /** I legami di una nota: i suoi e quelli che altre note hanno verso di lei. Un legame simmetrico scritto da entrambe compare una volta. */
+  /** Relazioni della nota nelle due direzioni. Quelle simmetriche indicate da entrambe compaiono una sola volta. */
   legami(n: Nota): Legame[] {
     const { note, entranti } = this.leggi(),
       miei = this.uscenti(n, note);
@@ -300,7 +300,7 @@ export class Indice {
     return [...miei, ...(entranti.get(n.file.path) ?? []).filter((l) => !visti.has(chiave(l)))];
   }
 
-  /** Le note che si raggiungono seguendo questa relazione, dalla più vicina: il molo, poi il porto, poi la città. */
+  /** Note raggiungibili percorrendo la relazione, dalla più vicina. */
   catena(n: Nota, r: Relazione): Nota[] {
     const { note } = this.leggi(),
       out: Nota[] = [];
@@ -315,11 +315,11 @@ export class Indice {
     return out;
   }
 
-  /** Le note citate nel testo che non hanno ancora una relazione con questa. */
+  /** Note citate nel testo e prive di relazione. */
   citate(n: Nota): Nota[] {
     const legate = new Set(this.legami(n).map((l) => l.altra?.file.path)),
       out = new Map<string, Nota>();
-    // Anche i link dentro una frase della scheda, che Obsidian non conta.
+    // Comprende i collegamenti interni ai valori delle proprietà, non indicizzati da Obsidian.
     const nellaScheda = JSON.stringify(n.fm).match(/\[\[[^\]]+\]\]/g) ?? [];
     const nelTesto = (this.app.metadataCache.getFileCache(n.file)?.links ?? []).map((l) => `[[${l.link}]]`);
     for (const l of [...nelTesto, ...nellaScheda]) {
@@ -330,17 +330,18 @@ export class Indice {
     return [...out.values()];
   }
 
-  /** I nomi citati che non hanno una nota, dal più citato. */
+  /** Nomi citati privi di nota, per numero di citazioni. */
   daScrivere(): { nome: string; volte: number }[] {
     const conta = new Map<string, number>(),
       { note } = this.leggi();
     for (const [da, verso] of Object.entries(this.app.metadataCache.unresolvedLinks)) {
       if (!note.has(da)) continue;
-      // «[[Magda]] mente, nella [[Casa]]» per Obsidian è un link solo: i due nomi si contano più sotto.
+      // Obsidian interpreta «[[Magda]] mente, nella [[Casa]]» come un unico collegamento; i due nomi sono conteggiati
+      // più avanti.
       for (const [nome, n] of Object.entries(verso))
         if (nome && !nome.includes("]]")) conta.set(nome, (conta.get(nome) ?? 0) + n);
     }
-    // Una scheda può citare un nome dentro una frase: Obsidian quei link non li conta.
+    // I collegamenti interni a una frase nelle proprietà non sono indicizzati da Obsidian.
     for (const n of note.values())
       for (const l of new Set(JSON.stringify(n.fm).match(/\[\[[^\]]+\]\]/g) ?? [])) {
         const nome = destinazione(l);
@@ -350,7 +351,7 @@ export class Indice {
     return [...conta].map(([nome, volte]) => ({ nome, volte })).sort((a, b) => b.volte - a.volte || perNome(a, b));
   }
 
-  /** Le note con un orologio, prima quelle più vicine alla fine. */
+  /** Note con un orologio, dalle più vicine al completamento. */
   orologi(): { nota: Nota; orologio: Orologio }[] {
     const possono = new Set(
       this.modello()
@@ -365,7 +366,7 @@ export class Indice {
       })
       .sort((a, b) => b.orologio.passi / b.orologio.totali - a.orologio.passi / a.orologio.totali);
   }
-  /** Gli indizi che una frase cita, contati una volta ciascuno. */
+  /** Indizi citati in un testo, senza ripetizioni. */
   indiziIn(frase: string, da: string): Nota[] {
     const trovati = citati(frase).flatMap((l) => {
       const f = this.app.metadataCache.getFirstLinkpathDest(destinazione(l), da),
@@ -374,7 +375,7 @@ export class Indice {
     });
     return [...new Set(trovati)];
   }
-  /** Che cosa manca al mondo per poterci giocare. */
+  /** Informazioni mancanti per iniziare a giocare. */
   daCompletare(senzaNumeri: (n: Nota) => boolean = () => false, isolate: (n: Nota) => number = () => 0) {
     const orologi = new Map(this.orologi().map((x) => [x.nota.file.path, x.orologio]));
     return lacune(
@@ -394,13 +395,15 @@ export class Indice {
         })),
     );
   }
-  /** I personaggi dei giocatori. */
+  /** Personaggi giocanti. */
   gruppo(): Nota[] {
     return this.alTavolo("personaggio")
       .filter((n) => n.fm.genere === "giocante")
       .sort(perNome);
   }
-  /** Chi ha un atteggiamento verso il gruppo, dal più ostile. Chi è neutrale o morto non è una notizia. */
+  /**
+   * Note con un atteggiamento verso il gruppo, dal più ostile. Sono escluse quelle neutrali o in uno stato definitivo.
+   */
   versoIlGruppo(): { come: string; note: Nota[] }[] {
     const scelta = this.modello()
       .tipi.find((t) => t.id === "personaggio")
@@ -413,7 +416,7 @@ export class Indice {
       }))
       .filter((x) => x.note.length > 0);
   }
-  /** Le note che stanno nel tempo: il loro tipo ha una proprietà che dice quando. */
+  /** Note con una data, secondo la proprietà prevista dal tipo. */
   nelTempo(): (Nota & { data: string; scade: boolean; anni: number })[] {
     const quando = new Map(this.modello().tipi.map((t) => [t.id, t.data]));
     return this.tutte().flatMap((n) => {

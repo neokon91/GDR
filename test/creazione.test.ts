@@ -27,7 +27,7 @@ const voce = (nome: string, genere: string) => voci.find((v) => v.nome === nome 
 test("i tre metodi: serie pronta, 27 punti, quattro dadi e si toglie il più basso", () => {
   assert.deepEqual(metodi(c), ["serie", "punti", "tiro"]);
   assert.equal(restano(c, compra(c)), 27);
-  // La serie pronta costa esattamente i punti a disposizione.
+  // La serie predefinita ha lo stesso costo dei punti disponibili.
   assert.equal(restano(c, distribuisci(c, c.serie)), 0);
   assert.equal(restano(c, { ...compra(c), forza: 16 }), null);
   const t = tiraPunteggi(c, () => 0.99);
@@ -86,7 +86,7 @@ test("un guerriero nano soldato di 1º livello", { skip: !voci.length }, () => {
     }),
   );
   assert.deepEqual([d.forza, d.costituzione, d.destrezza], [17, 14, 14]);
-  // Dado vita 10, +2 di Costituzione, +1 della specie.
+  // Dado vita d10, +2 di Costituzione, +1 della specie.
   assert.deepEqual([d.pf_max, d.pf, d.ca, d.bc, d.iniziativa], [13, 13, 12, 2, 2]);
   assert.deepEqual(d.tiri_salvezza, { Forza: 5, Costituzione: 4 });
   assert.deepEqual(Object.keys(d.abilita as object), ["Atletica", "Intimidire", "Percezione", "Storia"]);

@@ -5,12 +5,12 @@
 import { isMap, isScalar, parseDocument } from "yaml";
 import { lista, pieno, type Dati } from "./valori";
 
-/** I nomi che i programmi di sincronizzazione danno alle copie: Syncthing, Obsidian Sync, Dropbox, Nextcloud. */
+/** Suffissi delle copie in conflitto di Syncthing, Obsidian Sync, Dropbox e Nextcloud. */
 const COPIE = [
   /^(.+)\.sync-conflict-\d{8}-\d{6}(?:-\w+)?$/i,
   /^(.+?) ?\([^()]*(?:conflicted copy|copia in conflitto|conflitto)[^()]*\)$/i,
 ];
-/** La nota di cui questa è una copia in conflitto, se quella nota c'è ancora. */
+/** Nota originale di una copia in conflitto, se ancora presente. */
 export function originaleDi(path: string, esiste: (path: string) => boolean): string {
   const m = /^(.*\/)?([^/]+)\.md$/.exec(path);
   if (!m) return "";
@@ -23,7 +23,7 @@ export function originaleDi(path: string, esiste: (path: string) => boolean): st
   return "";
 }
 
-/** Le proprietà scritte in testa a una nota, e il testo dopo. `null` se non cominciano, o non finiscono. */
+/** Separa proprietà e testo. `null` se il blocco iniziale è assente o non chiuso. */
 export function dividi(nota: string): { proprieta: string; corpo: string } | null {
   const m = /^---\r?\n([\s\S]*?)(?:^|\n)---[ \t]*(?:\r?\n|$)/.exec(nota);
   return m ? { proprieta: m[1]!, corpo: nota.slice(m[0].length) } : null;
@@ -40,12 +40,12 @@ const MOTIVI: Record<string, string> = {
   BAD_SCALAR_START: "un valore comincia con un simbolo riservato e va scritto fra virgolette",
   MULTILINE_IMPLICIT_KEY: "una proprietà va a capo prima dei due punti",
 };
-/** Perché le proprietà di una nota del mondo non si leggono; `null` se vanno bene o se non è una nota nostra. */
+/** Motivo per cui le proprietà non sono leggibili; `null` se sono valide o se la nota non appartiene al mondo. */
 export function guasto(nota: string): Guasto | null {
   if (!/^---\r?\n/.test(nota)) return null;
   const divisa = dividi(nota);
   if (!divisa) {
-    // Senza la riga che chiude, tutto il testo sembra una proprietà.
+    // Senza la riga di chiusura l'intero testo è interpretato come proprietà.
     return /^tipo:/m.test(nota) ? { riga: 1, motivo: "manca la riga «---» che chiude le proprietà" } : null;
   }
   const { proprieta } = divisa;
@@ -60,11 +60,11 @@ export function guasto(nota: string): Guasto | null {
   return isMap(doc.contents) ? null : { riga: 2, motivo: "le proprietà non hanno la forma «nome: valore»" };
 }
 
-/** Un valore messo fra virgolette. */
+/** Racchiude un valore tra virgolette. */
 const fraVirgolette = (v: string) => JSON.stringify(v.replace(/^["'](?=[^"']*$)/, "").replace(/(^[^"']*)["']$/, "$1"));
 /**
- * Le proprietà corrette, quando la correzione è una sola: tabulazioni nei rientri, e un valore da mettere fra virgolette.
- * `null` se non basta: allora decide chi legge.
+ * Corregge le proprietà quando la soluzione è univoca: tabulazioni nei rientri o virgolette mancanti. `null` negli
+ * altri casi.
  */
 export function correggi(nota: string): string | null {
   if (!guasto(nota)) return null;
@@ -81,7 +81,7 @@ export function correggi(nota: string): string | null {
     const fatta = chiude(righe);
     if (fatta) return fatta;
     const g = guasto(`---\n${righe.join("\n")}\n---\n`);
-    // Una virgoletta mai chiusa si vede solo in fondo: si cerca dove comincia. Il resto, qui o sulla riga prima.
+    // Una virgoletta non chiusa è segnalata alla fine del blocco e richiede la ricerca del suo inizio.
     const aperta = righe.findIndex((r) => /(?:: |^\s*- )(["'])(?:(?!\1).)*$/.test(r));
     if (aperta >= 0) {
       righe[aperta] = righe[aperta]!.replace(
@@ -90,7 +90,7 @@ export function correggi(nota: string): string | null {
       );
       continue;
     }
-    // L'errore si vede a volte sulla riga dopo quella che lo causa.
+    // L'errore può essere segnalato sulla riga successiva a quella che lo causa.
     const dove = g
       ? [g.riga - 2, g.riga - 3].find((i) => /^\s*(?:- |[^\s:#-][^:]*: )\S/.test(righe[i] ?? ""))
       : undefined;
@@ -103,25 +103,25 @@ export function correggi(nota: string): string | null {
   return null;
 }
 
-/** Due versioni non unite, come le lascia git: tiene la prima o la seconda di ogni punto, nelle proprietà e nel testo. */
+/** Risolve i conflitti in formato git scegliendo la prima o la seconda versione di ogni sezione. */
 export const scegliVersione = (nota: string, seconda: boolean): string =>
   nota.replace(/^<{7}[^\n]*\n([\s\S]*?)^={7}[^\n]*\n([\s\S]*?)^>{7}[^\n]*(?:\n|$)/gm, (_, a: string, b: string) =>
     seconda ? b : a,
   );
 
-/** Altre righe in fondo al testo: prima dei legami, che chiudono la nota. */
+/** Aggiunge righe in fondo al testo, prima del blocco dei collegamenti. */
 export function inFondo(nota: string, righe: string[]): string {
   const i = nota.lastIndexOf("\n```gdr-legami"),
     testa = (i < 0 ? nota : nota.slice(0, i)).trimEnd();
   return `${testa}\n\n${righe.join("\n")}\n${i < 0 ? "" : nota.slice(i)}`;
 }
 
-/** Le righe del testo che stanno solo nella seconda versione, nell'ordine in cui sono scritte. */
+/** Righe presenti solo nella seconda versione, nell'ordine originale. */
 export function soloIn(prima: string, dopo: string): string[] {
   const gia = new Set(prima.split("\n").map((r) => r.trim()));
   return dopo.split("\n").filter((r) => r.trim() && !gia.has(r.trim()));
 }
-/** Due versioni di una proprietà in una: quello che manca si aggiunge, un elenco li tiene tutti. */
+/** Unisce due versioni di una proprietà: integra i valori mancanti e concatena gli elenchi. */
 export function unisci(qui: unknown, la: unknown): unknown {
   if (!pieno(qui)) return la;
   if (Array.isArray(qui) && Array.isArray(la)) {

@@ -11,12 +11,12 @@ export function MosseProposte(props: {
   path: string;
   vicine: Nota[];
   lontane: Nota[];
-  /** Se in questa sessione qualche mossa è già stata confermata. */
+  /** Indica se nella sessione sono già state confermate mosse. */
   fatto: boolean;
 }) {
   const { p, path, vicine, lontane, fatto } = props;
   const [ora, setOra] = useState((p.schermo.mosse.get(path) as Proposta[] | undefined) ?? null);
-  // Confermare riscrive il blocco, e Obsidian lo ridisegna da capo: le altre proposte si tengono fuori.
+  // Le proposte sono conservate all'esterno del componente, ricostruito a ogni conferma.
   const metti = (x: Proposta[]) => {
     p.schermo.mosse.set(path, x);
     setOra(x);

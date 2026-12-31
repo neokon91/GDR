@@ -12,7 +12,7 @@ export type NotaPacco = { tipo: string; nome: string; testo: string };
 export type Figura = { nome: string; dati: string };
 export type Pacco = { nome: string; gioco: string; note: NotaPacco[]; immagini: Figura[] };
 
-/** Quello che è successo a un gruppo, o che lega la nota al vault da cui parte. */
+/** Proprietà escluse dall'esportazione: dati del gruppo e riferimenti al vault di origine. */
 const RESTA = new Set<string>([
   ...DEL_GRUPPO,
   ...Object.values(LISTE),
@@ -22,7 +22,7 @@ const RESTA = new Set<string>([
 const DEL_VIAGGIO = ["gruppi", "visti", "qui", "ore", "strada", "passo"];
 
 const FM = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-/** Una riga spuntata torna da fare, un avanzamento torna a zero. */
+/** Reimposta spunte e avanzamenti. */
 const daCapo = (v: unknown): unknown =>
   Array.isArray(v)
     ? lista(v).map((x) =>
@@ -31,8 +31,8 @@ const daCapo = (v: unknown): unknown =>
     : v;
 
 /**
- * Una nota pronta a partire. `dove` dice come si chiama dall'altra parte la cosa a cui porta un link, o null se non parte:
- * allora nelle relazioni il legame si toglie, e nel testo resta il nome.
+ * Prepara una nota per l'esportazione. `dove` restituisce il nuovo nome della destinazione di un collegamento, o `null`
+ * se non è inclusa: in tal caso la relazione è rimossa e nel testo resta il solo nome.
  */
 export function prepara(
   tipo: string,
@@ -78,7 +78,7 @@ export function prepara(
   doc.contents = doc.createNode(out) as never;
   return `---\n${doc.toString({ lineWidth: 0 })}---\n${senzaViaggio(parti(corpo))}`;
 }
-/** La mappa a esagoni parte senza quello che un gruppo ha esplorato. */
+/** Rimuove dalle mappe a esagoni l'esplorazione del gruppo. */
 const senzaViaggio = (corpo: string): string =>
   corpo.replace(/^(```gdr-esagoni[^\n]*\n)([\s\S]*?)(^```)/m, (tutto, apre: string, dentro: string, chiude: string) => {
     const d = parseDocument(dentro);
@@ -90,10 +90,10 @@ const senzaViaggio = (corpo: string): string =>
 export const scriviPacco = (p: Pacco): string =>
   JSON.stringify({ formato: "gdr-avventura", versione: 1, ...p }, null, 1);
 
-/** Un nome di file che non può nascondersi né uscire dalla sua cartella. */
+/** Nome di file privo di percorsi e non nascosto. */
 const pulito = (nome: string) => nomeFile(nome).replace(/^[.\s]+/, "");
 export const ePacco = (json: string): boolean => /^\s*\{\s*"formato"\s*:\s*"gdr-avventura"/.test(json);
-/** Legge un pacco; lancia un errore leggibile se non lo è. I nomi si ripuliscono: niente cartelle, niente file nascosti. */
+/** Legge un pacchetto; genera un errore descrittivo se non è valido. I nomi dei file sono normalizzati. */
 export function leggiPacco(json: string, tipi: ReadonlySet<string>): Pacco & { sconosciute: number } {
   let g: Dati;
   try {
@@ -129,7 +129,9 @@ export function leggiPacco(json: string, tipi: ReadonlySet<string>): Pacco & { s
   };
 }
 
-/** Una nota arrivata: i link seguono i nomi nuovi, e le proprietà del vault di qui prendono il posto delle sue. */
+/**
+ * Prepara una nota importata: aggiorna i collegamenti ai nuovi nomi e applica le proprietà del vault di destinazione.
+ */
 export function accogli(nota: string, nomi: ReadonlyMap<string, string>, qui: Dati): string {
   const cambia = (l: string) => nomi.get(l.toLowerCase()) ?? null,
     m = FM.exec(nota);
@@ -137,7 +139,7 @@ export function accogli(nota: string, nomi: ReadonlyMap<string, string>, qui: Da
   const fm = cambiaValore({ ...oggetto(parseDocument(m[1]!).toJS()), ...qui }, cambia),
     doc = parseDocument("{}");
   doc.contents = doc.createNode(fm) as never;
-  // Prima i blocchi, dove uno YAML va riscritto; poi la prosa.
+  // Elabora prima i blocchi YAML, poi il testo.
   const corpo = cambiaBlocchi(nota.slice(m[0].length), cambia).replace(
     /\[\[([^\]|#]+)([^\]]*)\]\]/g,
     (tutto, l: string, resto: string) => (cambia(l.trim()) ? `[[${cambia(l.trim())}${resto}]]` : tutto),

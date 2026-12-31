@@ -10,13 +10,13 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 export type Traccia = {
   id: string;
   nome: string;
-  /** Di ognuno dei giocanti, o una sola per tutti. */
+  /** Una traccia per ogni personaggio, o una comune al gruppo. */
   del: "giocante" | "gruppo";
   massimo: number;
-  /** Ognuno ha il suo massimo, scritto nella sua nota. */
+  /** Il massimo è definito nella nota di ciascun personaggio. */
   suo: boolean;
   parte: number;
-  /** Comincia piena e si consuma: le soglie contano scendendo. */
+  /** Traccia decrescente: parte dal massimo e le soglie si applicano scendendo. */
   scende: boolean;
   soglie: { a: number; testo: string }[];
 };
@@ -25,11 +25,11 @@ export type Aggiunta = {
   nome: string;
   descrizione: string;
   tracce: Traccia[];
-  /** Da farsi a voce alla fine di ogni sessione. */
+  /** Domande di fine sessione. */
   domande: string[];
-  /** Che cosa dà ogni sì. */
+  /** Effetto di ogni risposta affermativa. */
   premio: string;
-  /** La sua traccia che sale di uno per ogni sì. */
+  /** Traccia incrementata di uno per ogni risposta affermativa. */
   vale: string;
 };
 const ID = /^[a-z][a-z0-9_]*$/;
@@ -104,17 +104,17 @@ export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiu
   };
 }
 
-/** A che punto è una traccia in questa nota, e che cosa comporta. */
+/** Stato di una traccia nella nota ed effetti attivi. */
 export function stato(t: Traccia, fm: Dati): { ora: number; massimo: number; pesa: string } {
   const sue = oggetto(fm.tracce),
     massimo = Math.max(1, (t.suo && numero(sue[`${t.id}_max`])) || t.massimo),
-    // Chi ha un massimo suo comincia da quello, se la traccia parte piena.
+    // Con un massimo individuale, la traccia decrescente parte da quel valore.
     parte = t.scende && t.parte === t.massimo ? massimo : Math.min(t.parte, massimo),
     ora = Math.max(0, Math.min(massimo, numero(sue[t.id]) ?? parte)),
     soglia = t.scende ? t.soglie.find((s) => ora <= s.a) : t.soglie.filter((s) => ora >= s.a).at(-1);
   return { ora, massimo, pesa: soglia?.testo ?? "" };
 }
-/** Scrive un valore, o lo toglie. Una nota senza più tracce torna com'era. */
+/** Imposta o rimuove un valore. In assenza di tracce la proprietà viene eliminata. */
 export function segna(fm: Dati, chiave: string, n: number | null): void {
   const sue = { ...oggetto(fm.tracce) };
   if (n === null) delete sue[chiave];
@@ -123,13 +123,13 @@ export function segna(fm: Dati, chiave: string, n: number | null): void {
   else delete fm.tracce;
 }
 
-/** Una regola con una sola traccia, da poche risposte. */
+/** Costruisce una regola con una sola traccia. */
 export type BozzaAggiunta = {
   nome: string;
   del: Traccia["del"];
   massimo: string;
   scende: boolean;
-  /** Una per riga: «6: si vede da fuori». */
+  /** Una soglia per riga: «6: si vede da fuori». */
   soglie: string;
 };
 export function scriviAggiunta(b: BozzaAggiunta, id: string): string {

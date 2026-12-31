@@ -2,10 +2,10 @@
 import { esc, html } from "./sito";
 
 export type Scheda = { titolo: string; riga: string; testo: string };
-/** Ogni sezione comincia una metà nuova solo se serve: il testo scorre, e una voce non si spezza finché ci sta. */
+/** Ogni sezione inizia una nuova pagina solo se necessario; le voci non sono divise quando possibile. */
 export type Sezione = { titolo: string; schede: Scheda[] };
 
-/** I titoletti vanno sulla riga del loro testo, come nei manuali: `### Danni` o `**Danni**`, e a capo quello che dice. */
+/** I titoletti (`### Danni`, `**Danni**`) sono posti sulla riga del testo, come nei manuali. */
 export const compatto = (t: string): string =>
   t.replace(
     /^(?:#{1,6} +(.+?)|\*\*([^*\n]+)\*\*) *\n+(?=[^\s#|>*+\-\d])/gm,

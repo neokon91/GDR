@@ -17,5 +17,5 @@ export const PRONTI: Spunti = Object.fromEntries(
 );
 const TUTTI = [TAVOLO, LUOGHI, TRAMA, MONDO, NOMI].flatMap((y) => leggiGeneratori(y, PRONTI));
 export const GENERATORI: Generatore[] = TUTTI.filter((g) => g.nome);
-/** Nomi di persona, per quando nessuna cultura ne ha di suoi. */
+/** Nomi di persona predefiniti, in assenza di quelli di una cultura. */
 export const NOMI_PRONTI: string[] = TUTTI.find((g) => g.id === "nomi")!.colonne.nome!;

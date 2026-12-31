@@ -34,9 +34,9 @@ const VUOTO: Record<Campo["tipo"], unknown> = {
   coppie: {},
   voci: [],
 };
-/** Dicono che cos'è la nota, prima di ogni tema. */
+/** Campi identificativi, precedenti alle sezioni. */
 const IN_TESTA = ["genere", "in_breve"];
-/** Che cos'è un campo, detto a chi lo sta cercando fra gli altri: la sua sezione, se è riservato, un esempio. */
+/** Descrizione di un campo nella ricerca: sezione, riservatezza, esempio. */
 export const sottoCampo = (tipo: Tipo, c: Campo) =>
   [
     tipo.sezioni.find((a) => a.campi.includes(c.chiave))?.titolo,
@@ -46,9 +46,8 @@ export const sottoCampo = (tipo: Tipo, c: Campo) =>
     .filter(Boolean)
     .join(" · ");
 /**
- * I campi di una nota, divisi per sezione: quelli di base del suo genere, anche vuoti, e quelli già scritti. Gli altri
- * stanno sotto la loro sezione, chiamati per nome. Un campo scritto resta in vista anche se
- * il genere cambia: non si perde niente di nascosto.
+ * Campi di una nota per sezione: quelli di base del genere, anche vuoti, e quelli compilati. Gli altri sono elencati
+ * per nome. I campi compilati restano visibili dopo un cambio di genere.
  */
 export function Campi({
   p,
@@ -61,16 +60,16 @@ export function Campi({
   nota: Nota;
   tipo: Tipo;
   children?: ComponentChildren;
-  /** La linguetta aperta; `null` è la Panoramica, niente vuol dire che questa scheda non ha linguette. */
+  /** Linguetta attiva: `null` per la Panoramica, assente se la scheda non ha linguette. */
   parte?: Linguetta | null;
 }) {
   const { fm, file } = nota;
   const che = cheCose(tipo.campi, fm);
   const base = (c: Campo) => diBase(c, che);
-  // In Panoramica solo l'essenziale; in una linguetta tutto quello che riguarda il suo tema, anche vuoto.
+  // In Panoramica i campi essenziali, nelle linguette tutti quelli della sezione.
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const dentro = new Set(tipo.sezioni.flatMap((x) => (parte?.sezioni.includes(x.titolo) ? x.campi : [])));
-  // Delle sezioni di una linguetta, i campi che qui si usano: gli altri si leggono per nome sotto la loro sezione.
+  // Campi in uso nelle sezioni della linguetta; gli altri sono elencati per nome.
   const consueti = new Set(
     tipo.sezioni.flatMap((x) =>
       parte?.sezioni.includes(x.titolo)
@@ -96,14 +95,14 @@ export function Campi({
     visti.filter((c) => !testa.includes(c)),
     tipo.sezioni.length ? "Altri dettagli" : "",
   );
-  // Un campo di base vuoto si vede comunque: nella nota non serve.
+  // I campi di base sono visibili anche se vuoti.
   const fisso = (c: Campo) => (parte ? consueti.has(c) : base(c));
   const scrivi = (c: Campo, v: unknown) => void p.note.scriviCampo(nota, c, v, !fisso(c));
   const aggiungi = (c: Campo) => {
     p.schermo.fuoco = file.path + c.chiave;
     scrivi(c, VUOTO[c.tipo]);
   };
-  /** Il campo appena aggiunto aspetta di essere scritto: il cursore è già lì. */
+  /** Un campo appena aggiunto riceve il cursore. */
   const appenaNato = (c: Campo) => (el: HTMLElement | null) => {
     if (!el?.isShown() || p.schermo.fuoco !== file.path + c.chiave) return;
     p.schermo.fuoco = "";
@@ -156,7 +155,7 @@ export function Campi({
       </dd>
     </div>
   );
-  // Le sezioni in cui non c'è ancora niente: i loro campi si vedono per nome.
+  // Sezioni vuote, con i campi elencati per nome.
   const resto = perSezione(tipo, assenti).filter((x) => !sezioni.some((y) => y.titolo === x.titolo));
   return (
     <>

@@ -5,7 +5,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { LinkNota, Sezione } from "./comuni";
 
-/** Chi è morto, preso o sparito secondo quello che si è giocato: un clic lo scrive nella sua nota. */
+/** Personaggi il cui stato è cambiato secondo gli appunti, da confermare. */
 export function Sorti({ p, path, righe }: { p: Nucleo; path: string; righe: string[] }) {
   const sessione = p.indice.nota(path),
     avventura = sessione && p.avventure.di(sessione)?.file.path;
@@ -21,7 +21,7 @@ export function Sorti({ p, path, righe }: { p: Nucleo; path: string; righe: stri
       return [{ nota, campo, stato }];
     }),
   );
-  // L'ultima missione si è chiusa stasera: l'esito dell'avventura si scrive finché è fresco.
+  // Esito dell'avventura, richiesto alla conclusione dell'ultima missione.
   const daChiudere = p.avventure.inCorso().filter((a) => a.file.path === avventura && p.avventure.daChiudere(a));
   if (!trovate.length && !daChiudere.length) return null;
   return (

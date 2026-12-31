@@ -14,7 +14,7 @@ export class Dadi {
   constructor(private p: Nucleo) {}
 
   tira(formula: string, nome = "", condizione = "") {
-    // Un tiro che riesce o fallisce lo giudica il modulo: Atlas non dice il risultato a noi.
+    // L'esito è determinato dal modulo, perché Atlas non restituisce il risultato.
     if (!condizione && !conta(formula) && this.p.atlas.tira(formula, nome)) return;
     const t = tira(formula);
     if (!t) {
@@ -26,7 +26,7 @@ export class Dadi {
     new Notice(`${nome || formula}: ${t.totale}${diceEsito(esito)}\n${racconta(t)}`, 6000);
     this.p.avvisa();
   }
-  /** Un tiro letto coi gradi del gioco. `condizione`: `<= 55`, se si tira sotto un valore. */
+  /** Tiro interpretato con i gradi del gioco. `condizione`: `<= 55` per i tiri a non superare. */
   prova(formula: string, nome: string, condizione: string) {
     const gradi = this.p.config.modulo?.gradi,
       valore = numero(/-?\d+$/.exec(condizione)?.[0]) ?? null,
@@ -38,7 +38,7 @@ export class Dadi {
       : "";
     this.giudica(formula, nome, () => esito + quanti, t);
   }
-  /** Un tiro che ha un significato: lo dice chi lo chiede, dal totale e dai dadi usciti. */
+  /** Tiro con interpretazione fornita dal chiamante, in base al totale e ai singoli dadi. */
   giudica(formula: string, nome: string, dice: (totale: number, dadi: number[]) => string, gia?: Tiro) {
     const t = gia ?? tira(formula);
     if (!t) return;
@@ -50,7 +50,7 @@ export class Dadi {
     new Notice(`${nome}: ${detto}\n${racconta(t)} = ${t.totale}`, 8000);
     this.p.avvisa();
   }
-  /** `dado: 2d6+3` nel testo diventa un bottone. */
+  /** Converte `dado: 2d6+3` in un pulsante. */
   bottoni(el: HTMLElement) {
     for (const c of Array.from(el.querySelectorAll("code"))) {
       const f = /^dado:\s*(.+)$/i.exec(c.textContent ?? "")?.[1]?.trim();

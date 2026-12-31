@@ -20,7 +20,7 @@ import SEGRETO from "../../dati/modello/tipi/segreto.yaml";
 import SESSIONE from "../../dati/modello/tipi/sessione.yaml";
 import TABELLA from "../../dati/modello/tipi/tabella.yaml";
 
-/** L'ordine è quello in cui compaiono in «Crea» e nella Home. */
+/** Ordine di visualizzazione in «Crea» e nella Home. */
 const TIPI: Record<string, string> = {
   mondo: MONDO,
   luogo: LUOGO,

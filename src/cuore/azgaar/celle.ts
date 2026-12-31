@@ -9,9 +9,9 @@ export type Griglia = {
   punti: Punto[];
   bordo: Punto[];
   altezza: number[];
-  /** Quanto dista la costa: 1 è la prima terra, -1 il primo mare. */
+  /** Distanza dalla costa: 1 per la prima cella di terra, -1 per la prima di mare. */
   costa: number[];
-  /** Di che forma fa parte ogni punto, e quali sono laghi. */
+  /** Forma di appartenenza di ogni punto e individuazione dei laghi. */
   forma: number[];
   laghi: Set<number>;
   passo: number;
@@ -19,7 +19,7 @@ export type Griglia = {
 export type Celle = { p: Punto[]; altezza: number[] };
 export const MARE = 20;
 
-/** Chi confina con chi, nell'ordine in cui lo trova l'originale: da quell'ordine dipende il numero di ogni cella. */
+/** Adiacenze nell'ordine dell'algoritmo originale, da cui dipende la numerazione delle celle. */
 function vicini(punti: Punto[], bordo: Punto[]): { c: number[][]; orlo: boolean[] } {
   const tutti = punti.concat(bordo),
     { triangles, halfedges } = Delaunator.from(tutti),
@@ -42,11 +42,11 @@ function vicini(punti: Punto[], bordo: Punto[]): { c: number[][]; orlo: boolean[
 }
 const uno = (n: number) => Math.round(n * 10) / 10;
 
-/** Le celle, se tornano: il loro numero dev'essere quello che il file si aspetta. */
+/** Restituisce le celle solo se il numero coincide con quello atteso dal file. */
 export function celle(g: Griglia, attese: number): Celle | null {
   if (g.punti.length < 3) return null;
   const { c, orlo } = vicini(g.punti, g.bordo);
-  // Secondo la versione, i punti troppo vicini lungo la costa non si dividono, o non si ripetono.
+  // La suddivisione e la deduplicazione dei punti costieri dipendono dalla versione del file.
   for (const lontano of [1, 1.05, 0.95, 1.1, 0])
     for (const doppi of [false, true]) {
       const out: Celle = { p: [], altezza: [] },

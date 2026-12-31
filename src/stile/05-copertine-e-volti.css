@@ -1,4 +1,4 @@
-/* L'immagine sta dietro, e sfuma dove ci sono le scritte: si leggono con qualunque disegno e in tutti e due i temi. */
+/* Immagine di sfondo sfumata dietro il testo, per garantirne la leggibilità in entrambi i temi. */
 .gdr-home > header > .gdr-copertina {
   position: absolute;
   inset: 0;
@@ -32,7 +32,7 @@
   font-size: var(--font-ui-large);
   color: var(--text-normal);
 }
-/* In cima a un luogo: la sua pianta, i suoi esagoni, la sua mappa. */
+/* Copertina di un luogo: pianta, esagoni o mappa. */
 .gdr-scheda > .gdr-copertina {
   height: 11rem;
   margin: calc(-1 * var(--size-4-4)) calc(-1 * var(--size-4-4)) calc(-1 * var(--gdr-spazio));
@@ -45,7 +45,7 @@
   border-radius: 0;
 }
 
-/* Il volto di una nota: il ritratto, o il monogramma nel colore del suo tipo. */
+/* Ritratto della nota o monogramma nel colore del tipo. */
 .gdr-volto {
   position: relative;
   display: inline-grid;
@@ -116,7 +116,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Il volto dice già che cos'è: accanto, l'icona sarebbe la stessa cosa due volte. */
+/* Il ritratto identifica già il tipo: l'icona è omessa. */
 :is(.gdr-con-volto, .gdr-compagno) .gdr-link > .gdr-icona {
   display: none;
 }

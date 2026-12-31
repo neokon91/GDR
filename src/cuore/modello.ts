@@ -14,64 +14,64 @@ export type Campo = {
   chiave: string;
   etichetta: string;
   tipo: "testo" | "numero" | "si_no" | "scelta" | "scelte" | "lista" | "righe" | "coppie" | "voci";
-  /** Le scelte: che cosa si scrive nella nota, e come si legge. */
+  /** Opzioni: valore scritto nella nota ed etichetta mostrata. */
   opzioni: { valore: string; nome: string }[];
-  /** Le opzioni sono un aiuto: se ne può scrivere un'altra. */
+  /** Le opzioni sono suggerimenti: è ammesso un valore diverso. */
   libera: boolean;
   segreto: boolean;
-  /** Sta sotto questa chiave, insieme ad altri. */
+  /** Chiave che contiene il valore insieme ad altri. */
   gruppo: string;
-  /** Un esempio, mostrato finché è vuoto. */
+  /** Esempio mostrato quando il campo è vuoto. */
   aiuto: string;
-  /** Si vede subito, anche vuoto: sempre, o solo in questi generi. */
+  /** Visibile anche se vuoto: sempre, o solo per i generi indicati. */
   base: boolean | string[];
-  /** Solo per questi generi, o se questi sì sono spuntati; con `-` davanti, tranne. Nessuno vuol dire sempre. */
+  /** Generi o campi sì/no che attivano il campo; `-` indica un'esclusione. Un elenco vuoto non pone limiti. */
   per: string[];
-  /** Nei moduli: segue un campo del mondo, scritto `tipo.campo`. */
+  /** Nei moduli: campo del mondo collegato, nella forma `tipo.campo`. */
   da: string;
-  /** I due estremi, se le opzioni sono cinque gradini fra due opposti; altrimenti nessuno. */
+  /** Estremi della scala, per le opzioni ordinate su cinque livelli. */
   poli: string[];
-  /** È un asse: nella nota sta scritto il numero del gradino, da 1 a 5. */
+  /** Asse: nella nota è memorizzato il numero del livello, da 1 a 5. */
   asse: boolean;
-  /** Di un asse: gli stessi cinque valori con le parole di un genere. La gerarchia di un culto non è quella di una banda. */
+  /** Descrizioni dei livelli di un asse specifiche per genere. */
   generi: Record<string, { poli: string[]; gradi: string[] }>;
-  /** Nelle righe: che cosa sta davanti a ognuna. */
+  /** Segno iniziale delle righe. */
   segno: "spunta" | "passi" | "";
-  /** Lo mostra e lo scrive un pannello, non l'elenco dei campi. */
+  /** Pannello che gestisce il campo al posto dell'elenco. */
   pannello: string;
 };
-/** Com'è fatta la scheda di un tipo quando si legge: ogni cosa ha la forma di quello che è. */
+/** Struttura della scheda in lettura. */
 export type Forma = {
   immagine: "ritratto" | "stemma" | "fascia";
   colore: string;
-  /** Valori brevi, in fila. */
+  /** Valori brevi, in riga. */
   riga: string[];
-  /** Relazioni in cima; con `-` davanti, viste dall'altro capo. */
+  /** Relazioni in evidenza; con `-` sono inverse. */
   legami: string[];
-  /** Relazioni di cui la Panoramica mostra le note. */
+  /** Relazioni le cui note sono mostrate in Panoramica. */
   vista: string[];
-  /** Un campo da leggere ad alta voce. */
+  /** Campo in forma di citazione. */
   citazione: string;
-  /** Le carte in vista. */
+  /** Campi in riquadri. */
   forte: string[];
-  /** Le carte sono passi: uno porta all'altro. */
+  /** Riquadri in sequenza. */
   verso: boolean;
 };
-/** Un tema di una nota: i campi e le relazioni che ne parlano. Con `-` davanti, la relazione è vista dall'altro capo. */
+/** Sezione tematica: campi e relazioni. Con `-` la relazione è inversa. */
 export type Parte = { titolo: string; campi: string[]; relazioni: string[] };
-/** Una scheda interna: le sue sezioni, e i pezzi (assi, gioco, mappa) che ci stanno. */
+/** Linguetta: sezioni ed elementi aggiuntivi (assi, gioco, mappa). */
 export type Linguetta = { titolo: string; sezioni: string[]; pezzi: string[] };
 export type Genere = { nome: string; descrizione: string };
-/** Un nome per certi valori di più assi insieme, e la domanda che lasciano aperta. */
+/** Etichetta associata a una combinazione di assi, con la relativa domanda. */
 export type Profilo = {
   nome: string;
   se: { asse: string; verso: "<" | ">"; soglia: number }[];
   chiede: string;
   per: string[];
 };
-/** Una domanda che fa scrivere: la risposta è un campo. */
+/** Domanda iniziale la cui risposta compila un campo. */
 export type Domanda = { campo: string; domanda: string };
-/** Una nota che può nascere da questa, già collegata; `per`, solo da questi generi. */
+/** Nota collegata creabile dalla scheda; `per` limita i generi. */
 export type Partenza = {
   nome: string;
   tipo: IdTipo;
@@ -80,44 +80,44 @@ export type Partenza = {
   genere: string;
   per: string[];
 };
-/** Il campo che presenta una nota in una frase; niente, se quel tipo non ne ha uno. */
+/** Campo descrittivo principale del tipo, se previsto. */
 export const campoFrase = (t: Tipo): string =>
   t.voce?.domande[0]?.campo ?? (t.campi.some((c) => c.chiave === "in_breve") ? "in_breve" : "");
-/** Una nota che si scrive a domande, col testo al centro. Le voci del catalogo sono un'altra cosa. */
+/** Impostazioni della voce: domande iniziali e testo centrale. Non riguarda le voci del catalogo. */
 export type PaginaVoce = { domande: Domanda[] };
 export type Tipo = {
   id: IdTipo;
   nome: string;
   icona: string;
   cartella: string;
-  /** Con quali altri tipi si trova, in «Crea» e nella Home. */
+  /** Famiglia di appartenenza in «Crea» e nella Home. */
   famiglia: string;
-  /** Che cosa può essere una nota di questo tipo. */
+  /** Generi del tipo. */
   generi: Genere[];
   campi: Campo[];
-  /** I nomi che si danno a certe combinazioni dei suoi assi. */
+  /** Etichette ricavate dagli assi. */
   profili: Profilo[];
-  /** La proprietà che dice quando: mette la nota nella cronologia. */
+  /** Proprietà usata dalla cronologia. */
   data: string;
-  /** Le proprietà con l'inizio e la fine: nascita e morte, fondazione e scioglimento. */
+  /** Proprietà di inizio e fine: nascita e morte, fondazione e scioglimento. */
   vita: { inizio: string; fine: string } | null;
-  /** Se può avere un orologio che avanza. */
+  /** Indica se il tipo può avere un orologio. */
   orologio: boolean;
-  /** I generi che possono elencare le loro stanze. */
+  /** Generi che ammettono un elenco di stanze. */
   stanze: string[];
   scheda: Forma;
-  /** I temi in cui si dividono i suoi campi e i suoi legami; ognuno sta in uno solo. */
+  /** Sezioni di campi e relazioni; ogni elemento appartiene a una sola sezione. */
   sezioni: Parte[];
   linguette: Linguetta[];
-  /** La pagina col testo al centro. Senza, la scheda sta tutta sopra. */
+  /** Presentazione con testo centrale. In sua assenza la scheda è interamente in alto. */
   voce: PaginaVoce | null;
-  /** Che cosa può nascere da qui, già collegato. */
+  /** Note collegate creabili dalla scheda. */
   aggiungi: Partenza[];
-  /** I pannelli in Panoramica; gli altri li nominano le linguette. */
+  /** Pannelli in Panoramica; gli altri sono assegnati alle linguette. */
   pannelli: string[];
-  /** Ce n'è uno solo, e tutto il resto ci sta dentro: non si crea fra gli altri e non ha legami. */
+  /** Tipo a istanza unica, che contiene il resto del mondo: non è creabile e non ha relazioni. */
   uno: boolean;
-  /** Proprietà con cui nasce; `{{mondo}}` è il nome del mondo. */
+  /** Proprietà iniziali; `{{mondo}}` è sostituito dal nome del mondo. */
   nasce: Dati;
 };
 export type Relazione = {
@@ -127,35 +127,38 @@ export type Relazione = {
   da: string[];
   a: string[];
   svelabile: boolean;
-  /** Una nota di questi tipi ne ha una sola. */
+  /** Tipi per i quali la relazione è unica. */
   unico: string[];
-  /** Relazioni che non possono stare fra le stesse due note insieme a questa. */
+  /** Relazioni incompatibili tra le stesse due note. */
   esclude: string[];
-  /** Si percorre da una nota all'altra, e non può girare in tondo. */
+  /** Relazione transitiva, priva di cicli. */
   catena: boolean;
-  /** Se unisce o divide: dà il colore alla mappa delle relazioni. */
+  /** Tono del rapporto, che ne determina il colore nella mappa. */
   tono: "ostile" | "amico" | "";
-  /** Come si chiama quando la scrive una nota di questo tipo: un evento «si svolge a», non «si trova in». */
+  /** Etichetta specifica per tipo: un evento «si svolge a», non «si trova in». */
   per: Record<string, { etichetta: string; inversa: string }>;
 };
-/** `gradi`: il risultato si legge coi gradi del gioco. */
+/** `gradi`: il risultato è interpretato con i gradi del gioco. */
 export type Prova = { nome: string; formula: string; riesce: string; gradi: boolean };
-/** Una relazione che porta valori nella scheda. In un modello, `da` è la nota a cui porta. */
+/** Aggancio: relazione che trasferisce valori alla scheda. Nei modelli, `da` è la nota di origine. */
 export type Aggancio = {
-  /** Le relazioni da seguire, una dopo l'altra. */
+  /** Relazioni da percorrere in sequenza. */
   via: string[];
   tipo: string;
-  /** Il campo che la fonte deve avere. */
+  /** Campo richiesto nella nota di origine. */
   serve: string;
-  /** Se il motivo del legame dice una di queste cose, non conta: «nello zaino». */
+  /** Motivi della relazione che escludono l'aggancio: «nello zaino». */
   tranne: string[];
-  /** Solo se un campo della nota contiene questo. */
+  /** Condizione sul contenuto di un campo della nota. */
   se: { campo: string; contiene: string } | null;
   tutto: boolean;
-  /** Campo della scheda, e da quale campo della fonte; `nome` è il suo nome. */
+  /** Campo di destinazione e campo di origine; `nome` indica il nome della nota. */
   prendi: Record<string, string>;
   voce: { campo: string; nome: string; testo: string; altrimenti: string } | null;
-  /** Il migliore fra i valori, più quelli che cominciano con `+`; `senza` è da dove si parte se non ce n'è uno. */
+  /**
+   * Valore migliore tra quelli disponibili, con l'aggiunta di quelli che iniziano con `+`; `senza` è il valore di
+   * partenza.
+   */
   somma: { campo: string; valore: string; senza: string; massimo: number | null } | null;
 };
 export type Modulo = {
@@ -166,22 +169,22 @@ export type Modulo = {
   tiri: Record<string, Prova[]>;
   gradi: Gradi;
   schede: Record<string, string>;
-  /** I tipi le cui note sono anche statblock di Atlas, e con quale modello. */
+  /** Tipi di nota che sono anche statblock di Atlas e relativo modello. */
   statblock: Record<string, string>;
-  /** `statblock: true`: il modello di Atlas non è disegnato a mano, si ricava dai campi. */
+  /** `statblock: true`: il modello di Atlas è generato dai campi. */
   statblockRicavato: boolean;
-  /** Le impostazioni della raccolta di Atlas per questo gioco: sistema, condizioni, griglia. */
+  /** Impostazioni della raccolta di Atlas: sistema, condizioni, griglia. */
   atlas: Dati;
-  /** Che cosa la scheda di ogni tipo prende dal mondo, seguendo le relazioni. */
+  /** Agganci per tipo di nota. */
   agganci: Record<string, Aggancio[]>;
-  /** I campi di testo che raccolgono da più parti, separati da virgole. */
+  /** Campi testuali cumulativi, separati da virgole. */
   uniscono: string[];
-  /** I campi che si riempiono scegliendo dal catalogo, e da quale genere. */
+  /** Campi compilabili dal catalogo e genere delle voci. */
   raccoglie: Record<string, { campo: string; genere: string }>;
-  /** Per ogni generatore: a quale voce del catalogo somiglia quello che è uscito in una colonna. */
+  /** Corrispondenza tra i risultati dei generatori e le voci del catalogo. */
   generatori: Record<string, { colonna: string; voci: Record<string, string> }>;
   regole: Regole;
-  /** Lo schermo del master: le colonne del gruppo, e le regole che si cercano più spesso, coi nomi del catalogo. */
+  /** Schermo del master: colonne del gruppo e regole in evidenza. */
   schermo: { gruppo: Record<string, string>; regole: string[] };
 };
 export type Modello = { tipi: Tipo[]; relazioni: Relazione[] };
@@ -203,7 +206,7 @@ const DI_UN_CAMPO = new Set([
   "segno",
   "pannello",
 ]);
-/** Le chiavi del frontmatter che il nucleo usa per sé: un campo non può chiamarsi così. */
+/** Proprietà riservate al plugin, non utilizzabili come nomi di campo. */
 export const RISERVATE = new Set([
   "tipo",
   "gioco",
@@ -244,7 +247,7 @@ export const RISERVATE = new Set([
   "campaign",
 ]);
 
-/** Un campo da solo, fuori da ogni tipo. */
+/** Campo indipendente dai tipi. */
 export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Campo => ({
   chiave,
   etichetta,
@@ -263,10 +266,10 @@ export const campoLibero = (chiave: string, etichetta: string, aiuto = ""): Camp
   segno: "",
   pannello: "",
 });
-/** Un campo che non sta nell'elenco dei campi: un asse, o quello che mostra un pannello. */
+/** Campo escluso dall'elenco: asse o campo gestito da un pannello. */
 export const aParte = (c: Campo): boolean => c.asse || !!c.pannello;
 
-/** I campi di un tipo. Quelli del vocabolario si citano per nome: il tipo può ritoccarli, ma non cambiarne la forma. */
+/** Campi di un tipo. Quelli del vocabolario sono citati per nome e possono essere adattati, ma non cambiare tipo. */
 function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {}): Campo[] {
   const out: Campo[] = [];
   for (const [chiave, x] of Object.entries(oggetto(v))) {
@@ -280,7 +283,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
       );
       continue;
     }
-    // Quasi sempre è una virgola in un'etichetta senza virgolette.
+    // Errore più comune: virgola in un'etichetta priva di virgolette.
     for (const k of Object.keys(c))
       if (!DI_UN_CAMPO.has(k))
         guai.push(`${dove}.${chiave}: «${k}» non è valido in questa posizione. Verificare le virgolette`);
@@ -330,7 +333,7 @@ function campi(v: unknown, dove: string, guai: string[], vocabolario: Dati = {})
 }
 
 const GRADINI = 5;
-/** Gli assi di un tipo: dal vocabolario, coi ritocchi del tipo. Sono scelte fra 1 e 5, riservate al master. */
+/** Assi di un tipo, dal vocabolario con gli adattamenti previsti. Sono scale da 1 a 5, riservate al master. */
 function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Campo[] {
   const grezzi = Object.entries(oggetto(v)).flatMap(([chiave, x]) => {
     const a = { ...oggetto(vocabolario[chiave]), ...oggetto(x) };
@@ -353,7 +356,7 @@ function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Camp
   return campi(Object.fromEntries(grezzi), dove, guai).map((c) => {
     const generi: Campo["generi"] = {};
     for (const [g, x] of Object.entries(oggetto(oggetto(oggetto(v)[c.chiave]).generi))) {
-      // Di solito cambiano solo i gradi; per qualcuno anche gli estremi.
+      // Gli adattamenti riguardano di norma i livelli, in alcuni casi anche gli estremi.
       const gradi = (Array.isArray(x) ? x : lista(oggetto(x).gradi)).map(testo),
         poli = Array.isArray(x) ? [] : lista(oggetto(x).poli).map(testo);
       if (gradi.length === GRADINI && (!poli.length || poli.length === 2))
@@ -363,17 +366,17 @@ function assi(v: unknown, dove: string, guai: string[], vocabolario: Dati): Camp
     return { ...c, asse: true, generi };
   });
 }
-/** Un asse con le parole di questo genere, se ne ha di sue. */
+/** Asse con le descrizioni specifiche del genere, se presenti. */
 export const perGenere = (c: Campo, genere: string): Campo => {
   const sue = c.generi[genere];
   return sue ? { ...c, poli: sue.poli, opzioni: c.opzioni.map((o, i) => ({ ...o, nome: sue.gradi[i]! })) } : c;
 };
 const CONDIZIONE = /^([a-z_]+)\s*([<>])\s*([1-5])$/;
-/** Le etichette di un tipo. Una che nasce da un asse solo, o da uno che il tipo non ha, non vale. */
+/** Etichette di un tipo. Sono scartate quelle basate su un solo asse o su assi non previsti. */
 function profili(v: unknown, dove: string, suoi: Campo[], guai: string[]): Profilo[] {
   return Object.entries(oggetto(v)).flatMap(([nome, x]) => {
     const r = oggetto(x);
-    // Chi estende il modello può toglierne una lasciandola vuota.
+    // Un valore vuoto nelle estensioni rimuove l'elemento.
     if (!Object.keys(r).length) return [];
     const se = lista(r.se).flatMap((t) => {
       const m = CONDIZIONE.exec(testo(t));
@@ -389,7 +392,7 @@ function profili(v: unknown, dove: string, suoi: Campo[], guai: string[]): Profi
   });
 }
 
-/** Fonde due oggetti YAML: le mappe per chiave, i capi di una relazione si sommano, il resto lo decide il secondo. */
+/** Unisce due oggetti YAML: le mappe per chiave, gli estremi delle relazioni per somma, il resto per sostituzione. */
 function fondi(a: Dati, b: Dati): Dati {
   const out: Dati = { ...a };
   for (const [k, v] of Object.entries(b)) {
@@ -411,32 +414,32 @@ const campoGenere = (generi: Genere[], domanda: string): Campo => ({
   opzioni: generi.map((g) => ({ valore: g.nome, nome: g.nome })),
 });
 /**
- * Se i giocatori possono leggere un campo. Oltre a quelli riservati resta fuori il ruolo di un personaggio nella storia:
- * «antagonista» direbbe da che parte sta prima che lo scoprano.
+ * Indica se un campo è visibile ai giocatori. Oltre ai campi riservati è escluso il ruolo nella storia, che rivelerebbe
+ * la natura del personaggio.
  */
 export const pubblico = (tipo: string, c: Campo): boolean =>
   !c.segreto && !(tipo === "personaggio" && c.chiave === "genere");
-/** Un elenco di generi ammessi; con `-` davanti, di quelli esclusi. Vuoto, vanno bene tutti. */
+/** Generi ammessi o, con `-`, esclusi. Un elenco vuoto li ammette tutti. */
 export const ammette = (per: string[], che: string[]): boolean => {
   const no = per.filter((x) => x.startsWith("-")),
     si = per.filter((x) => !x.startsWith("-"));
   return !no.some((x) => che.includes(x.slice(1))) && (!si.length || si.some((x) => che.includes(x)));
 };
-/** Se un campo ha senso per una nota di questo genere. Finché il genere non c'è, solo quelli di tutti. */
+/** Indica se un campo è pertinente al genere. In assenza del genere valgono solo i campi comuni. */
 export const riguarda = (c: Campo, che: string[]): boolean => ammette(c.per, che);
-/** Che cos'è una nota: il suo genere, e i sì che ha spuntato (`unica`). Da questo dipende quali campi ha. */
+/** Caratteristiche della nota che determinano i campi: genere e campi sì/no attivi. */
 export const cheCose = (campi: Campo[], fm: Dati): string[] =>
   [testo(fm.genere), ...campi.flatMap((c) => (c.tipo === "si_no" && fm[c.chiave] === true ? [c.chiave] : []))].filter(
     Boolean,
   );
 
-/** Se un campo si vede anche vuoto. Finché il genere non c'è, solo quelli di base per tutti: il resto dipende da lui. */
+/** Indica se un campo è visibile anche vuoto. */
 export const diBase = (c: Campo, che: string[]): boolean =>
   riguarda(c, che) && (Array.isArray(c.base) ? c.base.some((x) => che.includes(x)) : c.base);
 const POCHI = 3;
 /**
- * Fra i campi vuoti di una sezione, quelli da tenere in vista: di base, o già usati in un'altra nota di questo tipo. Gli
- * altri si cercano. Se da cercare sarebbero pochi, si vedono tutti; se di consueti non ce n'è, si vedono i primi.
+ * Campi vuoti da mostrare in una sezione: di base o già usati in altre note del tipo. Se i rimanenti sono pochi sono
+ * mostrati tutti; in assenza di campi abituali sono mostrati i primi.
  */
 export function inVista(campi: Campo[], che: string[], usati: ReadonlySet<string>): Campo[] {
   const consueti = campi.filter((c) => diBase(c, che) || usati.has(c.chiave));
@@ -446,7 +449,7 @@ export function inVista(campi: Campo[], che: string[], usati: ReadonlySet<string
 
 const COLORI = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
 const IMMAGINI = ["ritratto", "stemma", "fascia"] as const;
-/** La forma della scheda; un nome che il tipo non ha si dice, e si salta. */
+/** Struttura della scheda; i nomi non validi sono segnalati e ignorati. */
 function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   const f = oggetto(v);
   const noti = (chiave: string, x: unknown) =>
@@ -465,7 +468,7 @@ function forma(v: unknown, id: string, suoi: Dati, guai: string[]): Forma {
   };
 }
 
-/** `vita: [nascita, morte]`: due campi del tipo. */
+/** Formato: `vita: [nascita, morte]`, due campi del tipo. */
 function arco(x: unknown, id: string, suoi: Campo[], guai: string[]): Tipo["vita"] {
   const [inizio = "", fine = ""] = lista(x).map(testo);
   if (!inizio) return null;
@@ -509,7 +512,7 @@ function voce(v: Dati, id: string, campi: Campo[], guai: string[]): PaginaVoce {
     }),
   };
 }
-/** Le note che nascono da questa, coi loro bottoni. Le ha anche chi non è una voce: una missione. */
+/** Note collegate creabili, disponibili anche per i tipi senza voce. */
 const partenze = (v: unknown): Partenza[] =>
   Object.entries(oggetto(v)).map(([nome, x]) => {
     const a = oggetto(x),
@@ -534,7 +537,10 @@ function linguette(t: Dati, id: string, guai: string[]): Linguetta[] {
   });
 }
 
-/** Il modello del nucleo, coi pacchetti accesi e il file dell'utente sopra. I guai si raccolgono: una riga sbagliata non spegne il resto. */
+/**
+ * Modello completo: nucleo, pacchetti attivi ed estensioni dell'utente. Gli errori sono raccolti senza interrompere la
+ * lettura.
+ */
 export function leggiModello(base: string, utente: string | null, guai: string[], pacchetti: string[] = []): Modello {
   let extra: Dati = {};
   if (utente) {
@@ -557,7 +563,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       continue;
     }
     const nome = testo(t.nome) || id;
-    // La cartella resta dentro il vault, senza caratteri che un sistema rifiuta.
+    // La cartella resta interna al vault e priva di caratteri non ammessi.
     const cartella = (testo(t.cartella) || nome).split("/").map(nomeFile).filter(Boolean).join("/");
     const generi = Object.entries(oggetto(t.generi)).map(([g, d]) => ({ nome: g, descrizione: testo(d) }));
     const suoi = [...campi(t.campi, id, guai, vocabolario), ...assi(t.assi, id, guai, oggetto(grezzo.assi))];
@@ -567,7 +573,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
           guai.push(`${id}.${c.chiave}: il genere «${g}» non esiste`);
     if (generi.length) suoi.unshift(campoGenere(generi, testo(t.genere)));
     tipi.push({
-      // Anche i tipi del vault: il codice non li nomina, e per lui sono come gli altri.
+      // I tipi definiti dall'utente sono trattati come quelli predefiniti.
       id: id as IdTipo,
       nome,
       icona: testo(t.icona) || "file",
@@ -581,7 +587,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
       orologio: t.orologio === true,
       stanze: lista(t.stanze).map(testo),
       scheda: forma(t.scheda, id, oggetto(t.campi), guai),
-      // Le relazioni si riconoscono dopo, quando ci sono tutte.
+      // Le relazioni sono verificate dopo il caricamento completo.
       sezioni: Object.entries(oggetto(t.sezioni)).map(([titolo, x]) => ({
         titolo,
         campi: lista(x).map(testo),
@@ -645,15 +651,16 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
     );
     t.scheda.vista = t.scheda.vista.filter(suaRelazione);
     for (const a of t.aggiungi) {
-      // Nel mondo c'è già tutto: quello che nasce da lì non ha bisogno di un legame.
+      // Le note create dal mondo non richiedono una relazione.
       if (t.uno && !a.relazione) continue;
-      // Un tipo di un pacchetto spento si salta quando si mostra: qui si controlla solo che la relazione esista per i due.
+      // I tipi dei pacchetti disattivati sono ignorati in visualizzazione; qui è verificata solo la validità della
+      // relazione.
       const r = relazioni.find((x) => x.id === a.relazione),
         [da, verso] = a.inversa ? [a.tipo, t.id] : [t.id, a.tipo];
       if (noti.has(a.tipo) && !(r?.da.includes(da) && r.a.includes(verso)))
         guai.push(`${t.id}, aggiungi, «${a.nome}»: «${a.relazione}» non va da ${da} a ${verso}`);
     }
-    // Una sezione nomina anche le relazioni dei pacchetti spenti: quello che adesso non c'è si salta.
+    // Le relazioni dei pacchetti disattivati sono ignorate.
     for (const a of t.sezioni) {
       const voci = a.campi;
       a.campi = voci.filter((k) => t.campi.some((c) => c.chiave === k));
@@ -663,7 +670,7 @@ export function leggiModello(base: string, utente: string | null, guai: string[]
   return { tipi, relazioni };
 }
 
-/** Un modulo di gioco; null (con la ragione nei guai) se non si può usare. */
+/** Legge un modulo di gioco; `null`, con il motivo tra gli errori, se non è valido. */
 function aggancio(a: Dati, tipo: string, suoi: Campo[], tutti: string[], file: string, guai: string[]): Aggancio {
   const v = oggetto(a.voce),
     s = oggetto(a.somma),
@@ -708,7 +715,7 @@ const DI_UN_MODULO = [
   "regole",
   "schermo",
 ];
-/** L'id del modulo che questo file modifica, se dice `modifica: dnd55`; altrimenti è un modulo intero. */
+/** Id del modulo modificato, da `modifica: dnd55`; vuoto se il modulo è autonomo. */
 export function chiModifica(yaml: string): string {
   try {
     return testo(leggiCorpo(yaml).modifica);
@@ -716,14 +723,14 @@ export function chiModifica(yaml: string): string {
     return "";
   }
 }
-/** Con `sopra`, le modifiche di chi gioca con regole sue: cambia quello che nominano, il resto resta quello di serie. */
+/** Con `sopra`, applica le modifiche dell'utente ai soli elementi indicati. */
 export function leggiModulo(yaml: string, file: string, guai: string[], sopra = ""): Modulo | null {
   let g: Dati;
   try {
     g = leggiCorpo(yaml);
     if (sopra) {
       const { modifica: _, ...suo } = leggiCorpo(sopra);
-      // Una voce ancora vuota, coi suggerimenti commentati, non cancella quelle di serie.
+      // Una voce vuota non annulla i valori predefiniti.
       g = fondi(g, Object.fromEntries(Object.entries(suo).filter(([, v]) => v !== null)));
     }
   } catch (e) {
@@ -743,7 +750,7 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
   const perTipo = <T>(v: unknown, f: (x: unknown, tipo: string) => T): Record<string, T> =>
     Object.fromEntries(Object.entries(oggetto(v)).map(([t, x]) => [t, f(x, t)]));
   const campiPerTipo = perTipo(g.campi, (x, t) => campi(x, `${file} ${t}`, guai));
-  /** Un modello che non va si toglie e si spiega: il resto del modulo continua a funzionare. */
+  /** Un modello non valido è escluso e segnalato; il resto del modulo resta attivo. */
   const buono = (modello: string, tipo: string, dove: string) => {
     const male = controlla(
       modello,
@@ -806,33 +813,33 @@ export function leggiModulo(yaml: string, file: string, guai: string[], sopra = 
   };
 }
 
-/** Come si legge una relazione scritta da una nota di questo tipo, dal suo capo o dall'altro. */
+/** Etichetta di una relazione per il tipo e la direzione indicati. */
 export function nomeDa(r: Relazione, tipo: string, inversa: boolean): string {
   const suo = r.per[tipo] ?? r;
   return inversa ? suo.inversa : suo.etichetta;
 }
-/** Se il motivo di un legame dice che è finito: «ex capitano», «guardia, fino al 1015», «re, dal 790 all'805». */
+/** Indica se il motivo descrive un rapporto concluso: «ex capitano», «guardia, fino al 1015», «re, dal 790 all'805». */
 export function finito(motivo: string, passata: (data: string) => boolean): boolean {
   if (/^ex\b/i.test(motivo)) return true;
-  // «dal 790 all'805»: senza «fino», conta solo se finisce con un numero.
+  // Senza «fino», il periodo è riconosciuto solo se termina con un numero.
   const { al } = periodo(motivo);
   if (al) return passata(al);
   const fine = /\bfino a(?:l|ll'|llo|lla|i)?\s*(.+)$/i.exec(motivo)?.[1];
   return !!fine && passata(fine);
 }
 
-/** Una relazione da uno dei due capi, col nome che ha da lì. */
+/** Relazione vista da uno dei due estremi, con la relativa etichetta. */
 export type Verso = { relazione: Relazione; inversa: boolean; nome: string };
-/** Come le sezioni nominano una relazione: col `-` se la scrive l'altra nota. Una reciproca è la stessa dai due lati. */
+/** Chiave di una relazione nelle sezioni, con `-` se inversa. Le relazioni reciproche hanno una sola chiave. */
 export const chiaveLegame = (r: Relazione, inversa: boolean): string =>
   (inversa && r.etichetta !== r.inversa ? "-" : "") + r.id;
-/** Il posto di una relazione fra le sezioni di un tipo: prima quelle in cima alla scheda, poi una sezione dopo l'altra. */
+/** Ordine di una relazione: prima quelle in evidenza, poi secondo le sezioni. */
 export function postoLegame(t: Tipo, chiave: string): number {
   const ordine = [...t.scheda.legami, ...t.sezioni.flatMap((a) => a.relazioni)];
   const i = ordine.indexOf(chiave);
   return i < 0 ? ordine.length : i;
 }
-/** I campi divisi per sezione, nell'ordine del tipo; quelli che nessuna nomina vanno in fondo, sotto `altro`. */
+/** Campi divisi per sezione, nell'ordine del tipo; i restanti sono raccolti sotto `altro`. */
 export function perSezione(t: Tipo, tutti: Campo[], altro = "Altri dettagli"): { titolo: string; campi: Campo[] }[] {
   const campi = tutti.filter((c) => !aParte(c));
   const nominati = new Set(t.sezioni.flatMap((a) => a.campi));
@@ -845,47 +852,47 @@ export function perSezione(t: Tipo, tutti: Campo[], altro = "Altri dettagli"): {
   ].filter((x) => x.campi.length);
 }
 
-/** Le relazioni che si possono scrivere fra due tipi, da ciascuno dei due capi. */
+/** Relazioni possibili tra due tipi, nelle due direzioni. */
 export function relazioniFra(m: Modello, da: string, a: string): Verso[] {
   const out: Verso[] = [];
   for (const relazione of m.relazioni) {
     const dritta = relazione.da.includes(da) && relazione.a.includes(a);
     if (dritta) out.push({ relazione, inversa: false, nome: nomeDa(relazione, da, false) });
-    // Una relazione simmetrica (stessa etichetta nei due versi) si propone una volta sola.
+    // Le relazioni simmetriche sono proposte una sola volta.
     if (relazione.da.includes(a) && relazione.a.includes(da) && !(dritta && relazione.etichetta === relazione.inversa))
       out.push({ relazione, inversa: true, nome: nomeDa(relazione, a, true) });
   }
-  // Prima le più naturali per chi la scrive: una missione è affidata da qualcuno, prima di essere finanziata.
+  // Ordine per pertinenza rispetto al tipo che scrive la relazione.
   const t = m.tipi.find((x) => x.id === da);
   const posto = (v: Verso) => (t ? postoLegame(t, chiaveLegame(v.relazione, v.inversa)) : 0);
   return out.sort((x, y) => posto(x) - posto(y));
 }
 
-/** Un nome che va bene come file su ogni sistema, e che un [[link]] sa raggiungere. */
+/** Nome valido come file su tutti i sistemi e come destinazione di un `[[link]]`. */
 export function nomeFile(nome: string): string {
   const pulito = [...nome.replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ")]
     .slice(0, 120)
     .join("")
     .replace(/^[\s.]+|[\s.]+$/g, "");
-  // Windows non accetta file con questi nomi, qualunque sia l'estensione.
+  // Nomi riservati di Windows.
   return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(pulito) ? `${pulito}_` : pulito;
 }
-/** «la gente dei pozzi» è una descrizione mentre la si scrive, ma il titolo di una nota comincia maiuscolo. */
+/** Il titolo di una nota inizia sempre con la maiuscola. */
 export const titolo = (nome: string) => nomeFile(nome).replace(/^\p{Ll}/u, (x) => x.toUpperCase());
 
-/** Il percorso di un link del frontmatter: `[[Aster|la città]]` -> `Aster`. */
+/** Percorso di un collegamento nelle proprietà: `[[Aster|la città]]` restituisce `Aster`. */
 export function destinazione(link: unknown): string {
   const t = testo(link),
     m = /^\[\[([^\]|#]+)/.exec(t);
   return (m?.[1] ?? t).trim();
 }
 
-/** Il motivo di un legame, scritto come testo del suo link: `[[Voss|gli ha ucciso il fratello]]`. */
+/** Motivo di una relazione, scritto come testo del collegamento: `[[Voss|gli ha ucciso il fratello]]`. */
 export const motivo = (link: unknown): string => /^\[\[[^\]|]+\|([^\]]*)\]\]$/.exec(testo(link))?.[1]?.trim() ?? "";
-/** Lo stesso link con un altro motivo; vuoto, lo toglie. */
+/** Sostituisce il motivo di un collegamento; se vuoto, lo rimuove. */
 export function conMotivo(link: string, perche: string): string {
   const dove = /^\[\[([^\]|]+)/.exec(link)?.[1] ?? link;
-  // Una parentesi quadra o una barra romperebbero il link.
+  // Parentesi quadre e barre verticali non sono ammesse nel testo di un collegamento.
   const pulito = perche
     .replace(/[[\]|]/g, " ")
     .replace(/\s+/g, " ")
@@ -893,30 +900,30 @@ export function conMotivo(link: string, perche: string): string {
   return `[[${dove}${pulito && `|${pulito}`}]]`;
 }
 
-/** I nomi fra doppie parentesi quadre che non sono ancora una nota. */
+/** Nomi citati con `[[ ]]` privi di una nota. */
 export const daCreare = (t: string, ce: (link: string) => boolean): string[] => [
   ...new Set((t.match(/\[\[[^\]]+\]\]/g) ?? []).filter((l) => !ce(l)).map(destinazione)),
 ];
-/** Il testo coi `[[link]]` ridotti al loro nome: per copiarlo fuori da Obsidian. */
+/** Sostituisce i `[[link]]` con il loro nome, per l'uso esterno a Obsidian. */
 export const senzaLink = (t: string): string =>
   t.replace(/!?\[\[([^\]]+)\]\]/g, (_, l: string) => {
     const [d = "", alias] = l.split("|");
     return alias ?? d.split("/").pop()!.replace("#", " ");
   });
 
-/** I nomi di file che possono fare da immagine o da mappa. */
+/** Formati di file ammessi per immagini e mappe. */
 export const eImmagine = (path: string) => /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(path);
 export const eMappa = (path: string) =>
   /\.(png|jpe?g|webp|svg|avif|atlasmap|canvas|excalidraw|excalidraw\.md)$/i.test(path);
 
-/** Le proprietà con cui nasce una nota di questo tipo. */
+/** Proprietà iniziali di una nota del tipo. */
 export const allaNascita = (tipo: Tipo, mondo: string): Dati =>
   Object.fromEntries(Object.entries(tipo.nasce).map(([k, v]) => [k, typeof v === "string" ? rendi(v, { mondo }) : v]));
-/** Se nella nota è un elenco di valori: scritto, o scelto. */
+/** Indica se il valore del campo è un elenco. */
 export const eElenco = (c: Campo): boolean => c.tipo === "lista" || c.tipo === "scelte";
 /**
- * Un testo da mettere in un elenco. In una scelta multipla può essere una frase, con le sue virgole: si divide solo se
- * dentro c'è una delle opzioni, o se sono almeno tre voci brevi.
+ * Converte un testo in elenco. Nelle scelte multiple il testo è diviso solo se contiene un'opzione prevista o almeno
+ * tre voci brevi, per conservare le frasi con virgole.
  */
 export function aElenco(c: Campo, t: string): string[] {
   const voci = t.split(/\s*,\s*/).filter(Boolean);
@@ -926,7 +933,7 @@ export function aElenco(c: Campo, t: string): string[] {
     (voci.length > 2 && voci.every((v) => v.split(/\s+/).length < 4));
   return divide ? voci : t ? [t] : [];
 }
-/** Un valore come si legge: di una scelta, il suo nome. */
+/** Valore in forma leggibile; per le scelte, l'etichetta. */
 export const leggibile = (c: Campo, v: unknown): string =>
   c.tipo === "righe"
     ? leggiRighe(v)
@@ -938,11 +945,8 @@ export const leggibile = (c: Campo, v: unknown): string =>
 
 const FENCE = "```";
 const CON_BLOCCO = ["sessione", "scontro", "tabella"];
-/**
- * Dà un tipo a una nota che non l'ha: aggiunge la proprietà, la scheda e i legami. Quello che c'era
- * scritto resta com'era, proprietà comprese.
- */
-/** Se a una nota del mondo manca il blocco della sua scheda, per esempio perché è stato cancellato. */
+/** Assegna un tipo a una nota esistente, aggiungendo proprietà, scheda e collegamenti. Il contenuto resta invariato. */
+/** Indica se manca il blocco della scheda. */
 export const senzaScheda = (nota: string, tipo: string): boolean =>
   !nota.includes(`${FENCE}gdr-${CON_BLOCCO.includes(tipo) ? tipo : "scheda"}`);
 export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
@@ -961,8 +965,8 @@ export function conTipo(nota: string, tipo: Tipo, mondo = ""): string {
 const virgolette = (s: string) => JSON.stringify(s);
 
 /**
- * Il testo di una nota nuova: frontmatter corto, la scheda, spazio per scrivere, i legami. La riga
- * vuota in testa non è estetica: Obsidian apre la nota col cursore lì, e su un blocco mostrerebbe il codice.
+ * Contenuto di una nota nuova: proprietà, scheda, spazio per il testo e collegamenti. La riga vuota iniziale è
+ * necessaria perché Obsidian vi colloca il cursore; su un blocco ne mostrerebbe il codice.
  */
 export function notaNuova(tipo: Tipo, props: Dati = {}, corpo = ""): string {
   const fm = [`tipo: ${tipo.id}`];

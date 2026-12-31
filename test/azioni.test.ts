@@ -22,7 +22,7 @@ test("un'azione dice che cosa si tira, dal suo testo", () => {
     [soffio.salvezza, soffio.meta, soffio.danni, soffio.ricarica, soffio.colpire],
     [{ su: "destrezza", cd: 21 }, true, [["17d6", "fuoco"]], 5, null],
   );
-  // Il CD degli incantesimi non è un tiro salvezza dell'azione, e un danno che dipende da altro resta nel testo.
+  // La CD degli incantesimi non è un tiro salvezza dell'azione e i danni condizionati restano nel testo.
   const altro = leggiAzione(
     "Incantesimi",
     "Il sacerdote lancia un incantesimo (CD del tiro salvezza sull'incantesimo 13). Subisce 3 (1d6) danni necrotici extra.",
@@ -38,7 +38,7 @@ const SRD = "dist/contenuti/SRD 5.2.1 italiano.json";
 test("nel catalogo ogni attacco ha il suo bonus e i suoi danni", { skip: !existsSync(SRD) }, () => {
   const mostri = leggiRaccolta(readFileSync(SRD, "utf8"), SRD).voci.filter((v) => v.genere === "Mostri"),
     azioni = mostri.flatMap((v) => azioniDi(v.gioco).flatMap((g) => g.azioni.map((a) => ({ chi: v.nome, ...a })))),
-    // Quattro creature evocate usano il bonus di chi le chiama: non hanno un numero loro.
+    // Quattro creature evocate usano il bonus dell'evocatore e non hanno un valore proprio.
     attacchi = azioni.filter(
       (a) => /\*Tiro per colpire/i.test(a.testo) && !/bonus (?:pari|variabile)|\+ il modificatore/.test(a.testo),
     );

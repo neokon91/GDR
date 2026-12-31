@@ -1,12 +1,14 @@
-# GENERATORI PRONTI, uno per voce: questi servono al tavolo, gli altri file seguono la stessa sintassi. Ogni colonna è un
-# elenco da cui esce una voce; `{colonna}` mette quello che è uscito, `{2d6}` tira i dadi, `{personaggio}`, `{luogo}`,
-# `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` pescano dal mondo, prima vicino al gruppo.
-#
-# `campi` riempie la scheda della nota, se si conserva il risultato; `"*"` pesca dagli elenchi di `spunti.yaml` per quel campo.
-# Una voce che comincia con `[durezza>3]` esce solo se l'asse lo permette, e in quel caso più spesso delle altre: il
-# generatore tira prima il profilo della nota, poi sceglie le voci che gli somigliano. `quanti` fa uscire più risultati insieme; fra più
-# generi in `genere` se ne sceglie uno.
-# Qui non c'è nessun gioco: a che cosa somiglia una persona lo dice il modulo, sotto `generatori`.
+# GENERATORI per la sessione. Gli altri file della cartella usano la stessa sintassi.
+# - Ogni colonna è un elenco da cui viene estratta una voce; `{colonna}` inserisce il valore estratto.
+# - `{2d6}` esegue un tiro.
+# - `{personaggio}`, `{luogo}`, `{fazione}`, `{creatura}`, `{oggetto}` e `{nome}` inseriscono elementi del mondo, con
+#   priorità a quelli vicini al gruppo.
+# - `campi` compila la scheda della nota creata dal risultato; `"*"` usa i suggerimenti di `spunti.yaml`.
+# - `[durezza>3]` all'inizio di una voce la limita ai profili compatibili, per i quali ha un peso maggiore. Il profilo è
+#   generato prima delle voci.
+# - `quanti` produce più risultati; tra più valori di `genere` ne viene scelto uno.
+# I generatori sono indipendenti dal gioco: le corrispondenze con il catalogo sono definite nei moduli, sotto
+# `generatori`.
 persona:
   gruppo: Al tavolo
   nome: Una persona
@@ -22,7 +24,7 @@ persona:
     convince: "{convince}"
     irrita: "{irrita}"
   colonne:
-    # Vanno bene per un uomo e per una donna: il nome esce a parte.
+    # Descrizioni neutre rispetto al genere; il nome è generato separatamente.
     mestiere:
       - guardia del posto
       - reduce di guerra

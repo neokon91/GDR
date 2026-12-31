@@ -7,7 +7,7 @@ import { dalTesto, genereDi, GENERI, inVoce, type Proprio } from "../cuore/propr
 import type Nucleo from "../main";
 import { Icona } from "../viste/comuni";
 
-/** Un contenuto proprio: nuovo, da una voce del catalogo (`da`), o da correggere (`file`). */
+/** Contenuto personalizzato: nuovo, derivato da una voce del catalogo (`da`) o esistente (`file`). */
 export class FinestraProprio extends Modal {
   constructor(
     private p: Nucleo,
@@ -40,7 +40,7 @@ export class FinestraProprio extends Modal {
 
 const SEMPRE = ["incantesimo", "oggetto", "equipaggiamento", "condizione", "regola"];
 const VUOTO: Proprio = { genere: "", nome: "", valori: {}, testo: "", manuale: "", basato: "", gioco: "" };
-/** Quello che si controlla prima di salvare un mostro. */
+/** Valori di un mostro da verificare prima del salvataggio. */
 const DEL_BLOCCO = [
   ["ca", "CA"],
   ["pf_max", "PF"],
@@ -52,7 +52,7 @@ const DEL_BLOCCO = [
   ["reazioni", "reazioni"],
   ["azioni_leggendarie", "azioni leggendarie"],
 ] as const;
-/** L'introduzione delle azioni leggendarie non è un'azione. */
+/** Esclude l'introduzione delle azioni leggendarie. */
 const VALE = (k: string, v: unknown) =>
   Array.isArray(v)
     ? `(${v.filter((x) => (x as { nome?: string }).nome !== "Come si usano").length})`
@@ -72,14 +72,14 @@ function Scrivi({ p, da, file, chiudi }: Props) {
     [trovati, setTrovati] = useState<string[]>([]),
     [lavora, setLavora] = useState(false);
   const g = genereDi(genere)!,
-    // Classi e origini hanno senso solo nei giochi che le usano.
+    // Classi e origini sono disponibili solo nei giochi che le prevedono.
     conClassi = Object.keys(p.config.modulo?.regole.giocante.dado_vita ?? {}).length > 0,
     generi = GENERI.filter((x) => conClassi || SEMPRE.includes(x.id) || x.id === genere),
     mostro = genere === "mostro" ? inVoce({ ...VUOTO, genere, testo }, "").gioco : null,
     letti = mostro
       ? DEL_BLOCCO.filter(([k]) => k in mostro).map(([k, nome]) => `${nome} ${VALE(k, mostro[k])}`.trim())
       : [];
-  /** I dati riconosciuti vanno nelle loro caselle; quelle già scritte non si toccano. */
+  /** I dati riconosciuti compilano i soli campi vuoti. */
   const riconosci = () => {
     const x = dalTesto(genere, testo),
       nuovi = Object.keys(x.valori).filter((k) => !valori[k]?.trim());

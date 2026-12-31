@@ -3,10 +3,10 @@ import Handlebars from "handlebars";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 const hb = Handlebars.create();
-/** Al posto di un valore che manca: un segno che nessuno scrive, così un trattino dell'utente resta suo. */
+/** Segnaposto interno per un valore mancante, distinto dal trattino inserito dall'utente. */
 const MANCA = "\uE000";
 const conSegno = (n: number) => (n >= 0 ? `+${n}` : String(n));
-/** Un aiutante su numeri: se un valore manca o non è un numero, manca anche il risultato. */
+/** Funzione numerica: restituisce un valore mancante se un operando manca o non è numerico. */
 const suNumeri =
   (f: (...n: number[]) => string | number) =>
   (...a: unknown[]) => {
@@ -15,7 +15,7 @@ const suNumeri =
   };
 const semplice = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const c_e = (v: unknown) => v !== undefined && v !== null && v !== "" && v !== MANCA;
-/** Etichette e valori a coppie: quelli che mancano si saltano, etichetta compresa. */
+/** Coppie di etichette e valori; quelle prive di valore sono omesse. */
 const etichettati =
   (fra: string) =>
   (...a: unknown[]) => {
@@ -33,23 +33,23 @@ const AIUTANTI = {
   uguale: (a: unknown, b: unknown) => a === b,
   fila: etichettati(" · "),
   righe: etichettati("\n"),
-  // `12/20`; un numero solo se sono uguali o se uno dei due manca.
+  // Formato `12/20`; un solo numero se i valori coincidono o uno manca.
   su: (a: unknown, b: unknown) =>
     c_e(a) && c_e(b) && a !== b ? `${testo(a)}/${testo(b)}` : c_e(a) ? a : c_e(b) ? b : MANCA,
-  // `21 (6d6)`; senza la nota, solo il valore.
+  // Formato `21 (6d6)`; senza nota, il solo valore.
   nota: (a: unknown, b: unknown) => (c_e(a) && c_e(b) ? `${testo(a)} (${testo(b)})` : c_e(a) ? a : MANCA),
   massimo: suNumeri((a, b) => Math.max(a, b)),
   oppure: (a: unknown, b: unknown) => (c_e(a) ? a : b),
   se: (si: unknown, a: unknown, b: unknown) => (si ? a : b),
-  // Se un testo contiene una parola: `ha da.proprieta "accurata"`.
+  // Verifica la presenza di una parola: `ha da.proprieta "accurata"`.
   ha: (t: unknown, parola: unknown) => testo(t).toLowerCase().includes(testo(parola).toLowerCase()),
-  // Il valore di un campo di questa scheda, dal nome con cui lo si dice: «Intelligenza».
+  // Valore di un campo individuato dall'etichetta: «Intelligenza».
   mio(this: Dati, nome: unknown) {
     const k = semplice(testo(nome)),
       trovato = Object.keys(this).find((x) => semplice(x) === k);
     return k && trovato ? this[trovato] : MANCA;
   },
-  // `14 + mod DES (max 2)` coi numeri di questa scheda; `+2` resta un'aggiunta.
+  // Calcola `14 + mod DES (max 2)` con i valori della scheda; `+2` resta un incremento.
   calcola(this: Dati, formula: unknown) {
     const f = testo(formula);
     if (/^\+?\d+$/.test(f)) return f;
@@ -59,13 +59,13 @@ const AIUTANTI = {
     if (!m || punteggio === undefined) return MANCA;
     return Number(m[1]) + Math.min(m[3] ? Number(m[3]) : Infinity, Math.floor((punteggio - 10) / 2));
   },
-  // `1d8 tagliente` con un bonus: `1d8 + 3 tagliente`.
+  // Aggiunge un bonus a una formula di danno: `1d8 + 3 tagliente`.
   col_bonus: (danno: unknown, bonus: unknown) => {
     const n = numero(bonus);
     if (!c_e(danno) || n === undefined) return MANCA;
     return testo(danno).replace(/^(\d*d\d+|\d+)/, (d) => (n ? `${d} ${n > 0 ? "+" : "-"} ${Math.abs(n)}` : d));
   },
-  // Nomi che si aprono nel catalogo, separati da virgole.
+  // Collegamenti al catalogo, separati da virgole.
   dal_catalogo: (t: unknown) =>
     c_e(t)
       ? testo(t)
@@ -96,16 +96,16 @@ function applica(modello: string, dati: Dati): string {
   }
   return t(dati);
 }
-/** Il testo; un valore che manca si vede come trattino, non come un buco nella frase. */
+/** Produce il testo, con un trattino al posto dei valori mancanti. */
 export const rendi = (modello: string, dati: Dati): string => applica(modello, dati).replaceAll(MANCA, "\u2014");
-/** Come `rendi`, ma null se un valore manca: un tiro a metà non si propone. */
+/** Come `rendi`, ma restituisce `null` se un valore manca. */
 export function rendiCompleto(modello: string, dati: Dati): string | null {
   const r = applica(modello, dati).trim();
   return r === "" || r.includes(MANCA) ? null : r;
 }
 
 const BLOCCHI = new Set(["if", "unless", "each", "with"]);
-/** Che cosa non va in un modello: errori di scrittura, campi e aiutanti che non esistono. */
+/** Errori di un modello: sintassi, campi e funzioni inesistenti. */
 export function controlla(modello: string, campi: string[]): string[] {
   let albero: hbs.AST.Program;
   try {
@@ -122,7 +122,7 @@ export function controlla(modello: string, campi: string[]): string[] {
     if (x.type === "SubExpression") return chiamata(x as hbs.AST.SubExpression);
     if (x.type !== "PathExpression") return;
     const { original, data, depth } = x as hbs.AST.PathExpression;
-    // `abilita.Percezione`: di un campo a coppie conta il campo, il nome dentro lo scrive chi gioca.
+    // Per i campi a coppie (`abilita.Percezione`) è verificato solo il campo.
     const noto = noti.has(original) || noti.has(original.split(".")[0]!);
     if (!data && !depth && original !== "this" && !noto) guai.add(`il campo «${original}» non esiste`);
   };
@@ -139,7 +139,7 @@ export function controlla(modello: string, campi: string[]): string[] {
       if (s.type !== "BlockStatement") continue;
       const b = s as hbs.AST.BlockStatement;
       chiamata(b);
-      // Dentro `each` e `with` i nomi sono quelli dell'elemento: non si possono controllare da qui.
+      // I nomi interni a `each` e `with` appartengono all'elemento e non sono verificabili.
       if (!["each", "with"].includes(b.path.original)) visita(b.program);
       visita(b.inverse);
     }

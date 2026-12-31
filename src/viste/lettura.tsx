@@ -36,7 +36,9 @@ const CARTE = 4;
 export const scritto = (c: Campo, fm: Dati): boolean =>
   c.tipo === "si_no" ? fm[c.chiave] === true : leggibile(c, fm[c.chiave]) !== "";
 
-/** Se un campo si legge nella metà di sopra di una voce, coi dati e le domande, invece che fra gli approfondimenti. */
+/**
+ * Indica se un campo appartiene alla parte superiore di una voce, con dati e domande, invece che agli approfondimenti.
+ */
 export const inAlto = (p: Nucleo, nota: Nota, tipo: Tipo, c: Campo): boolean =>
   ["genere", "in_breve", tipo.scheda.citazione, ...tipo.scheda.riga].includes(c.chiave) ||
   (!p.indice.lettere(nota) && !!tipo.voce?.domande.some((d) => d.campo === c.chiave));
@@ -46,26 +48,26 @@ type Props = {
   nota: Nota;
   tipo: Tipo;
   img: string | null;
-  /** Il bottone che passa a «Modifica». */
+  /** Pulsante per la modalità di modifica. */
   comando: ComponentChildren;
-  /** L'orologio: sta fra le carte e le sezioni. */
+  /** Orologio, tra i riquadri e le sezioni. */
   children: ComponentChildren;
-  /** La mappa, dopo le sezioni. */
+  /** Mappa, dopo le sezioni. */
   mappa: ComponentChildren;
-  /** La linguetta aperta: `null` la Panoramica, niente se questa scheda non ne ha. */
+  /** Linguetta attiva: `null` per la Panoramica, assente se la scheda non ha linguette. */
   parte?: Linguetta | null;
   barra: ComponentChildren;
-  /** In una voce la scheda si divide: l'essenziale sopra il testo, il resto sotto. */
+  /** Nelle voci l'essenziale precede il testo e il resto lo segue. */
   dove?: "sopra" | "sotto";
 };
 
 /**
- * Una nota da leggere: solo quello che c'è scritto, nella forma del suo tipo (`scheda` nel modello). Un tocco su un
- * valore lo modifica lì dov'è; quello che manca è una riga di nomi, non un modulo da riempire.
+ * Scheda in lettura, secondo la struttura del tipo (`scheda` nel modello). Un clic su un valore lo modifica sul posto;
+ * i campi mancanti sono elencati per nome.
  */
 export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, barra, dove }: Props) {
   const [scrive, setScrive] = useState("");
-  // Quello che si è appena scritto si vede subito, senza aspettare che Obsidian rilegga la nota.
+  // Aggiornamento immediato, prima della rilettura della nota.
   const [appena, setAppena] = useState<Dati>({});
   useEffect(() => setAppena({}), [nota.fm]);
   const fm = { ...nota.fm, ...appena },
@@ -78,10 +80,10 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     void p.note.scriviCampo(nota, c, v);
     if (c.tipo === "scelta" || c.tipo === "si_no") setScrive("");
   };
-  /** Un sì si spunta e basta; il resto si apre. */
+  /** I campi sì/no cambiano con un clic; gli altri si aprono in modifica. */
   const comincia = (c: Campo) => (c.tipo === "si_no" ? salva(c, fm[c.chiave] !== true) : setScrive(c.chiave));
 
-  // Un campo scelto da «Aggiungi»: lo apre la metà della scheda in cui sta.
+  // Campo scelto da «Aggiungi», aperto nella parte di scheda che lo contiene.
   useEffect(() => {
     const { chiede } = p.schermo,
       c = chiede?.path === path && tipo.campi.find((x) => x.chiave === chiede.chiave);
@@ -90,7 +92,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     comincia(c);
   });
 
-  // Ogni campo compare una volta: chi lo prende per primo lo toglie agli altri.
+  // Ogni campo compare una sola volta, nella prima posizione che lo richiede.
   const presi = new Set(["genere"]);
   const visto = (c: Campo) => scritto(c, fm) || scrive === c.chiave;
   const prendi = (chiavi: string[], quanti = Infinity, vuoti = false) => {
@@ -101,7 +103,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     for (const c of out) presi.add(c.chiave);
     return out;
   };
-  // In una voce comanda l'essenziale; altrove le carte, che scelgono per prime.
+  // Nelle voci la precedenza spetta all'essenziale, negli altri tipi ai riquadri.
   const inVoce = !!dove,
     carteSubito = inVoce ? [] : prendi(scheda.forte, CARTE, scheda.verso),
     [frase] = prendi(["in_breve"]),
@@ -112,7 +114,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     resto = tipo.campi.filter((c) => !aParte(c) && !presi.has(c.chiave) && visto(c));
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   const legami = p.indice.legami(nota);
-  /** Le note collegate con queste relazioni, un gruppo per nome: «Contiene» si divide in luoghi, persone, oggetti. */
+  /** Note collegate dalle relazioni indicate, raggruppate per tipo. */
   const collegate = (chiavi: string[], ancheFinite: boolean) =>
     chiavi.flatMap((k) => {
       const suoi = legami.filter(
@@ -134,12 +136,12 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     );
 
   const abbozzo = inVoce && p.indice.stadio(nota) === "abbozzo";
-  /** Si sta scrivendo sotto la sua domanda: altrove non si apre, o i due si ruberebbero il cursore. */
+  /** Un campo aperto sotto la relativa domanda non è aperto altrove, per evitare conflitti di focus. */
   const risponde = (c: Campo) =>
     abbozzo && scrive === c.chiave && !!tipo.voce?.domande.some((d) => d.campo === c.chiave);
-  /** Tab porta al campo dopo, anche vuoto se è di base: si compila di seguito senza tornare al mouse. */
+  /** Tab passa al campo successivo, compresi quelli di base vuoti. */
   const passa = (c: Campo, verso: 1 | -1) => {
-    // Fra le domande si passa alla domanda accanto.
+    // Tra le domande Tab passa a quella adiacente.
     if (risponde(c)) {
       const chi = tipo.voce!.domande.map((d) => d.campo);
       const libere = [...daChiedere(tipo, fm).map((d) => d.campo), c.chiave].sort(
@@ -207,7 +209,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
         )}
       </Valore>
     );
-  // Premere il nome del campo che si sta scrivendo non lo chiude.
+  // Un clic sull'etichetta del campo in modifica non lo chiude.
   const elenco = (campi: Campo[], note: { etichetta: string; suoi: Legame[] }[] = []) => (
     <dl class="gdr-letti">
       {campi.map((c) => (
@@ -219,7 +221,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
           <dd>{pezzo(c)}</dd>
         </div>
       ))}
-      {/* Le note collegate stanno nella stessa griglia: a sinistra il nome, a destra che cosa c'è. */}
+      {/* Le note collegate usano la stessa griglia dei campi. */}
       {note.map(({ etichetta, suoi }) => (
         <div key={`nota ${etichetta}`}>
           <dt>{etichetta}</dt>
@@ -232,20 +234,20 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
   );
   const nominati = tipo.sezioni.flatMap((x) => x.campi);
   const sezioni = perSezione(tipo, parte === undefined ? resto : resto.filter((c) => !nominati.includes(c.chiave)));
-  // Finché non c'è un testo, le risposte fanno le sue veci; quando c'è, scendono fra gli approfondimenti.
+  // Senza un testo le risposte sono mostrate in alto; altrimenti tra gli approfondimenti.
   const conRacconto = inVoce && p.indice.lettere(nota) > 0;
   const lette = risposte.filter((c) => !risponde(c));
   const risposteLette = lette.length > 0 && <div class="gdr-risposte">{elenco(lette)}</div>;
   const conStemma = scheda.immagine === "stemma",
     ritratto = scheda.immagine === "ritratto" || conStemma,
     componi = () => new FinestraStemma(p, nota).open();
-  // La mappa a esagoni è già nella nota, intera: in cima sarebbe un doppione.
+  // La mappa a esagoni è già presente nella nota e non è ripetuta.
   const copertina = useCopertina(
     p,
     dove !== "sotto" && nota.tipo === "luogo" && (!fm.esagoni || fm.citta) ? nota : null,
   );
   const conTesto = sezioni.length > 0;
-  /** I temi della linguetta aperta: quelli vuoti si riducono al loro nome. */
+  /** Sezioni della linguetta attiva; quelle vuote sono ridotte al titolo. */
   const temi = (parte?.sezioni ?? []).map((titolo) => {
     const sua = tipo.sezioni.find((x) => x.titolo === titolo)!,
       suoi = sua.campi.flatMap((k) => tipo.campi.find((c) => c.chiave === k) ?? []),
@@ -254,9 +256,9 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
     return {
       titolo,
       scritti: suoi.filter((c) => c.tipo !== "si_no" && visto(c)),
-      // Un sì o no si vede sempre, acceso o spento.
+      // I campi sì/no sono sempre visibili.
       levette: suoi.filter((c) => c.tipo === "si_no" && (visto(c) || riguarda(c, che))),
-      // Prima quelli che si usano di solito.
+      // Priorità ai campi usati abitualmente.
       vuoti: [...consueti, ...vuoti.filter((c) => !consueti.includes(c))],
       note: collegate(sua.relazioni, true),
       relazioni: sua.relazioni,
@@ -309,7 +311,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
               {frase && !risponde(frase) && <div class="gdr-frase">{pezzo(frase)}</div>}
               {citazione && !risponde(citazione) && (
                 <blockquote
-                  // Chi le ha già scritte non ne vuole altre due.
+                  // Omesso se i campi sono già compilati.
                   class={`gdr-citazione ${/^[«"“]/.test(testo(fm[citazione.chiave])) ? "" : "gdr-fra-virgolette"}`}
                   title={citazione.etichetta}
                 >
@@ -363,7 +365,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
       {barra}
       {dove === "sopra" ? null : parte ? (
         <div class="gdr-dedicata">
-          {/* Le sezioni ci sono sempre, nello stesso ordine: si sa dove sta una cosa anche prima di averla scritta. */}
+          {/* Le sezioni sono sempre visibili nello stesso ordine. */}
           {temi.map(({ titolo, scritti, levette, vuoti, note, relazioni }) => (
             <section key={titolo}>
               <h3>{titolo}</h3>
@@ -450,7 +452,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
 }
 
 const IN_ELENCO = 6;
-/** Le note che stanno in questa: un luogo coi suoi abitanti, una fazione coi suoi membri. Di ognuna, il dato che la presenta. */
+/** Note contenute: abitanti di un luogo, membri di una fazione, con il dato più rilevante. */
 function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: string; legami: Legame[] }) {
   const [tutte, setTutte] = useState(false);
   const visti = tutte ? legami : legami.slice(0, IN_ELENCO);
@@ -482,13 +484,13 @@ function Collegate({ p, da, titolo, legami }: { p: Nucleo; da: string; titolo: s
   );
 }
 
-/** Un valore da leggere. Si tocca per modificarlo; da tastiera c'è la matita. */
+/** Valore in lettura, modificabile con un clic o, da tastiera, con il relativo pulsante. */
 function Valore(props: { etichetta: string; classe: string; modifica: () => void; children: ComponentChildren }) {
   return (
     <div
       class={`gdr-valore ${props.classe}`}
       onClick={(e) => {
-        // Chi apre un link o sta copiando una frase non vuole modificarla.
+        // Esclude i clic sui collegamenti e la selezione di testo.
         if ((e.target as HTMLElement).closest("a, button") || activeWindow.getSelection()?.toString()) return;
         props.modifica();
       }}
@@ -501,7 +503,7 @@ function Valore(props: { etichetta: string; classe: string; modifica: () => void
   );
 }
 
-/** Lo stesso valore, aperto: il cursore è già lì, e uscendo si torna a leggere. */
+/** Valore in modifica, con il cursore attivo; alla perdita del focus torna in lettura. */
 function Scrive(props: {
   p: Nucleo;
   campo: Campo;
@@ -511,19 +513,19 @@ function Scrive(props: {
   passa: (verso: 1 | -1) => void;
 }) {
   const r = useRef<HTMLDivElement>(null);
-  // Subito, prima che si possa premere un tasto.
+  // Esecuzione sincrona, precedente a qualsiasi input da tastiera.
   useLayoutEffect(() => {
     const el = r.current?.querySelector<HTMLTextAreaElement>(
-      // Fra le scelte si preme: aprire la tastiera del telefono le coprirebbe.
+      // Per le scelte il campo di testo non riceve il focus, che aprirebbe la tastiera sui dispositivi mobili.
       props.campo.tipo === "scelte" ? "button" : "textarea, input, select, [tabindex='0']",
     );
     el?.focus();
     if (el?.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length);
   }, []);
-  // Chiudendosi, la casella accorcia la pagina: se succede mentre il dito è giù, il bottone sotto scappa e il clic si perde.
+  // La chiusura durante la pressione sposterebbe gli elementi sottostanti, con perdita del clic.
   const giu = useRef(false),
     piu = props.campo.tipo === "scelte";
-  // Un clic e non la pressione: scorrere la pagina col dito non chiude le scelte.
+  // Usa l'evento `click`, per non chiudere le opzioni durante lo scorrimento.
   useEffect(() => {
     if (!piu) return;
     const doc = r.current?.doc ?? activeDocument;
@@ -560,7 +562,7 @@ function Scrive(props: {
       ref={r}
       class="gdr-scrive"
       onFocusOut={(e) => {
-        // Dal menu alla casella «Altro» si resta qui; una scelta multipla si chiude premendo altrove.
+        // Il passaggio al campo «Altro» mantiene la modifica aperta; una scelta multipla si chiude con un clic esterno.
         if (piu || r.current?.contains(e.relatedTarget as Node | null)) return;
         esci();
       }}
@@ -568,7 +570,7 @@ function Scrive(props: {
         if (piu && e.key === "Escape") return props.fine();
         if (e.key !== "Tab" || e.ctrlKey || e.altKey) return;
         e.preventDefault();
-        // Prima si lascia il campo, che così si salva; poi si apre l'altro.
+        // Il campo corrente è salvato prima di aprire il successivo.
         (e.target as HTMLElement).blur();
         props.passa(e.shiftKey ? -1 : 1);
       }}

@@ -12,7 +12,7 @@ function passi(p: Nucleo): Passo[] {
     luoghi = indice.diTipo("luogo"),
     persone = indice.diTipo("personaggio").filter((n) => n.fm.genere !== "giocante"),
     note = [...luoghi, ...persone],
-    // Si comincia da quella che non ha ancora un testo.
+    // Priorità alle note prive di testo.
     daDescrivere = note.find((n) => !indice.lettere(n));
   const tutti = [
     {
@@ -74,13 +74,13 @@ function passi(p: Nucleo): Passo[] {
 export function PrimiPassi({ p }: { p: Nucleo }) {
   const tutti = passi(p),
     fatti = tutti.filter((x) => x.fatto).length,
-    // Chi è già alla seconda sessione la strada l'ha trovata.
+    // Omesso dalla seconda sessione.
     prossimo = p.indice.alTavolo("sessione").length < 2 ? tutti.find((x) => !x.fatto) : undefined;
   const basta = () => {
     p.dati.primiPassi = false;
     void p.salva().then(() => p.avvisa());
   };
-  // Finiti una volta, non tornano se poi si cancella una nota.
+  // Il completamento è permanente.
   useEffect(() => {
     if (!prossimo) basta();
   }, [!prossimo]);

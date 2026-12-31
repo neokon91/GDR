@@ -8,7 +8,7 @@ import { Volto } from "./volto";
 
 const MISURA = { larga: 104, alta: 116, aria: 16, salto: 44 };
 
-/** L'albero di famiglia, disegnato dai legami: i figli sotto i genitori, le coppie unite. Un clic apre un parente. */
+/** Albero genealogico ricavato dalle relazioni. Un clic apre la nota. */
 export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
   const el = useRef<HTMLDivElement>(null);
   const per = (id: string, inversa: boolean | null) => (n: Nota) =>
@@ -21,12 +21,12 @@ export function Famiglia({ p, nota }: { p: Nucleo; nota: Nota }) {
     a = albero(nota, { genitori, figli: per("genitore_di", false), amati: per("ama", null) }),
     s = a && stendi(nota, a, genitori, MISURA),
     lui = s?.carte.find((c) => c.chi === nota)?.x ?? 0;
-  // Se non ci sta tutto, si comincia da chi si sta guardando.
+  // Se l'albero eccede lo spazio, parte dalla persona corrente.
   useEffect(() => {
     if (el.current) el.current.scrollLeft = lui + MISURA.larga / 2 - el.current.clientWidth / 2;
   }, [lui]);
   if (!a || !s) return null;
-  /** «980–1021»: gli anni, senza giorno né mese. */
+  /** Solo gli anni: «980–1021». */
   const anno = (v: unknown) => (p.tempo.riconosce(testo(v)) ? (/-?\d+$/.exec(testo(v))?.[0] ?? "") : ""),
     anniDi = (n: Nota) => {
       const [da, a] = [anno(n.fm.nascita), anno(n.fm.morte)];

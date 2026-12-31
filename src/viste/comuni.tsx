@@ -11,7 +11,9 @@ import type Nucleo from "../main";
 import { useLink } from "./link";
 
 let contate = 0;
-/** Il nome di una casella per chi non la vede. Non `aria-label`: Obsidian ne farebbe un'etichetta sopra i campi vicini. */
+/**
+ * Nome accessibile di un campo. `aria-label` è evitato perché Obsidian lo mostra come suggerimento sui campi vicini.
+ */
 export function useNome(etichetta: string) {
   const id = useRef("");
   id.current ||= `gdr-nome-${++contate}`;
@@ -34,13 +36,13 @@ export function Icona({ nome }: { nome: string }) {
   return <span class="gdr-icona" ref={r} aria-hidden="true" />;
 }
 
-/** L'elemento in cui è disegnato tutto il resto: dice se la sua scheda è quella davanti. */
+/** Elemento radice, usato per determinare se la scheda è visibile. */
 export const Vista = createContext<HTMLElement | null>(null);
 const inSecondoPiano = (el: HTMLElement | null): boolean => {
   const foglia = el?.closest<HTMLElement>(".workspace-leaf");
   return !!foglia && !foglia.isShown();
 };
-/** Ridisegna quando il mondo cambia. In una scheda che non si vede aspetta: lo fa quando torna davanti. */
+/** Aggiorna il componente alle modifiche del mondo. Nelle schede non visibili l'aggiornamento è rinviato. */
 export function useMondo(p: Nucleo): number {
   const [n, setN] = useState(0),
     el = useContext(Vista);
@@ -62,13 +64,13 @@ export function useMondo(p: Nucleo): number {
   return n;
 }
 
-/** Markdown reso da Obsidian: link e incorporati funzionano come in una nota. */
+/** Markdown elaborato da Obsidian, con collegamenti e incorporamenti attivi. */
 export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; path: string; classe?: string }) {
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = r.current;
     if (!el) return;
-    // Si prepara a parte e si scambia quando è pronto: niente lampi, e una resa in ritardo non si somma.
+    // Il contenuto è preparato separatamente e sostituito al termine, per evitare sfarfallii e sovrapposizioni.
     let vivo = true;
     const c = new Component();
     const nuovo = createDiv();
@@ -81,9 +83,9 @@ export function Md({ p, testo: t, path, classe }: { p: Nucleo; testo: string; pa
       c.unload();
     };
   }, [t, path]);
-  // I link di Obsidian aprono sopra la nota che si ha davanti: al tavolo farebbero sparire la sessione.
+  // I collegamenti si aprono secondo le regole del plugin, per non sostituire la sessione.
   const apre = (e: MouseEvent) => {
-    // Atlas segna i tiri dappertutto, ma li ascolta solo nelle sue viste: qui ci pensiamo noi.
+    // Gestisce i tiri evidenziati da Atlas, che ne elabora i clic solo nelle proprie viste.
     const dado = (e.target as HTMLElement).closest<HTMLElement>(".atlas-dice-link")?.dataset.formula;
     if (dado) {
       e.preventDefault();
@@ -129,7 +131,7 @@ export function LinkNota({ p, nota, da, nome }: { p: Nucleo; nota: Nota; da?: st
   );
 }
 
-/** Un testo dell'utente coi suoi `[[link]]` che si aprono. */
+/** Testo dell'utente con i `[[link]]` attivi. */
 export function ConLink({ p, testo: t, da }: { p: Nucleo; testo: string; da: string }) {
   return (
     <>
@@ -143,18 +145,18 @@ export function ConLink({ p, testo: t, da }: { p: Nucleo; testo: string; da: str
   );
 }
 
-/** Una casella che compare perché l'hai chiesta è già pronta per scriverci. */
+/** Assegna il cursore a un campo aperto su richiesta. */
 export const pronta = (el: HTMLInputElement | null) => {
   if (el && !el.dataset.pronta) {
     el.dataset.pronta = "1";
     el.focus();
   }
 };
-/** Lo stesso per quello che la contiene: il cursore va alla sua prima casella. */
+/** Assegna il cursore al primo campo del contenitore. */
 export const prontoDentro = (el: HTMLElement | null) =>
   pronta(el?.querySelector<HTMLInputElement>("input:not([type=checkbox]), textarea, select") ?? null);
 
-/** Ridà il cursore a chi lo aveva prima che la nota si ridisegnasse. La stessa nota può essere aperta anche in una scheda nascosta: a quella non spetta. */
+/** Ripristina il cursore dopo un aggiornamento. Le copie della nota in schede non visibili sono escluse. */
 export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
   if (p.schermo.fuoco !== id || !el?.isShown()) return;
   p.schermo.fuoco = "";
@@ -164,11 +166,11 @@ export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
 
 const ultimaRiga = (bozza = "") => bozza.slice(bozza.lastIndexOf("\n") + 1);
 const PAZIENZA = 3000;
-/** Smette di raccogliere tasti: lo fa una casella alla volta. */
+/** Interrompe la raccolta dei caratteri, attiva per un solo campo alla volta. */
 let basta = () => {};
 /**
- * Da quando una riga parte a quando il blocco è ricreato il cursore non è in nessuna casella: i tasti battuti in quel
- * momento si mettono nella bozza, e la casella nuova li ritrova. Un Invio chiude la riga.
+ * Tra l'invio di una riga e la ricostruzione del blocco nessun campo ha il cursore: i caratteri digitati sono
+ * conservati nella bozza e ripristinati nel nuovo campo. Invio conclude la riga.
  */
 function raccogli(p: Nucleo, id: string) {
   const { schermo } = p;
@@ -193,7 +195,7 @@ function raccogli(p: Nucleo, id: string) {
   window.addEventListener("keydown", tasto, true);
 }
 
-/** Un campo di testo con Invio: aggiunge e resta pronto per la voce dopo. */
+/** Campo di inserimento ripetuto con Invio. */
 export function Aggiungi({
   p,
   id,
@@ -205,7 +207,7 @@ export function Aggiungi({
   id: string;
   etichetta: string;
   fatto: (t: string) => void;
-  /** Nomi che esistono già e somigliano a quello che si sta scrivendo. */
+  /** Nomi esistenti simili al testo digitato. */
   simili?: (t: string) => string[];
 }) {
   const { bozze } = p.schermo;
@@ -224,7 +226,7 @@ export function Aggiungi({
     raccogli(p, id);
     fatto(x);
   };
-  // Scrivere nella nota può ricreare il blocco: chi stava scrivendo ritrova qui il cursore e quello che ha battuto intanto.
+  // La scrittura può ricreare il blocco: cursore e testo sono ripristinati.
   useEffect(() => {
     const el = r.current,
       bozza = bozze.get(id) ?? "";
@@ -245,7 +247,7 @@ export function Aggiungi({
       class="gdr-riga"
       onSubmit={(e) => {
         e.preventDefault();
-        // Dalla casella, non dallo stato: chi scrive e preme subito Invio non perde le ultime lettere.
+        // Legge il valore dall'elemento e non dallo stato, che può non essere ancora aggiornato.
         manda((r.current?.value ?? t).trim());
       }}
     >
@@ -272,10 +274,7 @@ export function Aggiungi({
   );
 }
 
-/**
- * Una parte col suo titolo. Con `p` si può richiudere, e resta come la si è lasciata, dovunque ricompaia; `chiusa` dice
- * come si presenta a chi non ha ancora scelto.
- */
+/** Sezione con titolo. Con `p` è richiudibile e lo stato è conservato; `chiusa` definisce quello iniziale. */
 export function Sezione(props: {
   titolo: string;
   children: ComponentChildren;
@@ -312,7 +311,7 @@ export function Sezione(props: {
 }
 
 export type AltraAzione = Azione & { attiva?: boolean };
-/** Quello che serve ogni tanto: un pulsante solo, e un menu con la spiegazione accanto a ogni voce. */
+/** Azioni secondarie in un menu, con descrizione. */
 export function AltreAzioni({ voci, nome = "Altre azioni" }: { voci: AltraAzione[]; nome?: string }) {
   if (!voci.length) return null;
   return (
@@ -342,7 +341,7 @@ export function AltreAzioni({ voci, nome = "Altre azioni" }: { voci: AltraAzione
   );
 }
 
-/** Annulla l'ultima modifica, se è di questa nota: su un telefono non c'è Ctrl+Z. */
+/** Annulla l'ultima modifica della nota, anche sui dispositivi mobili. */
 export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>
   p.annulla.di(path) ? (
     <button class="gdr-x clickable-icon" aria-label="Annulla l'ultima modifica" onClick={() => void p.annulla.ultima()}>
@@ -350,7 +349,7 @@ export const BottoneAnnulla = ({ p, path }: { p: Nucleo; path: string }) =>
     </button>
   ) : null;
 
-/** Un blocco col YAML rotto lo dice e non scrive. */
+/** Un blocco non valido mostra l'errore e non è modificabile. */
 export const BloccoRotto = ({ errore }: { errore: string }) => (
   <div class="gdr">
     <p class="gdr-errore">
@@ -360,7 +359,7 @@ export const BloccoRotto = ({ errore }: { errore: string }) => (
   </div>
 );
 
-/** Che cosa si tira per saperlo, se il gioco lo dice: «Storia, CD 15». */
+/** Prova prevista dal gioco: «Storia, CD 15». */
 export function Prova({ p, nota }: { p: Nucleo; nota: Nota }) {
   const s = p.config.modulo?.regole.sapere,
     prova = s?.prove[`${nota.tipo}.${testo(nota.fm.genere)}`] ?? s?.prove[nota.tipo];
@@ -373,7 +372,7 @@ export const Segreto = () => (
   </span>
 );
 
-/** Quanto manca a una data, o quanto è passato. Se non è una data del calendario lo dice: non entrerebbe nella cronologia. */
+/** Tempo mancante o trascorso. Le date non valide, escluse dalla cronologia, sono segnalate. */
 export function Quando({ p, data }: { p: Nucleo; data: string }) {
   if (!data) return null;
   if (!p.tempo.riconosce(data))
@@ -386,7 +385,7 @@ export function Quando({ p, data }: { p: Nucleo; data: string }) {
   return quanto ? <small>{quanto}</small> : null;
 }
 
-/** Accanto a una nascita l'età, accanto a una morte a quanti anni; per il resto, da quanto esiste e quanto è durato. */
+/** Età accanto alle date di nascita e morte; durata negli altri casi. */
 export function Anni({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: string }) {
   const vita = p.config.tipo(nota.tipo)?.vita,
     data = testo(nota.fm[campo]);
@@ -396,7 +395,7 @@ export function Anni({ p, nota, campo }: { p: Nucleo; nota: Nota; campo: string 
   if (!a || a.finito !== (campo === vita.fine)) return null;
   return <small>{a.finito ? `${nota.tipo === "personaggio" ? "a" : "dopo"} ${a.quanti}` : a.quanti}</small>;
 }
-/** Le date che si contraddicono, con le note da correggere. */
+/** Date in contraddizione, con le note interessate. */
 export function DateDubbie({ p, dubbi, di }: { p: Nucleo; dubbi: ReturnType<Nucleo["tempo"]["dubbi"]>; di?: Nota }) {
   return (
     <ul class="gdr-dubbi">
@@ -427,7 +426,7 @@ export function DateDubbie({ p, dubbi, di }: { p: Nucleo; dubbi: ReturnType<Nucl
   );
 }
 
-/** I punti ferita: un numero nuovo, o quanto cambia. «-7» toglie, «+5» cura; mai sotto zero né oltre il massimo. */
+/** Punti ferita: valore assoluto o variazione («-7», «+5»), tra zero e il massimo. */
 export function PuntiFerita({
   nome,
   adesso,

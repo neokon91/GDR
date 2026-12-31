@@ -31,7 +31,7 @@ test("i luoghi entrano nella scena e il resto non si tocca", () => {
   const { state, version } = JSON.parse(poi);
   assert.equal(version, 4);
   assert.deepEqual([state.camera, state.objects.tokens], [{ x: 1 }, { t: { id: "t" } }]);
-  // Quello che c'era si sposta, e tiene quello che gli si è dato in Atlas.
+  // I segnaposti esistenti sono spostati e conservano le personalizzazioni di Atlas.
   assert.deepEqual(state.objects.pins.a, {
     ...JSON.parse(SCENA).state.objects.pins.a,
     x: 200,

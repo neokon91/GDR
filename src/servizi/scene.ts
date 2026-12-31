@@ -11,7 +11,7 @@ import type { TFile } from "obsidian";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Millisecondi senza scrivere prima di confrontare: Obsidian salva anche a metà di una parola. */
+/** Attesa in millisecondi prima del confronto, perché Obsidian salva durante la digitazione. */
 const FERMO = 3000;
 
 export class Scene {
@@ -23,14 +23,14 @@ export class Scene {
     const fm = this.p.app.metadataCache.getFileCache(f)?.frontmatter;
     return fm && ["avventura", "missione"].includes(testo(fm.tipo)) ? leggiRighe(fm.scene).map((r) => r.testo) : null;
   }
-  /** Da qui in poi si sa com'erano le scene di ogni nota. */
+  /** Registra lo stato iniziale delle scene. */
   ricorda() {
     for (const f of this.p.app.vault.getMarkdownFiles()) {
       const ora = this.elenco(f);
       if (ora) this.lette.set(f.path, ora);
     }
   }
-  /** Una scena riscritta a mano nella nota vale come riscritta dalla scheda. Si aspetta che chi scrive abbia finito. */
+  /** Rileva le scene rinominate manualmente nella nota, al termine delle modifiche. */
   segui(f: TFile) {
     if (!this.elenco(f)) return;
     window.clearTimeout(this.attese.get(f.path));
@@ -59,7 +59,7 @@ export class Scene {
   async di(n: Nota): Promise<Dettaglio[]> {
     return dettagli(bloccoSano(await this.p.app.vault.cachedRead(n.file), "scene"));
   }
-  /** Scrive un campo; vuoto, lo toglie, e una scena senza più niente sparisce dal blocco. */
+  /** Scrive un campo o lo rimuove se vuoto. Una scena priva di dati è eliminata dal blocco. */
   async scrivi(f: TFile, scena: string, campo: CampoScena | "scontro", valore: string) {
     if (valore) await this.p.note.cambiaTesto(f.path, conScene);
     const nuda = senzaNota(senzaIndizi(scena)).trim();
@@ -81,7 +81,7 @@ export class Scene {
       }
     });
   }
-  /** La scena ha cambiato testo: la seguono i suoi dettagli, e le sessioni che devono ancora giocarla. */
+  /** Aggiorna i dettagli della scena rinominata e le sessioni non ancora giocate. */
   async rinomina(f: TFile, prima: string, dopo: string) {
     if (stessaScena(prima, dopo)) return;
     if (dopo) await this.nelleSessioni(f.basename, prima, dopo);
@@ -92,7 +92,7 @@ export class Scene {
       else d.deleteIn(["scene", i]);
     });
   }
-  /** Una scena si riconosce dal testo: quella in scaletta cambia insieme, o non saprebbe più da dove viene. */
+  /** Una scena è identificata dal testo: la scaletta va aggiornata per mantenere il riferimento. */
   private async nelleSessioni(da: string, prima: string, dopo: string) {
     const { app, indice, note } = this.p,
       vecchia = inScaletta(da, prima),
@@ -106,7 +106,7 @@ export class Scene {
       });
     }
   }
-  /** La nota da cui viene una scena della scaletta, e il testo che ha lì. */
+  /** Nota di origine di una scena della scaletta e relativo testo. */
   origine(scaletta: string): { nota: Nota; scena: string } | null {
     const { indice } = this.p;
     for (const nota of [...indice.alTavolo("avventura"), ...indice.alTavolo("missione")])
@@ -114,7 +114,7 @@ export class Scene {
         if (stessaScena(inScaletta(nota.nome, r.testo), scaletta)) return { nota, scena: r.testo };
     return null;
   }
-  /** Gli avversari della scena diventano uno scontro, pronto per Atlas. Se si sta giocando, sta fra le note della sessione. */
+  /** Crea uno scontro dagli avversari della scena e, durante la sessione, lo aggiunge alle note. */
   async scontro(f: TFile, d: Dettaglio, sessione: Nota | null) {
     const { note, indice, scontri, annulla } = this.p;
     const base = nomeDaFrase(senzaLink(d.scena)) || "Scontro",
@@ -125,7 +125,7 @@ export class Scene {
     await annulla.insieme(async () => {
       nato = await note.crea("scontro", nome);
       if (!nato) return;
-      // Finché l'indice non la conosce, chi partecipa non si può collegare.
+      // Attende l'indicizzazione della nota, necessaria per collegare i partecipanti.
       for (let i = 0; i < 20 && !indice.nota(nato.path); i++) await new Promise((ok) => window.setTimeout(ok, 100));
       for (const x of chiCe(d.avversari)) await scontri.schieraScritto(nato.path, x);
       await this.scrivi(f, d.scena, "scontro", note.link(nato, f.path));

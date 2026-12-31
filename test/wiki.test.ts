@@ -8,7 +8,7 @@ test("le guide del wiki: ogni link porta a una pagina, ogni immagine c'è e serv
     usate = new Set<string>(),
     guai: string[] = [];
   for (const f of pagine) {
-    // Un esempio fra apici inversi non è un link.
+    // Gli esempi tra apici inversi non sono collegamenti.
     const t = readFileSync(`wiki/${f}`, "utf8").replace(/`[^`\n]*`/g, "");
     for (const [, dove] of t.matchAll(/\[\[[^\]|]+\|([^\]]+)\]\]/g)) if (!nomi.has(dove!)) guai.push(`${f}: ${dove}`);
     for (const [, dove] of t.matchAll(/GDR\/wiki\/([\w-]+)\)/g)) if (!nomi.has(dove!)) guai.push(`${f}: ${dove}`);

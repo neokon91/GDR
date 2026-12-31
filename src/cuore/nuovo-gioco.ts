@@ -4,23 +4,23 @@ import { ID, RISERVATE } from "./modello";
 import type { Dati } from "./valori";
 
 /**
- * Come si legge un tiro: dado più valore, dado più il modificatore di un punteggio, dado non oltre il valore, dado più valore a
- * fasce, tanti dadi quanto il valore contando quelli alti.
+ * Modalità di tiro: dado più valore, dado più modificatore, dado a non superare il valore, dado più valore a fasce,
+ * riserva di dadi con conteggio dei successi.
  */
 export type Modo = "somma" | "modificatore" | "sotto" | "fasce" | "mucchio" | "nessuno";
 export type BozzaGioco = {
   nome: string;
   modo: Modo;
   dado: string;
-  /** Da quanto in su un dado del mucchio è un successo. */
+  /** Soglia di successo di un dado nella riserva. */
   da: string;
-  /** Quanto bene riesce, dove il modo lo lascia scegliere. */
+  /** Gradi di riuscita, per le modalità che li prevedono. */
   gradi: boolean;
-  /** Quello che si tira, separato da virgole. */
+  /** Valori usati nei tiri, separati da virgole. */
   valori: string;
-  /** Quello che cala e risale: ognuno ha il suo massimo. */
+  /** Valori variabili, ciascuno con un massimo. */
   punti: string;
-  /** Il resto, da scrivere e basta. */
+  /** Altri campi testuali. */
   altro: string;
 };
 export const DADO: Record<Modo, string> = {
@@ -31,7 +31,7 @@ export const DADO: Record<Modo, string> = {
   mucchio: "1d6",
   nessuno: "1d20",
 };
-/** Che cosa aggiungono i gradi, per i modi in cui si possono scegliere. */
+/** Definizione dei gradi per le modalità che li prevedono. */
 export const GRADI: Partial<Record<Modo, string>> = {
   somma: "Critico e disastro a 10 punti dalla difficoltà",
   modificatore: "Critico e disastro a 10 punti dalla difficoltà",
@@ -48,7 +48,10 @@ export const BOZZA: BozzaGioco = {
   altro: "",
 };
 
-/** «Volontà di ferro» -> `volonta_di_ferro`, senza ripetere un nome già preso né uno che il nucleo usa per sé. */
+/**
+ * Converte un'etichetta in chiave univoca: «Volontà di ferro» diventa `volonta_di_ferro`. I nomi riservati sono
+ * esclusi.
+ */
 export function chiaveDi(nome: string, presi: ReadonlySet<string>): string {
   const base =
     nome
@@ -110,8 +113,8 @@ function compatto(modulo: Dati): string {
 }
 
 /**
- * Il modulo scritto per intero. `presi` sono gli id dei giochi che ci sono già, `delMondo` i nomi che le note usano per altro:
- * nello statblock i valori stanno accanto a quelli.
+ * Testo completo del modulo. `presi`: id già in uso. `delMondo`: nomi riservati alle note, che negli statblock
+ * condividono lo stesso livello.
  */
 export function scriviGioco(
   b: BozzaGioco,
@@ -177,7 +180,7 @@ export function scriviGioco(
     id,
     nome: b.nome.trim(),
     dado,
-    // I segnalini di Atlas hanno una scheda ricavata da questi campi.
+    // La scheda dei token di Atlas è generata dai campi.
     statblock: true,
     campi: {
       personaggio: campi,
@@ -187,7 +190,7 @@ export function scriviGioco(
     tiri: { personaggio: tiri, creatura: tiri, oggetto: [{ nome: "Danno", formula: "{{danno}}" }] },
     ...(coi && { gradi: coi }),
     schede: { personaggio: righe.join("\n\n"), creatura: righe.join("\n\n") },
-    // L'arma che uno possiede dice quanto male fa.
+    // L'arma posseduta determina i danni.
     agganci: { personaggio: [{ via: "possiede", serve: "danno", prendi: { danno: "danno" } }] },
     regole: {
       giocante: {

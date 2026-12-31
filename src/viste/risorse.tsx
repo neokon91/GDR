@@ -6,7 +6,7 @@ import type Nucleo from "../main";
 import { Aggiungi, Icona } from "./comuni";
 
 type Props = { p: Nucleo; path: string; dati: Dati; scrivi: (chiave: string, v: unknown) => unknown };
-/** Quello che si spende e torna riposando: della classe, e quello che ci si aggiunge. */
+/** Risorse recuperate con il riposo, della classe o personalizzate. */
 export function Risorse({ p, path, dati, scrivi }: Props) {
   const [nuova, setNuova] = useState(false),
     rr = risorseDi(p.contenuti.voci(), dati);
@@ -31,7 +31,7 @@ export function Risorse({ p, path, dati, scrivi }: Props) {
               {r.dado && ` (${r.dado})`}
             </small>
             {r.quante > 6 ? (
-              // Venti pallini non si contano: meglio un numero.
+              // Oltre questo valore la rappresentazione è numerica.
               <span class="gdr-passo">
                 <button
                   class="gdr-x clickable-icon"

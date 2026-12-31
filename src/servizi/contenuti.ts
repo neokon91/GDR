@@ -13,14 +13,14 @@ import type { Nota } from "./indice";
 
 const CARTELLA = "_gdr/contenuti",
   CARTELLA_PROPRI = "Catalogo";
-/** Le raccolte uscite con questa versione, e la loro edizione: le scrive chi costruisce il plugin. */
+/** Raccolte incluse nella versione e relativa edizione, inserite in fase di build. */
 declare const __CATALOGO__: Record<string, string>;
 
 export class Contenuti {
   raccolte: Raccolta[] = [];
   constructor(private p: Nucleo) {}
 
-  /** Gli oggetti per nome: una bottega ne cerca tanti, tutti insieme. */
+  /** Indice degli oggetti per nome, usato dalle botteghe. */
   private oggetti: { gioco: string; voci: Voce[]; nomi: Map<string, Voce> } | null = null;
   private diNome() {
     const { gioco } = this.p.dati;
@@ -45,12 +45,12 @@ export class Contenuti {
     }
     this.oggetti = null;
   }
-  /** Se questa raccolta è uscita con una versione precedente del plugin. */
+  /** Indica se la raccolta appartiene a una versione precedente del plugin. */
   vecchia(r: Raccolta): boolean {
     const nostra = __CATALOGO__[r.id];
     return !!nostra && r.edizione !== nostra;
   }
-  /** Lo dice una volta sola: il catalogo è un file, e chi aggiorna solo il plugin resta con quello di prima. */
+  /** Segnala una sola volta le raccolte obsolete, che non sono aggiornate insieme al plugin. */
   async avvisaSeVecchio() {
     const r = this.raccolte.find((x) => x.gioco === this.p.dati.gioco && this.vecchia(x));
     if (!r || this.p.dati.avvisato === __CATALOGO__[r.id]) return;
@@ -61,7 +61,7 @@ export class Contenuti {
       0,
     );
   }
-  /** Le voci del gioco scelto, e quelle che valgono per tutti. */
+  /** Voci del gioco selezionato e voci comuni a tutti i giochi. */
   voci(): Voce[] {
     const { gioco } = this.p.dati;
     this.classiNelGioco();
@@ -71,8 +71,8 @@ export class Contenuti {
     ];
   }
 
-  // --- Quelli scritti da chi usa il vault ---
-  /** Una nota per voce, in `Catalogo`: si rileggono quando cambiano. */
+  // --- Contenuti dell'utente ---
+  /** Una nota per voce nella cartella `Catalogo`, riletta a ogni modifica. */
   propri: { file: TFile; di: Proprio; voce: Voce }[] = [];
   private letti = "";
   async rileggiPropri() {
@@ -92,7 +92,7 @@ export class Contenuti {
     this.classiNelGioco();
     this.p.avvisa();
   }
-  /** Il dado vita delle classi proprie entra nelle regole: i PF si calcolano come per le altre. */
+  /** Aggiunge alle regole il dado vita delle classi personalizzate, per il calcolo dei punti ferita. */
   private messe: { dadi: Record<string, number>; nomi: string[]; di: unknown } | null = null;
   private classiNelGioco() {
     const dadi = this.p.config.modulo?.regole.giocante.dado_vita;
@@ -122,7 +122,7 @@ export class Contenuti {
       f = await app.vault.create(via, `---\ncatalogo: ${x.genere}\n---\n`);
     } else if (f.basename !== nome)
       await app.fileManager.renameFile(f, `${f.parent?.path ?? CARTELLA_PROPRI}/${nome}.md`);
-    // Il testo prima, le proprietà dopo: Obsidian rilegge la nota una volta sola.
+    // Scrive il testo prima delle proprietà, per generare un solo evento di aggiornamento.
     await app.vault.process(f, (t) => `${/^---\n[\s\S]*?\n---\n?/.exec(t)?.[0] ?? ""}\n${x.testo.trim()}\n`);
     await app.fileManager.processFrontMatter(f, (fm: Dati) => {
       for (const c of genereDi(x.genere)?.campi ?? []) delete fm[c.chiave];
@@ -132,7 +132,7 @@ export class Contenuti {
     return f;
   }
   proprio = (v: Voce) => this.propri.find((x) => x.voce.id === v.id) ?? null;
-  /** Le voci proprie in un file da dare a un altro master, che lo aggiunge dalle impostazioni. */
+  /** Esporta i contenuti dell'utente in un file importabile da altri vault. */
   async esportaPropri() {
     const { dati, note, app } = this.p,
       miei = this.propri.filter((x) => !x.di.manuale);
@@ -164,11 +164,11 @@ export class Contenuti {
     }
     return null;
   }
-  /** Apre il catalogo. Con `scelta`, si cerca una voce per farne qualcosa. */
+  /** Apre il catalogo. `scelta` definisce l'azione da eseguire sulla voce selezionata. */
   consulta(v: Voce | null = null, scelta: Scelta | null = null) {
     new Consulta(this.p, v, scelta).open();
   }
-  /** Chiede a quale voce somiglia una nota, e le dà i suoi numeri. */
+  /** Selezione della voce da cui la nota eredita le statistiche. */
   chiediCome(n: Nota) {
     this.consulta(null, {
       titolo: `Statistiche per «${n.nome}»?`,
@@ -177,18 +177,18 @@ export class Contenuti {
       fatto: (v) => void this.p.agganci.collega(n, v),
     });
   }
-  /** Se una voce ha numeri che vanno bene a questo tipo di nota: dello stesso tipo, o con lo stesso statblock, come un mostro e un PNG. */
+  /** Indica se la voce ha statistiche compatibili con il tipo di nota: stesso tipo o stesso statblock. */
   scambiaNumeri(v: Voce, tipo: string): boolean {
     const s = this.p.config.modulo?.statblock ?? {};
     return (s[tipo] ? s[v.tipo] === s[tipo] : v.tipo === tipo) && Object.keys(v.gioco).length > 0;
   }
-  /** `voce: palla di fuoco` nel testo diventa un bottone che apre il catalogo su quella voce. */
+  /** Converte `voce: palla di fuoco` in un collegamento alla voce del catalogo. */
   bottoni(el: HTMLElement) {
     for (const c of Array.from(el.querySelectorAll("code"))) {
       const nome = /^voce:\s*(.+)$/i.exec(c.textContent ?? "")?.[1]?.trim();
       if (!nome || c.closest("pre")) continue;
       const v = this.voci().find((x) => piano(x.nome) === piano(nome));
-      // Senza quel contenuto resta il nome: mai un codice in mezzo alla frase.
+      // Se la voce non è disponibile mostra il solo nome.
       if (!v) {
         c.replaceWith(nome);
         continue;
@@ -199,7 +199,7 @@ export class Contenuti {
     }
   }
 
-  /** Chiede un file all'utente e lo aggiunge; una raccolta con lo stesso id viene sostituita. */
+  /** Importa una raccolta da file; a parità di id sostituisce quella esistente. */
   aggiungi(fatto: () => void) {
     const i = createEl("input", { type: "file", attr: { accept: ".json,application/json" } });
     i.onchange = async () => {
@@ -207,7 +207,7 @@ export class Contenuti {
       if (!f) return;
       try {
         const json = await f.text();
-        // Dallo stesso posto si può scegliere anche il file di un'avventura.
+        // Accetta anche i pacchetti di avventure.
         if (ePacco(json)) return this.p.pacchi.apri(json, f.name);
         await this.installa(json, f.name);
       } catch (e) {
@@ -233,16 +233,16 @@ export class Contenuti {
     await this.p.config.carica();
   }
 
-  /** Il testo di una voce, coi suoi valori composti dalla scheda del gioco. */
+  /** Testo di una voce, con i valori formattati secondo la scheda del gioco. */
   testo(v: Voce): string {
     const scheda = this.p.config.modulo?.schede[v.tipo];
     const valori = scheda && Object.keys(v.gioco).length ? rendi(scheda, v.gioco) : "";
     return [valori, v.testo].filter(Boolean).join("\n\n");
   }
-  /** L'oggetto che si chiama così: la nota del mondo se c'è, o la voce del catalogo. Con «2 pozioni» si cerca la pozione. */
+  /** Oggetto con il nome indicato: nota del mondo o voce del catalogo. La quantità iniziale è ignorata. */
   oggetto(nome: string, quanti = 1): { nome: string; o: Nota | null; voce: Voce | null } {
     const cerca = <T extends { nome: string }>(tra: T[], uguale: T | undefined): T | null => {
-      // Il catalogo ha anche voci al plurale, che parlano di tutta la famiglia.
+      // Il catalogo contiene anche voci al plurale, relative a una famiglia di oggetti.
       return (quanti > 1 && tra.find((x) => x !== uguale && alPlurale(x.nome, nome))) || uguale || null;
     };
     const suo = piano(nome),
@@ -255,11 +255,11 @@ export class Contenuti {
       voce = cerca(voci, nomi.get(suo));
     return { nome: o?.nome ?? voce?.nome ?? nome, o, voce };
   }
-  /** La sua nota; se non c'è ancora nasce adesso, coi numeri del catalogo. */
+  /** Nota dell'oggetto, creata se necessario con le statistiche del catalogo. */
   async notaOggetto(x: { nome: string; o: Nota | null; voce: Voce | null }): Promise<TFile | null> {
     return x.o?.file ?? (x.voce ? this.crea(x.voce) : this.p.note.crea("oggetto", x.nome));
   }
-  /** Una voce diventa una nota del mondo, coi suoi numeri: da lì in poi è tua. */
+  /** Crea una nota del mondo da una voce, modificabile in modo indipendente. */
   async crea(v: Voce): Promise<TFile | null> {
     const { nome, licenza } = v.raccolta;
     const props: Dati = {

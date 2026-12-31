@@ -14,7 +14,7 @@ const CARTA: Rgb = [238, 226, 198],
   NEVE: Rgb = [240, 238, 232],
   ACQUA: Rgb = [178, 199, 201],
   FONDO: Rgb = [156, 183, 190];
-/** Il colore di ogni bioma di serie, spento: sotto ci va la carta. */
+/** Colori dei biomi predefiniti, desaturati per la resa su carta. */
 const BIOMI: Record<number, Rgb> = {
   1: [235, 210, 150],
   2: [214, 205, 170],
@@ -33,7 +33,7 @@ const sorte = (x: number, y: number): number => {
   const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return h - Math.floor(h);
 };
-/** Un rumore morbido, per non far vedere che la terra è fatta di poligoni. */
+/** Rumore applicato per attenuare i bordi poligonali. */
 function onda(x: number, y: number): number {
   const ix = Math.floor(x),
     iy = Math.floor(y),
@@ -45,11 +45,11 @@ function onda(x: number, y: number): number {
   return a + (b - a) * s(fy) - 0.5;
 }
 
-/** I punti dell'immagine, in RGBA; niente se la mappa non ha le sue celle. */
+/** Pixel dell'immagine in RGBA; `null` se la mappa non contiene celle. */
 export function colora(m: Mappa, w: number, h: number): Uint8ClampedArray | null {
   const t = m.terra;
   if (!t || !m.larga || !m.alta) return null;
-  // Un cassetto ogni tanti punti: la cella più vicina è nel suo o in uno accanto.
+  // Indice spaziale: la cella più vicina si trova nello stesso settore o in uno adiacente.
   const passo = Math.sqrt((m.larga * m.alta) / t.p.length) * 1.6,
     nx = Math.ceil(m.larga / passo) + 1,
     ny = Math.ceil(m.alta / passo) + 1,
@@ -76,7 +76,7 @@ export function colora(m: Mappa, w: number, h: number): Uint8ClampedArray | null
           }
         }
       }
-    // In alto mare le celle non ci sono.
+    // In mare aperto le celle sono assenti.
     return quanto < passo * passo ? chi : -1;
   };
   const kx = m.larga / w,
@@ -121,7 +121,7 @@ export function colora(m: Mappa, w: number, h: number): Uint8ClampedArray | null
         const r = t.regno[i]!;
         if (accanto.some((j) => t.regno[j] !== r))
           c = mischia(c, colori.get(r) ?? [90, 70, 60], 0.7).map((v) => v * 0.72) as Rgb;
-        // La luce viene da nord-ovest: le montagne si leggono anche senza colori.
+        // Illuminazione da nord-ovest, per rendere leggibile il rilievo.
         const sopra = x >= 4 * largo && y >= 4 * largo ? chi[k - 4 * largo * w - 4 * largo]! : i;
         if (terra(sopra)) {
           const d = Math.max(-18, Math.min(18, t.altezza[i]! - t.altezza[sopra]!));

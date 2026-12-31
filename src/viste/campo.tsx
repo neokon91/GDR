@@ -13,7 +13,7 @@ import { useLink } from "./link";
 const ATTESA = 700;
 type Props = { p: Nucleo; campo: Campo; valore: unknown; scrivi: (v: unknown) => unknown };
 
-/** Un campo di una nota. Salva da sé: dopo una pausa, con Invio, o quando si passa oltre. */
+/** Campo di una nota, con salvataggio automatico dopo una pausa, con Invio o alla perdita del focus. */
 export function CampoNota({ p, campo, valore, scrivi }: Props) {
   const [nome, etichetta] = useNome(campo.etichetta);
   if (campo.tipo === "scelte") return <Scelte p={p} campo={campo} valore={valore} scrivi={scrivi} />;
@@ -35,7 +35,7 @@ export function CampoNota({ p, campo, valore, scrivi }: Props) {
   if (campo.poli.length) return <Scala campo={campo} valore={valore} scrivi={scrivi} />;
   if (campo.tipo === "scelta") {
     const ora = testo(valore);
-    // Un valore scritto a mano fuori dall'elenco resta visibile: non si perde aprendo la nota.
+    // Un valore non compreso nelle opzioni resta visibile.
     const nota = !ora || campo.opzioni.some((o) => o.valore === ora);
     const opzioni = nota ? campo.opzioni : [{ valore: ora, nome: ora }, ...campo.opzioni];
     return (
@@ -55,13 +55,13 @@ export function CampoNota({ p, campo, valore, scrivi }: Props) {
   return <CampoScritto p={p} campo={campo} valore={valore} scrivi={scrivi} />;
 }
 
-/** Le opzioni del modello, e quelle che in questo mondo si sono già scritte a mano per lo stesso campo. */
+/** Opzioni del modello e valori personalizzati già usati per lo stesso campo. */
 export function opzioniDi(p: Nucleo, campo: Campo, ora: string[] = []): { valore: string; nome: string }[] {
   const note = new Map(campo.opzioni.map((o) => [o.valore, o.nome]));
   if (campo.libera)
     for (const n of p.indice.tutte())
       for (const x of lista(n.fm[campo.chiave]).map(testo))
-        // Una frase intera è di quella nota, non una voce da riproporre.
+        // I testi lunghi non sono riproposti come opzioni.
         if (x && x.length <= BREVE && !note.has(x)) note.set(x, x);
   for (const x of ora) if (x && !note.has(x)) note.set(x, x);
   return [...note].map(([valore, nome]) => ({ valore, nome }));
@@ -69,7 +69,7 @@ export function opzioniDi(p: Nucleo, campo: Campo, ora: string[] = []): { valore
 const BREVE = 28;
 const ALTRO = "\u0000altro";
 
-/** Un menu, e «Altro…» per scrivere quello che nel menu non c'è. */
+/** Menu a tendina, con «Altro…» per un valore personalizzato. */
 function SceltaLibera({ p, campo, valore, scrivi }: Props) {
   const [nome, etichetta] = useNome(campo.etichetta),
     [altro, setAltro] = useState(false);
@@ -108,10 +108,10 @@ function SceltaLibera({ p, campo, valore, scrivi }: Props) {
     </div>
   );
 }
-/** Più risposte insieme: si premono, e quelle accese valgono. */
+/** Selezione multipla. */
 function Scelte({ p, campo, valore, scrivi }: Props) {
   const ora = lista(valore).map(testo).filter(Boolean),
-    // Quello che si è appena premuto si vede subito, prima che la nota sia riletta.
+    // Aggiornamento immediato, prima della rilettura della nota.
     [accese, setAccese] = useState(ora);
   const scritte = ora.join("\n");
   useEffect(() => setAccese(ora), [scritte]);
@@ -201,11 +201,11 @@ function CampoScritto({ p, campo, valore, scrivi }: Props) {
       );
     else scrivi(t);
   };
-  // Chi smonta il blocco (cambiare nota, chiudere la scheda) non deve far perdere l'ultima parola.
+  // Salva il testo in sospeso alla rimozione del componente.
   const salvaOra = useRef(salva);
   salvaOra.current = salva;
   useEffect(() => () => salvaOra.current(), []);
-  // La nota è cambiata altrove: si mostra quello che c'è scritto, ma non sotto le dita di chi scrive.
+  // Recepisce le modifiche esterne, tranne durante la digitazione.
   useEffect(() => {
     if (!attivo.current) setBozza(null);
   }, [scritto]);

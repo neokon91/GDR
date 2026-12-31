@@ -7,9 +7,9 @@ import { testo, perNome } from "../cuore/valori";
 import { Md, Sezione } from "./comuni";
 import { Tieni } from "./generatori";
 
-/** Tutte le tabelle a portata di mano; `prendi` riceve il risultato, se serve altrove. */
+/** Accesso rapido alle tabelle; `prendi` riceve il risultato. */
 export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) => void }) {
-  // Prima quelle che valgono dove sta il gruppo.
+  // Priorità alle tabelle collegate al luogo del gruppo.
   const qui = p.qui.intorno("tabella"),
     di = (n: Nota) => Number(qui.some((x) => x.file === n.file));
   const tt = p.indice.diTipo("tabella").sort((a, b) => di(b) - di(a) || perNome(a, b)),

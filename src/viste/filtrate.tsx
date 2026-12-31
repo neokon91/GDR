@@ -31,7 +31,7 @@ const DOVE: Record<Criterio["specie"], string> = {
   testo: "Testo",
 };
 
-/** Il valore di una condizione, chiesto nel modo del suo campo. `da`: la nota in cui sta il blocco, se c'è. */
+/** Valore di una condizione, con il controllo adatto al campo. `da`: nota che contiene il blocco. */
 function Valore(props: { p: Nucleo; c: Criterio; x: Condizione; da: string; cambia: (v: string) => void }) {
   const { p, c, x, da, cambia } = props;
   const nome = `Valore di ${c.nome}`;
@@ -95,7 +95,7 @@ function Valore(props: { p: Nucleo; c: Criterio; x: Condizione; da: string; camb
   );
 }
 
-/** Tipo, condizioni e colonne. */
+/** Selezione di tipo, condizioni e colonne. */
 export function ComponiFiltro(props: { p: Nucleo; filtro: Filtro; da?: string; cambia: (f: Filtro) => void }) {
   const { p, filtro: f, da = "", cambia } = props;
   const cc = p.elenchi.criteri(f.tipo),
@@ -125,7 +125,7 @@ export function ComponiFiltro(props: { p: Nucleo; filtro: Filtro; da?: string; c
             const tipo = e.currentTarget.value,
               chiavi = new Set(p.elenchi.criteri(tipo).map((c) => c.chiave)),
               mostra = f.mostra.filter((k) => chiavi.has(k));
-            // Restano le condizioni che hanno senso anche per il tipo nuovo.
+            // Al cambio di tipo conserva le condizioni ancora valide.
             cambia({
               ...f,
               tipo,
@@ -200,7 +200,7 @@ export function ComponiFiltro(props: { p: Nucleo; filtro: Filtro; da?: string; c
   );
 }
 
-/** Le note che rispondono. `cambia`: mentre si compone, l'ordine e le colonne fanno parte del filtro. */
+/** Risultati. `cambia`: in composizione, ordine e colonne fanno parte del filtro. */
 export function TabellaFiltro(props: { p: Nucleo; filtro: Filtro; da?: string; cambia?: (f: Filtro) => void }) {
   const { p, da = "", cambia } = props;
   const [ordine, setOrdine] = useState<Pick<Filtro, "ordina" | "rovescia"> | null>(null),
@@ -268,18 +268,18 @@ export function TabellaFiltro(props: { p: Nucleo; filtro: Filtro; da?: string; c
   );
 }
 
-/** «Personaggi: 12». */
+/** Formato: «Personaggi: 12». */
 export const quanteNote = (p: Nucleo, f: Filtro, n: number): string => {
   const t = p.config.tipo(f.tipo),
     plurale = t?.cartella.split("/").pop() ?? "Note";
   return `${plurale}: ${n}`;
 };
 
-/** Il blocco `gdr-elenco` di una nota. Mentre si modifica non si scrive niente: si salva quando si è finito. */
+/** Blocco `gdr-elenco`. Le modifiche sono salvate al termine della composizione. */
 export function BloccoElenco(props: { p: Nucleo; path: string; dati: Dati; errore: string; corpo: string }) {
   const { p, path, dati, errore, corpo } = props;
   useMondo(p);
-  // Un blocco appena messo, ancora vuoto, si apre da compilare.
+  // Un blocco vuoto si apre in modifica.
   const [bozza, setBozza] = useState<Filtro | null>(() =>
     !errore && !Object.keys(dati).length ? p.elenchi.nuovo("personaggio") : null,
   );

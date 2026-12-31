@@ -63,7 +63,7 @@ assi:
         }
   notorieta: {}
   irreversibile: { per: [fatto, conflitto, calamità, intrigo] }
-  # Un intrigo è sempre voluto, e una festa cade quando cade.
+  # Asse non applicabile a intrighi e festività.
   volontarieta: { per: [fatto, conflitto, calamità] }
 campi:
   in_breve: { base: true }

@@ -12,7 +12,7 @@ const dnd = leggi("dnd55"),
 type Rete = Record<string, Fonte<string>[]>;
 const f = (nome: string, gioco: Dati): Fonte<string> => ({ nome, gioco, chi: nome });
 const dai = (rete: Rete) => (a: Aggancio) => rete[a.via.join(">")] ?? [];
-/** Un giro intero: legge la nota, eredita, e dà quello che ci si scriverebbe. */
+/** Ciclo completo: lettura, derivazione e valori da scrivere. */
 function giro(m: typeof dnd, scritti: Dati, segno: string, rete: Rete, come: Fonte<string> | null = null) {
   const s = leggiSegno(segno),
     mano = aMano(m, "personaggio", scritti, s);
@@ -36,7 +36,7 @@ test("dal popolo e dalla lingua arrivano i valori, e si sa da chi", () => {
   });
   assert.equal(r.valori.creatura, "Genti della pietra");
   assert.deepEqual([r.valori.velocita, r.valori.sensi], ["9 m", "scurovisione 36 m"]);
-  // Quello scritto a mano resta per primo, e una lingua non si ripete.
+  // I valori manuali precedono gli altri e le lingue non sono duplicate.
   assert.equal(r.valori.lingue, "Comune, Carsico, Antico");
   assert.equal(r.visti.get("velocita")![0]!.da, "Genti della pietra");
   assert.ok(!r.visti.has("ca"));
@@ -45,13 +45,13 @@ test("dal popolo e dalla lingua arrivano i valori, e si sa da chi", () => {
 test("quello scritto a mano vince, e quello arrivato segue la sua fonte", () => {
   const uno = giro(dnd, { velocita: "12 m" }, "", { appartiene_a: [PIETRA] });
   assert.equal(uno.valori.velocita, "12 m");
-  // Il popolo cambia taglia: si aggiorna. Cambia anche la velocità, ma quella è scritta a mano.
+  // La taglia del popolo è aggiornata; la velocità, impostata manualmente, resta invariata.
   const piccoli = f("Genti della pietra", { ...PIETRA.gioco, taglia: "piccola", velocita: "7,5 m" });
   const due = giro(dnd, uno.valori, uno.detto, { appartiene_a: [piccoli] });
   assert.deepEqual([due.valori.taglia, due.valori.velocita], ["piccola", "12 m"]);
-  // Due giri uguali non cambiano niente.
+  // Un secondo ciclo non produce modifiche.
   assert.equal(giro(dnd, due.valori, due.detto, { appartiene_a: [piccoli] }).detto, due.detto);
-  // Il popolo se ne va: resta solo la mano.
+  // Rimosso il popolo, restano i valori manuali.
   const tre = giro(dnd, due.valori, due.detto, {});
   assert.deepEqual([tre.valori, tre.detto], [{ velocita: "12 m" }, ""]);
 });
@@ -93,12 +93,12 @@ test("un'arma diventa un attacco, un'armatura la CA, una magia la sua CD", () =>
   assert.equal(azioni.Mazza, "*Tiro per colpire:* +2. *Colpito:* 1d8 contundente.");
   assert.match(String(azioni["Incantesimi, Rabdomanzia"]), /CD 14, per colpire \+6\. luce, creare acqua\./);
   assert.equal(r.valori.ca, 16);
-  // Solo lo scudo: si parte da 10 più Destrezza. Senza caratteristiche, l'attacco dice almeno i danni.
+  // Solo scudo: 10 più Destrezza. Senza caratteristiche l'attacco riporta i soli danni.
   assert.equal(giro(dnd, io, "", { possiede: [roba[3]!] }).valori.ca, 15);
   const nudo = giro(dnd, {}, "", { possiede: roba });
   assert.equal(oggetto((nudo.valori.azioni as unknown[])[1]).testo, "*Colpito:* 1d8 contundente.");
   assert.ok(!("ca" in nudo.valori));
-  // I domini solo a un chierico.
+  // I domini sono riservati al chierico.
   const dea = { venera: [f("Dea del Pozzo", { domini: "Vita" })] };
   assert.ok(!("tratti" in giro(dnd, { classe: "mago" }, "", dea).valori));
   assert.equal((giro(dnd, { classe: "Chierico (vita)" }, "", dea).valori.tratti as unknown[]).length, 1);
@@ -165,7 +165,7 @@ test("ogni specie dell'SRD ha i suoi tratti scritti per intero, e le varianti ca
   assert.deepEqual([di("Drow").sensi, di("Elfo").sensi], ["scurovisione 36 m", "scurovisione 18 m"]);
   assert.deepEqual([di("Elfo dei Boschi").velocita, di("Goliath").velocita], ["10,5 m", "10,5 m"]);
   assert.deepEqual([di("Tiefling Infernale").resistenze, di("Tiefling").resistenze], ["fuoco", undefined]);
-  // Gli incantesimi nominati esistono nel catalogo con quel nome.
+  // Gli incantesimi citati esistono nel catalogo.
   const incantesimi = new Set(voci.filter((v) => v.genere === "Incantesimi").map((v) => v.nome));
   for (const n of [
     "Luci danzanti",

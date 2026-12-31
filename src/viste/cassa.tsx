@@ -5,7 +5,7 @@ import type Nucleo from "../main";
 import { ConLink, Icona, prontoDentro } from "./comuni";
 
 const ULTIME = 5;
-/** Quanto ha il gruppo, e da dove viene. Finché non si usa è solo un «+». */
+/** Saldo e movimenti della cassa; se non utilizzata mostra il solo pulsante di aggiunta. */
 export function CassaDelGruppo({ p }: { p: Nucleo }) {
   const [aperta, setAperta] = useState(false),
     [tutte, setTutte] = useState(false),
@@ -39,7 +39,7 @@ export function CassaDelGruppo({ p }: { p: Nucleo }) {
             ref={prontoDentro}
             onSubmit={(e) => {
               e.preventDefault();
-              // Con Invio vale il segno scritto; senza segno è un'entrata.
+              // Senza segno l'importo è considerato un'entrata.
               segna(scritto && scritto.quante < 0 ? -1 : 1);
             }}
           >

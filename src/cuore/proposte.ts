@@ -2,17 +2,20 @@
 import { perNome } from "./valori";
 export type Proposta<T> = {
   nota: T;
-  /** Perché proprio adesso. */
+  /** Motivo della proposta. */
   perche: string;
-  /** La scena da aggiungere; senza, si aggiunge la nota fra quelle utili. */
+  /** Scena da aggiungere; in sua assenza la nota è aggiunta tra quelle utili. */
   scena: string;
-  /** È una scena preparata nella nota: quando si gioca, si spunta anche lì. */
+  /** Scena già preparata nella nota, da contrassegnare anche lì quando è giocata. */
   pronta?: string;
   peso: number;
 };
 const QUANTE = 8;
 
-/** Le più urgenti, una per nota più le sue scene pronte, senza quello che nella sessione c'è già. */
+/**
+ * Proposte in ordine di priorità, una per nota oltre alle scene pronte, esclusi gli elementi già presenti nella
+ * sessione.
+ */
 export function scegliProposte<T extends { nome: string }>(
   tutte: Proposta<T>[],
   gia: { note: Set<T>; scene: string[] },

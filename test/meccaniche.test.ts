@@ -36,7 +36,7 @@ test("una riga si legge e si riscrive uguale, anche scritta a mano", () => {
   assert.equal(leggiRiga("[9/6] Troppo").passi, 6);
   assert.equal(leggiRiga("[6/6] Fatto").fatta, true);
   assert.equal(leggiRiga("[X] Fatto").fatta, true);
-  // Un link in testa non è un segno.
+  // Un collegamento iniziale non è un segno di stato.
   assert.equal(leggiRiga("[[Porto]] brucia").testo, "[[Porto]] brucia");
   assert.deepEqual(
     leggiRighe(["", null, "[ ] uno"]).map((r) => r.testo),

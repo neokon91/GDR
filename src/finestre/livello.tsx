@@ -24,7 +24,7 @@ import type { Nota } from "../servizi/indice";
 import { intero, pulito, SceltaAumento } from "../viste/aumento";
 import { Icona, Md } from "../viste/comuni";
 
-/** Se di questo personaggio si sa abbastanza per dire che cosa cambia: una classe del catalogo e un livello. */
+/** Indica se i dati sono sufficienti per la procedura guidata: classe del catalogo e livello. */
 export function puoGuidare(p: Nucleo, n: Nota): boolean {
   const g = p.qui.numeri(n);
   return (
@@ -34,7 +34,7 @@ export function puoGuidare(p: Nucleo, n: Nota): boolean {
     !!classeDi(p.contenuti.voci(), testo(g.classe))
   );
 }
-/** Sale di livello uno alla volta: chi non si può guidare prende solo il numero. */
+/** Passaggio di un livello alla volta. Senza dati sufficienti viene aggiornato solo il numero. */
 export async function salgono(p: Nucleo, chi: { n: Nota; a: number }[]) {
   const soli = chi.filter((x) => !puoGuidare(p, x.n));
   if (soli.length)
@@ -49,7 +49,7 @@ export async function salgono(p: Nucleo, chi: { n: Nota; a: number }[]) {
   prossimo();
 }
 
-/** Salire di livello: che cosa si guadagna, che cosa si sceglie, e i numeri che cambiano. */
+/** Riepilogo di privilegi, scelte e valori modificati. */
 export class FinestraLivello extends Modal {
   private fatto = false;
   constructor(
@@ -80,7 +80,7 @@ export class FinestraLivello extends Modal {
   }
   onClose() {
     render(null, this.contentEl);
-    // Chi chiude senza confermare ferma anche gli altri.
+    // La chiusura senza conferma interrompe la sequenza.
     if (this.fatto) window.setTimeout(this.poi, 200);
   }
 }
@@ -115,7 +115,7 @@ function Livello({ p, nota, a, restano, chiudi }: Props) {
     sua = sotto.find((v) => v.nome === (testo(prima.sottoclasse) || sottoclasse)) ?? null,
     nuovi = [
       ...privilegiFra(classe, da, a),
-      // Chi la sceglie adesso prende anche quelli dei livelli già passati.
+      // La scelta della sottoclasse comprende i privilegi dei livelli precedenti.
       ...privilegiFra(sua, testo(prima.sottoclasse) ? da : 0, a),
     ]
       .filter((x) => !/^(?:Aumento|Incremento) de|^Sottoclasse|^Privilegi[o]? della sottoclasse/i.test(x.nome))

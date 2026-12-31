@@ -1,11 +1,13 @@
-# `da` e `a`: i tipi ai due capi. L'inversa NON si scrive nelle note: il plugin la ricava, così
-# le due note non possono contraddirsi. `svelabile`: può comparire nel sito dei giocatori (fra due note svelate).
-# `catena`: si percorre (il molo è nel porto, che è nella città) e non può girare in tondo.
-# `unico`: una nota di questi tipi ne ha una sola, e collegarne un'altra sostituisce la prima.
-# Il motivo di un legame è il testo del link: `[[Voss|gli ha ucciso il fratello]]`.
-# `esclude`: fra le stesse due note non possono stare insieme.
+# RELAZIONI.
+# - `da`, `a`: tipi ammessi ai due estremi. La relazione inversa non è scritta nelle note: è calcolata, per evitare
+#   incongruenze.
+# - `svelabile`: può comparire nel sito dei giocatori, tra note pubblicate.
+# - `catena`: relazione transitiva (molo, porto, città), priva di cicli.
+# - `unico`: tipi per cui è ammessa una sola relazione; una nuova sostituisce la precedente.
+# - `esclude`: relazioni incompatibili tra le stesse due note.
+# Il dettaglio di una relazione è il testo del collegamento: `[[Voss|gli ha ucciso il fratello]]`.
 relazioni:
-  # Di quale campagna è: solo per le note di un gruppo. Il resto del mondo è di tutte.
+  # Campagna di appartenenza, solo per le note di gruppo. Le altre sono comuni a tutte le campagne.
   campagna:
     {
       etichetta: Campagna,
@@ -32,12 +34,12 @@ relazioni:
       unico: [missione],
       per: { missione: { inversa: Missioni }, sessione: { inversa: Sessioni } },
     }
-  # Le diramazioni: quale missione si apre, secondo com'è andata questa.
+  # Diramazioni: missione successiva in base all'esito.
   riesce: { etichetta: Apre se riesce, inversa: Aperta dal successo di, da: [missione], a: [missione] }
   fallisce: { etichetta: Apre se fallisce, inversa: Aperta dal fallimento di, da: [missione], a: [missione] }
   contro:
     { etichetta: Ostacolata da, inversa: Ostacola, da: [missione, avventura], a: [personaggio, creatura, fazione] }
-  # Il dettaglio dice come guardano il gruppo: «ostile, influenza 3».
+  # Il dettaglio riporta l'atteggiamento verso il gruppo: «ostile, influenza 3».
   rapporti:
     {
       etichetta: Come vedono il gruppo,
@@ -87,7 +89,7 @@ relazioni:
   vicino_a: { etichetta: Vicino a, inversa: Vicino a, da: [luogo], a: [luogo], svelabile: true }
   collega: { etichetta: Conduce a, inversa: Raggiungibile da, da: [luogo], a: [luogo], svelabile: true }
   capoluogo_di: { etichetta: Capoluogo di, inversa: Ha per capoluogo, da: [luogo], a: [luogo], svelabile: true }
-  # Non svelabile: di una sede spesso non si sa.
+  # Non svelabile, perché una sede può essere segreta.
   ha_sede_in: { etichetta: Ha sede in, inversa: Sede di, da: [fazione], a: [luogo], unico: [fazione] }
   viene_da:
     { etichetta: Viene da, inversa: Terra di, da: [personaggio, creatura, oggetto], a: [luogo], svelabile: true }
@@ -139,7 +141,7 @@ relazioni:
       a: [personaggio, creatura, fazione],
       esclude: [alleato_di],
     }
-  # Chi ha che cosa
+  # Possesso
   controlla: { etichetta: Controlla, inversa: Controllato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   rivendica: { etichetta: Rivendica, inversa: Rivendicato da, da: [personaggio, fazione], a: [luogo, oggetto] }
   possiede: { etichetta: Possiede, inversa: Posseduto da, da: [personaggio, fazione], a: [oggetto] }
@@ -159,7 +161,7 @@ relazioni:
       da: [personaggio, fazione],
       a: [personaggio, fazione, evento, missione],
     }
-  # Che cosa succede
+  # Eventi
   coinvolge:
     {
       etichetta: Coinvolge,
@@ -184,7 +186,7 @@ relazioni:
       a: [personaggio, creatura, fazione, luogo, oggetto],
       svelabile: true,
     }
-  # Al tavolo
+  # Sessioni
   in_gioco:
     {
       etichetta: Nella sessione,
@@ -222,7 +224,7 @@ relazioni:
     }
   conosce: { etichetta: Conosce, inversa: Noto a, da: [personaggio, fazione], a: [segreto, indizio] }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
-  # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
+  # Relazione generica, proposta per ultima quando nessuna delle altre è adatta.
   legato_a:
     {
       etichetta: Legato a,

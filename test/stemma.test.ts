@@ -23,7 +23,7 @@ const base: Stemma = {
   colore_figura: "oro",
   quante: 1,
 };
-/** Un caso che si ripete uguale. */
+/** Generatore casuale deterministico. */
 const caso = (n: number) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 
 test("lo stemma si dice in italiano, da araldo e da chiunque", () => {

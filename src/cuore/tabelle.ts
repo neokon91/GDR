@@ -7,17 +7,18 @@ import { adatte } from "./assi";
 import { tira } from "./dadi";
 import type { Dati } from "./valori";
 
-/** `riga` e `scritta`: dove sta nel blocco, e com'è scritta lì. */
+/** `riga` e `scritta`: posizione e testo originale nel blocco. */
 export type RigaTabella = { testo: string; peso: number; da: number; a: number; riga: number; scritta: string };
 const NUMERATA = /^(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?(?:\s*[.):|]\s*|\s+(?=\D))(.+)$/;
-/** Sui dadi percentuali `00` è cento. */
+/** Nei dadi percentuali `00` vale 100. */
 const facciata = (t: string) => (t === "00" || t === "000" ? 100 : Number(t));
 export function leggiTabella(corpo: string): RigaTabella[] {
   const righe = corpo.split(/\r?\n/).flatMap((r, riga) => {
     const scritta = r.replace(/^\s*[-*]\s+/, "").trim();
     return scritta && !scritta.startsWith("#") ? [{ riga, scritta }] : [];
   });
-  // I numeri scritti valgono solo se ci sono tutti e crescono, con almeno un intervallo o un segno: «2 lupi» resta una voce.
+  // I numeri iniziali sono interpretati come intervalli solo se completi e crescenti, con almeno un intervallo o un
+  // separatore: «2 lupi» resta una voce.
   const numeri = righe.map(({ scritta }) => {
     const m = NUMERATA.exec(scritta);
     return m ? { da: facciata(m[1]!), a: facciata(m[2] ?? m[1]!), testo: m[3]! } : null;
@@ -40,7 +41,7 @@ export function leggiTabella(corpo: string): RigaTabella[] {
     return { ...r, testo: m?.[2] ?? r.scritta, peso, da, a: n };
   });
 }
-/** Un elenco copiato da un documento: le righe di una tabella Markdown, i punti elenco e le righe semplici. */
+/** Voci di un elenco incollato: tabella Markdown, elenco puntato o righe semplici. */
 export const daElenco = (t: string): string[] => {
   const righe = t.split(/\r?\n/).map((r) => r.trim()),
     taglio = righe.findIndex((r) => /^\|?\s*:?-{2,}/.test(r) && r.includes("-"));
@@ -63,26 +64,26 @@ export const daElenco = (t: string): string[] => {
 };
 export type EsitoTabella = { numero: number; totale: number; testo: string; catena: string[] };
 
-/** Una tabella citata: il suo corpo, e il dado se non è quello di tutte le voci. */
+/** Tabella citata: contenuto ed eventuale dado specifico. */
 export type Corpo = { corpo: string; dado?: string };
 type Opzioni = {
-  /** Il corpo di una tabella citata. */
+  /** Restituisce il contenuto di una tabella citata. */
   altra?: (nome: string) => Corpo | null;
-  /** Quello che `{personaggio}` prende dal mondo. */
+  /** Restituisce il valore di un segnaposto del mondo. */
   dal?: (chiave: string) => string;
   caso?: () => number;
   profilo?: Dati;
 };
 const PROFONDA = 5;
 
-/** Tira su una tabella; una catena che gira su sé stessa si ferma. */
+/** Esegue un tiro su una tabella; i riferimenti circolari sono interrotti. */
 export function tiraTabella({ corpo, dado = "" }: Corpo, opz: Opzioni = {}, visti: string[] = []): EsitoTabella | null {
   const { altra = () => null, dal = () => "", caso = Math.random, profilo = {} } = opz;
   const righe = leggiTabella(corpo).filter((r) => adatte([r.testo, ""], profilo).some(Boolean)),
     ultima = righe.at(-1);
   if (!ultima) return null;
   const totale = ultima.a;
-  // Con un dado suo si tira quello; senza, ogni voce conta per quanto pesa, e i buchi non escono mai.
+  // Con un dado specifico usa quello; altrimenti applica i pesi ed esclude gli intervalli vuoti.
   const lancio = dado ? tira(dado, caso)?.totale : undefined;
   let r: RigaTabella, numero: number;
   if (lancio !== undefined) {

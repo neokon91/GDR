@@ -1,4 +1,4 @@
-// Leggere l'SRD: i file, i nomi delle voci, e le piccole cose che servono a scriverle in italiano.
+// Lettura dell'SRD: file, nomi delle voci e funzioni di formattazione.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -15,7 +15,7 @@ const leggi = (dir, est) =>
     })
     .filter((x) => x?.id && x?.nome);
 
-// Ogni voce per nome: i collegamenti e gli id dentro i testi diventano parole.
+// Indice delle voci, per convertire in testo collegamenti e identificatori.
 const nomi = new Map();
 for (const est of [".yaml", ".md"])
   for (const v of leggi(".", est)) {
@@ -23,7 +23,7 @@ for (const est of [".yaml", ".md"])
     nomi.set(v.id.split(".").slice(1).join("."), v.nome);
     nomi.set(v.id.split(".").pop(), v.nome);
   }
-// Nella fonte qualche parola ha perso l'accento: queste non hanno un'altra lettura.
+// Correzione degli accenti mancanti nella fonte, limitata alle parole non ambigue.
 const SENZA =
   /(?<!\p{L})(puo|piu|gia|cosi|perche|poiche|finche|(?:veloc|capac|abil|divin|furtiv|oscur|opportun|quant|ent|modal|profond|invisibil|immun|vulnerabil|affin|rapid|penal|possibil|qual|prior|attiv|inferm|mostruos|probabil|personal|miscibil|ident|rar|disponibil|ripetibil|grav|mobil|integr|agil|pluriabil)ita|difficolta)(?!\p{L})/giu;
 export const accenti = (t) =>

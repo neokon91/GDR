@@ -14,10 +14,10 @@ const DOVE = "wiki/immagini",
 mkdirSync(DOVE, { recursive: true });
 pagina.setDefaultTimeout(8000);
 
-/** Lo schermo ha il doppio dei punti: le scritte restano nitide anche ingrandite. */
+/** Densità doppia, per mantenere nitido il testo. */
 const schermo = (width, height) =>
   cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: false });
-/** Ritaglia, arrotonda e mette su un fondo; torna un WebP. Più immagini stanno fianco a fianco. */
+/** Ritaglia, arrotonda e compone su uno sfondo; restituisce un WebP. Più immagini sono affiancate. */
 const incornicia = (immagini, { fondo = true } = {}) =>
   dentro(
     async (_, { immagini, fondo }) => {
@@ -68,7 +68,7 @@ const incornicia = (immagini, { fondo = true } = {}) =>
         g.restore();
         x += i.width + b;
       }
-      // Più larga di così GitHub la rimpicciolisce comunque.
+      // Larghezza massima mostrata da GitHub.
       const k = Math.min(1, 1800 / larga),
         f = document.createElement("canvas");
       [f.width, f.height] = [Math.round(larga * k), Math.round(alta * k)];
@@ -79,11 +79,11 @@ const incornicia = (immagini, { fondo = true } = {}) =>
     },
     { immagini, fondo },
   );
-/** `largo`: quanto margine lasciare attorno. */
+/** `largo`: margine esterno. */
 const scatto = async (dove, largo = 0) => {
-  // Un avviso che passa in quel momento non è parte della schermata.
+  // Rimuove le notifiche temporanee.
   await dentro(() => document.querySelectorAll(".notice").forEach((x) => x.remove()));
-  // In un angolo vuoto: né un suggerimento né un'anteprima.
+  // Sposta il puntatore in un'area vuota, per evitare suggerimenti e anteprime.
   await pagina.mouse.move(700, 20);
   await attendi(500);
   const b = dove && (await dove.first().boundingBox()),
@@ -93,7 +93,7 @@ const scatto = async (dove, largo = 0) => {
 };
 const salva = async (nome, immagini, come) =>
   writeFileSync(`${DOVE}/${nome}.webp`, Buffer.from(await incornicia(immagini, come), "base64"));
-/** Una fotografia. Se una non riesce lo dice, e le altre si fanno lo stesso. */
+/** Acquisisce un'immagine. In caso di errore lo segnala e prosegue. */
 const foto = async (nome, prepara) => {
   if (solo.length && !solo.includes(nome)) return;
   try {
@@ -112,7 +112,7 @@ const linguetta = async (t) => {
   await qui('[role="tab"]', { hasText: t }).first().click();
   await attendi(600);
 };
-/** La Home dall'inizio, senza la vista aperta prima. */
+/** Riporta la Home allo stato iniziale. */
 const casa = async () => {
   await comando("home");
   await attendi(1200);
@@ -125,8 +125,7 @@ const casa = async () => {
 const aLato = (si) =>
   dentro((_, si) => (si ? app.workspace.leftSplit.expand() : app.workspace.leftSplit.collapse()), si);
 
-// --- Il mondo ---
-// In italiano anche Obsidian e Atlas.
+// --- Mondo --- Interfaccia in italiano anche per Obsidian e Atlas.
 await pagina.evaluate(() => localStorage.setItem("language", "it"));
 await pagina.reload();
 await pagina.waitForFunction(() => window.app?.plugins?.plugins?.["gdr-nucleo"]?.config.modello.tipi.length, null, {
@@ -302,7 +301,7 @@ await dentro(async (n) => {
     { genere: "documento", foglio: "lettera", in_breve: "Mai spedita" },
     "\n## Per i giocatori\n\nFratello mio,\n\nnon tornare per la primavera. Ho spento la lanterna, e non la riaccenderò: la notte del sette, quando l'ho girata verso il largo, **qualcosa ha risposto**.\n\nNon era una nave. Batteva tre colpi, come noi.\n\nBrucia questa lettera, e di' a tutti che è finito l'olio.\n\n*Livia*\n",
   );
-  // Una casata, le sue rivali, la storia e le missioni che si aprono l'una dall'altra: quello che si vede nei grafici.
+  // Casata, rivali, cronologia e missioni collegate, per i grafici.
   const P = (nome, f) => c("personaggio", nome, { genere: "comparsa", ...f });
   await c("fazione", "Corsari di Cenere", { genere: "criminale", nemico_di: L("Gilda del sale") });
   await c("fazione", "Ordine della Lanterna", { genere: "ordine", alleato_di: L("Casa Morel") });
@@ -359,7 +358,7 @@ await dentro(async (n) => {
   });
   await new Promise((ok) => setTimeout(ok, 800));
   const trova = (x) => n.indice.tutte().find((y) => y.nome === x);
-  // Le date di chi c'era: danno l'età, gli anni nell'albero, e chi guidava la casata.
+  // Date per il calcolo di età, albero genealogico e successioni.
   for (const [nome, f] of Object.entries({
     "Ottavia Morel": { nascita: "915", morte: "984", guida: ["[[Casa Morel|dal 940 al 984]]"] },
     "Dario Lume": { nascita: "908", morte: "971" },
@@ -395,7 +394,7 @@ await dentro(async (n) => {
 });
 await attendi(3500);
 
-// --- Le fotografie ---
+// --- Immagini ---
 await comando("home");
 await attendi(1500);
 await foto("home", () => scatto());
@@ -727,7 +726,7 @@ await foto("scuro", async () => {
   await attendi(500);
   return [uno, due];
 });
-/** La copertina del README e del wiki: il nome, la mappa a esagoni del mondo, l'app sul computer e sul telefono. */
+/** Copertina di README e wiki: nome, mappa a esagoni, applicazione su computer e telefono. */
 const copertina = async (computer, telefono) => {
   await schermo(1600, 620);
   await dentro(
@@ -764,7 +763,7 @@ const copertina = async (computer, telefono) => {
   await salva("copertina", [await scatto()], { fondo: false });
   await dentro(() => document.getElementById("copertina").remove());
 };
-/** Una pagina per i giocatori, a tutto schermo come nel loro browser. */
+/** Pagina per i giocatori a schermo intero. */
 const inPagina = async (dove) => {
   await dentro(async (_, dove) => {
     const f = document.body.createEl("iframe", { attr: { id: "pagina" } });
@@ -872,7 +871,7 @@ await foto("telefono", async () => {
 await foto("telefono-scontro", async () => {
   await dentro(() => app.emulateMobile(true));
   await attendi(8000);
-  // Su un telefono vero Atlas non c'è: qui si spegne.
+  // Atlas è disattivato, perché non disponibile sui dispositivi mobili.
   await dentro(() => app.plugins.disablePluginAndSave("atlas-vtt"));
   await attendi(1500);
   await schermo(390, 844);

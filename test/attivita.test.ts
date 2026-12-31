@@ -9,7 +9,7 @@ const SRD = "dist/contenuti/SRD 5.2.1 italiano.json";
 const voci = existsSync(SRD) ? leggiRaccolta(readFileSync(SRD, "utf8"), SRD).voci : [];
 const senza = !voci.length && "servono i contenuti: npm run generate:srd";
 const di = (nome: string) => voci.find((v) => v.nome === nome && v.genere === "Incantesimi")!;
-/** I danni di un incantesimo lanciato con uno slot, da un personaggio di quel livello, con +3. */
+/** Danni di un incantesimo per slot e livello del personaggio, con modificatore +3. */
 const con = (nome: string, slot: number, pg = 5) =>
   dadiDi(lancioDi(di(nome)), livelloDi(di(nome)) ?? 0, slot, pg, 3).map((x) => x.join(" ").trim());
 
@@ -19,7 +19,7 @@ test("i danni di un incantesimo crescono con lo slot", { skip: senza }, () => {
   assert.deepEqual(con("Cura ferite", 2), ["4d8+3"]);
   assert.deepEqual(con("Disintegrazione", 7), ["13d6+40 forza"]);
   assert.deepEqual(con("Guarigione", 8), ["90"]);
-  // Crescono solo i danni che lo dicono.
+  // Aumentano solo i danni indicati nel testo.
   assert.deepEqual(con("Tempesta di ghiaccio", 5), ["3d10 contundente", "4d6 freddo"]);
   assert.deepEqual(con("Colpo infuocato", 6), ["6d6 fuoco", "6d6 radioso"]);
   assert.deepEqual(con("Coltello di ghiaccio", 2), ["1d10 perforante", "3d6 freddo"]);

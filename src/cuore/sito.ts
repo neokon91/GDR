@@ -15,26 +15,26 @@ export type Pagina = {
   fatti: [string, string][];
   legami: [string, string[]][];
   immagine: string;
-  /** Di una sessione: quale, e che giorno era nel mondo. */
+  /** Per le sessioni: numero e data nel mondo. */
   sessione?: { numero: number; quando: string };
-  /** La pianta di una città, disegnata. */
+  /** Pianta di una città in SVG. */
   pianta?: string;
   mappa?: Carta;
-  /** Gli esagoni che hanno esplorato, già disegnati. */
+  /** Esagoni esplorati in SVG. */
   esagoni?: string;
-  /** Un documento: al posto del testo c'è il suo foglio. */
+  /** Documento impaginato, al posto del testo. */
   foglio?: string;
-  /** Di un personaggio che non è dei giocatori: come si presenta in una riga. */
+  /** Presentazione breve di un personaggio non giocante. */
   presenta?: string;
-  /** Di una sessione: quello che hanno scritto i giocatori, se chi conduce lo pubblica. */
+  /** Per le sessioni: diario dei giocatori, se pubblicato. */
   diario?: string;
-  /** L'immagine è uno stemma: si vede intera anche piccola. */
+  /** Immagine di uno stemma, mostrata per intero. */
   stemma?: boolean;
 };
-/** Un momento della storia che i giocatori conoscono: un evento, una nascita, o l'inizio di un'epoca. */
+/** Evento noto ai giocatori: avvenimento, nascita o inizio di un'epoca. */
 export type Momento = { id: string; nome: string; quando: string; cosa: string; frase: string; epoca: boolean };
 const STILE_STORIA = `#storia ol{list-style:none;margin:0;padding:0 0 0 1rem;border-left:2px solid var(--b)}#storia li{position:relative;margin:0 0 1.1rem}#storia li::before{content:"";position:absolute;left:calc(-1rem - 6px);top:.6rem;width:10px;height:10px;border-radius:50%;background:var(--f);border:2px solid var(--a)}#storia .e{margin-top:1.8rem;font-size:1.25rem}#storia .e::before{background:var(--a);top:.75rem}#storia p{margin:0}`;
-/** La storia del mondo, dal momento più lontano. */
+/** Cronologia del mondo, in ordine crescente. */
 const storiaHtml = (mm: Momento[], trova: (link: string) => string | null): string =>
   `<article id="storia"><p class="t">Cronologia</p><h2>Storia del mondo</h2><ol>${mm
     .map(
@@ -43,7 +43,7 @@ const storiaHtml = (mm: Momento[], trova: (link: string) => string | null): stri
     )
     .join("")}</ol><a class="su" href="#indice">Torna all'indice</a></article>`;
 
-/** Come si presenta il sito. Ognuno segue il chiaro e lo scuro di chi legge, tranne «Notte». */
+/** Aspetti del sito. Tutti seguono il tema chiaro o scuro del dispositivo, tranne «Notte». */
 export const ASPETTI: Record<string, { nome: string; colori: string; carattere: string }> = {
   pergamena: {
     nome: "Pergamena",
@@ -81,17 +81,17 @@ export const ASPETTI: Record<string, { nome: string; colori: string; carattere: 
     carattere: "system-ui,sans-serif",
   },
 };
-/** Oltre questo numero di pagine i gruppi lunghi dell'indice partono chiusi: su un telefono si vedono tutti i titoli. */
+/** Numero di pagine oltre il quale i gruppi estesi dell'indice sono inizialmente chiusi. */
 const INDICE_CORTO = 40,
   GRUPPO_CORTO = 12;
 export const TITOLO_SEZIONE = "Per i giocatori";
 
-/** Come si può intitolare quello che legge un giocatore solo: «Per Ysolde», o col nome intero. */
+/** Titoli delle sezioni riservate a un giocatore: «Per Ysolde» o il nome completo. */
 export const titoliDi = (nome: string): string[] =>
   [...new Set([nome, nome.split(" ")[0]!])].map((x) => `per ${x.trim().toLowerCase()}`);
 /**
- * Il testo della sezione «Per i giocatori», fino al prossimo titolo dello stesso livello o al prossimo blocco. `titoli`:
- * altre sezioni al suo posto. `tranne`: quelle che, anche lì dentro, sono di qualcun altro.
+ * Testo della sezione «Per i giocatori», fino al titolo successivo di pari livello o al blocco successivo. `titoli`:
+ * sezioni alternative. `tranne`: sottosezioni riservate ad altri giocatori.
  */
 export function perIGiocatori(
   nota: string,
@@ -124,7 +124,7 @@ export function perIGiocatori(
     }
     if (livello && !saltata) out.push(r);
   }
-  // I commenti di Obsidian sono appunti del DM; uno non chiuso toglie tutto quello che segue.
+  // I commenti di Obsidian sono riservati al master; un commento non chiuso esclude tutto il testo successivo.
   return out
     .join("\n")
     .replace(/%%[\s\S]*?(?:%%|$)/g, "")
@@ -132,7 +132,7 @@ export function perIGiocatori(
     .trim();
 }
 
-/** Le scene proposte dal mondo finiscono con chi c'è dietro, fra parentesi: se non è svelato, i giocatori non lo leggono. */
+/** Rimuove dalle scene proposte il nome del responsabile tra parentesi, se la nota non è pubblicata. */
 export const senzaMandanti = (testo: string, svelata: (link: string) => boolean): string =>
   testo.replace(/[ \t]*\(\[\[([^\]|#]+)[^\]]*\]\]\)/g, (tutto, link: string) => (svelata(link.trim()) ? tutto : ""));
 
@@ -142,7 +142,10 @@ export const ancora = (id: string) =>
     .map((c) => (/[a-z0-9]/i.test(c) ? c.toLowerCase() : c.codePointAt(0)!.toString(36)))
     .join("")}`;
 
-/** `trova` dice la pagina di un link, o null se la nota non è svelata: allora resta solo il testo. */
+/**
+ * `trova` restituisce la pagina di un collegamento, o `null` se la nota non è pubblicata: in tal caso resta il solo
+ * testo.
+ */
 function inLinea(s: string, trova: (link: string) => string | null): string {
   const pezzi: string[] = [],
     tieni = (h: string) => `\uE000${pezzi.push(h) - 1}\uE000`;
@@ -204,7 +207,7 @@ export function html(md: string, trova: (link: string) => string | null): string
     const celle = /^\s*\|(.*)\|\s*$/.exec(r)?.[1]?.split("|");
     if (celle) {
       if (!tabella.length) chiudi();
-      // La riga coi trattini separa le intestazioni: non è una riga.
+      // Esclude la riga di separazione dell'intestazione.
       if (!celle.every((c) => /^\s*:?-+:?\s*$/.test(c))) tabella.push(celle);
       continue;
     }
@@ -230,7 +233,7 @@ export function html(md: string, trova: (link: string) => string | null): string
   return out.join("\n");
 }
 
-/** Una missione in bacheca: disponibile, o già accettata. */
+/** Missione in bacheca, disponibile o accettata. */
 export type Avviso = { id: string; nome: string; testo: string; attiva: boolean; dettagli: string[] };
 const bachecaHtml = (tutti: Avviso[]): string => {
   const parte = (titolo: string, aa: Avviso[]) =>
@@ -247,12 +250,12 @@ const bachecaHtml = (tutti: Avviso[]): string => {
       )}</section>`
     : "";
 };
-/** «[[Ilda Moro|la Rossa]]»: se la Rossa è un suo soprannome, il collegamento direbbe chi è. Resta la parola. */
+/** Se il testo di un collegamento è un soprannome, il collegamento è rimosso per non rivelare l'identità. */
 export const senzaIdentita = (t: string, soprannomi: (link: string) => string[]): string =>
   t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (tutto, link: string, detto: string) =>
     soprannomi(link).some((x) => x.trim().toLowerCase() === detto.trim().toLowerCase()) ? detto : tutto,
   );
-/** I personaggi nominati nelle sessioni pubblicate, da quelli visti per ultimi: è quello che si dimentica prima. */
+/** Personaggi citati nelle sessioni pubblicate, dai più recenti. */
 export function incontrati(
   sessioni: Pagina[],
   pagine: Pagina[],
@@ -288,12 +291,12 @@ export function sito(
     caratteri = "",
     storia = [] as Momento[],
     bacheca = [] as Avviso[],
-    /** Quello che sta davanti a tutto: la scheda, nella pagina di un giocatore solo. */
+    /** Contenuto iniziale, usato dalla pagina del giocatore. */
     prima = null as { titolo: string; html: string; stile: string; script: string } | null,
   } = {},
 ): string {
   const { colori, carattere } = ASPETTI[aspetto] ?? ASPETTI.pergamena!;
-  // Chi torna sul sito cerca l'ultima serata: sta in cima, e le sessioni vanno dalla più recente.
+  // Le sessioni sono elencate dalla più recente, in evidenza.
   const sessioni = pagine
     .filter((p) => p.sessione)
     .sort((a, b) => b.sessione!.numero - a.sessione!.numero || b.nome.localeCompare(a.nome, "it", { numeric: true }));
@@ -335,15 +338,15 @@ ${pagine.map(pagina).join("\n")}${storia.length > 1 ? storiaHtml(storia, (l) => 
 }
 export const nomeSito = (mondo: string) => `${nomeFile(mondo) || "Mondo"} - sito dei giocatori.html`;
 
-/** Un brano come può stare nella sezione: i titoli la chiuderebbero, e diventano righe in grassetto. */
+/** Converte i titoli in grassetto, perché chiuderebbero la sezione. */
 const senzaTitoli = (t: string): string =>
   t
     .trim()
     .replace(/^#{1,6}\s+(.+?)\s*#*$/gm, "**$1**")
     .replace(/\n{3,}/g, "\n\n");
 /**
- * Aggiunge un brano alla sezione «Per i giocatori», creandola se manca. Va prima dei suoi sottotitoli: sotto «Per Ysolde»
- * lo leggerebbe solo lei. Torna null se c'è già, o se contiene un blocco, che nella sezione non può stare.
+ * Aggiunge un testo alla sezione «Per i giocatori», creandola se manca. L'inserimento precede le sottosezioni, che
+ * possono essere riservate. `null` se il testo è già presente o contiene un blocco di codice.
  */
 export function perTutti(nota: string, brano: string): string | null {
   const b = senzaTitoli(brano);

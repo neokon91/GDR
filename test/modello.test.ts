@@ -60,7 +60,7 @@ test("relazioni nei due versi, le simmetriche una volta", () => {
 test("nomi e note nuove", () => {
   assert.equal(nomeFile('  La "Torre" / di [[Sale]]: #1. '), "La Torre di Sale 1");
   assert.equal(nomeFile("../..//"), "");
-  // Riservati su Windows, e un nome lungo che non si spezza a metà di un carattere.
+  // Nomi riservati di Windows e troncamento senza dividere i caratteri composti.
   assert.equal(nomeFile("Con"), "Con_");
   assert.equal(nomeFile("Conte Aux"), "Conte Aux");
   assert.equal([...nomeFile("🦊".repeat(200))].length, 120);
@@ -128,7 +128,7 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
     ...parse(profondo).assi,
   };
   const usati = new Set(m.tipi.flatMap((t) => t.campi.map((c) => c.chiave)));
-  // Nel vocabolario non resta niente che nessuno usa, e un pacchetto non ridefinisce un campo del nucleo.
+  // Il vocabolario non contiene campi inutilizzati e i pacchetti non ridefiniscono quelli del nucleo.
   for (const k of Object.keys(vocabolario)) assert.ok(usati.has(k), k);
   for (const k of Object.keys(parse(profondo).campi)) assert.ok(!(k in parse(BASE).campi), k);
   const relazioni = new Set<string>(m.relazioni.map((r) => r.id));
@@ -139,7 +139,7 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
       if (c.tipo === "testo" || c.tipo === "lista") assert.ok(c.aiuto, `${t.id}.${c.chiave}: manca un esempio`);
     }
     if (["tabella", "sessione"].includes(t.id)) continue;
-    // Appena scelto il genere si vede qualcosa che gli altri non hanno, ma mai un modulo da compilare.
+    // Ogni genere mostra campi specifici, in numero limitato.
     for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""]) {
       const subito = t.campi.filter((c) => diBase(c, [g])).length;
       assert.ok(subito >= 2 && subito <= 9, `${t.id} ${g}: ${subito}`);
@@ -238,7 +238,7 @@ test("ogni campo e ogni relazione di un tipo stanno in una sezione sola", () => 
       ...(r.da.includes(t.id) ? [chiaveLegame(r, false)] : []),
       ...(r.a.includes(t.id) ? [chiaveLegame(r, true)] : []),
     ]);
-    // «In breve» presenta la nota, il genere la definisce: stanno in testa, fuori dalle sezioni.
+    // «In breve» e il genere sono nell'intestazione, esterni alle sezioni.
     const suoi = t.campi
       .filter((c) => !c.asse && !c.pannello)
       .map((c) => c.chiave)
@@ -263,7 +263,7 @@ test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => 
   for (const t of m.tipi) {
     const assi = t.campi.filter((c) => c.asse);
     if (!["sessione", "tabella"].includes(t.id)) assert.ok(assi.length >= 2, `${t.id}: ${assi.length} assi`);
-    // Un tipo non ne mostra mai tanti da non poterli guardare insieme.
+    // Limite al numero di campi mostrati per tipo.
     for (const g of t.generi.length ? t.generi.map((x) => x.nome) : [""])
       assert.ok(assi.filter((c) => riguarda(c, [g])).length <= 9, `${t.id} ${g}`);
     for (const c of assi) {
@@ -310,7 +310,7 @@ test("in vista i campi di base e quelli già usati; gli altri si cercano", () =>
   const usato = new Set([liberi[4]!.chiave]);
   assert.deepEqual(inVista(liberi, [], usato), [liberi[4]]);
   assert.deepEqual(inVista(liberi, [], new Set()), liberi.slice(0, 2));
-  // Per cercarne due non vale la pena di nasconderli.
+  // Con due soli campi nascosti sono mostrati direttamente.
   assert.deepEqual(inVista(liberi.slice(0, 2), [], new Set()), liberi.slice(0, 2));
 });
 
@@ -329,6 +329,6 @@ test("una scelta multipla legge anche il testo di prima, e divide solo ciò che 
   assert.equal(leggibile(c, ["pesca", "sale"]), "pesca, sale");
   assert.deepEqual(aElenco(c, "pesca, contrabbando di sale"), ["pesca", "contrabbando di sale"]);
   assert.deepEqual(aElenco(c, "stoffe, spezie, vetro soffiato"), ["stoffe", "spezie", "vetro soffiato"]);
-  // Una frase con le sue virgole resta una frase.
+  // Una frase con virgole non è interpretata come elenco.
   assert.deepEqual(aElenco(c, "riparano, meglio di chiunque altro"), ["riparano, meglio di chiunque altro"]);
 });

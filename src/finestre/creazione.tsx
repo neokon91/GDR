@@ -37,7 +37,7 @@ import { intero, pulito, SceltaAumento } from "../viste/aumento";
 import { Icona } from "../viste/comuni";
 import { Linguette } from "../viste/linguette";
 
-/** Il personaggio di un giocatore, un passo alla volta. Ogni passo si può saltare. Con `nota` si riempie una che c'è già. */
+/** Creazione guidata in più passaggi facoltativi. Con `nota` compila una nota esistente. */
 export class FinestraCreazione extends Modal {
   constructor(
     private p: Nucleo,
@@ -91,7 +91,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     [livello, setLivello] = useState(
       String(
         numero(gia.livello) ??
-          // Chi si aggiunge a un gruppo già avviato comincia dal livello degli altri.
+          // Il livello predefinito è quello del gruppo.
           p.indice.gruppo().flatMap((n) => numero(p.qui.numeri(n).livello) ?? [])[0] ??
           1,
       ),
@@ -118,11 +118,11 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     );
   const [salva, setSalva] = useState(false);
   const campoNome = useRef<HTMLInputElement>(null);
-  // Obsidian mette il cursore sulla prima linguetta: qui si comincia dal nome.
+  // Imposta il cursore sul nome, invece che sulla prima linguetta come da comportamento predefinito di Obsidian.
   useEffect(() => {
     if (nota) return;
     const t = window.setTimeout(() => {
-      // Chi sta già scrivendo altrove non si sposta.
+      // Il cursore non viene spostato se un altro campo è attivo.
       const scrive = activeDocument.activeElement?.matches("input, textarea, select");
       if (!scrive) campoNome.current?.focus();
     }, 50);
@@ -155,7 +155,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     setClasse(v);
     setAbilita([]);
     setSottoclasse("");
-    // Finché nessuno li ha spostati, i punteggi seguono la classe.
+    // I punteggi seguono la classe finché non sono modificati manualmente.
     if (c && metodo && metodo !== "punti" && !aMano) setBase(distribuisci(c, Object.values(base), v, trova(classi, v)));
   };
   const resta = c && metodo === "punti" ? restano(c, base) : null,
@@ -165,7 +165,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     modoOra = c?.aumenti[modo] ?? [],
     aumenti: Record<string, number> = {};
   const delFondo: Record<string, number> = {};
-  // Con un background si propone di alzare le più alte: con i punteggi distribuiti sono quelle che servono alla classe. Si può cambiare.
+  // Con un background propone l'aumento delle caratteristiche più alte, modificabile.
   const proposte = (b?.caratteristiche.length ? [...fra] : []).sort((x, y) => (base[y] ?? 0) - (base[x] ?? 0)),
     aChi = (i: number) =>
       dove[i] ??
@@ -195,7 +195,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
     abilita,
     voci: { classe: vClasse, specie: vSpecie, background: vBackground },
   };
-  // Si può creare lo stesso: ma chi salta qualcosa deve saperlo adesso, non alla prima prova di abilità.
+  // Riepilogo delle scelte mancanti, che non impediscono la creazione.
   const somma = (x: number[]) => x.reduce((y, z) => y + z, 0),
     nelCatalogo = (nome: string, v: Voce | null, vv: Voce[]) => (nome.trim() && !v && vv.length ? [nome.trim()] : []),
     sconosciuti = conClasse
@@ -213,7 +213,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
         ? [sceglie.quante - abilita.length === 1 ? "un'abilità" : `${sceglie.quante - abilita.length} abilità`]
         : []),
     ];
-  /** `ancora`: si resta qui per il prossimo del gruppo, senza aprire la scheda di questo. */
+  /** `ancora`: prosegue con un nuovo personaggio senza aprire la scheda. */
   const fai = async (ancora = false) => {
     const pulito = nomeFile(nome);
     if (!pulito) return void new Notice("Indicare il nome del personaggio.");
@@ -232,7 +232,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
               ...di,
             });
         if (!file) return;
-        // I tratti presi dal catalogo si portano dietro di chi sono: lo legge anche la scheda stampata.
+        // I tratti del catalogo conservano l'origine, riportata anche nella scheda stampata.
         const da = vSpecie ?? vClasse ?? vBackground;
         if (da?.raccolta.id === SUOI && da.raccolta.attribuzione) di.fonte = da.raccolta.attribuzione;
         else if (da?.raccolta.licenza && !testo(nota?.fm.fonte))
@@ -399,7 +399,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
           {metodo === "punti" && (
             <p class={troppo ? "gdr-errore" : ""} aria-live="polite">
               Punti rimasti: <b>{resta}</b> su {c.punti!.totale}{" "}
-              {/* La serie pronta costa proprio quei punti: è un buon inizio. */}
+              {/* La serie predefinita ha lo stesso costo del totale dei punti disponibili. */}
               {c.serie.length > 0 && (
                 <button class="gdr-piccolo" onClick={() => setBase(distribuisci(c, c.serie, classe, vClasse))}>
                   Proponi una distribuzione
@@ -475,7 +475,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
                       const nuovo = modoOra.map((_, j) => aChi(j)),
                         v = e.currentTarget.value,
                         altro = nuovo.indexOf(v);
-                      // Due aumenti non vanno sulla stessa.
+                      // I due aumenti riguardano caratteristiche diverse.
                       if (altro >= 0 && altro !== k) nuovo[altro] = nuovo[k] ?? "";
                       nuovo[k] = v;
                       setDove(nuovo);
@@ -583,7 +583,7 @@ function Creazione(props: { p: Nucleo; nota: Nota | null; chiudi: () => void; al
   );
 }
 
-/** Tratti e abilità nuovi si aggiungono a quelli che c'erano. */
+/** I nuovi tratti e abilità si aggiungono a quelli esistenti. */
 function conQuello(gia: Dati, nuovi: Dati): Dati {
   const out = { ...nuovi };
   for (const k of ["abilita", "tiri_salvezza"]) if (nuovi[k]) out[k] = { ...oggetto(gia[k]), ...oggetto(nuovi[k]) };
@@ -601,7 +601,7 @@ type PropsTratti = {
   tratti: Record<string, string>;
   cambia: (t: Record<string, string>) => void;
 };
-/** Una riga per tratto: si scrive, o si tira. «Riempi i vuoti» non tocca quello che c'è. */
+/** Tratti di personalità, scritti o generati. «Riempi i vuoti» conserva quelli compilati. */
 function Tratti({ p, genere, tratti, cambia }: PropsTratti) {
   const campi = p.carattere.campi(genere),
     vuoti = campi.filter((k) => !tratti[k.chiave]?.trim());
@@ -653,7 +653,7 @@ function Tratti({ p, genere, tratti, cambia }: PropsTratti) {
   );
 }
 
-/** Solo il carattere, per chiunque: anche un PNG incontrato per strada. */
+/** Generazione del solo carattere, disponibile per qualsiasi personaggio. */
 export class FinestraCarattere extends Modal {
   constructor(
     private p: Nucleo,
@@ -696,7 +696,7 @@ function SoloCarattere({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () 
   );
 }
 
-/** I numeri di tutto il gruppo in una griglia: per chi ha le schede dei giocatori davanti e le deve copiare. */
+/** Inserimento in griglia dei valori di tutto il gruppo. */
 export class FinestraNumeri extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);
@@ -718,7 +718,7 @@ function Numeri({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       .flat()
       .filter((k) => k !== "pf" && k !== "background" && k !== "pe")
       .flatMap((k) => m.campi.personaggio?.find((c) => c.chiave === k) ?? []),
-    // Le abilità che lo schermo del master tiene d'occhio: qui si scrive il loro bonus.
+    // Abilità mostrate nello schermo del master, di cui è richiesto il bonus.
     abilita = [
       ...new Set(
         Object.values(m.schermo.gruppo).flatMap((t) => [...t.matchAll(/abilita\.([\p{L}_]+)/gu)].map((x) => x[1]!)),
@@ -755,7 +755,7 @@ function Numeri({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
             v[k] = c?.tipo === "numero" ? (numero(x) ?? null) : x || null;
           }
         }
-        // Chi arriva adesso è in forze.
+        // I punti ferita iniziali corrispondono al massimo.
         if (v.pf_max && numero(p.qui.numeri(n).pf) === undefined) v.pf = v.pf_max;
         await p.agganci.tutti(n, v);
       }

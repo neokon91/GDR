@@ -23,7 +23,7 @@ const vuoto = (scena: string): Dettaglio => ({
   ...{ i: -1, scena, leggi: "", master: "", avversari: "", bottino: "", scontro: "" },
 });
 
-/** Lo scontro di una scena: si prepara dagli avversari scritti, poi resta il link. */
+/** Scontro associato a una scena, creato dagli avversari indicati. */
 function SuoScontro({ p, nota, d, sessione }: { p: Nucleo; nota: Nota; d: Dettaglio; sessione: Nota | null }) {
   const f = d.scontro ? p.note.risolvi(d.scontro, nota.file.path) : null,
     suo = f && p.indice.nota(f.path);
@@ -35,7 +35,7 @@ function SuoScontro({ p, nota, d, sessione }: { p: Nucleo; nota: Nota; d: Dettag
   ) : null;
 }
 
-/** I quattro campi di una scena, da scrivere. */
+/** Campi di una scena in modifica. */
 export function DettagliScena({ p, nota, scena, dati }: { p: Nucleo; nota: Nota; scena: string; dati: Dati }) {
   const d = diScena(dettagli(dati), scena) ?? vuoto(scena),
     nome = nomeDi(scena);
@@ -65,7 +65,7 @@ export function DettagliScena({ p, nota, scena, dati }: { p: Nucleo; nota: Nota;
   );
 }
 
-/** Il blocco nella nota dell'avventura: le scene in ordine, con quello che se ne è scritto. */
+/** Blocco delle scene di un'avventura, con i relativi dettagli. */
 export function BloccoScene({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
   const nota = p.indice.nota(path);
@@ -125,7 +125,7 @@ export function BloccoScene({ p, path, dati, errore }: { p: Nucleo; path: string
   );
 }
 
-/** Mentre si gioca: il testo da leggere in evidenza, poi quello che serve al master. */
+/** Durante la sessione il testo da leggere precede le informazioni per il master. */
 export function ScenaInGioco({
   p,
   sessione,
@@ -146,11 +146,11 @@ function Lettura({ p, sessione, nota, scena, fatta }: PropsLettura) {
     d = dati && diScena(dettagli(dati), scena),
     da = nota.file.path;
   if (!d) return null;
-  // Una scena giocata lascia solo il suo tesoro, da dare a chi lo ha preso.
+  // Per le scene giocate mostra solo il tesoro da assegnare.
   if (fatta)
     return d.bottino ? (
       <div class="gdr-scena-in-gioco">
-        {/* Senza personaggi giocanti non c'è a chi darlo: si legge e basta. */}
+        {/* In assenza di personaggi giocanti il tesoro è in sola lettura. */}
         {!p.indice.gruppo().length && (
           <p>
             <Icona nome="gem" /> <ConLink p={p} testo={d.bottino} da={da} />

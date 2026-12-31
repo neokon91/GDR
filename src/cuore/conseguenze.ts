@@ -1,14 +1,14 @@
 /** @file Effetti della fine di un elemento (morte, distruzione, scioglimento) sulle note collegate. */
 import { testo } from "./valori";
 
-/** Non c'è più, e da sola non torna: non ha piani, non si fa viva, non è da finire di scrivere. */
+/** Stati definitivi: l'elemento è escluso da proposte, piani e completamento. */
 const SPENTI = new Set(["morto", "morta", "distrutto", "sciolta", "abolita", "sventata", "debellato"]);
 export const nonCePiu = (stato: unknown): boolean => SPENTI.has(testo(stato));
-/** Gli stati dopo i quali il mondo si riassesta. */
+/** Stati che producono conseguenze. */
 const FINE = new Set([...SPENTI, "scomparso", "scomparsa", "prigioniero", "prigioniera", "perduto"]);
 export const finitoDavvero = (stato: unknown): boolean => FINE.has(testo(stato));
 
-/** Che cosa ne segue per l'altra nota. `-` davanti: è l'altra che ha scritto il legame. */
+/** Conseguenze per la nota collegata. Con `-` la relazione è scritta dall'altra nota. */
 const FRASI: Record<string, string> = {
   guida: "resta senza una guida",
   "-guida": "non ha più nulla da guidare",
@@ -47,10 +47,10 @@ const FRASI: Record<string, string> = {
   "-vale_in": "non ha più dove valere",
   "-emana": "perde chi l'aveva voluta",
 };
-/** Le cose che non reagiscono: di loro si dice che fine fanno. */
+/** Tipi privi di reazione propria, per i quali è proposta la destinazione. */
 export const frase = (relazione: string, inversa: boolean, reciproca = false): string =>
   FRASI[(inversa && !reciproca ? "-" : "") + relazione] ?? "";
-/** Prima chi perde qualcosa di grosso. */
+/** Ordina per gravità della conseguenza. */
 const PRIMA = ["guida", "ama", "-ama", "genitore_di", "-genitore_di", "-ha_sede_in", "alleato_di", "-dipende_da"];
 export const peso = (relazione: string, inversa: boolean): number => {
   const i = PRIMA.indexOf((inversa ? "-" : "") + relazione);

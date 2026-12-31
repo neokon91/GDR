@@ -8,11 +8,11 @@ import type { Nota } from "../servizi/indice";
 import { Breve } from "./breve";
 import { Icona, LinkNota, Md, PuntiFerita, Sezione } from "./comuni";
 
-/** Quelle aperte, finché Obsidian resta acceso. */
+/** Sezioni aperte, conservate fino alla chiusura di Obsidian. */
 const aperte = new Set<string>();
 const TROVATE = 8;
 
-/** Quello che al tavolo si cerca di continuo: regole e note fissate, e le condizioni del gioco. */
+/** Regole e note fissate, condizioni del gioco. */
 export function Regole({ p }: { p: Nucleo }) {
   const { master, contenuti } = p,
     [q, setQ] = useState(""),
@@ -152,7 +152,7 @@ const TestoVoce = ({ p, v }: { p: Nucleo; v: Voce }) => (
   <Md p={p} testo={conDadi(p.contenuti.testo(v), p.config.modulo?.dado)} path="" classe="gdr-voce-testo" />
 );
 
-/** I numeri che si chiedono ai giocatori ogni cinque minuti, e i PF da tenere aggiornati. */
+/** Valori principali del gruppo e punti ferita modificabili. */
 export function GruppoInBreve({ p, sullaMappa = false }: { p: Nucleo; sullaMappa?: boolean }) {
   const gruppo = p.indice.gruppo();
   const colonne = p.master.colonne(),
@@ -197,7 +197,7 @@ export function GruppoInBreve({ p, sullaMappa = false }: { p: Nucleo; sullaMappa
           <Icona nome="map-pin" /> Posa il gruppo sulla mappa
         </button>
       )}
-      {/* Una riga di trattini non serve a nessuno: da qui si riempie. */}
+      {/* Con valori mancanti propone la compilazione. */}
       {colonne.length > 0 && gruppo.some((n) => !p.master.valori(n).some(Boolean)) && (
         <button class="gdr-piccolo" onClick={() => new FinestraNumeri(p).open()}>
           <Icona nome="table" /> Inserisci i numeri del gruppo

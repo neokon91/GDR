@@ -1,4 +1,4 @@
-# NOMI: ne escono dieci alla volta, da scegliere. `quanti` dice quanti; le colonne si combinano nel titolo.
+# NOMI: elenchi tra cui scegliere. `quanti` indica il numero di risultati; le colonne sono combinate nel titolo.
 n_persone:
   gruppo: Oggetti e nomi
   nome: Nomi di persone

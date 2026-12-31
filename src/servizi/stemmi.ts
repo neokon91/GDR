@@ -13,7 +13,7 @@ export class Stemmi {
     const { vault, fileManager } = this.p.app,
       prima = leggiStemma(n.fm),
       disegno = disegnaStemma(s);
-    // Solo il file disegnato qui si riscrive: un'immagine messa a mano resta dov'è.
+    // Sovrascrive solo i file generati dal plugin.
     const suo = prima && this.p.note.risolvi(n.fm.immagine, n.file.path);
     let f: TFile;
     if (suo instanceof TFile && suo.extension === "svg") {
@@ -28,7 +28,7 @@ export class Stemmi {
       fm.stemma = s;
       fm.immagine = this.p.note.link(f, n.file.path);
       if (fm.statblock) fm.image = f.path;
-      // Il simbolo scritto a mano non si tocca; quello venuto da qui segue il disegno.
+      // Aggiorna il campo «Simbolo» solo se generato dallo stemma.
       const detto = testo(fm.simbolo);
       if (!detto || (prima && detto === inParole(prima))) fm.simbolo = inParole(s);
       if (!fm.simbolo) delete fm.simbolo;

@@ -9,7 +9,7 @@ export const differenze = (prima: Dati, dopo: Dati): Differenza[] =>
     .filter((k) => !uguali(prima[k], dopo[k]))
     .map((chiave) => ({ chiave, prima: prima[chiave], dopo: dopo[chiave] }));
 
-/** Rimette i valori di prima. Torna quanti non ha potuto: erano già cambiati di nuovo. */
+/** Ripristina i valori precedenti. Restituisce il numero di quelli non ripristinabili perché modificati in seguito. */
 export function torna(fm: Dati, campi: Differenza[]): number {
   let saltati = 0;
   for (const { chiave, prima, dopo } of campi) {

@@ -71,7 +71,7 @@ test("un segreto non scoperto resta in sospeso anche dopo molte sessioni, una sc
       scene: [{ testo: "Il faro", fatta: false }],
       segreti: ["A", "B", "C"].map((testo) => ({ testo, svelato: false })),
     },
-    // Fra allora e adesso: uno è uscito, uno è stato lasciato perdere.
+    // Sessioni intermedie: un segreto rivelato e uno scartato.
     media = { segreti: [{ testo: "A", svelato: true }], lasciati: ["B"] };
   const r = inSospeso([vuota, media, vuota, vecchia], {});
   assert.deepEqual(r.scene, []);

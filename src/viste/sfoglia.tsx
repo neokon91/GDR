@@ -11,7 +11,7 @@ import { LinkNota } from "./comuni";
 import { assiUsati, MappaProfili } from "./mappa-profili";
 import { soprannomi } from "./soprannomi";
 
-/** Le relazioni per cui vale la pena dividere: dicono dove sta una cosa, o a chi appartiene. */
+/** Relazioni usate per il raggruppamento: posizione e appartenenza. */
 const DIVIDONO = [
   "campagna",
   "avventura",
@@ -42,7 +42,7 @@ function modi(p: Nucleo, tipo: Tipo, note: Nota[]): Modo[] {
   ];
 }
 
-/** Con le parole cercate dice anche con quale altro nome è stata trovata. */
+/** Durante la ricerca riporta l'alias corrispondente. */
 export function Riga({ p, nota, q = "" }: { p: Nucleo; nota: Nota; q?: string }) {
   const parole = piano(q).split(/\s+/),
     ha = (nome: string) => parole.every((x) => piano(nome).includes(x)),
@@ -55,7 +55,7 @@ export function Riga({ p, nota, q = "" }: { p: Nucleo; nota: Nota; q?: string })
   );
 }
 
-/** Un gruppo di righe. Una capitale può averne centinaia: si mostrano le prime. */
+/** Gruppo di voci, limitato alle prime. */
 function Voci({ p, note }: { p: Nucleo; note: Nota[] }) {
   const [tutte, setTutte] = useState(false);
   const viste = tutte ? note : note.slice(0, TANTE);
@@ -79,7 +79,7 @@ function Voci({ p, note }: { p: Nucleo; note: Nota[] }) {
 
 export function Sfoglia({ p, tipo }: { p: Nucleo; tipo: Tipo }) {
   const qui = useRef<HTMLDivElement>(null);
-  // Su uno schermo piccolo l'elenco nasce sotto il bordo: chi l'ha chiesto deve vederlo.
+  // Sugli schermi piccoli scorre fino all'elenco aperto.
   useEffect(() => {
     const el = qui.current;
     if (el && el.getBoundingClientRect().top > el.win.innerHeight * 0.6) el.scrollIntoView({ block: "start" });

@@ -8,9 +8,9 @@ const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Props = { p: Nucleo; c: Creazione; livello: number; dono: boolean; valore: Aumento; cambia: (a: Aumento) => void };
 type Modo = "due" | "uno" | "talento";
 
-/** Quello che si sceglie a certi livelli: +2 a una caratteristica, +1 a due, oppure un talento. */
+/** Selezione dell'aumento: +2 a una caratteristica, +1 a due, oppure un talento. */
 export function SceltaAumento({ p, c, livello, dono, valore, cambia }: Props) {
-  // Un posto vuoto dice quante se ne scelgono, anche prima di averle scelte.
+  // Le posizioni vuote indicano il numero di scelte richieste.
   const modo: Modo = dono || valore.talento ? "talento" : valore.dove.length === 2 ? "uno" : "due",
     dove = modo === "uno" ? valore.dove : [valore.dove[0] ?? ""],
     id = `gdr-talenti-${livello}`;
@@ -79,8 +79,8 @@ export function SceltaAumento({ p, c, livello, dono, valore, cambia }: Props) {
     </div>
   );
 }
-/** Senza i posti lasciati vuoti. */
+/** Esclude le posizioni vuote. */
 export const pulito = (a: Aumento): Aumento => ({ talento: a.talento.trim(), dove: a.dove.filter(Boolean) });
-/** Se la scelta è intera: due caratteristiche quando se ne chiedono due. */
+/** Indica se la scelta è completa. */
 export const intero = (a: Aumento | undefined): boolean =>
   !!a && (!!a.talento.trim() || (a.dove.length > 0 && a.dove.every(Boolean)));

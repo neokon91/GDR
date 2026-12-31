@@ -4,7 +4,7 @@ import { eVoce, ScegliNota } from "../finestre/scegli";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota } from "./comuni";
 
-/** Per ogni tipo, quale posto passa di mano e come si chiama. */
+/** Relazione che definisce la carica per ogni tipo, con la relativa etichetta. */
 const POSTI = {
   fazione: { relazione: "guida", titolo: "Guide nel tempo", cambia: "Cambia guida", chi: ["personaggio", "creatura"] },
   luogo: {
@@ -15,7 +15,7 @@ const POSTI = {
   },
 } as const;
 
-/** Chi ha avuto questo posto, uno dopo l'altro. Il periodo sta nel dettaglio del legame: «dal 790 all'805». */
+/** Successione dei titolari. Il periodo è indicato nel dettaglio della relazione: «dal 790 all'805». */
 export function Cariche({ p, nota }: { p: Nucleo; nota: Nota }) {
   const posto = POSTI[nota.tipo as keyof typeof POSTI];
   if (!posto) return null;

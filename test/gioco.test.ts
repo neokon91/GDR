@@ -33,7 +33,7 @@ test("un gioco senza statblock tiene i valori sotto la sua chiave", () => {
 });
 
 test("il modello di Atlas e il modulo parlano degli stessi campi", () => {
-  // Fra le proprietà della nota ci sono anche i campi del mondo: nessuno può avere lo stesso nome.
+  // Le proprietà comprendono anche i campi del mondo: i nomi non possono coincidere.
   const modello = leggiModello(BASE, null, [], [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);
   const mondo = [
     ...modello.tipi.find((x) => x.id === "personaggio")!.campi.map((c) => c.chiave),
@@ -44,7 +44,7 @@ test("il modello di Atlas e il modulo parlano degli stessi campi", () => {
     const m = leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
     const t = JSON.parse(readFileSync(`dati/atlas/${nome}.atlastemplate`, "utf8"));
     assert.equal(t.id, m.statblock.personaggio);
-    // Atlas scarta in silenzio un modello il cui id non finisce con sei lettere o cifre.
+    // Atlas ignora i modelli il cui id non termina con sei caratteri alfanumerici.
     assert.match(t.id, /^[a-z0-9]+(-[a-z0-9]+)*-[a-z0-9]{6}$/);
     const nostri = new Set(m.campi.personaggio!.map((c) => c.gruppo || c.chiave));
     for (const { key } of t.fields) if (!["name", "image"].includes(key)) assert.ok(nostri.has(key), key);

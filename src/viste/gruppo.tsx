@@ -11,8 +11,8 @@ import { numero, testo, type Dati } from "../cuore/valori";
 import type { Nota } from "../servizi/indice";
 import { Volto } from "./volto";
 
-/** Uno del gruppo: chi è, e come sta. */
-/** «Nano, Chierico 3»: quello che di un giocante si vuole sapere a colpo d'occhio. */
+/** Membro del gruppo e relativo stato. */
+/** Formato: «Nano, Chierico 3». */
 export const classeELivello = (g: Dati): string =>
   [
     testo(g.specie),
@@ -47,7 +47,7 @@ function Compagno({ p, nota }: { p: Nucleo; nota: Nota }) {
     </div>
   );
 }
-/** I personaggi dei giocatori, e chi nel mondo ha un'opinione su di loro: prima di giocare servono insieme. */
+/** Personaggi giocanti e note con un atteggiamento verso il gruppo. */
 export function Gruppo({ p }: { p: Nucleo }) {
   const gruppo = p.indice.gruppo(),
     [nuovo, setNuovo] = useState(false);

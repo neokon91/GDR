@@ -18,7 +18,7 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 const CARTELLA = "Riepiloghi";
-/** Quello che si cerca di una nota mentre si gioca. */
+/** Dati di una nota utili durante la sessione. */
 const DI_CHI = [
   "in_breve",
   "modi",
@@ -59,7 +59,7 @@ export class Riepiloghi {
     for (const n of pronti) {
       nelloScontro.set(n, schierati((await this.blocco(n, "scontro")) ?? {}));
     }
-    // Chi combatte serve quanto chi è stato messo fra le note utili.
+    // Comprende i partecipanti agli scontri, oltre alle note utili.
     const combattono = pronti
       .filter((n) => inGioco.includes(n))
       .flatMap((n) => indice.legami(n).flatMap((l) => (l.relazione.id === "partecipa" && l.altra ? [l.altra] : [])));
@@ -108,7 +108,7 @@ export class Riepiloghi {
     return this.scrivi(sessione.nome, pagina, apri);
   }
 
-  /** Un'avventura coi suoi: missioni, chi le ostacola, dove si svolgono, e quello che c'è da scoprire. */
+  /** Riepilogo di un'avventura: missioni, avversari, luoghi, indizi. */
   async avventura(a: Nota, apri = true): Promise<string | null> {
     const { avventure, qui, dati, config } = this.p,
       missioni = avventure.missioni(a),
@@ -144,7 +144,7 @@ export class Riepiloghi {
         })),
       });
     }
-    // Gli scontri preparati in quei luoghi: chi ci combatte serve quanto chi si oppone.
+    // Comprende gli scontri preparati nei luoghi dell'avventura.
     const scontri = [...new Set(luoghi.flatMap((l) => qui.verso(l, "si_trova_in", true)))].filter(
       (n) => n.tipo === "scontro",
     );
@@ -166,7 +166,7 @@ export class Riepiloghi {
       mondo: dati.mondo,
       premessa: testo(a.fm.in_breve),
       trama: ["gancio", "posta", "verita", "conseguenza"].flatMap((k) => campo(a, k)),
-      // Accanto a ogni scena, gli indizi che ci portano.
+      // Indizi che conducono a ogni scena.
       scene: schema.scene
         .filter((s) => s.di.file === a.file && !s.fatta)
         .map((s) => {
@@ -233,7 +233,7 @@ export class Riepiloghi {
     return path;
   }
 
-  /** La conclusione, e a parte gli indizi che ci portano. */
+  /** Conclusione, con i relativi indizi elencati separatamente. */
   private rivelazione(frase: string, n: Nota): string {
     const indizi = this.p.indice.indiziIn(frase, n.file.path).map((x) => x.nome);
     const sola = frase.replace(/\s*\[\[[^\]]+\]\]/g, (l) => (this.p.indice.indiziIn(l, n.file.path).length ? "" : l));

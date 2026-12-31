@@ -20,23 +20,23 @@ export const SITO = "https://azgaar.github.io/Fantasy-Map-Generator/";
 const REGISTRO = "_gdr/azgaar.json",
   CARTELLA = "Mappe",
   LARGA = 2200,
-  /** Chilometri in un giorno a piedi, a passo normale, e quanto una strada è più lunga della linea dritta. */
+  /** Chilometri percorsi in un giorno a piedi e rapporto tra strada e linea retta. */
   A_PIEDI = 36,
   TORTUOSA = 1.25;
 
 type Presa = {
-  /** Come si chiama nella mappa, e come si chiama qui. */
+  /** Nome nella mappa e nome nella nota. */
   scritto: string;
   nome: string;
   campi: Dati;
   lega: string[];
-  /** La nota della mappa: se cambia là, si aggiunge qui. */
+  /** Testo della nota nella mappa, per rilevarne le modifiche. */
   corpo?: string;
-  /** Il nome che la mappa aveva prima del nostro. */
+  /** Nome originale nella mappa. */
   era?: string;
-  /** La nota c'era prima della mappa. */
+  /** Indica se la nota esisteva prima dell'importazione. */
   trovata?: boolean;
-  /** La frase nostra che la mappa ha già. */
+  /** Descrizione già trasferita nella mappa. */
   frase?: string;
   dove?: { x: number; y: number };
 };
@@ -45,13 +45,13 @@ type Registro = {
   impronta: number;
   scelte: Scelte;
   immagine: string;
-  /** Quanto è larga e alta la mappa, in chilometri. */
+  /** Dimensioni della mappa in chilometri. */
   misura?: [number, number];
   cose: Record<string, Presa>;
 };
 type Fatte = (n: number, di: number) => void;
 export type Aperta = { nome: string; contenuto: string; mappa: Mappa };
-/** `trovate`: c'erano già con lo stesso nome, e si sono legate alla mappa. */
+/** `trovate`: note esistenti con lo stesso nome, associate alla mappa. */
 export type Esito = { nate: number; trovate: string[]; cambiate: string[]; sparite: string[] };
 
 const legame = (l: Nascita["lega"][number]) => [l.relazione, l.a, l.motivo ?? ""].join(">");
@@ -59,14 +59,14 @@ const uguali = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.st
 
 export class Azgaar {
   registro: Registro | null = null;
-  /** Il file sul disco non è più quello letto l'ultima volta. */
+  /** Indica se il file è stato modificato dall'ultima lettura. */
   diversa = false;
-  /** Lo stiamo scrivendo noi: non è una novità. */
+  /** Esclude le scritture eseguite dal plugin. */
   private nostra = false;
   constructor(private p: Nucleo) {}
 
-  // --- Il file ---
-  /** Legge un file scelto dal computer; dice in italiano perché non va bene. */
+  // --- File ---
+  /** Legge un file del dispositivo; in caso di errore ne indica il motivo. */
   async leggi(nome: string, dati: ArrayBuffer): Promise<Aperta | string> {
     const contenuto = await inChiaro(dati).catch(() => ""),
       mappa = leggiMappa(contenuto);
@@ -85,7 +85,7 @@ export class Azgaar {
     }
     await this.guarda();
   }
-  /** Se la mappa nel vault è cambiata da quando l'abbiamo letta. */
+  /** Indica se la mappa nel vault è cambiata dall'ultima lettura. */
   async guarda() {
     const f = this.file();
     this.diversa = !!f && impronta(await inChiaro(await this.p.app.vault.readBinary(f))) !== this.registro!.impronta;
@@ -124,15 +124,15 @@ export class Azgaar {
     }
   }
 
-  // --- Le note ---
-  /** Le note nate dalla mappa, per la cosa che sono. */
+  // --- Note ---
+  /** Note associate agli elementi della mappa. */
   note(): Map<string, Nota> {
     return new Map(this.p.indice.tutte().flatMap((n) => (testo(n.fm.azgaar) ? [[testo(n.fm.azgaar), n]] : [])));
   }
-  /** Quello che si può importare: i tipi di un pacchetto spento non ci sono. */
+  /** Elementi importabili; sono esclusi i tipi dei pacchetti disattivati. */
   puo = (tipo: "cultura" | "divinita") => !!this.p.config.tipo(tipo);
 
-  /** Il mondo nasce dalla mappa. `fatte` dice a che punto è. */
+  /** Crea il mondo dalla mappa. `fatte` riporta l'avanzamento. */
   async importa(a: Aperta, scelte: Scelte, fatte: Fatte): Promise<Esito> {
     const { p } = this;
     await p.note.cartella(CARTELLA);
@@ -151,7 +151,7 @@ export class Azgaar {
     return esito;
   }
 
-  /** Crea le note che mancano, e le lega. Quelle che ci sono già non si toccano. */
+  /** Crea e collega le note mancanti. Quelle esistenti restano invariate. */
   private async semina(nn: Nascita[], fatte: Fatte = () => {}): Promise<Esito> {
     const { p } = this,
       { cose } = this.registro!,
@@ -162,7 +162,7 @@ export class Azgaar {
         .filter((f) => !f.path.startsWith("_gdr/"))
         .map((f) => f.basename),
     );
-    // Un'importazione interrotta riprende da dove era: le note già nate contano come prese.
+    // Un'importazione interrotta riprende dalle note già create.
     for (const x of nn) {
       const nota = gia.get(x.id);
       if (nota) cose[x.id] ??= this.presa(x, nota.nome);
@@ -170,7 +170,7 @@ export class Azgaar {
     const mancano = nn.filter((x) => !gia.has(x.id) && !cose[x.id] && p.config.tipo(x.tipo)),
       libere = p.indice.tutte().filter((n) => !testo(n.fm.azgaar)),
       trovate = new Map<string, Nota>();
-    // Chi ha disegnato il suo mondo ha già le note: la capitale è quella, non un'altra con lo stesso nome.
+    // Associa le note esistenti con lo stesso nome, invece di crearne di nuove.
     for (const x of mancano) {
       const nome = nomeFile(x.nome).toLowerCase(),
         i = libere.findIndex(
@@ -188,7 +188,7 @@ export class Azgaar {
       const nota = trovate.get(x.id);
       if (!nota) continue;
       await p.note.cambiaFm(nota.file, (fm) => {
-        // Si riempie quello che è vuoto; quello che c'è scritto resta.
+        // Compila i soli campi vuoti.
         for (const [k, v] of Object.entries({ azgaar: x.id, ...x.campi, ...this.inLegami(x, chiama) }))
           if (!pieno(fm[k])) fm[k] = v;
       });
@@ -204,16 +204,16 @@ export class Azgaar {
           { file: f, nome: f.basename, tipo: x.tipo, fm: { azgaar: x.id, ...x.campi, ...legami } },
           x.stemma,
         );
-      // Lo stemma ha già detto il simbolo: vale come scritto dalla mappa.
+      // Il simbolo ricavato dallo stemma è considerato proveniente dalla mappa.
       cose[x.id] = this.presa(x, f?.basename ?? nome);
       fatte(++n, nuove.length);
-      // Ogni tanto si lascia respirare lo schermo, o il conto non si vede salire.
+      // Pausa periodica per aggiornare l'interfaccia.
       if (n % 8 === 0) await new Promise((ok) => window.setTimeout(ok, 0));
     }
     await this.aspetta([...nuove.map((x) => x.id), ...trovate.keys()]);
     return { nate: nuove.length, trovate: [...trovate.values()].map((x) => x.nome), cambiate: [], sparite: [] };
   }
-  /** Obsidian rilegge le note un attimo dopo che sono nate. */
+  /** Attende l'indicizzazione delle nuove note. */
   private async aspetta(id: string[]) {
     for (let i = 0; i < 60; i++) {
       this.p.indice.scaduto();
@@ -239,18 +239,18 @@ export class Azgaar {
     ...(x.dove && { dove: x.dove }),
   });
 
-  /** La mappa del vault, per sceglierne ancora. */
+  /** Legge la mappa del vault per estendere l'importazione. */
   async aperta(): Promise<Aperta | string> {
     const f = this.file();
     return f ? this.leggi(f.name, await this.p.app.vault.readBinary(f)) : "File della mappa non trovato nel vault.";
   }
-  /** Altri regni, altre città: quello che c'è resta, e quello che qualcuno ha cancellato non torna. */
+  /** Estende l'importazione. Le note esistenti restano invariate e quelle eliminate non sono ripristinate. */
   async prendi(scelte: Scelte, fatte: Fatte): Promise<Esito | string> {
     if (this.registro) this.registro.scelte = scelte;
     return this.aggiorna(fatte);
   }
 
-  /** La mappa è cambiata: le note la seguono, tranne dove qualcuno ha già scritto altro. */
+  /** Aggiorna le note dopo una modifica della mappa, salvo i valori cambiati manualmente. */
   async aggiorna(fatte: Fatte = () => {}): Promise<Esito | string> {
     const { p } = this,
       f = this.file();
@@ -261,7 +261,7 @@ export class Azgaar {
     const { cose, scelte } = this.registro,
       nn = nascite(m, scelte, new Set(Object.keys(cose))),
       cambiate: string[] = [];
-    // Prima i nomi: i legami che nascono dopo si scrivono con quelli giusti.
+    // I nomi sono aggiornati per primi, perché usati nei nuovi collegamenti.
     const gia = this.note(),
       altri = new Set(p.app.vault.getMarkdownFiles().map((x) => x.basename)),
       dette = new Set<string>();
@@ -270,7 +270,7 @@ export class Azgaar {
     for (const x of nn) {
       const nota = gia.get(x.id),
         prima = cose[x.id];
-      // La mappa salvata era aperta da prima che ci scrivessimo il nome nuovo: vale il nostro, e si riporta un'altra volta.
+      // Se la mappa era aperta in Azgaar prima della modifica, il nome del plugin prevale ed è riscritto.
       if (prima?.era && prima.era === x.nome) {
         indietro.add(x.id);
         continue;
@@ -283,7 +283,7 @@ export class Azgaar {
       altri.add(nome);
       cambiata(nome);
     }
-    // Obsidian aggiorna i link nelle altre note un attimo dopo.
+    // Attende che Obsidian aggiorni i collegamenti.
     if (cambiate.length) await new Promise((ok) => window.setTimeout(ok, 1200));
     p.indice.scaduto();
     const { nate, trovate } = await this.semina(nn, fatte);
@@ -296,7 +296,7 @@ export class Azgaar {
       let mossa = false;
       await p.note.cambiaFm(nota.file, (fm) => {
         for (const k of new Set([...Object.keys(prima.campi), ...Object.keys(x.campi)])) {
-          // Solo quello che è rimasto come l'aveva scritto la mappa.
+          // Aggiorna i soli valori ancora uguali a quelli originali.
           if (uguali(prima.campi[k], x.campi[k]) || !uguali(fm[k], prima.campi[k])) continue;
           if (x.campi[k] === undefined) delete fm[k];
           else fm[k] = x.campi[k];
@@ -322,13 +322,13 @@ export class Azgaar {
             continue;
           const link = `[[${altra.nome}${motivo ? `|${motivo}` : ""}]]`,
             unica = p.config.modello.relazioni.find((r) => r.id === rel)?.unico.includes(nota.tipo);
-          // Chi può averne una sola e ne ha già un'altra l'ha scelta a mano.
+          // Le relazioni uniche già presenti sono considerate una scelta manuale.
           if (unica && lista(fm[rel]).length) continue;
           fm[rel] = [...lista(fm[rel]), link];
           mossa = true;
         }
       });
-      // Una descrizione scritta o cambiata là si aggiunge qui, senza toccare quello che c'è.
+      // Le descrizioni nuove o modificate sono aggiunte senza alterare il testo.
       if (x.corpo && x.corpo !== prima.corpo) {
         const { corpo } = x;
         await p.note.cambiaTesto(nota.file.path, (t) =>
@@ -363,8 +363,8 @@ export class Azgaar {
     return { nate, trovate, cambiate, sparite };
   }
 
-  // --- Il ritorno ---
-  /** Che cosa è cambiato nelle note rispetto a quello che dice la mappa. */
+  // --- Aggiornamento della mappa ---
+  /** Differenze tra le note e la mappa. */
   daRiportare(): Map<string, Ritocco> {
     const out = new Map<string, Ritocco>();
     for (const [id, n] of this.note()) {
@@ -387,7 +387,7 @@ export class Azgaar {
       esito = ritocca(contenuto, cambi);
     if (!esito)
       return "È possibile modificare solo un file .map: da Azgaar, salvare la mappa con «Save», poi «machine».";
-    // Quella di prima resta, nel caso.
+    // Conserva una copia della versione precedente.
     const copia = `_gdr/copie/${f.basename} prima dei cambiamenti.map`;
     await this.p.note.cartella("_gdr/copie");
     await this.p.app.vault.adapter.write(copia, contenuto);
@@ -395,7 +395,7 @@ export class Azgaar {
     const note = this.note();
     for (const [id, { nome, frase }] of cambi) {
       const presa = r.cose[id];
-      // Da adesso la mappa lo chiama così anche lei.
+      // Registra il nuovo nome come corrente nella mappa.
       if (presa && frase !== undefined) presa.frase = frase;
       if (presa && nome) Object.assign(presa, { era: presa.scritto, nome: note.get(id)?.nome ?? nome, scritto: nome });
     }
@@ -405,7 +405,7 @@ export class Azgaar {
     return esito.quanti;
   }
 
-  /** Il file cambiato arriva dal computer: prende il posto di quello nel vault. */
+  /** Sostituisce la mappa del vault con il file selezionato. */
   async sostituisci(a: Aperta): Promise<string | null> {
     const f = this.file();
     if (!f) return "File della mappa non trovato nel vault.";
@@ -413,7 +413,7 @@ export class Azgaar {
     await this.guarda();
     return null;
   }
-  /** È ancora come l'ha scritta la mappa: stesso nome, stessi campi, nessun legame o testo in più. */
+  /** Indica se la nota è rimasta come importata: nome, campi, relazioni e testo. */
   private async intatta(n: Nota, presa: Presa | undefined): Promise<boolean> {
     if (!presa || presa.trovata || presa.nome !== n.nome) return false;
     const nostre = ["tipo", "azgaar", "stemma", "immagine", "image", "simbolo", "position"],
@@ -429,7 +429,7 @@ export class Azgaar {
       .replace(/```[^]*?```/g, "");
     return testo.trim() === (presa.corpo ?? "");
   }
-  /** Quello che la mappa ha fatto nascere e nessuno ha toccato va nel cestino; il resto resta, slegato dalla mappa. */
+  /** Sposta nel cestino le note importate mai modificate e scollega le altre dalla mappa. */
   async togli(): Promise<{ tolte: number; rimaste: string[] }> {
     const { p } = this,
       r = this.registro!,
@@ -454,14 +454,14 @@ export class Azgaar {
     p.cambiato();
     return { tolte, rimaste };
   }
-  /** Il file nella cartella del computer, per riaprirlo da Azgaar. */
+  /** Esporta il file sul dispositivo, per aprirlo in Azgaar. */
   mostraFile() {
     const f = this.file(),
       app = this.p.app as unknown as { showInFolder?: (path: string) => void };
     if (f && Platform.isDesktop) app.showInFolder?.(f.path);
   }
 
-  /** Quanto c'è da camminare fra due posti della mappa: la linea dritta, più quello che ci aggiungono le strade. */
+  /** Distanza a piedi tra due luoghi, con la correzione per il percorso stradale. */
   strada(da: Nota[], a: Nota): { km: number; giorni: number } | null {
     const { misura, cose } = this.registro ?? {},
       dove = (n: Nota | undefined) => {
@@ -475,12 +475,12 @@ export class Azgaar {
     return { km: Number(km.toPrecision(2)), giorni: Math.max(1, Math.round(km / A_PIEDI)) };
   }
 
-  // --- Il disegno ---
+  // --- Rendering ---
   private misura(m: Mappa): [number, number] {
     const km = m.passo.quanto * (/^mi/i.test(m.passo.unita) ? 1.61 : 1);
     return [m.larga * km, m.alta * km];
   }
-  /** La mappa del mondo, coi luoghi al loro posto: una scena di Atlas, o un'immagine se Atlas non c'è. */
+  /** Mappa del mondo con i luoghi: scena di Atlas o, in sua assenza, immagine. */
   private async disegna(m: Mappa, nn: Nascita[]) {
     const { p } = this,
       r = this.registro!,
@@ -501,7 +501,7 @@ export class Azgaar {
       });
     const alta = Math.round((LARGA * m.alta) / m.larga),
       ora = p.note.risolvi(mondo.fm.mappa, file.path);
-    // La mappa che c'è si ridisegna sul posto: pedine, nebbia e segnaposti messi a mano restano.
+    // Aggiorna la mappa esistente, conservando token, nebbia e segnaposti manuali.
     if (r.immagine && ora && (await p.atlas.ridisegna(ora, r.immagine, immagine, posati, LARGA, alta))) return;
     if (testo(mondo.fm.mappa) && !r.immagine) return void (await this.inVault(mondo, immagine, false));
     if (atlas) {
@@ -522,20 +522,20 @@ export class Azgaar {
       immagine,
     );
     this.registro!.immagine = f.path;
-    // Il mondo ha già una mappa sua: la nuova si trova fra gli allegati, ma non la scalza.
+    // Una mappa scelta dall'utente non viene sostituita; quella generata è salvata tra gli allegati.
     if (sua) await this.p.note.cambiaFm(mondo.file, (fm) => void (fm.mappa = this.p.note.link(f, mondo.file.path)));
     else new Notice(`Il mondo ha già una mappa: quella di Azgaar è in «${f.path}».`, 8000);
   }
 }
 
-/** Azgaar salva anche compresso. */
+/** Azgaar può salvare i file in formato compresso. */
 async function inChiaro(dati: ArrayBuffer): Promise<string> {
   const b = new Uint8Array(dati);
   if (b[0] !== 0x1f || b[1] !== 0x8b) return new TextDecoder().decode(b);
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
 
-/** Terra e regni dai dati; sopra, fiumi, strade, città e nomi. */
+/** Terra e regni dai dati; fiumi, strade, città e nomi in sovrapposizione. */
 async function dipingi(m: Mappa, nn: Nascita[], conNomi: boolean): Promise<ArrayBuffer | null> {
   const w = LARGA,
     h = Math.round((LARGA * m.alta) / m.larga);
@@ -551,7 +551,7 @@ async function dipingi(m: Mappa, nn: Nascita[], conNomi: boolean): Promise<Array
   g.lineJoin = g.lineCap = "round";
   const linea = (pp: [number, number][]) => {
     g.beginPath();
-    // Per il punto di mezzo fra due: la linea curva invece di spezzarsi.
+    // Curva passante per i punti medi.
     pp.forEach(([x, y], i) => {
       const [nx, ny] = pp[i + 1] ?? [x, y];
       if (!i) g.moveTo(x * k, y * k);

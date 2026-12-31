@@ -9,22 +9,22 @@ import { Aggiungi, LinkNota } from "./comuni";
 
 type Che = {
   p: Nucleo;
-  /** La nota da cui viene: uno scontro, un luogo, una missione. */
+  /** Nota di origine: scontro, luogo o missione. */
   da: Nota;
-  /** Scritto come si parla. */
+  /** Testo del bottino. */
   scritto: string;
-  /** Come si chiama nella cassa del gruppo. */
+  /** Descrizione del movimento nella cassa. */
   motivo: string;
-  /** Se una nota ha più tesori: la stanza. */
+  /** Stanza, per le note con più tesori. */
   dove?: string;
-  /** Chi lo aveva: gli oggetti suoi passano di mano. */
+  /** Proprietario precedente, da cui gli oggetti sono trasferiti. */
   nemici?: Nota[];
-  /** Solo gli oggetti che nessuno ha ancora preso. */
+  /** Solo gli oggetti non assegnati. */
   resta?: boolean;
-  /** Un oggetto che era addosso a qualcuno, e non era scritto. */
+  /** Oggetto posseduto da un personaggio e non indicato nel testo. */
   preso?: (file: TFile) => Promise<unknown>;
 };
-/** Quanti pezzi di un bottino nessuno ha ancora preso; le monete hanno la loro cassa. */
+/** Numero di oggetti non assegnati, escluse le monete. */
 export function daAssegnare(p: Nucleo, da: Nota, scritto: string): number {
   if (!p.config.tipo("oggetto") || !p.indice.gruppo().length) return 0;
   const presi = lista(da.fm.spartito).flatMap((v) => leggiPresa(v) ?? []),
@@ -33,7 +33,7 @@ export function daAssegnare(p: Nucleo, da: Nota, scritto: string): number {
     .filter((x) => !x.monete)
     .reduce((n, x) => n + Math.max(0, x.quanti - quanti(x.nome)), 0);
 }
-/** Un pezzo per riga, e un clic per dire chi lo prende: la nota dell'oggetto nasce lì, se non c'è. */
+/** Assegnazione degli oggetti. La nota dell'oggetto è creata se necessario. */
 export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, resta }: Che) {
   const gruppo = p.indice.gruppo();
   if (!p.config.tipo("oggetto") || !gruppo.length) return null;
@@ -54,7 +54,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, re
     parti
       .filter((x) => piano(x.che) === piano(detta(nome)) && p.note.risolvi(x.chi, da.file.path) === g.file)
       .reduce((n, x) => n + x.quanti, 0);
-  /** Cambia di `n` quanti ne ha: nella nota da cui vengono resta scritto, nella sua cambia il legame. */
+  /** Modifica di `n` la quantità, aggiornando il registro di origine e la relazione. */
   const passa = async (nome: string, file: TFile, g: Nota, n: number) => {
     await p.note.cambiaFm(da.file, (fm) => {
       const suoi = ha(nome, g) + n,
@@ -143,7 +143,7 @@ export function Spartisci({ p, da, scritto, motivo, dove, nemici = [], preso, re
   );
 }
 
-/** A fine scontro: che cosa resta sul campo, e chi lo prende. */
+/** Bottino al termine di uno scontro. */
 export function Bottino({ p, scontro, nemici, resta }: { p: Nucleo; scontro: Nota; nemici: Nota[]; resta?: boolean }) {
   if (!p.indice.gruppo().length) return null;
   const aggiungi = (t: string) =>
@@ -161,7 +161,7 @@ export function Bottino({ p, scontro, nemici, resta }: { p: Nucleo; scontro: Not
         .join("\n")}
       motivo="bottino"
       nemici={nemici}
-      // Resta scritto qui che viene da questo scontro.
+      // Registra la provenienza dallo scontro.
       preso={(file) => aggiungi(p.note.link(file, scontro.file.path))}
     />
   );

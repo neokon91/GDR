@@ -1,7 +1,7 @@
 name: wiki
 
-# Le guide stanno in `wiki/`: quando cambiano su main, cioè quando esce una versione, il wiki di GitHub diventa uguale alla
-# cartella. Quello che si scrive dal sito viene sostituito: si cambia qui.
+# Pubblica il contenuto di `wiki/` nel wiki di GitHub a ogni aggiornamento di main. Le modifiche eseguite dal sito
+# vengono sovrascritte.
 on:
   push:
     branches: [main]
@@ -15,7 +15,7 @@ concurrency: wiki
 
 jobs:
   copia:
-    # Dal sito si può avviare da ogni branch: le guide pubbliche vengono solo da main.
+    # L'avvio manuale è possibile da ogni branch, ma la pubblicazione avviene solo da main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

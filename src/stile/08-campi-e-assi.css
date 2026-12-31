@@ -1,10 +1,10 @@
-/* Le sezioni: i temi in cui si dividono i campi e i legami di una nota. */
+/* Sezioni di campi e relazioni. */
 .gdr-tema {
   display: grid;
   gap: var(--size-4-2);
   margin-top: var(--size-4-4);
 }
-/* Modificando, i titoli sono quelli che si leggono: la sezione non si sposta e non cambia faccia. */
+/* In modifica i titoli mantengono posizione e stile della lettura. */
 .gdr .gdr-tema > h3 {
   display: flex;
   align-items: center;
@@ -15,7 +15,7 @@
   font-size: var(--font-ui-medium);
 }
 
-/* I numeri del gioco stanno nella nostra scheda: il pannello di Atlas li ripeterebbe sopra la nota. */
+/* Nasconde il pannello di Atlas, già compreso nella scheda. */
 .gdr-senza-pannello > .view-content > .atlas-sb-note-panel {
   display: none;
 }
@@ -24,7 +24,7 @@
   overflow-x: auto;
   margin-top: var(--size-4-2);
 }
-/* Cresce col suo contenuto: a scorrere è la nota. */
+/* Altezza determinata dal contenuto; lo scorrimento è quello della nota. */
 .workspace-leaf-content .gdr .gdr-statblock .atlas-vtt-plugin.atlas-sb-note-panel.atlas-sb-values-sheet {
   height: auto;
   max-height: none;
@@ -34,18 +34,18 @@
 .workspace-leaf-content .gdr .gdr-statblock .atlas-vtt-plugin .atlas-sb-note-panel__scroll {
   overflow: visible;
 }
-/* Il nome e il ritratto stanno già in testa alla nostra scheda. */
+/* Nome e ritratto sono già nell'intestazione della scheda. */
 .gdr .gdr-statblock .atlas-vtt-plugin .atlas-sb-sheet :is(.atlas-sb-header__heading, .atlas-sb-token-socket-host) {
   display: none;
 }
-/* Dentro una nota Obsidian dà alle celle una larghezza minima, che qui spingerebbe le caratteristiche una sull'altra. */
+/* Annulla la larghezza minima delle celle imposta da Obsidian, che sovrapporrebbe le caratteristiche. */
 .gdr .gdr-statblock .atlas-sb-score-group :is(td, th) {
   min-width: 0;
 }
 .gdr .gdr-statblock .atlas-sb-score-group td {
   font-size: inherit;
 }
-/* Sei valori in fila: Forza accanto a Destrezza, non a metà di un'altra riga. */
+/* Sei valori sulla stessa riga. */
 .gdr dl.gdr-insieme {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
@@ -89,7 +89,7 @@
   align-self: flex-start;
 }
 
-/* Gli assi: cinque gradini fra due poli opposti. */
+/* Assi: cinque livelli tra due poli opposti. */
 .gdr-elenco-assi {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
@@ -122,7 +122,7 @@
   position: relative;
   display: flex;
 }
-/* La linea fra i due poli, dietro ai gradini. */
+/* Linea tra i poli, dietro i livelli. */
 .gdr-scala [role="radiogroup"]::before {
   content: "";
   position: absolute;
@@ -157,7 +157,7 @@
   border-color: var(--gdr-tinta, var(--gdr-accento));
   background: var(--gdr-tinta, var(--gdr-accento));
 }
-/* Il valore dell'altra nota, quando se ne confrontano due. */
+/* Valore della nota di confronto. */
 .gdr .gdr-scala button.gdr-altrui::before {
   content: "";
   position: absolute;
@@ -255,7 +255,7 @@
   width: 34px;
   height: 34px;
 }
-/* Nello stretto i poli vanno sopra, uno per lato, e i gradini prendono tutta la riga. */
+/* Nelle viste strette i poli sono sopra i livelli. */
 @container (max-width: 26rem) {
   .gdr-scala {
     grid-template-columns: 1fr 1fr;
@@ -273,7 +273,7 @@
   }
 }
 
-/* Le linguette di una scheda: strette quanto serve, e nello stretto si scorrono di lato. */
+/* Linguette della scheda, a scorrimento orizzontale nelle viste strette. */
 .gdr-schede {
   display: flex;
   gap: var(--size-4-1);

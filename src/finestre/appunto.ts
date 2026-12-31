@@ -2,11 +2,11 @@
 import { Modal, Notice } from "obsidian";
 import type Nucleo from "../main";
 
-/** Un appunto da qualunque punto dell'app, o da un collegamento del telefono: va nella sessione in corso, che non si apre. */
+/** Appunto rapido, aggiunto alla sessione in corso senza aprirla. */
 export class FinestraAppunto extends Modal {
   constructor(
     private p: Nucleo,
-    /** Il testo dettato o passato dal collegamento: si legge prima di salvarlo. */
+    /** Testo dettato o ricevuto dal collegamento, da verificare prima del salvataggio. */
     private testo = "",
   ) {
     super(p.app);
@@ -31,11 +31,11 @@ export class FinestraAppunto extends Modal {
       if (!t) return void campo.focus();
       salva.disabled = altro.disabled = true;
       try {
-        // Chi improvvisa comincia da qui: la sessione nasce senza portarlo via da quello che sta facendo.
+        // Se manca una sessione viene creata senza cambiare la vista corrente.
         s ??= await p.sessioni.improvvisa();
         if (!s) return;
         await p.sessioni.annota(s, t);
-        // Si svuota solo a cosa fatta: se la scrittura non riesce, il testo è ancora lì.
+        // Il campo è svuotato solo dopo il salvataggio.
         campo.value = "";
         new Notice(`Appunto aggiunto a «${s.nome}».`);
         if (chiudi) this.close();

@@ -1,6 +1,6 @@
 /** @file Disposizione delle note nella mappa dei rapporti. Il risultato è deterministico. */
 export type Tono = "ostile" | "amico" | "";
-/** `visto`: come si chiama il rapporto letto da ognuno dei due, «genitore di» o «figlio di». */
+/** `visto`: nome del rapporto letto da ciascuna delle due note. */
 export type Arco = { a: string; b: string; tono: Tono; nomi: string[]; visto?: Record<string, string> };
 export type Punto = { x: number; y: number };
 
@@ -12,7 +12,7 @@ export const RAPPORTI = {
   altri: "Altri rapporti",
 } as const;
 export type Rapporto = keyof typeof RAPPORTI;
-/** Di che genere è un rapporto, per guardarne uno alla volta. */
+/** Categoria di un rapporto, usata per il filtro. */
 export const rapportoDi = (id: string, tono: Tono): Rapporto =>
   ["genitore_di", "parente_di", "ama"].includes(id)
     ? "famiglia"
@@ -24,7 +24,7 @@ export const rapportoDi = (id: string, tono: Tono): Rapporto =>
           ? "alleanze"
           : "altri";
 
-/** I legami scritti due volte, o più d'uno fra le stesse note, diventano una linea sola: l'ostilità si vede sempre. */
+/** Unisce i rapporti tra le stesse note in un'unica linea. L'ostilità ha la precedenza. */
 export function unisci(legami: Arco[]): Arco[] {
   const per = new Map<string, Arco>();
   for (const l of legami) {
@@ -40,7 +40,7 @@ export function unisci(legami: Arco[]): Arco[] {
   return [...per.values()];
 }
 
-/** Le note con più legami, fino a un massimo: oltre, le linee non si seguono. */
+/** Note con più rapporti, fino al massimo indicato. */
 export function piuLegate(archi: Arco[], quante: number): string[] {
   const n = new Map<string, number>();
   for (const { a, b } of archi) for (const x of [a, b]) n.set(x, (n.get(x) ?? 0) + 1);
@@ -50,10 +50,10 @@ export function piuLegate(archi: Arco[], quante: number): string[] {
     .map(([id]) => id);
 }
 
-// --- Le isole: una fazione sta al centro dei suoi, e ogni gruppo occupa il suo cerchio. ---
+// --- Isole: ogni fazione è al centro dei propri membri ---
 export type Isola = { id: string; x: number; y: number; r: number; quanti: number };
 export type Mappa = { posti: Map<string, Punto>; isole: Isola[]; w: number; h: number };
-/** Quanto spazio prende un nodo col suo nome sotto, in larghezza; e quanto sta sotto il nome. */
+/** Ingombro di un nodo con il nome, in larghezza e in altezza. */
 export type Misure = { w: number; nome: number; raggio: number; carattere: number };
 
 const attorno = (n: number, r: number, da: number): Punto[] =>
@@ -61,7 +61,7 @@ const attorno = (n: number, r: number, da: number): Punto[] =>
     const a = da + (i / n) * 2 * Math.PI;
     return { x: r * Math.cos(a), y: r * Math.sin(a) };
   });
-/** I posti dentro un'isola di `n` membri: in pochi stanno accanto alla fazione, in tanti le girano intorno. */
+/** Posizioni dei membri: affiancate alla fazione se poche, ad anello negli altri casi. */
 function pianta(n: number, m: Misure): { centro: Punto; membri: Punto[]; r: number } {
   const alto = m.raggio * 2 + m.carattere + 8,
     bordo = m.raggio + m.carattere + 16;
@@ -71,7 +71,7 @@ function pianta(n: number, m: Misure): { centro: Punto; membri: Punto[]; r: numb
       [centro, ...membri] = attorno(n + 1, r, -Math.PI / 2);
     return { centro: centro!, membri, r: r + bordo };
   }
-  // In un anello i nomi vicini non si toccano; oltre dieci, se ne fa un secondo più largo.
+  // Distanza minima tra i nomi di un anello; oltre dieci membri si usa un secondo anello.
   const primo = Math.min(n, 9),
     r1 = Math.max(alto * 1.1, m.nome * 0.96, (primo * m.nome * 0.92) / (2 * Math.PI)),
     fuori = n - primo,
@@ -84,13 +84,13 @@ function pianta(n: number, m: Misure): { centro: Punto; membri: Punto[]; r: numb
 }
 
 const GIRI = 400;
-/** Mette le isole vicino a quelle con cui hanno rapporti, senza che si tocchino, in un foglio largo `w`. */
+/** Avvicina le isole con rapporti reciproci, senza sovrapposizioni, entro la larghezza `w`. */
 function spargi(rr: number[], fili: [number, number, number][], w: number): Punto[] {
   const n = rr.length,
     aria = 26,
     largo = Math.max(w, ...rr.map((r) => r * 2)),
     p = rr.map((_, i) => {
-      // A spirale, dalla più grande: chi ne ha di più parte in mezzo.
+      // Posizionamento a spirale a partire dall'isola più grande.
       const a = i * 2.4,
         d = 60 * Math.sqrt(i);
       return { x: largo / 2 + d * 1.8 * Math.cos(a), y: d * Math.sin(a) };
@@ -108,7 +108,7 @@ function spargi(rr: number[], fili: [number, number, number][], w: number): Punt
       b.y -= ((b.y - a.y) / l) * f;
     }
     for (const q of p) {
-      // Il foglio è più largo che alto: si schiaccia verso la riga di mezzo.
+      // Compressione verticale, adatta a un formato orizzontale.
       q.x += (largo / 2 - q.x) * 0.004 * quieto;
       q.y -= q.y * 0.07 * quieto;
     }
@@ -133,7 +133,7 @@ function spargi(rr: number[], fili: [number, number, number][], w: number): Punt
   return p;
 }
 
-/** Dove sta ognuno. `di` dice di quale isola è una nota; chi non è di nessuna fa da sé. */
+/** Calcola le posizioni. `di` indica l'isola di appartenenza di una nota. */
 export function disponi(ids: string[], archi: Arco[], di: (id: string) => string | undefined, m: Misure): Mappa {
   const dentro = new Set(ids),
     capo = (id: string) => {
@@ -167,7 +167,7 @@ export function disponi(ids: string[], archi: Arco[], di: (id: string) => string
     const q = piante[i]!.centro;
     posti.set(c, { x: centri[i]!.x + q.x, y: centri[i]!.y + q.y });
   });
-  // I membri si voltano verso chi conoscono fuori: le linee restano corte, e non attraversano l'isola.
+  // Orienta i membri verso i rapporti esterni, per accorciare le linee.
   isole.forEach(([, membri], i) => {
     const { x: cx, y: cy } = centri[i]!,
       liberi = [...piante[i]!.membri];
@@ -192,7 +192,7 @@ export function disponi(ids: string[], archi: Arco[], di: (id: string) => string
       posti.set(id, { x: cx + q!.x, y: cy + q!.y });
     }
   });
-  // Il foglio è alto quanto serve, e comincia da zero.
+  // Normalizza l'altezza a partire da zero.
   const alto = centri.length ? Math.max(...centri.map((q, i) => q.y + piante[i]!.r)) : 0,
     sinistra = centri.length ? Math.min(...centri.map((q, i) => q.x - piante[i]!.r)) : 0,
     destra = centri.length ? Math.max(...centri.map((q, i) => q.x + piante[i]!.r)) : 0,
@@ -218,7 +218,7 @@ export function disponi(ids: string[], archi: Arco[], di: (id: string) => string
 }
 
 export type Curva = { d: string; x: number; y: number; lunga: number };
-/** Una linea fra due nodi che, se può, gira intorno agli altri. `x` e `y` sono il suo mezzo. */
+/** Linea tra due nodi che evita gli altri. `x` e `y` ne indicano il punto medio. */
 export function curva(a: Punto, b: Punto, altri: Punto[], raggio: number): Curva {
   const dx = b.x - a.x,
     dy = b.y - a.y,

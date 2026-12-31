@@ -10,12 +10,12 @@ export type Candidato = {
   nome: string;
   pe: number;
   famiglia: string;
-  /** È una creatura del mondo, di queste parti. */ suo?: boolean;
+  /** Creatura del mondo presente nella zona. */ suo?: boolean;
 };
 export type Schieramento = { chi: { nome: string; quanti: number }[]; pe: number };
 
 export const terreni = (regole: Regole): string[] => Object.keys(regole.habitat);
-/** Che terreno è un posto: quello scritto, o quello che si capisce dal suo genere. */
+/** Terreno di un luogo, esplicito o ricavato dal genere. */
 export function terrenoDi(regole: Regole, posti: Dati[]): string {
   const noti = terreni(regole);
   for (const fm of posti)
@@ -24,14 +24,14 @@ export function terrenoDi(regole: Regole, posti: Dati[]): string {
 }
 export function vive(regole: Regole, terreno: string, nome: string): boolean {
   const n = piano(nome);
-  // «lupo» è ogni lupo, ma «orso» non è un orsogufo.
+  // Corrispondenza per parola intera: «orso» non include «orsogufo».
   return !!regole.habitat[terreno]?.some((x) => {
     const p = piano(x);
     return n === p || n.startsWith(`${p} `);
   });
 }
 
-/** Qualche scontro diverso fra `min` e `max` punti: un branco, o uno più forte coi suoi. */
+/** Genera scontri distinti tra `min` e `max` punti: gruppi omogenei o un avversario forte con sostegno. */
 export function componi(
   tra: Candidato[],
   min: number,
@@ -48,10 +48,10 @@ export function componi(
     out: Schieramento[] = [];
   const suoi = adatti.filter((x) => x.suo);
   for (let i = 0; i < 400 && out.length < quante; i++) {
-    // La prima che si trova, se si può, è gente del posto.
+    // La prima proposta usa, se possibile, una creatura del luogo.
     const capo = uno(suoi.length && !out.length && i < 60 ? suoi : adatti);
     if (!capo) break;
-    // Ognuno guida al massimo una proposta, finché ce n'è di diversi.
+    // Ogni creatura guida al massimo una proposta, finché ci sono alternative.
     if ((primi.get(capo.nome) ?? 0) > (i < 250 ? 0 : 1)) continue;
     const chi: Schieramento["chi"] = [];
     const seguito =
@@ -65,7 +65,7 @@ export function componi(
       solo = chi.length === 1 && chi[0]!.quanti === 1,
       chiave = chi.map((x) => x.nome).join("+");
     if (pe < min || viste.has(chiave)) continue;
-    // Uno contro tutti è uno scontro che il gruppo vince a turni: ogni tanto va bene, non sempre.
+    // Limita gli scontri contro un singolo avversario, sbilanciati nell'economia delle azioni.
     if (solo && i < 250 && (!capo.suo || out.length) && caso() < 0.7) continue;
     viste.add(chiave);
     primi.set(capo.nome, (primi.get(capo.nome) ?? 0) + 1);

@@ -63,11 +63,11 @@ type Props = {
   segreti: VoceSessione[];
   inGioco: Legame[];
   indizi: Nota[];
-  /** Da scoprire qui, anche se nessuno li ha messi fra le note utili. */
+  /** Indizi disponibili nel luogo, anche se non presenti tra le note utili. */
   vicini: { nota: Nota; perche: string }[];
 };
 
-/** Quello che serve alle tre fasi: le voci del blocco e le note collegate. */
+/** Dati comuni alle tre fasi. */
 export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
   const inGioco = p.indice.legami(nota).filter((l) => l.relazione.id === "in_gioco" && !l.inversa);
   return {
@@ -82,7 +82,7 @@ export function leggiSessione(p: Nucleo, nota: Nota, dati: Dati): Props {
     vicini: p.sessioni.indiziVicini(nota),
   };
 }
-/** I dati di un blocco letti dalla nota, per chi li mostra fuori dalla nota; null finché non si leggono, o se sono rotti. */
+/** Dati di un blocco letti dalla nota; `null` durante la lettura o se non validi. */
 export function useBlocco(p: Nucleo, path: string, blocco: string): Dati | null {
   const giro = useMondo(p),
     [dati, setDati] = useState<Dati | null>(null);
@@ -180,9 +180,9 @@ export function Sessione({ p, path, dati, errore }: { p: Nucleo; path: string; d
   );
 }
 
-/** Che giorno è nel mondo quando la sessione comincia. */
+/** Data del mondo all'inizio della sessione. */
 function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
-  // Chi scrive qui un giorno più avanti sposta la sessione, non il mondo: orologi e scadenze restano fermi finché non lo dice.
+  // Una data successiva modifica solo la sessione; orologi e scadenze richiedono un avanzamento esplicito.
   const mancano = p.indice.ultimaSessione()?.file === nota.file ? p.tempo.mancano(testo(nota.fm.quando)) : 0;
   return (
     <div class="gdr-riga gdr-quando-sessione">
@@ -210,7 +210,7 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Tre quarti d'ora a scena. */
+/** Durata stimata di una scena, in minuti. */
 const IN_UNA_SERA = 5;
 function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   const apertura = (t: string) =>
@@ -240,7 +240,7 @@ function Prepara({ p, path, nota, dati, scene, segreti, inGioco }: Props) {
   const prendi = (x: (typeof proposte)[number]) =>
     p.annulla.insieme(async () => {
       if (!x.scena) {
-        // Metterla in sessione vuol dire giocarla: da qui l'avventura è in corso.
+        // L'aggiunta di una scena avvia l'avventura.
         if (daCominciare(x.nota)) await p.avventure.comincia(x.nota);
         return relazione && p.legami.lega(nota, x.nota, { relazione, inversa: false });
       }
@@ -343,7 +343,7 @@ function Apertura({ p, valore, scrivi }: { p: Nucleo; valore: string; scrivi: (t
   );
 }
 
-/** Gli scontri preparati e non ancora giocati, da portare sulla mappa con un clic. */
+/** Scontri preparati e non giocati, trasferibili sulla mappa. */
 function ScontriPronti({ p, path, nota }: { p: Nucleo; path: string; nota: Nota }) {
   const pronti = p.scontri.pronti(nota);
   return (
@@ -444,7 +444,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
   );
 }
 
-/** Quello di cui a questo tavolo non si parla: a portata d'occhio quando si improvvisa. */
+/** Argomenti esclusi dal gioco, sempre consultabili. */
 function Limiti({ p }: { p: Nucleo }) {
   const n = p.campagne.attiva() ?? p.indice.mondo(),
     tipo = n && p.config.tipo(n.tipo);
@@ -464,7 +464,7 @@ function Limiti({ p }: { p: Nucleo }) {
   );
 }
 
-/** Come era finita: si rilegge prima di preparare, e un clic ne fa l'inizio di questa. */
+/** Conclusione della sessione precedente, utilizzabile come inizio. */
 function Ripresa({ p, nota, inizio }: { p: Nucleo; nota: Nota; inizio: ((t: string) => void) | null }) {
   const prima = p.sessioni.precedente(nota);
   const [righe, setRighe] = useState<string[]>([]);
@@ -499,9 +499,9 @@ function Ripresa({ p, nota, inizio }: { p: Nucleo; nota: Nota; inizio: ((t: stri
 const RIPRESA = 5;
 
 const NASCONO = ["personaggio", "luogo", "fazione", "oggetto"];
-/** Chi è stato nominato e non ha una nota: si dice che cos'è, e nasce già collegato. */
+/** Nomi citati privi di nota, creabili con i relativi collegamenti. */
 function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] }) {
-  // «Turno delle fazioni», in grassetto, è un titolo del plugin: non è il nome di nessuno.
+  // Esclude i titoli generati dal plugin, come «Turno delle fazioni».
   const nuovi = nomiPropri(righe.map((r) => r.replace(/\*\*[^*]+\*\*/g, ""))).filter((n) => !p.indice.cerca(n).length);
   if (!nuovi.length) return null;
   return (
@@ -513,7 +513,7 @@ function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] 
   );
 }
 
-/** Se dalle parole attorno si capisce che cos'è, basta un clic; gli altri tipi restano dietro «Altro». */
+/** Se il tipo è deducibile dal contesto è proposto direttamente; gli altri sono in «Altro». */
 function NomeNuovo({ p, nota, nome, che }: { p: Nucleo; nota: Nota; nome: string; che: string }) {
   const [tutti, setTutti] = useState(!che),
     tipi = NASCONO.filter((id) => tutti || id === che).flatMap((id) => p.config.tipo(id) ?? []);
@@ -534,7 +534,7 @@ function NomeNuovo({ p, nota, nome, che }: { p: Nucleo; nota: Nota; nome: string
   );
 }
 
-/** Al tavolo si scrive di continuo e in fretta: la casella sta in cima, con le ultime righe per ritrovare il filo. */
+/** Appunti rapidi, con le ultime righe inserite. */
 function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: string) => void }) {
   const { p, path, note, annota } = props;
   const riga = (n: string, i: number) => <Md key={i + n} p={p} testo={n} path={path} classe="gdr-nota" />;
@@ -554,7 +554,7 @@ function Appunti(props: { p: Nucleo; path: string; note: string[]; annota: (t: s
 }
 const ULTIME = 3;
 
-/** Quello che si ricordano loro: si incolla dalla chat, e resta separato dagli appunti di chi conduce. */
+/** Diario dei giocatori, separato dagli appunti del master. */
 function DaiGiocatori(props: { p: Nucleo; nota: Nota; righe: string[]; diario: boolean }) {
   const { p, nota, righe, diario } = props;
   const [t, setT] = useState(""),
@@ -624,11 +624,12 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
   const tipo = p.config.tipo(nota.tipo);
   const minacce = p.tempo.daSeguire(true);
   const appunti = lista(dati.note).map(testo).filter(Boolean);
-  // In grassetto cominciano i turni del mondo e le cose improvvisate, coi loro retroscena: tutti insieme non passano.
+  // Le righe in grassetto (turni del mondo, risultati generati) possono contenere retroscena e sono escluse dalla
+  // selezione multipla.
   const giocati = appunti.filter((n) => !n.startsWith("**"));
   const trovati = indizi.filter((n) => n.fm.svelato === true).map((n) => n.nome);
   const successo = [...scene, ...segreti].some((v) => v.si) || trovati.length > 0;
-  /** Quello che è successo senza essere previsto diventa una scena già fatta: entra nel riassunto, ed esce dagli appunti. */
+  /** Converte un appunto in una scena giocata, inclusa nel riassunto. */
   const racconta = (...righe: string[]) =>
     void p.note.cambiaBlocco(path, "sessione", (d) => {
       for (const t of righe) diventaScena(d, t);
@@ -636,7 +637,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
   const diventaScena = (d: Document, t: string) => {
     const i = lista(oggetto(d.toJS()).note).map(testo).indexOf(t);
     if (i >= 0) d.deleteIn(["note", i]);
-    // Da dove viene la riga («(Sessione 2, scontro 1)») serve a chi conduce, non a chi legge il riassunto.
+    // Rimuove dalla riga il riferimento all'origine, non destinato ai giocatori.
     aggiungi(d, "scene", { testo: t.replace(/ \((?:\[\[[^\]]*scontro[^\]]*\]\]|esagono \d{4})\)$/i, ""), fatta: true });
   };
   const successoFinora = riassumi(nota.nome, dati, trovati, (l) => {

@@ -13,14 +13,14 @@ export type Rotta = Guasto & { file: TFile; corretta: boolean; versioni: string[
 const COPIE = "_gdr/copie";
 const IMPOSTAZIONI = `${COPIE}/impostazioni.json.txt`;
 const PAUSA = 700;
-/** Le due versioni non unite nelle proprietà, com'è scritto il primo punto in cui si dividono. */
+/** Versioni in conflitto nelle proprietà, riferite alla prima sezione divergente. */
 const versioni = (nota: string): string[] => {
   const m = /^<{7}[^\n]*\n([\s\S]*?)^={7}[^\n]*\n([\s\S]*?)^>{7}/m.exec(nota);
   return m ? [m[1]!.trim(), m[2]!.trim()] : [];
 };
 
 export class Integrita {
-  /** Le note del mondo di cui Obsidian non riesce a leggere le proprietà. */
+  /** Note con proprietà non leggibili. */
   rotte: Rotta[] = [];
   private attesa = 0;
   constructor(private p: Nucleo) {}
@@ -30,8 +30,8 @@ export class Integrita {
 
   // --- Impostazioni ---
   /**
-   * Le impostazioni salvate. Obsidian risponde «niente» anche quando il file c'è ma è rovinato: si legge da qui, per tornare
-   * alle ultime buone invece di ripartire da zero.
+   * Impostazioni salvate. Obsidian restituisce un valore vuoto anche per un file danneggiato: la lettura diretta
+   * consente di ripristinare l'ultima copia valida.
    */
   async impostazioni(): Promise<Dati | null> {
     const { adapter } = this.p.app.vault,
@@ -59,7 +59,7 @@ export class Integrita {
       .read(IMPOSTAZIONI)
       .then((t) => oggetto(JSON.parse(t)))
       .catch(() => null);
-  /** Da tenere per la prossima volta: si scrive a mondo aperto, quando si sa che funzionano. */
+  /** Salva la copia di ripristino dopo il caricamento del mondo. */
   async custodisci() {
     if (!this.p.dati.mondo) return;
     const { adapter } = this.p.app.vault,
@@ -67,15 +67,15 @@ export class Integrita {
     if ((await adapter.read(IMPOSTAZIONI).catch(() => "")) !== ora) await this.metti(IMPOSTAZIONI, ora);
   }
   /**
-   * Un vault arrivato su un altro dispositivo senza le impostazioni del plugin: il mondo c'è già, non è da creare. Il nome è
-   * quello della sua nota, il gioco quello con cui sono scritte le schede.
+   * Ricostruisce le impostazioni quando il vault è aperto su un nuovo dispositivo: nome dalla nota del mondo, gioco
+   * dalle schede.
    */
   async riconosci() {
     const { dati, indice, config, app } = this.p;
     if (dati.mondo) return;
     const note = indice.tutte();
     if (!note.length) return;
-    // Le ultime buone viaggiano col vault: se sono arrivate, dicono tutto.
+    // Usa la copia di ripristino sincronizzata con il vault, se presente.
     const buone = await this.custodite();
     if (buone?.mondo) {
       Object.assign(dati, buone);
@@ -84,7 +84,7 @@ export class Integrita {
       new Notice(`Impostazioni del mondo «${dati.mondo}» recuperate dalla copia nel vault.`, 8000);
       return;
     }
-    // `tipo` è una parola comune: in un vault personale può averla anche una ricetta. Le note di GDR hanno i suoi blocchi.
+    // Verifica la presenza dei blocchi del plugin, perché la proprietà `tipo` può essere usata anche per altri scopi.
     let nostre = !!indice.mondo();
     for (const n of note) {
       if (nostre) break;
@@ -101,7 +101,7 @@ export class Integrita {
       10000,
     );
   }
-  /** Il testo in un file di `_gdr`, con le sue cartelle. */
+  /** Scrive un file in `_gdr`, creando le cartelle necessarie. */
   private async metti(path: string, testo: string) {
     const { adapter } = this.p.app.vault;
     let qui = "";
@@ -111,14 +111,14 @@ export class Integrita {
     }
     await adapter.write(path, testo);
   }
-  /** Una copia di una nota com'è adesso. */
+  /** Copia di sicurezza di una nota. */
   private async daParte(f: TFile) {
     const quando = window.moment().format("YYYY-MM-DD HH.mm.ss");
     await this.metti(`${COPIE}/note/${f.basename} ${quando}.md.txt`, await this.p.app.vault.read(f));
   }
 
   // --- Proprietà illeggibili ---
-  /** Ricontrolla fra poco: una raffica di modifiche si guarda una volta sola. */
+  /** Verifica differita, unica per modifiche ravvicinate. */
   presto() {
     window.clearTimeout(this.attesa);
     this.attesa = window.setTimeout(() => void this.guarda(), PAUSA);
@@ -129,7 +129,7 @@ export class Integrita {
     for (const file of vault.getMarkdownFiles()) {
       if (file.path.startsWith("_gdr/")) continue;
       const letta = metadataCache.getFileCache(file);
-      // Se Obsidian le legge, vanno bene: si aprono solo le poche note che per lui non ne hanno.
+      // Legge solo i file per cui Obsidian non restituisce proprietà.
       if (!letta || letta.frontmatter) continue;
       const testo = await vault.cachedRead(file),
         g = guasto(testo);
@@ -140,7 +140,7 @@ export class Integrita {
     this.rotte = rotte;
     this.p.avvisa();
   }
-  /** Scrive la nota corretta; `versione` sceglie fra due versioni non unite. */
+  /** Scrive la nota corretta; `versione` indica quale versione conservare. */
   async correggi(f: TFile, versione?: "prima" | "seconda") {
     await this.daParte(f);
     await this.p.app.vault.process(f, (t) =>
@@ -148,7 +148,7 @@ export class Integrita {
     );
     new Notice(`Proprietà di «${f.basename}» corrette. La versione precedente è in ${COPIE}/note.`);
   }
-  /** Apre la nota come testo, sulla riga che non va: nella vista normale le proprietà rotte non si vedono. */
+  /** Apre la nota in modalità sorgente sulla riga errata. */
   async apriTesto(f: TFile, riga: number) {
     await this.p.app.workspace.getLeaf("tab").openFile(f, {
       active: true,
@@ -165,11 +165,11 @@ export class Integrita {
       return originale && !copia.path.startsWith("_gdr/") ? [{ copia, originale }] : [];
     });
   }
-  /** La copia va nel cestino: quella che resta è la nota. */
+  /** Sposta la copia nel cestino. */
   async scarta({ copia }: Copia) {
     await this.p.app.fileManager.trashFile(copia);
   }
-  /** La copia prende il posto della nota, che finisce fra le copie. */
+  /** Sostituisce la nota con la copia, conservando la versione precedente. */
   async sostituisci({ copia, originale }: Copia) {
     const { vault } = this.p.app,
       testo = await vault.read(copia);

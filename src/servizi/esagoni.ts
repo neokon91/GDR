@@ -34,24 +34,24 @@ import type Nucleo from "../main";
 import { disegnaPng } from "./invia";
 import type { Nota } from "./indice";
 
-/** Che cosa si traccia trascinando: un fiume, una strada, o la gomma. */
+/** Strumenti di disegno: fiume, strada, gomma. */
 export type Linea = "fiumi" | "vie" | "gomma";
 export type Da = "vuota" | "caso" | "azgaar" | "dintorni";
-/** I dintorni di un posto: esagoni che si attraversano in un paio d'ore. */
+/** Scala per i dintorni di un luogo. */
 const DINTORNI = { km: 10, colonne: 15, righe: 12 };
 const POSTI = ["regione", "natura", "piano"];
-/** Quanti punti del PNG per ogni punto del disegno, quando va in Atlas. */
+/** Risoluzione del PNG esportato in Atlas, in pixel per unità del disegno. */
 const FITTO = 3;
-/** Sulla carta chiara della mappa, in ogni tema. Il blu è ultimo: è anche il colore della scelta. */
+/** Colori territoriali, leggibili sulla mappa in ogni tema. Il blu è l'ultimo, perché usato anche per la selezione. */
 const TINTE = ["#7b3fa0", "#c2410c", "#0f766e", "#be185d", "#a16207", "#334155", "#4d7c0f", "#1d4ed8"];
 
 export class EsagoniDelMondo {
   constructor(private p: Nucleo) {}
 
   puo = (n: Nota): boolean => n.tipo === "mondo" || (n.tipo === "luogo" && POSTI.includes(testo(n.fm.genere)));
-  /** `esagoni` è vero, o il link della scena di Atlas che ne è nata. */
+  /** `esagoni`: `true` oppure il collegamento alla scena di Atlas generata. */
   ha = (n: Nota): boolean => !!n.fm.esagoni;
-  /** Se la mappa di questa nota è il disegno intero degli esagoni: i giocatori non devono vederlo. */
+  /** Indica se la mappa della nota è il disegno completo, da non mostrare ai giocatori. */
   eIntera = (n: Nota): boolean => typeof n.fm.esagoni === "string" && n.fm.esagoni === n.fm.mappa;
   private campagna(): string {
     const a = this.p.campagne.attiva();
@@ -61,14 +61,14 @@ export class EsagoniDelMondo {
     return leggiEsagoni(bloccoSano(await this.p.app.vault.cachedRead(n.file), "esagoni"), this.campagna());
   }
   daDati = (d: Record<string, unknown>) => leggiEsagoni(d, this.campagna());
-  /** La mappa dove si sta giocando: quella del posto più vicino al gruppo che ne ha una. */
+  /** Mappa in uso: quella del luogo più vicino al gruppo. */
   attiva(): Nota | null {
     const mondo = this.p.indice.mondo();
     return [...this.p.qui.giro(), ...(mondo ? [mondo] : [])].find(this.ha) ?? null;
   }
 
-  // --- Nascere e sparire ---
-  /** Il regno di Azgaar di questa nota, se la mappa è nel vault; null per tutto il mondo, undefined se non si può. */
+  // --- Creazione ed eliminazione ---
+  /** Regno di Azgaar associato alla nota: `null` per l'intero mondo, `undefined` se non disponibile. */
   private regno(n: Nota): number | null | undefined {
     if (!this.p.azgaar.file()) return undefined;
     if (n.tipo === "mondo") return null;
@@ -76,7 +76,7 @@ export class EsagoniDelMondo {
     return m ? Number(m[1]) : undefined;
   }
   daAzgaar = (n: Nota): boolean => this.regno(n) !== undefined;
-  /** Il posto della mappa di Azgaar attorno a cui si gioca: dov'è il gruppo, se sta qui dentro, o il capoluogo. */
+  /** Centro dell'area di gioco: posizione del gruppo, se interna, o capoluogo. */
   centroDi(n: Nota): { nome: string; x: number; y: number } | null {
     const { qui, azgaar } = this.p,
       dentro = this.sotto(n),
@@ -126,8 +126,8 @@ export class EsagoniDelMondo {
         const x = note.get(chiave);
         if (!x || !cosa.dove || chiave.startsWith("terra:") || !dentro.has(x.file.path)) continue;
         const i = t.dove(cosa.dove.x * a.mappa.larga, cosa.dove.y * a.mappa.alta);
-        // Due città nello stesso esagono: la prima ci sta, l'altra si nomina.
-        // Una città di mare sta sulla riva, anche se nell'esagono c'è più acqua che terra.
+        // Un esagono contiene un solo luogo; gli altri sono citati nella descrizione. Una città costiera rende
+        // l'esagono terrestre.
         if (i && g.terreno.get(i) === "a") g.terreno.set(i, "k");
         const c = i && g.caselle.get(i);
         if (c) c.testo = [c.testo, p.note.link(x.file, n.file.path)].filter(Boolean).join(", ");
@@ -150,7 +150,7 @@ export class EsagoniDelMondo {
     await this.p.note.cambiaFm(n.file, (fm) => void delete fm.esagoni);
   }
   private clima = (n: Nota) => [testo(n.fm.clima), testo(n.fm.terreno)].join(" ");
-  /** Tutti i luoghi che stanno qui dentro, a ogni livello. */
+  /** Luoghi contenuti, a qualsiasi livello. */
   private sotto(n: Nota): Nota[] {
     if (n.tipo === "mondo") return this.p.indice.diTipo("luogo");
     const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
@@ -159,7 +159,7 @@ export class EsagoniDelMondo {
       : [];
   }
 
-  // --- Cambiare ---
+  // --- Modifica ---
   scrivi(n: Nota, g: Griglia) {
     return this.p.note.cambiaBlocco(n.file.path, "esagoni", (d) => scriviEsagoni(d, g, this.campagna()));
   }
@@ -170,7 +170,7 @@ export class EsagoniDelMondo {
       else terreno.set(i, l);
     return this.scrivi(n, { ...g, terreno });
   }
-  /** Una linea disegnata sulla mappa, o una passata di gomma. */
+  /** Aggiunge un tratto o ne cancella una parte. */
   traccia(n: Nota, g: Griglia, quali: string[], che: Linea) {
     if (che === "gomma") {
       const via = new Set(quali),
@@ -179,7 +179,7 @@ export class EsagoniDelMondo {
     }
     return this.scrivi(n, { ...g, [che]: aggiungi(g[che], intera(g, quali)) });
   }
-  /** Gli esagoni con un luogo dentro. */
+  /** Esagoni associati a un luogo. */
   abitati = (n: Nota, g: Griglia): string[] => [...g.caselle.keys()].filter((i) => this.luogo(n, g, i));
   unisci(n: Nota, g: Griglia) {
     return this.scrivi(n, { ...g, vie: strade(g, this.abitati(n, g)) });
@@ -187,7 +187,7 @@ export class EsagoniDelMondo {
   scorri(n: Nota, g: Griglia) {
     return this.scrivi(n, { ...g, fiumi: fiumi(g, Date.now() % 1e9) });
   }
-  /** Gli esagoni di terra dove non c'è ancora niente: uno su tre riceve una scoperta. */
+  /** Popola circa un terzo degli esagoni terrestri vuoti. */
   daPopolare(g: Griglia): string[] {
     const vuoti = [...g.terreno].flatMap(([i, l]) =>
       l !== "a" && !g.visti.has(i) && !g.caselle.get(i)?.luogo && !g.caselle.get(i)?.testo ? [i] : [],
@@ -204,7 +204,7 @@ export class EsagoniDelMondo {
       caselle = new Map(g.caselle);
     for (const i of quali) {
       let t = "";
-      // Una regione non trova notizie di sé stessa.
+      // Esclude la regione stessa dai riferimenti.
       for (let prove = 0; prove < 8 && (!t || t.includes(`[[${n.nome}`)); prove++)
         t = testo(qui.genera(che).campi.in_breve);
       caselle.set(i, { luogo: "", testo: t });
@@ -219,7 +219,7 @@ export class EsagoniDelMondo {
     caselle.set(i, { luogo: "", testo: "", ...g.caselle.get(i), ...che });
     return this.scrivi(n, { ...g, caselle });
   }
-  /** Quello che andrebbe perso rimpicciolendo. */
+  /** Elementi eliminati dalla riduzione della mappa. */
   fuori = (g: Griglia, colonne: number, righe: number): number =>
     [...new Set([...g.caselle.keys(), ...g.visti])].filter((i) => !cE({ colonne, righe }, i)).length;
   misura(n: Nota, g: Griglia, colonne: number, righe: number, km: number) {
@@ -247,7 +247,7 @@ export class EsagoniDelMondo {
       f = dove ? this.p.note.risolvi(dove, n.file.path) : null;
     return f ? this.p.indice.nota(f.path) : null;
   }
-  /** Mette un luogo in un esagono: uno che c'è, o uno nuovo che nasce col terreno di lì. */
+  /** Associa un luogo a un esagono. I luoghi nuovi ne ereditano il terreno. */
   scegliLuogo(n: Nota, g: Griglia, i: string) {
     const { p } = this,
       r = p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
@@ -268,21 +268,21 @@ export class EsagoniDelMondo {
         const x: Nota = nuova ? { file: f, nome: f.basename, tipo: "luogo", fm: {} } : v;
         if (r && n.tipo === "luogo" && (nuova || !p.qui.verso(x, "si_trova_in").length))
           await p.legami.lega(x, n, { relazione: r, inversa: false });
-        // La frase è passata alla nota nuova: qui resta il link.
+        // La descrizione è trasferita alla nota e sostituita dal collegamento.
         await this.casella(n, g, i, { luogo: p.note.link(f, n.file.path), ...(nuova && { testo: "" }) });
       });
     }).open();
   }
 
-  // --- Chi comanda ---
-  /** Chi ha controllato almeno un luogo di questa mappa, in qualunque anno: a ognuno il suo colore, sempre lo stesso. */
+  // --- Controllo territoriale ---
+  /** Fazioni che hanno controllato almeno un luogo, ciascuna con un colore stabile. */
   poteri(n: Nota, g: Griglia): { nota: Nota; colore: string }[] {
     const chi = new Map<string, Nota>();
     for (const i of this.abitati(n, g))
       for (const c of this.p.tempo.padroni(this.luogo(n, g, i)!, n)) chi.set(c.nota.file.path, c.nota);
     return [...chi.values()].sort(perNome).map((nota, k) => ({ nota, colore: TINTE[k % TINTE.length]! }));
   }
-  /** Il primo e l'ultimo anno in cui qui qualcosa passa di mano; oggi, se è più avanti. */
+  /** Intervallo di anni in cui il controllo cambia, esteso alla data corrente. */
   anni(n: Nota, g: Griglia): number[] {
     const { tempo, config } = this.p,
       oggi = tempo.oggi(),
@@ -290,7 +290,10 @@ export class EsagoniDelMondo {
       anni = [...giorni, ...(oggi === null ? [] : [oggi])].map((x) => Math.floor(x / config.calendario.anno));
     return anni.length ? [Math.min(...anni), Math.max(...anni)] : [];
   }
-  /** Di chi è ogni esagono in una data, e quanti luoghi tiene ognuno, anche chi non ne ha più. Senza una data, adesso. */
+  /**
+   * Controllo di ogni esagono a una data e numero di luoghi per fazione, comprese quelle senza territori. Senza data
+   * usa quella corrente.
+   */
   politica(n: Nota, g: Griglia, d: Data | null, raggio: number) {
     const poteri = this.poteri(n, g),
       colore = new Map(poteri.map((x) => [x.nota.file.path, x.colore])),
@@ -310,15 +313,18 @@ export class EsagoniDelMondo {
     };
   }
 
-  // --- Viaggiare ---
+  // --- Viaggio ---
   private strada(g: Griglia, a: string): { via: string[]; ore: number } {
     return viaggio(g, g.qui, a, g.passo, (t) => this.p.config.modulo?.regole.viaggio.terreni[t]?.passo);
   }
-  /** Quante ore ci vogliono da dove sono a lì. */
+  /** Ore necessarie per raggiungere un esagono. */
   quanto(g: Griglia, i: string): number {
     return g.qui && g.qui !== i ? this.strada(g, i).ore : 0;
   }
-  /** Il gruppo va in un esagono. La prima volta ci si trova; poi conta le ore, e scopre quello che attraversa. */
+  /**
+   * Sposta il gruppo. Il primo posizionamento non ha durata; i successivi conteggiano le ore ed esplorano gli esagoni
+   * attraversati.
+   */
   async vai(n: Nota, g: Griglia, i: string, prendi?: (t: string) => void) {
     const { p } = this,
       primo = !g.qui,
@@ -335,7 +341,7 @@ export class EsagoniDelMondo {
         ore: g.ore + quante,
         strada: primo ? [i] : [...(g.strada.length ? g.strada : [g.qui]), ...via],
       });
-      // Il gruppo sta nel luogo di quell'esagono o, dove non ce n'è uno, nella regione.
+      // Aggiorna la posizione del gruppo al luogo dell'esagono o, in sua assenza, alla regione.
       if (r && meta)
         for (const pg of p.indice.gruppo())
           if (!p.qui.verso(pg, "si_trova_in").some((y) => y.file === meta.file))
@@ -344,7 +350,7 @@ export class EsagoniDelMondo {
     const t = terrenoDi(g.terreno.get(i) ?? "");
     prendi?.(x ? `Vi spostate: [[${x.nome}]]` : racconta(i, t));
   }
-  /** Il gruppo è arrivato in un luogo per un'altra strada: se sta su questa mappa, ci si sposta anche qui. */
+  /** Allinea la posizione sulla mappa quando il gruppo raggiunge un luogo con un'altra funzione. */
   async raggiunto(luogo: Nota) {
     const n = this.attiva(),
       g = n && (await this.leggi(n));
@@ -362,13 +368,13 @@ export class EsagoniDelMondo {
   passo(n: Nota, g: Griglia, passo: Griglia["passo"]) {
     return this.scrivi(n, { ...g, passo });
   }
-  /** Si fa campo: domani si ricomincia a contare. */
+  /** Azzera le ore di marcia giornaliere. */
   async riposo(n: Nota, g: Griglia) {
     await this.scrivi(n, { ...g, ore: 0 });
     if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(1, `Marcia di ${scriviOre(g.ore)}: il gruppo si accampa.`);
   }
 
-  // --- Guardarla ---
+  // --- Visualizzazione ---
   disegna(n: Nota, g: Griglia, v: Omit<Vista, "nome">): string {
     const nomi = (i: string) => {
       const x = this.luogo(n, g, i);
@@ -376,7 +382,7 @@ export class EsagoniDelMondo {
     };
     return disegna(g, { ...v, nome: nomi, titolo: `${n.nome}, mappa a esagoni` });
   }
-  /** Quella dei giocatori; vuota se non hanno ancora esplorato niente. */
+  /** Mappa per i giocatori; vuota in assenza di esagoni esplorati. */
   async perIGiocatori(n: Nota, dove?: (x: Nota) => string): Promise<string> {
     const g = await this.leggi(n);
     if (!g) return "";
@@ -390,11 +396,11 @@ export class EsagoniDelMondo {
       }),
     });
   }
-  /** La mappa diventa una scena di Atlas, con la griglia a esagoni sopra i nostri e i luoghi come segnaposti. */
+  /** Esporta la mappa in una scena di Atlas, con griglia esagonale e segnaposti. */
   async inAtlas(n: Nota, g: Griglia) {
     const m = misure(g),
       tutta = { ...g, visti: new Set(g.terreno.keys()), strada: [], qui: "", caselle: new Map<string, Casella>() };
-    // Il disegno ha un punto di margine attorno.
+    // Il disegno ha un margine di un'unità.
     const png = await disegnaPng(
       `<div>${disegna(tutta, { per: "giocatori" })}</div>`,
       "svg{display:block;width:100%;height:auto}",
@@ -415,15 +421,15 @@ export class EsagoniDelMondo {
     );
     new Notice("In Atlas la nebbia copre le aree non esplorate.", 6000);
   }
-  /** Gli esagoni esplorati, coi loro angoli in punti della scena. */
+  /** Esagoni esplorati, con i vertici in coordinate della scena. */
   private scoperti = (g: Griglia) =>
     new Map([...g.visti].map((i) => [i, angoli(i).map(([x, y]) => ({ x: (x + 1) * FITTO, y: (y + 1) * FITTO }))]));
-  /** La scena di Atlas nata da questa mappa. */
+  /** Scena di Atlas generata dalla mappa. */
   scena(n: Nota): TFile | null {
     const f = typeof n.fm.esagoni === "string" ? this.p.note.risolvi(n.fm.esagoni, n.file.path) : null;
     return f?.extension === "atlasmap" ? f : null;
   }
-  /** Toglie la nebbia dagli esagoni esplorati da quando la scena è nata. Quella messa a mano non si tocca. */
+  /** Rimuove la nebbia dagli esagoni esplorati dopo la creazione della scena. Quella manuale è conservata. */
   async nebbia(n: Nota, g: Griglia) {
     const f = this.scena(n);
     if (!f) return;
@@ -436,7 +442,7 @@ const frazione = (g: Griglia, i: string) => {
     [x, y] = centro(i);
   return { x: (x + 1) / (m.larga + 2), y: (y + 1) / (m.alta + 2) };
 };
-/** «un'ora», «mezz'ora», «6 ore e mezza». */
+/** Formati: «un'ora», «mezz'ora», «6 ore e mezza». */
 export function scriviOre(n: number): string {
   const intere = Math.floor(n),
     mezza = n - intere >= 0.5;

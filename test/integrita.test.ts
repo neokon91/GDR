@@ -48,7 +48,7 @@ test("un guasto dice la riga, e se è uno solo si corregge", () => {
     assert.deepEqual(leggiProprieta(nuova)[chiave], atteso, fm);
     assert.ok(nuova.endsWith("---\n\nTesto: resta com'è\n"));
   }
-  // Qui le risposte possibili sono due: sceglie chi legge.
+  // Sono possibili due correzioni: la scelta spetta all'utente.
   for (const fm of ["<<<<<<< HEAD\nmotto: a\n=======\nmotto: b\n>>>>>>> altro", "motto: a\nmotto: b"]) {
     assert.ok(guasto(nota(fm)), fm);
     assert.equal(correggi(nota(fm)), null, fm);

@@ -11,23 +11,23 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export type Guadagni = {
-  /** `aTesta`: la cifra vale già per uno. */
+  /** `aTesta`: importo già riferito al singolo personaggio. */
   pe: { nota: Nota; quanti: number; aTesta: boolean }[];
   monete: { nota: Nota; somma: Somma; motivo: string }[];
   punti: { regola: Aggiunta; traccia: Traccia; quanti: number }[];
-  /** Dove può esserci qualcosa da dividere, con chi lo aveva. */
+  /** Note con ricompense da assegnare e relativa origine. */
   oggetti: { nota: Nota; scritto: string; nemici: Nota[] }[];
-  /** Scontri con avversari di cui il gioco non sa quanto valgono: la loro esperienza non è nel conto. */
+  /** Scontri con avversari privi di valore in esperienza, esclusi dal calcolo. */
   ignoti: { nota: Nota; chi: string[] }[];
 };
 
 export class Chiusure {
   constructor(private p: Nucleo) {}
 
-  /** Se il gioco conta i punti esperienza. */
+  /** Indica se il gioco prevede punti esperienza. */
   conta = (): boolean => !!this.p.config.modulo && haCrescita(this.p.config.modulo.regole);
 
-  /** Gli scontri giocati e le missioni compiute in questa sessione. */
+  /** Scontri giocati e missioni concluse nella sessione. */
   private da(s: Nota, dati: Dati): Nota[] {
     const { indice, note, qui } = this.p;
     const citate = lista(dati.note)
@@ -78,11 +78,11 @@ export class Chiusure {
     }
     return out;
   }
-  /** Quanta esperienza spetta a ognuno, divisa fra chi c'era. */
+  /** Esperienza individuale, divisa tra i presenti. */
   aTesta = (g: Guadagni, chi: number, altri = 0): number =>
     altri + g.pe.reduce((n, x) => n + (x.aTesta ? x.quanti : Math.floor(x.quanti / Math.max(1, chi))), 0);
 
-  /** Scrive tutto in una volta; un annulla solo lo toglie. */
+  /** Applica le ricompense in un'unica operazione annullabile. */
   async scrivi(s: Nota, g: Guadagni, chi: Nota[], altri: number) {
     const { p } = this,
       m = p.config.modulo,
@@ -120,7 +120,7 @@ export class Chiusure {
   }
   private si = (d: unknown): string[] => lista(oggetto(d).si).map(testo);
 
-  /** Chi c'era: chi ha il giocatore fra i presenti, o tutti se non si è segnato nessuno. */
+  /** Personaggi presenti, o tutti se le presenze non sono indicate. */
   presenti(s: Nota): Nota[] {
     const nomi = lista(s.fm.presenti).map((x) => testo(x).toLowerCase()),
       gruppo = this.p.indice.gruppo(),

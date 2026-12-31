@@ -21,9 +21,9 @@ export class Schede {
   constructor(private p: Nucleo) {}
 
   puo = (n: Nota): boolean => n.tipo === "personaggio" && n.fm.genere === "giocante";
-  /** I campi riservati che ha compilati. */
+  /** Campi riservati compilati. */
   riservati = (n: Nota): string[] => RISERVATI.flatMap((k) => (testo(n.fm[k]) ? [this.nome(k).toLowerCase()] : []));
-  /** Paure e difetti sono riservati, ma il personaggio è del giocatore: lo decide chi stampa. */
+  /** L'inclusione dei campi riservati è scelta al momento della stampa. */
   chiedi(n: Nota) {
     const scritti = this.riservati(n);
     if (!scritti.length) return void this.stampa(n);
@@ -52,7 +52,7 @@ export class Schede {
       ]),
     };
   }
-  /** Tutto quello che si sa di lui, senza i campi riservati se non si dice altro. */
+  /** Dati del personaggio, esclusi per impostazione predefinita i campi riservati. */
   async foglio(n: Nota, riservati = false): Promise<Foglio> {
     const { app, note, qui, config, contenuti, campagne, dati } = this.p;
     const campo = (x: Nota, k: string) => {
@@ -61,7 +61,7 @@ export class Schede {
     };
     const suoi = qui.verso(n, "possiede").filter((x) => x.tipo === "oggetto"),
       f = note.risolvi(n.fm.immagine, n.file.path);
-    // Quello che viene da altri dice di chi è.
+    // Riporta l'attribuzione dei contenuti di terzi.
     const fonti = [n, ...suoi].map((x) => testo(x.fm.fonte)).filter(Boolean),
       raccolte = contenuti.raccolte.filter((r) => r.attribuzione && fonti.some((x) => x.startsWith(r.nome)));
     return {

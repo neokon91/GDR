@@ -10,17 +10,17 @@ type PropsElenco = {
   p: Nucleo;
   path: string;
   titolo: string;
-  /** Dove stanno le voci nel blocco, e come si chiama la loro spunta. */
+  /** Posizione delle voci nel blocco e chiave dello stato. */
   chiave: string;
   spunta: string;
   tutte: VoceSessione[];
-  /** Se c'è, le voci si possono aggiungere e togliere. */
+  /** Se presente, consente di aggiungere e rimuovere voci. */
   nuova?: string;
   children?: ComponentChildren;
-  /** Quello che sta sotto una voce. */
+  /** Contenuto aggiuntivo di una voce. */
   sotto?: (v: VoceSessione) => ComponentChildren;
 };
-/** Le voci da spuntare di una sessione. */
+/** Elenchi con stato di una sessione. */
 export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children, sotto }: PropsElenco) {
   const cambia = (fn: Parameters<Nucleo["note"]["cambiaBlocco"]>[2]) => void p.note.cambiaBlocco(path, "sessione", fn);
   const segna = (v: VoceSessione, si: boolean) =>
@@ -73,13 +73,13 @@ export function Elenco({ p, path, titolo, chiave, spunta, tutte, nuova, children
   );
 }
 
-/** Un indizio è una nota: la spunta sta nelle sue proprietà, così vale anche nelle altre sessioni. */
+/** Lo stato di un indizio è memorizzato nella sua nota, comune a tutte le sessioni. */
 export function Indizio(props: {
   p: Nucleo;
   path: string;
   nota: Nota;
   perche?: string;
-  /** Se non è ancora fra le sue note, trovarlo ce lo mette: resta scritto quando l'hanno trovato. */
+  /** Un indizio trovato è aggiunto alle note della sessione, che ne documenta la scoperta. */
   sessione?: Nota;
 }) {
   const { p, path, nota, perche, sessione } = props;

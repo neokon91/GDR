@@ -19,28 +19,28 @@ import { Giocante } from "./giocante";
 import { Icona, LinkNota, Md } from "./comuni";
 import { Misura } from "./misura";
 
-/** Le coppie qui si leggono; si modificano nello statblock di Atlas. */
+/** Le coppie di valori sono in sola lettura; la modifica avviene nello statblock di Atlas. */
 const scrivibile = (c: Campo) => c.tipo !== "coppie";
 
-/** La parte del gioco: la scheda del modulo, i tiri, e i campi quando si modifica. */
+/** Sezione del gioco: scheda del modulo, tiri e campi modificabili. */
 export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | null }) {
   const [apri, setApri] = useState(p.schermo.aperte.has(path)),
     [aiuto, setAiuto] = useState(0);
   const nota = p.indice.nota(path)!,
     m = p.config.modulo,
     dalMondo = p.agganci.di(nota),
-    // Un valore già scritto resta, anche se il genere dell'oggetto è cambiato.
+    // Un valore esistente resta visibile dopo un cambio di genere.
     scritti = dalMondo.valori,
     campi = m?.campi[nota.tipo]?.filter((c) => riguarda(c, [testo(nota.fm.genere)]) || pieno(scritti[c.chiave]));
   if (!m || !campi?.length) return null;
   const dati = scritti,
     statblock = !!modelloAtlas(nota.fm, m, nota.tipo),
-    // Uno statblock comincia quando lo si chiede: finché non c'è, si dice solo che cosa ci entrerebbe.
+    // Lo statblock è creato su richiesta; prima ne è mostrata una descrizione.
     scritta =
       Object.values(dati).some(pieno) && (!statblock || Object.values(leggiGioco(nota.fm, m, nota.tipo)).some(pieno)),
     scheda = m.schede[nota.tipo];
   const scrivi = (chiave: string, v: unknown) => p.agganci.aMano(nota, chiave, v);
-  // Con Atlas i numeri si scrivono nel suo statblock, qui dentro: il nostro modulo serve dove Atlas non c'è.
+  // Con Atlas i valori sono modificati nello statblock; il modulo del plugin è usato in sua assenza.
   const { mano } = dalMondo;
   const nostro = p.atlas.nellaScheda(nota);
   const sulCampo = !!modelloAtlas(nota.fm, m, nota.tipo) && !!p.atlas.api?.statblocks?.sheet;
@@ -99,7 +99,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
     setApri(!apri);
   };
   const sua = giocante && <Giocante p={p} nota={nota} m={m} campi={campi} dati={dati} scrivi={scrivi} />;
-  // Chi gioca ha subito le caselle da riempire: lo statblock compare col primo valore scritto.
+  // Per i personaggi giocanti i campi sono subito disponibili e lo statblock è creato al primo valore.
   if (giocante && !scritta && !apri && !nostro)
     return (
       <div class="gdr-gioco">
@@ -123,13 +123,13 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
         {provenienza}
       </div>
     );
-  // Sul computer lo statblock lo disegna Atlas, in cima alla nota: ripeterlo qui sarebbe solo rumore.
+  // Su desktop lo statblock è mostrato da Atlas in cima alla nota e non è ripetuto.
   const daAtlas = nota.fm.statblock === true && !!modelloAtlas(nota.fm, m, nota.tipo) && !!p.atlas.api;
   const tiri = (m.tiri[nota.tipo] ?? []).flatMap((t) => {
     const f = rendiCompleto(t.formula, dati);
     const r = t.riesce ? rendiCompleto(t.riesce, dati) : "";
-    // Un valore che non è un dado («tagliente») non diventa un bottone che non funziona.
-    // Nello statblock di Atlas i dadi si tirano già; qui restano solo i tiri che riescono o falliscono.
+    // I valori che non sono formule restano testo. Nello statblock di Atlas i dadi sono già attivi, quindi sono
+    // mostrati solo i tiri con un esito.
     if (daAtlas && !m.statblockRicavato && !r && !t.gradi) return [];
     return f && r !== null && tira(f)
       ? [{ nome: t.nome, f, r, gradi: t.gradi, prova: t.gradi || !!r || f.startsWith(m.dado) }]
@@ -141,7 +141,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
         <button
           key={t.nome}
           onClick={() => {
-            // L'aiuto vale per le prove, non per il danno; e solo per il prossimo tiro.
+            // Il vantaggio si applica alle prove, esclusi i danni, e solo al tiro successivo.
             const x = aggiusta(t.f, t.r, t.f && t.prova ? aiuto : 0);
             p.dadi[t.gradi ? "prova" : "tira"](x.formula, `${nota.nome}: ${t.nome}`, x.condizione);
             if (t.prova) setAiuto(0);
@@ -200,7 +200,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
       {!apri && sua}
       {provenienza}
       {apri ? (
-        // I valori che stanno insieme (le sei caratteristiche) restano insieme, in una riga loro.
+        // I valori correlati, come le sei caratteristiche, sono raggruppati in una riga.
         [true, false].map((insieme) => (
           <dl key={String(insieme)} class={`gdr-campi ${insieme ? "gdr-insieme" : "gdr-fitti"}`}>
             {campi
@@ -212,7 +212,7 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
                     {c.tipo === "voci" ? (
                       <VociNota campo={c} valore={mano[c.chiave]} scrivi={(v) => scrivi(c.chiave, v)} />
                     ) : (
-                      // Si scrive sopra quello che arriva dal mondo: vuoto, si vede che cosa arriva.
+                      // Il valore manuale sostituisce quello derivato, mostrato quando il campo è vuoto.
                       <CampoNota
                         p={p}
                         campo={{ ...c, aiuto: leggibile(c, dati[c.chiave]) || c.aiuto }}
@@ -242,14 +242,14 @@ export function Gioco({ p, path, img }: { p: Nucleo; path: string; img: TFile | 
   );
 }
 
-/** Che cosa di questa scheda viene dal mondo o dal catalogo, e da chi. */
+/** Origine dei valori derivati dal mondo o dal catalogo. */
 function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
   const { visti, mano } = p.agganci.di(nota);
   const da = new Map<Origine, string[]>();
   for (const c of m.campi[nota.tipo] ?? [])
     for (const x of visti.get(c.chiave) ?? []) {
       const suoi = da.get(x.da) ?? [];
-      // Le sigle restano sigle: «CA», non «ca».
+      // Le sigle conservano le maiuscole.
       const nome = /^\p{Lu}{2}/u.test(c.etichetta) ? c.etichetta : c.etichetta.toLowerCase();
       if (!suoi.includes(nome)) suoi.push(nome);
       da.set(x.da, suoi);
@@ -289,7 +289,7 @@ function DaDove({ p, nota, m }: { p: Nucleo; nota: Nota; m: Modulo }) {
   );
 }
 
-/** Un elenco di voci con nome e testo: i tratti di un popolo. Senza nome né testo, una voce si toglie. */
+/** Elenco di voci con nome e testo. Una voce vuota è rimossa. */
 function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; scrivi: (v: unknown) => unknown }) {
   const voci = pezzi(campo, valore).map((x) => ({ nome: testo(oggetto(x).nome), testo: testo(oggetto(x).testo) }));
   const metti = (i: number, k: "nome" | "testo", t: string) => {
@@ -324,11 +324,11 @@ function VociNota({ campo, valore, scrivi }: { campo: Campo; valore: unknown; sc
   );
 }
 
-/** Lo statblock di Atlas dentro la scheda: si legge, si tira e si modifica qui. I valori restano le proprietà della nota. */
+/** Statblock di Atlas nella scheda, modificabile. I valori sono memorizzati nelle proprietà della nota. */
 function Statblock({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | null }) {
   const r = useRef<HTMLDivElement>(null);
   const disegno = useRef<StatblockAtlas | null>(null);
-  // Quello che lo statblock mostra adesso: con questo si confronta ogni modifica.
+  // Valori mostrati, usati per rilevare le modifiche.
   const mostrati = useRef<Dati>({});
   const cosa = () => {
     const values = (mostrati.current = JSON.parse(JSON.stringify(nota.fm)) as Dati);
@@ -340,7 +340,7 @@ function Statblock({ p, nota, img }: { p: Nucleo; nota: Nota; img: TFile | null 
         const prima = mostrati.current;
         mostrati.current = nuovi;
         void p.note.cambiaFm(nota.file, (fm) => {
-          // Solo quello che è cambiato qui: il resto può averlo toccato qualcun altro nel frattempo.
+          // Scrive solo i valori modificati, per non sovrascrivere cambiamenti esterni.
           for (const k of new Set([...Object.keys(prima), ...Object.keys(nuovi)])) {
             if (JSON.stringify(prima[k]) === JSON.stringify(nuovi[k])) continue;
             if (k in nuovi) fm[k] = nuovi[k];

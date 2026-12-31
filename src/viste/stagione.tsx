@@ -12,7 +12,7 @@ const QUANTI = 6;
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 type Notizia = { nota: Nota; detto: string; verso: -1 | 0 | 1; perche: string };
 
-/** Che cosa pesa su un posto: una calamità in corso, un pericolo attivo, una guerra. */
+/** Fattori che influenzano un insediamento: calamità, pericoli, conflitti. */
 function guai(p: Nucleo, n: Nota): Nota[] {
   const vicine = [
     ...p.qui.verso(n, "coinvolge", true),
@@ -40,7 +40,7 @@ function notizie(p: Nucleo): Notizia[] {
   return [...posti, ...casate];
 }
 
-/** Le persone care a chi gioca: calano se si trascurano, crescono se si va a trovarle. */
+/** Rapporti dei personaggi con le persone care, in base alla frequentazione. */
 export function Affetti({ p, path }: { p: Nucleo; path: string }) {
   const campo = p.config.tipo("personaggio")?.campi.find((c) => c.chiave === "affetti"),
     chi = p.indice.gruppo().filter((n) => leggiRighe(n.fm.affetti).length);

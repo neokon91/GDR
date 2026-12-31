@@ -57,7 +57,7 @@ test("un incantatore ha sul foglio gli slot da barrare e gli incantesimi pronti"
     },
     modulo("dnd55"),
   );
-  // Quelli spesi oggi non si stampano: si parte riposati.
+  // Gli slot spesi non sono stampati.
   assert.match(h, /1º (?:<i><\/i>){4}<\/span>/);
   assert.match(h, /<b>Trucchetti<\/b> Luce/);
   assert.doesNotMatch(h, /Slot usati|Slot incantesimo/);

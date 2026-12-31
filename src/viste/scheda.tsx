@@ -32,7 +32,7 @@ import { Tavolo } from "./tavolo";
 import { Svela } from "./svela";
 
 const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-/** Il tipo manca, o è scritto in un modo che non si riconosce: si dice quale dei due, e si rimedia da qui. */
+/** Tipo mancante o non riconosciuto, con le azioni per correggerlo. */
 function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
   const file = p.note.file(path),
     giro = useMondo(p),
@@ -77,7 +77,7 @@ const vestito = (p: Nucleo, id: string) => {
   const t = p.config.tipo(id);
   return t && p.campagne.vesti(t);
 };
-/** Se nella nota c'è il blocco in fondo: è lì che una voce tiene tutto quello che non è essenziale. */
+/** Indica se la nota contiene il blocco finale, che nelle voci raccoglie gli elementi secondari. */
 function useSotto(p: Nucleo, path: string, giro: number): boolean {
   const [si, setSi] = useState(true);
   useEffect(() => {
@@ -86,7 +86,7 @@ function useSotto(p: Nucleo, path: string, giro: number): boolean {
   }, [path, giro]);
   return si;
 }
-/** Il blocco in fondo a una nota: in una voce gli approfondimenti, altrove i legami. */
+/** Blocco finale: approfondimenti nelle voci, collegamenti negli altri tipi. */
 export function Fondo({ p, path }: { p: Nucleo; path: string }) {
   const giro = useMondo(p);
   const nota = p.indice.nota(path),
@@ -113,35 +113,32 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
 }
 
 const LEGAMI = "Collegamenti";
-/**
- * La scheda si legge; «Modifica» mostra tutti i campi del suo genere in fila, per chi sta costruendo. Una nota appena
- * nata si apre già così, e ci resta finché non si dice «Leggi»: non cambia forma sotto le dita.
- */
+/** Scheda in lettura o in modifica. Le nuove note si aprono in modifica e vi restano fino alla selezione di «Leggi». */
 function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?: "sopra" | "sotto" }) {
   const { p, nota, tipo, giro, dove } = props;
   const { fm, file } = nota,
     path = file.path;
   const nuova = () => !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, fm));
-  // Una voce appena nata non apre il modulo: fa qualche domanda.
+  // Una nuova voce mostra le domande iniziali invece dei campi.
   const [compila, setCompila] = useState(() => p.schermo.compila.has(path) || (!dove && nuova()));
   const cambia = () => {
     if (compila) p.schermo.compila.delete(path);
     else p.schermo.compila.add(path);
     setCompila(!compila);
   };
-  // Finché non si sa, non si propone.
+  // In attesa del dato non mostra proposte.
   const [elencate, setElencate] = useState(true);
   useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
-  // Un link vuoto per Obsidian è la nota stessa: senza immagine non si cerca niente.
+  // Senza immagine la ricerca è omessa, perché un collegamento vuoto è risolto nella nota stessa.
   const figura = destinazione(fm.immagine) || destinazione(fm.image),
     img = figura ? p.app.metadataCache.getFirstLinkpathDest(figura, path) : null,
     src = img && p.app.vault.getResourcePath(img);
-  // Lo spazio per scrivere, da vuoto, è solo un buco: lo si indica finché non c'è niente.
+  // Segnala l'area di testo finché è vuota.
   const senzaTesto = (p.app.metadataCache.getFileCache(file)?.sections ?? []).every((s) =>
     ["yaml", "code"].includes(s.type),
   );
   const orologio = tipo.orologio ? leggiOrologio(fm) : null;
-  // In un dungeon le stanze sono il punto: il bottone sta in vista. Altrove è una possibilità fra le altre.
+  // Nei dungeon il comando per le stanze è in evidenza.
   const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
   const inVista = fm.genere === tipo.stanze[0],
     daGenerare = !p.note.risolvi(fm.mappa, path) && p.atlas.generatore;
@@ -276,11 +273,11 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
           },
         ]),
   ];
-  // Le linguette: «» è la Panoramica. Quella aperta resta aperta finché Obsidian è acceso.
+  // Linguette; la stringa vuota indica la Panoramica. La selezione è conservata fino alla chiusura di Obsidian.
   const [aperta, setAperta] = useState(p.schermo.linguette.get(path) ?? "");
   const conLinguette = tipo.linguette.length > 0;
   const parte = conLinguette ? (tipo.linguette.find((l) => l.titolo === aperta) ?? null) : undefined;
-  /** Dove sta un pezzo: nella linguetta che lo nomina, altrimenti in Panoramica. */
+  /** Posizione di un elemento: linguetta che lo dichiara o Panoramica. */
   const qui = (pezzo: string) =>
     parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
   const legami = p.indice.legami(nota),
@@ -327,7 +324,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       )}
       <Riparo>
         <Pannelli p={p} nota={nota} tipo={tipo} nomi={tipo.pannelli} />
-        {/* Di un giocante gli appunti stanno nel suo percorso. */}
+        {/* Per i personaggi giocanti gli appunti sono nello storico. */}
         {!tipo.pannelli.includes("percorso") || fm.genere !== "giocante" ? (
           <Ricordi p={p} nota={nota} titolo="Al tavolo" />
         ) : null}
@@ -379,7 +376,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
   );
   const che = cheCose(tipo.campi, fm),
     vuoti = tipo.campi.filter((c) => !aParte(c) && c.chiave !== "genere" && !scritto(c, fm) && riguarda(c, che)),
-    // Le domande sono già in vista per conto loro.
+    // Le domande sono già mostrate separatamente.
     chieste = new Set(["in_breve", ...(dove ? daChiedere(tipo, fm).map((d) => d.campo) : [])]);
   const scriviCampo = (c: Campo) => {
     if (dove && !inAlto(p, nota, tipo, c)) {
@@ -392,7 +389,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     p.schermo.chiede = { path, chiave: c.chiave };
     p.avvisa();
   };
-  /** Mentre si modifica i campi sono già tutti lì: restano le note e il resto. */
+  /** In modifica i campi sono già visibili: restano le note e gli altri elementi. */
   const daAggiungere = (mostra: "pulsante" | "proposte") => (
     <AggiungiQui
       mostra={mostra}
@@ -403,7 +400,7 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       mancano={compila ? [] : vuoti.filter((c) => diBase(c, che) && !chieste.has(c.chiave))}
       altro={altro}
       scrivi={scriviCampo}
-      // Le note da collegare hanno il loro posto in fondo, sotto «Collegamenti»: qui si cercano, ma non si ripetono.
+      // Le relazioni hanno una sezione dedicata e sono disponibili solo tramite ricerca.
       soloCampi={!dove && mostra === "proposte"}
     />
   );

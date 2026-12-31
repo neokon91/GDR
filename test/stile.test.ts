@@ -18,7 +18,7 @@ const codice = [...file("src"), ...file("dati/modello")]
   .join("\n");
 
 test("il foglio di stile non ha regole per classi che nessuno usa", () => {
-  // `gdr-con-${x}`: vale ogni classe che comincia così. `gdr-${x}`: la parola deve comparire da qualche parte.
+  // `gdr-con-${x}` comprende tutte le classi con quel prefisso; per `gdr-${x}` la parola deve comparire nel codice.
   const composte = [...codice.matchAll(/(gdr-[\w-]+-)\$\{/g)].map((m) => m[1]!);
   const usata = (c: string) =>
     new RegExp(`${c}(?![\\w-])`).test(codice) ||

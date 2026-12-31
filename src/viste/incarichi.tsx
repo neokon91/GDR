@@ -7,7 +7,7 @@ import { Effetto } from "./avventura";
 import { Spartisci } from "./bottino";
 import { LinkNota, Quando, Sezione } from "./comuni";
 
-/** Da qui a dove può andare una missione al tavolo, e la riga che resta nella sessione. */
+/** Transizioni di stato disponibili durante la sessione e relativa annotazione. */
 const MOSSE: Record<string, [stato: string, bottone: string, riga: (link: string) => string][]> = {
   active: [
     ["done", "Completata", (x) => `Missione completata: ${x}`],
@@ -18,7 +18,7 @@ const MOSSE: Record<string, [stato: string, bottone: string, riga: (link: string
 };
 const PRIMA: (typeof MOSSE)[string] = [["active", "Accettata", (x) => `Missione accettata: ${x}`]];
 
-/** Lo stato di una missione cambia mentre si gioca: un clic, senza aprirne la nota. */
+/** Modifica dello stato di una missione senza aprirne la nota. */
 export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; annota: (t: string) => void }) {
   const campo = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status"),
     ora = testo(nota.fm.status);
@@ -34,7 +34,7 @@ export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; anno
           onClick={() =>
             void p.annulla.insieme(async () => {
               await p.note.scriviCampo(nota, campo, stato);
-              // Accettata una sua missione, l'avventura è cominciata.
+              // L'accettazione di una missione avvia l'avventura.
               const sua = p.avventure.di(nota);
               if (stato === "active" && p.avventure.daCominciare(sua)) await p.avventure.comincia(sua);
               annota(riga(`[[${nota.nome}]]`));
@@ -50,7 +50,7 @@ export function StatoMissione({ p, nota, annota }: { p: Nucleo; nota: Nota; anno
   );
 }
 
-/** Le missioni di questa sessione e quelle già accettate. */
+/** Missioni della sessione e missioni accettate. */
 export function Incarichi(props: {
   p: Nucleo;
   path: string;
@@ -60,7 +60,7 @@ export function Incarichi(props: {
 }) {
   const { p, path, inGioco, note, annota } = props,
     campo = p.config.tipo("missione")?.campi.find((c) => c.chiave === "status");
-  // Quella appena chiusa resta qui: se ne parla negli appunti.
+  // Le missioni concluse nella sessione restano visibili.
   const nominate = lista(note)
     .flatMap((x) => testo(x).match(/\[\[[^\]]+\]\]/g) ?? [])
     .flatMap((l) => p.indice.nota(p.note.risolvi(l, path)?.path ?? "") ?? []);

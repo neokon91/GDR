@@ -5,7 +5,7 @@ import type Nucleo from "../main";
 
 type Plugin = { manifests?: Record<string, { version?: string }>; enabledPlugins?: Set<string> };
 
-/** Mostra i dati tecnici prima di aprire il modulo: chi segnala vede che cosa sta per inviare. */
+/** Anteprima dei dati tecnici prima dell'apertura del modulo di segnalazione. */
 export class FinestraSegnala extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);

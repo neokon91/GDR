@@ -14,7 +14,7 @@ import { Riparo } from "./riparo";
 import { Gioca, leggiSessione, useBlocco } from "./sessione";
 import { useAtlas } from "./tavolo";
 
-/** Quello che serve di chi hai davanti: come si comporta, che cosa vuole, dove è debole. */
+/** Dati essenziali di un personaggio: comportamento, obiettivi, debolezze. */
 const PRESENTA = [
   "in_breve",
   "modi",
@@ -27,13 +27,13 @@ const PRESENTA = [
   "debolezza",
 ];
 
-/** I suoi assi più estremi, in una riga: «mente per abitudine, temerario». */
+/** Assi con i valori più estremi, in una riga. */
 function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
   const tipo = p.config.tipo(nota.tipo);
   return tipo ? <Tratti p={p} tipo={tipo} fm={nota.fm} /> : null;
 }
 
-/** Quello che si guarda a ogni turno: quanto è difficile da colpire, e con che cosa colpisce. */
+/** Valori usati a ogni turno: difesa e attacchi. */
 function Turno({ p, nota }: { p: Nucleo; nota: Nota }) {
   const g = p.qui.numeri(nota);
   if (g.ca === undefined) return null;
@@ -43,7 +43,7 @@ function Turno({ p, nota }: { p: Nucleo; nota: Nota }) {
   return <Md p={p} path={nota.file.path} classe="gdr-turno" testo={[capi.join(", "), "", ...righe].join("\n")} />;
 }
 
-/** La sessione aperta sopra la mappa di Atlas: si spuntano scene e segreti senza lasciare il tavolo. */
+/** Pannello della sessione sulla mappa di Atlas. */
 function Regia({ p, path, chiudi }: { p: Nucleo; path: string; chiudi: () => void }) {
   useMondo(p);
   useAtlas(p);

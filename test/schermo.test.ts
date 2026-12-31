@@ -14,7 +14,7 @@ test("la percezione passiva viene dall'abilità, o dalla Saggezza se non c'è", 
   assert.equal(rendiCompleto(passiva, { saggezza: 14 }), "12");
   assert.equal(rendiCompleto(passiva, { saggezza: 14, abilita: { Percezione: 5 } }), "15");
   assert.equal(rendiCompleto(passiva, { saggezza: 8, abilita: { Furtività: 3 } }), "9");
-  // Senza numeri la casella resta vuota, non a metà.
+  // In assenza di valori la casella è vuota.
   assert.equal(rendiCompleto(passiva, {}), null);
 });
 test("una colonna sbagliata si dice, e le altre restano", () => {

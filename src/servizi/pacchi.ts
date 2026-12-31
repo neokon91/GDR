@@ -11,10 +11,10 @@ import type Nucleo from "../main";
 import { eSua } from "./campagne";
 import type { Nota } from "./indice";
 
-/** Una nota che può partire. `perche` è il motivo per cui non può; `subito`: è dell'avventura, non solo citata. */
+/** Nota esportabile. `perche`: motivo dell'esclusione. `subito`: appartiene all'avventura e non è solo citata. */
 export type Parte = { nota: Nota; subito: boolean; perche: string };
 type Verso = [IdRelazione, boolean];
-/** Da un'avventura e dalle sue missioni si seguono questi legami. */
+/** Relazioni percorse a partire dall'avventura e dalle missioni. */
 const TRAMA: Verso[] = [
   ["contro", false],
   ["affidata_da", false],
@@ -28,7 +28,7 @@ const MAI = ["mondo", "campagna", "sessione"];
 export class Pacchi {
   constructor(private p: Nucleo) {}
 
-  /** Copiata da un manuale, o presa da una raccolta che non dice con che licenza si può passare. */
+  /** Contenuti tratti da un manuale o da una raccolta priva di licenza. */
   private daManuale(n: Nota): boolean {
     const f = testo(n.fm.fonte);
     return (
@@ -37,7 +37,7 @@ export class Pacchi {
       !this.p.contenuti.raccolte.some((r) => r.licenza && f.startsWith(r.nome) && f.includes(r.licenza))
     );
   }
-  /** Quello che serve per giocarla, e poi quello che le sue note citano. */
+  /** Note necessarie all'avventura, seguite da quelle citate. */
   raccogli(a: Nota): Parte[] {
     const { avventure, qui, indice, note } = this.p,
       missioni = avventure.missioni(a),
@@ -55,14 +55,14 @@ export class Pacchi {
     }
     for (const n of [a, ...missioni])
       for (const [id, inversa] of TRAMA) for (const x of qui.verso(n, id, inversa)) metti(x, true);
-    // Nei suoi luoghi: gli scontri pronti, le trappole, chi ci vive. Una regione intera però no.
+    // Contenuto dei luoghi: scontri, trappole e abitanti. Le regioni intere sono escluse.
     for (const { nota: l } of [...scelte.values()])
       if (l.tipo === "luogo" && testo(l.fm.genere) !== "regione")
         for (const x of qui.verso(l, "si_trova_in", true))
           if (["scontro", "pericolo", "oggetto", "indizio"].includes(x.tipo)) metti(x, true);
     for (const { nota: s } of [...scelte.values()])
       if (s.tipo === "scontro") for (const x of qui.verso(s, "partecipa")) metti(x, true);
-    // Un passo più in là: si propone, ma sceglie chi condivide.
+    // Note di secondo livello, facoltative.
     for (const { nota: n } of [...scelte.values()]) {
       for (const l of indice.legami(n)) if (l.altra && !l.finito) metti(l.altra, false);
       for (const v of Object.values(n.fm))
@@ -76,7 +76,7 @@ export class Pacchi {
     return [...scelte.values()];
   }
 
-  /** Scrive il file. Torna il suo percorso. */
+  /** Scrive il file e ne restituisce il percorso. */
   async condividi(a: Nota, scelte: Nota[]): Promise<string> {
     const { app, note, config, dati, atlas } = this.p,
       { vault, metadataCache } = app,
@@ -84,14 +84,14 @@ export class Pacchi {
       relazioni = new Set<string>(config.modello.relazioni.map((r) => r.id)),
       figure = new Map<string, Figura>(),
       nomi = new Map<string, string>();
-    // Due note con lo stesso nome in cartelle diverse: la seconda prende il suo tipo.
+    // In caso di omonimia aggiunge il tipo al nome.
     for (const n of scelte) {
       const usato = [...nomi.values()].some((x) => x.toLowerCase() === n.nome.toLowerCase());
       nomi.set(n.file.path, usato ? `${n.nome} (${config.tipo(n.tipo)?.nome.toLowerCase() ?? n.tipo})` : n.nome);
     }
     const pronte = [];
     for (const n of scelte) {
-      // Di una scena di Atlas parte l'immagine: la scena si rifà dall'altra parte.
+      // Delle scene di Atlas è esportata l'immagine; la scena viene ricreata all'importazione.
       const immagini = new Map<string, TFile>();
       const porta = (link: string): TFile | null => {
         const f = metadataCache.getFirstLinkpathDest(link, n.file.path);
@@ -129,7 +129,7 @@ export class Pacchi {
   }
 
   leggi = (json: string) => leggiPacco(json, new Set(this.p.config.modello.tipi.map((t) => t.id)));
-  /** Chiede il file, e mostra che cosa contiene. */
+  /** Selezione del file e anteprima del contenuto. */
   scegli() {
     const i = createEl("input", { type: "file", attr: { accept: ".json,application/json" } });
     i.onchange = async () => {
@@ -145,12 +145,12 @@ export class Pacchi {
       new Notice(`«${nome}»: ${(e as Error).message}.`);
     }
   }
-  /** I nomi del pacco che nel vault ci sono già. */
+  /** Nomi già presenti nel vault. */
   doppie(x: Pacco): string[] {
     const { metadataCache } = this.p.app;
     return x.note.flatMap((n) => (metadataCache.getFirstLinkpathDest(n.nome, "") ? [n.nome] : []));
   }
-  /** Le note entrano nel mondo. Dove il nome c'è già: o vale la tua, o arriva con un nome diverso. */
+  /** Importa le note. In caso di omonimia conserva quella esistente o rinomina quella importata. */
   async importa(x: Pacco, tieniLeMie: boolean): Promise<{ avventura: TFile | null; quante: number }> {
     const { app, config, note, campagne, dati } = this.p,
       doppie = new Set(this.doppie(x)),

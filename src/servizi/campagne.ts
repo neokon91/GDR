@@ -7,7 +7,7 @@ import { lista, testo, type Dati, perNome } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Le note che sono di una campagna sola. */
+/** Tipi di nota appartenenti a una sola campagna. */
 const SUE = ["avventura", "sessione", "missione", "scontro"];
 export const eSua = (tipo: string, genere: string) =>
   SUE.includes(tipo) || genere === "giocante" || genere === "rifugio";
@@ -21,7 +21,7 @@ export class Campagne {
   attiva(): Nota | null {
     return this.p.indice.campagna();
   }
-  /** Si gioca un'altra campagna: il suo oggi diventa quello di tutto. */
+  /** Attiva una campagna, la cui data diventa quella corrente. */
   async scegli(path: string) {
     const n = this.p.indice.nota(path);
     if (n?.tipo !== "campagna" || n.file === this.attiva()?.file) return;
@@ -34,7 +34,7 @@ export class Campagne {
     this.p.dati.campagna = dopo;
     void this.p.salva();
   }
-  /** La nota della campagna che si gioca porta la sua data: si legge anche senza aprire l'app. */
+  /** La nota della campagna riporta la propria data corrente. */
   async segnaOggi() {
     const a = this.attiva();
     if (a)
@@ -43,7 +43,7 @@ export class Campagne {
         else delete fm.oggi;
       });
   }
-  /** Le altre campagne che sono già oltre questo giorno, dalla più avanti. */
+  /** Campagne con data successiva a quella indicata, dalla più avanzata. */
   oltre(giorno: number): { nota: Nota; giorno: number; data: string }[] {
     const c = this.p.config.calendario,
       a = this.attiva();
@@ -57,19 +57,19 @@ export class Campagne {
       })
       .sort((x, y) => y.giorno - x.giorno);
   }
-  /** Fin dove è arrivato il mondo: il giorno della campagna più avanti. Gli orologi del mondo contano da qui. */
+  /** Data più avanzata tra le campagne, riferimento per gli orologi del mondo. */
   finDove(): string {
     const oggi = this.p.tempo.oggi();
     return (oggi === null ? null : this.oltre(oggi)[0]?.data) ?? this.p.dati.oggi;
   }
 
-  /** Una nota che nasce adesso, se è di quelle di un gruppo solo, è della campagna che si gioca. */
+  /** Le nuove note di gruppo appartengono alla campagna attiva. */
   allaNascita(tipo: string, genere = ""): Dati {
     const a = this.attiva();
     return a && eSua(tipo, genere) ? { campagna: [this.p.note.link(a.file, "")] } : {};
   }
 
-  /** Scrive un valore del gruppo: nella campagna, se ce n'è una; altrimenti nella nota. */
+  /** Scrive un valore di gruppo nella campagna o, in sua assenza, nella nota. */
   segna(n: Nota, k: DelGruppo, valore: unknown) {
     const a = this.attiva();
     const vuoto = valore === null || valore === undefined || valore === "" || valore === false;
@@ -79,7 +79,7 @@ export class Campagne {
         else fm[k] = valore;
       });
     return this.p.annulla.insieme(async () => {
-      // Un valore scritto nella nota vale per tutti: prima di cambiarlo per uno, passa alle altre campagne.
+      // Prima di modificare un valore comune, lo copia nelle altre campagne.
       const comune: unknown = this.p.app.metadataCache.getFileCache(n.file)?.frontmatter?.[k];
       if (comune !== undefined && comune !== null) {
         for (const altra of this.tutte())
@@ -107,13 +107,13 @@ export class Campagne {
     });
   }
 
-  /** Quello che si è già giocato e non è di nessuna campagna. */
+  /** Note di gioco non associate a una campagna. */
   daAssegnare(): Nota[] {
     return this.p.indice.tutte().filter((n) => eSua(n.tipo, testo(n.fm.genere)) && !lista(n.fm.campagna).length);
   }
   /**
-   * Una campagna nuova. Se si è già giocato, quello che c'è passa alla nuova o, con `prima`, a un'altra che prende quel
-   * nome: sessioni, gruppo, missioni, che cosa sanno, chi ce l'ha con loro. Una copia di ogni nota toccata resta in `_gdr`.
+   * Crea una campagna. I dati di gioco esistenti sono attribuiti alla nuova o, con `prima`, a un'altra con quel nome.
+   * Una copia delle note modificate è salvata in `_gdr`.
    */
   async nuova(r: { nome: string; frase: string; oggi: string; prima: string }): Promise<TFile | null> {
     const { note, indice, dati } = this.p;
@@ -168,12 +168,12 @@ export class Campagne {
     }
   }
 
-  /** Il mondo senza i campi che ora stanno nelle campagne. */
+  /** Rimuove dal mondo i campi trasferiti alle campagne. */
   vesti(t: Tipo): Tipo {
     if (t.id !== "mondo" || !this.attiva()) return t;
     return { ...t, campi: t.campi.filter((c) => !DAL_MONDO.includes(c.chiave)) };
   }
-  /** Se un cambiamento datato oggi arriva in un passato che altri hanno già giocato, lo dice. */
+  /** Avvisa se una modifica alla data corrente precede eventi già giocati da altre campagne. */
   avverti(n: Nota) {
     const oggi = this.p.tempo.oggi();
     const altre = oggi === null ? [] : this.oltre(oggi);

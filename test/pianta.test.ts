@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { conStanzeScritte, notaDellaScena, nuove, stanzeDiAtlas } from "../src/cuore/pianta";
 import { stanze } from "../src/cuore/stanze";
 
-// Come la scrive il generatore di Atlas 0.24, in italiano.
+// Formato del generatore di Atlas 0.24, in italiano.
 const NOTA = `# Mulino sommerso
 
 ## 1
@@ -51,7 +51,7 @@ test("quello che si scrive delle stanze torna nella nota di Atlas, e solo lì", 
   );
   assert.match(una, /## 9 · Stanza del boss\n\n.*\n\n%%gdr:[^%]*%%\n\*Tesoro:\* 40 mo\n%%\/gdr%%/);
   assert.equal(conStanzeScritte(una, tutte), una);
-  // Rileggerla non raccoglie quello che ci abbiamo messo noi.
+  // Una nuova lettura ignora il testo aggiunto dal plugin.
   assert.doesNotMatch(stanzeDiAtlas(una)[0]!.pianta, /Atrio|gdr/);
   const vuote = stanze({ stanze: stanzeDiAtlas(NOTA) });
   assert.equal(conStanzeScritte(conStanzeScritte(NOTA, tutte), vuote), NOTA);

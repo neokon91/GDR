@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { Conferma } from "./conferma";
 
-/** Un file di `_gdr` da cambiare senza uscire da Obsidian, che non li mostra. Mentre si scrive dice che cosa non va. */
+/** Modifica di un file di `_gdr/`, con segnalazione degli errori durante la scrittura. */
 export class FinestraFile extends Modal {
   private cambiato = false;
   constructor(
@@ -31,7 +31,7 @@ export class FinestraFile extends Modal {
       this.contentEl,
     );
   }
-  /** Esc, o un clic fuori, non butta via quello che si è scritto. */
+  /** La chiusura non scarta le modifiche. */
   close() {
     if (!this.cambiato) return super.close();
     new Conferma(this.app, "Chiudere senza salvare?", ["Le modifiche a questo file andranno perse."], "Chiudi", () => {
@@ -64,7 +64,7 @@ function Scrivi({ p, path, scritto, cambia, chiudi, fatto }: Props) {
     setTesto(t);
     cambia(t !== scritto);
   };
-  /** Porta il cursore sulla riga sbagliata. */
+  /** Sposta il cursore sulla riga errata. */
   const vai = (n: number) => {
     const el = area.current!,
       righe = testo.split("\n"),
@@ -73,7 +73,7 @@ function Scrivi({ p, path, scritto, cambia, chiudi, fatto }: Props) {
     el.setSelectionRange(da, da + (righe[n - 1]?.length ?? 0));
     el.scrollTop = ((n - 3) * el.scrollHeight) / righe.length;
   };
-  // Il nome del file è già nel titolo.
+  // Il nome del file è già riportato nel titolo.
   const nome = path.split("/").pop()!,
     senzaNome = (g: string) => (g.startsWith(nome) ? g.slice(nome.length).replace(/^[:,]\s*/, "") : g);
   const salva = async () => {

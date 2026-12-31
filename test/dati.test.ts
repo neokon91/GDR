@@ -1,4 +1,4 @@
-// I FILE DI DATI: una cosa scritta in due posti dice lo stesso, e niente è scritto due volte senza motivo.
+// Coerenza dei file di dati e assenza di duplicazioni.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

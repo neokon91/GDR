@@ -12,7 +12,7 @@ import type { Nota } from "../servizi/indice";
 import { Icona, Md } from "../viste/comuni";
 import { cdDi, magiaDi } from "../servizi/magia";
 
-/** Un incantesimo da lanciare: con quale slot, che cosa si tira, e il suo testo. */
+/** Lancio di un incantesimo: slot, tiri e testo. */
 export class FinestraLancia extends Modal {
   constructor(
     private p: Nucleo,
@@ -35,7 +35,7 @@ function Lancia({ p, nota, v, chiudi }: { p: Nucleo; nota: Nota; v: Voce; chiudi
     m = magiaDi(p, dati),
     l = lancioDi(v),
     livello = livelloDi(v) ?? 0,
-    // Con lo slot giusto, o con uno più alto che resta.
+    // Usa lo slot corrispondente o uno superiore disponibile.
     liberi = (m?.slot ?? []).filter(([k, n, usati]) => k >= livello && usati < n),
     [slot, setSlot] = useState(liberi[0]?.[0] ?? livello),
     cd = cdDi(dati, m?.l ?? null),

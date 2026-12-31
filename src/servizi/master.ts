@@ -12,8 +12,8 @@ const CARTELLA = "Documenti",
 export class Master {
   constructor(private p: Nucleo) {}
 
-  // --- Quello che è fissato ---
-  /** `voce:…` è del catalogo, il resto è una nota. Quelle che non ci sono più, o di un altro gioco, non si vedono. */
+  // --- Elementi fissati ---
+  /** Voci del catalogo (`voce:…`) o note. Quelle non disponibili o di un altro gioco sono omesse. */
   fissate(): { id: string; voce: Voce | null; nota: Nota | null }[] {
     const voci = new Map(this.p.contenuti.voci().map((v) => [`voce:${v.id}`, v]));
     return this.p.dati.master.fissate.flatMap((id) => {
@@ -28,12 +28,12 @@ export class Master {
     await this.p.salva();
     this.p.avvisa();
   }
-  /** L'ultima fissata sta in cima: è quella che serve adesso. */
+  /** I nuovi elementi sono aggiunti in cima. */
   fissa(id: string) {
     const { fissate } = this.p.dati.master;
     return this.scrivi(this.ha(id) ? fissate.filter((x) => x !== id) : [id, ...fissate]);
   }
-  /** Una posizione più in alto: fra quelle che si vedono, non fra quelle di un altro gioco. */
+  /** Sposta di una posizione tra gli elementi visibili. */
   sopra(id: string) {
     const viste = this.fissate().map((x) => x.id),
       prima = viste[viste.indexOf(id) - 1];
@@ -49,7 +49,7 @@ export class Master {
     void this.p.salva();
   }
   condizioni = (): Voce[] => this.p.contenuti.voci().filter((v) => v.genere === CONDIZIONI);
-  /** Le regole che al tavolo si cercano più spesso, secondo il gioco: per chi comincia da uno schermo vuoto. */
+  /** Regole suggerite dal gioco per la configurazione iniziale. */
   consigliate(): Voce[] {
     const voci = this.p.contenuti.voci().filter((v) => v.genere === "Regole");
     return (this.p.config.modulo?.schermo.regole ?? []).flatMap(
@@ -61,15 +61,15 @@ export class Master {
     return this.scrivi([...new Set([...this.p.dati.master.fissate, ...nuove])]);
   }
 
-  // --- Il gruppo ---
-  /** Le colonne della tabella del gruppo, secondo il gioco: CA, percezione passiva. */
+  // --- Gruppo ---
+  /** Colonne della tabella del gruppo, definite dal gioco. */
   colonne = (): string[] => Object.keys(this.p.config.modulo?.schermo.gruppo ?? {});
   valori(n: Nota): string[] {
     const gioco = this.p.qui.numeri(n);
     return Object.values(this.p.config.modulo?.schermo.gruppo ?? {}).map((t) => rendiCompleto(t, gioco) ?? "");
   }
 
-  /** Le regole fissate e le condizioni, su fogli da mettere dietro lo schermo vero. */
+  /** Regole fissate e condizioni, impaginate per la stampa. */
   async stampa() {
     const { app, contenuti, note } = this.p;
     const daVoce = (v: Voce): Scheda => ({ titolo: v.nome, riga: "", testo: contenuti.testo(v) });

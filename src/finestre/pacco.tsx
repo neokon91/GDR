@@ -6,7 +6,7 @@ import type { Pacco } from "../cuore/pacco";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 
-/** Un'avventura da dare a un altro master: si vede che cosa parte, e si sceglie. */
+/** Esportazione di un'avventura, con scelta del contenuto. */
 export class FinestraCondividi extends Modal {
   constructor(
     private p: Nucleo,
@@ -95,7 +95,7 @@ function Scegli({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => void
   );
 }
 
-/** Un'avventura che arriva: che cosa contiene, e che cosa fare dei nomi che ci sono già. */
+/** Importazione di un'avventura, con gestione dei nomi già presenti. */
 export class FinestraImporta extends Modal {
   constructor(
     private p: Nucleo,

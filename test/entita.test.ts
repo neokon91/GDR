@@ -34,11 +34,11 @@ test("il codice legge solo proprietà che una nota può avere, e le confronta co
     ...["campi", "relazioni", "assi"].flatMap((k) => di(k).map(([x]) => x)),
     ...RISERVATE,
     "genere",
-    // Le note del catalogo personale.
+    // Note del catalogo personale.
     ...["catalogo", "manuale", "basato_su"],
   ]);
   const generi = new Set(tipi.flatMap((t) => Object.keys(oggetto(t.generi))));
-  /** Le opzioni di una scelta, comprese quelle che un tipo cambia per sé. */
+  /** Opzioni di una scelta, comprese quelle adattate dai tipi. */
   const valori = (campo: string): string[] =>
     [...di("campi"), ...tipi.flatMap((t) => Object.entries(oggetto(t.campi)))]
       .filter(([k]) => k === campo)
@@ -48,7 +48,7 @@ test("il codice legge solo proprietà che una nota può avere, e le confronta co
       });
   const guai: string[] = [];
   for (const { f, codice } of sorgenti) {
-    // `fm` è anche una lista di righe, dove una nota si scrive.
+    // `fm` è usato anche come elenco di righe nella scrittura delle note.
     for (const [, k] of codice.matchAll(/\bfm\??\.([a-z_]+)\b(?!\()/g)) if (!note.has(k!)) guai.push(`${f}: fm.${k}`);
     for (const [, k, v] of codice.matchAll(/\bfm\.([a-z_]+) [!=]== "([^"]*)"/g)) {
       const ammessi = k === "genere" ? [...generi] : valori(k!);
@@ -76,7 +76,7 @@ test("in una scheda due voci non hanno lo stesso nome", () => {
     };
     for (const [, t] of suoi)
       for (const [k, c] of Object.entries(oggetto(oggetto(t).campi)))
-        // Chi vale per generi diversi non si vede mai insieme.
+        // Etichette valide per generi diversi non sono mai assegnate insieme.
         if (!oggetto(c).per) segna(String(oggetto(c).etichetta ?? campi.get(k)), k);
     for (const [, t] of suoi)
       for (const [titolo, cose] of Object.entries(oggetto(oggetto(t).sezioni))) {

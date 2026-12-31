@@ -37,7 +37,7 @@ test("una ricorrenza torna ogni anno, o col ritmo che è scritto", () => {
   const nota = { nome: "Notte dei lumi", fm: {}, data: "20 marzo 1000", anni: 1 };
   const passa = (da: string, giorni: number) => passaTempo(c, [nota], g(da), g(da) + giorni);
   assert.deepEqual(racconta(c, passa("15 marzo 1021", 10)), ["20 marzo 1021: [[Notte dei lumi]]."]);
-  // Il giorno stesso è già passato, e una cosa che accade una volta sola non torna.
+  // La data corrente è considerata trascorsa e gli eventi singoli non si ripetono.
   assert.equal(passa("20 marzo 1021", 10).arrivi.length, 0);
   assert.equal(passaTempo(c, [{ ...nota, anni: 0 }], g("15 marzo 1021"), g("25 marzo 1021")).arrivi.length, 0);
 });
@@ -67,6 +67,6 @@ test("le prove per sapere parlano di tipi e generi che esistono", () => {
         k,
       );
   }
-  // Ogni tipo che ha qualcosa da sapere ha anche la sua prova.
+  // I tipi che prevedono informazioni da scoprire hanno una prova associata.
   for (const t of m.tipi) if (t.campi.some((x) => x.chiave === "sapere")) assert.ok(prove[t.id], t.id);
 });

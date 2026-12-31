@@ -1,6 +1,6 @@
 /** @file Navigazione a schede, accessibile da tastiera. */
 type Voce = { chiave: string; nome: string; quante?: number };
-/** Schede interne: ci si entra con Tab, ci si muove con le frecce. Il numero dice quanto c'è già scritto dentro. */
+/** Linguette accessibili da tastiera con Tab e frecce. Il numero indica gli elementi compilati. */
 export function Linguette({ voci, aperta, apri }: { voci: Voce[]; aperta: string; apri: (chiave: string) => void }) {
   const frecce = (e: KeyboardEvent & { currentTarget: HTMLElement }) => {
     const passo = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

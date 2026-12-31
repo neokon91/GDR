@@ -1,4 +1,4 @@
-/* LA SCHEDA DA LEGGERE. La forma la dice il tipo: ritratto, stemma o fascia; carte, passi, citazione. */
+/* SCHEDA IN LETTURA. La struttura dipende dal tipo: ritratto, stemma o fascia; riquadri, passi, citazione. */
 .gdr-tipo-nota {
   display: inline-flex;
   align-items: center;
@@ -16,7 +16,7 @@
   color: var(--gdr-tinta, var(--gdr-accento));
   background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 15%, transparent);
 }
-/* La testata porta il colore del tipo, da un bordo all'altro della scheda. */
+/* Intestazione nel colore del tipo, a tutta larghezza. */
 .gdr-testata {
   display: grid;
   gap: var(--size-4-4);
@@ -102,7 +102,7 @@
   font-style: italic;
   color: var(--text-muted);
 }
-/* I dati brevi, come in cima a una scheda di gioco: l'etichetta sopra, il valore sotto. */
+/* Dati brevi, con etichetta sopra il valore. */
 .gdr dl.gdr-dati {
   margin: calc(-1 * var(--gdr-spazio)) calc(-1 * var(--size-4-4)) 0;
   display: flex;
@@ -129,7 +129,7 @@
   font-weight: var(--font-semibold);
   line-height: 1.35;
 }
-/* Sul pannello l'accento da solo è troppo chiaro per leggerci un nome. */
+/* Accento scurito per garantire il contrasto sul pannello. */
 .gdr-scheda a.gdr-link {
   color: color-mix(in srgb, var(--text-accent) 78%, var(--text-normal));
 }
@@ -168,7 +168,7 @@
   line-height: var(--line-height-tight);
   color: var(--text-muted);
 }
-/* Il corpo: a sinistra quello che si è scritto, a destra le note che ne fanno parte. */
+/* Corpo su due colonne: campi compilati e note collegate. */
 .gdr-corpo,
 .gdr-sezioni {
   display: grid;
@@ -205,7 +205,7 @@
   display: grid;
   line-height: 1.3;
 }
-/* Un legame concluso resta scritto, ma non si confonde con quelli di adesso. */
+/* Le relazioni concluse sono attenuate. */
 .gdr-finito {
   opacity: 0.7;
 }
@@ -248,7 +248,7 @@
 .gdr-letti dd {
   margin: 0;
 }
-/* Un campo riservato sta nel suo tema, ma si riconosce prima di leggerlo ad alta voce. */
+/* I campi riservati sono contrassegnati visivamente. */
 .gdr-letti > .gdr-riservato {
   position: relative;
 }
@@ -271,7 +271,7 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-/* La matita c'è per chi usa la tastiera, e quando ci passi sopra. Sta sopra il valore, così non gli ruba una riga. */
+/* Pulsante di modifica, visibile al passaggio del puntatore o con il focus, sovrapposto al valore. */
 .gdr-valore {
   position: relative;
 }
@@ -281,7 +281,7 @@
   right: 0;
   opacity: 0.35;
 }
-/* Tutto il valore si preme: lo dice anche lo sfondo. */
+/* Lo sfondo indica che l'intero valore è selezionabile. */
 .gdr-letti .gdr-valore {
   padding-inline-end: var(--size-4-8);
   border-radius: var(--radius-s);
@@ -364,7 +364,7 @@
 .gdr a.gdr-link {
   text-decoration: none;
 }
-/* Quello che manca: nomi da premere, sempre sotto la loro sezione. Il puntinato vuol dire vuoto. */
+/* Campi mancanti, elencati sotto la relativa sezione con bordo punteggiato. */
 .gdr p.gdr-manca {
   display: grid;
   grid-template-columns: 9.5rem minmax(0, 1fr);
@@ -410,7 +410,7 @@
   padding-block: var(--size-4-2);
 }
 
-/* Interruttori: un sì o no si riconosce, acceso o spento, senza leggere altro. */
+/* Interruttori per i campi sì/no. */
 .gdr-levette {
   gap: var(--size-4-2) var(--size-4-6);
 }
@@ -453,7 +453,7 @@
 .gdr input[type="checkbox"].gdr-levetta:checked::after {
   translate: 14px 0;
 }
-/* Più risposte insieme: piene quelle scelte, vuote le altre. */
+/* Scelte multiple: piene quelle selezionate. */
 .gdr-scelte,
 .gdr-scelta-libera {
   display: flex;

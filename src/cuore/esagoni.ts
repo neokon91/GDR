@@ -7,7 +7,7 @@ import { intera } from "./percorsi";
 import { esc } from "./sito";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
-/** Gli stessi terreni del campo «Terreno» di un luogo. */
+/** Stessi valori del campo «Terreno» dei luoghi. */
 export const TERRENI = {
   p: "pianura",
   c: "colline",
@@ -21,7 +21,7 @@ export const TERRENI = {
   r: "fiume",
   s: "sotterraneo",
 } as const;
-/** Come si racconta un viaggio: «per la foresta». */
+/** Complementi usati nel resoconto di viaggio: «per la foresta». */
 const PER: Record<string, string> = {
   pianura: "per la pianura",
   colline: "per le colline",
@@ -43,23 +43,23 @@ export const LETTERE = Object.keys(TERRENI) as Lettera[];
 export const terrenoDi = (l: string): string => TERRENI[l as Lettera] ?? "";
 
 export type Casella = { luogo: string; testo: string };
-/** Quello che è di un gruppo solo: che cosa ha esplorato, dov'è, quanto ha già camminato oggi. */
+/** Dati specifici del gruppo: esagoni esplorati, posizione, ore di marcia. */
 export type Gruppo = { visti: Set<string>; qui: string; ore: number; strada: string[]; passo: Passo };
 export type Esagoni = Gruppo & {
   colonne: number;
   righe: number;
-  /** Chilometri da un lato all'altro di un esagono. */
+  /** Larghezza di un esagono in chilometri. */
   km: number;
   terreno: Map<string, Lettera>;
   caselle: Map<string, Casella>;
-  /** Linee da un esagono al vicino. */
+  /** Linee tra esagoni adiacenti. */
   fiumi: string[][];
   vie: string[][];
 };
 export const MASSIMO = 40;
 
 const due = (n: number) => String(n).padStart(2, "0");
-/** «0304»: terza colonna, quarta riga. */
+/** Formato delle coordinate: «0304», colonna 3 e riga 4. */
 export const id = (c: number, r: number): string => due(c + 1) + due(r + 1);
 export const posto = (i: string): [number, number] => [Number(i.slice(0, 2)) - 1, Number(i.slice(2)) - 1];
 const dentro = (g: { colonne: number; righe: number }, c: number, r: number) =>
@@ -67,12 +67,12 @@ const dentro = (g: { colonne: number; righe: number }, c: number, r: number) =>
 export const cE = (g: { colonne: number; righe: number }, i: string): boolean =>
   /^\d{4}$/.test(i) && dentro(g, ...posto(i));
 
-// --- Leggere e scrivere ---
+// --- Lettura e scrittura ---
 export const PASSI = ["lento", "normale", "veloce"] as const;
 export type Passo = (typeof PASSI)[number];
 const misura = (v: unknown, se: number) => Math.max(1, Math.min(MASSIMO, Math.floor(numero(v) ?? se)));
 
-/** `campagna`: il link di quella che si gioca; vuoto se non ce ne sono. */
+/** `campagna`: collegamento alla campagna attiva, vuoto se assente. */
 export function leggiEsagoni(d: Dati, campagna = ""): Esagoni | null {
   const file = lista(d.terreno).map(testo);
   if (!file.length) return null;
@@ -114,7 +114,7 @@ export function leggiEsagoni(d: Dati, campagna = ""): Esagoni | null {
     passo: PASSI.includes(passo) ? passo : "normale",
   };
 }
-/** «0102 0203 0304», una riga per ogni fiume o strada. */
+/** Una riga per ogni fiume o strada: «0102 0203 0304». */
 const linee = (g: { colonne: number; righe: number }, v: unknown): string[][] =>
   lista(v)
     .map((x) =>
@@ -126,7 +126,7 @@ const linee = (g: { colonne: number; righe: number }, v: unknown): string[][] =>
       ),
     )
     .filter((l) => l.length > 1);
-/** Con più campagne ognuna ha la sua esplorazione; finché nessuna ne ha una sua, vale quella scritta prima. */
+/** Ogni campagna ha la propria esplorazione; in sua assenza vale quella comune. */
 function delGruppo(d: Dati, campagna: string): Dati {
   const gruppi = lista(d.gruppi).map(oggetto);
   if (!campagna || !gruppi.length) return d;
@@ -136,7 +136,7 @@ export const fileTerreno = (g: Pick<Esagoni, "colonne" | "righe" | "terreno">): 
   Array.from({ length: g.righe }, (_, r) =>
     Array.from({ length: g.colonne }, (_, c) => g.terreno.get(id(c, r)) ?? VUOTA).join(""),
   );
-/** Scrive tutto quello che è cambiato, e niente altro. */
+/** Scrive solo i valori modificati. */
 export function scriviEsagoni(doc: Document, g: Esagoni, campagna = ""): void {
   const metti = (k: string, v: unknown) => {
     if (v === undefined) doc.delete(k);
@@ -170,7 +170,7 @@ export function scriviEsagoni(doc: Document, g: Esagoni, campagna = ""): void {
   if (!campagna) return void ["visti", "qui", "ore", "strada", "passo"].forEach((k) => metti(k, suo[k]));
   const d = oggetto(doc.toJS()),
     gruppi = lista(d.gruppi).map(oggetto),
-    // La prima campagna che si muove eredita quello che era di tutti.
+    // La prima campagna attiva eredita l'esplorazione comune.
     altri = gruppi.filter((x) => testo(x.campagna) !== campagna);
   for (const k of ["visti", "qui", "ore", "strada", "passo"]) metti(k, undefined);
   metti("gruppi", [...altri, { campagna, ...suo }]);
@@ -206,14 +206,14 @@ export function vicini(g: { colonne: number; righe: number }, i: string): string
       return dentro(g, c, r) ? [daCubo(q)] : [];
     });
 }
-/** Gli esagoni attraversati per andare dritti da uno all'altro, senza quello di partenza. */
+/** Esagoni attraversati in linea retta, escluso quello di partenza. */
 export function percorso(a: string, b: string): string[] {
   const n = distanza(a, b),
     p = cubo(a),
     q = cubo(b);
   return Array.from({ length: n }, (_, k) => {
     const t = (k + 1) / n,
-      // Un filo di lato: sul confine fra due esagoni si sceglie sempre lo stesso.
+      // Lieve scostamento laterale, per una scelta coerente sui confini tra esagoni.
       v = p.map((x, j) => x + (q[j]! - x) * t + [1e-6, 2e-6, -3e-6][j]!) as Cubo,
       i = v.map(Math.round) as Cubo,
       s = v.map((x, j) => Math.abs(x - i[j]!));
@@ -223,7 +223,7 @@ export function percorso(a: string, b: string): string[] {
     return daCubo(i);
   });
 }
-/** Quante ore di marcia fanno una giornata. */
+/** Ore di marcia giornaliere. */
 export const GIORNATA = 8;
 const VELOCE: Record<Passo, number> = { lento: 3, normale: 4.5, veloce: 6 },
   PIU_LENTO: Record<string, Passo> = {
@@ -235,7 +235,7 @@ const VELOCE: Record<Passo, number> = { lento: 3, normale: 4.5, veloce: 6 },
     sotterraneo: "normale",
     fiume: "lento",
   };
-/** Ore per attraversare un esagono. `massimo` è il passo più svelto che il gioco ammette su quel terreno. */
+/** Ore necessarie per attraversare un esagono. `massimo` è l'andatura più veloce ammessa sul terreno. */
 export function ore(km: number, terreno: string, passo: Passo, massimo = ""): number {
   const tetto = PASSI.find((x) => massimo.toLowerCase().startsWith(x)) ?? PIU_LENTO[terreno] ?? "veloce",
     va = PASSI[Math.min(PASSI.indexOf(passo), PASSI.indexOf(tetto))]!;
@@ -243,7 +243,7 @@ export function ore(km: number, terreno: string, passo: Passo, massimo = ""): nu
 }
 
 // --- Territori ---
-/** Fin dove arriva chi controlla un posto: gli esagoni più vicini a una sua sede che a quelle di altri. Il mare li ferma. */
+/** Territori: ogni esagono è assegnato alla sede più vicina. Il mare interrompe l'espansione. */
 export function territori(
   g: Pick<Esagoni, "colonne" | "righe" | "terreno">,
   sedi: Map<string, string>,
@@ -264,7 +264,7 @@ export function territori(
   return out;
 }
 
-// --- Riempire ---
+// --- Generazione ---
 export const caso = (seme: number) => {
   let a = seme >>> 0 || 1;
   return () => {
@@ -281,14 +281,14 @@ export const climaDi = (t: string): Clima =>
     : /\b(gelid|gelat|ghiacc|polar|artic|freddo|rigid.* tutto)/i.test(t)
       ? "freddo"
       : "temperato";
-/** Quanto mare: niente, una costa da un lato, un'isola, un arcipelago. */
+/** Estensione del mare: nessuno, costa su un lato, isola, arcipelago. */
 export const MARI = ["niente", "costa", "isola", "arcipelago"] as const;
 export type Mare = (typeof MARI)[number];
 const QUANTO_MARE = { costa: 0.3, isola: 0.45, arcipelago: 0.55 };
-/** Il terreno dove non c'è ancora: a macchie, e d'accordo con quello già messo accanto. */
+/** Genera il terreno mancante, coerente con quello adiacente. */
 export function inventa(g: Esagoni, clima: Clima, seme: number, mare: Mare = "niente"): Map<string, Lettera> {
   const tira = caso(seme),
-    /** Un rumore a macchie: la media di qualche punto sparso, pesata da quanto è vicino. */
+    /** Rumore a macchie: media di punti sparsi pesata per distanza. */
     macchie = (quante: number) => {
       const punti = Array.from({ length: quante }, () => [tira() * g.colonne, tira() * g.righe, tira()] as const);
       return (c: number, r: number) => {
@@ -306,7 +306,7 @@ export function inventa(g: Esagoni, clima: Clima, seme: number, mare: Mare = "ni
     alto = macchie(quante),
     umido = macchie(quante),
     out = new Map(g.terreno);
-  // Il mare prende la sua parte dai posti più bassi: verso un lato, ai bordi, o un po' dappertutto.
+  // Assegna il mare alle quote inferiori, secondo la disposizione scelta.
   if (mare !== "niente") {
     const giro = tira() * 2 * Math.PI,
       largo = macchie(quante),
@@ -327,7 +327,7 @@ export function inventa(g: Esagoni, clima: Clima, seme: number, mare: Mare = "ni
     for (let c = 0; c < g.colonne; c++) {
       const i = id(c, r);
       if (out.has(i)) continue;
-      // Un esagono su tre circa segue chi ha accanto: una foresta cominciata a mano continua.
+      // Circa un esagono su tre segue il terreno adiacente, per continuare le aree tracciate manualmente.
       const accanto = vicini(g, i).flatMap((x) => g.terreno.get(x) ?? []);
       if (accanto.length && tira() < 0.6) {
         out.set(i, accanto[Math.floor(tira() * accanto.length)]!);
@@ -358,7 +358,7 @@ export function inventa(g: Esagoni, clima: Clima, seme: number, mare: Mare = "ni
   return out;
 }
 
-/** Una pianura o un deserto sul mare sono una costa. */
+/** Pianure e deserti adiacenti al mare diventano costa. */
 export function rive(g: { colonne: number; righe: number }, t: Map<string, Lettera>, si: (i: string) => boolean): void {
   const orlo = [...t].flatMap(([i, l]) =>
     (l === "p" || l === "d") && si(i) && vicini(g, i).some((v) => t.get(v) === "a") ? [i] : [],
@@ -366,20 +366,20 @@ export function rive(g: { colonne: number; righe: number }, t: Map<string, Lette
   for (const i of orlo) t.set(i, "k");
 }
 
-// --- Disegnare ---
+// --- Rendering ---
 const R = 30,
   H = R * Math.sqrt(3);
 export const centro = (i: string): [number, number] => {
   const [c, r] = posto(i);
   return [R * (1 + 1.5 * c), H * (r + 0.5 + (c & 1 ? 0.5 : 0))];
 };
-/** Quanto è grande tutto il disegno, e l'altezza di un esagono: serve a chi ci mette sopra una griglia. */
+/** Dimensioni del disegno e altezza di un esagono, per la sovrapposizione di una griglia. */
 export const misure = (g: { colonne: number; righe: number }) => ({
   larga: R * (1.5 * g.colonne + 0.5),
   alta: H * (g.righe + (g.colonne > 1 ? 0.5 : 0)),
   esagono: H,
 });
-/** L'esagono che sta più vicino a un punto, in frazioni del disegno. */
+/** Esagono più vicino a un punto, espresso come frazione del disegno. */
 export function sotto(g: { colonne: number; righe: number }, x: number, y: number): string {
   const { larga, alta } = misure(g);
   let chi = "",
@@ -405,7 +405,7 @@ export const COLORI: Record<Lettera, string> = {
   r: "#a9cbd0",
   s: "#9a9088",
 };
-/** Un segno per terreno, attorno allo zero: si riconosce anche senza colori. */
+/** Simbolo di ogni terreno, centrato sull'origine, riconoscibile senza colore. */
 const SEGNI: Record<Lettera, string> = {
   p: "M-11 3l2-5 2 5M1 7l2-5 2 5M7-4l2-5 2 5",
   c: "M-15 5q6-10 12 0M-2 8q7-12 14 0",
@@ -424,7 +424,7 @@ const ANGOLI = Array.from({ length: 6 }, (_, k) => {
   return `${Math.round(R * Math.cos(a) * 100) / 100},${Math.round(R * Math.sin(a) * 100) / 100}`;
 }).join(" ");
 
-/** I sei angoli di un esagono, nel disegno. */
+/** Vertici di un esagono. */
 export const angoli = (i: string): [number, number][] => {
   const [x, y] = centro(i);
   return ANGOLI.split(" ").map((a) => {
@@ -434,23 +434,23 @@ export const angoli = (i: string): [number, number][] => {
 };
 
 export type Vista = {
-  /** `giocatori`: solo gli esagoni esplorati, e i nomi che conoscono. */
+  /** `giocatori`: limita il disegno agli esagoni esplorati e ai nomi noti. */
   per: "master" | "giocatori";
-  /** Come si chiama il luogo di un esagono; vuoto se non si deve sapere. */
+  /** Nome del luogo in un esagono; vuoto se riservato. */
   nome?: (i: string) => string;
-  /** Il link di un nome, per chi legge il sito. */
+  /** Indirizzo associato a un nome nel sito. */
   dove?: (i: string) => string;
   scelto?: string;
-  /** Solo questo esagono e quelli attorno, fino a tanti passi. */
+  /** Limita il disegno agli esagoni entro la distanza indicata. */
   attorno?: { di: string; passi: number };
   titolo?: string;
-  /** Il colore di chi controlla ogni esagono. */
+  /** Colore del controllo territoriale. */
   territori?: Map<string, string>;
 };
 const uno = (n: number) => Math.round(n * 10) / 10;
-/** Una linea che passa per i centri, con le curve morbide. Il fiume si ferma dove il mare comincia. */
+/** Curva passante per i centri. I fiumi terminano al mare. */
 function curva(l: string[], alMare: boolean, serpeggia = false): string {
-  // Un fiume non passa mai per il mezzo esatto: di quanto si scosta dipende dall'esagono, così due fiumi si incontrano.
+  // I fiumi sono scostati dal centro in modo dipendente dall'esagono, così che confluiscano.
   const p = l.map((i): [number, number] => {
       const [x, y] = centro(i),
         a = (Number(i) * 2.4) % (2 * Math.PI);
@@ -463,7 +463,7 @@ function curva(l: string[], alMare: boolean, serpeggia = false): string {
   return alMare ? d : `${d}L${p.at(-1)!.map(uno).join(" ")}`;
 }
 
-/** La tinta di un esagono, e il confine sui lati dove comincia qualcun altro. */
+/** Tinta dell'esagono e confine sui lati adiacenti a un altro territorio. */
 function suolo(chi: Map<string, string>, g: Esagoni, i: string): string {
   const colore = chi.get(i)!,
     [x, y] = centro(i),
@@ -472,7 +472,7 @@ function suolo(chi: Map<string, string>, g: Esagoni, i: string): string {
       .map((j) => {
         const [a, b] = centro(j),
           n = Math.hypot(a - x, b - y),
-          // Il lato in comune sta a metà fra i due centri; un filo più dentro, così due confini non si coprono.
+          // Il lato comune è a metà tra i centri; il confine è leggermente rientrato per evitare sovrapposizioni.
           [mx, my] = [(a - x) * 0.46, (b - y) * 0.46],
           [px, py] = [(-(b - y) / n) * R * 0.47, ((a - x) / n) * R * 0.47];
         return `M${uno(mx - px)} ${uno(my - py)}L${uno(mx + px)} ${uno(my + py)}`;
@@ -484,7 +484,7 @@ export function disegna(g: Esagoni, v: Vista): string {
   const giocatori = v.per === "giocatori",
     tutti: string[] = [];
   for (let r = 0; r < g.righe; r++) for (let c = 0; c < g.colonne; c++) tutti.push(id(c, r));
-  // Ai giocatori si mostra dove sono stati, con un giro di bianco attorno: quanto è grande il resto non lo sanno.
+  // Ai giocatori è mostrata l'area esplorata con un margine, senza rivelare l'estensione totale.
   const loro = giocatori ? new Set([...g.visti].flatMap((i) => [i, ...vicini(g, i)])) : null,
     si = tutti.filter((i) => (!loro || loro.has(i)) && (!v.attorno || distanza(i, v.attorno.di) <= v.attorno.passi));
   if (!si.length) return "";
@@ -495,7 +495,7 @@ export function disegna(g: Esagoni, v: Vista): string {
     y1 = Math.max(...cc.map(([, y]) => y)) + H / 2 + 1,
     larga = uno(x1 - x0),
     alta = uno(y1 - y0);
-  // Un nome vicino al bordo si sposta verso l'interno: tagliato non si legge.
+  // I nomi vicini al bordo sono spostati verso l'interno.
   const rientra = (x: number, nome: string): number => {
     const mezzo = Math.min(nome.length * 2.7, larga / 2);
     return Math.max(x0 + mezzo - x, Math.min(0, x1 - mezzo - x));
@@ -525,11 +525,11 @@ export function disegna(g: Esagoni, v: Vista): string {
     if (nome) {
       const t = `<g transform="translate(${uno(x)} ${uno(y)})"><circle r="4.5" fill="#8c2f1b" stroke="#fbf6e8" stroke-width="1.4"/><text x="${uno(rientra(x, nome))}" y="17" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2b2018" stroke="#fbf6e8" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(nome)}</text></g>`,
         dove = v.dove?.(i);
-      // Un nome che non porta da nessuna parte lascia passare il tocco al suo esagono.
+      // I nomi privi di collegamento non intercettano il tocco sull'esagono.
       nomi.push(dove ? `<a href="${esc(dove)}">${t}</a>` : t.replace("<g ", '<g pointer-events="none" '));
     }
   }
-  // Di una linea ai giocatori si mostra il pezzo fra due esagoni esplorati.
+  // Ai giocatori sono mostrati solo i tratti tra esagoni esplorati.
   const pezzi = (tutte: string[][]) => {
       const conosciuto = (i: string) => si.includes(i) && (!giocatori || g.visti.has(i));
       return tutte.flatMap((l) =>
@@ -551,7 +551,7 @@ export function disegna(g: Esagoni, v: Vista): string {
         )
         .join("");
   const visibili = new Set(si),
-    // La strada si ferma dove il disegno finisce, e riprende dove rientra.
+    // La linea si interrompe ai limiti del disegno.
     orme = g.strada
       .reduce<string[][]>(
         (o, i) => {
@@ -576,11 +576,11 @@ export function disegna(g: Esagoni, v: Vista): string {
     )}${v.scelto && visibili.has(v.scelto) ? attorno(v.scelto, "#1f5fbf", 2.6) : ""}${g.qui && visibili.has(g.qui) ? attorno(g.qui, "#8c2f1b", 3.4) : ""}${nomi.join("")}</svg>`;
 }
 
-/** Dentro Obsidian il nome lo dice chi la contiene: su un SVG `aria-label` manda in errore i suoi suggerimenti. */
+/** In Obsidian il nome è attribuito al contenitore, perché `aria-label` su un SVG genera errori nei suggerimenti. */
 export const muto = (svg: string): string => svg.replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
 
-// --- Il blocco nella nota ---
-/** Mette la mappa a esagoni sotto la scheda. Se c'è già, la nota resta com'è. */
+// --- Blocco nella nota ---
+/** Inserisce la mappa sotto la scheda. Se già presente, la nota resta invariata. */
 export function conEsagoni(nota: string, corpo: string): string {
   if (/^```gdr-esagoni/m.test(nota)) return nota;
   const blocco = `\`\`\`gdr-esagoni\n${corpo.trimEnd()}\n\`\`\`\n`,

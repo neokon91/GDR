@@ -13,7 +13,7 @@ const { equipaggiamento } = await import("./srd/equipaggiamento.mjs");
 const { lingue, regola } = await import("./srd/regole.mjs");
 const { background, classe, sottoclasse, specie, talento } = await import("./srd/personaggi.mjs");
 
-/** Gli accenti anche nei testi dentro i valori di gioco (azioni, tratti). */
+/** Corregge gli accenti anche nei testi interni ai valori di gioco. */
 const dentro = (x) =>
   typeof x === "string"
     ? accenti(x)
@@ -54,7 +54,7 @@ const voci = [
 for (const v of voci)
   if (/undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w/.test(controllo(v)))
     throw new Error(`${v.id}: ${/.{0,40}(undefined|\bnull\b|NaN|\[object|\[\[|dnd\.\w).{0,40}/.exec(controllo(v))[0]}`);
-// Un genere che il modello non conosce arriverebbe nella nota come una scelta vuota.
+// Verifica che il genere sia previsto dal modello, per evitare opzioni vuote.
 const { tipi } = base();
 for (const v of voci)
   if (v.campi?.genere && !(v.campi.genere in tipi[v.tipo].generi))
@@ -74,7 +74,7 @@ writeFileSync(
     licenza: "CC-BY-4.0",
     attribuzione:
       "Quest'opera include materiale tratto dal System Reference Document 5.2.1 (\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo https://www.dndbeyond.com/srd. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all'indirizzo https://creativecommons.org/licenses/by/4.0/legalcode. Traduzione italiana: massimobarbieri/DND-SRD-IT; specie tradotte da questo progetto.",
-    // Cambia quando cambia una voce: il plugin sa così se il catalogo del vault è quello con cui è uscito.
+    // Hash del contenuto, usato dal plugin per riconoscere un catalogo obsoleto.
     edizione: createHash("sha256").update(JSON.stringify(voci)).digest("hex").slice(0, 12),
     voci,
   }),

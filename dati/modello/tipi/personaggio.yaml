@@ -104,7 +104,7 @@ campi:
   in_breve: { base: [giocante, principale, antagonista] }
   ruolo: { base: true }
   aspetto: { base: true, aiuto: "Corporatura, abiti, segni particolari" }
-  # Di chi gioca
+  # Personaggi giocanti
   giocatore: { per: [giocante], base: true }
   sospeso: { per: [giocante], base: true }
   interessi: { per: [giocante], base: true }
@@ -113,7 +113,7 @@ campi:
   storico: { per: [giocante], etichetta: Percorso, pannello: percorso, aiuto: "Es. promette di tornare" }
   affetti: { per: [giocante] }
   lavori: { per: [giocante] }
-  # Di chi conduce
+  # Personaggi non giocanti
   vuole: { base: [principale, antagonista] }
   teme: { base: [principale] }
   crede: { base: [giocante] }
@@ -129,7 +129,7 @@ campi:
   mezzi: { per: [antagonista] }
   sconfitta: { per: [antagonista] }
   conseguenza: {}
-  # Per dargli voce
+  # Interpretazione
   istinto: {}
   convince: { per: [principale, antagonista, comparsa] }
   irrita: { per: [principale, antagonista, comparsa] }

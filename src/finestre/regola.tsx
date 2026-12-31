@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import type { BozzaAggiunta } from "../cuore/aggiunte";
 import type Nucleo from "../main";
 
-/** Una regola del vostro tavolo: qualcosa che sale o si spende, e che cosa succede a certe soglie. */
+/** Definizione di una regola aggiuntiva: traccia o riserva con soglie. */
 export class FinestraRegola extends Modal {
   constructor(
     private p: Nucleo,

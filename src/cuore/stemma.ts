@@ -2,7 +2,7 @@
 import { DISEGNI } from "../esterni/game-icons/disegni";
 import { numero, oggetto, testo, type Dati } from "./valori";
 
-/** Oro e argento sono metalli, gli altri smalti: uno sull'altro si vedono da lontano. */
+/** Classificazione araldica: oro e argento sono metalli, gli altri smalti. */
 export const COLORI: Record<string, { tinta: string; metallo: boolean; di: string }> = {
   oro: { tinta: "#dfa92f", metallo: true, di: "d'oro" },
   argento: { tinta: "#f1f0ea", metallo: true, di: "d'argento" },
@@ -19,7 +19,7 @@ export const SCUDI: Record<string, string> = {
   losanga: "M100 12L186 115L100 218L14 115Z",
   tondo: "M100 27A88 88 0 1 1 99.9 27Z",
 };
-/** I campi con due colori: dove va il secondo. */
+/** Partizioni a due colori e area del secondo. */
 const fasce = (n: number, riga: (i: number) => string) => Array.from({ length: n }, (_, i) => riga(i)).join("");
 export const CAMPI: Record<string, string> = {
   pieno: "",
@@ -38,7 +38,7 @@ export const CAMPI: Record<string, string> = {
     return `M${x} ${y}h26.7v34h-26.7Z`;
   }),
 };
-/** Le pezze, con la preposizione: «alla fascia». */
+/** Pezze, con la preposizione usata nella blasonatura: «alla fascia». */
 export const PEZZE: Record<string, { al: string; d: string }> = {
   capo: { al: "al capo", d: "M0 0H200V72H0Z" },
   fascia: { al: "alla fascia", d: "M0 88H200V142H0Z" },
@@ -53,14 +53,14 @@ export const PEZZE: Record<string, { al: string; d: string }> = {
   },
 };
 
-/** Una stella: quante punte, quanto lunghe, quanto è largo il corpo. */
+/** Poligono stellato: numero di punte, lunghezza e ampiezza del corpo. */
 const punte = (n: number, fuori: number, dentro: number, y: number) =>
   Array.from({ length: n * 2 }, (_, i) => {
     const r = i % 2 ? dentro : fuori,
       a = (Math.PI * i) / n - Math.PI / 2;
     return `${i ? "L" : "M"}${(256 + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}`;
   }).join("") + "Z";
-/** Semplici, disegnate qui, nello stesso quadrato di 512 delle altre. */
+/** Figure disegnate nel plugin, su una tela di 512 unità. */
 const NOSTRE: Record<string, string> = {
   stella: punte(5, 240, 92, 272),
   sole: `${punte(16, 246, 150, 256)}M256 126A130 130 0 1 0 256.1 126ZM256 146A110 110 0 1 1 255.9 146Z`,
@@ -79,7 +79,7 @@ const NOSTRE: Record<string, string> = {
 export const FIGURE: Record<string, string> = { ...NOSTRE, ...DISEGNI };
 
 type Nome = { plurale: string; al: string };
-/** Come si dice nello stemma: «alla torre», «a tre torri». */
+/** Forma singolare e plurale nella blasonatura: «alla torre», «a tre torri». */
 const NOMI: Record<string, Nome> = {
   stella: { plurale: "stelle", al: "alla" },
   luna: { plurale: "lune", al: "alla" },
@@ -117,7 +117,7 @@ const nomeDi = (f: string): Nome =>
 export type Stemma = {
   scudo: string;
   campo: string;
-  /** Il primo è quello del campo; il secondo conta solo se il campo è diviso. */
+  /** Primo e secondo colore del campo; il secondo è usato solo nelle partizioni. */
   colori: [string, string];
   pezza: string;
   colore_pezza: string;
@@ -144,8 +144,8 @@ export function leggiStemma(fm: Dati): Stemma | null {
   };
 }
 
-// --- Proporre ---
-/** Parole che in una nota fanno pensare a una figura, o a un colore. */
+// --- Generazione ---
+/** Parole che suggeriscono una figura o un colore. */
 const INDIZI: [RegExp, string][] = [
   ...Object.keys(FIGURE).map((f): [RegExp, string] => [
     new RegExp(`(^|\\P{L})${f.replace(/^testa (di |d')/, "")}(?!\\p{L})`, "iu"),
@@ -192,7 +192,7 @@ const TIPICHE: Record<string, string[]> = {
 };
 const trova = (t: string, fra: [RegExp, string][]) => fra.find(([r]) => r.test(t))?.[1] ?? "";
 
-/** Uno stemma da quello che la nota dice già: «sole nero su campo bianco» si disegna così; il resto è a caso. */
+/** Stemma ricavato dai dati della nota («sole nero su campo bianco»); gli elementi mancanti sono casuali. */
 export function proponiStemma(fm: Dati, nome: string, caso: () => number = Math.random): Stemma {
   const pesca = <T>(x: readonly T[]): T => x[Math.floor(caso() * x.length)]!;
   const simbolo = testo(fm.simbolo),
@@ -209,7 +209,7 @@ export function proponiStemma(fm: Dati, nome: string, caso: () => number = Math.
     colore = dettoFigura || pesca(contro);
   return {
     scudo: pesca(["gotico", "gotico", "sannitico", "spagnolo"]),
-    // Su un campo diviso la figura sta sopra due colori: si dividono fra loro solo quelli su cui si vede.
+    // Su un campo partito sono ammessi solo i colori leggibili su entrambe le parti.
     campo: diviso ? pesca(["partito", "troncato", "trinciato", "inquartato"]) : "pieno",
     colori: [
       campo,
@@ -223,8 +223,8 @@ export function proponiStemma(fm: Dati, nome: string, caso: () => number = Math.
   };
 }
 
-// --- Disegnare ---
-/** Dove vanno le figure: centro e lato. Un capo le spinge in basso, e su una pezza al centro si rimpiccioliscono. */
+// --- Rendering ---
+/** Posizione delle figure: centro e lato. Il capo le abbassa, una pezza centrale le riduce. */
 function posti(s: Stemma): [number, number, number][] {
   const sotto = s.pezza === "capo" ? 26 : 0,
     stretto = ["losanga", "tondo"].includes(s.scudo) ? 0.86 : 1;
@@ -265,7 +265,7 @@ export function disegnaStemma(s: Stemma): string {
   );
 }
 
-/** Con le parole dell'araldica: «D'azzurro, alla torre d'oro». */
+/** Blasonatura: «D'azzurro, alla torre d'oro». */
 export function blasona(s: Stemma): string {
   const di = (c: string) => COLORI[c]!.di,
     [a, b] = s.colori;
@@ -283,12 +283,12 @@ export function blasona(s: Stemma): string {
   ].join(", ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-/** Come lo direbbe chiunque, per il campo «Simbolo»: «torre d'oro su campo azzurro». */
+/** Descrizione comune per il campo «Simbolo»: «torre d'oro su campo azzurro». */
 export function inParole(s: Stemma): string {
   const bello = (c: string) => (c === "oro" || c === "argento" ? `d'${c}` : c);
   const n = nomeDi(s.figura),
     femminile = n.al !== "al" && !["anello", "occhio"].includes(s.figura);
-  /** Rosso, azzurro e nero si accordano; gli altri no, a parte «verdi». */
+  /** Concordanza dei colori con il nome. */
   const colore = (c: string) => {
     if (COLORI[c]!.metallo) return bello(c);
     if (!c.endsWith("o")) return c === "verde" && s.quante > 1 ? "verdi" : c;
@@ -299,7 +299,7 @@ export function inParole(s: Stemma): string {
   const campo = s.campo === "pieno" ? bello(s.colori[0]) : `${bello(s.colori[0])} e ${bello(s.colori[1])}`;
   return `${cosa} ${colore(s.colore_figura)} su campo ${campo}`;
 }
-/** Che cosa non si distinguerebbe da lontano. */
+/** Avvisi sulle combinazioni poco leggibili. */
 export function pocoVisibile(s: Stemma): string {
   const sotto = s.campo === "pieno" ? [s.colori[0]] : s.colori;
   const male = [

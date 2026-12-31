@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { leggiBlocco, scriviBlocco } from "../src/cuore/blocco";
 import { leggiRaccolta } from "../src/cuore/catalogo";
 
-// Mostri inventati, scritti nei due modi dei manuali e con gli a capo di un PDF.
+// Mostri originali, nei due formati dei manuali e con gli a capo di un PDF.
 const DEL_2014 = `Granchio lanterna
 Mostruosità Grande, senza allineamento
 Classe Armatura 15 (armatura naturale)

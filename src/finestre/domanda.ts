@@ -1,7 +1,9 @@
 /** @file Finestra di richiesta di un testo. */
 import { Modal, type App } from "obsidian";
 
-/** Una domanda con una risposta di testo. Vuota non succede niente, a meno che ci fosse già un `valore`: allora lo toglie. */
+/**
+ * Richiesta di un testo. Una risposta vuota è ignorata, salvo che sostituisca un `valore` esistente, che viene rimosso.
+ */
 export class Domanda extends Modal {
   constructor(
     app: App,

@@ -12,7 +12,7 @@ import type { Nota } from "../servizi/indice";
 import type { Proposta } from "../servizi/reputazione";
 import { ConLink, Icona, LinkNota, pronta, Segreto } from "./comuni";
 
-/** Da chi prende l'opinione che ha, se non è sua. */
+/** Origine dell'atteggiamento, se ereditato. */
 export function Pensa({ p, nota }: { p: Nucleo; nota: Nota }) {
   const a = p.reputazione.di(nota);
   if (!a.valore) return null;
@@ -29,7 +29,7 @@ export function Pensa({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Quello che è successo fra il gruppo e questa nota: sta nella campagna, o nella nota se il mondo non ne ha. */
+/** Storico dei rapporti con il gruppo, memorizzato nella campagna o, in sua assenza, nella nota. */
 function passato(p: Nucleo, nota: Nota): string[] {
   const c = p.campagne.attiva(),
     di = c?.file ?? nota.file;
@@ -42,7 +42,7 @@ function passato(p: Nucleo, nota: Nota): string[] {
     .map((r) => (c ? r.replace(/\[\[[^\]]+\]\] /, "") : r));
 }
 
-/** La reputazione in una fazione, in un posto o fra un popolo: sale e scende per una ragione, e può trascinare altri. */
+/** Reputazione presso una fazione, un luogo o un popolo, con effetti sui gruppi collegati. */
 export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
   const [verso, setVerso] = useState<1 | -1 | 0>(0),
     [perche, setPerche] = useState(""),
@@ -53,7 +53,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
     storia = passato(p, nota).reverse();
   const conferma = () => {
     if (!verso) return;
-    // Le onde si guardano prima di cambiare: dopo, i membri hanno già l'opinione nuova.
+    // Gli effetti sono calcolati prima della modifica, che altera gli atteggiamenti ereditati.
     setOnde(p.reputazione.onde(nota, verso));
     void p.reputazione.muovi(nota, verso, perche.trim());
     setVerso(0);
@@ -137,7 +137,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** «Che cosa farebbe?»: un dado su uno dei suoi assi, quando nemmeno chi conduce lo sa. */
+/** Comportamento probabile, determinato con un tiro su uno degli assi. */
 export function Farebbe({ p, nota }: { p: Nucleo; nota: Nota }) {
   const assi = (p.config.tipo(nota.tipo)?.campi ?? []).flatMap((c) => {
     const v = numero(nota.fm[c.chiave]);
@@ -193,12 +193,12 @@ const Pallini = ({ nome, n }: { nome: string; n: number }) => (
     ))}
   </span>
 );
-/** Una trattativa resta aperta finché Obsidian è acceso; quello che ne esce va nelle note della sessione. */
+/** La trattativa è conservata fino alla chiusura di Obsidian; l'esito è annotato nella sessione. */
 type PropsTrattativa = {
   p: Nucleo;
   nota: Nota;
   subito?: boolean;
-  /** Chi la mostra ha già scritto sopra che cosa vuole e che cosa lo irrita. */
+  /** Obiettivi e punti sensibili sono già mostrati dal componente contenitore. */
   letto?: boolean;
 };
 export function PannelloTrattativa({ p, nota, subito, letto }: PropsTrattativa) {

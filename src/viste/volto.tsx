@@ -6,7 +6,7 @@ import type { Nota } from "../servizi/indice";
 import { Icona, useMondo } from "./comuni";
 
 const PICCOLE = /^(?:di|de|del|della|dello|dei|degli|delle|da|dal|dalla|il|lo|la|i|gli|le|l|d|e|van|von|the|of)$/i;
-/** «Livia Morel» → «LM», «Oste Rombo» → «OR», «la Volpe» → «V». */
+/** Iniziali: «Livia Morel» diventa «LM», «Oste Rombo» «OR», «la Volpe» «V». */
 export const iniziali = (nome: string): string => {
   const parole = nome
       .replace(/\(.*?\)/g, "")
@@ -18,7 +18,7 @@ export const iniziali = (nome: string): string => {
     .map((x) => x[0]!.toUpperCase())
     .join("");
 };
-/** La faccia di una nota: il suo ritratto o, finché non c'è, il monogramma nel colore del suo tipo. */
+/** Ritratto della nota o monogramma nel colore del tipo. */
 export function Volto({ p, nota, dentro }: { p: Nucleo; nota: Nota; dentro?: ComponentChildren }) {
   const t = p.config.tipo(nota.tipo),
     src = p.note.figura(nota),
@@ -40,7 +40,7 @@ export function Volto({ p, nota, dentro }: { p: Nucleo; nota: Nota; dentro?: Com
     </span>
   );
 }
-/** La copertina di un luogo o del mondo, appena è pronta. */
+/** Copertina di un luogo o del mondo, mostrata al completamento. */
 export function useCopertina(p: Nucleo, nota: Nota | null, mondo = false): string {
   const giro = useMondo(p),
     [url, setUrl] = useState("");

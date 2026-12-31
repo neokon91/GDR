@@ -12,13 +12,13 @@ import { useBlocco } from "./sessione";
 import { Aggiungi, ConLink, Icona, LinkNota, Segreto, useMondo } from "./comuni";
 
 const LARGO = 200,
-  /** Più stretta di così una scena non si legge: allora è un elenco. */
+  /** Larghezza minima di una scena; al di sotto è usato un elenco. */
   MINIMA = 118,
   ALTO = 74,
   FRA_X = 18,
   FRA_Y = 44,
   BORDO = 34;
-/** Verso il basso si va dritti; di fianco da lato a lato; tornando indietro si gira intorno. */
+/** Percorso delle frecce: diretto verso il basso, laterale sulla stessa riga, esterno per i ritorni. */
 function freccia(a: { x: number; y: number }, b: { x: number; y: number }, larga: number) {
   if (b.y > a.y) {
     const [x1, y1, x2, y2] = [a.x + larga / 2, a.y + ALTO, b.x + larga / 2, b.y - 8],
@@ -47,10 +47,10 @@ function freccia(a: { x: number; y: number }, b: { x: number; y: number }, larga
   };
 }
 const TAPPE = ["luogo", "personaggio", "creatura", "fazione"];
-/** La scena scelta resta scelta anche quando Obsidian ridisegna la nota. */
+/** Selezione conservata tra gli aggiornamenti. */
 const scelte = new Map<string, string>();
 
-/** Le scene di un'avventura e gli indizi che portano dall'una all'altra: si vede dove il gruppo può fermarsi. */
+/** Schema delle scene e degli indizi di un'avventura, con le scene difficili da raggiungere. */
 export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
   useMondo(p);
   const [, ridisegna] = useState(0),
@@ -66,7 +66,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
   const s = p.avventure.schema(nota),
     { scene, passi } = s,
     avventura = nota.tipo === "avventura";
-  // Una missione dentro un'avventura si vede nello schema di quella.
+  // Le missioni di un'avventura sono rappresentate nel suo schema.
   if (!avventura && (scene.length < 2 || p.avventure.di(nota))) return null;
   const per = new Map(scene.map((x) => [x.id, x])),
     scelta = per.get(scelte.get(nota.file.path) ?? ""),
@@ -105,7 +105,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
     );
   };
 
-  // Dall'alto in basso: una riga per ogni passaggio dall'inizio. Così sta nella colonna di una nota.
+  // Disposizione verticale, una riga per livello di distanza dall'inizio.
   const posto = new Map<string, { x: number; y: number }>(),
     affiancate = Math.max(1, ...s.colonne.map((c) => c.length)),
     larga = Math.min(LARGO, Math.floor((spazio - BORDO * 2 - FRA_X * (affiancate - 1)) / affiancate)),
@@ -116,7 +116,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
     const da = (largo - (c.length * (larga + FRA_X) - FRA_X)) / 2;
     for (const [k, id] of c.entries()) posto.set(id, { x: da + k * (larga + FRA_X), y: i * (ALTO + FRA_Y) });
   }
-  // Più indizi fra le stesse due scene sono una freccia sola, col suo numero.
+  // Più indizi tra le stesse scene sono uniti in una freccia con il numero.
   const frecce = new Map<string, { a: string; b: string; fili: Nota[] }>();
   for (const q of passi) {
     const k = `${q.a}\n${q.b}`,
@@ -172,7 +172,7 @@ export function Schema({ p, nota }: { p: Nucleo; nota: Nota }) {
             Selezionare una scena per vederne gli accessi.
           </p>
           {stretto ? (
-            // In un elenco la scena si apre sotto il suo nome.
+            // Nella vista a elenco i dettagli sono sotto il nome.
             <div class="gdr-schema-elenco">
               {s.colonne.flat().flatMap((id) => [nodo(per.get(id)!), id === scelta?.id && dettaglio])}
             </div>
@@ -237,7 +237,7 @@ const dove = (p: Nucleo, indizio: Nota, scene: Scena[]) =>
   ).open();
 
 type Freccia = { a: string; b: string; fili: Nota[] };
-/** Una scena scelta: come ci si arriva, dove porta, e come aggiungere una strada. */
+/** Dettagli di una scena: accessi, destinazioni e nuovi indizi. */
 function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[]; frecce: Freccia[] }) {
   const { p, nota, scena, scene, frecce } = props,
     per = new Map(scene.map((x) => [x.id, x])),
@@ -269,7 +269,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
           );
       })();
     }).open();
-  // I nomi scritti fra parentesi quadre che non hanno ancora una nota: si crea da qui, senza perdere lo schema.
+  // Nomi citati privi di nota, creabili senza lasciare lo schema.
   const mancano = daCreare(scena.testo, (l) => !!p.note.risolvi(l, scena.di.file.path)),
     crea = (nome: string) =>
       new Scegli(
@@ -304,7 +304,7 @@ function Dettaglio(props: { p: Nucleo; nota: Nota; scena: Scena; scene: Scena[];
     </ul>
   );
   const scritti = useBlocco(p, scena.di.file.path, "scene");
-  // Sotto un disegno lungo non si vedrebbe che è comparso.
+  // Scorre ai dettagli, che altrimenti sarebbero fuori dalla vista.
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => r.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [scena.id]);
   return (

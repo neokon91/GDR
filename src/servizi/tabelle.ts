@@ -6,11 +6,11 @@ import { testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 
 export class Tabelle {
-  /** L'ultimo esito di ogni tabella, solo in memoria. */
+  /** Ultimo risultato di ogni tabella, conservato in memoria. */
   esiti = new Map<string, EsitoTabella>();
   constructor(private p: Nucleo) {}
 
-  /** Che cosa esce, senza mostrarlo da nessuna parte. */
+  /** Esegue il tiro senza mostrarne il risultato. */
   async pesca(path: string, profilo: Dati = {}): Promise<string | null> {
     return (await this.lancio(path, profilo))?.()?.testo ?? null;
   }
@@ -23,7 +23,7 @@ export class Tabelle {
     this.esiti.set(path, esito);
     this.p.avvisa();
   }
-  /** Più risultati, ognuno diverso: tre incontri per la serata, cinque oggetti in un baule. */
+  /** Produce più risultati distinti. */
   async alcuni(path: string, quanti: number): Promise<string[]> {
     const uno = await this.lancio(path),
       out = new Set<string>();
@@ -33,7 +33,7 @@ export class Tabelle {
     }
     return [...out];
   }
-  /** Legge la tabella e quelle che può citare, e torna di che cosa tirarla quante volte serve. */
+  /** Legge la tabella e quelle citate; restituisce la funzione di tiro. */
   private async lancio(path: string, profilo: Dati = {}): Promise<() => EsitoTabella | null> {
     const corpi = new Map<string, Corpo>();
     const questa = this.p.note.file(path);
@@ -46,7 +46,7 @@ export class Tabelle {
     const questaQui = corpi.get(path) ?? { corpo: "" };
     return () => tiraTabella(questaQui, { altra, dal: this.p.qui.dal, profilo });
   }
-  /** Corregge una voce; vuota, la toglie. */
+  /** Modifica una voce o la rimuove se vuota. */
   cambiaRiga(path: string, r: RigaTabella, nuova: string) {
     this.esiti.delete(path);
     return this.p.note.cambiaTesto(path, (t) => cambiaRiga(t, "tabella", r.riga, r.scritta, nuova));

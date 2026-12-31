@@ -24,9 +24,9 @@ const APERTE = ["regione", "insediamento", "quartiere"];
 const svelata = (n: Nota) => n.fm.svelata === true;
 
 export class Platea {
-  /** Che cosa hanno davanti adesso. */
+  /** Contenuto mostrato ai giocatori. */
   private ora: { path: string; cosa: Cosa } | null = null;
-  /** Gli orologi, per nota, e i conti alla rovescia che si vedono accanto. */
+  /** Orologi e conti alla rovescia mostrati a lato. */
   private accanto = new Set<string>();
   constructor(private p: Nucleo) {}
 
@@ -37,7 +37,7 @@ export class Platea {
   async apri() {
     const { workspace } = this.p.app,
       gia = this.foglie()[0];
-    // Dove non ci sono altre finestre, su telefono e tablet, è una scheda: si gira lo schermo verso di loro.
+    // Sui dispositivi privi di finestre multiple il contenuto è aperto in una scheda.
     if (!Platform.isDesktopApp) {
       const l = gia ?? workspace.getLeaf("tab");
       if (!gia) await l.setViewState({ type: VISTA_PLATEA });
@@ -49,7 +49,7 @@ export class Platea {
     await workspace
       .openPopoutLeaf({ size: { width: 1100, height: 720 } })
       .setViewState({ type: VISTA_PLATEA, active: false });
-    // Chi conduce resta dov'era: il prossimo link non deve aprirsi davanti ai giocatori.
+    // Mantiene attiva la scheda del master, perché i collegamenti successivi non si aprano nella vista dei giocatori.
     if (prima) workspace.setActiveLeaf(prima, { focus: true });
     this.p.avvisa();
   }
@@ -62,20 +62,20 @@ export class Platea {
     if (cosa === "mappa" && this.p.esagoni.eIntera(n)) return null;
     const dove = cosa === "mappa" ? n.fm.mappa : destinazione(n.fm.immagine) || destinazione(n.fm.image),
       f = this.p.note.risolvi(dove, n.file.path);
-    // Di una terra o di una città si fa vedere tutto; una stanza alla volta la scopre Atlas, con la sua nebbia.
+    // Regioni e città sono mostrate per intero; i dungeon richiedono la nebbia di Atlas.
     const aperta = n.tipo === "mondo" || APERTE.includes(testo(n.fm.genere));
     if (cosa === "mappa" && f?.extension === "atlasmap") return aperta ? this.p.atlas.sfondoDi(f) : null;
     return f && eImmagine(f.path) ? f : null;
   }
-  /** La mappa di una nota, com'è da far vedere: senza segnaposti. */
+  /** Mappa di una nota senza segnaposti. */
   mappa = (n: Nota) => this.file(n, "mappa");
-  /** Lo stesso, per chi può aspettare: appena aperto Obsidian la scena non è ancora stata letta. */
+  /** Variante asincrona, per le scene non ancora lette. */
   async mappaLetta(n: Nota) {
     const f = this.p.note.risolvi(n.fm.mappa, n.file.path);
     if (f?.extension === "atlasmap") await this.p.atlas.leggiSfondo(f);
     return this.mappa(n);
   }
-  /** Se c'è qualcosa da far vedere: un'immagine, o una nota pubblicata. */
+  /** Indica se è disponibile un'immagine o un contenuto pubblicato. */
   puo = (n: Nota, cosa: Cosa = "nota"): boolean =>
     cosa === "esagoni" ? this.p.esagoni.ha(n) : !!this.file(n, cosa) || (cosa === "nota" && svelata(n));
   soloImmagine = (n: Nota): boolean => !svelata(n);
@@ -112,7 +112,7 @@ export class Platea {
     if (this.accanto.delete(prima)) this.accanto.add(dopo);
   }
 
-  /** La nota che hanno davanti, com'è adesso. */
+  /** Nota mostrata, nella versione corrente. */
   get nota(): { nota: Nota; cosa: Cosa } | null {
     const nota = this.ora && this.p.indice.nota(this.ora.path);
     return nota ? { nota, cosa: this.ora!.cosa } : null;
@@ -122,7 +122,7 @@ export class Platea {
     if (this.bacheca) return { ...vuota, nome: "Bacheca delle missioni", testo: this.p.bacheca.inTesto() };
     const { nota: n, cosa } = this.nota ?? {};
     if (!n || !cosa) return null;
-    // Di un documento esce il foglio, anche se la nota non è pubblicata: è scritto apposta per loro.
+    // I documenti sono sempre mostrabili, anche se la nota non è pubblicata.
     if (cosa === "documento") {
       const foglio = await this.p.documenti.foglio(n);
       return foglio ? { ...vuota, foglio } : null;
@@ -133,7 +133,7 @@ export class Platea {
     }
     const f = this.file(n, cosa),
       immagine = f ? this.p.app.vault.getResourcePath(f) : "";
-    // Sulla mappa ci sono solo i luoghi che hanno già scoperto, la strada fatta e dove sono.
+    // Mappa con luoghi pubblicati, percorso e posizione del gruppo.
     const viva = f && cosa === "mappa" && (await this.p.carte.fai(n, f, immagine, (x) => svelata(x) && !x.altrui)),
       carta = viva ? disegnaCarta(viva) : "";
     if (!svelata(n)) return immagine ? { ...vuota, immagine, carta } : null;
@@ -141,7 +141,7 @@ export class Platea {
       const c = this.p.config.tipo(n.tipo)?.campi.find((x) => x.chiave === k);
       return c && pubblico(n.tipo, c) ? leggibile(c, n.fm[k]) : "";
     };
-    // Una mappa vuole tutto lo schermo: i nomi che servono ci stanno sopra.
+    // La mappa occupa l'intero schermo, con i nomi in sovrapposizione.
     if (carta) return { ...vuota, immagine, carta };
     const intera = cosa === "nota";
     return {
@@ -155,7 +155,7 @@ export class Platea {
     };
   }
 
-  // --- Accanto: orologi e conti alla rovescia ---
+  // --- Orologi e conti alla rovescia ---
   siVede = (id: string): boolean => this.accanto.has(id);
   cambia(id: string) {
     if (!this.accanto.delete(id)) this.accanto.add(id);

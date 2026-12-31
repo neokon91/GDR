@@ -6,7 +6,7 @@ import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-/** Si aspetta che chi scrive abbia finito: le proprietà cambiano una alla volta. */
+/** Aggiornamento differito al termine delle modifiche. */
 const FERMO = 1500;
 
 export class Profili {
@@ -17,13 +17,13 @@ export class Profili {
     const t = this.p.config.tipo(n.tipo);
     return t ? etichette(t, n.fm) : [];
   }
-  /** Le note da cui questa prende il tono: la gente a cui appartiene, il luogo in cui sta, chi la comprende. */
+  /** Note di riferimento per il profilo: popolazione, luogo e gruppo di appartenenza. */
   attorno(n: Nota): Nota[] {
     return (["appartiene_a", "fa_parte_di", "si_trova_in", "ha_sede_in"] as const).flatMap((id) =>
       this.p.qui.verso(n, id),
     );
   }
-  /** Un profilo per ognuna, attorno a quello di chi le sta vicino. I valori già scelti restano. */
+  /** Genera un profilo per ogni nota, coerente con quelle vicine. I valori esistenti sono conservati. */
   genera(note: Nota[]) {
     return this.p.annulla.insieme(async () => {
       for (const n of note) {
@@ -52,7 +52,7 @@ export class Profili {
   ferma() {
     for (const t of this.attese.values()) window.clearTimeout(t);
   }
-  /** Tutte le note, quando si accendono o si spengono i tag. */
+  /** Aggiorna tutte le note quando l'opzione dei tag cambia. */
   async tutte(): Promise<number> {
     let n = 0;
     for (const { file } of this.p.indice.tutte()) if (await this.segna(file)) n++;

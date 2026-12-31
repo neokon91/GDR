@@ -1,4 +1,5 @@
-# Pacchetto acceso da subito: si spegne dalle impostazioni. I campi sono quelli del nucleo; qui solo quelli che mancano.
+# Pacchetto attivo per impostazione predefinita, disattivabile dalle impostazioni. Contiene solo i campi non presenti
+# nel nucleo.
 nome: Worldbuilding profondo
 descrizione: Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia.
 campi:
@@ -145,7 +146,7 @@ tipi:
               chi arriva diventa uno di loro,
             ],
         }
-      # Non quanto è intelligente un popolo, che non vorrebbe dire niente: che sapere coltiva.
+      # Tipo di sapere coltivato da un popolo, non livello di intelligenza.
       intelletto:
         poli: [Sapere pratico, Sapere teorico]
         gradi:
@@ -412,7 +413,7 @@ tipi:
       Applicazione: [stato, quando, -emana, vale_in]
       Nella campagna: [interesse, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
-      # Privilegi e trattati non hanno una pena.
+      # Campo non applicabile a privilegi e trattati.
       severita: { per: [legge, divieto] }
       rispetto:
         generi:

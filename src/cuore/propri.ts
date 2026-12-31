@@ -4,18 +4,18 @@ import { piano, type Raccolta, type Voce } from "./catalogo";
 import type { IdTipo } from "./entita";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
-/** `riga` è come si chiama nel testo di una voce; `detto` gli altri modi in cui lo scrivono i manuali. */
+/** `riga`: etichetta nel testo della voce. `detto`: varianti usate dai manuali. */
 type CampoProprio = { chiave: string; nome: string; riga: string; aiuto: string; detto?: RegExp; opzioni?: string[] };
-/** Come comincia la fonte di una voce cambiata. */
+/** Prefisso della fonte di una voce modificata. */
 export const MODIFICATO = "Modificato da: ";
 export type Genere = {
   id: string;
   nome: string;
-  /** La sezione del catalogo. */
+  /** Sezione del catalogo. */
   genere: string;
   tipo: IdTipo | "";
   campi: CampoProprio[];
-  /** Come si scrive il testo. */
+  /** Formato previsto del testo. */
   aiuto: string;
 };
 const c = (chiave: string, nome: string, aiuto: string, detto?: RegExp, riga = nome): CampoProprio => ({
@@ -162,7 +162,7 @@ export const GENERI: Genere[] = [
 ];
 export const genereDi = (id: string): Genere | null => GENERI.find((g) => g.id === id) ?? null;
 
-/** La raccolta delle voci proprie, e come si chiama quando non c'è un manuale. */
+/** Raccolta dei contenuti personalizzati e nome predefinito in assenza di un manuale. */
 export const SUOI = "propri",
   MIO = "Contenuto tuo";
 export type Proprio = {
@@ -170,15 +170,15 @@ export type Proprio = {
   nome: string;
   valori: Record<string, string>;
   testo: string;
-  /** Il manuale da cui viene; vuoto, se è una cosa propria. */
+  /** Manuale di origine; vuoto per i contenuti originali. */
   manuale: string;
-  /** L'opera da cui è partita, se è una modifica di una voce del catalogo. */
+  /** Opera di origine, se il contenuto deriva da una voce del catalogo. */
   basato: string;
   gioco: string;
 };
 const minuscola = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-// --- Dalla nota ---
+// --- Lettura della nota ---
 export function leggiProprio(nome: string, fm: Dati, corpo: string): Proprio | null {
   const g = genereDi(testo(fm.catalogo).toLowerCase());
   if (!g) return null;
@@ -204,7 +204,7 @@ export const proprieta = (x: Proprio): Dati => ({
   ...(x.manuale && { manuale: x.manuale }),
   ...(x.basato && { basato_su: x.basato }),
 });
-/** Che cos'è nel mondo un oggetto del catalogo: lo dice la sua categoria. */
+/** Tipo di nota corrispondente alla categoria dell'oggetto. */
 const cosaE = (categoria: string) =>
   /^arma(?!tura)/i.test(categoria)
     ? "arma"
@@ -218,7 +218,7 @@ const cosaE = (categoria: string) =>
             ? "documento"
             : "strumento";
 const SINTONIA = /richiede (?:la )?sintonia/i;
-/** «**Nome.** Testo»: i tratti di una specie, uno per capoverso che comincia in grassetto. */
+/** Tratti di una specie, un paragrafo ciascuno: «**Nome.** Testo». */
 export function tratti(t: string): { nome: string; testo: string }[] {
   const out: { nome: string; testo: string }[] = [];
   for (const riga of t.split("\n")) {
@@ -287,7 +287,7 @@ export function inVoce(x: Proprio, id: string): Voce {
   }
   const specie = x.genere === "specie",
     suoi = specie ? tratti(x.testo) : [];
-  // I dati di una specie stanno nella scheda; degli altri si leggono in cima al testo, come nelle voci di serie.
+  // I dati di una specie appartengono alla scheda; negli altri casi precedono il testo.
   const dati = specie
     ? []
     : g.campi.flatMap(({ chiave: k, riga: come }) =>
@@ -306,17 +306,17 @@ export function inVoce(x: Proprio, id: string): Voce {
           ...(suoi.length && { tratti: suoi }),
         }
       : {},
-    // Senza tratti riconoscibili il testo resta intero: non si perde niente.
+    // In assenza di tratti riconoscibili il testo resta invariato.
     testo: suoi.length ? "" : [dati.join("\n"), x.testo].filter(Boolean).join("\n\n"),
     raccolta,
   };
 }
 
-// --- Da un testo incollato ---
+// --- Riconoscimento del testo incollato ---
 const SCUOLE = /\b(abiurazione|ammaliamento|divinazione|evocazione|illusione|invocazione|necromanzia|trasmutazione)\b/i;
-/** Un elenco spezzato: finisce con una virgola, una congiunzione o una parentesi aperta. */
+/** Elenco interrotto a fine riga: termina con una virgola, una congiunzione o una parentesi aperta. */
 const CONTINUA = /(?:[,;(]|\s(?:e|o|di|da|a|fra|tra|il|la)|\([^)]*)$/i;
-/** Riconosce i dati in un testo copiato da un manuale: «Gittata: 18 metri». Quello che non riconosce resta nel testo. */
+/** Riconosce i dati in un testo copiato da un manuale: «Gittata: 18 metri». Il resto rimane nel testo. */
 export function dalTesto(genere: string, incollato: string): { valori: Record<string, string>; testo: string } {
   const g = genereDi(genere),
     valori: Record<string, string> = {},
@@ -325,7 +325,7 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
   const righe = incollato
     .replace(/\r/g, "")
     .split("\n")
-    // In cima, una parentesi aperta e chiusa a capo: «molto rara (richiede» / «sintonia)».
+    // Parentesi divisa su due righe nell'intestazione: «molto rara (richiede» / «sintonia)».
     .reduce<string[]>((o, x) => {
       if (o.length && o.length < 4 && /\([^)]*$/.test(o.at(-1)!) && x.includes(")")) o[o.length - 1] += ` ${x.trim()}`;
       else o.push(x);
@@ -333,7 +333,7 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
     }, []);
   for (const riga of righe) {
     const nuda = riga.replace(/\*\*/g, "").trim(),
-      // «Gittata: 18 m» ovunque; «Gittata 18 m» solo se l'etichetta era in grassetto.
+      // Senza i due punti, l'etichetta è riconosciuta solo se in grassetto.
       m = /^([^:.]{2,45}):\s*(.+)$/.exec(nuda) ?? /^\*\*([^*]{2,45})\*\*\s*(.+)$/.exec(riga.trim()),
       campo =
         m && g?.campi.find((x) => !valori[x.chiave] && (x.detto?.test(m[1]!.trim()) || piano(x.nome) === piano(m[1]!)));
@@ -342,14 +342,14 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
       valori[ultimo] = m[2]!.trim().replace(/\.$/, "");
       continue;
     }
-    // «Forza, Destrezza,» a capo «Carisma»: l'elenco continua.
+    // Elenco che prosegue sulla riga successiva: «Forza, Destrezza,» / «Carisma».
     const prima = ultimo && valori[ultimo];
     if (prima && nuda && !m && (CONTINUA.test(prima) || /^[a-zà-ù]/.test(nuda))) {
       valori[ultimo] = `${prima} ${nuda.replace(/\.$/, "")}`;
       continue;
     }
     ultimo = "";
-    // «Anello, molto raro (richiede sintonia)», «Arma (spada lunga), leggendaria».
+    // Formati: «Anello, molto raro (richiede sintonia)», «Arma (spada lunga), leggendaria».
     if (genere === "oggetto" && valori.rarita === undefined && nuda.length < 140) {
       const x =
         /^([^,.(]+(?:\([^)]*\))?),\s*(?:rarità\s+)?(non comune|comune|molto rar[oa]|rar[oa]|leggendari[oa]|artefatto|variabile)(?![a-zà-ù])/i.exec(
@@ -358,14 +358,14 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
       if (x) {
         const quale = x[2]!.toLowerCase().replace(/a$/, "o"),
           suo = RARITA.includes(quale);
-        // Un artefatto, o una rarità che varia, non è fra quelle da scegliere: resta scritto nella categoria.
+        // Artefatti e rarità variabili non corrispondono a un'opzione e restano nella categoria.
         valori.categoria ??= minuscola(x[1]!.trim()) + (suo ? "" : `, ${x[2]!.toLowerCase()}`);
         valori.rarita = suo ? quale : "";
         valori.sintonia ??= SINTONIA.test(nuda) ? "sì" : "no";
         continue;
       }
     }
-    // «Talento origine», «Talento generale (prerequisito: livello 4)».
+    // Formati: «Talento origine», «Talento generale (prerequisito: livello 4)».
     if (genere === "talento" && !valori.categoria && nuda.length < 140) {
       const x =
         /^(talento\b[^(.:]{0,40}|dono \p{L}+|stile di combattimento)\s*(?:\((?:prerequisit[oi]:?\s*)?([^)]+)\))?$/iu.exec(
@@ -377,7 +377,7 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
         continue;
       }
     }
-    // «Invocazione di 3º livello (Mago, Stregone)», «Trucchetto di evocazione».
+    // Formati: «Invocazione di 3º livello (Mago, Stregone)», «Trucchetto di evocazione».
     if (genere === "incantesimo" && !valori.scuola && nuda.length < 90 && SCUOLE.test(nuda)) {
       const l = /(\d)\s*[º°]?\s*livello|livello\s*(\d)/i.exec(nuda),
         chi = /\(([^)]+)\)/.exec(nuda)?.[1];
@@ -390,10 +390,10 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
     }
     resto.push(riga);
   }
-  // Il dado si sceglie da un elenco: «D10 per ogni livello da guerriero» è 1d10.
+  // Converte «D10 per ogni livello da guerriero» in 1d10.
   if (valori.dado) valori.dado = `1d${/d\s*(\d+)/i.exec(valori.dado)?.[1] ?? ""}`;
   if (genere === "classe" && valori.abilita) {
-    // «Scegline 2: Acrobazia, Atletica» detto come lo dice il catalogo.
+    // Uniforma alla forma del catalogo: «Scegline 2: Acrobazia, Atletica».
     const s = /^(?:sceglin?e?(?:re|tene)?|scegli)\s+(\w+)(?:\s+(?:fra|tra))?\s*:?\s*(.+)$/i.exec(valori.abilita);
     if (s)
       valori.abilita = `${{ una: 1, due: 2, tre: 3, quattro: 4 }[s[1]!.toLowerCase()] ?? s[1]} a scelta fra ${s[2]!.toLowerCase()}`;
@@ -406,7 +406,7 @@ export function dalTesto(genere: string, incollato: string): { valori: Record<st
       .trim(),
   };
 }
-/** Copiando da un PDF il grassetto si perde: i nomi dei privilegi e dei tratti lo ritrovano, e così il catalogo li riconosce. */
+/** Ripristina il grassetto di privilegi e tratti, perso nella copia da PDF, necessario al riconoscimento. */
 function coiNomi(genere: string, righe: string[]): string[] {
   if (righe.some((r) => /^\s*\*\*[^*]+\*\*/.test(r))) return righe;
   if (["classe", "sottoclasse"].includes(genere))
@@ -424,7 +424,7 @@ function coiNomi(genere: string, righe: string[]): string[] {
     return x ? `\n**${x.nome}.** ${x.testo}`.trimEnd() : r;
   });
 }
-/** Una voce del catalogo da cui partire: gli stessi dati, da cambiare. */
+/** Dati di una voce del catalogo da modificare. */
 export function daVoce(v: Voce): Proprio | null {
   const genere =
     v.genere === "Classi"
@@ -442,7 +442,7 @@ export function daVoce(v: Voce): Proprio | null {
     genere: g.id,
     nome: v.nome,
     manuale: "",
-    // Di chi è l'originale si dice anche dopo averlo cambiato.
+    // L'attribuzione dell'originale è conservata dopo le modifiche.
     basato: v.raccolta.licenza ? `${MODIFICATO}${v.raccolta.attribuzione || v.raccolta.nome}` : "",
     gioco: v.raccolta.gioco,
   };
@@ -472,8 +472,8 @@ export function daVoce(v: Voce): Proprio | null {
   };
 }
 
-// --- Da passare ad altri ---
-/** Un file di contenuti con le voci proprie. Quelle prese da un manuale restano fuori: non sono di chi le ha copiate. */
+// --- Esportazione ---
+/** File di raccolta con i contenuti originali. Quelli tratti da un manuale sono esclusi. */
 export function esporta(tutti: Proprio[], nome: string, gioco: string): string {
   const miei = tutti.filter((x) => !x.manuale),
     id =

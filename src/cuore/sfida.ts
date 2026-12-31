@@ -3,11 +3,11 @@ import { tira } from "./dadi";
 import { punti, type Regole } from "./regole";
 import { numero, testo, type Dati } from "./valori";
 
-/** I punti esperienza di un avversario: quelli scritti, o quelli del suo grado. */
+/** Punti esperienza di un avversario, indicati o ricavati dal grado di sfida. */
 export function valgono(regole: Regole, gioco: Dati): number | undefined {
   return punti(gioco.pe) ?? regole.sfida?.gradi[testo(gioco.gs)];
 }
-/** Quanti sono in media: coi dadi si sa solo dopo averli tirati. */
+/** Quantità media, per le formule di dado. */
 export function inMedia(quanti: string): number {
   if (/^\d+$/.test(quanti)) return Number(quanti);
   const minimo = tira(quanti, () => 0)?.totale ?? 1,
@@ -15,7 +15,7 @@ export function inMedia(quanti: string): number {
   return (minimo + massimo) / 2;
 }
 type Sfida = { nome: string; punti: number; soglie: { nome: string; punti: number }[] };
-/** La difficoltà: le soglie di ogni giocante sommate, e il nome di quella in cui si sta. */
+/** Difficoltà: somma delle soglie dei personaggi e livello corrispondente. */
 export function sfida(regole: Regole, livelli: number[], totale: number): Sfida | null {
   if (!regole.sfida || !livelli.length) return null;
   const { nomi, livelli: tabella, oltre } = regole.sfida,
@@ -31,7 +31,7 @@ export function sfida(regole: Regole, livelli: number[], totale: number): Sfida 
 
 const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 type Colpo = { danni: number; perche: string; concentrazione: number };
-/** Quanto toglie un colpo a chi ha resistenze, vulnerabilità o immunità, e la CD per non perdere la concentrazione. */
+/** Danni effettivi con resistenze, vulnerabilità e immunità, e CD di concentrazione. */
 export function colpisci(regole: Regole, gioco: Dati, quanti: number, tipo: string): Colpo {
   const ha = (k: string) => tipo !== "" && piano(testo(gioco[k])).includes(piano(tipo));
   const { minimo, massimo } = regole.concentrazione;
@@ -41,7 +41,7 @@ export function colpisci(regole: Regole, gioco: Dati, quanti: number, tipo: stri
   let danni = Math.max(0, Math.floor(quanti));
   if (ha("immunita")) danni = 0;
   else {
-    // Prima la resistenza, poi la vulnerabilità.
+    // La resistenza si applica prima della vulnerabilità.
     if (ha("resistenze")) danni = Math.floor(danni / 2);
     if (ha("vulnerabilita")) danni *= 2;
   }
@@ -52,7 +52,9 @@ export function colpisci(regole: Regole, gioco: Dati, quanti: number, tipo: stri
     concentrazione: danni ? Math.min(massimo, cd) : 0,
   };
 }
-/** La CD per influenzare qualcuno: quella del gioco, o la sua caratteristica se è più alta. E se l'atteggiamento aiuta. */
+/**
+ * CD per influenzare un personaggio: valore del gioco o caratteristica, se superiore, ed effetto dell'atteggiamento.
+ */
 export function influenza(
   regole: Regole,
   gioco: Dati,

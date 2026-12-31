@@ -23,7 +23,7 @@ test("una fazione muove il suo obiettivo, ostacola una rivale o si riprende, sec
   const progetti = leggiRighe(["[6/6] Il ponte", "[2/6] Comprare il porto"], 6);
   const [m] = mosse(fazione({ progetti, metodi: ["corruzione"] }));
   assert.equal(m!.testo, "Comprare il porto: 3 di 6. Metodo: corruzione");
-  // Chi è forte e saldo corre di più; chi è debole pensa anche a sé.
+  // Le fazioni forti avanzano più velocemente; quelle deboli si consolidano.
   assert.equal(mosse(fazione({ progetti, influenza: 5 }))[0]!.passi, 2);
   const debole = mosse(fazione({ progetti, influenza: 5, debole: true }));
   assert.deepEqual(

@@ -1,17 +1,19 @@
 /** @file Reputazione del gruppo presso fazioni, luoghi e popoli, ereditata dai membri privi di un valore proprio. */
 export const SCALA = ["ostile", "diffidente", "neutrale", "amichevole", "alleato"] as const;
 
-/** Chi può passare il suo atteggiamento: `peso` dice quanto è vicino, più alto conta prima. */
+/** Gruppo che trasmette il proprio atteggiamento; `peso` ne indica la vicinanza. */
 export type Appartenenza<T> = { nota: T; peso: number; come: string; valore: string };
 export type Atteggiamento<T> = {
   valore: string;
-  /** Da chi viene, se non è suo. */
+  /** Origine dell'atteggiamento, se ereditato. */
   da: T | null;
   come: string;
 };
 const quanto = (v: string) => SCALA.indexOf(v as (typeof SCALA)[number]) - 2;
 
-/** Il suo, se ce l'ha. Altrimenti quello del gruppo più vicino; fra due ugualmente vicini, il più marcato. */
+/**
+ * Atteggiamento proprio o, in sua assenza, quello del gruppo più vicino. A parità di vicinanza prevale il più marcato.
+ */
 export function atteggiamento<T>(suo: string, gruppi: Appartenenza<T>[]): Atteggiamento<T> {
   if (suo) return { valore: suo, da: null, come: "" };
   const g = gruppi
@@ -19,12 +21,12 @@ export function atteggiamento<T>(suo: string, gruppi: Appartenenza<T>[]): Attegg
     .sort((a, b) => b.peso - a.peso || Math.abs(quanto(b.valore)) - Math.abs(quanto(a.valore)))[0];
   return g ? { valore: g.valore, da: g.nota, come: g.come } : { valore: "", da: null, come: "" };
 }
-/** Un gradino verso l'ostilità o l'alleanza; da vuoto si parte dal centro. */
+/** Variazione di un livello, a partire da quello centrale se assente. */
 export function muovi(valore: string, verso: 1 | -1): string {
   const i = SCALA.indexOf(valore as (typeof SCALA)[number]);
   return SCALA[Math.max(0, Math.min(4, (i < 0 ? 2 : i) + verso))]!;
 }
-/** Che cosa pensa chi è legato a un gruppo quando la reputazione lì cambia: gli alleati seguono, i nemici fanno il contrario. */
+/** Effetto sui gruppi collegati: gli alleati seguono la variazione, i nemici quella opposta. */
 export const riflesso = (relazione: string, verso: 1 | -1): 1 | -1 | 0 =>
   ["alleato_di", "fa_parte_di", "serve"].includes(relazione)
     ? verso

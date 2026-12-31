@@ -5,7 +5,7 @@ import type { Nota } from "./indice";
 
 export class Copertine {
   constructor(private p: Nucleo) {}
-  /** Disegnare una città costa: si rifà solo quando cambia quello da cui nasce. */
+  /** Copertina memorizzata in cache e rigenerata solo se i dati di origine cambiano. */
   private pronte = new Map<string, { chiave: string; url: Promise<string> }>();
 
   di(n: Nota): Promise<string> {
@@ -38,7 +38,7 @@ export class Copertine {
       vista = f?.extension === "atlasmap" ? await atlas.leggiSfondo(f) : f;
     return vista && eImmagine(vista.path) ? app.vault.getResourcePath(vista) : "";
   }
-  /** Quella del mondo: la sua o, se non ne ha, quella del posto in cui si gioca. */
+  /** Copertina del mondo o, in sua assenza, del luogo in cui si trova il gruppo. */
   async delMondo(): Promise<string> {
     const { indice, qui } = this.p,
       mondo = indice.mondo(),

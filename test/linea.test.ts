@@ -5,13 +5,13 @@ import { incorsia, scala } from "../src/cuore/linea";
 test("la linea del tempo accorcia i vuoti e tiene l'ordine", () => {
   const s = scala([0, 365000, 365001, 365030], 365);
   assert.ok(s.x(0) < s.x(365000) && s.x(365000) < s.x(365001) && s.x(365001) < s.x(365030));
-  // Mille anni non fanno mille schermate, e si dice quanti sono.
+  // Gli intervalli lunghi sono compressi, con l'indicazione degli anni.
   assert.ok(s.larga < 600);
   assert.deepEqual(
     s.salti.map((x) => x.anni),
     [1000],
   );
-  // Un giorno in mezzo cade fra i suoi vicini; fuori, sui bordi.
+  // Un giorno intermedio è posizionato tra quelli adiacenti; all'esterno, ai bordi.
   assert.ok(s.x(200000) > s.x(0) && s.x(200000) < s.x(365000));
   assert.equal(s.x(-5), 0);
   assert.equal(s.x(999999), s.larga);

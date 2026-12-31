@@ -7,13 +7,13 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, PuntiFerita } from "./comuni";
 
-/** L'ordine dei turni dove Atlas non c'è: sul telefono. Con Atlas i turni sono i suoi, sulla mappa. */
+/** Ordine dei turni, in assenza di Atlas. */
 export function Turni({ p, path, cc, dati }: { p: Nucleo; path: string; cc: Combattente[]; dati: Dati }) {
   const gruppo = p.indice.gruppo(),
     pg = new Map(gruppo.map((n) => [n.nome, n])),
     presenti = [...cc.map((c) => c.nome), ...pg.keys()],
     t = leggiTurni(dati, presenti);
-  // Uno scontro concluso non ha più turni.
+  // Omesso per gli scontri conclusi.
   if (p.atlas.api || !cc.length || testo(p.indice.nota(path)?.fm.esito)) return null;
 
   const numeri = (nome: string): { tipo: string; valori: Dati } => {
@@ -52,7 +52,7 @@ export function Turni({ p, path, cc, dati }: { p: Nucleo; path: string; cc: Comb
         <Icona nome="list-ordered" /> Avvia i turni
       </button>
     );
-  // Un gruppo di nemici è fuori quando sono tutti a zero. Un personaggio a zero ha ancora il suo turno.
+  // Un gruppo di avversari è fuori combattimento quando tutti sono a zero; i personaggi giocanti mantengono il turno.
   const fuori = (nome: string) => {
     const c = cc.find((x) => x.nome === nome);
     return !!c && !pg.has(nome) && c.pf.length >= Number(c.quanti) && c.pf.every((x) => x === 0);

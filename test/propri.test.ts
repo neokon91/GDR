@@ -188,7 +188,7 @@ test(
   { skip: !existsSync(SRD) },
   () => {
     const { voci } = leggiRaccolta(readFileSync(SRD, "utf8"), SRD);
-    // Le rarità che un oggetto non può avere: «variabile», o nessuna.
+    // Rarità non ammesse per un oggetto: variabile o assente.
     const SENZA_RARITA = /variabile|artefatto|^oggetto meraviglioso,( ,|$)/;
     const diversi: string[] = [];
     let quante = 0;
@@ -206,7 +206,7 @@ test(
       }
       if (["Mostri", "Oggetti magici", "Equipaggiamento"].includes(v.genere)) {
         if (n.riga !== v.riga && !SENZA_RARITA.test(v.riga)) diversi.push(`${v.nome}: ${n.riga} ≠ ${v.riga}`);
-        // Un carro è un veicolo, anche se l'SRD lo tiene fra gli attrezzi.
+        // Un carro è un veicolo, anche se l'SRD lo classifica tra gli attrezzi.
         if (n.campi.genere !== v.campi.genere && n.campi.genere !== "veicolo")
           diversi.push(`${v.nome}: ${n.campi.genere} ≠ ${v.campi.genere}`);
       }

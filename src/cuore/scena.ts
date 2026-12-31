@@ -3,7 +3,7 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Pedina = {
   nome: string;
-  /** La nota del suo statblock. Vuoto, è una pedina senza numeri. */
+  /** Nota dello statblock; vuota per i token privi di statistiche. */
   path: string;
   pf: number | null;
   max: number | null;
@@ -41,7 +41,7 @@ export function leggiScena(json: string): Pedina[] {
   });
 }
 
-/** «Bandito: 2 a terra su 3», una riga per chi ha lo stesso nome. */
+/** Esempio: «Bandito: 2 a terra su 3», una riga per nome. */
 export function conta(pedine: Pedina[]): { nome: string; quanti: number; caduti: number; ferito: string }[] {
   const out = new Map<string, { nome: string; quanti: number; caduti: number; ferito: string }>();
   for (const p of pedine) {
@@ -55,8 +55,8 @@ export function conta(pedine: Pedina[]): { nome: string; quanti: number; caduti:
 }
 
 /**
- * La raccolta di Atlas con le impostazioni di un gioco. `null` se non c'è niente da fare: ha già un sistema o condizioni
- * sue, o è scritta in un modo che non conosciamo.
+ * Raccolta di Atlas con le impostazioni del gioco. `null` se la raccolta ha già un sistema o condizioni proprie, o se
+ * il formato non è riconosciuto.
  */
 export function conGioco(raccolta: string, impostazioni: Dati): string | null {
   let d: Dati;

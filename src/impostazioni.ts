@@ -17,7 +17,7 @@ export class Impostazioni extends PluginSettingTab {
   constructor(private p: Nucleo) {
     super(p.app, p);
   }
-  /** Dice se c'è una versione nuova e dove prenderla. Non scarica niente: un plugin non può aggiornarsi da solo. */
+  /** Verifica la disponibilità di una nuova versione. Il download è manuale. */
   private async cerca(): Promise<string | DocumentFragment> {
     const r = await requestUrl({ url: `https://api.github.com/repos/${REPO}/releases/latest`, throw: false }).catch(
       () => null,
@@ -51,9 +51,9 @@ export class Impostazioni extends PluginSettingTab {
   private async modifica(path: string | null) {
     if (path) new FinestraFile(this.p, path, await this.p.app.vault.adapter.read(path), () => this.ridisegna()).open();
   }
-  /** I file scritti da chi usa il vault. */
+  /** File di configurazione dell'utente. */
   private miei: string[] = [];
-  /** Leggerli richiede un attimo: l'elenco si completa quando arrivano, e solo se è cambiato. */
+  /** Lettura asincrona; la scheda è aggiornata solo se l'elenco è cambiato. */
   private async cercaMiei() {
     const ora = await this.p.config.mieiFile();
     if (ora.join() === this.miei.join()) return;
@@ -63,7 +63,7 @@ export class Impostazioni extends PluginSettingTab {
   private ridisegna() {
     this.update();
   }
-  /** Una riga fatta a mano: Obsidian ne conosce nome e descrizione, e così la trova anche la ricerca delle impostazioni. */
+  /** Impostazione con rendering personalizzato, inclusa nella ricerca di Obsidian. */
   private riga = (
     name: string,
     desc: string,
@@ -76,7 +76,7 @@ export class Impostazioni extends PluginSettingTab {
     render: (s: Setting) => void render(s),
   });
 
-  /** Obsidian lo chiama a ogni apertura, e una volta all'avvio per la ricerca. */
+  /** Invocato da Obsidian all'avvio, per la ricerca, e a ogni apertura. */
   getSettingDefinitions(): SettingDefinitionItem[] {
     void this.cercaMiei();
     const { p, riga } = this,
@@ -87,7 +87,7 @@ export class Impostazioni extends PluginSettingTab {
     return [
       riga("Nome del mondo", "", (s) =>
         s.addText((t) =>
-          // Alla fine, non a ogni lettera: anche la nota del mondo cambia nome.
+          // Aggiornamento a fine modifica, perché rinomina anche la nota del mondo.
           t.setValue(dati.mondo).inputEl.addEventListener("change", () => void p.rinominaMondo(t.getValue())),
         ),
       ),
@@ -101,7 +101,7 @@ export class Impostazioni extends PluginSettingTab {
             for (const m of config.moduli) d.addOption(m.id, m.nome);
             d.setValue(dati.soloMondo ? SOLO_MONDO : dati.gioco).onChange((v) => {
               p.scegliGioco(v);
-              // Anche le regole qui sotto sono di quel gioco.
+              // Le regole elencate di seguito dipendono dal gioco selezionato.
               void p.salva().then(() => this.ridisegna());
             });
           }),
@@ -230,7 +230,7 @@ export class Impostazioni extends PluginSettingTab {
                 )
                 .addButton((b) => b.setButtonText("Apri un file…").onClick(() => this.apriGioco())),
           ),
-          // Quello che si può cambiare del gioco scelto, se è uno di serie.
+          // Personalizzazioni disponibili per i giochi inclusi.
           riga(
             `Regole della casa per ${gioco}`,
             "Per usare regole modificate: contiene solo le differenze, il resto continua ad aggiornarsi.",

@@ -9,7 +9,7 @@ import { oggetto, testo, type Dati } from "../src/cuore/valori";
 
 const guai: string[] = [],
   r = leggiRegole(parse(readFileSync("dati/moduli/dnd55.yaml", "utf8")).regole, "", guai);
-/** I danni e il bonus dell'ultima azione. */
+/** Danni e bonus dell'ultima azione. */
 const colpo = (d: Dati) => {
   const t = testo(oggetto((d.azioni as Dati[]).at(-1)).testo),
     [, bonus, danni, n, dado, segno, k] = /\+(\d+),.*?(\d+) \((\d+)d(\d+)(?: ([+-]) (\d+))?\)/.exec(t)!;
@@ -41,7 +41,7 @@ test("da zero escono numeri che tornano fra loro, a ogni grado", () => {
         `${gs} ${forma}: ${d.pf}`,
       );
     }
-  // Quello che c'è già resta.
+  // I valori esistenti sono conservati.
   const sua = misura(r, "5", "robusta", { ca: 18, taglia: "grande" });
   assert.ok(!("ca" in sua) && !("taglia" in sua));
   assert.match(testo(sua.dadi_vita), /d10/);
@@ -76,7 +76,7 @@ test("un mostro sale o scende di grado tenendo le sue mosse", () => {
     (su.azioni as Dati[]).map((a) => a.nome),
     (s.azioni as Dati[]).map((a) => a.nome),
   );
-  // Nessun mostro del catalogo, se è già stato scaricato, esce rotto in nessuna direzione.
+  // Tutti i mostri del catalogo, se disponibile, sono convertibili in entrambe le direzioni.
   const CATALOGO = "dist/vault/_gdr/contenuti/srd-521-it.json",
     voci = existsSync(CATALOGO) ? leggiRaccolta(readFileSync(CATALOGO, "utf8"), "srd").voci : [];
   for (const v of voci.filter((x) => x.gioco.gs && x.gioco.pf))

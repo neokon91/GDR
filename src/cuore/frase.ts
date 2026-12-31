@@ -4,7 +4,7 @@
  */
 import type { Verso } from "./modello";
 
-/** Le parole dette prima del nome, e i rapporti che possono voler dire: vale il primo che fra le due note esiste. */
+/** Espressioni che precedono il nome e relazioni corrispondenti, in ordine di priorità. */
 const DETTI: [string, string[]][] = [
   // Il soggetto è il nome citato: «la guida [[X]]», «vi comanda [[X]]».
   ["(?:la|lo|li|le|vi|ci|chi) (?:guida|comanda|governa|dirige|regge)", ["-guida", "-controlla"]],
@@ -19,10 +19,10 @@ const DETTI: [string, string[]][] = [
   ["(?:creat|fondat|fatt|costruit|forgiat|scritt)[oaie] da\\p{L}*", ["-ha_creato"]],
   ["(?:ripescat|trovat|rubat|portat)[oaie] da\\p{L}*", ["-possiede", "-cerca"]],
   ["(?:la|lo|li|le) (?:teme|temono|venera|venerano)(?: a\\p{L}*| in)?", ["-venera"]],
-  // «Pesatore capo della Compagnia» ne fa parte: non la guida.
+  // «Pesatore capo della Compagnia» indica appartenenza, non comando.
   ["\\p{L}{4,} capo de\\p{L}*", ["fa_parte_di"]],
   ["(?:causat|provocat|scatenat)[oaie] da\\p{L}*", ["-causa"]],
-  // Il soggetto è questa nota.
+  // Il soggetto è la nota corrente.
   [
     "guida|comanda|dirige|capitan[oa] de\\p{L}*|a?\\s?capo de\\p{L}*|governa(?:tore|trice de\\p{L}*| de\\p{L}*)?",
     ["guida", "controlla"],
@@ -52,13 +52,13 @@ const DETTI: [string, string[]][] = [
   ["(?:rifugio|covo|base|sede|quartier generale) de\\p{L}*", ["-ha_sede_in", "-si_trova_in"]],
   ["(?:affond|distrus|distrugg|colp|bruci|travol)\\p{L}*", ["coinvolge", "colpisce", "causa"]],
   ["abitano|abita|(?:vive|vivono|crescono?)[^,]{0,40} (?:in|ne|su|de)\\p{L}*", ["si_trova_in"]],
-  // Per ultima la preposizione sola: «a [[Porto Lungo]]» dice dove.
+  // La sola preposizione di luogo ha la priorità più bassa: «a [[Porto Lungo]]».
   [
     "a|ad|in|ne\\p{L}{1,4}|al|allo|alla|alle|ai|agli|all|sul|sull|sulla|sugli|sulle|sotto|sopra|presso|attorno a\\p{L}*",
     ["si_trova_in", "ha_sede_in", "coinvolge", "racconta_di"],
   ],
 ];
-// Fra il detto e il nome può restare un articolo, un aggettivo o un'apposizione breve.
+// Parole ammesse tra l'espressione e il nome: articolo, aggettivo, breve apposizione.
 const REGOLE = DETTI.map(
   ([detto, rapporti], i) =>
     [
@@ -71,7 +71,7 @@ const REGOLE = DETTI.map(
 );
 const LINK = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
 
-/** Le parole prima di ogni nome citato, dentro la sua frase. In un elenco il secondo nome ha le parole del primo. */
+/** Testo che precede ogni nome citato nella stessa frase. Negli elenchi vale per tutti i nomi. */
 export function primaDi(testo: string): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const frase of testo
@@ -90,7 +90,7 @@ export function primaDi(testo: string): Map<string, string[]> {
   }
   return out;
 }
-/** Il rapporto che quelle parole suggeriscono fra i possibili, se ce n'è uno. */
+/** Relazione suggerita tra quelle possibili, se presente. */
 export function suggerito(detti: string[], versi: Verso[]): Verso | null {
   for (const [re, rapporti] of REGOLE)
     for (const d of detti)

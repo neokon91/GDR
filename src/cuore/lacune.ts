@@ -5,17 +5,17 @@ import { INDIZI, leggiRighe } from "./meccaniche";
 import { inCorso, prossimo, type Orologio } from "./tempo";
 import { pieno, testo, type Dati } from "./valori";
 
-/** Una nota coi suoi legami: di ognuno, quale relazione è, da che lato, e di che tipo è l'altra nota. */
+/** Nota con le relazioni: identificatore, direzione e tipo della nota collegata. */
 export type Guardata = {
   tipo: string;
   fm: Dati;
   orologio: Orologio | null;
   legami: { id: string; inversa: boolean; tipo: string }[];
-  /** Quanti indizi cita una frase: un link a una persona non è un indizio. */
+  /** Numero di indizi citati; i collegamenti ad altri tipi sono esclusi. */
   indizi: (testo: string) => number;
-  /** Il gioco scelto ha dei valori per questo tipo, e qui non ce n'è nessuno. */
+  /** Il gioco definisce valori per il tipo, ma la nota ne è priva. */
   senzaNumeri?: boolean;
-  /** In un'avventura, le scene a cui non porta niente. */
+  /** Scene dell'avventura prive di accesso. */
   isolate?: number;
 };
 const ABITATI = ["insediamento", "quartiere", "edificio", "dungeon", "rovina"];
@@ -48,7 +48,7 @@ const REGOLE: Regola[] = [
   ],
   [
     "Indagini con meno di tre indizi",
-    // Con le rivelazioni si conta per ognuna; se la soluzione si decide giocando, gli indizi non puntano a niente.
+    // Gli indizi sono contati per ogni rivelazione; con soluzione aperta il controllo non si applica.
     (n) =>
       !leggiRighe(n.fm.rivelazioni).length &&
       n.fm.aperto !== true &&
@@ -89,11 +89,11 @@ const REGOLE: Regola[] = [
   ],
 ];
 
-/** Un regno venuto dalla mappa e ancora lontano dal gioco non ha niente che manchi: ci si pensa quando ci si arriva. */
+/** Esclude i regni importati non ancora coinvolti nel gioco. */
 const IN_GIOCO = ["personaggio", "creatura", "missione", "avventura", "evento", "segreto", "sessione"];
 const lontana = (n: Guardata) => pieno(n.fm.azgaar) && !n.legami.some((l) => IN_GIOCO.includes(l.tipo));
 
-/** Per ogni regola, le note a cui manca qualcosa. Una nota compare una volta sola, sotto la mancanza più urgente. */
+/** Note incomplete per ogni regola. Ogni nota compare una sola volta, sotto la mancanza più rilevante. */
 export function lacune<T extends Guardata>(note: T[]): { titolo: string; note: T[] }[] {
   const viste = new Set<T>();
   return REGOLE.map(([titolo, manca]) => {

@@ -32,7 +32,7 @@ test("quello che riguarda il gruppo si scrive nella campagna, e da lì si legge"
   const note = delleNote(fm, SCALA, (l) => l || null);
   assert.deepEqual(note.get("Ilda"), { verso_di_voi: "ostile", confidenza: 2, svelata: true });
   assert.deepEqual(note.get("Fiala"), { svelato: true });
-  // Rimuoviendo tutto non resta niente nella nota.
+  // La rimozione di tutti i valori elimina la proprietà.
   scrivi("Ilda", "verso_di_voi", null);
   scrivi("Ilda", "confidenza", null);
   scrivi("Ilda", "svelata", false);

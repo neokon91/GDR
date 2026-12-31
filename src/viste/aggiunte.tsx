@@ -8,12 +8,12 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
 
-/** «li seguono» -> «Li seguono.» */
+/** Converte in frase: «li seguono» diventa «Li seguono.» */
 const frase = (t: string) => t.replace(/^\p{Ll}/u, (x) => x.toUpperCase()) + (/[.!?…]$/.test(t) ? "" : ".");
-/** Fin qui stanno in fila come caselle; oltre, un numero. */
+/** Numero massimo di valori rappresentati come caselle. */
 const CASELLE = 12;
 
-/** Quali valgono a questo tavolo. Chiuso, dice solo quali sono accese. */
+/** Selezione delle regole attive; quando chiusa mostra solo quelle in uso. */
 export function RegoleAlTavolo({ p }: { p: Nucleo }) {
   const [aperte, setAperte] = useState(false);
   const accese = p.aggiunte.accese();
@@ -126,7 +126,7 @@ function Numero({ nome, valore, metti }: { nome: string; valore: number; metti: 
   );
 }
 
-/** Le tracce di una nota: chi gioca ha le sue, la campagna quelle di tutti. */
+/** Tracce di una nota: individuali per i personaggi, comuni per la campagna. */
 export function Tracce({ p, nota }: { p: Nucleo; nota: Nota }) {
   const sue =
     nota.fm.genere === "giocante"
@@ -144,7 +144,7 @@ export function Tracce({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Al tavolo, tutti insieme. */
+/** Tracce di tutto il gruppo. */
 export function TracceDelGruppo({ p }: { p: Nucleo }) {
   const gruppo = p.aggiunte.tracce("giocante").length ? p.indice.gruppo() : [],
     dove = p.aggiunte.tracce("gruppo").length ? p.cassa.dove() : null;
@@ -162,7 +162,7 @@ export function TracceDelGruppo({ p }: { p: Nucleo }) {
   );
 }
 
-/** Le domande da farsi prima di alzarsi: i sì restano scritti nella sessione. */
+/** Domande di fine sessione. Le risposte affermative sono registrate nella sessione. */
 export function Bilancio({ p, path, dati }: { p: Nucleo; path: string; dati: Record<string, unknown> }) {
   const con = p.aggiunte.accese().filter((a) => a.domande.length),
     si = lista(dati.si).map(testo);

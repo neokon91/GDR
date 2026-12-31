@@ -18,12 +18,12 @@ test("la completezza conta quello che la scheda chiede, e niente altro", () => {
     [],
   );
   assert.equal(quanto(tappe(f, piena, { legami: 1, lettere: 50 })), 100);
-  // Un campo raro in più non cambia il conto.
+  // Un campo facoltativo non modifica il conteggio.
   assert.equal(
     quanto(tappe(f, { ...piena, colpo: "x" }, { legami: 0, lettere: 50 })),
     quanto(tappe(f, piena, { legami: 0, lettere: 50 })),
   );
-  // Un valore solo non è ancora un profilo.
+  // Un solo asse non costituisce un profilo.
   assert.ok(tappe(f, { durezza: 4 }, { legami: 0, lettere: 0 }).some((t) => t.id === "@profilo" && !t.fatta));
 });
 

@@ -8,11 +8,11 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const VISTA_GESTIONE = "gdr-gestione";
-/** `citate`: cita nel testo una nota con cui potrebbe avere un legame, e non ce l'ha. */
+/** `citate`: note citate nel testo con una relazione possibile ma assente. */
 export type Stato = { nota: Nota; tappe: Tappa[]; quanto: number; citate: boolean };
-/** Si creano e si seguono da un'altra parte: la sessione, le tabelle. */
+/** Tipi gestiti da funzioni dedicate: sessioni e tabelle. */
 const ALTROVE: IdTipo[] = ["mondo", "campagna", "sessione", "tabella"];
-/** Che cosa mostra l'elenco: un tipo, tutte le note, un controllo, le note nominate e mai create, le date da verificare. */
+/** Contenuto dell'elenco: tipo, tutte le note, controllo, note mancanti o date da verificare. */
 export type Scelta =
   | { che: "tutte" }
   | { che: "tipo"; id: IdTipo }
@@ -22,18 +22,18 @@ export type Scelta =
   | { che: "copie" }
   | { che: "rotte" }
   | { che: "date" }
-  /** Un filtro salvato; senza nome, quello che si sta componendo. */
+  /** Filtro salvato; senza nome, quello in composizione. */
   | { che: "filtro"; nome: string };
 
 export class Gestione {
-  /** Quello che si stava guardando, finché Obsidian è acceso. */
+  /** Stato della vista, conservato fino alla chiusura di Obsidian. */
   scelta: Scelta = { che: "tutte" };
   nota = "";
-  /** Il filtro che si sta componendo, per nome di quello da cui si è partiti. */
+  /** Filtro in composizione, indicizzato per nome di quello di partenza. */
   bozze = new Map<string, Filtro>();
-  /** Quante volte ci si è arrivati da fuori con una scelta già fatta: la vista ci si porta. */
+  /** Contatore delle aperture con una selezione predefinita, usato per spostare la vista. */
   arrivi = 0;
-  /** L'oggetto cambia a ogni lettura dell'indice: quando non c'è più, il calcolo se ne va con lui. */
+  /** Cache associata all'oggetto dell'indice e rilasciata con esso. */
   private stati = new WeakMap<Nota, Stato>();
   constructor(private p: Nucleo) {}
 
@@ -54,7 +54,7 @@ export class Gestione {
     this.stati.set(nota, stato);
     return stato;
   }
-  /** Le note che si gestiscono qui, senza quelle di un'altra campagna. */
+  /** Note gestite nella vista, escluse quelle di altre campagne. */
   tutte(): Stato[] {
     const buoni = new Set(this.tipi().map((t) => t.id));
     return this.p.indice
@@ -62,7 +62,7 @@ export class Gestione {
       .filter((n) => buoni.has(n.tipo) && !n.altrui)
       .map((n) => this.di(n));
   }
-  /** Quelle da finire: chi è morto o concluso non aspetta più niente. */
+  /** Note da completare, escluse quelle in uno stato definitivo. */
   daFinire = (s: Stato): boolean => s.quanto < 100 && !nonCePiu(s.nota.fm.stato);
 
   async apri(scelta?: Scelta, nota = "") {

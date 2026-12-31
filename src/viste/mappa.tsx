@@ -7,7 +7,7 @@ import { destinazione, eImmagine } from "../cuore/modello";
 import { leggiSegnaposti, type Segnaposto } from "../cuore/segnaposti";
 import { Icona, Md } from "./comuni";
 
-/** Che cosa mostra una mappa: con quale plugin, e che cosa dire se non c'è. */
+/** Plugin richiesto da ogni formato e messaggio in sua assenza. */
 function comeMappa(p: Nucleo, f: TFile): { md: string } | { manca: string } | { scena: TFile } {
   const acceso = (id: string) => p.acceso(id);
   if (f.extension === "atlasmap") return acceso("atlas-vtt") ? { md: `![[${f.path}]]` } : { scena: f };
@@ -19,7 +19,7 @@ function comeMappa(p: Nucleo, f: TFile): { md: string } | { manca: string } | { 
 }
 
 type Ferma = { sfondo: TFile; segnaposti: Segnaposto[] };
-/** L'immagine di una scena, quando Atlas non c'è. `undefined` finché legge, `null` se non ci riesce. */
+/** Immagine di una scena, in assenza di Atlas. `undefined` durante la lettura, `null` in caso di errore. */
 function useScena(p: Nucleo, f: TFile | null): Ferma | null | undefined {
   const [letta, setLetta] = useState<Ferma | null>();
   useEffect(() => {
@@ -35,7 +35,7 @@ function useScena(p: Nucleo, f: TFile | null): Ferma | null | undefined {
   return letta;
 }
 
-/** La mappa di Atlas da guardare e basta: l'immagine coi suoi segnaposti, e un tocco apre il luogo. */
+/** Anteprima della mappa di Atlas con i segnaposti, collegati ai rispettivi luoghi. */
 function MappaFerma({ p, sfondo, segnaposti }: Ferma & { p: Nucleo }) {
   const [misura, setMisura] = useState<{ l: number; a: number } | null>(null);
   return (
@@ -79,9 +79,9 @@ export function Mappa({ p, path }: { p: Nucleo; path: string }) {
     f = dove ? p.app.metadataCache.getFirstLinkpathDest(dove, path) : null,
     come = f && comeMappa(p, f),
     ferma = useScena(p, come && "scena" in come ? come.scena : null);
-  // Della pianta di una città si vede il disegno, che si può toccare; la sua scena si apre in Atlas.
+  // Per le città è mostrata la pianta interattiva; la scena si apre in Atlas.
   if (!nota || !dove || (f?.extension === "atlasmap" && leggiCitta(nota.fm))) return null;
-  // Senza Atlas la scena non si apre: si apre la sua immagine, dove si può ingrandire.
+  // In assenza di Atlas apre l'immagine della scena.
   const daAprire = come && "scena" in come ? ferma?.sfondo : f;
   return (
     <div class="gdr-mappa">

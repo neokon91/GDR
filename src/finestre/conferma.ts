@@ -1,7 +1,7 @@
 /** @file Finestra di conferma. */
 import { Modal, type App } from "obsidian";
 
-/** Una domanda con una sola conferma. */
+/** Richiesta di conferma. */
 export class Conferma extends Modal {
   constructor(
     app: App,
@@ -9,7 +9,7 @@ export class Conferma extends Modal {
     private righe: string[],
     private si: string,
     private fatto: () => void,
-    /** Un'altra strada, al posto di «Annulla». */
+    /** Azione alternativa al posto di «Annulla». */
     private oppure: [string, () => void] | null = null,
   ) {
     super(app);

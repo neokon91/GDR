@@ -4,11 +4,11 @@ import { elenco, metri, parole, prosa } from "./fonte.mjs";
 const tutti = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 const dadi = (d) =>
   [d.numero_dadi && `${d.numero_dadi}${d.dado}`, typeof d.bonus === "number" && d.bonus].filter(Boolean).join("+");
-/** Che cosa si tira lanciandolo, dalla prima delle sue attività che chiede un tiro. Il resto si legge nel testo. */
+/** Tiro principale, dalla prima attività che ne prevede uno. Il resto è nel testo. */
 function lancio(s) {
   const a = tutti(s.attivita).find((x) => ["attacco", "tiro-salvezza", "cura"].includes(x.tipo));
   if (!a) return undefined;
-  // Un attacco seguito da un tiro salvezza, come il coltello che esplode.
+  // Attacco seguito da un tiro salvezza.
   const poi = a.tipo === "attacco" && s.attivita.find((x) => x.tipo === "tiro-salvezza" && !x.innesco);
   const cura = typeof a.cura === "object" ? a.cura : null,
     danni = cura
@@ -16,7 +16,7 @@ function lancio(s) {
       : [a, ...(poi ? [poi] : [])]
           .flatMap((x) => tutti(x.colpito ?? x.fallimento))
           .flatMap((x) => (x.danno && !x.innesco ? [x.danno] : [])),
-    // «I danni aumentano di 1d6 per ogni slot…», «quando l'incantatore raggiunge il 5º livello».
+    // Formati: «I danni aumentano di 1d6 per ogni slot…», «quando l'incantatore raggiunge il 5º livello».
     piu = /aumenta(?:no)? di (\d+d\d+|\d+) per ogni slot/.exec(s.a_livelli_superiori ?? "")?.[1],
     cresce = !s.livello && /aumentano di \d+d\d+/.test(s.a_livelli_superiori ?? "");
   const out = {
@@ -32,7 +32,7 @@ function lancio(s) {
     mod: danni.some((d) => d.bonus?.caratteristica) || undefined,
     volte: a.attacco?.ripetizioni,
     piu,
-    // «Un raggio aggiuntivo per ogni slot», «due raggi al 5º livello».
+    // Formati: «Un raggio aggiuntivo per ogni slot», «due raggi al 5º livello».
     raggi: /raggio aggiuntivo per ogni slot/.test(s.a_livelli_superiori ?? "")
       ? "slot"
       : /due raggi al 5º livello/.test(s.a_livelli_superiori ?? "")

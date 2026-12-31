@@ -1,6 +1,7 @@
-# IL CARATTERE: per ogni campo della scheda di un personaggio, da che cosa si pesca. Vale per i giocanti e per i PNG, in ogni
-# gioco. Le frasi vanno bene per un uomo e per una donna. `{personaggio}`, `{luogo}`, `{fazione}` e `{nome}` pescano dal mondo.
-# Una nota Tabella che si chiama come `tabella` prende il posto di queste voci.
+# CARATTERE. Suggerimenti per i campi caratteriali di personaggi giocanti e non giocanti, indipendenti dal gioco.
+# Le frasi sono neutre rispetto al genere.
+# Segnaposti sostituiti con elementi del mondo: `{personaggio}`, `{luogo}`, `{fazione}`, `{nome}`.
+# Una nota Tabella con il nome indicato in `tabella` sostituisce l'elenco.
 crede:
   tabella: Credenze
   voci:

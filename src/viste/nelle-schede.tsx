@@ -9,12 +9,12 @@ import { Bottino, Spartisci } from "./bottino";
 import { Icona, LinkNota, Sezione, useMondo } from "./comuni";
 import { PossonoSalire } from "./livello";
 
-/** Chiudendo: esperienza, monete e punti guadagnati stasera, tutti insieme; poi gli oggetti che non sono di nessuno. */
+/** Assegnazione di esperienza, monete e punti a tutto il gruppo, poi degli oggetti rimasti. */
 export function NelleSchede({ p, nota, dati }: { p: Nucleo; nota: Nota; dati: Dati }) {
   const giro = useMondo(p),
     gruppo = p.indice.gruppo();
   const [g, setG] = useState<Guadagni | null>(null),
-    // Finché non si tocca niente, lo dicono i «Giocatori presenti» qui sopra.
+    // Le presenze iniziali derivano da «Giocatori presenti».
     [scelti, setScelti] = useState<string[] | null>(null),
     [altri, setAltri] = useState(""),
     [via, setVia] = useState(false);
@@ -30,7 +30,7 @@ export function NelleSchede({ p, nota, dati }: { p: Nucleo; nota: Nota; dati: Da
     pe = conta ? p.chiusure.aTesta(g, chi.length, inPiu) : 0,
     dato = lista(dati.dato).map(testo).filter(Boolean);
   const qualcosa = pe > 0 || g.monete.length + g.punti.length > 0;
-  // Un gioco senza punti esperienza, e niente da dare: la sezione non serve.
+  // Omesso se non ci sono ricompense da assegnare.
   if (!conta && !qualcosa && !dato.length && !g.oggetti.length) return null;
   return (
     <Sezione p={p} titolo="Ricompense della sessione">

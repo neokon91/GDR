@@ -21,7 +21,7 @@ test("il bottino scritto come si parla diventa un pezzo per volta", () => {
   assert.deepEqual(nomi("100 mo e la barca di Nereo"), ["100 mo", "Barca di Nereo"]);
   assert.deepEqual(nomi("30 monete d'oro e gioielli"), ["30 mo", "Gioielli"]);
   assert.deepEqual(nomi(""), []);
-  // Una pietra «da 50 mo» è una pietra.
+  // Una gemma «da 50 mo» è un oggetto e non una somma.
   assert.equal(pezziDiBottino("una gemma da 50 mo")[0]!.monete, undefined);
 });
 test("le monete si dividono, e il resto si dice", () => {

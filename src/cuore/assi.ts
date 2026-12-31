@@ -5,18 +5,21 @@
 import type { Campo } from "./modello";
 import { numero, type Dati } from "./valori";
 
-/** Un valore a caso: il centro esce più spesso, i poli di rado. Con un `attorno`, resta vicino a quello. */
+/** Valore casuale con distribuzione centrata. Con `attorno`, resta vicino al valore indicato. */
 export const tiraAsse = (caso: () => number = Math.random, attorno?: number): number => {
   const x = 1 + Math.floor(caso() * 3) + Math.floor(caso() * 3);
   return attorno === undefined ? x : Math.min(5, Math.max(1, Math.round((x + 2 * attorno) / 3)));
 };
 
-/** `[durezza>3] brucia ciò che non può comprare`: esce solo per chi, su quell'asse, sta da quella parte. */
+/** Sintassi della condizione: `[durezza>3] testo`. */
 const SE = /^\[([a-z_]+)\s*([<>])\s*([1-5])\]\s*/;
 export const senzaCondizione = (voce: string): string => voce.replace(SE, "");
-/** Quanto pesa una voce scelta dal profilo, rispetto a una che va bene per chiunque. */
+/** Peso delle voci selezionate dal profilo rispetto a quelle generiche. */
 const PESO = 3;
-/** Le voci che vanno bene per questo profilo. Un asse non scelto non esclude niente; uno che per questa nota non ha senso, sì. */
+/**
+ * Filtra le voci compatibili con il profilo. Un asse privo di valore non esclude voci; un asse non pertinente alla nota
+ * le esclude.
+ */
 export function adatte(voci: string[], profilo: Dati): string[] {
   const buone = voci.flatMap((v) => {
     const m = SE.exec(v);
@@ -30,7 +33,7 @@ export function adatte(voci: string[], profilo: Dati): string[] {
   return buone.length ? buone : voci.map(senzaCondizione);
 }
 
-/** Due profili a confronto: su quali assi si scontrano, e su quali stanno decisamente dalla stessa parte. */
+/** Confronto tra due profili: assi in contrasto e assi con la stessa tendenza marcata. */
 export function confronta(assi: Campo[], a: Dati, b: Dati): { attriti: Campo[]; affinita: Campo[] } {
   const valori = assi.flatMap((c) => {
     const [x, y] = [numero(a[c.chiave]), numero(b[c.chiave])];
@@ -45,7 +48,7 @@ export function confronta(assi: Campo[], a: Dati, b: Dati): { attriti: Campo[]; 
   };
 }
 
-/** Che cosa farebbe: un d6 contro la sua posizione fra i due poli. Più è vicino a un polo, più di rado lo tradisce. */
+/** Comportamento probabile: d6 confrontato con la posizione sull'asse. I valori estremi sono più prevedibili. */
 export function farebbe(c: Campo, valore: number, d6: number): string {
   return d6 <= valore ? c.poli[1]! : c.poli[0]!;
 }

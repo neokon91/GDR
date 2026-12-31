@@ -106,7 +106,7 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
 }
 
 const QUANTI = 3;
-/** Un elenco intero in una volta: copiato da un documento, o preso da quelli pronti. */
+/** Inserimento di un elenco completo, da testo o da quelli predefiniti. */
 function Incolla({ p, path, vuota }: { p: Nucleo; path: string; vuota: boolean }) {
   const [aperto, setAperto] = useState(false),
     [t, setT] = useState("");

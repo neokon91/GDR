@@ -19,7 +19,7 @@ test("tabelle: pesi, dadi dentro la voce, rimandi che non girano in tondo", () =
   assert.equal(tiraTabella({ corpo: "[[C]]" }, { altra, caso })!.testo, "oro");
   assert.ok(tiraTabella({ corpo: "[[A]]" }, { altra, caso }));
   assert.equal(tiraTabella({ corpo: "[[Manca]]" }, { caso })!.testo, "[[Manca]]");
-  // In mezzo a una frase, anche attraverso un'altra tabella: così se ne fa un generatore.
+  // Riferimenti interni a una frase, anche tramite un'altra tabella.
   assert.equal(
     tiraTabella({ corpo: "Trovate {[[D]]}, e {[[Manca]]}" }, { altra, caso })!.testo,
     "Trovate una spada oro, e {[[Manca]]}",
@@ -42,7 +42,7 @@ test("i numeri scritti valgono come nei manuali, col dado della tabella", () => 
     leggiTabella("1. Sale\n2. Pepe").map((r) => r.testo),
     ["Sale", "Pepe"],
   );
-  // Quantità, non numeri di riga; e un elenco fuori ordine resta com'è scritto.
+  // Le quantità non sono interpretate come intervalli e gli elenchi non ordinati restano invariati.
   assert.deepEqual(
     leggiTabella("2 lupi\n3 orsi").map((r) => [r.testo, r.a]),
     [
@@ -53,7 +53,7 @@ test("i numeri scritti valgono come nei manuali, col dado della tabella", () => 
   assert.equal(leggiTabella("5. Sale\n2. Pepe")[0]!.testo, "5. Sale");
   const con = (n: number) => tiraTabella({ corpo, dado: "1d10" }, { caso: () => n })!;
   assert.deepEqual([con(0).testo, con(0.45).testo, con(0.99).testo], ["Niente", "Un lupo", "Il drago"]);
-  // Un dado che va oltre l'ultima voce si ferma lì, uno che resta sotto parte dalla prima.
+  // Un tiro oltre l'ultima voce usa l'ultima; uno inferiore alla prima usa la prima.
   assert.equal(tiraTabella({ corpo, dado: "2d10+20" }, { caso: () => 0.99 })!.testo, "Il drago");
   assert.equal(tiraTabella({ corpo: "2-6 A\n7-12 B", dado: "2d6" }, { caso: () => 0 })!.testo, "A");
   assert.equal(tiraTabella({ corpo: "2-6 A\n7-12 B" }, { caso: () => 0 })!.testo, "A");

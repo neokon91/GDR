@@ -60,7 +60,7 @@ test("le proposte: le più urgenti, senza ripetere quello che c'è già", () => 
     scegliProposte(tutte, { note: new Set([b]), scene: ["Arriva"] }).map((x) => x.peso),
     [1],
   );
-  // Le scene pronte di una missione stanno accanto alla missione, e una già presa non torna.
+  // Le scene pronte accompagnano la missione e quelle già inserite non sono riproposte.
   const pronte = [
     { nota: a, perche: "", scena: "", peso: 7 },
     { nota: a, perche: "", scena: "Crolla", pronta: "Crolla", peso: 6 },

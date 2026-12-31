@@ -93,7 +93,7 @@ function UnaProva({ p, path, x }: { p: Nucleo; path: string; x: ProvaLunga }) {
   );
 }
 
-/** Torce, rituali, porte che si chiudono: minuti veri, non di gioco. */
+/** Conti alla rovescia in tempo reale. */
 export function TempoVero({ p }: { p: Nucleo }) {
   const tutti = p.tempoReale.tutti(),
     vanno = tutti.some((r) => r.fino !== null),

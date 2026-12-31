@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
 
-/** Una campagna nuova: nome, frase, che giorno è. La prima volta si chiede anche di chi è quello che si è già giocato. */
+/** Nuova campagna: nome, descrizione e data. Alla prima creazione è richiesta l'attribuzione dei dati già presenti. */
 export class FinestraCampagna extends Modal {
   constructor(
     private p: Nucleo,

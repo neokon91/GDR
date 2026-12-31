@@ -5,13 +5,13 @@
 import { parseDocument, type Document } from "yaml";
 import { oggetto, type Dati } from "./valori";
 
-/** Il fence si chiude solo con tre apici a inizio riga, da soli: un testo che li contiene non lo spezza. */
+/** Il blocco termina solo con tre apici isolati a inizio riga. */
 const fence = (tipo: string) => new RegExp("^```gdr-" + tipo + "[^\\n]*\\n([\\s\\S]*?)^```[ \\t]*$", "m");
 
-/** Il testo dentro il blocco, così com'è. */
+/** Contenuto del blocco, non elaborato. */
 export const corpoBlocco = (nota: string, tipo: string): string | null => fence(tipo).exec(nota)?.[1] ?? null;
 
-/** I dati di un blocco. Lancia un errore leggibile se lo YAML è sbagliato. */
+/** Dati di un blocco. Genera un errore descrittivo se lo YAML non è valido. */
 export function leggiCorpo(corpo: string): Dati {
   const doc = parseDocument(corpo);
   const primo = doc.errors[0];
@@ -19,7 +19,7 @@ export function leggiCorpo(corpo: string): Dati {
   return oggetto(doc.toJS());
 }
 
-/** La riga della nota dove le proprietà sono scritte male; 0 se vanno bene, o se non ce ne sono. */
+/** Riga dell'errore nelle proprietà; 0 se sono valide o assenti. */
 export function proprietaRotte(nota: string): number {
   const m = /^---\r?\n([\s\S]*?)^---[ \t]*$/m.exec(nota);
   if (!m || m.index) return 0;
@@ -32,7 +32,7 @@ export function leggiBlocco(nota: string, tipo: string): Dati | null {
   return corpo === null ? null : leggiCorpo(corpo);
 }
 
-/** Lo stesso, per chi raccoglie da molte note: un blocco rotto o che manca non ha niente da dire. Che è rotto lo dice lui, nella sua nota. */
+/** Variante senza eccezioni, per la lettura di più note: un blocco assente o non valido equivale a un blocco vuoto. */
 export function bloccoSano(nota: string, tipo: string): Dati {
   try {
     return leggiBlocco(nota, tipo) ?? {};
@@ -41,7 +41,7 @@ export function bloccoSano(nota: string, tipo: string): Dati {
   }
 }
 
-/** Cambia il blocco `tipo` con `fn`. Se manca, o se il suo YAML è rotto, la nota torna identica. */
+/** Modifica il blocco `tipo` con `fn`. Se è assente o non valido, la nota resta invariata. */
 export function scriviBlocco(nota: string, tipo: string, fn: (doc: Document) => void): string {
   const m = fence(tipo).exec(nota);
   if (!m) return nota;
@@ -56,14 +56,14 @@ export function scriviBlocco(nota: string, tipo: string, fn: (doc: Document) => 
   );
 }
 
-/** Aggiunge una voce a una lista del blocco, creandola se manca o è vuota. */
+/** Aggiunge una voce a un elenco del blocco, creandolo se necessario. */
 export function aggiungi(doc: Document, chiave: string, valore: unknown): void {
   const gia = oggetto(doc.toJS())[chiave];
   if (Array.isArray(gia) && gia.length) doc.addIn([chiave], doc.createNode(valore));
   else doc.set(chiave, doc.createNode([valore]));
 }
 
-/** Riscrive la riga numero `i` del blocco; vuota, la toglie. Se nel frattempo è cambiata, la nota resta com'è. */
+/** Sostituisce la riga `i` del blocco, o la rimuove se vuota. Se il contenuto è cambiato, la nota resta invariata. */
 export function cambiaRiga(nota: string, tipo: string, i: number, prima: string, nuova: string): string {
   const corpo = corpoBlocco(nota, tipo);
   const righe = corpo?.split("\n") ?? [];
@@ -79,7 +79,7 @@ export function cambiaRiga(nota: string, tipo: string, i: number, prima: string,
   return nota.slice(0, inizio) + righe.join("\n") + nota.slice(inizio + corpo.length);
 }
 
-/** Aggiunge una riga di testo in fondo al blocco. */
+/** Aggiunge una riga in fondo al blocco. */
 export function aggiungiRiga(nota: string, tipo: string, riga: string): string {
   const m = fence(tipo).exec(nota);
   if (!m) return nota;

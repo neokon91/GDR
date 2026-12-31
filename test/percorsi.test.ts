@@ -14,7 +14,7 @@ test("fiumi e strade si leggono, si riscrivono e si correggono a mano", () => {
   const y = 'terreno: ["pppp", "pppp", "pppa"]\nfiumi: ["0101 0102 0103"]\nvie: ["0101 0401", "9999 0101"]\n',
     g = leggi(y);
   assert.deepEqual(g.fiumi, [["0101", "0102", "0103"]]);
-  // Scritta coi soli estremi, si riempie; quello che sta fuori non conta.
+  // Un tratto definito dagli estremi è completato; gli esagoni esterni sono ignorati.
   assert.equal(g.vie.length, 1);
   assert.ok(continua(g.vie[0]!));
   const d = parseDocument(y);
@@ -50,7 +50,7 @@ test("il mare lascia sempre della terra, e i fiumi scendono fino in fondo", () =
         assert.ok(!f.slice(0, -1).some((i) => t.get(i) === "a"), "un fiume non attraversa il mare");
       }
     }
-  // Dove il bosco arriva all'acqua resta bosco: capita, ma di rado.
+  // Sono ammessi pochi esagoni di bosco adiacenti all'acqua.
   assert.ok(coste > 80, String(coste));
   assert.ok(![...inventa(vuota(14, 12), "temperato", 3).values()].includes("a"));
 });
@@ -64,7 +64,7 @@ test("le strade uniscono i luoghi per terra, e chi viaggia le segue quando fa pr
     con = viaggio({ ...g, vie: [["0101", "0201", "0301", "0401", "0501"]] }, "0101", "0501", "normale", massimo);
   assert.equal(senzaVie.via.length, 4);
   assert.ok(con.ore < senzaVie.ore);
-  // Due isole non hanno strade fra loro.
+  // Due isole non sono collegate da strade.
   const isole = leggi('terreno: ["paap", "paap"]');
   assert.deepEqual(strade(isole, ["0101", "0401"]), []);
   assert.deepEqual(
@@ -94,6 +94,6 @@ test("la nebbia di Atlas si apre dove il gruppo è stato, e quella del master re
   const dopo = conNebbia(nata, new Map([["0102", p]]), 200);
   assert.deepEqual(Object.keys(fog(dopo)), ["fog_mia", "fog_gdr_tutto", "fog_gdr_0102"]);
   assert.ok(fog(dopo).fog_gdr_0102.timestamp > 200 && fog(dopo).fog_gdr_0102.isErasing);
-  // Tolta dal master, non torna.
+  // La nebbia rimossa dal master non è ripristinata.
   assert.equal(conNebbia(vuoto, new Map([["0101", p]]), 300), vuoto);
 });

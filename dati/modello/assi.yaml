@@ -1,16 +1,18 @@
-# GLI ASSI: scale da 1 a 5 fra due poli opposti, con un'etichetta per ogni valore. Nella nota si scrive il numero. Come i
-# campi, un asse si definisce una volta sola e vuol dire la stessa cosa ovunque; un tipo può cambiarne le parole.
-# Sono del master: non vanno nel sito dei giocatori, a meno di `segreto: false`. Anche una scelta può avere due `poli`,
-# se le sue opzioni sono cinque e in ordine: allora si mostra come un asse, ma nella nota resta la parola.
+# ASSI: scale da 1 a 5 tra due poli opposti, con un'etichetta per ogni livello. Nella nota è memorizzato il numero.
+# Ogni asse è definito una sola volta e mantiene lo stesso significato in tutti i tipi, che possono adattarne le
+# etichette.
+# Gli assi sono riservati al master, salvo `segreto: false`.
+# Anche una scelta può avere due `poli`, se ha cinque opzioni ordinate: è mostrata come un asse, ma nella nota è
+# memorizzato il testo.
 #
 # Criteri:
-# 1. La chiave dice che cosa cresce: 5 è molto di quello, 1 è poco. `innovazione: 5` è molta innovazione.
-# 2. I cinque gradi misurano una cosa sola, in ordine, e quello di mezzo non prende parte.
-# 3. Le parole vanno bene per l'entità: un tipo riscrive i `gradi` che non le si addicono, e in `generi` quelli di un genere.
-# 4. Dove un asse non ha senso, `per` lo toglie: nessuno si chiede se un regno sia nascosto.
-# 5. Quello che si dice di una persona vale per chiunque: verbi e nomi, non aggettivi da accordare.
+# 1. La chiave indica la caratteristica crescente: `innovazione: 5` corrisponde alla massima innovazione.
+# 2. I cinque livelli misurano una sola caratteristica, in ordine; quello centrale è neutro.
+# 3. Le etichette sono adeguate all'entità: `gradi` le adatta al tipo, `generi` al singolo genere.
+# 4. `per` esclude un asse dai generi per cui non è significativo.
+# 5. Le etichette riferite a persone sono neutre rispetto al genere grammaticale.
 assi:
-  # Di chi ha un carattere
+  # Personaggi e creature
   altruismo:
     poli: [Egoismo, Altruismo]
     gradi: [sfrutta chiunque, pensa prima a sé, ricambia i favori, aiuta volentieri, si sacrifica per gli altri]
@@ -46,7 +48,7 @@ assi:
   socievolezza:
     poli: [Riservatezza, Socievolezza]
     gradi: [evita chiunque, parla lo stretto necessario, cordiale, cerca compagnia, al centro di ogni stanza]
-  # Di chi vive insieme
+  # Gruppi e società
   ordine_sociale:
     poli: [Anarchia, Ordine]
     gradi: [nessuna legge, legge del più forte, regole incerte, leggi rispettate, controllo ferreo]
@@ -87,7 +89,7 @@ assi:
   collettivita:
     poli: [Individuo, Collettività]
     gradi: [ognuno per sé, prima la famiglia, diritti e doveri in equilibrio, prima la comunità, il singolo non conta]
-  # Dei luoghi e del mondo
+  # Luoghi e mondo
   sicurezza:
     poli: [Pericoloso, Sicuro]
     gradi: [si muore facilmente, meglio non andarci da soli, serve prudenza, tranquillo, non succede mai niente]
@@ -138,7 +140,7 @@ assi:
   notorieta:
     poli: [Ignoto, Noto]
     gradi: [nessuno lo sa, lo sanno in pochi, se ne parla, risaputo nella regione, risaputo ovunque]
-  # Delle creature
+  # Creature
   aggressivita:
     poli: [Docilità, Aggressività]
     gradi: [si lascia avvicinare, preferisce fuggire, attacca se minacciata, difende il territorio, attacca a vista]
@@ -154,7 +156,7 @@ assi:
   innaturale:
     poli: [Naturale, Innaturale]
     gradi: [parte dell'ecosistema, insolita, fuori posto, altera l'ambiente, viola le leggi naturali]
-  # Di quello che succede
+  # Eventi
   gravita:
     poli: [Trascurabile, Catastrofico]
     gradi: [passa inosservato, qualche disagio, danni seri, svolta storica, nulla sarà come prima]
@@ -177,7 +179,7 @@ assi:
   approccio:
     poli: [Dialogo, Combattimento]
     gradi: [si risolve parlando, trattativa e inganno, più strade possibili, scontro probabile, scontro inevitabile]
-  # Di oggetti, pericoli e indizi
+  # Oggetti, pericoli e indizi
   eccezionalita:
     poli: [Ordinario, Leggendario]
     gradi: [se ne trovano ovunque, ben fatto, notevole, eccezionale, unico al mondo]

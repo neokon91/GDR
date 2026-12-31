@@ -4,14 +4,14 @@ import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type Dettaglio = {
   i: number;
-  /** Il testo della scena com'è nell'elenco: è così che si ritrovano. */
+  /** Testo della scena nell'elenco, usato come identificatore. */
   scena: string;
   leggi: string;
   master: string;
-  /** Come in uno scontro: `goblin x3, un capo dei banditi`. */
+  /** Stesso formato degli scontri: `goblin x3, un capo dei banditi`. */
   avversari: string;
   bottino: string;
-  /** La nota dello scontro che ne è nata. */
+  /** Nota dello scontro generato dalla scena. */
   scontro: string;
 };
 export const CAMPI = ["leggi", "master", "avversari", "bottino"] as const;
@@ -32,16 +32,16 @@ export const dettagli = (d: Dati): Dettaglio[] =>
   });
 export const diScena = (dd: Dettaglio[], scena: string): Dettaglio | null =>
   dd.find((d) => stessaScena(d.scena, scena)) ?? null;
-/** Scritti per una scena che nell'elenco non c'è più: non si perdono, si chiede dove vanno. */
+/** Dettagli di scene non più presenti nell'elenco, conservati in attesa di riassegnazione. */
 export const orfani = (dd: Dettaglio[], scene: string[]): Dettaglio[] =>
   dd.filter((d) => !scene.some((s) => stessaScena(d.scena, s)));
-/** Le scene riscritte fra due letture dell'elenco: allo stesso posto un testo che non c'era, e il vecchio non c'è più. */
+/** Scene rinominate tra due letture dell'elenco, individuate dalla posizione. */
 export function riscritte(prima: string[], dopo: string[]): [string, string][] {
   if (prima.length !== dopo.length) return [];
   const manca = (t: string, in_: string[]) => !in_.some((x) => stessaScena(x, t));
   return prima.flatMap((t, i): [string, string][] => (manca(t, dopo) && manca(dopo[i]!, prima) ? [[t, dopo[i]!]] : []));
 }
-/** `goblin x3, un orco e due lupi`: ognuno per conto suo. */
+/** Divide un elenco di avversari: `goblin x3, un orco e due lupi`. */
 export const chiCe = (t: string): string[] =>
   t
     .split(/\s*[,;\n]\s*/)
@@ -49,7 +49,7 @@ export const chiCe = (t: string): string[] =>
     .filter(Boolean);
 
 const BLOCCO = "```gdr-scene\n```\n";
-/** Il blocco sta fra il testo della nota e i suoi legami. */
+/** Il blocco è collocato tra il testo e i collegamenti. */
 export function conScene(nota: string): string {
   if (/^```gdr-scene/m.test(nota)) return nota;
   const m = /^```gdr-legami/m.exec(nota);

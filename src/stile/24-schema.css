@@ -1,4 +1,4 @@
-/* Lo schema delle scene: le colonne sono i passaggi dall'inizio. */
+/* Schema delle scene, ordinate per distanza dall'inizio. */
 .gdr-schema {
   padding: var(--size-4-2) 0;
 }

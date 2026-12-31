@@ -1,5 +1,5 @@
-# Il calendario del mondo. Quello del mondo si modifica dalle impostazioni, e finisce in `_gdr/calendario.yaml`.
-# Una data si scrive «12 marzo 1021», «marzo 1021» o «1021».
+# Calendario predefinito. Quello del mondo si modifica dalle impostazioni ed è salvato in `_gdr/calendario.yaml`.
+# Formati delle date: «12 marzo 1021», «marzo 1021», «1021».
 settimana: [lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica]
 mesi:
   - { nome: gennaio, giorni: 31 }
@@ -14,7 +14,7 @@ mesi:
   - { nome: ottobre, giorni: 31 }
   - { nome: novembre, giorni: 30 }
   - { nome: dicembre, giorni: 31 }
-# Il mese più freddo: da qui si contano le stagioni per il tempo che fa.
+# Mese più freddo, riferimento per il calcolo delle stagioni.
 freddo: gennaio
-# Giorni da ricordare, ogni anno: `21 giugno: Notte dei fuochi`
+# Festività annuali: `21 giugno: Notte dei fuochi`
 feste: {}

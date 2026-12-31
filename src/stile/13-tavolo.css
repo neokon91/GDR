@@ -1,4 +1,4 @@
-/* L'incontro, il viaggio, quello che esce dai dadi. */
+/* Incontri, viaggi e risultati dei tiri. */
 .gdr-gruppo-generatori h3 {
   margin: var(--size-4-3) 0 var(--size-4-1);
   font-size: var(--font-ui-medium);
@@ -73,7 +73,7 @@
   width: 5.5em;
 }
 
-/* Da dove vengono i valori di una scheda, e i suoi elenchi di voci. */
+/* Origine dei valori ed elenchi di voci. */
 .gdr-da-dove {
   display: flex;
   flex-wrap: wrap;

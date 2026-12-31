@@ -4,7 +4,7 @@
  */
 import { parseDocument, visit } from "yaml";
 
-/** Dove porta adesso un link; null se va lasciato com'è. */
+/** Nuova destinazione di un collegamento; `null` se invariata. */
 type Cambia = (destinazione: string) => string | null;
 
 export const cambiaLink = (t: string, cambia: Cambia): string =>
@@ -13,7 +13,7 @@ export const cambiaLink = (t: string, cambia: Cambia): string =>
     return nuovo ? `[[${nuovo}${resto}]]` : tutto;
   });
 
-/** Lo stesso valore coi link cambiati, a qualunque profondità. Se non cambia niente torna lui stesso. */
+/** Aggiorna i collegamenti a qualsiasi livello di annidamento. Se nulla cambia restituisce il valore originale. */
 export function cambiaValore(v: unknown, cambia: Cambia): unknown {
   if (typeof v === "string") return cambiaLink(v, cambia);
   if (Array.isArray(v)) {
@@ -27,14 +27,17 @@ export function cambiaValore(v: unknown, cambia: Cambia): unknown {
   return v;
 }
 
-/** I link nei blocchi ```gdr-…```. Dove c'è YAML si cambia il valore, non il testo: un apostrofo nel nome lo romperebbe. */
+/**
+ * Collegamenti nei blocchi `gdr-…`. Nei blocchi YAML è modificato il valore e non il testo, per gestire i caratteri
+ * speciali.
+ */
 export function cambiaBlocchi(nota: string, cambia: Cambia): string {
   return nota.replace(
     /^(```gdr-[^\n]*\n)([\s\S]*?)(^```[ \t]*$)/gm,
     (tutto, apre: string, corpo: string, chiude: string) => {
       if (!corpo.includes("[[") || cambiaLink(corpo, cambia) === corpo) return tutto;
       const doc = parseDocument(corpo);
-      // Una tabella non è YAML: una voce per riga.
+      // Le tabelle non sono in YAML: una voce per riga.
       if (doc.errors.length || apre.startsWith("```gdr-tabella")) return apre + cambiaLink(corpo, cambia) + chiude;
       visit(doc, {
         Scalar(_, n) {

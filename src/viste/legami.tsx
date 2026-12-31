@@ -6,7 +6,7 @@ import { chiaveLegame, postoLegame, type Verso } from "../cuore/modello";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 
-/** I legami di una nota. L'inverso non è scritto da nessuna parte: si ricava. */
+/** Relazioni di una nota. Le inverse sono calcolate e non memorizzate. */
 export function Legami({
   p,
   path,
@@ -35,7 +35,7 @@ export function Legami({
       const suoi = legami.filter((l) => l.etichetta === etichetta);
       return { etichetta, suoi, sezione: sezione(suoi[0]!) };
     }),
-    // Pochi legami si leggono senza titoli; quando sono tanti, le sezioni li dividono per tema.
+    // Con poche relazioni l'elenco è unico; altrimenti è diviso per sezione.
     sezioni = gruppi.length > POCHI ? [...new Set(tipo?.sezioni.map((a) => a.titolo)), "Altri legami"] : [""];
   return (
     <div class={dentro ? "gdr-legami-dentro" : "gdr gdr-legami"}>
@@ -76,7 +76,7 @@ export function Legami({
   );
 }
 
-/** Le note citate nel testo e non ancora collegate, coi rapporti possibili. */
+/** Note citate e non collegate, con le relazioni possibili. */
 export function Citate({ p, nota, titolo = true }: { p: Nucleo; nota: Nota; titolo?: boolean }) {
   const path = nota.file.path;
   const giro = useMondo(p),
@@ -96,7 +96,7 @@ export function Citate({ p, nota, titolo = true }: { p: Nucleo; nota: Nota; tito
     <div class="gdr-citate">
       {titolo && <p class="gdr-piano">Citati nel testo: scegliere il legame</p>}
       {citate.map(({ nota: c, versi }) => {
-        // Quello che la frase fa pensare viene per primo, in evidenza.
+        // La relazione suggerita dal contesto è in evidenza.
         const v = proposti.get(c.file.path),
           primo = v && versi.find((x) => x.relazione.id === v.relazione.id && x.inversa === v.inversa),
           altri = versi.filter((x) => x !== primo);
@@ -133,7 +133,7 @@ export function Citate({ p, nota, titolo = true }: { p: Nucleo; nota: Nota; tito
   );
 }
 
-/** I nomi di altre note scritti nel testo senza link: un clic e diventano link. */
+/** Nomi di note presenti nel testo senza collegamento, convertibili con un clic. */
 export function Nominate({ p, nota }: { p: Nucleo; nota: Nota }) {
   const giro = useMondo(p);
   const [chi, setChi] = useState<{ nota: Nota; nome: string }[]>([]);
@@ -159,11 +159,11 @@ export function Nominate({ p, nota }: { p: Nucleo; nota: Nota }) {
   );
 }
 
-/** Oltre, una fila di bottoni non si legge più: si sceglie da un elenco con la ricerca. */
+/** Oltre questo numero la selezione avviene da un elenco con ricerca. */
 const MOLTI = 8;
 const POCHI = 4;
 const PRIMI = 24;
-/** I legami con la stessa etichetta. Una capitale può averne centinaia: si mostrano i primi. */
+/** Relazioni con la stessa etichetta, limitate alle prime voci. */
 function Gruppo({ p, path, legami }: { p: Nucleo; path: string; legami: Legame[] }) {
   const [tutti, setTutti] = useState(false);
   const visti = tutti ? legami : legami.slice(0, PRIMI);

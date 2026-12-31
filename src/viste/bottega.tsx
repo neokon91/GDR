@@ -9,7 +9,7 @@ import { Aggiungi, Icona, LinkNota } from "./comuni";
 const PASSO = 10,
   LIMITE = 50;
 const detto = (s: Somma) => `${conMigliaia(s.quante)} ${s.che}`;
-/** Quello che c'è in vendita: chi lo prende lo dice un clic, e la cassa paga. */
+/** Articoli in vendita, con assegnazione e pagamento dalla cassa. */
 export function BancoVendita({ p, nota }: { p: Nucleo; nota: Nota }) {
   const { botteghe, cassa } = p,
     tutte = botteghe.tutte(),

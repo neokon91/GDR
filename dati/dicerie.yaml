@@ -1,5 +1,7 @@
-# DICERIE che portano a una missione. Una voce si usa solo se della missione si sa tutto quello che nomina: `{committente}`,
-# `{luogo}`, `{avversario}`, `{ricompensa}`. Le ultime non nominano niente, e valgono sempre.
+# DICERIE che conducono a una missione.
+# Una voce è utilizzabile solo se la missione definisce tutti i segnaposti che contiene: `{committente}`, `{luogo}`,
+# `{avversario}`, `{ricompensa}`.
+# Le voci prive di segnaposti sono sempre utilizzabili.
 - "{committente} cerca gente fidata, e non dice per che cosa"
 - "chi va da {committente} torna con un lavoro, o con una minaccia"
 - "{committente} ha chiesto a tutti, e tutti hanno trovato una scusa"

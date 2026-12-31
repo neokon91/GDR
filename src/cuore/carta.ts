@@ -5,14 +5,14 @@
 import { esc } from "./sito";
 
 export type Punto = { x: number; y: number };
-/** Le misure sono in frazioni della mappa, da 0 a 1. `dove` è l'indirizzo della sua pagina, se si può aprire. */
+/** Coordinate come frazioni della mappa, da 0 a 1. `dove` è l'indirizzo della pagina, se disponibile. */
 export type SuCarta = Punto & { nome: string; dove?: string };
 export type Carta = {
   immagine: string;
   larga: number;
   alta: number;
   luoghi: SuCarta[];
-  /** Le tappe, dalla prima. */
+  /** Tappe in ordine cronologico. */
   viaggio: Punto[];
   qui: Punto | null;
 };
@@ -21,8 +21,8 @@ const pc = (n: number) => `${Math.round(n * 1000) / 10}%`;
 const punto = (p: Punto) => `${Math.round(p.x * 1000) / 10},${Math.round(p.y * 1000) / 10}`;
 const uguali = (a: Punto, b: Punto) => Math.hypot(a.x - b.x, a.y - b.y) < 0.002;
 
-/** Le tappe senza ripetere due volte di fila la stessa: chi gira per una città non viaggia. */
-/** Una lettera rispetto alla mappa: su uno schermo e su un telefono. */
+/** Tappe senza ripetizioni consecutive. */
+/** Dimensione del testo rispetto alla mappa, su schermo e su telefono. */
 const LETTERA = 0.0092,
   LETTERA_PICCOLA = 0.0175;
 
@@ -31,7 +31,7 @@ export const tappe = (pp: Punto[]): Punto[] => pp.filter((p, i) => !i || !uguali
 type Verso = "su" | "giu" | "destra" | "sinistra";
 type Riquadro = [x: number, y: number, larga: number, alta: number];
 const VERSI: Verso[] = ["su", "giu", "destra", "sinistra"];
-/** Quanto occupa un nome, in frazioni della larghezza, messo da quel lato del punto. `lettera` è la larghezza di una lettera. */
+/** Ingombro di un nome, come frazione della larghezza, sul lato indicato. `lettera` è la larghezza di un carattere. */
 function riquadro(l: SuCarta, v: Verso, lettera: number, forma: number): Riquadro {
   const larga = (l.nome.length + 1.5) * lettera,
     alta = 2.6 * lettera,
@@ -43,7 +43,10 @@ function riquadro(l: SuCarta, v: Verso, lettera: number, forma: number): Riquadr
 }
 const siToccano = (a: Riquadro, b: Riquadro) =>
   a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-/** Da che lato scrivere ogni nome perché non ne copra un altro; chi non ci sta resta un punto. I primi scelgono per primi. */
+/**
+ * Assegna a ogni nome un lato privo di sovrapposizioni, in ordine di priorità; in mancanza di spazio resta il solo
+ * punto.
+ */
 function versi(luoghi: SuCarta[], lettera: number, forma: number): (Verso | null)[] {
   const messi: Riquadro[] = luoghi.map((l) => [l.x - lettera / 2, l.y / forma - lettera / 2, lettera, lettera]);
   return luoghi.map((l, i) => {
@@ -66,7 +69,7 @@ export function carta(c: Carta, nome = "La mappa"): string {
   const luoghi = c.luoghi
     .map((l, i) => {
       const stile = `left:${pc(l.x)};top:${pc(l.y)}`,
-        // Su un telefono le lettere sono più grandi rispetto alla mappa: ci stanno meno nomi.
+        // Su telefono il testo è proporzionalmente più grande e i nomi visibili sono meno.
         classe = ` class="${grande[i] ?? "muto"}${piccola[i] === grande[i] ? "" : " largo"}" title="${esc(l.nome)}"`,
         dentro = `<i></i><span>${esc(l.nome)}</span>`;
       return l.dove
@@ -81,5 +84,5 @@ export function carta(c: Carta, nome = "La mappa"): string {
   }${luoghi}${c.qui ? `<em style="left:${pc(c.qui.x)};top:${pc(c.qui.y)}" title="Siete qui"></em>` : ""}</figure>`;
 }
 
-/** Il disegno, uguale nelle due pagine. */
+/** Rendering comune alle due pagine. */
 export const STILE_CARTA = `.carta{position:relative;margin:0;container-type:inline-size}.carta img{display:block;width:100%;height:100%;border-radius:6px}.carta svg{position:absolute;inset:0;width:100%;height:100%}.carta polyline{fill:none;stroke:#8c2f1b;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.carta>a,.carta>b,.carta>em{position:absolute;width:0;height:0;font:600 clamp(.68rem,1.7cqw,1.35rem)/1.15 Georgia,serif;color:#2b2018;text-decoration:none}.carta i{position:absolute;left:-.32em;top:-.32em;width:.64em;height:.64em;border-radius:50%;background:#8c2f1b;border:.12em solid #fbf6e8}.carta span{position:absolute;left:0;bottom:.45em;transform:translateX(-50%);padding:.05em .35em;border-radius:.25em;background:rgb(251 246 232/88%);white-space:nowrap}.carta .giu span{bottom:auto;top:.45em}.carta .destra span{bottom:auto;left:.5em;transform:translateY(-50%)}.carta .sinistra span{bottom:auto;left:auto;right:.5em;transform:translateY(-50%)}.carta .muto span{display:none}@container(max-width:32rem){.carta .largo span{display:none}}.carta>a:hover span,.carta>a:focus-visible span{display:block;z-index:1}.carta>a:hover span,.carta>a:focus-visible span{background:#8c2f1b;color:#fbf6e8}.carta>em::after{content:"";position:absolute;inset:-.8em;border:.16em solid #8c2f1b;border-radius:50%;box-shadow:0 0 0 .12em #fbf6e8;animation:qui 2.4s ease-in-out infinite}@keyframes qui{50%{transform:scale(1.25);opacity:.55}}@media(prefers-reduced-motion:reduce){.carta>em::after{animation:none}}`;

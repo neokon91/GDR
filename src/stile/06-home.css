@@ -1,4 +1,4 @@
-/* Riquadri di altezze diverse, uno sotto l'altro senza buchi. */
+/* Riquadri di altezza variabile, disposti in colonne. */
 .gdr-riquadri {
   columns: 2 20rem;
   column-gap: var(--size-4-4);
@@ -154,7 +154,7 @@
 .gdr-feriti {
   gap: var(--size-4-2) var(--size-4-4);
   grid-column: 1 / -1;
-  /* Non allarga le colonne sopra: va a capo. */
+  /* Va a capo senza allargare le colonne. */
   width: 0;
   min-width: 100%;
 }

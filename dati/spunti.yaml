@@ -1,6 +1,8 @@
-# GLI SPUNTI: per le domande di ogni tipo di nota, qualche risposta da cui partire. `{personaggio}`, `{luogo}`, `{fazione}` e
-# `{nome}` pescano dal mondo. `[durezza>3]` in testa: la voce esce solo se il profilo della nota lo permette. I tratti dei personaggi stanno in `carattere.yaml`. Una nota Tabella che si chiama come il tipo e
-# il campo, per esempio «Luogo, atmosfera», prende il posto di queste voci.
+# SUGGERIMENTI per le domande di ogni tipo di nota.
+# Segnaposti sostituiti con elementi del mondo: `{personaggio}`, `{luogo}`, `{fazione}`, `{nome}`.
+# `[durezza>3]` all'inizio di una voce la limita ai profili compatibili.
+# I tratti dei personaggi sono in `carattere.yaml`.
+# Una nota Tabella con il nome del tipo e del campo, per esempio «Luogo, atmosfera», sostituisce l'elenco.
 personaggio:
   piano:
     - farsi assumere da chi vuole rovinare

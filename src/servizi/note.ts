@@ -35,18 +35,17 @@ export class Note {
     const f = this.app.vault.getAbstractFileByPath(path);
     return f instanceof TFile ? f : null;
   }
-  /** La nota a cui porta un link scritto in `da`; un link vuoto non porta da nessuna parte. */
+  /** Nota di destinazione di un collegamento presente in `da`; `null` se vuoto. */
   risolvi(link: unknown, da: string): TFile | null {
     const dove = destinazione(link);
     return dove ? this.app.metadataCache.getFirstLinkpathDest(dove, da) : null;
   }
-  /** Il `[[link]]` più corto che da `da` porta a questa nota. */
+  /** Collegamento più breve da `da` alla nota. */
   link(f: TFile, da: string): string {
     return `[[${this.app.metadataCache.fileToLinktext(f, da)}]]`;
   }
   /**
-   * Apre una nota. Se è già aperta la porta davanti; altrimenti usa la scheda su cui si stava lavorando, dove «indietro»
-   * riporta a prima: una scheda nuova per ogni clic riempirebbe la barra.
+   * Apre una nota. Se già aperta ne attiva la scheda; altrimenti riutilizza quella corrente, mantenendo la cronologia.
    */
   async apri(file: TFile, nuova = false) {
     const { workspace } = this.app;
@@ -61,14 +60,14 @@ export class Note {
     workspace.setActiveLeaf(foglia, { focus: true });
     if (file.extension === "atlasmap") await this.insisti(file);
   }
-  /** Apre una nota nella scheda dove stava un'altra, se è aperta. */
+  /** Apre una nota nella scheda di un'altra, se aperta. */
   async apriAlPostoDi(path: string, file: TFile) {
     const foglia = path && this.foglie().find((l) => mostra(l) === path);
     if (!foglia) return this.apri(file);
     await foglia.openFile(file);
     this.app.workspace.setActiveLeaf(foglia, { focus: true });
   }
-  /** Appena aperto Obsidian, Atlas rimette la scena dell'ultima volta nella sua scheda, e può coprire quella chiesta adesso. */
+  /** All'avvio Atlas ripristina l'ultima scena nella propria scheda, che può coprire quella richiesta. */
   private async insisti(file: TFile) {
     const { workspace } = this.app;
     for (let i = 0; i < 6; i++) {
@@ -79,13 +78,12 @@ export class Note {
       workspace.setActiveLeaf(atlas[0]!, { focus: true });
     }
   }
-  /** Che cosa mostrava ogni scheda, e quale era davanti: serve a capire che cosa ha preso il posto di che cosa. */
+  /** Stato precedente delle schede, per rilevare le sostituzioni. */
   private prima = new Map<WorkspaceLeaf, string>();
   private davanti: WorkspaceLeaf | null = null;
   /**
-   * Obsidian e Atlas aprono nella scheda che hai davanti, o ne aggiungono una. Due casi disturbano: una mappa che prende
-   * il posto della nota su cui lavoravi (la nota torna, in una scheda accanto), e una scheda nuova per una nota già aperta (si passa
-   * a quella).
+   * Corregge due comportamenti di Obsidian e Atlas: una mappa che sostituisce la nota in uso, ripristinata in una
+   * scheda adiacente, e una nota già aperta che viene duplicata.
    */
   async riordina(f: TFile | null) {
     const { workspace } = this.app;
@@ -95,7 +93,7 @@ export class Note {
     this.prima = new Map(foglie.map((l) => [l, mostra(l)]));
     this.davanti = attiva;
     if (!f || !attiva || mostra(attiva) !== f.path) return;
-    // Fianco a fianco la stessa nota può servire due volte; in fila nella stessa barra è solo un doppione.
+    // La duplicazione è ammessa in riquadri affiancati, non nello stesso gruppo di schede.
     const altrove = foglie.find((l) => l !== attiva && mostra(l) === f.path && l.parent === attiva.parent);
     if (altrove && !prima.has(attiva) && (davanti?.view.getViewType() === VISTA_HOME || this.p.indice.nota(f.path))) {
       attiva.detach();
@@ -107,7 +105,7 @@ export class Note {
     const accanto = workspace.createLeafInParent(attiva.parent, Math.max(0, foglie.indexOf(attiva)));
     await accanto.openFile(nota, { active: false });
   }
-  /** Si segna le schede com'erano: `file-open` arriva quando è già tutto cambiato. */
+  /** Registra lo stato delle schede, perché `file-open` è emesso a modifica avvenuta. */
   guarda() {
     window.setTimeout(() => {
       this.prima = new Map(this.foglie().map((l) => [l, mostra(l)]));
@@ -119,7 +117,7 @@ export class Note {
     this.app.workspace.iterateRootLeaves((l) => void out.push(l));
     return out;
   }
-  /** La scheda da riusare: l'ultima con una nota dentro. Mai una bloccata, né la sessione: al tavolo serve sempre. */
+  /** Scheda riutilizzabile: l'ultima che contiene una nota, escluse quelle bloccate e la sessione. */
   private diLavoro(): WorkspaceLeaf {
     const { workspace } = this.app;
     const libera = (l: WorkspaceLeaf) => {
@@ -128,7 +126,7 @@ export class Note {
         !pinned && (type === "empty" || (type === "markdown" && this.p.indice.nota(mostra(l))?.tipo !== "sessione"))
       );
     };
-    // Con la vista da tavolo le note si aprono dall'altra parte: di qua resta la sessione.
+    // Nella vista divisa le note si aprono nel riquadro opposto alla sessione.
     const di_la = this.altroLato();
     const usata = (l: WorkspaceLeaf) => (l as unknown as { activeTime?: number }).activeTime ?? 0;
     return (
@@ -137,7 +135,7 @@ export class Note {
     );
   }
 
-  /** Le schede che stanno dall'altra parte rispetto alla sessione aperta; nessuna se lo schermo non è diviso. */
+  /** Schede nel riquadro opposto alla sessione; vuoto se la vista non è divisa. */
   private altroLato(): WorkspaceLeaf[] {
     const foglie = this.foglie(),
       sessione = foglie.find((l) => this.p.indice.nota(mostra(l))?.tipo === "sessione");
@@ -146,7 +144,7 @@ export class Note {
   affiancata(): boolean {
     return this.altroLato().length > 0;
   }
-  /** La vista da tavolo: la sessione da una parte, dall'altra le note che si aprono da lei. */
+  /** Vista divisa: sessione e note collegate. */
   async affianca(sessione: TFile, accanto: TFile | null) {
     const { workspace } = this.app;
     const sua = this.foglie().find((l) => mostra(l) === sessione.path);
@@ -157,7 +155,7 @@ export class Note {
     this.p.avvisa();
   }
 
-  /** Una modifica fatta da chi usa il vault: si può annullare. */
+  /** Modifica dell'utente, annullabile. */
   async cambiaFm(file: TFile, fn: (fm: Dati) => void) {
     let prima: Dati | null = null,
       dopo: Dati = {};
@@ -170,7 +168,7 @@ export class Note {
     });
     if (prima) this.p.annulla.campi(file, prima, dopo);
   }
-  /** Una modifica che viene da sé: una rinomina, il tempo che passa, Atlas. */
+  /** Modifica automatica, non annullabile. */
   async aggiorna(file: TFile, fn: (fm: Dati) => void) {
     try {
       await this.app.fileManager.processFrontMatter(file, fn);
@@ -178,12 +176,12 @@ export class Note {
       new Notice(`Impossibile leggere le proprietà di «${file.basename}»: verificarle a mano.`);
     }
   }
-  /** Scrive un campo della scheda. Vuoto, si toglie: nella nota sta solo quello che c'è. */
+  /** Scrive un campo della scheda; se vuoto, lo rimuove. */
   scriviCampo(nota: Nota, c: Campo, valore: unknown, tieni = false): Promise<unknown> {
     const { campagne, dati, tempo } = this.p;
     const v = c.chiave === this.p.config.tipo(nota.tipo)?.data ? tempo.conAnno(testo(valore), c.chiave) : valore;
     if (delGruppo(c.chiave)) return campagne.segna(nota, c.chiave, v);
-    // La data della campagna che si gioca è l'oggi di tutto il resto.
+    // La data della campagna attiva coincide con la data corrente.
     if (c.chiave === "oggi" && nota.file === campagne.attiva()?.file && testo(v))
       return tempo.decidi(testo(v)).then((ok) => {
         if (!ok) new Notice(`«${testo(v)}» non è una data valida per questo calendario.`);
@@ -202,7 +200,7 @@ export class Note {
       if (tieni || (leggibile(c, v) && v !== false)) fm[c.chiave] = v;
       else delete fm[c.chiave];
       if (cambiaStato) {
-        // Da quando: chi gioca in un giorno precedente trova le cose com'erano.
+        // Registra la data della modifica, perché le campagne in date precedenti mantengano il valore originale.
         if (fm.stato && dati.oggi) fm.stato_dal = dati.oggi;
         else delete fm.stato_dal;
       }
@@ -234,7 +232,7 @@ export class Note {
       if (!this.app.vault.getAbstractFileByPath(qui)) await this.app.vault.createFolder(qui);
     }
   }
-  /** Crea una nota; se in quella cartella c'è già, torna quella e non tocca niente. */
+  /** Crea una nota; se esiste già, la restituisce invariata. */
   async crea(tipo: IdTipo, nome: string, props: Dati = {}, corpo = ""): Promise<TFile | null> {
     const t = this.p.config.tipo(tipo);
     const pulito = titolo(nome);
@@ -259,16 +257,16 @@ export class Note {
       ),
     );
   }
-  /** Una nota appena nata da un `[[link]]` è vuota e non ha un tipo: si chiede subito che cos'è. */
+  /** Una nota creata da un `[[link]]` è vuota e priva di tipo: ne è richiesta la selezione. */
   accogli(f: TFile) {
     const appenaNata = f.stat.size === 0 && Date.now() - f.stat.ctime < 5000;
-    // Le note del giorno restano note del giorno.
+    // Le note giornaliere sono escluse.
     if (!appenaNata || f.extension !== "md" || f.path.startsWith("_gdr/") || /^\d{4}-\d\d-\d\d/.test(f.basename))
       return;
     const nome = /^(Senza nome|Untitled)( \d+)?$/.test(f.basename) ? "" : f.basename;
     this.p.finestraCrea(nome, f);
   }
-  /** Una nota qualsiasi entra nel mondo: prende la scheda e va nella cartella del suo tipo. */
+  /** Assegna un tipo a una nota esistente, spostandola nella cartella corrispondente. */
   async daiTipo(f: TFile, tipo: string, nome: string) {
     const t = this.p.config.tipo(tipo);
     const pulito = nomeFile(nome);
@@ -287,44 +285,44 @@ export class Note {
     }
     await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));
     await this.cartella(t.cartella);
-    // Obsidian aggiorna i link di chi la citava.
+    // Obsidian aggiorna i collegamenti in entrata.
     if (path !== f.path) await this.app.fileManager.renameFile(f, path);
     this.cursoreNelTesto();
   }
-  /** La scheda torna in una nota che l'ha persa. */
+  /** Ripristina il blocco della scheda. */
   async ridaiScheda(f: TFile) {
     const t = this.p.config.tipo(testo(this.app.metadataCache.getFileCache(f)?.frontmatter?.tipo));
     if (t && senzaScheda(await this.app.vault.cachedRead(f), t.id))
       await this.app.vault.process(f, (x) => conTipo(x, t, this.p.dati.mondo));
   }
-  /** Una nota del mondo il cui blocco è stato cancellato: lo dice la cache, senza aprire il file. */
+  /** Indica se il blocco della scheda è assente, in base alla cache. */
   senzaScheda(f: TFile): boolean {
     if (!this.p.indice.nota(f.path)) return false;
     return !(this.app.metadataCache.getFileCache(f)?.sections ?? []).some((s) => s.type === "code");
   }
-  /** Crea e apre col cursore nello spazio per scrivere, fra la scheda e i legami. */
+  /** Crea e apre una nota, con il cursore nell'area di testo. */
   async creaEApri(tipo: IdTipo, nome: string, frase = "") {
     const t = this.p.config.tipo(tipo),
       campo = t ? campoFrase(t) : "";
-    // Un tipo senza una frase sua la tiene come prima riga del testo.
+    // Per i tipi privi di descrizione breve, la usa come prima riga del testo.
     const f = await this.crea(tipo, nome, frase && campo ? { [campo]: frase } : {}, campo ? "" : frase);
     if (!f) return;
     await this.apri(f);
     this.cursoreNelTesto();
   }
-  /** L'indirizzo dell'immagine di una nota, se ne ha una. */
+  /** Indirizzo dell'immagine di una nota, se presente. */
   figura(n: Nota | null): string {
     const dove = destinazione(n?.fm.immagine) || destinazione(n?.fm.image),
       f = n && dove ? this.app.metadataCache.getFirstLinkpathDest(dove, n.file.path) : null;
     return f ? this.app.vault.getResourcePath(f) : "";
   }
-  /** Fra la scheda e i legami, dove si scrive. */
+  /** Posizione dell'area di testo, tra la scheda e i collegamenti. */
   cursoreNelTesto() {
     const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
     const righe = editor?.getValue().split("\n") ?? [];
     const i = righe.indexOf("```gdr-scheda");
     if (!editor || i < 0) return;
-    // Sotto la scheda: una riga vuota, quella dove si scrive, e un'altra prima dei legami. Attaccato al blocco, il testo lo romperebbe.
+    // Mantiene righe vuote intorno al testo, che altrimenti altererebbe i blocchi adiacenti.
     const dopo = righe.slice(i + 2),
       primo = dopo.findIndex((r) => r.trim()),
       vuote = primo < 0 ? dopo.length : primo;
@@ -347,13 +345,13 @@ export class Note {
         }),
     );
   }
-  /** La mappa di una nota. `poi` riceve quella scelta. */
+  /** Selezione della mappa di una nota. `poi` riceve la mappa selezionata. */
   scegliMappa(file: TFile, poi?: (f: TFile) => void, domanda = "Quale mappa?") {
     const buona = (f: TFile) =>
       eMappa(f.path) &&
       !f.path.startsWith("_gdr/") &&
       !f.path.startsWith("atlas-vtt/assets/") &&
-      // Gli stemmi li disegniamo noi: non sono mappe.
+      // Gli stemmi generati dal plugin sono esclusi.
       !/(^|\/)Stemma - [^/]*\.svg$/.test(f.path);
     this.scegliFile(
       domanda,
@@ -363,11 +361,11 @@ export class Note {
         void this.cambiaFm(file, (fm) => {
           fm.mappa = `[[${f.path}]]`;
         }).then(() => poi?.(f)),
-      // Per giocare subito una mappa disegnata non serve: basta un piano dove mettere le pedine.
+      // È disponibile anche una mappa vuota per il posizionamento dei token.
       poi && { nome: "Griglia vuota, pronta per il gioco", fai: () => this.foglioAQuadretti(file.basename) },
     );
   }
-  /** Sceglie un file del vault, o ne porta dentro uno dal computer. */
+  /** Selezione di un file del vault o importazione dal dispositivo. */
   private scegliFile(
     domanda: string,
     accetta: string,
@@ -394,7 +392,7 @@ export class Note {
       domanda,
     ).open();
   }
-  /** Un piano vuoto color carta, 30 quadretti per 20: Atlas trova la griglia da quella disegnata. */
+  /** Mappa vuota di 30 × 20 quadretti; Atlas ne rileva la griglia disegnata. */
   private async foglioAQuadretti(nome: string): Promise<TFile> {
     const c = createEl("canvas");
     c.width = 2100;
@@ -422,7 +420,7 @@ export class Note {
 }
 
 const IMMAGINI = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif";
-/** Il file che una scheda mostra, anche se Obsidian non l'ha ancora caricata. */
+/** File associato a una scheda, anche se non ancora caricato. */
 const mostra = (l: WorkspaceLeaf): string => {
   const { file } = l.getViewState().state ?? {};
   return typeof file === "string" ? file : "";

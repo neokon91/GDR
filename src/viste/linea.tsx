@@ -15,13 +15,13 @@ const CARTA = 172,
   EPOCA = 26,
   ASSE = 56;
 const TINTE = ["orange", "cyan", "purple", "pink", "yellow", "blue"];
-/** Una persona può nascere e morire sulla stessa linea: il nome non basta a distinguere i due momenti. */
+/** Identificatore dell'evento, perché la stessa nota può comparire più volte. */
 const id = (n: NotaDatata) => n.file.path + (n.cosa ? `#${n.cosa}` : "");
 type Datate = ReturnType<typeof cronologia<NotaDatata>>["datate"];
 
 /**
- * La storia del mondo su un asse che scorre. Le epoche sono fasce colorate su tutta l'altezza; i fatti stanno sopra e sotto
- * l'asse, col filo che scende al loro giorno; un arco unisce un fatto a quello che ha causato.
+ * Linea del tempo scorrevole. Le epoche sono fasce colorate; gli eventi, sopra e sotto l'asse, sono collegati alla
+ * rispettiva data; gli archi indicano i rapporti di causa.
  */
 export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
   const el = useRef<HTMLDivElement>(null),
@@ -50,7 +50,7 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
     })),
     s.x,
   );
-  // Uno sopra e uno sotto: su ogni lato c'è il doppio dello spazio.
+  // Gli eventi si alternano sui due lati, per raddoppiare lo spazio disponibile.
   const lato = (k: number) =>
     incorsia(
       punti.filter((_, i) => i % 2 === k).map(({ nota, data }) => ({ giorno: data.giorno, largo: CARTA, cosa: nota })),
@@ -76,7 +76,7 @@ export function Linea({ p, datate }: { p: Nucleo; datate: Datate }) {
   );
   const legati = new Set(cause.flatMap((k) => (k.a === sopra ? [k.b] : k.b === sopra ? [k.a] : []))),
     lontano = (chi: string) => (legati.size && chi !== sopra && !legati.has(chi) ? "gdr-lontano" : "");
-  // Si apre su oggi: quello che è successo da poco è quello che serve.
+  // La vista iniziale è centrata sulla data corrente.
   useEffect(() => {
     if (el.current && xOggi !== null) el.current.scrollLeft = xOggi - el.current.clientWidth * 0.6;
   }, [xOggi, datate.length]);

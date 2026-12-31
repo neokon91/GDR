@@ -1,13 +1,13 @@
 /** @file Stanze di un luogo, elencate nella sua nota. */
 import { lista, oggetto, testo, type Dati } from "./valori";
 
-/** `nome` può essere un `[[link]]`: allora quello che si vede e si nasconde sta in quella nota. */
+/** `nome` può essere un `[[link]]`: in tal caso i dettagli appartengono alla nota collegata. */
 export type Stanza = {
   i: number;
-  /** Quello del segnaposto sulla mappa: «3», o «B3» se i piani sono più d'uno. */
+  /** Numero del segnaposto sulla mappa: «3», o «B3» in presenza di più piani. */
   numero: string;
   nome: string;
-  /** Uscite e arredi, come li ha disegnati Atlas. */
+  /** Uscite e arredi generati da Atlas. */
   pianta: string;
   vista: string;
   nasconde: string;
@@ -17,7 +17,7 @@ export type Stanza = {
 
 export function stanze(d: Dati): Stanza[] {
   return lista(d.stanze).map((x, i) => {
-    // Chi le scrive a mano può mettere solo il nome.
+    // Una stanza può essere indicata dal solo nome.
     const s = x && typeof x === "object" ? oggetto(x) : { nome: x };
     return {
       i,
@@ -33,7 +33,7 @@ export function stanze(d: Dati): Stanza[] {
 }
 
 const BLOCCO = "```gdr-stanze\n```\n";
-/** Mette l'elenco delle stanze subito sotto la scheda. Se c'è già, la nota resta com'è. */
+/** Inserisce l'elenco delle stanze sotto la scheda. Se già presente, la nota resta invariata. */
 export function conStanze(nota: string): string {
   if (/^```gdr-stanze/m.test(nota)) return nota;
   const m = /^```gdr-scheda[^\n]*\n[\s\S]*?^```[ \t]*(?:\n|$)/m.exec(nota);

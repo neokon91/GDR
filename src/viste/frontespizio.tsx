@@ -7,7 +7,7 @@ import { Icona, LinkNota, Sezione } from "./comuni";
 import { Volto } from "./volto";
 import { prossimaDomanda } from "./voce";
 
-/** Le famiglie del mondo, coi tipi che hanno già qualche nota. */
+/** Famiglie e tipi con almeno una nota. */
 export const TAVOLO = "Al tavolo";
 export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; scegli: (id: string) => void }) {
   return (
@@ -41,7 +41,7 @@ export function Famiglie({ p, genere, scegli }: { p: Nucleo; genere: string; sce
   );
 }
 
-/** Una nota in un elenco: la faccia, il nome, e una riga che dice di più. */
+/** Voce di elenco: ritratto, nome e riga descrittiva. */
 export const VoceConVolto = ({ p, nota, sotto }: { p: Nucleo; nota: Nota; sotto?: string | undefined }) => (
   <li class="gdr-con-volto">
     <Volto p={p} nota={nota} />
@@ -51,7 +51,7 @@ export const VoceConVolto = ({ p, nota, sotto }: { p: Nucleo; nota: Nota; sotto?
   </li>
 );
 export const INVITI = 5;
-/** Le voci appena abbozzate, a partire da quelle che le altre nominano di più, con la prossima domanda. */
+/** Voci incomplete, ordinate per numero di citazioni, con la prossima domanda. */
 export function DaContinuare({ p }: { p: Nucleo }) {
   const voci = p.indice.abbozzi().slice(0, INVITI);
   if (!voci.length) return null;
@@ -69,7 +69,7 @@ export function DaContinuare({ p }: { p: Nucleo }) {
 }
 
 const PAUSA = 200;
-/** Le note che hanno le parole cercate nel testo, con la riga in cui stanno. */
+/** Risultati della ricerca nel testo, con la riga corrispondente. */
 export function NelTesto({ p, q, tranne }: { p: Nucleo; q: string; tranne: Set<string> }) {
   const [trovate, setTrovate] = useState<Trovata[]>([]);
   useEffect(() => {

@@ -6,7 +6,7 @@ const COPPIA = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
 export const tratti = (linee: string[][]): Set<string> =>
   new Set(linee.flatMap((l) => l.slice(1).map((x, i) => COPPIA(l[i]!, x))));
 
-/** Una linea scritta a mano può saltare degli esagoni, e una disegnata tornare sui suoi passi. */
+/** Normalizza una linea: completa gli esagoni mancanti ed elimina i ritorni. */
 export function intera(g: { colonne: number; righe: number }, l: string[]): string[] {
   const out: string[] = [];
   for (const i of l.filter((x) => cE(g, x))) {
@@ -15,7 +15,7 @@ export function intera(g: { colonne: number; righe: number }, l: string[]): stri
   }
   return out;
 }
-/** Aggiunge una linea a quelle che ci sono: i tratti già fatti non si ripetono, e i pezzi che continuano si uniscono. */
+/** Aggiunge una linea a quelle esistenti, senza ripetere i tratti già presenti e unendo quelli contigui. */
 export function aggiungi(linee: string[][], nuova: string[]): string[][] {
   const gia = tratti(linee),
     pezzi: string[][] = [];
@@ -42,7 +42,7 @@ export function aggiungi(linee: string[][], nuova: string[]): string[][] {
   }
   return out;
 }
-/** Toglie degli esagoni dalle linee: quella che ci passava si divide. */
+/** Rimuove esagoni dalle linee, dividendo quelle interrotte. */
 export function senza(linee: string[][], via: (i: string) => boolean): string[][] {
   return linee.flatMap((l) => {
     const out: string[][] = [[]];
@@ -53,7 +53,7 @@ export function senza(linee: string[][], via: (i: string) => boolean): string[][
   });
 }
 
-/** La via che costa meno fra due esagoni, partenza compresa; vuota se non c'è. */
+/** Percorso di costo minimo tra due esagoni, partenza compresa; vuoto se inesistente. */
 export function cammino(
   g: { colonne: number; righe: number },
   da: string,
@@ -89,7 +89,7 @@ export function cammino(
 
 // --- Fiumi ---
 const MONTE = { m: 7, c: 3 } as Record<string, number>;
-/** I fiumi scendono dalle montagne al mare, a una palude o fuori dalla mappa; se ne incontrano un altro ci finiscono dentro. */
+/** I fiumi scorrono dalle montagne verso il mare, una palude, il bordo della mappa o un altro fiume. */
 export function fiumi(g: Griglia, seme: number): string[][] {
   const tira = caso(seme),
     peso = new Map<string, number>(),
@@ -101,7 +101,7 @@ export function fiumi(g: Griglia, seme: number): string[][] {
       const [c, r] = posto(i);
       return c === 0 || r === 0 || c === g.colonne - 1 || r === g.righe - 1;
     };
-  // Nascono dai monti; dove non ce ne sono dalle colline, o da un punto qualsiasi lontano dai bordi.
+  // Sorgenti in montagna o, in mancanza, in collina o in un punto lontano dai bordi.
   const di = (l: string) => [...g.terreno].flatMap(([i, x]) => (x === l && !orlo(i) ? [i] : [])),
     fonti =
       [di("m"), di("c")].find((x) => x.length) ??
@@ -110,11 +110,11 @@ export function fiumi(g: Griglia, seme: number): string[][] {
     out: string[][] = [],
     bagnati = new Set<string>();
   for (let k = 0; k < quanti * 2 && out.length < quanti && fonti.length; k++) {
-    // Fra qualche sorgente, quella col corso più lungo.
+    // Tra più sorgenti sceglie quella con il corso più lungo.
     const prove = Array.from({ length: Math.min(4, fonti.length) }, () =>
       fonti.splice(Math.floor(tira() * fonti.length), 1).at(0)!,
     ).flatMap((da) =>
-      // Due sorgenti attaccate farebbero due fiumi in fila.
+      // Distanza minima tra le sorgenti.
       bagnati.has(da) || vicini(g, da).some((v) => bagnati.has(v))
         ? []
         : [
@@ -136,14 +136,14 @@ export function fiumi(g: Griglia, seme: number): string[][] {
 
 // --- Strade ---
 const DURO: Record<string, number> = { a: 1000, m: 6, u: 4, g: 3, f: 2.2, c: 2, d: 2, s: 3 };
-/** Le strade che uniscono dei posti spendendo il meno possibile, usando quelle che ci sono già. */
+/** Strade di costo minimo tra i luoghi indicati, con riuso di quelle esistenti. */
 export function strade(g: Griglia & { vie: string[][] }, posti: string[]): string[][] {
   let vie = g.vie;
   const uniti = new Set(posti.slice(0, 1)),
     restano = new Set(posti.slice(1));
   while (restano.size) {
     const gia = tratti(vie);
-    // Dal primo che resta al più vicino di quelli già uniti; se in mezzo c'è solo mare, ci si va in barca.
+    // Collega ogni luogo al più vicino già connesso; se separati dal mare, il tratto è omesso.
     let scelto: string[] = [],
       meno = Infinity;
     const costo = (a: string, b: string) => (gia.has(COPPIA(a, b)) ? 0.2 : (DURO[g.terreno.get(b) ?? ""] ?? 1));
@@ -159,7 +159,7 @@ export function strade(g: Griglia & { vie: string[][] }, posti: string[]): strin
   }
   return vie;
 }
-/** Da un esagono all'altro, e quante ore: dritti, o per la strada quando si fa prima. */
+/** Percorso e ore di viaggio tra due esagoni: in linea retta, o su strada se più rapido. */
 export function viaggio(
   g: Griglia & { vie: string[][]; km: number },
   da: string,
@@ -170,14 +170,14 @@ export function viaggio(
   const suVia = tratti(g.vie),
     costo = (x: string, y: string) => {
       const t = terrenoDi(g.terreno.get(y) ?? "");
-      // Su una strada il terreno attorno non rallenta.
+      // Su strada il terreno circostante non rallenta.
       return suVia.has(COPPIA(x, y)) ? ore(g.km, "", passo, "veloce") : ore(g.km, t, passo, massimo(t));
     },
     conta = (via: string[]) => via.slice(1).reduce((s, x, i) => s + costo(via[i]!, x), 0),
     dritta = [da, ...percorso(da, a)],
     mare = (i: string) => g.terreno.get(i) === "a";
   if (!suVia.size && !dritta.some(mare)) return { via: dritta.slice(1), ore: conta(dritta) };
-  // A parità di tempo si va per la strada; una barca non sempre c'è, e finché si può si gira intorno all'acqua.
+  // A parità di tempo è preferita la strada; l'acqua è evitata quando esiste un'alternativa.
   const scelta = cammino(
     g,
     da,

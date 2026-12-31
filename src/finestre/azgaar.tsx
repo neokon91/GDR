@@ -7,7 +7,7 @@ import type Nucleo from "../main";
 import { SITO, type Aperta, type Esito } from "../servizi/azgaar";
 import { Conferma } from "./conferma";
 
-/** Una mappa di Azgaar: la prima volta la si importa, poi la si tiene al passo col mondo. */
+/** Importazione della mappa e successivi aggiornamenti. */
 export class FinestraAzgaar extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);
@@ -19,7 +19,7 @@ export class FinestraAzgaar extends Modal {
       this.p.azgaar.registro ? <AlPasso p={this.p} chiudi={chiudi} /> : <Importa p={this.p} chiudi={chiudi} />,
       this.contentEl,
     );
-    // Aperta, non deve già avere un bottone acceso.
+    // Evita che un pulsante riceva il focus all'apertura.
     window.setTimeout(() => (activeDocument.activeElement as HTMLElement | null)?.blur());
   }
   onClose() {
@@ -27,7 +27,7 @@ export class FinestraAzgaar extends Modal {
   }
 }
 
-/** Sceglie un file dal computer o dal telefono, e lo legge. */
+/** Selezione e lettura di un file dal dispositivo. */
 function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: Aperta) => void }) {
   const [male, setMale] = useState(""),
     [via, setVia] = useState(false);
@@ -45,7 +45,7 @@ function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: A
         {via ? "Leggo la mappa…" : nome}
         <input
           type="file"
-          // Sul telefono un'estensione sconosciuta resterebbe grigia.
+          // Su dispositivi mobili il filtro per estensione renderebbe il file non selezionabile.
           accept={Platform.isMobile ? undefined : ".map,.json,.gz"}
           disabled={via}
           onChange={(e) => {
@@ -68,7 +68,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
   const m = a?.mappa,
     profondo = p.azgaar.puo("cultura");
   const nn = useMemo(
-    // La seconda volta contano solo quelle che mancano.
+    // Dopo la prima importazione sono conteggiati solo gli elementi mancanti.
     () => (m && s ? nascite(m, s).filter((x) => !p.azgaar.registro?.cose[x.id]) : []),
     [m, s],
   );

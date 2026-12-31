@@ -17,7 +17,7 @@ import {
 } from "../esterni/mapsmith/town";
 import { oggetto, testo, type Dati } from "./valori";
 
-/** Quanto è grande lo dice già la nota. */
+/** La dimensione è indicata nella nota. */
 const TAGLIE: Record<string, Size> = {
   borgo: "hamlet",
   villaggio: "village",
@@ -25,7 +25,7 @@ const TAGLIE: Record<string, Size> = {
   città: "large-town",
   metropoli: "city",
 };
-/** Come si chiamano nella nota, e com'è scritto nel motore. */
+/** Corrispondenza tra i termini della nota e quelli del motore grafico. */
 export const ACQUE: Record<string, Water> = {
   nessuna: "none",
   fiume: "river",
@@ -51,12 +51,12 @@ export function leggiCitta(fm: Dati): Citta | null {
     mura: c.mura !== false,
   };
 }
-/** Il lato conta solo se c'è una riva da una parte. */
+/** Il lato è pertinente solo in presenza di una riva. */
 export const haLato = (c: Citta): boolean => ["costa", "foce", "lago"].includes(c.acqua);
-/** Un borgo e un villaggio non hanno mura. */
+/** Borghi e villaggi non hanno mura. */
 export const puoAvereMura = (dimensione: string): boolean => !["borgo", "villaggio", ""].includes(dimensione);
 
-/** Quello che la nota dice già del posto: un porto sta sulla costa, una città ha le mura. */
+/** Parametri ricavati dai dati della nota, per esempio la costa per un porto. */
 export function proponi(fm: Dati, seme: string): Citta {
   const parole = JSON.stringify([
     fm.in_breve,
@@ -88,11 +88,11 @@ export function disegna(c: Citta, nome: string, dimensione: string): Town {
     name: nome,
   });
 }
-/** Per una scena di Atlas i numeri non servono: ci sono i segnaposti. */
+/** Nelle scene di Atlas i numeri sono sostituiti dai segnaposti. */
 export const figura = (t: Town, scuro: boolean, numeri: boolean): Node =>
   renderTown(t, { palette: scuro ? DARK : LIGHT, labels: numeri, title: false });
 
-/** Il luogo segnato sulla pianta, con le parole delle nostre note. */
+/** Converte un luogo della pianta nei campi della nota. */
 export function daPosto(x: Place): Dati {
   return {
     genere: "edificio",

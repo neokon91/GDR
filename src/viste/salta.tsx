@@ -1,12 +1,12 @@
 /** @file Indice delle sezioni nelle fasi della sessione, su schermi stretti. */
 import { useEffect, useRef, useState } from "preact/hooks";
 
-/** Sul telefono una fase è lunga: i titoli delle sue parti restano in cima, e un tocco ci porta. */
+/** Indice delle sezioni della fase corrente, per i dispositivi mobili. */
 export function Salta() {
   const el = useRef<HTMLElement>(null),
     [titoli, setTitoli] = useState<string[]>([]);
   const parti = () => [...(el.current?.parentElement?.querySelectorAll<HTMLElement>(".gdr-titolo") ?? [])];
-  // Le parti dipendono da quello che c'è nel mondo: si leggono da quelle disegnate.
+  // Le sezioni sono rilevate da quelle effettivamente presenti.
   useEffect(() => {
     const ora = parti().map((x) => x.textContent ?? "");
     if (ora.join("|") !== titoli.join("|")) setTitoli(ora);

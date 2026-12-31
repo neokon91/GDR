@@ -47,7 +47,7 @@ test("l'albero steso mette i figli sotto i genitori e nessuno sopra un altro", (
     for (const d of s.carte.slice(i + 1)) assert.ok(c.y !== d.y || Math.abs(c.x - d.x) >= 115.8, `${c.chi} ${d.chi}`);
   assert.ok(di("nonno").y < di("madre").y && di("madre").y < di("lei").y && di("lei").y < di("figlia").y);
   assert.equal(di("lui").x - di("lei").x, 116);
-  // Una coppia per ogni due genitori: nonni, genitori, loro.
+  // Una coppia per ogni due genitori.
   assert.equal(s.fili.filter((f) => f.che === "coppia").length, 3);
   assert.equal(s.fili.filter((f) => f.che === "discende").length, 7);
   assert.ok(Math.min(...s.carte.map((c) => c.x)) === 0);

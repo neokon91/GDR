@@ -19,7 +19,7 @@ test("sulla mappa dei giocatori stanno luoghi, strada e dove sono", () => {
     qui: { x: 0.9, y: 0.1 },
   });
   assert.ok(h.includes('href="#p1" style="left:25%;top:50%">'));
-  // Un nome scritto male non diventa codice, e uno senza pagina non si tocca.
+  // I caratteri speciali sono codificati e i nomi privi di pagina non sono interattivi.
   assert.ok(!h.includes("Bra <b>") && /<b [^>]*style="left:90%;top:10%">/.test(h));
   assert.ok(h.includes('points="25,50 90,10"'));
   assert.ok(h.includes("<em"));
@@ -28,7 +28,7 @@ test("sulla mappa dei giocatori stanno luoghi, strada e dove sono", () => {
 test("senza viaggio né posto resta la mappa", () => {
   const h = carta(base);
   assert.ok(!h.includes("<svg") && !h.includes("<em"));
-  // Una tappa sola non è una strada.
+  // Una sola tappa non genera un percorso.
   assert.ok(!carta({ ...base, viaggio: [{ x: 0.1, y: 0.1 }] }).includes("<svg"));
 });
 

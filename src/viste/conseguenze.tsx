@@ -75,7 +75,7 @@ function Elenco({ p, nota, chi, titolo }: { p: Nucleo; nota: Nota; chi: Colpita[
   );
 }
 
-/** Un segreto: quanti indizi ci portano, e che cosa si muove quando il gruppo ci arriva. */
+/** Segreto: numero di indizi ed effetti della scoperta. */
 function Scoperta({ p, nota }: { p: Nucleo; nota: Nota }) {
   const indizi = p.qui.verso(nota, "porta_a", true),
     trovati = indizi.filter((n) => n.fm.svelato === true).length,

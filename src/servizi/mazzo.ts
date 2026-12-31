@@ -9,7 +9,7 @@ import type { Nota } from "./indice";
 
 const CARTELLA = "Documenti",
   DI = ["oggetto", "personaggio", "creatura", "luogo", "fazione"];
-/** Quello che di una nota sta bene su una carta, se non è riservato. */
+/** Contenuto di una nota per la carta, esclusi i campi riservati. */
 const CAMPI = ["in_breve", "aspetto", "uso", "potere", "attivazione", "requisiti", "durata"];
 const COLORI: Record<string, string> = {
   oggetto: "#2a8a94",
@@ -22,7 +22,7 @@ const COLORI: Record<string, string> = {
 export class Mazzo {
   constructor(private p: Nucleo) {}
 
-  /** `voce:…` è del catalogo, il resto è una nota. */
+  /** Voci del catalogo (`voce:…`) o note. */
   get tutte(): string[] {
     return this.p.dati.mazzo;
   }
@@ -89,7 +89,7 @@ export class Mazzo {
     const { app } = this.p,
       carte = (await Promise.all(this.tutte.map((x) => this.carta(x)))).filter((x) => x !== null);
     if (!carte.length) return;
-    // Quello che viene da altri dice di chi è.
+    // Riporta l'attribuzione dei contenuti di terzi.
     const fonti = [
       ...new Set(
         this.tutte.flatMap((x) =>

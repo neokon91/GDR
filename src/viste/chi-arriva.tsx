@@ -8,7 +8,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "./comuni";
 
-/** Chi potrebbe esserci qui: quattro scontri possibili, giusti per questo gruppo. */
+/** Quattro scontri proposti, adeguati al gruppo. */
 export function ChiArriva({ p, path, luogo }: { p: Nucleo; path: string; luogo: Nota | null }) {
   const regole = p.config.modulo?.regole ?? SENZA_REGOLE,
     noti = terreni(regole),

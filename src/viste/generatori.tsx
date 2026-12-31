@@ -11,10 +11,10 @@ import { FinestraGenera } from "../finestre/genera";
 import { Tratti } from "./profilo";
 import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
 
-/** I tipi che possono nascere da un risultato di tabella. */
+/** Tipi di nota creabili dal risultato di una tabella. */
 const NASCONO: IdTipo[] = ["personaggio", "luogo", "creatura", "oggetto", "pericolo", "evento", "missione", "indizio"];
 
-/** Dà un nome a quello che è uscito e ne fa una nota. */
+/** Creazione di una nota da un risultato. */
 export function Tieni(props: {
   p: Nucleo;
   tipo: IdTipo | "";
@@ -93,7 +93,7 @@ const Ritira = ({ che, fai }: { che: string; fai: () => void }) => (
   </button>
 );
 
-/** Domanda con risposta sì o no a cui risponde il caso. Senza domanda risponde lo stesso: al tavolo l'hanno già sentita. */
+/** Oracolo a risposta sì o no. La domanda è facoltativa. */
 function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
   const [domanda, setDomanda] = useState(""),
     [esito, setEsito] = useState<{ di: string; risposta: string; volta: number } | null>(null);
@@ -149,7 +149,7 @@ function AlCaso({ prendi }: { prendi?: (t: string) => void }) {
   );
 }
 
-/** Quello che è uscito: si ritira un pezzo per volta, si conserva come nota o si manda fra gli appunti. */
+/** Risultato: rigenerazione parziale, conversione in nota o aggiunta agli appunti. */
 function Esito({ p, g, cambia, prendi }: { p: Nucleo; g: Generato; cambia: (g: Generato) => void; prendi?: Prendi }) {
   const tipo = p.config.tipo(g.di.tipo);
   const righe = Object.entries(g.campi)
@@ -201,7 +201,7 @@ function Esito({ p, g, cambia, prendi }: { p: Nucleo; g: Generato; cambia: (g: G
     </div>
   );
 }
-/** Un elenco di nomi: quello che piace diventa una nota. */
+/** Elenco di nomi convertibili in note. */
 function Elenco({ p, nomi, tipo, fatto }: { p: Nucleo; nomi: string[]; tipo: IdTipo | ""; fatto?: () => void }) {
   return (
     <div class="gdr-generato">
@@ -226,7 +226,7 @@ function Elenco({ p, nomi, tipo, fatto }: { p: Nucleo; nomi: string[]; tipo: IdT
 type Prendi = (t: string) => void;
 type Uscito = { di: Generatore; uno: Generato | null; nomi: string[] };
 const DIECI = 10;
-/** Tira un generatore, tutte le volte che serve ad avere risultati diversi. */
+/** Esegue il generatore fino a ottenere risultati distinti. */
 function lancia(p: Nucleo, di: Generatore): Uscito {
   if (di.quanti < 2) return { di, uno: p.qui.genera(di), nomi: [] };
   const nomi = new Set<string>();
@@ -235,7 +235,7 @@ function lancia(p: Nucleo, di: Generatore): Uscito {
 }
 
 const AL_TAVOLO = "Al tavolo";
-/** I generatori pronti: funzionano anche in un mondo vuoto, e più il mondo è pieno più ci pescano. */
+/** Generatori predefiniti, con riferimenti alle note del mondo se disponibili. */
 export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?: Prendi; fatto?: () => void }) {
   const { p, quali, prendi, fatto } = props;
   const [x, setX] = useState<Uscito | null>(null),
@@ -262,7 +262,7 @@ export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?
                 </button>
               ))}
           </div>
-          {/* Il risultato sta sotto il suo gruppo: in un elenco lungo, in fondo non lo vedrebbe nessuno. */}
+          {/* Il risultato è mostrato sotto il gruppo di appartenenza. */}
           {x?.di.gruppo === nome && (
             <div key={volta} aria-live="polite">
               {x.uno ? (
@@ -277,7 +277,7 @@ export function TuttiGeneratori(props: { p: Nucleo; quali: Generatore[]; prendi?
     </>
   );
 }
-/** Nella sessione: quello che serve a gioco in corso; il resto è in una finestra sua. */
+/** Strumenti rapidi durante la sessione; gli altri sono in una finestra dedicata. */
 export function Generatori({ p, prendi }: { p: Nucleo; prendi?: Prendi }) {
   return (
     <Sezione p={p} titolo="Improvvisa" chiusa>

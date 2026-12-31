@@ -9,11 +9,11 @@ import { Volto } from "./volto";
 import { Ricordi } from "./ricordi";
 import { Farebbe, PannelloTrattativa, Pensa } from "./incontro";
 
-/** Quello che serve per dargli voce: com'è, che cosa vuole, che cosa sa. */
+/** Dati per l'interpretazione: carattere, obiettivi, conoscenze. */
 const RITRATTO = ["aspetto", "modi", "frase", "istinto", "vuole", "teme", "sa", "convince", "irrita", "limite"];
 
 export function Presenti({ p, path, persone, prendi }: PropsPresenti) {
-  // Scrivere nella sessione la ridisegna: chi era aperto resta aperto.
+  // Lo stato di apertura è conservato tra gli aggiornamenti della sessione.
   const chiave = `${path}#presenti`;
   const [chi, setChi] = useState(p.schermo.linguette.get(chiave) ?? "");
   if (!persone.length) return null;

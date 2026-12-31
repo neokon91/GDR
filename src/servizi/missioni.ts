@@ -23,7 +23,7 @@ export class Missioni {
   }
   private stato = (id: string): string => testo(this.p.indice.nota(id)?.fm.status);
 
-  /** Queste missioni e tutte quelle legate a loro, coi rami e che cosa ne è di ognuna. */
+  /** Missioni collegate a quelle indicate, con diramazioni e stato. */
   quadro(da: Nota[]): { note: Map<string, Nota>; rami: Ramo[]; sorti: Map<string, Sorte> } {
     const rami = this.rami(),
       ids = [
@@ -44,7 +44,7 @@ export class Missioni {
   sorte(n: Nota): Sorte {
     return this.quadro([n]).sorti.get(n.file.path) ?? "aperta";
   }
-  /** Le missioni che si aprono da questa, adesso che è chiusa. */
+  /** Missioni sbloccate dalla conclusione. */
   apre(n: Nota): Nota[] {
     const { note, rami, sorti: ss } = this.quadro([n]),
       riuscita = n.fm.status === "done";
@@ -55,7 +55,7 @@ export class Missioni {
         : [],
     );
   }
-  /** Quella chiusa che ha aperto questa, e com'è andata. */
+  /** Missione conclusa che ha sbloccato quella corrente, con il relativo esito. */
   apertaDa(n: Nota): Nota | null {
     return (
       [...this.p.qui.verso(n, "riesce", true), ...this.p.qui.verso(n, "fallisce", true)].find((x) =>
@@ -63,7 +63,7 @@ export class Missioni {
       ) ?? null
     );
   }
-  /** Scrive il ramo. Una missione nuova entra nella stessa avventura e nella stessa campagna. */
+  /** Crea una diramazione. Le nuove missioni ereditano avventura e campagna. */
   async dirama(da: Nota, esito: Esito, verso: Nota | string): Promise<void> {
     const { annulla, note, legami, config } = this.p,
       relazione = config.modello.relazioni.find((r) => r.id === esito);

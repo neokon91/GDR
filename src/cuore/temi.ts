@@ -10,11 +10,11 @@ export const TEMI: Tema[] = [
   { id: "brace", nome: "Brace", descrizione: "Carbone e arancio" },
   { id: "contrasto", nome: "Alto contrasto", descrizione: "Bordi e testi netti, per una lettura più facile" },
 ];
-/** Il tema di un mondo nuovo. */
+/** Tema predefinito dei mondi nuovi. */
 export const TEMA_INIZIALE = "ardesia";
 
 export const classeTema = (id: string) => (id && TEMI.some((t) => t.id === id) ? `gdr-tema-${id}` : "");
-/** Le classi del corpo della finestra con questo tema: via quella di prima, le altre restano. */
+/** Classi del documento con il tema indicato; le altre classi sono conservate. */
 export function conTema(classi: string[], id: string): string[] {
   const nuova = classeTema(id);
   return [...classi.filter((c) => !c.startsWith("gdr-tema-")), ...(nuova ? [nuova] : [])];

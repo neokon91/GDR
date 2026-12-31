@@ -7,16 +7,16 @@ import { lista, numero, oggetto, testo, type Dati } from "./valori";
 export type Calendario = {
   settimana: string[];
   mesi: { nome: string; giorni: number }[];
-  /** Giorno dell'anno (da 0) -> nome della festa. */
+  /** Giorno dell'anno, da 0, e festività corrispondente. */
   feste: Map<number, string>;
   anno: number;
-  /** Il mese più freddo, da 0: da lì si contano le stagioni. */
+  /** Indice del mese più freddo, da 0, riferimento per le stagioni. */
   freddo: number;
 };
-/** Una data può essere solo un mese o solo un anno: `giorno` è il primo di quel periodo. */
+/** Per una data limitata al mese o all'anno, `giorno` è il primo del periodo. */
 export type Data = { giorno: number; precisione: "giorno" | "mese" | "anno" };
 
-/** Legge un calendario; quello dell'utente, se non si può usare, lascia il posto a quello di serie. */
+/** Legge un calendario. Se quello dell'utente non è valido, usa il predefinito. */
 export function leggiCalendario(base: string, utente: string | null, guai: string[]): Calendario {
   if (utente !== null) {
     const c = prova(utente, guai);
@@ -24,12 +24,12 @@ export function leggiCalendario(base: string, utente: string | null, guai: strin
   }
   return prova(base, guai)!;
 }
-/** Il calendario come lo si modifica: coi giorni dell'anno detti a parole. */
+/** Calendario in forma modificabile, con le date in formato testuale. */
 export type Bozza = {
   settimana: string[];
   mesi: { nome: string; giorni: number }[];
   feste: { quando: string; nome: string }[];
-  /** Il nome del mese più freddo. */
+  /** Nome del mese più freddo. */
   freddo: string;
 };
 export function inBozza(c: Calendario): Bozza {
@@ -42,7 +42,7 @@ export function inBozza(c: Calendario): Bozza {
       .map(([g, nome]) => ({ quando: scriviData(c, g).replace(/ 0$/, ""), nome })),
   };
 }
-/** Il file di un calendario scritto a mano. Se qualcosa non va, i guai dicono che cosa e non c'è niente da salvare. */
+/** Produce il file del calendario. In caso di errori restituisce l'elenco dei problemi e nessun contenuto. */
 export function daBozza(b: Bozza, guai: string[]): string | null {
   const feste = b.feste
     .map((f) => ({ quando: f.quando.trim(), nome: f.nome.trim() }))
@@ -50,7 +50,7 @@ export function daBozza(b: Bozza, guai: string[]): string | null {
   const yaml = stringify({
     settimana: b.settimana.map((x) => x.trim()).filter(Boolean),
     mesi: b.mesi.map((m) => ({ nome: m.nome.trim(), giorni: m.giorni })),
-    // Se quel mese ha cambiato nome o non c'è più, resta il primo.
+    // Se il mese è stato rinominato o rimosso, usa il primo.
     ...(b.mesi.some((m) => m.nome.trim() === b.freddo.trim()) && { freddo: b.freddo.trim() }),
     feste: Object.fromEntries(feste.map((f) => [f.quando, f.nome || "Festa"])),
   });
@@ -97,21 +97,21 @@ function prova(yaml: string, guai: string[]): Calendario | null {
   return c;
 }
 
-/** A che punto dell'anno è un giorno: 0 a metà del mese più freddo, 0,5 mezzo anno dopo. */
+/** Posizione nell'anno: 0 a metà del mese più freddo, 0,5 dopo sei mesi. */
 export function annata(c: Calendario, giorno: number): number {
   const prima = c.mesi.slice(0, c.freddo).reduce((n, m) => n + m.giorni, 0) + c.mesi[c.freddo]!.giorni / 2,
     x = (giorno - prima) / c.anno;
   return x - Math.floor(x);
 }
 
-/** `12 marzo 1021`, `lunedì 12 marzo 1021`, `marzo 1021`, `1021`. Null se non è una data di questo calendario. */
+/** Formati ammessi: `12 marzo 1021`, `lunedì 12 marzo 1021`, `marzo 1021`, `1021`. `null` se la data non è valida. */
 export function leggiData(c: Calendario, scritta: unknown): Data | null {
   const t = piano(testo(scritta)).replace(/\s+/g, " ");
   const m = /^(?:(.*?) )?(-?\d{1,6})$/.exec(t);
   if (!m) return null;
   const inizio = Number(m[2]) * c.anno;
   if (!m[1]) return { giorno: inizio, precisione: "anno" };
-  // Il nome del mese può essere di più parole, e prima del giorno può esserci quello della settimana.
+  // Il nome del mese può contenere più parole; il giorno della settimana è facoltativo.
   const i = c.mesi.findIndex((x) => m[1] === piano(x.nome) || m[1]!.endsWith(` ${piano(x.nome)}`));
   if (i < 0) return null;
   const prima = c.mesi.slice(0, i).reduce((n, x) => n + x.giorni, 0);
@@ -123,7 +123,7 @@ export function leggiData(c: Calendario, scritta: unknown): Data | null {
   return { giorno: inizio + prima + n - 1, precisione: "giorno" };
 }
 
-/** «20 aprile» è quello di quest'anno; per una scadenza (`avanti`), il primo che deve ancora venire. */
+/** In assenza dell'anno usa quello corrente o, con `avanti`, la prima occorrenza futura. */
 export function conAnno(c: Calendario, scritta: string, oggi: number | null, avanti = false): string {
   if (oggi === null || !scritta || leggiData(c, scritta)) return scritta;
   const anno = Math.floor(oggi / c.anno),
@@ -134,7 +134,7 @@ export function conAnno(c: Calendario, scritta: string, oggi: number | null, ava
 }
 
 const resto = (a: number, b: number) => ((a % b) + b) % b;
-/** Un giorno a parole, senza quello della settimana: così com'è si può rileggere. */
+/** Data testuale senza giorno della settimana, nuovamente interpretabile. */
 export function scriviData(c: Calendario, giorno: number): string {
   let n = resto(giorno, c.anno);
   for (const m of c.mesi) {
@@ -147,7 +147,7 @@ export const nomeGiorno = (c: Calendario, giorno: number): string =>
   c.settimana.length ? c.settimana[resto(giorno, c.settimana.length)]! : "";
 export const festa = (c: Calendario, giorno: number): string => c.feste.get(resto(giorno, c.anno)) ?? "";
 
-/** Quanto manca, o quanto è passato. Di un mese o di un anno intero non si conta il giorno. */
+/** Tempo mancante o trascorso. Per mesi e anni interi non è indicato il giorno. */
 export function distanza(c: Calendario, d: Data, oggi: number): string {
   const n = d.giorno - oggi;
   if (d.precisione !== "giorno") {

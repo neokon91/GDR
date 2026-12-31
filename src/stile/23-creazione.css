@@ -103,7 +103,7 @@
   width: min(92vw, 70rem);
   max-width: none;
 }
-/* Scorrendo di lato si deve sapere ancora di chi è la riga. */
+/* Prima colonna fissa durante lo scorrimento orizzontale. */
 .gdr-numeri :is(th[scope="row"], thead th:first-child) {
   position: sticky;
   inset-inline-start: 0;

@@ -6,7 +6,7 @@ import type Nucleo from "../main";
 
 const ALTRO = "+";
 
-/** Quattro modi di cominciare, note già collegate. Tutto si può saltare tranne il nome del mondo. */
+/** Quattro percorsi iniziali con note già collegate. È obbligatorio solo il nome del mondo. */
 export function PrimoAvvio({ p }: { p: Nucleo }) {
   const [mondo, setMondo] = useState(""),
     [premessa, setPremessa] = useState(""),
@@ -53,7 +53,7 @@ export function PrimoAvvio({ p }: { p: Nucleo }) {
           value={gioco}
           onChange={(e) => {
             if (e.currentTarget.value !== ALTRO) return setGioco(e.currentTarget.value);
-            // Se poi ci ripensa, l'elenco torna su quello di prima.
+            // L'annullamento ripristina la selezione precedente.
             e.currentTarget.value = gioco;
             new FinestraGioco(p, setGioco).open();
           }}

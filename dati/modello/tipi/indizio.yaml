@@ -25,7 +25,7 @@ sezioni:
   Significato: [verita, esame, porta_a, -porta_a]
   Fonte: [-conosce, affidabilita, autenticita, reticenza]
 assi:
-  # Una voce, un racconto o un sogno non stanno nascosti sotto un tappeto.
+  # Campo non applicabile a voci, racconti e sogni.
   evidenza: { per: [traccia, documento] }
   chiarezza:
     generi:

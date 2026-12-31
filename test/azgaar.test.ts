@@ -39,7 +39,7 @@ test("dalla mappa nascono note legate fra loro, coi termini in italiano", () => 
     { relazione: "appartiene_a", a: "cultura:1" },
     { relazione: "nemico_di", a: "regno:2", motivo: "in guerra" },
   ]);
-  // La guerra si scrive da una parte sola.
+  // La relazione di guerra è scritta una sola volta.
   assert.ok(!di("regno:2").lega.some((l) => l.relazione === "nemico_di"));
   assert.deepEqual(di("terra:1").campi.clima, "temperato");
   assert.equal(di("regno:1").stemma?.figura, "testa di leone");
@@ -48,7 +48,7 @@ test("dalla mappa nascono note legate fra loro, coi termini in italiano", () => 
   assert.deepEqual([di("cultura:2").nome, di("cultura:2").campi.in_breve], ["Karrak", "Nani, gente di montagna"]);
   assert.deepEqual([di("dio:1").nome, di("dio:1").campi.in_breve], ["Olu", "il Faro"]);
   assert.deepEqual(di("culto:1").lega, [{ relazione: "venera", a: "dio:1" }]);
-  // Un segno senza nome si chiama da quello che è, e da dove sta.
+  // Un segnaposto privo di nome usa il tipo e il luogo.
   assert.equal(di("segno:1").nome, "Vulcano vicino a Guado");
   assert.equal(dimensione(100, true), "cittadina");
 });
@@ -87,12 +87,12 @@ test("nomi e frasi tornano nel file, e il resto non cambia", () => {
   assert.deepEqual([m.regni[0]!.nome, m.regni[0]!.intero], ["Lumia", "Duchy of Lumia"]);
   assert.equal(m.fedi[0]!.dio, "Ola, il Faro");
   assert.equal(m.culture[0]!.nome, "Marini (Human)");
-  // La frase è già nella nota: rileggendo non deve finire anche nel testo.
+  // La descrizione già presente nella nota non è duplicata nel testo.
   assert.equal(m.citta[0]!.nota, "");
-  // Riportata due volte, resta una sola.
+  // Un secondo trasferimento non crea duplicati.
   const due = ritocca(poi, new Map([["citta:1", { frase: "Un'altra" }]]))!.file;
   assert.equal(due.split("data-gdr").length, 2);
-  // Un nome intero deciso da qualcuno resta il suo.
+  // Un nome completo personalizzato è conservato.
   const suo = leggiMappa(ritocca(file, new Map([["regno:1", { nome: "La Lega del Sale" }]]))!.file)!;
   assert.equal(nascite(suo, TUTTO).find((x) => x.id === "regno:1")!.nome, "La Lega del Sale");
 });
@@ -109,7 +109,7 @@ test("un regno, il mondo e i dintorni di una città diventano esagoni col loro t
   }
   assert.ok(regno.km <= mondo.km);
   assert.equal(vicino.km, 10);
-  // Il posto cercato sta nel mezzo, e un punto fuori non cade da nessuna parte.
+  // Il luogo richiesto è al centro; un punto esterno non corrisponde ad alcun esagono.
   assert.ok(distanza(vicino.dove(c.x, c.y), "0806") <= 1, vicino.dove(c.x, c.y));
   assert.equal(vicino.dove(-9999, 0), "");
   assert.ok(mondo.dove(c.x, c.y));

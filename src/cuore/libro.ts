@@ -5,12 +5,12 @@ import { senzaLink } from "./modello";
 export type VoceLibro = {
   id: string;
   nome: string;
-  /** Che cos'è: «Luogo, insediamento». */
+  /** Tipo e genere: «Luogo, insediamento». */
   sotto: string;
   frase: string;
   testo: string;
   fatti: [string, string][];
-  /** Riservato al master; vuoto nel libro per i giocatori. */
+  /** Contenuto riservato, vuoto nell'edizione per i giocatori. */
   segreti: [string, string][];
   legami: [string, { id: string; nome: string; motivo: string }[]][];
   immagine: string;
@@ -26,7 +26,7 @@ export type Libro = {
   storia: Momento[];
 };
 
-/** La prosa di una nota: senza proprietà, blocchi di codice e commenti, che sono appunti di lavoro. */
+/** Testo di una nota senza proprietà, blocchi di codice e commenti. */
 export function prosa(nota: string): string {
   const out: string[] = [];
   let fence = "";
@@ -48,7 +48,7 @@ export function prosa(nota: string): string {
     .trim();
 }
 
-/** Un capitolo di poche voci continua nella pagina di prima. */
+/** I capitoli brevi non iniziano una nuova pagina. */
 const POCHE = 4;
 const STILE = `@page{size:A4;margin:20mm 18mm}*{box-sizing:border-box}body{margin:0 auto;max-width:48rem;padding:1.5rem;color:#221c16;background:#fff;font:11pt/1.5 Georgia,"Times New Roman",serif}h1,h2,h3{line-height:1.15;break-after:avoid;text-wrap:balance}a{color:inherit;text-decoration:none}img{max-width:100%}
 .copertina{min-height:90vh;display:grid;align-content:center;justify-items:center;gap:1.2rem;text-align:center;break-after:page}.copertina h1{font-size:34pt;margin:0}.copertina img{max-height:55vh;border-radius:4px}.copertina p{margin:0;max-width:30rem;font-size:13pt}.sotto{color:#6d6256;font-size:10pt}

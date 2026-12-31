@@ -48,7 +48,7 @@ test("la pagina del giocatore ha i segni da tenere e il testo degli incantesimi"
   assert.match(h, /data-n="Punti ferita" data-q="27" data-u="7"/);
   assert.equal(h.match(/aria-label="Slot di 1º livello"/g)?.length, 4);
   assert.match(h, /Riposo breve/);
-  // I punti ferita stanno nel contatore, e una casella vuota qui non serve.
+  // I punti ferita sono nel contatore e le caselle vuote sono omesse.
   assert.doesNotMatch(h, /PF massimi|PF adesso|Velocità/);
   assert.match(h, /<strong>8d6<\/strong>/);
   assert.match(h, /Solo per te[^]*voce di Tomas/);

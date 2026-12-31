@@ -24,7 +24,7 @@ type Props = {
   scrivi: (chiave: string, v: unknown) => unknown;
 };
 
-/** La scheda di chi gioca, in tre righe: chi è, le caratteristiche, come sta. Il resto è nello statblock. */
+/** Scheda del personaggio giocante: identità, caratteristiche, stato. */
 export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
   const righe = righeGiocante(m.regole).map((r) =>
     r.flatMap((x) => {
@@ -36,7 +36,7 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
   const mancano = ricava(m.regole, dati),
     detti = Object.entries(mancano).flatMap(([k, v]) => {
       const c = campi.find((c) => c.chiave === k);
-      // Sono gli stessi dei massimi: a dirli due volte si allunga il pulsante.
+      // Omette i valori correnti se uguali ai massimi.
       if (!c || (k === "pf" && "pf_max" in mancano)) return [];
       const quanto = k === "iniziativa" || k === "bc" ? conSegno(v as number) : testo(v);
       return [`${/^\p{Lu}{2}/u.test(c.etichetta) ? c.etichetta : c.etichetta.toLowerCase()} ${quanto}`];
@@ -49,10 +49,10 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
     spesi = Object.keys(oggetto(dati.slot_usati)).length > 0,
     risorse = risorseDi(p.contenuti.voci(), dati),
     usate = risorse.some((r) => r.usate > 0),
-    // Quello che un riposo breve rende: le risorse che lo dicono, e gli slot del patto.
+    // Risorse recuperate con un riposo breve, compresi gli slot del patto.
     torna = risorse.some((r) => r.usate > 0 && r.breve > 0),
     breve = !!magiaDi(p, dati)?.l?.breve;
-  /** Quello che si indossa decide la CA; un di più scritto a mano resta. */
+  /** L'equipaggiamento determina la CA; i bonus manuali sono conservati. */
   const indossa = (che: Dati) =>
     void p.annulla.insieme(async () => {
       const voci = [...p.contenuti.voci(), ...sue],
@@ -64,7 +64,7 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
         ...(dopo !== null && { ca: ca !== undefined && prima !== null ? ca + dopo - prima : dopo }),
       });
     });
-  // Quelle che possiede: una nota nel mondo, magica o no, vale come una del catalogo.
+  // Armature possedute, dalle note del mondo o dal catalogo.
   const sue = armatureSue(p, nota);
   const armature = campi.some((c) => c.chiave === "armatura") ? p.contenuti.voci().filter(eArmatura) : [];
   return (

@@ -1,4 +1,4 @@
-/* Le scene di un'avventura, da scrivere e da giocare. */
+/* Scene di un'avventura, in preparazione e in gioco. */
 .gdr-scena-scritta {
   padding: var(--size-4-2) 0;
   border-top: 1px solid var(--gdr-bordo);
@@ -34,7 +34,7 @@
   border-left: 3px solid var(--gdr-accento);
   border-radius: 0 var(--radius-m) var(--radius-m) 0;
 }
-/* Slot e incantesimi di chi gioca. */
+/* Slot e incantesimi del personaggio. */
 .gdr-magia {
   display: grid;
   gap: var(--size-4-2);

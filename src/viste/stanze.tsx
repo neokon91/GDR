@@ -15,7 +15,7 @@ import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;
 
-/** Le stanze di un luogo: che cosa si vede, che cosa nascondono, quali hanno già visto. */
+/** Stanze di un luogo: elementi visibili, segreti e stato di esplorazione. */
 export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
   if (errore) return <BloccoRotto errore={errore} />;
@@ -28,7 +28,7 @@ export function Stanze({ p, path, dati, errore }: { p: Nucleo; path: string; dat
     mappa = nota && p.note.risolvi(nota.fm.mappa, path);
   const [daPrendere, setDaPrendere] = useState(0);
   useEffect(() => void p.stanze.daPrendere(path).then(setDaPrendere), [mappa?.path, tutte.length]);
-  // Le stanze della mappa di cui non si è ancora scritto niente: una già scritta può prenderne il posto.
+  // Stanze della mappa prive di descrizione, associabili a quelle già scritte.
   const vuote = tutte.filter((s) => s.numero && !scritta(s));
   return (
     <div class="gdr gdr-stanze">
@@ -70,14 +70,14 @@ const scritta = (s: Stanza) => !!(s.vista || s.nasconde || s.bottino || s.visita
 
 function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[]; cambia: Cambia }) {
   const { p, path, s, vuote, cambia } = props,
-    // Venti stanze appena disegnate stanno in una riga ciascuna, finché non si comincia a riempirle.
+    // Le stanze vuote sono mostrate in forma compatta.
     chiusa = !!s.pianta && !s.vista && !s.nasconde && !s.bottino,
     chiave = `${path}|${s.numero || s.i}|aperta`,
     [apri, setApri] = useState(p.schermo.aperte.has(chiave));
   const metti = (chiave: string, v: unknown) =>
     cambia((d) => {
       const dove = ["stanze", s.i];
-      // Una stanza scritta solo col nome diventa una voce intera appena le si aggiunge qualcosa.
+      // Una stanza indicata dal solo nome è convertita in voce completa alla prima modifica.
       if (typeof d.getIn(dove) === "string") d.setIn(dove, d.createNode({ nome: s.nome }));
       if (v) d.setIn([...dove, chiave], v);
       else d.deleteIn([...dove, chiave]);
@@ -194,7 +194,7 @@ function UnaStanza(props: { p: Nucleo; path: string; s: Stanza; vuote: Stanza[];
   );
 }
 
-/** I pericoli citati in una stanza: da che cosa si notano, che cosa li fa scattare, che cosa fanno, coi numeri del gioco. */
+/** Pericoli citati nella stanza: indizi, attivazione, effetti e valori di gioco. */
 function Insidie({ p, path, s }: { p: Nucleo; path: string; s: Stanza }) {
   const m = p.config.modulo;
   const chi = citati(`${s.vista} ${s.nasconde}`).flatMap((l) => {
@@ -226,7 +226,7 @@ function Insidie({ p, path, s }: { p: Nucleo; path: string; s: Stanza }) {
   );
 }
 
-/** Un testo dentro il blocco. Scrivere ricrea il blocco: il cursore va dove l'utente stava andando. */
+/** Testo nel blocco. Il cursore è ripristinato dopo la ricostruzione. */
 export function Riga({
   p,
   id,
@@ -251,7 +251,7 @@ export function Riga({
   useEffect(() => setT(valore), [valore]);
   useEffect(() => {
     ridaiFuoco(p, id, r.current);
-    // Cambiare nota mentre si scrive non deve far perdere niente.
+    // Salva il testo in sospeso alla rimozione del componente.
     return () => {
       if (r.current === null && ora.current.trim() !== valoreScritto.current) scriviOra.current(ora.current.trim());
     };
@@ -274,7 +274,7 @@ export function Riga({
           setT(e.currentTarget.value);
         }}
         onBlur={(e) => {
-          // Quello che si legge nella casella: lo stato può essere ancora quello di prima dell'ultima lettera.
+          // Legge il valore dall'elemento, perché lo stato può non essere ancora aggiornato.
           const pulito = e.currentTarget.value.trim();
           if (pulito === valoreScritto.current) return;
           valoreScritto.current = pulito;

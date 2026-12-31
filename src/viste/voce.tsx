@@ -23,7 +23,7 @@ import { Icona, LinkNota, ConLink } from "./comuni";
 import { sottoCampo } from "./campi";
 import { useLink } from "./link";
 
-/** Quante domande alla volta: di più sono un modulo. Una nota già avviata ne porta una sola. */
+/** Numero di domande mostrate; una sola per le note già avviate. */
 const IDEE = 3;
 const ALLA_VOLTA = 3;
 const avviata = (tipo: Tipo, fm: Dati) =>
@@ -31,15 +31,15 @@ const avviata = (tipo: Tipo, fm: Dati) =>
     (c) => !["genere", "in_breve"].includes(c.chiave) && !(c.chiave in tipo.nasce) && leggibile(c, fm[c.chiave]),
   );
 
-/** Come si chiede il genere: è la prima domanda, le altre dipendono da quello. */
+/** Domanda sul genere, che determina le successive. */
 const chiedeGenere = (c: Campo) => (c.etichetta === "Tipo" ? "Che cos'è?" : c.etichetta);
-/** La prossima domanda di una nota: la stessa che si trova aprendola. */
+/** Prossima domanda, uguale a quella mostrata nella nota. */
 export function prossimaDomanda(tipo: Tipo, fm: Dati): string {
   const genere = tipo.campi.find((c) => c.chiave === "genere");
   if (genere && !testo(fm.genere)) return chiedeGenere(genere);
   return daChiedere(tipo, fm)[0]?.domanda ?? "Scrivi il testo";
 }
-/** Le domande che riguardano questa nota e non hanno ancora risposta. */
+/** Domande pertinenti e prive di risposta. */
 export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
   const che = cheCose(tipo.campi, fm);
   return (tipo.voce?.domande ?? []).flatMap((d) => {
@@ -48,13 +48,13 @@ export function daChiedere(tipo: Tipo, fm: Dati): (Domanda & { c: Campo })[] {
   });
 }
 
-/** Qualche risposta da cui partire, coerente col profilo della nota: un clic la scrive nel campo. */
+/** Risposte suggerite, coerenti con il profilo. Un clic compila il campo. */
 export function Idee(props: { p: Nucleo; nota: Nota; tipo: Tipo; c: Campo; fatto: () => void }) {
   const { p, nota, tipo, c, fatto } = props;
   const [voci, setVoci] = useState<string[] | null>(null);
   const ispira = () => void p.carattere.alcune(tipo.id, c.chiave, IDEE, nota.fm).then(setVoci);
   useEffect(ispira, [c.chiave]);
-  // I bottoni compaiono tutti insieme: se «Altri» arrivasse prima, le proposte lo sposterebbero da sotto il dito.
+  // I pulsanti compaiono insieme, per evitare spostamenti durante il clic.
   if (!voci) return null;
   return (
     <div class="gdr-idee">
@@ -77,7 +77,7 @@ export function Idee(props: { p: Nucleo; nota: Nota; tipo: Tipo; c: Campo; fatto
   );
 }
 
-/** Prima che cos'è, poi qualche domanda. Rispondere ne fa comparire un'altra; si può anche solo scrivere il testo. */
+/** Selezione del genere, seguita dalle domande. È possibile scrivere direttamente il testo. */
 export function Domande(props: {
   p: Nucleo;
   nota: Nota;
@@ -112,7 +112,7 @@ export function Domande(props: {
       </section>
     );
   const visibili = daChiedere(tipo, fm);
-  // Quella che si sta scrivendo resta dov'è, anche se ormai ha una risposta.
+  // La domanda in modifica mantiene la posizione anche dopo la risposta.
   const aperta = tipo.voce?.domande.find((d) => d.campo === scrive);
   const cAperta = tipo.campi.find((c) => c.chiave === scrive);
   if (aperta && cAperta && !visibili.some((x) => x.campo === scrive)) visibili.unshift({ ...aperta, c: cAperta });
@@ -153,21 +153,18 @@ export function Domande(props: {
   );
 }
 
-/**
- * Tutto quello che una nota può avere, dietro un pulsante solo: note da creare o collegare, campi, immagini, orologi.
- * Accanto, le poche cose che le mancano adesso.
- */
+/** Elementi aggiungibili a una nota: note collegate, campi, immagini, orologi. A lato, quelli suggeriti. */
 export function AggiungiQui(props: {
   p: Nucleo;
   nota: Nota;
   tipo: Tipo;
-  /** I campi ancora vuoti che la riguardano, e quali proporre. */
+  /** Campi vuoti pertinenti e campi da proporre. */
   campi?: Campo[];
   mancano?: Campo[];
   altro?: Azione[];
   scrivi?: (c: Campo) => void;
   soloCampi?: boolean;
-  /** «pulsante»: solo «Aggiungi», che cerca fra tutto. «proposte»: solo ciò che manca, per nome. */
+  /** `pulsante`: solo «Aggiungi», con ricerca. `proposte`: solo gli elementi suggeriti. */
   mostra?: "pulsante" | "proposte";
 }) {
   const { p, nota, tipo, campi = [], mancano = [], altro = [], scrivi, soloCampi, mostra } = props;
@@ -183,7 +180,7 @@ export function AggiungiQui(props: {
       legami.some((l) => l.relazione.id === x.relazione && l.inversa === x.inversa && l.altra?.tipo === x.tipo);
   const spicca = altro.filter((x) => x.spicca).slice(0, 1);
   const comincia = (x: Partenza) => {
-    // Già aperto: chi lo sceglie di nuovo vuole aggiungerne un'altra, e si rimette a scrivere.
+    // Se già aperto, riporta il cursore nel campo.
     if (che?.nome === x.nome) casa.current?.querySelector("input")?.focus();
     else setChe(x);
   };
@@ -240,7 +237,7 @@ export function AggiungiQui(props: {
           <RigaMancanti
             titolo="Crea o collega"
             voci={partenze
-              // Quella appena usata resta dov'è: di missioni o abitanti se ne aggiunge spesso più di uno.
+              // La proposta utilizzata resta disponibile, per inserimenti ripetuti.
               .filter((x) => !ce(x) || x.nome === che?.nome || fatte.some((n) => n.tipo === x.tipo))
               .map((x) => ({
                 chiave: x.nome,
@@ -290,10 +287,10 @@ function Nuova(props: {
     .cerca(nome, new Set([props.che.tipo]))
     .filter(() => nome.trim().length > 1)
     .slice(0, 4);
-  // «Tullia» è Tullia Ferro, se è l'unica: con Invio si collega lei, e un'altra Tullia bisogna chiederla.
+  // Un nome parziale univoco è collegato alla nota esistente; la creazione di un omonimo richiede una scelta esplicita.
   const lei = props.p.indice.intesa(nome, new Set([props.che.tipo]));
   const manda = (che: string) => {
-    // Si svuota subito: mentre la nota nasce si può già scrivere la prossima.
+    // Il campo è svuotato subito, per consentire l'inserimento successivo.
     setNome("");
     setFrase("");
     r.current?.focus();
@@ -349,7 +346,7 @@ function Nuova(props: {
   );
 }
 
-/** Com'è la vita da quelle parti: usanze, tabù, nomi e leggi, letti dalle note che li raccontano. */
+/** Cultura locale: usanze, tabù, nomi e leggi, dalle note collegate. */
 export function DaQuesteParti({ p, nota }: { p: Nucleo; nota: Nota }) {
   const doni = p.eredita.di(nota);
   if (!doni.length) return null;

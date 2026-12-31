@@ -5,11 +5,11 @@
 import { numero, type Dati } from "./valori";
 
 type Passo = (fm: Dati) => void;
-/** Il modello della 0.1.0, la prima versione pubblicata. Da qui in poi si conta. */
+/** Versione del modello alla prima release pubblicata, 0.1.0. */
 const PRIMO = 6;
 /**
- * Dalla 0.12 la chiave di un asse dice che cosa cresce: `tradizione: 5` voleva dire molta innovazione. Il numero resta lo
- * stesso. Una proprietà con quel nome che non è un asse, per esempio un testo, non si tocca.
+ * Dalla 0.12 la chiave di un asse indica il valore crescente: `tradizione: 5` indicava la massima innovazione. Il
+ * valore numerico resta invariato. Le proprietà omonime che non sono assi non vengono modificate.
  */
 const ASSI: Record<string, string> = {
   segretezza: "notorieta",
@@ -25,12 +25,12 @@ const assiConcordi: Passo = (fm) => {
     delete fm[prima];
   }
 };
-/** `PASSI[0]` porta dal modello della 0.1.0 al seguente, e così via: non si toglie e non si riordina mai niente. */
+/** `PASSI[0]` aggiorna il modello della 0.1.0 al successivo. I passi non vanno rimossi né riordinati. */
 const PASSI: Passo[] = [assiConcordi];
-/** La versione del modello di questo plugin. */
+/** Versione corrente del modello. */
 export const MODELLO = PRIMO + PASSI.length;
 
-/** Le proprietà aggiornate da questa versione a oggi; null se vanno già bene. L'originale non si tocca. */
+/** Proprietà aggiornate alla versione corrente; `null` se già aggiornate. L'originale non viene modificato. */
 export function migra(fm: Dati, da: number, passi: Passo[] = PASSI): Dati | null {
   const nuovo = structuredClone(fm);
   for (const passo of passi.slice(Math.max(0, da - PRIMO))) passo(nuovo);

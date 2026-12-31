@@ -19,7 +19,7 @@ import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "../viste/comuni";
 
-/** Lo stemma di una casata o di una gilda: si parte da uno proposto e si cambia quello che non va. */
+/** Modifica di uno stemma a partire da una proposta. */
 export class FinestraStemma extends Modal {
   constructor(
     private p: Nucleo,

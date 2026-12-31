@@ -2,7 +2,7 @@
 import { Component, type ComponentChildren } from "preact";
 import { ricorda } from "../cuore/segnalazione";
 
-/** Se un pezzo si rompe lo dice al suo posto, e tutto il resto della nota continua a funzionare. */
+/** Isola gli errori di un componente, senza interrompere il resto della nota. */
 export class Riparo extends Component<{ children: ComponentChildren }, { errore: string }> {
   state = { errore: "" };
   componentDidCatch(e: unknown) {

@@ -25,7 +25,7 @@ export function PiantaCitta({ p, nota }: { p: Nucleo; nota: Nota }) {
     );
   const note = p.piante.note(nota),
     posto = t.places[scelto - 1];
-  /** Cambiando disegno i numeri vanno ad altri luoghi: se qualcuno ha già una nota, si chiede. */
+  /** La rigenerazione modifica la numerazione: è richiesta una conferma se alcuni luoghi hanno una nota. */
   const ridisegna = (fai: () => unknown) => {
     if (!note.size) return void fai();
     new Conferma(

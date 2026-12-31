@@ -17,7 +17,7 @@ const CARTELLA = "Documenti",
 export class Invia {
   constructor(private p: Nucleo) {}
 
-  /** Dove il sistema ha un menu di condivisione che vale la pena di usare: telefoni e tablet. */
+  /** Menu di condivisione del sistema, su telefoni e tablet. */
   readonly condivide = Platform.isMobileApp && typeof navigator.share === "function";
 
   async testo(markdown: string) {
@@ -33,7 +33,7 @@ export class Invia {
     if (!corpo) return void new Notice("Il documento è privo di testo.");
     await this.immagine(n.nome, () => disegnaPng(corpo, CARATTERI + STILE_FOGLIO, LARGA_FOGLIO, 2));
   }
-  /** Com'è sullo schermo dei giocatori: solo i luoghi pubblicati, la strada fatta e dove sono. */
+  /** Mappa per i giocatori: luoghi pubblicati, percorso e posizione. */
   async mappa(n: Nota) {
     const f = await this.p.platea.mappaLetta(n);
     if (!f) return void new Notice("Questa nota non ha una mappa da inviare.");
@@ -45,11 +45,11 @@ export class Invia {
     });
   }
 
-  /** Gli esagoni che hanno esplorato. */
+  /** Mappa degli esagoni esplorati. */
   async esagoni(n: Nota) {
     const svg = await this.p.esagoni.perIGiocatori(n);
     if (!svg) return void new Notice("I giocatori non hanno ancora esplorato niente.");
-    // Pochi esagoni non devono riempire lo schermo di chi riceve la mappa.
+    // Limita l'ingrandimento delle mappe con pochi esagoni.
     const larga = Math.min(
       LARGA_ESAGONI,
       Math.round(Number(/--larga:([\d.]+)/.exec(svg)?.[1] ?? 0) * 2) || LARGA_ESAGONI,
@@ -80,21 +80,21 @@ export class Invia {
       7000,
     );
   }
-  /** Falso se il menu non si è aperto: allora si passa dagli appunti. */
+  /** `false` se la condivisione non è disponibile; in tal caso sono usati gli appunti. */
   private async condividi(che: ShareData): Promise<boolean> {
     try {
       await navigator.share(che);
       return true;
     } catch (e) {
-      // Chi chiude il menu ha cambiato idea: non è un errore.
+      // L'annullamento da parte dell'utente non è un errore.
       return (e as Error).name === "AbortError";
     }
   }
 }
 
-/** Una pagina diventa un'immagine. Tutto quello che mostra deve già stare dentro: immagini e caratteri compresi. */
+/** Converte una pagina in immagine. Immagini e caratteri devono essere incorporati. */
 export async function disegnaPng(html: string, stile: string, larga: number, fitto: number): Promise<Blob> {
-  // Quanto è alta lo dice una pagina vera, fuori dalla vista e senza gli stili di Obsidian.
+  // Misura l'altezza in un documento separato, privo degli stili di Obsidian.
   const prova = activeDocument.body.createEl("iframe", {
     attr: { style: `position:fixed;left:-9999px;width:${larga}px;height:10px` },
   });

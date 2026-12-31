@@ -14,7 +14,7 @@ import { Stanze } from "./stanze";
 import { Tabella } from "./tabella";
 
 type Vista = (p: Nucleo, path: string, corpo: string) => ComponentChild;
-/** Un blocco che contiene YAML: se è rotto, la vista riceve l'errore. */
+/** Blocco YAML; in caso di errore la vista riceve il messaggio. */
 const conDati =
   (V: (props: { p: Nucleo; path: string; dati: Dati; errore: string; corpo: string }) => ComponentChild): Vista =>
   (p, path, corpo) => {
@@ -28,7 +28,7 @@ const conDati =
     return <V p={p} path={path} dati={dati} errore={errore} corpo={corpo} />;
   };
 
-/** Che cosa disegna ogni blocco ```gdr-…```. */
+/** Componente associato a ogni blocco `gdr-…`. */
 export const BLOCCHI: Record<string, Vista> = {
   scheda: (p, path) => <Contesto intera={<Scheda p={p} path={path} />} breve={<Breve p={p} path={path} />} />,
   legami: (p, path) => <Contesto intera={<Fondo p={p} path={path} />} breve={null} />,

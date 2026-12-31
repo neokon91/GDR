@@ -6,7 +6,7 @@ import { daBozza, inBozza, type Bozza } from "../cuore/calendario";
 import type Nucleo from "../main";
 import { Icona } from "../viste/comuni";
 
-/** Mesi, settimana e feste del mondo, da compilare. Il risultato è `_gdr/calendario.yaml`. */
+/** Configurazione di mesi, settimana e festività, salvata in `_gdr/calendario.yaml`. */
 export class FinestraCalendario extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);
@@ -23,7 +23,7 @@ export class FinestraCalendario extends Modal {
 function Calendario({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
   const [b, setB] = useState<Bozza>(() => inBozza(p.config.calendario));
   const [guai, setGuai] = useState<string[]>([]);
-  /** Una copia della lista con la voce `i` cambiata, tolta (null) o spostata. */
+  /** Copia dell'elenco con la voce `i` modificata, rimossa (`null`) o spostata. */
   const voce = <K extends "mesi" | "settimana" | "feste">(k: K, i: number, v: Bozza[K][number] | null) =>
     setB({
       ...b,

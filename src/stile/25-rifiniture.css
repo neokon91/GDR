@@ -1,4 +1,4 @@
-/* I titoletti nelle finestre non sono capitoli. */
+/* Titoli secondari nelle finestre. */
 .gdr .gdr-parti + h4,
 .gdr p + h4 {
   margin: var(--size-4-4) 0 var(--size-4-2);
@@ -129,7 +129,7 @@
   opacity: 0.55;
 }
 
-/* Una parte che si può richiudere: il titolo è il suo pulsante. */
+/* Sezione richiudibile, con il titolo come pulsante. */
 .gdr .gdr-titolo > button.gdr-ripiega {
   display: inline-flex;
   gap: var(--size-4-1);
@@ -181,7 +181,7 @@
   gap: var(--size-4-1);
   align-items: center;
 }
-/* Il modulo per una nota nuova vuole tutta la riga. */
+/* Il modulo per una nuova nota occupa l'intera riga. */
 .gdr-testa > .gdr-aggiungi-qui:has(.gdr-nuova) {
   flex: 1 0 100%;
 }

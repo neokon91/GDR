@@ -7,7 +7,7 @@ import { lista, oggetto, testo, type Dati } from "../valori";
 import type { Citta, Mappa, Regno } from "./mappa";
 
 export type Scelte = {
-  /** Quanti: dai più popolosi. */
+  /** Numero massimo, in ordine di popolazione. */
   regni: number;
   citta: number;
   province: boolean;
@@ -16,16 +16,16 @@ export type Scelte = {
   segni: boolean;
 };
 export type Nascita = {
-  /** «citta:12»: resta scritto nella nota, e da lì si riconosce quando la mappa cambia. */
+  /** Identificatore conservato nella nota, usato per la sincronizzazione: «citta:12». */
   id: string;
   tipo: IdTipo;
   nome: string;
   campi: Dati;
   corpo: string;
-  /** I legami con altre nascite. */
+  /** Relazioni con altre note create. */
   lega: { relazione: IdRelazione; a: string; motivo?: string }[];
   stemma?: Stemma;
-  /** Dove sta sulla mappa, da 0 a 1. */
+  /** Posizione sulla mappa, da 0 a 1. */
   dove?: { x: number; y: number };
 };
 
@@ -140,7 +140,7 @@ const POPOLI: Record<string, string> = {
   Nomadic: "Nomadi",
   Hunting: "Cacciatori dei boschi",
 };
-/** Fra parentesi, nel nome di una cultura, c'è la sua gente. */
+/** Il nome di una cultura riporta la popolazione tra parentesi. */
 const GENTI: Record<string, string> = {
   human: "umani",
   "human generic": "umani",
@@ -165,7 +165,7 @@ const GENTI: Record<string, string> = {
 };
 const senzaGente = (t: string): string => t.replace(/ \([^)]*\)/, "");
 
-/** Terreno e clima di ogni bioma di serie: il clima serve a sapere che tempo fa. */
+/** Terreno e clima dei biomi predefiniti. Il clima determina le condizioni meteorologiche. */
 const BIOMI: Record<number, { terreno: string; clima: string }> = {
   1: { terreno: "deserto", clima: "desertico, torrido" },
   2: { terreno: "deserto", clima: "freddo e arido" },
@@ -180,7 +180,7 @@ const BIOMI: Record<number, { terreno: string; clima: string }> = {
   11: { terreno: "ghiacci", clima: "artico" },
   12: { terreno: "palude", clima: "umido" },
 };
-/** Che luogo è un segno sulla mappa, e come si chiama se non ha un nome suo. Fiere, briganti e migrazioni passano: non sono luoghi. */
+/** Tipo di luogo e nome predefinito per ogni segnaposto. Fiere, briganti e migrazioni sono esclusi. */
 const SEGNI: Record<string, [genere: string, nome: string]> = {
   volcanoes: ["natura", "Vulcano"],
   "hot-springs": ["natura", "Sorgenti calde"],
@@ -207,24 +207,24 @@ const SEGNI: Record<string, [genere: string, nome: string]> = {
 };
 export const eLuogo = (tipo: string): boolean => tipo in SEGNI;
 
-/** «The Yellow Goat» sta dopo il nome del dio. */
+/** L'appellativo segue il nome della divinità: «The Yellow Goat». */
 const dio = (t: string): { nome: string; detto: string } => {
   const [nome = "", ...resto] = t.split(", ");
   return { nome: nome.trim(), detto: resto.join(", ").trim() };
 };
-/** «Ducato di Crystormia»; una forma che non conosciamo lascia il nome com'è. */
+/** Traduce la forma di governo («Ducato di Crystormia»); quelle non riconosciute restano invariate. */
 export const intero = (nome: string, forma: string, scritto: string, forme = FORME): string =>
-  // «Duchy of Crystormia» si traduce; un nome intero scritto da qualcuno resta il suo.
+  // Traduce «Duchy of Crystormia»; i nomi completi personalizzati restano invariati.
   forme[forma] && (!scritto || scritto === nome || scritto.includes(forma))
     ? `${forme[forma]} di ${nome}`
     : scritto || nome;
 const abitanti = (n: number) => `${conMigliaia(n < 100 ? n : Number(n.toPrecision(2)))} abitanti`;
-/** Da quanta gente ci vive. Una capitale non è mai un villaggio. */
+/** Dimensione in base alla popolazione. Una capitale non è mai un villaggio. */
 export function dimensione(n: number, capitale = false): string {
   const d = n < 400 ? "borgo" : n < 2500 ? "villaggio" : n < 10000 ? "cittadina" : n < 45000 ? "città" : "metropoli";
   return capitale && (d === "borgo" || d === "villaggio") ? "cittadina" : d;
 }
-/** Il più frequente. */
+/** Valore più frequente. */
 const moda = (v: number[]): number => {
   const conta = new Map<number, number>();
   for (const x of v) conta.set(x, (conta.get(x) ?? 0) + 1);
@@ -303,17 +303,17 @@ const FIGURE: [RegExp, string][] = [
   [/eye/i, "occhio"],
   [/hand/i, "mano"],
 ];
-/** Lo stemma di Azgaar coi pezzi che abbiamo: colori, divisione e figura, quando ce n'è una che le somiglia. */
+/** Converte uno stemma di Azgaar negli elementi disponibili: colori, partizione e figura equivalente. */
 export function daStemma(coa: Dati): Stemma | undefined {
   if (!testo(coa.t1)) return undefined;
-  // «bendy-or-azure»: un disegno e i suoi due colori.
+  // Formato: «bendy-or-azure», disegno e due colori.
   const tinte = (t: string) => t.split("-").flatMap((x) => SMALTI[x] ?? []),
     t1 = testo(coa.t1),
     [campo = "argento", altro] = tinte(t1),
     div = oggetto(coa.division),
     pezza = oggetto(lista(coa.ordinaries)[0]),
     figura = oggetto(lista(coa.charges)[0]);
-  // Là si disegna anche oro su oro, col contorno: qui una figura del colore del fondo sparirebbe.
+  // Evita una figura dello stesso colore del campo, che in Azgaar è distinguibile grazie al contorno.
   const colore = (v: unknown, se: string) => {
       const c = tinte(testo(v))[0];
       return c && c !== campo ? c : se;
@@ -321,7 +321,7 @@ export function daStemma(coa: Dati): Stemma | undefined {
     vista = (su: string) => (COLORI[su]!.metallo ? "rosso" : "oro");
   const nome = FIGURE.find(([r]) => r.test(testo(figura.charge)))?.[1] ?? "",
     diviso = DIVISI[testo(div.division)] ?? DIVISI[t1.split("-")[0]!] ?? "pieno";
-  // Una figura che non abbiamo non lascia uno scudo spoglio: ce n'è una da casata.
+  // In assenza di una figura equivalente usa quella predefinita per le casate.
   const spoglio = !nome && diviso === "pieno" && !PEZZE[testo(pezza.ordinary)];
   return {
     scudo: "gotico",
@@ -335,7 +335,7 @@ export function daStemma(coa: Dati): Stemma | undefined {
   };
 }
 
-/** I regni e le città che entrano: dai più popolosi, e le capitali sempre prima. */
+/** Seleziona regni e città in ordine di popolazione, con priorità alle capitali. */
 export function scelti(m: Mappa, s: Scelte): { regni: Regno[]; citta: Citta[] } {
   const regni = [...m.regni].sort((a, b) => b.gente - a.gente || b.celle - a.celle).slice(0, s.regni),
     loro = new Set(regni.map((r) => r.i));
@@ -347,8 +347,8 @@ export function scelti(m: Mappa, s: Scelte): { regni: Regno[]; citta: Citta[] } 
 }
 
 /**
- * Le note che nascono, coi loro legami. `ancora` sono quelle già importate, che restano anche se adesso non sarebbero fra le
- * scelte: un regno che ha perso gente non sparisce dal mondo.
+ * Note da creare e relative relazioni. `ancora` contiene quelle già importate, conservate anche se non rientrano più
+ * tra le selezionate.
  */
 export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new Set()): Nascita[] {
   const base = scelti(m, s),
@@ -414,7 +414,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
           const pensa = r.verso[x.i];
           if (x === r || !pensa) return [];
           if (pensa === "Vassal") return [{ relazione: "serve", a: `regno:${x.i}`, motivo: "vassallo" }];
-          // Un'alleanza vale per tutti e due: si scrive una volta.
+          // Le alleanze sono reciproche e vengono scritte una sola volta.
           if (x.i < r.i) return [];
           if (pensa === "Ally") return [{ relazione: "alleato_di", a: `regno:${x.i}` }];
           if (pensa === "Enemy") return [{ relazione: "nemico_di", a: `regno:${x.i}`, motivo: "in guerra" }];
@@ -472,7 +472,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
       ...posto(c.x, c.y),
     });
   }
-  // Le fedi che si praticano qui; senza celle non si sa dove, e valgono tutte.
+  // Fedi praticate nell'area; senza celle sono considerate tutte.
   const viste = t && new Set(quali((i) => haRegno.has(t.regno[i]!)).map((i) => t.fede[i]!)),
     fedi = s.fedi ? m.fedi.filter((f) => !viste || viste.has(f.i) || gia("culto", f.i) || gia("dio", f.i)) : [];
   const dei = new Map<string, string>();
@@ -495,7 +495,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
       });
     }
     const venera: Nascita["lega"] = d.nome ? [{ relazione: "venera", a: dei.get(d.nome)! }] : [];
-    // Una fede di popolo è della sua gente; le altre hanno chi le governa.
+    // Le fedi popolari appartengono a una cultura, le altre a un'organizzazione.
     if (f.tipo === "Folk") venerate.set(f.cultura, [...(venerate.get(f.cultura) ?? []), ...venera]);
     else
       out.push({
@@ -532,7 +532,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
   if (s.segni)
     for (const x of m.segni) {
       const [genere = "", chiamato = ""] = SEGNI[x.tipo] ?? [];
-      // «Hot springs» è il nome del tipo: allora si dice che cos'è, e vicino a che cosa.
+      // Se il nome coincide con il tipo («Hot springs»), è sostituito da una descrizione con il luogo vicino.
       const suo = x.nome.toLowerCase().replace(/[^a-z]/g, "") !== x.tipo.replace(/[^a-z]/g, "") ? x.nome : "",
         accanto = [...m.citta].sort(
           (a, b) => (a.x - x.x) ** 2 + (a.y - x.y) ** 2 - (b.x - x.x) ** 2 - (b.y - x.y) ** 2,
@@ -550,16 +550,16 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         ...posto(x.x, x.y),
       });
     }
-  // Un legame con chi non è nato non porta da nessuna parte.
+  // Esclude le relazioni con elementi non creati.
   const nati = new Set(out.map((x) => x.id));
   return out.map((x) => ({ ...x, lega: x.lega.filter((l) => nati.has(l.a)) }));
 }
 
-/** Un nome che nessuno ha: due note con lo stesso nome si confonderebbero in ogni link. */
+/** Genera un nome univoco, per evitare collegamenti ambigui. */
 export function nomiUnici(nn: Nascita[], occupati: ReadonlySet<string>): Map<string, string> {
   const usati = new Set([...occupati].map((x) => x.toLowerCase())),
     out = new Map<string, string>();
-  // Le città tengono il loro nome: è la terra, di solito, a chiamarsi come la capitale.
+  // In caso di omonimia la città conserva il nome e il territorio lo modifica.
   const ordine = ["citta", "regno", "terra", "cultura", "culto", "dio", "provincia", "segno"],
     peso = (x: Nascita) => ordine.indexOf(x.id.split(":")[0]!);
   for (const x of [...nn].sort((a, b) => peso(a) - peso(b))) {

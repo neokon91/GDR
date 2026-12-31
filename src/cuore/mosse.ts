@@ -8,7 +8,7 @@ export type Rivale = { id: string; nome: string; progetti: Riga[] };
 export type Fazione = {
   progetti: Riga[];
   debole: boolean;
-  /** Assi da 1 a 5; 3 se non sono scritti. */
+  /** Assi da 1 a 5; 3 se non indicati. */
   durezza: number;
   unita: number;
   influenza: number;
@@ -17,24 +17,24 @@ export type Fazione = {
 };
 export type Mossa = {
   che: "avanza" | "ostacola" | "consolida" | "frena";
-  /** Di chi è l'obiettivo che si muove: vuoto, il suo. */
+  /** Percorso della fazione proprietaria dell'obiettivo; vuoto se è la stessa che agisce. */
   chi: string;
   obiettivo: string;
-  /** Di quanto. */
+  /** Variazione dei passi. */
   passi: number;
-  /** Come si chiama la rivale ostacolata. */
+  /** Nome della fazione ostacolata. */
   nome: string;
   metodo: string;
   testo: string;
   peso: number;
 };
-/** Un obiettivo appena scritto, senza segno davanti, ne ha sei: gli stessi della sua scheda. */
+/** Numero di passi predefinito di un obiettivo. */
 export const TOTALI = 6;
 
 const inCorso = (rr: Riga[]) => rr.find((r) => !r.fatta);
 const dove = (r: Riga, passi: number) =>
   r.passi + passi >= r.totali ? "obiettivo raggiunto" : `${Math.max(0, r.passi + passi)} di ${r.totali}`;
-/** La frase di una mossa su un obiettivo com'è adesso: fra la proposta e la conferma può essersi mosso. */
+/** Descrizione della mossa in base allo stato attuale dell'obiettivo, che può cambiare tra proposta e conferma. */
 export function racconta(m: Pick<Mossa, "che" | "passi" | "nome" | "metodo">, r: Riga): string {
   const cosa = `${r.testo}: ${dove(r, m.passi)}`;
   if (m.che === "ostacola") return `Ostacola [[${m.nome}]]. ${cosa}`;
@@ -42,7 +42,7 @@ export function racconta(m: Pick<Mossa, "che" | "passi" | "nome" | "metodo">, r:
   return m.metodo ? `${cosa}. Metodo: ${m.metodo}` : cosa;
 }
 
-/** Tutto quello che questa fazione può fare adesso, col suo peso: il profilo rende alcune cose più probabili di altre. */
+/** Mosse disponibili con il relativo peso, determinato dal profilo della fazione. */
 export function mosse(f: Fazione): Mossa[] {
   const out: Mossa[] = [],
     suo = inCorso(f.progetti);
@@ -99,14 +99,14 @@ export function mosse(f: Fazione): Mossa[] {
     });
   return out;
 }
-/** Una fra queste, a caso secondo il peso; mai quella appena scartata, se ce n'è un'altra. */
+/** Selezione pesata, che esclude la mossa scartata se esistono alternative. */
 export function scegliMossa(tutte: Mossa[], caso: number, tranne = ""): Mossa | null {
   const altre = tutte.filter((m) => m.testo !== tranne),
     fra = altre.length ? altre : tutte;
   let r = caso * fra.reduce((s, m) => s + m.peso, 0);
   return fra.find((m) => (r -= m.peso) < 0) ?? fra.at(-1) ?? null;
 }
-/** Un obiettivo dopo la mossa. */
+/** Stato dell'obiettivo dopo la mossa. */
 export const muovi = (r: Riga, passi: number): Riga => {
   const ora = Math.max(0, Math.min(r.totali, r.passi + passi));
   return { ...r, passi: ora, fatta: ora >= r.totali };

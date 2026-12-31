@@ -3,22 +3,22 @@ import { esc, html } from "./sito";
 
 export type CartaDaGioco = {
   nome: string;
-  /** Che cos'è: «anello, raro», «invocazione, livello 3». */
+  /** Categoria: «anello, raro», «invocazione, livello 3». */
   riga: string;
-  /** Markdown. */
+  /** Testo in Markdown. */
   testo: string;
   immagine: string;
   colore: string;
 };
 const PER_FOGLIO = 9;
-/** Quante lettere entrano in una carta coi caratteri più piccoli che si leggono; un'immagine ne porta via. */
+/** Capacità di una carta con il carattere minimo leggibile, ridotta in presenza di un'immagine. */
 const CAPIENZA = 1110,
   CON_IMMAGINE = 620;
 
-/** Quanto posto prende un testo: ogni a capo lascia in bianco un pezzo di riga. */
+/** Ingombro stimato di un testo, considerando gli a capo. */
 export const peso = (t: string): number => t.length + (t.match(/\n/g)?.length ?? 0) * 22;
 
-/** Un paragrafo troppo lungo, a pezzi: per righe se è un elenco, altrimenti per frasi. `con` è come si riattaccano. */
+/** Divide un paragrafo per righe, se è un elenco, o per frasi. `con` è il separatore di ricomposizione. */
 function pezzi(p: string, posto: number): { t: string; con: string }[] {
   if (peso(p) <= posto) return [{ t: p, con: "\n\n" }];
   const righe = p.split("\n");
@@ -29,7 +29,7 @@ function pezzi(p: string, posto: number): { t: string; con: string }[] {
   return righe.map((t, i) => ({ t, con: i ? "\n" : "\n\n" }));
 }
 const eTabella = (r: string) => /^\s*\|/.test(r);
-/** Quello che non sta in una carta continua sulla prossima. Una tabella spezzata ripete le sue intestazioni. */
+/** Il testo eccedente continua su una nuova carta. Le tabelle divise ripetono l'intestazione. */
 export function dividi(testo: string, prima: number, poi = CAPIENZA): string[] {
   if (peso(testo) <= prima) return [testo.trim()];
   const out: string[] = [];
@@ -48,7 +48,7 @@ export function dividi(testo: string, prima: number, poi = CAPIENZA): string[] {
   if (ora.trim()) out.push(ora.trim());
   return out;
 }
-/** Più testo c'è, più piccolo si scrive: fra 9 e 6 punti. */
+/** Corpo del testo tra 9 e 6 punti, in base alla lunghezza. */
 export const corpo = (lettere: number, immagine: boolean): number => {
   const pieno = lettere / (immagine ? CON_IMMAGINE : CAPIENZA);
   return pieno < 0.3 ? 9 : pieno < 0.5 ? 8 : pieno < 0.72 ? 7 : 6.2;

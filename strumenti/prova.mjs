@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const prove = readdirSync("test").filter((f) => f.endsWith(".test.ts"));
 
-// Fuori da node_modules: `node --test` lì dentro non guarda.
+// `node --test` ignora i file in `node_modules`.
 const cartella = mkdtempSync(join(tmpdir(), "gdr-prove-"));
 await build({
   entryPoints: prove.map((f) => join("test", f)),

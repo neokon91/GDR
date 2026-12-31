@@ -9,7 +9,7 @@ import { Icona, LinkNota, Sezione } from "./comuni";
 
 const TANTI = 40,
   VICINI = 3;
-/** Quello che si stava guardando: tornando dalla scheda di qualcuno si riprende da lì. */
+/** Stato della vista, conservato durante la navigazione. */
 let ultima = "";
 
 const NOMI: Record<string, [string, string]> = {
@@ -18,7 +18,7 @@ const NOMI: Record<string, [string, string]> = {
   epoca: ["epoca", "epoche"],
 };
 
-/** Un anno, un mese o un giorno: si scrive, o si scorre. */
+/** Selezione di anno, mese o giorno, da testo o cursore. */
 export function SceltaAnno(props: {
   scritta: string;
   vai: (x: string) => void;
@@ -56,7 +56,7 @@ export function SceltaAnno(props: {
   );
 }
 
-/** Il mondo in un anno qualsiasi: chi era in vita e quanti anni aveva, chi guidava ogni fazione, che cosa era appena successo. */
+/** Stato del mondo a una data: persone, età, cariche, eventi recenti. */
 export function InData({ p, datate }: { p: Nucleo; datate: ReturnType<typeof cronologia<NotaDatata>>["datate"] }) {
   const c = p.config.calendario,
     annoDi = (g: number) => Math.floor(g / c.anno),
@@ -71,7 +71,7 @@ export function InData({ p, datate }: { p: Nucleo; datate: ReturnType<typeof cro
   };
   const anno = d ? annoDi(d.giorno) : max;
   const mondo = d && p.tempo.nel(d);
-  // Di un anno intero contano anche i fatti successi durante l'anno.
+  // Per un anno intero sono inclusi gli eventi avvenuti durante l'anno.
   const fino = d ? d.giorno + (d.precisione === "anno" ? c.anno - 1 : 0) : 0,
     fatti = datate.filter((x) => x.nota.tipo !== "epoca" && x.nota.tipo !== "sessione" && !x.nota.scade),
     prima = fatti.filter((x) => x.data.giorno <= fino).slice(-VICINI),

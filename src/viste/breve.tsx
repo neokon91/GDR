@@ -8,14 +8,14 @@ import { Tratti } from "./profilo";
 import { Anni, ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
 
 const PROVE = 60;
-/** La scheda intera nella sua nota; quella breve quando la nota è incorporata in un'altra, o nell'anteprima di un link. */
+/** Scheda completa nella nota, ridotta negli incorporamenti e nelle anteprime. */
 export function Contesto({ intera, breve }: { intera: ComponentChildren; breve: ComponentChildren }) {
   const r = useRef<HTMLDivElement>(null);
   const [dentro, setDentro] = useState(false);
   useEffect(() => {
     let id = 0,
       n = 0;
-    // Obsidian disegna il blocco prima di metterlo nella pagina: finché non c'è, non si sa dove finirà.
+    // Il contesto è noto solo dopo l'inserimento nella pagina, successivo al primo rendering.
     const guarda = () => {
       const el = r.current;
       if (!el?.isConnected) {
@@ -30,7 +30,7 @@ export function Contesto({ intera, breve }: { intera: ComponentChildren; breve: 
   return <div ref={r}>{dentro ? breve : intera}</div>;
 }
 
-/** Quello che serve per ricordarsi chi è, da leggere e basta. */
+/** Riepilogo in sola lettura. */
 export function Breve({ p, path }: { p: Nucleo; path: string }) {
   useMondo(p);
   const nota = p.indice.nota(path),

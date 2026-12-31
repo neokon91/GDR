@@ -18,12 +18,12 @@ const PARTICELLE = new Set([
 ]);
 const grande = (x: string) => /^\p{Lu}\p{Ll}+/u.test(x);
 const VERBO = /(ano|ono|ate|ete|ite|iamo|ava|eva|iva)$/;
-/** «PF», «CD», i giorni e i mesi cominciano grandi, ma non sono nessuno. */
+/** Parole maiuscole che non sono nomi propri: sigle, giorni e mesi. */
 const NESSUNO = /^(Lunedì|Martedì|Mercoledì|Giovedì|Venerdì|Sabato|Domenica|Dungeon|Master|Atlas)$/;
 
 /**
- * I nomi propri di queste righe, una volta ciascuno: parole maiuscole di seguito, anche con una particella in mezzo
- * («Oreste del Molo»). La prima parola di una frase è maiuscola comunque: conta solo se il nome continua, o se torna altrove.
+ * Nomi propri presenti nelle righe, senza ripetizioni: sequenze di parole maiuscole, anche con particelle («Oreste del
+ * Molo»). La prima parola di una frase è considerata solo se il nome prosegue o ricorre altrove.
  */
 export function nomiPropri(righe: string[]): string[] {
   const certi = new Set<string>(),
@@ -33,7 +33,7 @@ export function nomiPropri(righe: string[]): string[] {
     const parole = [...t.matchAll(PAROLA)].map((m) => ({ x: m[0], i: m.index }));
     for (let k = 0; k < parole.length; k++) {
       if (!grande(parole[k]!.x) || NESSUNO.test(parole[k]!.x)) continue;
-      // «Incontrano Berta»: il verbo a inizio frase non fa parte del nome.
+      // Esclude il verbo a inizio frase: «Incontrano Berta».
       if (/(^|[.!?:]\s*)$/.test(t.slice(0, parole[k]!.i)) && VERBO.test(parole[k]!.x)) continue;
       let fine = k;
       const attaccate = (a: number, b: number) =>
@@ -66,7 +66,7 @@ export function nomiPropri(righe: string[]): string[] {
 
 const TITOLI =
   /^(capitan[oa]?|re|regina|princip(e|essa)|duca|duchessa|cont(e|essa)|baron(e|essa)|marches[ea]|lord|lady|sir|ser|messer|monna|madonna|don|donna|frate|fra|suor|madre|padre|fratello|sorella|mastr[oa]|signor[ae]?|maestr[oa]|dottor(e|essa)?|general[e]?|sergente|comandante|colonnello|tenente|sindac[oa]|vescovo|abate|badessa|zi[oa]|vecchi[oa]|san|sant[oa'’]?)$/i;
-/** La parola con cui lo si chiama al tavolo: «Tullia» per Tullia Ferro, «Vesna» per la Capitana Vesna. */
+/** Nome breve usato al tavolo: «Tullia» per Tullia Ferro, «Vesna» per la Capitana Vesna. */
 export function comeSiChiama(nome: string): string {
   const parole = nome.split(/\s+/);
   return parole.find((x, i) => i === parole.length - 1 || !TITOLI.test(x)) ?? nome;
@@ -80,13 +80,13 @@ const GENTE =
   /^(gilda|ordine|casata|casa|setta|culto|compagnia|banda|clan|tribù|consiglio|confraternita|congrega|famiglia|esercito|legione|corporazione)$/i;
 const COSE =
   /^(spada|pugnale|ascia|arco|lancia|scudo|elmo|corona|anello|amuleto|medaglione|libro|tomo|mappa|chiave|bastone|bacchetta|pozione|gemma|pietra|reliquia|nave|barca|lama|mantello|calice)$/i;
-/** Ci si va: «arrivano a», «tornano verso», «partono per». */
+/** Verbi di movimento che introducono un luogo. */
 const SI_VA =
   /(?:^|[^\p{L}])(?:arriv|giung|torn|v(?:a|anno)(?![\p{L}])|viaggi|part|entr|raggiung|fugg|scapp|naviga|cammin|dirig|sbarc|approd|resta|dorm|ripos)\p{L}*(?:\s+(?:di nuovo|subito|tutti|insieme|dritti))?(?:\s+(?:a|ad|in|verso|per|da|fino a|presso))?\s+$/iu;
 
 /**
- * Che cos'è, da come se ne parla: «la guardia Tolo» è un personaggio, «la taverna del Gatto Nero» e «arrivano a Borgofosco»
- * sono luoghi. Vuoto, se le parole attorno non lo dicono.
+ * Tipo dedotto dal contesto: «la guardia Tolo» è un personaggio, «la taverna del Gatto Nero» un luogo. Vuoto se non
+ * determinabile.
  */
 export function cheCose(nome: string, righe: string[]): "personaggio" | "luogo" | "fazione" | "oggetto" | "" {
   const prima = nome.split(/\s+/)[0]!;
@@ -100,7 +100,7 @@ export function cheCose(nome: string, righe: string[]): "personaggio" | "luogo" 
           : COSE.test(x)
             ? "oggetto"
             : "";
-  // «Torre dei Corvi», «Capitana Vesna»: lo dice il nome.
+  // Tipo dedotto dal nome stesso: «Torre dei Corvi», «Capitana Vesna».
   if (prima !== nome && di(prima)) return di(prima);
   for (const r of righe)
     for (let i = r.indexOf(nome); i >= 0; i = r.indexOf(nome, i + 1)) {
@@ -108,7 +108,7 @@ export function cheCose(nome: string, righe: string[]): "personaggio" | "luogo" 
       const davanti = r.slice(0, i),
         parola =
           /([\p{L}]+)\s+(?:(?:di|del|dello|della|dei|degli|delle)\s+|(?:dell|d)['’]\s*)?$/u.exec(davanti)?.[1] ?? "";
-      // «la moglie di Arpi»: chi è la moglie si sa, chi è Arpi quasi: una persona anche lui.
+      // I termini di parentela indicano una persona: «la moglie di Arpi».
       const detto = di(parola);
       if (detto) return detto;
       if (SI_VA.test(davanti)) return "luogo";

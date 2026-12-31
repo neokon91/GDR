@@ -1,18 +1,18 @@
 /** @file Vocaboli delle lingue del mondo e loro individuazione in un testo. */
 export type Vocabolario = Map<string, string>;
 
-/** `seth = mare`: la parola e che cosa vuol dire. */
+/** Formato: `seth = mare`. */
 export function leggiVocabolo(t: string): [string, string] | null {
   const m = /^\s*([^=:]+?)\s*[=:]\s*(.+?)\s*$/.exec(t);
   return m ? [m[1]!, m[2]!] : null;
 }
-/** Tutte le lingue insieme. La stessa parola in due lingue ha due significati, ognuno con la sua. */
+/** Vocaboli di tutte le lingue. Una parola presente in più lingue riporta tutti i significati. */
 export function vocabolario(lingue: { nome: string; parole: string[] }[]): Vocabolario {
   const out: Vocabolario = new Map();
   for (const { nome, parole } of lingue)
     for (const x of parole) {
       const v = leggiVocabolo(x);
-      // Di una lettera sola si troverebbe ovunque.
+      // Esclude le parole di una sola lettera.
       if (!v || v[0].length < 2) continue;
       const k = v[0].toLowerCase(),
         detto = `${v[1]} (${nome})`;
@@ -20,7 +20,7 @@ export function vocabolario(lingue: { nome: string; parole: string[] }[]): Vocab
     }
   return out;
 }
-/** L'espressione che le trova, le più lunghe per prime: «oru seth» prima di «oru». */
+/** Espressione di ricerca, con priorità alle locuzioni più lunghe. */
 const cerca = (v: Vocabolario): RegExp | null =>
   v.size
     ? new RegExp(

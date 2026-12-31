@@ -14,22 +14,22 @@ type Props = {
   p: Nucleo;
   nota: Nota;
   campo: Campo;
-  /** Mostra anche la casella per aggiungerne una. */
+  /** Mostra il campo per aggiungere una riga. */
   aggiungi?: boolean;
-  /** Che cosa segue il testo di una riga. */
+  /** Contenuto che segue il testo di una riga. */
   coda?: (r: Riga, cambia: (r: Riga) => void) => ComponentChildren;
-  /** Quando «fatta» non lo decide la riga. */
+  /** Stato di completamento determinato esternamente. */
   fatta?: (r: Riga) => boolean;
   solo?: (r: Riga) => boolean;
-  /** Chi vuole sapere quando una riga si compie. */
+  /** Notifica del completamento di una riga. */
   compiuta?: (testo: string) => void;
 };
-/** Un elenco che si spunta, o che avanza a passi. Un clic sul testo lo modifica; svuotarlo toglie la riga. */
+/** Elenco con spunte o avanzamenti. Un clic sul testo lo modifica; una riga vuota è rimossa. */
 export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo, compiuta }: Props) {
   const [scrive, setScrive] = useState(-1);
   const conPassi = campo.segno === "passi",
     righe = leggiRighe(nota.fm[campo.chiave], conPassi ? TOTALI : 0);
-  // Si rilegge dalla nota nel momento in cui si scrive: due clic vicini non si cancellano.
+  // Il valore è riletto al momento della scrittura, per gestire clic ravvicinati.
   const cambia = (fn: (r: Riga[]) => Riga[]) => p.annulla.insieme(() => scrivi(fn));
   const scrivi = async (fn: (r: Riga[]) => Riga[]) => {
     const finite: string[] = [];
@@ -37,7 +37,7 @@ export function Righe({ p, nota, campo, aggiungi = true, coda, fatta, solo, comp
     await p.note.cambiaFm(nota.file, (fm) => {
       const prima = leggiRighe(fm[campo.chiave], conPassi ? TOTALI : 0),
         dopo = fn(prima).filter((r) => r.testo);
-      // Se di una scena cambia il testo, i suoi dettagli la seguono.
+      // Aggiorna i dettagli associati a una scena rinominata.
       const i =
         campo.chiave === "scene" && prima.length === dopo.length
           ? prima.findIndex((r, k) => r.testo !== dopo[k]!.testo)

@@ -1,6 +1,6 @@
-// Apre il vault costruito in un Obsidian vero, senza schermo, e lo guida come farebbe una persona.
-// La prima volta scarica Obsidian in `.obsidian-prova/`. Serve Linux con `xvfb-run`. `OBSIDIAN_VERSIONE=1.13.4` ne prova
-// un'altra versione, `OBSIDIAN` un programma già scaricato.
+// Avvia il vault compilato in Obsidian, senza schermo, e ne simula l'uso. Al primo avvio scarica Obsidian in
+// `.obsidian-prova/`. Richiede Linux con `xvfb-run`. `OBSIDIAN_VERSIONE=1.13.4` seleziona un'altra versione, `OBSIDIAN`
+// un eseguibile esistente.
 import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +12,7 @@ const CASA = resolve(".obsidian-prova", VERSIONE);
 const PORTA = 9333;
 const ATTIVA = ".mod-root .workspace-leaf.mod-active ";
 
-/** Il programma: quello di `OBSIDIAN`, o una copia scaricata dagli autori. */
+/** Eseguibile indicato in `OBSIDIAN` o scaricato dal sito ufficiale. */
 async function programma() {
   if (process.env.OBSIDIAN) return process.env.OBSIDIAN;
   const eseguibile = join(CASA, "squashfs-root", "obsidian");
@@ -29,12 +29,12 @@ async function programma() {
   return eseguibile;
 }
 
-/** Un vault aperto: torna le mani con cui lavorarci. Senza dirgli quale, è una copia nuova di quello costruito. */
+/** Apre un vault e restituisce le funzioni di controllo. Senza parametri usa una nuova copia di quello compilato. */
 export async function apri(esistente = "") {
   const lavoro = mkdtempSync(join(tmpdir(), "gdr-prova-"));
   const vault = esistente || join(lavoro, "vault");
   if (!esistente) cpSync("dist/vault", vault, { recursive: true });
-  // Il giorno in cui esce un Atlas nuovo il suo avviso coprirebbe i pulsanti: le prove non devono dipendere da questo.
+  // Disattiva l'avviso di aggiornamento di Atlas, che coprirebbe i pulsanti.
   const suo = join(vault, ".obsidian", "plugins", "atlas-vtt", "data.json"),
     impostazioni = existsSync(suo) ? JSON.parse(readFileSync(suo, "utf8")) : {};
   if (existsSync(join(suo, ".."))) writeFileSync(suo, JSON.stringify({ ...impostazioni, checkForUpdates: false }));
@@ -65,7 +65,7 @@ export async function apri(esistente = "") {
     try {
       process.kill(-processo.pid);
     } catch {
-      /* si è già chiuso */
+      /* processo già terminato */
     }
   };
   const chiudi = async () => {
@@ -75,7 +75,7 @@ export async function apri(esistente = "") {
     rmSync(lavoro, { recursive: true, force: true });
   };
   let browser;
-  // Su una macchina carica lo schermo finto a volte non parte: si riprova da capo, invece di dare la colpa al vault.
+  // Su macchine cariche lo schermo virtuale può non avviarsi: l'operazione viene ripetuta.
   for (let volta = 0; volta < 3 && !browser; volta++) {
     if (processo) {
       uccidi();
@@ -105,7 +105,7 @@ export async function apri(esistente = "") {
     timeout: 60000,
   });
   await attendi(3000);
-  // Atlas al primo avvio apre una finestra sua: le finestre di dialogo andrebbero lì.
+  // Al primo avvio Atlas apre una propria finestra, in cui verrebbero mostrate le finestre di dialogo.
   for (const altra of contesto.pages()) if (altra !== pagina) await altra.close().catch(() => {});
   for (let i = 0; i < 4 && (await pagina.locator(".modal-container").count()); i++) {
     await pagina.keyboard.press("Escape");
@@ -117,14 +117,14 @@ export async function apri(esistente = "") {
     errori,
     attendi,
     chiudi,
-    /** Quello che sta nella scheda attiva. */
+    /** Contenuto della scheda attiva. */
     qui: (selettore, opzioni) => pagina.locator(ATTIVA + selettore, opzioni),
-    /** Esegue una funzione dentro Obsidian: `n` è il nostro plugin, `x` quello che le si passa. */
+    /** Esegue una funzione in Obsidian: `n` è il plugin, `x` il parametro. */
     dentro: (fn, x) =>
       pagina.evaluate(
         async ([codice, dato]) => {
           const esito = await (0, eval)(`(${codice})`)(window.app.plugins.plugins["gdr-nucleo"], dato);
-          // Un file di Obsidian si porta dietro tutto il programma: riportarlo qui esaurisce la memoria.
+          // Gli oggetti di Obsidian non sono serializzabili: restituirli esaurirebbe la memoria.
           return esito?.vault ? null : esito;
         },
         [fn.toString(), x],

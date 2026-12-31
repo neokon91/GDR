@@ -1,5 +1,5 @@
-/* MODALITÀ APP. Nasconde, non toglie: tutto quello che manca qui torna spegnendo l'impostazione. Su Windows e Linux i bottoni
-   della finestra stanno nella riga delle schede, che perciò resta. */
+/* MODALITÀ APP. Gli elementi di Obsidian sono nascosti e non rimossi. Su Windows e Linux la riga delle schede resta
+   visibile, perché contiene i pulsanti della finestra. */
 .gdr-app:not(.is-mobile) :is(.workspace-ribbon, .status-bar),
 .gdr-app .mod-left-split :is(.workspace-tab-header-container-inner, .workspace-sidedock-vault-profile),
 .gdr-app .mod-root :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list),
@@ -7,7 +7,7 @@
 .gdr-app:not(.is-mobile)
   .workspace-leaf-content:is([data-type="gdr-home"], [data-type="gdr-gestione"], [data-type="gdr-naviga"])
   > .view-header {
-  /* Obsidian le mostra con regole più lunghe di queste. */
+  /* Specificità superiore a quella delle regole di Obsidian. */
   display: none !important;
 }
 .gdr-app .mod-left-split .workspace-tab-header-container {

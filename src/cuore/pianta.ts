@@ -5,7 +5,7 @@ import { senzaLink } from "./modello";
 import type { Stanza } from "./stanze";
 import { oggetto, testo } from "./valori";
 
-/** La nota di una scena generata; niente per una scena qualsiasi. */
+/** Nota di una scena generata; `null` per le altre scene. */
 export function notaDellaScena(atlasmap: string): string | null {
   try {
     const { pins } = oggetto(oggetto(oggetto(JSON.parse(atlasmap)).state).objects);
@@ -19,7 +19,7 @@ export function notaDellaScena(atlasmap: string): string | null {
 }
 
 const TITOLO = /^## (\S+)(?: · (.+))?$/;
-/** Da piedi a metri come nei manuali italiani: 5 ft sono 1,5 m. */
+/** Conversione da piedi a metri secondo i manuali italiani: 5 ft equivalgono a 1,5 m. */
 const inMetri = (s: string) =>
   s.replace(
     /(\d+(?:[.,]\d+)?) ft\b/g,
@@ -35,7 +35,7 @@ export function stanzeDiAtlas(nota: string): DallaPianta[] {
     return [{ numero: m[1]!, nome: m[2] ?? `Stanza ${m[1]}`, pianta: inMetri(senzaNostro(resto.join("\n")).trim()) }];
   });
 }
-/** Quelle che nell'elenco non ci sono ancora. */
+/** Stanze non ancora presenti nell'elenco. */
 export const nuove = (dallaPianta: DallaPianta[], gia: Stanza[]) =>
   dallaPianta.filter((x) => !gia.some((s) => s.numero === x.numero));
 
@@ -52,7 +52,7 @@ const racconta = (s: Stanza) =>
     .filter(Boolean)
     .join("\n\n");
 
-/** La nota di Atlas con dentro quello che si è scritto delle stanze. Titoli e testo di Atlas, e quello aggiunto lì a mano, restano. */
+/** Nota di Atlas integrata con i dati delle stanze. Titoli, testo originale e aggiunte manuali sono conservati. */
 export function conStanzeScritte(nota: string, stanze: Stanza[]): string {
   return nota
     .split(/^(?=## )/m)
@@ -60,7 +60,7 @@ export function conStanzeScritte(nota: string, stanze: Stanza[]): string {
       const m = TITOLO.exec(pezzo.split("\n")[0]!.trim()),
         s = m && stanze.find((x) => x.numero === m[1]);
       if (!s) return pezzo;
-      // Il nome che Atlas ha già nel titolo non si ripete.
+      // Omette il nome se già presente nel titolo.
       const dice = racconta(senzaLink(s.nome) === m[2] ? { ...s, nome: `Stanza ${s.numero}` } : s);
       return `${senzaNostro(pezzo).trimEnd()}${dice && `\n\n${APRE}\n${dice}\n%%/gdr%%`}\n\n`;
     })
