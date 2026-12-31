@@ -21,6 +21,7 @@ import {
 } from "../cuore/esagoni";
 import { leggiData } from "../cuore/calendario";
 import { numero, testo, type Dati } from "../cuore/valori";
+import { FinestraAccampamento } from "../finestre/accampamento";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -290,7 +291,7 @@ function Marcia({ p, nota, g }: { p: Nucleo; nota: Nota; g: Griglia }) {
           </select>
         </label>
         {g.ore > 0 && (
-          <button class="gdr-piccolo" onClick={() => void p.esagoni.riposo(nota, g)}>
+          <button class="gdr-piccolo" onClick={() => new FinestraAccampamento(p).open()}>
             <Icona nome="tent" /> Accampatevi
           </button>
         )}

@@ -71,7 +71,7 @@ export function Scontro({ p, path, dati, errore }: { p: Nucleo; path: string; da
                     icona: "users",
                     titolo: "Porta il gruppo in Atlas",
                     sotto: "I token dei personaggi",
-                    fai: () => void p.atlas.gruppo(gruppo),
+                    fai: () => void p.atlas.gruppo(p.compagni.brigata()),
                   },
                 ]
               : []),

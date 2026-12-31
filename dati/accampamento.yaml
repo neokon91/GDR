@@ -1,0 +1,47 @@
+# ACCAMPAMENTO: domande intorno al fuoco ed episodi notturni.
+# `domande`: rivolte ai personaggi giocanti. `se` è il campo della scheda richiesto, mostrato accanto alla domanda;
+# `{compagno}` è un altro membro del gruppo.
+# `compagni`: domande rivolte ai personaggi non giocanti che viaggiano con il gruppo.
+# `quiete`: episodi privi di conseguenze. Le frasi sono neutre rispetto al genere.
+domande:
+  - { chiedi: "Che cosa ti manca di più di casa, stanotte?" }
+  - { chiedi: "Quale rumore ti tiene ancora all'erta?" }
+  - { chiedi: "Che cosa fai con le mani, mentre gli altri parlano?" }
+  - { chiedi: "Quale decisione di oggi rifaresti in modo diverso?" }
+  - { chiedi: "Che cosa cucini, e chi ti ha insegnato a farlo?" }
+  - { chiedi: "Quale storia racconti, e quale parte tieni per te?" }
+  - { chiedi: "Di quale cicatrice non hai mai detto l'origine?" }
+  - { chiedi: "Che cosa farai per prima cosa, quando tutto questo sarà finito?" }
+  - { chiedi: "Quale oggetto controlli sempre prima di dormire?" }
+  - { chiedi: "Che cosa hai notato di {compagno}, oggi, senza dirlo?" }
+  - { chiedi: "Quando {compagno} ti ha sorpreso l'ultima volta?" }
+  - { chiedi: "Che cosa vorresti chiedere a {compagno}, se fosse il momento giusto?" }
+  - { chiedi: "Quale abitudine di {compagno} sopporti a fatica?" }
+  - { se: tiene, chiedi: "Quando ci hai pensato l'ultima volta, e a chi ne parleresti stanotte?" }
+  - { se: crede, chiedi: "Che cosa, negli ultimi giorni, ha messo alla prova ciò in cui credi?" }
+  - { se: teme, chiedi: "Il buio fuori dal campo ti ricorda questa paura: che cosa fai?" }
+  - { se: contraddizione, chiedi: "Chi, nel gruppo, se n'è accorto?" }
+  - { se: passato, chiedi: "Quale ricordo torna, guardando il fuoco?" }
+  - { se: sospeso, chiedi: "Che cosa faresti per chiudere la questione?" }
+  - { se: promessa, chiedi: "Questa strada ti avvicina all'impegno preso, o te ne allontana?" }
+  - { se: lavori, chiedi: "Dedichi un'ora al progetto: chi ti guarda lavorare?" }
+compagni:
+  - { chiedi: "Che cosa ti ha convinto a restare, finora?" }
+  - { chiedi: "Di chi ti fidi di più, in questo gruppo?" }
+  - { chiedi: "Quale domanda speri che nessuno ti faccia?" }
+  - { chiedi: "Che cosa ti preoccupa della strada di domani?" }
+  - { se: vuole, chiedi: "Il viaggio ti avvicina a questo obiettivo? Lo dici, o lo tieni per te?" }
+  - { se: teme, chiedi: "Che cosa, oggi, ti ha riportato a questa paura?" }
+  - { se: limite, chiedi: "Qualcuno è arrivato vicino a questo limite: a chi lo fai capire?" }
+  - { se: sa, chiedi: "È il momento di dirne almeno una parte? A chi?" }
+quiete:
+  - Nulla si muove. Il fuoco dura fino all'alba.
+  - Una pioggia breve, poi le stelle.
+  - Un animale osserva il campo da lontano e se ne va.
+  - "Un sogno condiviso: al risveglio due persone ricordano la stessa stanza."
+  - Il vento porta odore di fumo, da un altro fuoco molto distante.
+  - Qualcuno parla nel sonno, e pronuncia un nome.
+  - Una luce lontana si accende e si spegne tre volte.
+  - Il sonno è profondo, il primo da giorni.
+  - L'acqua gela nelle borracce, anche se non fa così freddo.
+  - Un canto, sottovoce, da una direzione che cambia.

@@ -4231,6 +4231,70 @@ prova("dal telefono i campi si modificano in una finestra, uno dopo l'altro", as
   }
 });
 
+prova("un compagno viaggia con il gruppo, si accampa e cambia opinione solo dopo conferma", async () => {
+  const { pagina, dentro, attendi, leggi } = o;
+  await dentro(async (n) => {
+    const r = n.config.modello.relazioni.find((x) => x.id === "si_trova_in"),
+      nota = (f) => ({ file: f, nome: f.basename, tipo: "luogo", fm: {} });
+    await n.note.crea("personaggio", "Berta delle some", {
+      genere: "principale",
+      vuole: "tornare alla miniera",
+      limite: "non abbandona nessuno",
+    });
+    await n.note.crea("personaggio", "Orso Vanti", { genere: "giocante", tiene: "la lanterna del padre" });
+    const valico = await n.note.crea("luogo", "Valico delle some", { genere: "natura" });
+    await new Promise((ok) => setTimeout(ok, 1500));
+    for (const pg of n.indice.gruppo()) await n.legami.lega(pg, nota(valico), { relazione: r, inversa: false });
+    await n.note.crea("luogo", "Bivacco alto", { genere: "natura" });
+  });
+  await attendi(1500);
+  const chi = (nome) => dentro((n, nome) => n.indice.tutte().find((x) => x.nome === nome)?.file.path, nome),
+    berta = await chi("Berta delle some");
+  await dentro((n, f) => n.compagni.cambia(n.indice.nota(f), true), berta);
+  await attendi(1500);
+  // La posizione segue quella del gruppo.
+  assert.match(await leggi(berta), /Valico delle some/);
+  assert.deepEqual(await dentro((n) => n.compagni.tutti().map((x) => x.nome)), ["Berta delle some"]);
+  await dentro((n) => n.qui.spostatevi());
+  await pagina.locator(".prompt-input").fill("Bivacco alto");
+  await pagina.locator(".suggestion-item", { hasText: "Bivacco alto" }).first().click();
+  await attendi(2000);
+  if (await pagina.locator(".modal").count()) await pagina.keyboard.press("Escape");
+  assert.match(await leggi(berta), /Bivacco alto/);
+
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:accampamento"));
+  const campo = pagina.locator(".modal:has(.gdr-accampamento)");
+  assert.match(await campo.locator(".gdr-turni-guardia").innerText(), /Berta delle some/);
+  await campo.locator("button", { hasText: "Tira per la notte" }).click();
+  await campo.locator('button[aria-label="Domanda per Berta delle some"]').click();
+  await campo.locator('input[aria-label="Risposta di Berta delle some"]').fill("parla della miniera");
+  await campo.locator("button", { hasText: "Concludi la notte" }).click();
+  await attendi(1800);
+  if (await pagina.locator(".modal").count()) await pagina.keyboard.press("Escape");
+  const sessione = await dentro((n) => n.indice.ultimaSessione().file.path),
+    testo = await leggi(sessione);
+  assert.match(testo, /\*\*Accampamento\*\* a \[\[Bivacco alto\]\]/);
+  assert.match(testo, /\[\[Berta delle some\]\]: intorno al fuoco, parla della miniera\./);
+
+  // La lealtà cambia solo con la conferma.
+  const pensa = () => dentro((n, f) => n.reputazione.di(n.indice.nota(f)).valore, berta);
+  await dentro((n, f) => (n.sessioni.ricordaFase(f, "chiudi"), n.note.apri(n.note.file(f))), sessione);
+  await attendi(2000);
+  const riga = pagina
+    .locator(".mod-root .workspace-leaf.mod-active .gdr-proposta:visible", {
+      hasText: "Obiettivo: tornare alla miniera",
+    })
+    .first();
+  await riga.locator("button", { hasText: "Si avvicina" }).click();
+  assert.equal(await pensa(), "");
+  await riga.locator("button", { hasText: "Da neutrale a amichevole" }).click();
+  await attendi(1500);
+  assert.equal(await pensa(), "amichevole");
+  await dentro((n, f) => n.compagni.cambia(n.indice.nota(f), false), berta);
+  await attendi(1200);
+  assert.equal(await dentro((n) => n.compagni.tutti().length), 0);
+});
+
 prova("nessun errore del plugin per tutto il giro", () => {
   assert.deepEqual(
     o.errori.filter((e) => /gdr-nucleo/i.test(e)),

@@ -12,6 +12,7 @@ import { magiaDi } from "../servizi/magia";
 import { Magia } from "./magia";
 import { Risorse } from "./risorse";
 import { dopoRiposo, risorseDi } from "../cuore/attivita";
+import { riposa, riposoLungo } from "../servizi/riposo";
 import { armatureSue } from "../servizi/equipaggiamento";
 import { senzaLink } from "../cuore/modello";
 
@@ -41,14 +42,11 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
       const quanto = k === "iniziativa" || k === "bc" ? conSegno(v as number) : testo(v);
       return [`${/^\p{Lu}{2}/u.test(c.etichetta) ? c.etichetta : c.etichetta.toLowerCase()} ${quanto}`];
     });
-  const pf = numero(dati.pf),
-    max = numero(dati.pf_max),
-    livello = numero(dati.livello),
+  const livello = numero(dati.livello),
     classe = testo(dati.classe) && campi.some((c) => c.chiave === "risorse"),
-    ferito = pf !== undefined && max !== undefined && pf < max,
     spesi = Object.keys(oggetto(dati.slot_usati)).length > 0,
     risorse = risorseDi(p.contenuti.voci(), dati),
-    usate = risorse.some((r) => r.usate > 0),
+    lungo = riposoLungo(p, dati),
     // Risorse recuperate con un riposo breve, compresi gli slot del patto.
     torna = risorse.some((r) => r.usate > 0 && r.breve > 0),
     breve = !!magiaDi(p, dati)?.l?.breve;
@@ -161,24 +159,9 @@ export function Giocante({ p, nota, m, campi, dati, scrivi }: Props) {
             <Icona nome="coffee" /> Riposo breve
           </button>
         )}
-        {(ferito || spesi || usate) && (
-          <button
-            class="gdr-piccolo"
-            onClick={() =>
-              void p.annulla.insieme(
-                async () =>
-                  void (await p.agganci.tutti(nota, {
-                    ...(ferito && { pf: max }),
-                    ...(spesi && { slot_usati: null }),
-                    ...(usate && { risorse_usate: null }),
-                  })),
-              )
-            }
-          >
-            <Icona nome="bed" /> Riposo:{" "}
-            {[ferito && `PF a ${max}`, spesi && "recupera gli slot", usate && "recupera le risorse"]
-              .filter(Boolean)
-              .join(", ")}
+        {lungo && (
+          <button class="gdr-piccolo" onClick={() => void p.annulla.insieme(() => riposa(p, nota))}>
+            <Icona nome="bed" /> Riposo: {lungo.detto}
           </button>
         )}
       </div>

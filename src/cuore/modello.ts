@@ -240,6 +240,8 @@ export const RISERVATE = new Set([
   "svelate",
   "mappe_svelate",
   "scoperti",
+  "compagno",
+  "compagni",
   "stato_dal",
   "fermato",
   "atlas-type",

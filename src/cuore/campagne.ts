@@ -6,11 +6,16 @@ import { destinazione, motivo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 
 /** Campi specifici di una campagna. */
-export const DEL_GRUPPO = ["verso_di_voi", "confidenza", "svelata", "mappa_svelata", "svelato"] as const;
+export const DEL_GRUPPO = ["verso_di_voi", "confidenza", "svelata", "mappa_svelata", "svelato", "compagno"] as const;
 export type DelGruppo = (typeof DEL_GRUPPO)[number];
 export const delGruppo = (k: string): k is DelGruppo => (DEL_GRUPPO as readonly string[]).includes(k);
-/** Elenchi di collegamenti: note pubblicate, mappe pubblicate, indizi trovati. */
-export const LISTE = { svelata: "svelate", mappa_svelata: "mappe_svelate", svelato: "scoperti" } as const;
+/** Elenchi di collegamenti: note pubblicate, mappe pubblicate, indizi trovati, compagni di viaggio. */
+export const LISTE = {
+  svelata: "svelate",
+  mappa_svelata: "mappe_svelate",
+  svelato: "scoperti",
+  compagno: "compagni",
+} as const;
 export const inLista = (k: DelGruppo): k is keyof typeof LISTE => k in LISTE;
 /** Campi del mondo trasferiti alla prima campagna creata. */
 export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati", "cassa", "aggiunte", "tracce"];

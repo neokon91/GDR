@@ -290,6 +290,7 @@ export function Lettura({ p, nota, tipo, img, comando, children, mappa, parte, b
                     </button>
                   ))}
                 {fm.genere === "giocante" && <span>{classeELivello(p.qui.numeri(nota))}</span>}
+                {fm.compagno === true && <span>con il gruppo</span>}
               </span>
               {comando}
             </div>

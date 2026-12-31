@@ -673,6 +673,22 @@ await foto("regole", async () => {
   await attendi(500);
   return scatto();
 });
+await foto("accampamento", async () => {
+  await dentro(async (n) => {
+    const chi = n.indice.tutte().find((x) => x.nome === "Livia Morel");
+    if (chi && chi.fm.compagno !== true) await n.compagni.cambia(chi, true);
+  });
+  await attendi(1500);
+  await dentro(() => app.commands.executeCommandById("gdr-nucleo:accampamento"));
+  const finestra = pagina.locator(".modal:has(.gdr-accampamento)");
+  await finestra.locator("select").selectOption("alto");
+  await finestra.locator("button", { hasText: "Tira per la notte" }).click();
+  for (const b of [0, 0]) await finestra.locator(".gdr-al-fuoco button", { hasText: "Domanda" }).nth(b).click();
+  await attendi(600);
+  const immagine = await scatto(finestra);
+  await pagina.keyboard.press("Escape");
+  return immagine;
+});
 await foto("giocatori", async () => {
   await dentro(async (n) => {
     for (const x of n.indice.diTipo("missione").slice(0, 2))

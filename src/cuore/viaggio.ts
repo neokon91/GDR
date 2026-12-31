@@ -2,12 +2,12 @@
 export const EVENTI = ["incontro", "fatica", "consumo", "luogo", "traccia", "vantaggio"] as const;
 export type Evento = (typeof EVENTI)[number];
 export const NOMI: Record<Evento, string> = {
-  incontro: "Un incontro",
-  fatica: "La fatica si fa sentire",
-  consumo: "Qualcosa si esaurisce",
-  luogo: "Il posto si muove",
-  traccia: "Una traccia",
-  vantaggio: "Un vantaggio",
+  incontro: "Incontro",
+  fatica: "Fatica",
+  consumo: "Consumo",
+  luogo: "Evento del luogo",
+  traccia: "Traccia",
+  vantaggio: "Vantaggio",
 };
 export const evento = (d6: number): Evento => EVENTI[Math.max(1, Math.min(6, d6)) - 1]!;
 

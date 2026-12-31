@@ -401,6 +401,12 @@ export class Indice {
       .filter((n) => n.fm.genere === "giocante")
       .sort(perNome);
   }
+  /** Personaggi non giocanti e creature che viaggiano con il gruppo. */
+  compagni(): Nota[] {
+    return this.tutte()
+      .filter((n) => n.fm.compagno === true && !n.altrui && n.fm.genere !== "giocante" && !nonCePiu(n.fm.stato))
+      .sort(perNome);
+  }
   /**
    * Note con un atteggiamento verso il gruppo, dal più ostile. Sono escluse quelle neutrali o in uno stato definitivo.
    */

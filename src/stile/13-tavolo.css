@@ -90,3 +90,40 @@
 .gdr-voci-nota :is(input, textarea) {
   width: 100%;
 }
+
+/* Accampamento: turni di guardia e domande. */
+.gdr-accampamento {
+  display: grid;
+  gap: var(--size-4-4);
+}
+.gdr-accampamento h3 {
+  margin: 0 0 var(--size-4-2);
+}
+.gdr-turni-guardia {
+  display: grid;
+  gap: var(--size-4-1);
+  margin: 0;
+}
+.gdr-turni-guardia > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  min-height: 32px;
+}
+.gdr-turni-guardia dt {
+  color: var(--text-muted);
+}
+.gdr-turni-guardia dd {
+  margin: 0;
+}
+.gdr-al-fuoco {
+  padding-block: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.gdr-al-fuoco p {
+  margin: var(--size-4-1) 0;
+}
+.gdr-al-fuoco input {
+  width: 100%;
+  margin-top: var(--size-4-1);
+}

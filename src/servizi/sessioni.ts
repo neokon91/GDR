@@ -332,7 +332,7 @@ export class Sessioni {
     const nominati = testi
       .flatMap((t) => t.match(LINK) ?? [])
       .flatMap((l) => this.p.indice.nota(this.p.note.risolvi(l, path)?.path ?? "") ?? []);
-    const tutti = new Set([...utili, ...nominati, ...this.p.qui.intorno("personaggio")]);
+    const tutti = new Set([...this.p.indice.compagni(), ...utili, ...nominati, ...this.p.qui.intorno("personaggio")]);
     return [...tutti]
       .filter((n) => n.tipo === "personaggio" && n.fm.genere !== "giocante" && !nonCePiu(n.fm.stato))
       .slice(0, 8);
@@ -358,6 +358,7 @@ export class Sessioni {
         l.altra &&
         !l.finito &&
         !nonCePiu(l.altra.fm.stato) &&
+        l.altra.fm.compagno !== true &&
         CONTANO.includes(l.relazione.id) &&
         (l.altra.tipo === "fazione" || (l.altra.tipo === "personaggio" && l.altra.fm.genere !== "giocante"))
           ? [
@@ -413,7 +414,8 @@ export class Sessioni {
           r.replace(/^\[\[([^\]|]+)[^\]]*\]\]: /, (x) =>
             this.p.note.risolvi(x, sessione.file.path)?.path === n.file.path ? "" : x,
           ),
-        );
+        )
+        .map((r) => r.replace(/\*\*/g, ""));
       if (righe.length) out.push({ sessione, righe });
     }
     return out;

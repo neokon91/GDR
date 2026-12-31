@@ -6,6 +6,8 @@
 
 - Modifica da telefono e tablet: un tocco su un valore lo apre in una finestra dedicata, sopra la tastiera, con le opzioni come pulsanti, i suggerimenti e «Avanti» per passare al campo successivo. «Modifica» mostra tutti i campi della nota con il loro valore, le relazioni e l'accesso a testo e immagine.
 - Comando «Modifica i campi di questa nota». Nei vault nuovi è presente nella barra sopra la tastiera, insieme a collegamenti, creazione di note e appunto rapido.
+- Compagni di viaggio: «Viaggia con il gruppo», nel menu di personaggi e creature, li aggiunge al gruppo della campagna attiva. Seguono gli spostamenti, compaiono fra i personaggi in scena e, alla chiusura della sessione, il loro atteggiamento cambia solo dopo conferma, tenendo conto di obiettivo e limite morale.
+- Accampamento: turni di guardia, evento notturno secondo il rischio, domande per i personaggi ricavate dalle schede e riposo lungo per tutto il gruppo. La notte è annotata nella sessione e si annulla in un'unica operazione.
 - Scheda del personaggio su schermi stretti: classe, sottoclasse e background hanno più spazio.
 
 **Sviluppo**

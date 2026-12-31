@@ -32,6 +32,25 @@ I titoli delle sezioni le richiudono e le riaprono: la scelta è conservata per 
 - **Regole e note:** le voci cercate restano fissate da una sessione all'altra. «Stampa» genera fogli A5 con regole e condizioni.
 - **Condizioni:** un clic ne mostra il testo.
 
+## Compagni di viaggio
+
+«Viaggia con il gruppo», nel menu «⋯» della scheda, aggiunge un personaggio non giocante o una creatura al gruppo della campagna attiva. Dal riquadro «Il gruppo» della Home, «Aggiungi un compagno» cerca una nota esistente o ne crea una nuova.
+
+I compagni seguono gli spostamenti del gruppo, compaiono tra i personaggi in scena e possono essere trasferiti sulla mappa di Atlas insieme ai personaggi giocanti. In «Chiudi» sono riportati obiettivo e limite morale di ciascuno: «Si avvicina» e «Si allontana» propongono la variazione dell'atteggiamento verso il gruppo, applicata e registrata solo dopo la conferma.
+
+## Accampamento
+
+![Accampamento del gruppo](immagini/accampamento.webp)
+
+«Accampamento», nella sezione «Viaggio ed esplorazione» o dalla ricerca dei comandi, gestisce una notte all'aperto.
+
+- **Turni di guardia:** la notte ha quattro turni. Selezionando un nome lo si sposta al turno successivo o al riposo completo.
+- **Notte:** un tiro determina se avviene qualcosa, in base al rischio, e in quale turno. Gli eventi usano creature, tracce e luoghi vicini al gruppo.
+- **Intorno al fuoco:** propone una domanda per personaggio, con preferenza per quelle legate ai campi compilati della scheda. La risposta, facoltativa, è annotata nella sessione.
+- **Riposo lungo:** elenca ciò che ogni personaggio recupera. Si può escludere chi non ha riposato.
+
+«Concludi la notte» applica il riposo, scrive il riepilogo negli appunti e propone l'avanzamento di un giorno.
+
 ## Dadi e catalogo nelle note
 
 | Sintassi                     | Risultato                           |

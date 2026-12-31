@@ -37,6 +37,7 @@ import { InSospeso } from "./in-sospeso";
 import { FinestraGiocatori } from "../finestre/giocatori";
 import { GruppoInBreve, Regole } from "./a-portata";
 import { Incarichi } from "./incarichi";
+import { LealtaCompagni } from "./compagni";
 import { NelleSchede } from "./nelle-schede";
 import { SchermoDeiGiocatori } from "./platea";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
@@ -672,6 +673,7 @@ function Chiudi({ p, path, nota, dati, scene, segreti, indizi, inGioco }: Props)
       <Bilancio p={p} path={path} dati={dati} />
       {tipo && <Campi p={p} nota={nota} tipo={tipo} />}
       <NelleSchede p={p} nota={nota} dati={dati} />
+      <LealtaCompagni p={p} />
       <NomiNuovi p={p} nota={nota} righe={[...scene.map((s) => s.testo), ...appunti]} />
       <Sorti p={p} path={path} righe={[...scene.filter((s) => s.si).map((s) => s.testo), ...appunti]} />
       {appunti.length > 0 && (

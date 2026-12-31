@@ -343,7 +343,7 @@ export class EsagoniDelMondo {
       });
       // Aggiorna la posizione del gruppo al luogo dell'esagono o, in sua assenza, alla regione.
       if (r && meta)
-        for (const pg of p.indice.gruppo())
+        for (const pg of p.compagni.brigata())
           if (!p.qui.verso(pg, "si_trova_in").some((y) => y.file === meta.file))
             await p.legami.lega(pg, meta, { relazione: r, inversa: false });
     });
@@ -368,10 +368,11 @@ export class EsagoniDelMondo {
   passo(n: Nota, g: Griglia, passo: Griglia["passo"]) {
     return this.scrivi(n, { ...g, passo });
   }
-  /** Azzera le ore di marcia giornaliere. */
-  async riposo(n: Nota, g: Griglia) {
-    await this.scrivi(n, { ...g, ore: 0 });
-    if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(1, `Marcia di ${scriviOre(g.ore)}: il gruppo si accampa.`);
+  /** Azzera le ore di marcia giornaliere nella mappa in uso. */
+  async riposo() {
+    const n = this.attiva(),
+      g = n && (await this.leggi(n));
+    if (n && g?.ore) await this.scrivi(n, { ...g, ore: 0 });
   }
 
   // --- Visualizzazione ---

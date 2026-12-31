@@ -374,6 +374,18 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
                 },
               ]
             : []),
+          ...(p.compagni.puo(nota) && p.indice.gruppo().length
+            ? [
+                {
+                  icona: "handshake",
+                  titolo: fm.compagno === true ? "Lascia il gruppo" : "Viaggia con il gruppo",
+                  sotto:
+                    fm.compagno === true ? "Resta nel luogo attuale" : "Segue gli spostamenti e partecipa alle scene",
+                  attiva: fm.compagno === true,
+                  fai: () => void p.compagni.cambia(nota, fm.compagno !== true),
+                },
+              ]
+            : []),
           ...perIGiocatori(p, nota),
         ]}
       />

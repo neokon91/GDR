@@ -21,6 +21,7 @@ import { FinestraCreazione } from "./finestre/creazione";
 import { FinestraProprio } from "./finestre/proprio";
 import { FinestraMazzo } from "./finestre/mazzo";
 import { FinestraCampagna } from "./finestre/campagna";
+import { FinestraAccampamento } from "./finestre/accampamento";
 import { FinestraCompila } from "./finestre/compila";
 import { Elenchi, type FiltroSalvato } from "./servizi/elenchi";
 import { Eredita } from "./servizi/eredita";
@@ -48,6 +49,8 @@ import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
 import { Percorsi } from "./servizi/percorsi";
 import { Mosse } from "./servizi/mosse";
+import { Accampamento } from "./servizi/accampamento";
+import { Compagni } from "./servizi/compagni";
 import { Dicerie } from "./servizi/dicerie";
 import { Vocaboli } from "./viste/vocaboli";
 import { Sessioni, type Fase } from "./servizi/sessioni";
@@ -221,6 +224,8 @@ export default class Nucleo extends Plugin {
   percorsi = new Percorsi(this);
   mosse = new Mosse(this);
   dicerie = new Dicerie(this);
+  compagni = new Compagni(this);
+  accampamento = new Accampamento(this);
   vocaboli = new Vocaboli(this);
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
@@ -268,6 +273,8 @@ export default class Nucleo extends Plugin {
     linguette: new Map<string, string>(),
     vivi: new Map<string, unknown>(),
     mosse: new Map<string, unknown>(),
+    /** Turni di guardia per nota. */
+    guardia: {} as Record<string, number>,
     fuoco: "",
     /** Campo da aprire in modifica nella sezione di scheda che lo contiene. */
     chiede: null as { path: string; chiave: string } | null,
@@ -529,6 +536,7 @@ export default class Nucleo extends Plugin {
         return true;
       },
     });
+    comando("accampamento", "Accampamento del gruppo", () => new FinestraAccampamento(this).open());
     comando("consulta", "Apri il catalogo", () => this.contenuti.consulta());
     comando("importa-avventura", "Importa un'avventura", () => this.pacchi.scegli());
     comando("contenuto", "Aggiungi un contenuto al catalogo", () => new FinestraProprio(this).open());

@@ -186,7 +186,7 @@ export class Atlas {
   async token(note: Nota[]) {
     await this.con((api, collezione) => this.porta(api, collezione, note.map(chiEra)));
   }
-  /** Gruppo dei personaggi giocanti, trasferito come incontro perché Atlas posiziona più token solo in quella forma. */
+  /** Gruppo con i compagni, trasferito come incontro perché Atlas posiziona più token solo in quella forma. */
   async gruppo(note: Nota[]) {
     await this.con(async (api, collezione) => {
       const chi = note.map(chiEra),

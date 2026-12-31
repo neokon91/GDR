@@ -193,7 +193,7 @@ export function GruppoInBreve({ p, sullaMappa = false }: { p: Nucleo; sullaMappa
         </table>
       </div>
       {sullaMappa && (
-        <button class="gdr-lieve gdr-piccolo" onClick={() => void p.atlas.gruppo(gruppo)}>
+        <button class="gdr-lieve gdr-piccolo" onClick={() => void p.atlas.gruppo(p.compagni.brigata())}>
           <Icona nome="map-pin" /> Posa il gruppo sulla mappa
         </button>
       )}

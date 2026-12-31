@@ -5,6 +5,7 @@ import type Nucleo from "../main";
 import { FinestraCreazione, FinestraNumeri } from "../finestre/creazione";
 import { Aggiungi, Icona, LinkNota, Sezione, AltreAzioni } from "./comuni";
 import { RegoleAlTavolo } from "./aggiunte";
+import { CompagniDelGruppo, scegliCompagno } from "./compagni";
 import { CassaDelGruppo } from "./cassa";
 import { Livello } from "./livello";
 import { numero, testo, type Dati } from "../cuore/valori";
@@ -75,6 +76,12 @@ export function Gruppo({ p }: { p: Nucleo }) {
                 attiva: nuovo,
                 fai: () => setNuovo(!nuovo),
               },
+              {
+                icona: "handshake",
+                titolo: "Aggiungi un compagno",
+                sotto: "Un PNG o una creatura che viaggia con il gruppo",
+                fai: () => scegliCompagno(p),
+              },
               ...(p.config.modulo?.regole.giocante.righe.length
                 ? [
                     {
@@ -97,6 +104,7 @@ export function Gruppo({ p }: { p: Nucleo }) {
           ))}
         </div>
       )}
+      <CompagniDelGruppo p={p} />
       <Livello p={p} chi={gruppo} />
       {gruppo.length > 0 && !nuovo && (
         <button class="gdr-lieve gdr-piccolo" onClick={() => new FinestraCreazione(p).open()}>

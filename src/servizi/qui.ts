@@ -53,9 +53,9 @@ export class Qui {
     }
     return [...out].filter((n) => this.inGioco(n));
   }
-  /** Note utilizzabili: esclusi personaggi giocanti, altre campagne e stati definitivi. */
+  /** Note utilizzabili: esclusi personaggi giocanti, compagni di viaggio, altre campagne e stati definitivi. */
   private inGioco(n: Nota): boolean {
-    return !n.altrui && n.fm.genere !== "giocante" && !finitoDavvero(n.fm.stato);
+    return !n.altrui && n.fm.genere !== "giocante" && n.fm.compagno !== true && !finitoDavvero(n.fm.stato);
   }
   /** Valore di un segnaposto come `{personaggio}`, con priorità agli elementi vicini. */
   dal = (chiave: string): string => {
@@ -139,9 +139,9 @@ export class Qui {
     return nota;
   }
 
-  /** Sposta tutto il gruppo e segnala gli orologi attivi nella destinazione. */
+  /** Sposta il gruppo con i compagni e segnala gli orologi attivi nella destinazione. */
   spostatevi(fatto?: (n: Nota) => void) {
-    const gruppo = this.p.indice.gruppo();
+    const gruppo = this.p.compagni.brigata();
     const r = this.p.config.modello.relazioni.find((x) => x.id === "si_trova_in");
     if (!r) return;
     const da = this.giro();

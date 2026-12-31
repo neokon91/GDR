@@ -20,7 +20,7 @@ La dimensione predefinita di 10 km per esagono corrisponde a circa due ore di ma
 
 ## Viaggio
 
-Selezionare un esagono e premere «Sposta qui il gruppo». Il percorso tiene conto delle strade e aggiorna le ore di viaggio. Il superamento delle otto ore giornaliere è segnalato; «Accampatevi» fa trascorrere la notte.
+Selezionare un esagono e premere «Sposta qui il gruppo». Il percorso tiene conto delle strade e aggiorna le ore di viaggio. Il superamento delle otto ore giornaliere è segnalato; «Accampatevi» apre [[l'accampamento|Al-tavolo]]: turni di guardia, notte e riposo.
 
 ## Mappa politica
 
