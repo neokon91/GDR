@@ -14,6 +14,9 @@ export const LUCI = [
 ];
 type ConLuce = { getTheme?(): string; changeTheme?(id: string): void };
 
+/** Il nome con cui Obsidian conosce la Home. */
+export const VISTA_HOME = "gdr-home";
+
 export class Interfaccia {
   constructor(private p: Nucleo) {}
   get accesa() {

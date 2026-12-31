@@ -1,13 +1,14 @@
 // Apre il vault costruito in un Obsidian vero, senza schermo, e lo guida come farebbe una persona.
-// La prima volta scarica Obsidian in `.obsidian-prova/`. Serve Linux con `xvfb-run`.
+// La prima volta scarica Obsidian in `.obsidian-prova/`. Serve Linux con `xvfb-run`. `OBSIDIAN_VERSIONE=1.13.4` ne prova
+// un'altra versione, `OBSIDIAN` un programma già scaricato.
 import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 
-const VERSIONE = "1.16.2";
-const CASA = resolve(".obsidian-prova");
+const VERSIONE = process.env.OBSIDIAN_VERSIONE || "1.16.2";
+const CASA = resolve(".obsidian-prova", VERSIONE);
 const PORTA = 9333;
 const ATTIVA = ".mod-root .workspace-leaf.mod-active ";
 

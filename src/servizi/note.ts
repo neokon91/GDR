@@ -22,7 +22,7 @@ import {
 import { lista, testo, type Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
-import { VISTA_HOME } from "../viste/home";
+import { VISTA_HOME } from "./interfaccia";
 import type { Nota } from "./indice";
 
 export class Note {

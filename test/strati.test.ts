@@ -15,3 +15,15 @@ test("il cuore non conosce Obsidian, né i servizi, né le viste", () => {
   );
   assert.deepEqual(fuori, []);
 });
+
+/** I servizi che aprono ancora una finestra da soli. L'elenco si può solo accorciare: gli altri rispondono a chi chiede. */
+const APRONO = ["atlas", "contenuti", "esagoni", "legami", "note", "pacchi", "pagine", "qui", "schede", "scontri"];
+test("i servizi non dipendono dalle viste, e quelli che aprono finestre non aumentano", () => {
+  const di = (cosa: string) =>
+    file("src/servizi")
+      .filter((f) => new RegExp(`from "(?:\\.\\./)+${cosa}/`).test(readFileSync(f, "utf8")))
+      .map((f) => f.replace(/^.*\/|\.tsx?$/g, ""))
+      .sort();
+  assert.deepEqual(di("finestre"), [...APRONO, "tempo"]);
+  assert.deepEqual(di("viste"), []);
+});

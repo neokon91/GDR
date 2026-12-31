@@ -7,7 +7,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona } from "../viste/comuni";
-import { comeSiDice, magiaDi } from "../viste/magia";
+import { comeSiDice, magiaDi } from "../servizi/magia";
 
 /** Gli incantesimi che un personaggio ha pronti, scelti dal catalogo. */
 export class FinestraIncantesimi extends Modal {

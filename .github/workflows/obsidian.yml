@@ -1,0 +1,43 @@
+name: obsidian
+
+# Ogni mercoledì, e a richiesta, prova il vault con più versioni di Obsidian: la più vecchia che si può ancora scaricare,
+# due intermedie e l'ultima, quando non è quella di `prove/obsidian.mjs`. Non cambia e non pubblica niente.
+on:
+  schedule:
+    - cron: "17 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versioni:
+    runs-on: ubuntu-latest
+    outputs:
+      elenco: ${{ steps.quali.outputs.elenco }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: quali
+        run: |
+          solita=$(sed -n 's/.*OBSIDIAN_VERSIONE || "\([^"]*\)".*/\1/p' prove/obsidian.mjs)
+          ultima=$(curl -fsSL https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/desktop-releases.json | jq -r .latestVersion)
+          elenco=$(jq -nc --arg s "$solita" --arg u "$ultima" '["1.13.4", "1.14.5", "1.15.1"] + (if $u == $s then [] else [$u] end)')
+          echo "elenco=$elenco" >> "$GITHUB_OUTPUT"
+          echo "Di solito $solita, qui $elenco" >> "$GITHUB_STEP_SUMMARY"
+  prova:
+    needs: versioni
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        versione: ${{ fromJSON(needs.versioni.outputs.elenco) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci && npm run build && npm run prove
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OBSIDIAN_VERSIONE: ${{ matrix.versione }}

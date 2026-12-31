@@ -72,12 +72,13 @@ import { Riparo } from "./viste/riparo";
 import { Gestione as GestioneMondo, VISTA_GESTIONE } from "./servizi/gestione";
 import { Integrita } from "./servizi/integrita";
 import { segueIlClic } from "./servizi/cursore";
-import { Interfaccia, VISTA_NAVIGA } from "./servizi/interfaccia";
+import { Interfaccia, VISTA_HOME, VISTA_NAVIGA } from "./servizi/interfaccia";
 import { TEMA_INIZIALE } from "./cuore/temi";
 import { FinestraTema } from "./finestre/tema";
 import { VistaGestione } from "./viste/gestione";
 import { VistaNaviga } from "./viste/naviga";
-import { VISTA_HOME, VistaHome } from "./viste/home";
+import { VistaHome } from "./viste/home";
+import { disegnaRegia } from "./viste/regia";
 
 type DatiPlugin = {
   mondo: string;
@@ -248,6 +249,7 @@ export default class Nucleo extends Plugin {
     this.addSettingTab(new Impostazioni(this));
     this.tempoReale.riprendi();
     this.registerInterval(window.setInterval(() => this.tempoReale.guarda(), 1000));
+    this.atlas.disegna = (el, path, chiudi) => disegnaRegia(this, el, path, chiudi);
     this.registerView(VISTA_HOME, (leaf) => new VistaHome(leaf, this));
     this.registerView(VISTA_GESTIONE, (leaf) => new VistaGestione(leaf, this));
     segueIlClic(this, document);

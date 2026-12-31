@@ -25,7 +25,6 @@ import { eImmagine } from "../cuore/modello";
 import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
 import { conGioco, leggiScena, type Pedina } from "../cuore/scena";
 import { testo, type Dati } from "../cuore/valori";
-import { disegnaRegia } from "../viste/regia";
 import { suFoglio } from "./figure";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -96,6 +95,8 @@ const LATO = 512;
 const chiEra = (nota: Nota) => ({ nome: nota.nome, nota });
 
 export class Atlas {
+  /** Chi disegna il pannello del master sopra Atlas: una vista, che questo servizio non conosce. */
+  disegna: ((el: HTMLElement, path: string, chiudi: () => void) => void) | null = null;
   constructor(private p: Nucleo) {}
 
   /** L'API, se Atlas è acceso e ha quello che serve. */
@@ -643,7 +644,7 @@ export class Atlas {
       const el = strato.el.createDiv();
       this.pannello = el;
       strato.onGone(() => this.chiudiRegia());
-      disegnaRegia(this.p, el, sessione.file.path, () => this.chiudiRegia());
+      this.disegna?.(el, sessione.file.path, () => this.chiudiRegia());
     });
   }
   chiudiRegia() {

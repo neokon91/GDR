@@ -1,5 +1,54 @@
 Il modello è definito in `dati/modello/`, un file per tipo di nota; la sintassi è descritta in `dati/README.md`. I test ne verificano la coerenza. Gli utenti possono estenderlo con `_gdr/tipi.yaml`, che contiene solo le differenze e si applica con _Impostazioni → GDR Nucleo → Rileggi_.
 
+## Struttura di una nota
+
+```text
+---
+tipo: personaggio          tipo della nota, obbligatorio
+genere: principale         variante del tipo
+in_breve: …                campi e assi
+si_trova_in:               relazioni, sempre come elenco di collegamenti
+  - "[[Porto Nebbia]]"
+svelata: true              proprietà di servizio
+---
+
+blocco gdr-scheda          la scheda, sempre in testa e senza contenuto
+
+## Per i giocatori         testo pubblicabile
+## Altri titoli            testo libero, riservato al master
+
+blocco gdr-legami          relazioni e collegamenti in arrivo, senza contenuto
+```
+
+L'ordine delle proprietà e i titoli aggiuntivi sono liberi. Il plugin legge e modifica soltanto le proprietà che conosce, mantiene le altre e non sposta il testo.
+
+I blocchi con contenuto sono in YAML, a eccezione delle tabelle:
+
+| Blocco         | Nota                 | Contenuto                                                                                                                             |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `gdr-sessione` | sessione             | `apertura`, `scene` (`testo`, `fatta`), `segreti` (`testo`, `svelato`), `note`, `giocatori`, `prove`, `lasciati`, `contati`, `diario` |
+| `gdr-scontro`  | scontro              | `combattenti` (`nome`, `quanti`, `nota`, `voce`, `pf`), `turni`                                                                       |
+| `gdr-scene`    | avventura e missione | `scene` (`scena`, `leggi`, `master`, `avversari`, `bottino`, `scontro`)                                                               |
+| `gdr-stanze`   | luogo                | `stanze` (`numero`, `nome`, `pianta`, `vista`, `nasconde`, `bottino`, `visitata`)                                                     |
+| `gdr-esagoni`  | luogo e mondo        | `terreno`, `km`, `caselle` (`luogo`, `testo`), `fiumi`, `vie` e i progressi del gruppo                                                |
+| `gdr-tabella`  | tabella, o qualsiasi | Una voce per riga                                                                                                                     |
+
+Proprietà di servizio più comuni:
+
+| Proprietà                       | Significato                                           |
+| ------------------------------- | ----------------------------------------------------- |
+| `svelata`, `mappa_svelata`      | La nota, o la sua mappa, è pubblicata per i giocatori |
+| `immagine`, `mappa`, `stemma`   | Immagini della nota                                   |
+| `aliases`, `tags`               | Soprannomi ed etichette, nel formato di Obsidian      |
+| `passi`, `passi_totali`, `ogni` | Orologio: posizione, durata, avanzamento automatico   |
+| `statblock`, `name`, `image`    | Proprietà lette da Atlas VTT                          |
+
+L'elenco completo è `RISERVATE` in `src/cuore/modello.ts`.
+
+### Stabilità dei nomi
+
+`test/contratto.json` elenca i nomi già presenti nelle note degli utenti: tipi, generi, campi, opzioni, relazioni, assi e campi dei giochi. `npm run check` si interrompe se uno di questi non esiste più. Per rinominarlo o eliminarlo occorre un passaggio in `src/cuore/migrazioni.ts`. I nomi nuovi si aggiungono con `npm run contratto`.
+
 ## Campi e relazioni
 
 - Un **campo** contiene un valore; una **relazione** indica un'altra nota. Un dato che può avere una nota propria va definito come relazione.

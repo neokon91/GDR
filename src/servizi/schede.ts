@@ -9,7 +9,7 @@ import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
 import { conSegno } from "../cuore/giocante";
-import { cdDi, comeSiDice, magiaDi } from "../viste/magia";
+import { cdDi, comeSiDice, magiaDi } from "./magia";
 import type { Nota } from "./indice";
 
 const CARTELLA = "Documenti",

@@ -1,6 +1,6 @@
 ## Requisiti
 
-- [Obsidian](https://obsidian.md) 1.13.1 o successivo.
+- [Obsidian](https://obsidian.md) 1.13.1 o successivo. I test coprono le versioni dalla 1.13.4 alla 1.16.2.
 - Circa 20 MB di spazio su disco per il vault iniziale.
 
 ## Procedura

@@ -11,17 +11,18 @@ npm run check
 
 ## Comandi
 
-| Comando             | Descrizione                                              |
-| ------------------- | -------------------------------------------------------- |
-| `npm run riordina`  | Formatta il codice con Prettier                          |
-| `npm run tipi`      | Controlla i tipi TypeScript                              |
-| `npm run entita`    | Rigenera `src/cuore/entita.ts` da `dati/modello/`        |
-| `npm test`          | Esegue i test di `src/cuore`, senza Obsidian             |
-| `npm run prove`     | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`) |
-| `npm run contenuti` | Genera il catalogo dell'SRD da `contenuti/srd`           |
-| `npm run build`     | Compila plugin e vault in `dist/vault`                   |
-| `npm run vetrina`   | Rigenera le immagini di `wiki/immagini` in Obsidian      |
-| `npm run rilascio`  | Prepara i file di un rilascio in `dist/rilascio`         |
+| Comando             | Descrizione                                               |
+| ------------------- | --------------------------------------------------------- |
+| `npm run riordina`  | Formatta il codice con Prettier                           |
+| `npm run tipi`      | Controlla i tipi TypeScript                               |
+| `npm run entita`    | Rigenera `src/cuore/entita.ts` da `dati/modello/`         |
+| `npm run contratto` | Aggiunge a `test/contratto.json` i nomi nuovi del modello |
+| `npm test`          | Esegue i test di `src/cuore`, senza Obsidian              |
+| `npm run prove`     | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`)  |
+| `npm run contenuti` | Genera il catalogo dell'SRD da `contenuti/srd`            |
+| `npm run build`     | Compila plugin e vault in `dist/vault`                    |
+| `npm run vetrina`   | Rigenera le immagini di `wiki/immagini` in Obsidian       |
+| `npm run rilascio`  | Prepara i file di un rilascio in `dist/rilascio`          |
 
 ## Struttura del repository
 
@@ -62,7 +63,9 @@ wiki/             documentazione
 1. Aggiornare la versione in `manifest.json` e la voce corrispondente in `CHANGELOG.md`.
 2. Pubblicare un tag `x.y.z` uguale alla versione.
 
-Il workflow `rilascio` esegue i test e allega i pacchetti. Il workflow `atlas` verifica ogni settimana la compatibilità con l'ultima versione di Atlas VTT.
+Il workflow `rilascio` esegue i test e allega i pacchetti. Il workflow `atlas` verifica ogni settimana la compatibilità con l'ultima versione di Atlas VTT. Il workflow `obsidian` esegue i test end-to-end su più versioni di Obsidian, compresa l'ultima.
+
+Per provare in locale una versione di Obsidian: `OBSIDIAN_VERSIONE=1.13.4 npm run prove`.
 
 ## Documentazione
 

@@ -3331,6 +3331,10 @@ prova("un appunto rapido, dal comando o da un collegamento, va nella sessione in
     const url = new URL(n.collegamento("appunto") + "&testo=" + encodeURIComponent("Dettato dal telefono"));
     window.OBS_ACT({ action: url.hostname, ...Object.fromEntries(url.searchParams) });
   });
+  // Obsidian 1.13 chiede conferma prima di eseguire l'azione di un collegamento.
+  const continua = pagina.locator(".modal button", { hasText: "Continue" });
+  await campo.or(continua).first().waitFor();
+  if (await continua.count()) await continua.click();
   await campo.waitFor();
   assert.equal(await campo.inputValue(), "Dettato dal telefono");
   assert.equal(await leggi(s), prima);

@@ -7,7 +7,7 @@ import { perIGiocatori, sito, titoliDi } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
-import { comeSiDice, magiaDi } from "../viste/magia";
+import { comeSiDice, magiaDi } from "./magia";
 import { CARATTERI } from "./documenti";
 import type { Nota } from "./indice";
 

@@ -10,9 +10,8 @@ import { FinestraTema } from "../finestre/tema";
 import type Nucleo from "../main";
 import { VISTA_GESTIONE } from "../servizi/gestione";
 import type { Nota } from "../servizi/indice";
-import { VISTA_NAVIGA } from "../servizi/interfaccia";
+import { VISTA_HOME, VISTA_NAVIGA } from "../servizi/interfaccia";
 import { Icona, useMondo, Vista } from "./comuni";
-import { VISTA_HOME } from "./home";
 import { Riparo } from "./riparo";
 
 export class VistaNaviga extends ItemView {

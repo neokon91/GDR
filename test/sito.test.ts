@@ -165,3 +165,28 @@ test("la bacheca e il diario ci sono solo se hanno qualcosa da dire", () => {
   assert.match(s, /Il &#60;dazio&#62;<\/a> Trovare Teo <small class="t">Ricompensa: 5 mo/);
   assert.ok(!s.includes("In corso</h3>"));
 });
+
+test("sito: i gruppi lunghi partono chiusi solo quando le pagine sono molte, e una pagina vuota lo dice", () => {
+  const una = (n: number, gruppo: string): Pagina => ({
+    id: `${gruppo}/${n}.md`,
+    nome: `${gruppo} ${n}`,
+    tipo: "Luogo",
+    gruppo,
+    testo: n ? "Un testo" : "",
+    fatti: [],
+    legami: [],
+    immagine: "",
+  });
+  const di = (quante: number, gruppo: string) => Array.from({ length: quante }, (_, n) => una(n, gruppo));
+  const aperti = (s: string) => [...s.matchAll(/<details( open)?><summary>(\S+)/g)].map((m) => [m[2], !!m[1]]);
+  assert.deepEqual(aperti(sito("M", [...di(20, "Luoghi"), ...di(3, "Fazioni")], () => null)), [
+    ["Luoghi", true],
+    ["Fazioni", true],
+  ]);
+  const grande = sito("M", [...di(50, "Luoghi"), ...di(3, "Fazioni")], () => null);
+  assert.deepEqual(aperti(grande), [
+    ["Luoghi", false],
+    ["Fazioni", true],
+  ]);
+  assert.equal(grande.split("Non ci sono ancora informazioni.").length, 3);
+});

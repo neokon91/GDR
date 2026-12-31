@@ -24,11 +24,11 @@ import { Oggi } from "./oggi";
 import { Minaccia } from "./orologio";
 import { Riparo } from "./riparo";
 import { PrimiPassi } from "./primi-passi";
+import { VISTA_HOME } from "../servizi/interfaccia";
 import { PrimoAvvio } from "./primo-avvio";
 import { Rete } from "./rete";
 import { TabelleRapide } from "./tabelle-rapide";
 
-export const VISTA_HOME = "gdr-home";
 export class VistaHome extends ItemView {
   constructor(
     leaf: WorkspaceLeaf,

@@ -9,7 +9,7 @@ import { numero, oggetto } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, Md } from "../viste/comuni";
-import { cdDi, magiaDi } from "../viste/magia";
+import { cdDi, magiaDi } from "../servizi/magia";
 
 /** Un incantesimo da lanciare: con quale slot, che cosa si tira, e il suo testo. */
 export class FinestraLancia extends Modal {
