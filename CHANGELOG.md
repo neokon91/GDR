@@ -2,8 +2,6 @@
 
 ## 0.13.0
 
-In preparazione.
-
 **Novità**
 
 - Copie in conflitto: quando la sincronizzazione conserva due versioni di una nota, la copia non compare più come una seconda persona o un secondo luogo. La Home la segnala e una finestra confronta le due versioni, campo per campo.
