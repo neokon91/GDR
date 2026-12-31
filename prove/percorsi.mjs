@@ -589,7 +589,14 @@ prova("le meccaniche si usano dalla scheda e muovono il mondo fra una sessione e
   await attendi(1200);
   assert.equal(await vivi.count(), 2);
   await linguetta("Chiudi");
-  await qui("button", { hasText: "Tira per tutte" }).click();
+  // Una proposta non scrive niente; confermata, muove la fazione ed entra negli appunti.
+  await qui("button", { hasText: "Proponi le mosse" }).click();
+  await attendi(400);
+  assert.doesNotMatch(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
+  await qui(".gdr-sezione", { hasText: "Turno delle fazioni" })
+    .getByRole("button", { name: /^Conferma/ })
+    .first()
+    .click();
   await attendi(1200);
   assert.match(await leggi("Sessioni/Sessione 1.md"), /Turno delle fazioni/);
 });
@@ -4128,6 +4135,61 @@ prova("il percorso di un giocante si scrive da sé, e si annulla con ciò che lo
   await dentro((n) => n.annulla.ultima());
   await attendi(1200);
   assert.doesNotMatch(await leggi(file), /storico:/);
+});
+
+prova("una missione si fa conoscere con una diceria, e un brano passa ai giocatori", async () => {
+  const { pagina, dentro, qui, leggi, attendi, nota } = o;
+  await dentro(async (n) => {
+    await n.note.crea("luogo", "Cava dei sussurri", { genere: "natura" });
+    await n.note.crea("personaggio", "Vecchia Orsa", { si_trova_in: ["[[Cava dei sussurri]]"] });
+    await n.note.crea("missione", "La cava muta", { si_trova_in: ["[[Cava dei sussurri]]"] });
+  });
+  await attendi(1500);
+  await nota("La cava muta");
+  await qui("button", { hasText: "Diceria" }).first().click();
+  const m = pagina.locator(".modal");
+  assert.match(await m.locator("textarea").inputValue(), /Cava dei sussurri/);
+  await m.locator("select").selectOption({ label: "Vecchia Orsa" });
+  await m.getByRole("button", { name: "Crea la diceria" }).click();
+  await attendi(1500);
+  const voce = await leggi("Indizi/Si dice, da Vecchia Orsa.md");
+  assert.match(voce, /genere: "?voce"?\n[\s\S]*porta_a:\n\s+- "\[\[La cava muta\]\]"/);
+  assert.match(await leggi("Personaggi/Vecchia Orsa.md"), /conosce:\n\s+- "\[\[Si dice, da Vecchia Orsa\]\]"/);
+  const file = "Luoghi/Cava dei sussurri.md";
+  await dentro((n, f) => n.sito.mostra(n.note.file(f), "Qui l'eco risponde in ritardo."), file);
+  await attendi(600);
+  assert.match(await leggi(file), /## Per i giocatori\n\nQui l'eco risponde in ritardo\.\n\n```gdr-legami/);
+  assert.doesNotMatch(await leggi(file), /svelata/);
+  await pagina.locator(".notice button", { hasText: "Pubblica la nota" }).click();
+  await attendi(900);
+  // Con più campagne lo ricorda quella che si gioca, non la nota.
+  assert.equal(await dentro((n, f) => n.indice.nota(f).fm.svelata, file), true);
+});
+
+prova("le parole di una lingua si riconoscono mentre si scrive e quando si legge", async () => {
+  const { dentro, attendi, pagina } = o;
+  if (!(await dentro((n) => !!n.config.tipo("lingua")))) return;
+  await dentro(async (n) => {
+    await n.note.crea("lingua", "Lingua dei moli", { parole: ["zorvat = marea"] });
+    const f = await n.note.crea("luogo", "Molo dello zorvat", { genere: "edificio" });
+    await n.note.cambiaTesto(f.path, (t) =>
+      t.replace("```gdr-legami", "Quando lo zorvat sale, si chiude.\n\n```gdr-legami"),
+    );
+    await n.note.apri(f);
+  });
+  const parola = pagina.locator(".mod-root .workspace-leaf.mod-active .gdr-vocabolo:visible");
+  await parola.first().waitFor();
+  assert.equal(await parola.count(), 1);
+  assert.equal(await parola.first().getAttribute("aria-label"), "marea (Lingua dei moli)");
+  const modo = (mode) =>
+    dentro(async (_, mode) => {
+      const v = app.workspace.activeLeaf.getViewState();
+      await app.workspace.activeLeaf.setViewState({ ...v, state: { ...v.state, mode } });
+    }, mode);
+  await modo("preview");
+  await attendi(1200);
+  await parola.first().waitFor();
+  await modo("source");
 });
 
 prova("nessun errore del plugin per tutto il giro", () => {

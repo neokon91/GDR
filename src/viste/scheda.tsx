@@ -1,3 +1,4 @@
+import { FinestraDiceria } from "../finestre/diceria";
 import { useEffect, useState } from "preact/hooks";
 import { proprietaRotte } from "../cuore/blocchi";
 import type Nucleo from "../main";
@@ -168,6 +169,17 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
             titolo: "Mappa da Atlas",
             sotto: "Una pianta disegnata da Atlas, con le sue stanze",
             fai: () => p.atlas.genera(nota),
+          },
+        ]
+      : []),
+    ...(nota.tipo === "missione"
+      ? [
+          {
+            icona: "message-square-quote",
+            titolo: "Diceria",
+            sotto: "Come si viene a sapere della missione, e da chi",
+            spicca: ["hidden", "open", ""].includes(testo(fm.status)),
+            fai: () => new FinestraDiceria(p, nota).open(),
           },
         ]
       : []),

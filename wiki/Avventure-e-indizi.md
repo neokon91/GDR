@@ -46,6 +46,12 @@ Le missioni in attesa o non raggiungibili non sono proposte durante la preparazi
 
 Lo schema è disponibile anche nella singola missione, che mostra la propria catena, e nella campagna.
 
+## Dicerie
+
+«Diceria», nella scheda di una missione, propone una voce con cui il gruppo può venirne a sapere e un personaggio dei dintorni che la racconta. Il testo si basa su committente, luogo, avversario e ricompensa della missione e si può modificare.
+
+La diceria diventa un indizio collegato alla missione e noto a chi la racconta. È proposta durante la preparazione della sessione e quando il gruppo si trova in quel luogo.
+
 ## Svolgimento
 
 «Comincia l'avventura» rende disponibili le scene tra le proposte della sessione. Una scena risulta giocata quando viene contrassegnata nella linguetta «Gioca». Completate le missioni, «Concludi» registra l'esito nella cronologia.

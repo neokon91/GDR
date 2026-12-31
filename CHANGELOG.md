@@ -1,5 +1,17 @@
 # Novità
 
+## 0.15.0
+
+In preparazione.
+
+**Novità**
+
+- Mosse delle fazioni: alla chiusura della sessione «Proponi le mosse» suggerisce che cosa ha fatto ogni fazione. Una mossa può far avanzare un obiettivo, ostacolare una rivale, rafforzare la posizione o rallentare per contrasti interni, secondo profilo, metodi e rivalità. Ogni mossa si conferma, si sostituisce o si scarta: le note cambiano solo alla conferma.
+- Dicerie: «Diceria», nella scheda di una missione, propone come il gruppo può venirne a sapere e chi lo racconta. Usa committente, luogo, avversario e ricompensa della missione, e crea un indizio collegato.
+- «Mostra ai giocatori»: dal menu contestuale del testo, copia il brano selezionato, o il paragrafo in cui si trova il cursore, nella sezione «Per i giocatori».
+- Vocaboli: le parole registrate nelle lingue sono riconosciute nel testo delle note e mostrano il significato.
+- Mappa dei rapporti: un menu mostra solo famiglia, appartenenza, alleanze o conflitti.
+
 ## 0.14.0
 
 In preparazione.

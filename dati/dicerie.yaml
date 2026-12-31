@@ -1,0 +1,16 @@
+# DICERIE che portano a una missione. Una voce si usa solo se della missione si sa tutto quello che nomina: `{committente}`,
+# `{luogo}`, `{avversario}`, `{ricompensa}`. Le ultime non nominano niente, e valgono sempre.
+- "{committente} cerca gente fidata, e non dice per che cosa"
+- "chi va da {committente} torna con un lavoro, o con una minaccia"
+- "{committente} ha chiesto a tutti, e tutti hanno trovato una scusa"
+- "{committente} e {avversario} non si rivolgono più la parola"
+- "a {luogo} è successo qualcosa, e chi c'era non ne parla"
+- "da qualche notte nessuno si avvicina più a {luogo}"
+- "chi è partito per {luogo} non è ancora tornato"
+- "qualcuno paga chi tiene la bocca chiusa su {avversario}"
+- "{avversario} fa domande in giro, e non per cortesia"
+- "hanno visto {avversario} a {luogo}, dove non dovrebbe esserci"
+- "si parla di una ricompensa: {ricompensa}"
+- "c'è un lavoro pericoloso, e nessuno vuole dire chi paga"
+- "qualcuno cerca gente disposta a partire subito"
+- "un lavoro è stato offerto già due volte, e due volte rifiutato"

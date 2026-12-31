@@ -74,12 +74,6 @@ const finita = (r: Riga): boolean => (r.totali ? r.passi >= r.totali : r.fatta);
 export const compiuti = (prima: Riga[], dopo: Riga[]): string[] =>
   dopo.filter((r) => finita(r) && prima.some((x) => x.testo === r.testo && !finita(x))).map((r) => r.testo);
 
-/** Fra una sessione e l'altra: quanto avanza un obiettivo con un d6. Una posizione salda aiuta. */
-export const avanza = (dado: number, salda: boolean): number => {
-  const n = dado + (salda ? 1 : 0);
-  return n >= 6 ? 2 : n >= 4 ? 1 : 0;
-};
-
 // --- Missioni ---
 const CASELLE = 10;
 const QUARTI = 4;

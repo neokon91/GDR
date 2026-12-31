@@ -90,3 +90,7 @@ Una nota di tipo Tabella contiene una voce per riga.
 ### Sostituire gli elenchi del plugin
 
 «Personalizza l'elenco», accanto ai suggerimenti di un campo, crea una tabella con le voci del plugin. Da quel momento i suggerimenti per quel campo provengono dalla tabella. Il nome la collega al campo, per esempio «Fazione, metodi».
+
+## Vocaboli
+
+I vocaboli di una lingua si scrivono nel campo «Vocaboli», nella forma `seth = mare`. Le parole registrate sono sottolineate nel testo di tutte le note; il significato compare fermando il puntatore sulla parola o, su telefono, toccandola. Titoli, collegamenti e codice sono esclusi.

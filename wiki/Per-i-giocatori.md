@@ -33,6 +33,10 @@ Il sito è un singolo file HTML consultabile in qualsiasi browser, anche senza c
 - «Indice» riporta all'elenco, nel punto in cui era stato lasciato.
 - L'aspetto si sceglie nella finestra «Per i giocatori». Tutti gli aspetti tranne «Notte» seguono il tema chiaro o scuro del dispositivo.
 
+## Pubblicare un brano
+
+Selezionare il testo nella nota e scegliere «Mostra ai giocatori» dal menu contestuale. Senza una selezione vale il paragrafo in cui si trova il cursore. Il brano è copiato nella sezione «Per i giocatori», creata se manca. Se la nota non è ancora pubblicata, un avviso permette di pubblicarla.
+
 ## Pagina del giocatore
 
 «Pagina del giocatore», nel menu «⋯» di un personaggio giocante, crea un file HTML da inviare a chi lo interpreta. «Pagine personali», nella finestra «Per i giocatori», le crea per tutto il gruppo. I file sono salvati nella cartella `Documenti`.

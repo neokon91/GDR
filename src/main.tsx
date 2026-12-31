@@ -1,6 +1,14 @@
 // GDR NUCLEO: mondo, relazioni e sessioni. Nessun regolamento: il gioco è un modulo YAML.
 // Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
-import { MarkdownRenderChild, Notice, Plugin, type MarkdownPostProcessorContext, TFile, TFolder } from "obsidian";
+import {
+  type Editor,
+  MarkdownRenderChild,
+  Notice,
+  Plugin,
+  type MarkdownPostProcessorContext,
+  TFile,
+  TFolder,
+} from "obsidian";
 import { render, type ComponentChild } from "preact";
 import { FinestraAppunto } from "./finestre/appunto";
 import { FinestraCrea } from "./finestre/crea";
@@ -36,6 +44,9 @@ import { Chiusure } from "./servizi/chiusure";
 import { Cassa } from "./servizi/cassa";
 import { Scontri } from "./servizi/scontri";
 import { Percorsi } from "./servizi/percorsi";
+import { Mosse } from "./servizi/mosse";
+import { Dicerie } from "./servizi/dicerie";
+import { Vocaboli } from "./viste/vocaboli";
 import { Sessioni, type Fase } from "./servizi/sessioni";
 import { Sito } from "./servizi/sito";
 import { Stanze } from "./servizi/stanze";
@@ -142,6 +153,18 @@ type PrimoMondo = {
   gente?: string;
 };
 
+/** Il paragrafo in cui sta il cursore: righe piene fra due vuote. Un blocco non è un paragrafo. */
+function paragrafo(editor: Editor): string {
+  let da = editor.getCursor().line,
+    a = da;
+  const piena = (n: number) => n >= 0 && n < editor.lineCount() && !!editor.getLine(n).trim();
+  if (!piena(da)) return "";
+  while (piena(da - 1)) da--;
+  while (piena(a + 1)) a++;
+  const t = Array.from({ length: a - da + 1 }, (_, i) => editor.getLine(da + i)).join("\n");
+  return /^\s*(`{3,}|~{3,}|---)/m.test(t) ? "" : t.trim();
+}
+
 export default class Nucleo extends Plugin {
   dati: DatiPlugin = {
     mondo: "",
@@ -193,6 +216,9 @@ export default class Nucleo extends Plugin {
   legami = new Legami(this);
   sessioni = new Sessioni(this);
   percorsi = new Percorsi(this);
+  mosse = new Mosse(this);
+  dicerie = new Dicerie(this);
+  vocaboli = new Vocaboli(this);
   scontri = new Scontri(this);
   tabelle = new Tabelle(this);
   tempo = new Tempo(this);
@@ -238,6 +264,7 @@ export default class Nucleo extends Plugin {
     compila: new Set<string>(),
     linguette: new Map<string, string>(),
     vivi: new Map<string, unknown>(),
+    mosse: new Map<string, unknown>(),
     fuoco: "",
     /** Il campo che si è scelto di scrivere: lo apre la metà di scheda in cui sta. */
     chiede: null as { path: string; chiave: string } | null,
@@ -274,7 +301,10 @@ export default class Nucleo extends Plugin {
     this.registerMarkdownPostProcessor((el) => {
       this.dadi.bottoni(el);
       this.contenuti.bottoni(el);
+      this.vocaboli.segna(el);
     });
+    this.registerEditorExtension(this.vocaboli.editor());
+    this.registerDomEvent(document, "click", this.vocaboli.tocco);
     this.registerEvent(this.app.metadataCache.on("changed", () => this.cambiato()));
     this.registerEvent(this.app.metadataCache.on("changed", (f) => this.scene.segui(f)));
     this.register(() => this.scene.ferma());
@@ -457,6 +487,30 @@ export default class Nucleo extends Plugin {
         else if (!this.indice.nota(f.path)) voce("Assegna un tipo", () => this.finestraCrea(f.basename, f));
       }),
     );
+    this.registerEvent(
+      this.app.workspace.on("editor-menu", (m, editor, vista) => {
+        const f = vista.file,
+          brano = editor.getSelection().trim() || paragrafo(editor);
+        if (!f || !brano || !this.indice.nota(f.path)) return;
+        m.addItem((i) =>
+          i
+            .setTitle("Mostra ai giocatori")
+            .setIcon("eye")
+            .onClick(() => void this.sito.mostra(f, brano)),
+        );
+      }),
+    );
+    this.addCommand({
+      id: "mostra-brano",
+      name: "Mostra ai giocatori il testo selezionato",
+      editorCheckCallback: (prova, editor, vista) => {
+        const f = vista.file,
+          brano = editor.getSelection().trim() || paragrafo(editor);
+        if (!f || !brano || !this.indice.nota(f.path)) return false;
+        if (!prova) void this.sito.mostra(f, brano);
+        return true;
+      },
+    });
     this.addCommand({
       id: "elenco",
       name: "Inserisci un elenco filtrato",

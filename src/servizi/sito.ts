@@ -9,6 +9,7 @@ import {
   ancora,
   nomeSito,
   perIGiocatori,
+  perTutti,
   sito,
   titoliDi,
   TITOLO_SEZIONE,
@@ -60,6 +61,34 @@ export class Sito {
       editor.scrollIntoView({ from: { line: n, ch: 0 }, to: qui }, true);
       editor.focus();
     }, 150);
+  }
+
+  /** Un brano della nota passa fra quello che leggono i giocatori. La nota intera si pubblica solo se lo si chiede. */
+  async mostra(f: TFile, brano: string) {
+    const { note, annulla, campagne, indice } = this.p;
+    let prima = "",
+      dopo: string | null = null;
+    await note.cambiaTesto(f.path, (t) => (dopo = perTutti((prima = t), brano)) ?? t);
+    if (dopo === null) {
+      new Notice("Il testo è già visibile ai giocatori, oppure contiene un blocco che non si può pubblicare.");
+      return;
+    }
+    annulla.testo(f, prima, dopo);
+    const n = indice.nota(f.path);
+    if (!n || n.fm.svelata === true) {
+      new Notice(`Aggiunto a «${TITOLO_SEZIONE}».`);
+      return;
+    }
+    const avviso = new Notice(
+      createFragment((x) => {
+        x.appendText(`Aggiunto a «${TITOLO_SEZIONE}». La nota non è ancora pubblicata. `);
+        x.createEl("button", { text: "Pubblica la nota" }).onclick = () => {
+          avviso.hide();
+          void campagne.segna(n, "svelata", true);
+        };
+      }),
+      12000,
+    );
   }
 
   /** Le pagine di tutto quello che è pubblicato, e come si trovano fra loro. */

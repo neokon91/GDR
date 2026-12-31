@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { curva, disponi, piuLegate, unisci, type Arco } from "../cuore/grafo";
+import { curva, disponi, piuLegate, rapportoDi, RAPPORTI, unisci, type Arco, type Rapporto } from "../cuore/grafo";
 import { nomeDa } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -33,6 +33,7 @@ export function Rete({ p }: { p: Nucleo }) {
   const [centro, setCentro] = useState(""),
     [sopra, setSopra] = useState(""),
     [soloFazioni, setSoloFazioni] = useState(false),
+    [solo, setSolo] = useState<Rapporto | "">(""),
     [stretta, setStretta] = useState(false),
     r = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -52,12 +53,16 @@ export function Rete({ p }: { p: Nucleo }) {
   );
   // La fazione di ognuno: la prima, se ne ha più d'una. Le altre restano linee.
   const isola = new Map<string, string>();
+  const presenti = new Set<Rapporto>();
   const tutti = unisci(
     [...note.values()].flatMap((n) =>
       p.indice.legami(n).flatMap((l): Arco[] => {
         if (l.inversa || l.finito || !l.altra || !note.has(l.altra.file.path)) return [];
         if (l.relazione.id === "fa_parte_di" && n.tipo === "personaggio" && !isola.has(n.file.path))
           isola.set(n.file.path, l.altra.file.path);
+        const genere = rapportoDi(l.relazione.id, l.relazione.tono);
+        presenti.add(genere);
+        if (solo && solo !== genere) return [];
         return [
           {
             a: n.file.path,
@@ -178,6 +183,23 @@ export function Rete({ p }: { p: Nucleo }) {
             />{" "}
             Solo le fazioni
           </label>
+        )}
+        {(presenti.size > 1 || solo) && (
+          <select
+            class="dropdown"
+            aria-label="Rapporti da mostrare"
+            value={solo}
+            onChange={(e) => setSolo(e.currentTarget.value as Rapporto | "")}
+          >
+            <option value="">Tutti i rapporti</option>
+            {(Object.keys(RAPPORTI) as Rapporto[])
+              .filter((k) => presenti.has(k) || k === solo)
+              .map((k) => (
+                <option key={k} value={k}>
+                  {RAPPORTI[k]}
+                </option>
+              ))}
+          </select>
         )}
         <button
           class="gdr-lieve gdr-piccolo"

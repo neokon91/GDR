@@ -333,3 +333,30 @@ ${pagine.map(pagina).join("\n")}${storia.length > 1 ? storiaHtml(storia, (l) => 
 `;
 }
 export const nomeSito = (mondo: string) => `${nomeFile(mondo) || "Mondo"} - sito dei giocatori.html`;
+
+/** Un brano come può stare nella sezione: i titoli la chiuderebbero, e diventano righe in grassetto. */
+const senzaTitoli = (t: string): string =>
+  t
+    .trim()
+    .replace(/^#{1,6}\s+(.+?)\s*#*$/gm, "**$1**")
+    .replace(/\n{3,}/g, "\n\n");
+/**
+ * Aggiunge un brano alla sezione «Per i giocatori», creandola se manca. Va prima dei suoi sottotitoli: sotto «Per Ysolde»
+ * lo leggerebbe solo lei. Torna null se c'è già, o se contiene un blocco, che nella sezione non può stare.
+ */
+export function perTutti(nota: string, brano: string): string | null {
+  const b = senzaTitoli(brano);
+  if (!b || /^\s*(`{3,}|~{3,})/m.test(b) || perIGiocatori(nota).includes(b)) return null;
+  const righe = nota.split("\n"),
+    i = righe.findIndex((r) => new RegExp(`^#{1,6}\\s+${TITOLO_SEZIONE}\\s*#*\\s*$`, "i").test(r));
+  if (i < 0) {
+    const k = nota.lastIndexOf("```gdr-legami"),
+      sezione = `## ${TITOLO_SEZIONE}\n\n${b}\n`;
+    return k < 0 ? `${nota.trimEnd()}\n\n${sezione}` : `${nota.slice(0, k).trimEnd()}\n\n${sezione}\n${nota.slice(k)}`;
+  }
+  const dopo = righe.slice(i + 1).findIndex((r) => /^(#{1,6}\s|\s*(`{3,}|~{3,}))/.test(r)),
+    fine = dopo < 0 ? righe.length : i + 1 + dopo,
+    prima = righe.slice(0, fine).join("\n").trimEnd(),
+    resto = righe.slice(fine).join("\n");
+  return `${prima}\n\n${b}\n${resto ? `\n${resto}` : ""}`;
+}

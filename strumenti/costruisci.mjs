@@ -31,7 +31,7 @@ await build({
   format: "cjs",
   platform: "browser",
   target: "es2021",
-  external: ["obsidian"],
+  external: ["obsidian", "@codemirror/state", "@codemirror/view"],
   outfile: join(PLUGIN, "main.js"),
   logLevel: "warning",
   jsx: "automatic",

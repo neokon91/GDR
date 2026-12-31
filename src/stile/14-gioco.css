@@ -141,3 +141,9 @@
   gap: var(--size-4-1) var(--size-4-3);
   margin-left: auto;
 }
+/* Una parola di una lingua del mondo: si vede che c'è qualcosa da sapere, senza disturbare chi legge. */
+.gdr-vocabolo {
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: help;
+}

@@ -220,7 +220,7 @@ relazioni:
       da: [segreto],
       a: [pericolo, luogo, personaggio, creatura, fazione, evento, avventura, missione, oggetto, campagna, segreto],
     }
-  conosce: { etichetta: Conosce, inversa: Noto a, da: [personaggio, fazione], a: [segreto] }
+  conosce: { etichetta: Conosce, inversa: Noto a, da: [personaggio, fazione], a: [segreto, indizio] }
   partecipa: { etichetta: Partecipano, inversa: Combatte in, da: [scontro], a: [personaggio, creatura, fazione] }
   # L'ultima: per quando esiste un rapporto, ma non è nessuno di questi. Così una citazione ha sempre una risposta.
   legato_a:

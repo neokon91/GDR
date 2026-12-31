@@ -45,3 +45,15 @@ I titoli delle sezioni le richiudono e le riaprono: la scelta è conservata per 
 - **Appunti dei giocatori:** si possono incollare dalla chat e restano separati da quelli del master.
 - **Ricompense:** esperienza e monete sono calcolate dagli scontri e dalle missioni e assegnate con un'unica operazione.
 - **Avanza il tempo:** mostra in anteprima gli effetti su orologi, scadenze e festività prima di applicarli.
+- **Turno delle fazioni:** «Proponi le mosse» suggerisce un'azione per ogni fazione con un obiettivo in corso, a partire da quelle vicine al gruppo.
+
+### Mosse delle fazioni
+
+| Mossa                 | Quando è proposta                              | Effetto alla conferma                                           |
+| --------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
+| Avanza                | La fazione ha un obiettivo in corso            | Un passo; due se è influente e in posizione salda               |
+| Ostacola              | Una fazione nemica ha un obiettivo già avviato | La rivale perde un passo. Più probabile per le fazioni violente |
+| Contrasti interni     | La fazione è poco unita                        | L'obiettivo perde un passo                                      |
+| Rafforza la posizione | La posizione è debole                          | La posizione torna salda                                        |
+
+Ogni mossa si può confermare, sostituire o scartare. Le note cambiano solo alla conferma, che aggiunge una riga agli appunti della sessione e si può annullare. Le fazioni che avanzano con il calendario sono escluse.

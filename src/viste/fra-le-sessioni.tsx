@@ -1,8 +1,7 @@
 // Quello che si muove fra una sessione e l'altra: chi si fa vivo, le fazioni, le missioni, la casa del gruppo.
 import type { ChiaveCampo } from "../cuore/entita";
-import { Notice } from "obsidian";
 import { useState } from "preact/hooks";
-import { avanza, leggiRighe, ricorda, scriviRiga } from "../cuore/meccaniche";
+import { leggiRighe } from "../cuore/meccaniche";
 import { senzaLink, type Campo } from "../cuore/modello";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
@@ -10,6 +9,7 @@ import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
 import { Avanzamento, Rifugio } from "./meccaniche";
 import { StatoMissione } from "./incarichi";
+import { MosseProposte } from "./mosse";
 import { Righe } from "./righe";
 import { Affetti } from "./stagione";
 
@@ -143,28 +143,10 @@ export function FraLeSessioni(props: {
     </div>
   );
   const rifugi = p.indice.alTavolo("luogo").filter((n) => n.fm.genere === "rifugio");
-  /** Chi avanza da solo coi giorni non tira anche il dado: si muoverebbe due volte. */
-  const aDado = fazioni.filter((n) => !numero(n.fm.turno_ogni));
-  /** Ogni fazione si muove su un obiettivo solo, il primo non finito: un mondo che corre troppo non si segue. */
-  const turno = async () => {
-    const righe: string[] = [];
-    for (const n of aDado) {
-      const quanto = avanza(1 + Math.floor(Math.random() * 6), n.fm.tenuta !== "debole");
-      if (!quanto) continue;
-      await p.note.aggiorna(n.file, (fm) => {
-        const tutte = leggiRighe(fm.progetti, 6),
-          r = tutte.find((x) => !x.fatta);
-        if (!r) return;
-        r.passi = Math.min(r.totali, r.passi + quanto);
-        fm.progetti = tutte.map(scriviRiga);
-        const fine = r.passi >= r.totali;
-        if (fine) ricorda(fm, p.tempo.adesso(), `obiettivo raggiunto, ${r.testo}`);
-        righe.push(`[[${n.nome}]]: ${r.testo}, ${fine ? "obiettivo raggiunto" : `${r.passi} di ${r.totali}`}.`);
-      });
-    }
-    new Notice(righe.length ? senzaLink(righe.join("\n")) : "Nessuna fazione ha obiettivi in corso.", 8000);
-    annota(["**Turno delle fazioni.**", ...(righe.length ? righe : ["Nessuna si muove."])].join("\n\n"));
-  };
+  /** Chi avanza da solo coi giorni non fa anche una mossa: si muoverebbe due volte. */
+  const aDado = (nn: Nota[]) => nn.filter((n) => !numero(n.fm.turno_ogni)),
+    coinvolteADado = aDado(coinvolte),
+    altreADado = aDado(altre);
   return (
     <>
       {attive.length > 0 && (
@@ -193,10 +175,15 @@ export function FraLeSessioni(props: {
       )}
       {fazioni.length > 0 && (
         <Sezione p={p} titolo="Turno delle fazioni">
-          {aDado.length > 0 && (
-            <button class="gdr-piccolo" onClick={() => void turno()}>
-              <Icona nome="dices" /> {fatto ? "Tira di nuovo" : "Tira per tutte"}
-            </button>
+          {coinvolteADado.length + altreADado.length > 0 && (
+            <MosseProposte
+              p={p}
+              path={path}
+              vicine={coinvolteADado}
+              lontane={altreADado}
+              fatto={fatto}
+              annota={annota}
+            />
           )}
           {coinvolte.map(una)}
           {altre.length > 0 && (

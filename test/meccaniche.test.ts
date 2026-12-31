@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { lacune, type Guardata } from "../src/cuore/lacune";
 import {
-  avanza,
   caselle,
   conclude,
   consuma,
@@ -49,11 +48,6 @@ test("una riga si legge e si riscrive uguale, anche scritta a mano", () => {
 test("i tiri coprono tutti i risultati", () => {
   assert.deepEqual([pesoAtteggiamento("ostile"), pesoAtteggiamento("alleato"), pesoAtteggiamento("")], [-2, 2, 0]);
   assert.equal(new Set([0, 2, 5, 8, 11, 14].map(reazione)).size, 5);
-  assert.deepEqual(
-    [1, 3, 4, 5, 6].map((d) => avanza(d, false)),
-    [0, 0, 1, 1, 2],
-  );
-  assert.equal(avanza(3, true), 1);
   assert.equal(consuma("d8", 3), "d8");
   assert.equal(consuma("d8", 2), "d6");
   assert.equal(consuma("d4", 1), "esaurito");

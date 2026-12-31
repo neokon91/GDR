@@ -4,6 +4,26 @@ export type Tono = "ostile" | "amico" | "";
 export type Arco = { a: string; b: string; tono: Tono; nomi: string[]; visto?: Record<string, string> };
 export type Punto = { x: number; y: number };
 
+export const RAPPORTI = {
+  famiglia: "Famiglia e affetti",
+  appartenenza: "Appartenenza",
+  alleanze: "Alleanze",
+  conflitti: "Conflitti",
+  altri: "Altri rapporti",
+} as const;
+export type Rapporto = keyof typeof RAPPORTI;
+/** Di che genere è un rapporto, per guardarne uno alla volta. */
+export const rapportoDi = (id: string, tono: Tono): Rapporto =>
+  ["genitore_di", "parente_di", "ama"].includes(id)
+    ? "famiglia"
+    : ["fa_parte_di", "guida", "serve"].includes(id)
+      ? "appartenenza"
+      : tono === "ostile"
+        ? "conflitti"
+        : tono === "amico"
+          ? "alleanze"
+          : "altri";
+
 /** I legami scritti due volte, o più d'uno fra le stesse note, diventano una linea sola: l'ostilità si vede sempre. */
 export function unisci(legami: Arco[]): Arco[] {
   const per = new Map<string, Arco>();

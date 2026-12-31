@@ -23,7 +23,7 @@ sezioni:
   Contenuto: [contenuto, foglio, simboli]
   Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
   Significato: [verita, esame, porta_a, -porta_a]
-  Fonte: [affidabilita, autenticita, reticenza]
+  Fonte: [-conosce, affidabilita, autenticita, reticenza]
 assi:
   # Una voce, un racconto o un sogno non stanno nascosti sotto un tappeto.
   evidenza: { per: [traccia, documento] }

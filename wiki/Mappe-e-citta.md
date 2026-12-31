@@ -24,6 +24,8 @@ Lo stemma è riportato nella mappa dei rapporti e, come sigillo, nei [[documenti
 
 ![Mappa dei rapporti](immagini/rapporti.webp)
 
+Il menu in alto limita la mappa a un solo genere di rapporti: famiglia e affetti, appartenenza, alleanze, conflitti o altri.
+
 «Tutte le note» apre il grafo di Obsidian, che comprende ogni nota e ogni collegamento. Nei vault creati dalla versione 0.7 usa un colore per ogni tipo di nota. In un vault precedente, per ottenere la stessa impostazione copiare il file `.obsidian/graph.json` da un vault nuovo.
 
 ## Albero genealogico
