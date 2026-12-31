@@ -36,7 +36,7 @@ Il comando «Appunto rapido nella sessione in corso» apre un campo di testo da 
 - **Schermata Home, iOS:** nelle impostazioni del plugin, «Collegamenti per il telefono» copia l'indirizzo. Nell'app Comandi rapidi si crea un comando con l'azione «Apri URL», si incolla l'indirizzo e si sceglie «Aggiungi a schermata Home».
 - **Schermata Home, Android:** occorre un'app che crei icone da un indirizzo.
 
-Con lo stesso metodo si apre la sessione in corso. Un comando può aggiungere un testo dettato con `&testo=` in fondo all'indirizzo: il testo compare nel campo ed è salvato solo dopo la conferma.
+Con lo stesso metodo si apre la sessione in corso. Un comando può aggiungere un testo dettato con `&testo=` in fondo all'indirizzo: il testo compare nel campo ed è salvato solo dopo la conferma. Obsidian 1.13 chiede anche il permesso di eseguire l'azione: per non ripeterlo, selezionare «Don't ask again».
 
 ## Sincronizzazione
 
