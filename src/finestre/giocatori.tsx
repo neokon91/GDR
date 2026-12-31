@@ -1,3 +1,4 @@
+/** @file Finestra «Per i giocatori»: sito, pagine personali, secondo schermo, bacheca e carte. */
 import { Modal } from "obsidian";
 import { render, type ComponentChildren } from "preact";
 import { ASPETTI } from "../cuore/sito";

@@ -1,5 +1,4 @@
-// GESTIONE DEL MONDO: a sinistra che cosa c'è e che cosa manca, al centro le note, a destra quella da compilare. Si crea,
-// si completa e si passa alla prossima senza aprire una scheda per volta.
+/** @file Vista «Gestione del mondo»: tipi, elenco delle note e scheda da compilare. */
 import { FinestraConflitto } from "../finestre/conflitto";
 import type { Copia } from "../servizi/integrita";
 import { ItemView, type WorkspaceLeaf } from "obsidian";

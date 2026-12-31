@@ -1,4 +1,4 @@
-// GLI ELENCHI PRONTI: quello che i file in `dati/` danno a generatori e suggerimenti, letto una volta sola.
+/** @file Elenchi predefiniti per generatori e suggerimenti. */
 import { parse } from "yaml";
 import LUOGHI from "../../dati/generatori/luoghi.yaml";
 import MONDO from "../../dati/generatori/mondo.yaml";

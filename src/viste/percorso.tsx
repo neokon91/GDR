@@ -1,4 +1,4 @@
-// IL PERCORSO: la storia di un giocante, sessione per sessione. Si scrive da sé; chi conduce può aggiungere un ricordo.
+/** @file Percorso di un personaggio giocante. */
 import { useEffect, useState } from "preact/hooks";
 import { capisci, crescita } from "../cuore/percorso";
 import type { Tipo } from "../cuore/modello";

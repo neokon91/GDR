@@ -1,5 +1,4 @@
-// RIFARE UN'IMMAGINE: più piccola, o in un altro formato. Il contenuto si legge dal file: da un'immagine caricata col suo
-// indirizzo, che è di un'altra origine, Obsidian non lascia ricavare niente.
+/** @file Ridimensionamento e conversione delle immagini del vault. */
 import type { App, TFile } from "obsidian";
 
 const TIPI: Record<string, string> = { svg: "image/svg+xml", jpg: "image/jpeg" };

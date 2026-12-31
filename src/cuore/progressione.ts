@@ -1,5 +1,4 @@
-// SALIRE DI LIVELLO: che cosa dà una classe a ogni livello, e come cambiano i numeri di chi sale. Quando cadono gli aumenti e
-// chi lancia incantesimi lo dice il modulo, sotto `regole.livelli` e `regole.magia`; il resto si legge dal catalogo.
+/** @file Privilegi e valori ottenuti a ogni livello di classe, secondo `regole.livelli` e `regole.magia` del modulo. */
 import type { Voce } from "./catalogo";
 import { riga } from "./creazione";
 import { modificatore } from "./giocante";

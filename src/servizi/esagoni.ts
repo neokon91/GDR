@@ -1,5 +1,4 @@
-// ESAGONI: la mappa da esplorare di una regione. Sta in un blocco della sua nota; qui si muove il gruppo, si scrive che cosa
-// c'è in ogni casella e si prepara quello che vedono i giocatori.
+/** @file Gestione delle mappe a esagoni: spostamento del gruppo, contenuto delle caselle e versione per i giocatori. */
 import { Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
 import { ritaglia } from "../cuore/azgaar/esagoni";

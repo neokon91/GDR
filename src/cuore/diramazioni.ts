@@ -1,5 +1,7 @@
-// DIRAMAZIONI: da una missione se ne aprono altre, secondo com'è andata. Qui si calcola quali sono aperte, quali non più
-// raggiungibili, e dove si disegnano. Vale lo stato scritto nelle missioni: niente si apre da solo.
+/**
+ * @file Dipendenze tra missioni: quali sono aperte, in attesa o non raggiungibili, e loro disposizione grafica. Lo
+ * stato delle missioni non viene modificato.
+ */
 export type Esito = "riesce" | "fallisce" | "comunque";
 export type Ramo = { a: string; b: string; esito: Esito };
 /** Che cosa ne è di una missione: `attende` una di prima, è `aperta`, è `chiusa`, o è `persa` perché è andata altrimenti. */

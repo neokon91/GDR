@@ -1,4 +1,4 @@
-// PERCORSI: scrive da sé che cosa cambia nei giocanti, e ricompone la loro storia dalle sessioni.
+/** @file Registrazione automatica delle variazioni dei personaggi giocanti e ricostruzione del loro percorso. */
 import { bloccoSano } from "../cuore/blocchi";
 import { leggiPresa } from "../cuore/bottino";
 import type { IdRelazione } from "../cuore/entita";

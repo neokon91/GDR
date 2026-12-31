@@ -1,3 +1,4 @@
+/** @file Versione ridotta delle schede per incorporamenti e anteprime. */
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { leggibile, type Campo } from "../cuore/modello";

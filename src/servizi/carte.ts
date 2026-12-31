@@ -1,4 +1,4 @@
-// LA MAPPA DEI GIOCATORI: mette insieme l'immagine, i luoghi pubblicati, le tappe scritte nelle sessioni e dove sta il gruppo.
+/** @file Preparazione della mappa per i giocatori. */
 import { TFile } from "obsidian";
 import { tappe, type Carta, type Punto, type SuCarta } from "../cuore/carta";
 import { destinazione } from "../cuore/modello";

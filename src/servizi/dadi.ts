@@ -1,4 +1,4 @@
-// DADI al tavolo: tira, racconta e tiene gli ultimi tiri (solo in memoria).
+/** @file Esecuzione dei tiri e cronologia in memoria. */
 import { Notice } from "obsidian";
 import { conta, racconta, riesce, tira, type Tiro } from "../cuore/dadi";
 import { grado } from "../cuore/gradi";

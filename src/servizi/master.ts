@@ -1,4 +1,4 @@
-// A PORTATA DI MANO: le regole e le note fissate restano da una serata all'altra, e si stampano.
+/** @file Regole e note fissate dal master. */
 import { Notice } from "obsidian";
 import { piano, type Voce } from "../cuore/catalogo";
 import { rendiCompleto } from "../cuore/modelli";

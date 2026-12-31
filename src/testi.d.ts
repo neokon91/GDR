@@ -1,4 +1,4 @@
-// File che la build include: testi, e caratteri come indirizzi `data:`.
+/** @file Dichiarazione dei file inclusi dalla build come testo o indirizzo `data:`. */
 declare module "*.yaml" {
   const testo: string;
   export default testo;

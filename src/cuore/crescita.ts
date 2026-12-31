@@ -1,4 +1,4 @@
-// CRESCITA: a che punto è una voce. Un abbozzo di una riga va già bene: è un punto di partenza, non un errore.
+/** @file Stadio di sviluppo di una voce, da abbozzo a completa. */
 export type Stadio = "abbozzo" | "voce" | "approfondita";
 /** Quanto testo fa un paragrafo, e quanto fa una pagina. */
 const PARAGRAFO = 200,

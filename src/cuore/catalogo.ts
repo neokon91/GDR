@@ -1,5 +1,7 @@
-// CATALOGO: contenuti pronti (mostri, incantesimi, oggetti) che stanno fuori dal mondo finché non servono.
-// Un file di contenuti è JSON, dichiara licenza e attribuzione, e non contiene codice.
+/**
+ * @file Catalogo dei contenuti: mostri, incantesimi, oggetti. I file di raccolta sono JSON, dichiarano licenza e
+ * attribuzione e non contengono codice.
+ */
 import type { IdTipo } from "./entita";
 import { oggetto, lista, testo, type Dati, perNome } from "./valori";
 

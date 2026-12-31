@@ -1,3 +1,4 @@
+/** @file Proposte di scontro adeguate al gruppo e al luogo. */
 import { useState } from "preact/hooks";
 import { componi, terrenoDi, terreni, vive, type Candidato, type Schieramento } from "../cuore/incontri";
 import { sfida, valgono } from "../cuore/sfida";

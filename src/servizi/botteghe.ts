@@ -1,4 +1,4 @@
-// BOTTEGHE: comprare e vendere. La merce sta nella nota del posto, i soldi nella cassa, le cose addosso a chi le prende.
+/** @file Compravendita: merce nella nota del luogo, pagamenti dalla cassa, oggetti assegnati ai personaggi. */
 import {
   cheBottega,
   costo,

@@ -1,4 +1,4 @@
-// PROFILO: le etichette ricavate dagli assi, e il confronto fra due note.
+/** @file Etichette del profilo e confronto tra due note. */
 import { useState } from "preact/hooks";
 import { confronta } from "../cuore/assi";
 import { perGenere, type Tipo } from "../cuore/modello";

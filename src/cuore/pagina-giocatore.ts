@@ -1,5 +1,7 @@
-// LA PAGINA DI UN GIOCATORE: la sua scheda da tenere sul telefono, quello che sa solo lui, e sotto il sito di tutti. È un file
-// solo. I segni che fa (punti ferita, slot, risorse) restano nel suo telefono: nel vault non torna niente.
+/**
+ * @file Pagina HTML personale di un giocatore: scheda, testi riservati e sito della campagna. I contatori sono
+ * conservati nel browser e non modificano il vault.
+ */
 import type { Modulo } from "./modello";
 import { pezziScheda, type Foglio } from "./scheda-stampa";
 import { esc, html } from "./sito";

@@ -1,5 +1,4 @@
-// CURSORE: un bottone che lascia il posto a una casella le lascia anche il cursore. Altrimenti, dentro una nota, quello che si
-// scrive subito dopo il clic finisce nel testo.
+/** @file Trasferimento del cursore ai campi mostrati al posto di un pulsante. */
 import type Nucleo from "../main";
 
 const CASELLE = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea';

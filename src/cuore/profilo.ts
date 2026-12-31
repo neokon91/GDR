@@ -1,5 +1,4 @@
-// IL PROFILO: che cosa dicono gli assi di una nota messi insieme. Le regole sono in `dati/modello/profili.yaml`; qui si
-// sceglie quali valgono. È un calcolo: nella nota ne resta al massimo un tag, che il plugin tiene aggiornato.
+/** @file Etichette ricavate dalla combinazione degli assi, secondo `dati/modello/profili.yaml`. */
 import { ammette, cheCose, perGenere, riguarda, type Campo, type Tipo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 

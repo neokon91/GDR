@@ -1,4 +1,4 @@
-// PRIMI PASSI: da un mondo appena nato alla prima sessione. Spariscono una volta fatti.
+/** @file Attività iniziali suggerite in un mondo nuovo. */
 import { useEffect } from "preact/hooks";
 import { FinestraCreazione } from "../finestre/creazione";
 import { testo } from "../cuore/valori";

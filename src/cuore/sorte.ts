@@ -1,5 +1,6 @@
-// SORTE: che cosa dice un appunto dello stato di chi nomina. «[[Bruno]] è morto sugli scogli» propone lo stato «morto»;
-// lo scrive chi legge, se è vero: una frase può raccontare una diceria.
+/**
+ * @file Riconoscimento negli appunti dei cambi di stato di un personaggio. Il risultato è una proposta da confermare.
+ */
 const LINK = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
 /** Come lo si dice, e come comincia l'opzione del campo «stato» che gli corrisponde. */
 const MODI: [detto: RegExp, opzione: string][] = [

@@ -1,3 +1,4 @@
+/** @file Indice delle sezioni nelle fasi della sessione, su schermi stretti. */
 import { useEffect, useRef, useState } from "preact/hooks";
 
 /** Sul telefono una fase è lunga: i titoli delle sue parti restano in cima, e un tocco ci porta. */

@@ -1,5 +1,4 @@
-// LA SCHEDA DA STAMPARE di un personaggio dei giocatori: un foglio A4 coi numeri in alto, quello che sa fare, quello che
-// porta con sé e le righe per scrivere. Vale per ogni gioco: che cosa c'è lo dicono i campi del suo modulo.
+/** @file Impaginazione della scheda di un personaggio su foglio A4, secondo i campi del modulo. */
 import { conSegno, modificatore, righeGiocante } from "./giocante";
 import type { Campo, Modulo } from "./modello";
 import { esc, html } from "./sito";

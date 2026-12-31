@@ -1,5 +1,4 @@
-// CASSA DEL GRUPPO: entrate e spese, una riga l'una, nella nota della campagna: «+200 mo, bottino ([[Alla cala]])». Il totale
-// non si scrive: si somma, così non può contraddire le righe. Che cosa vale una moneta lo dice il gioco, se ne ha.
+/** @file Cassa del gruppo: entrate e uscite, una riga ciascuna. Il totale è sempre calcolato e mai memorizzato. */
 import { testo } from "./valori";
 
 export type Somma = { quante: number; che: string };

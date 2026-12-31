@@ -26,8 +26,8 @@
   border-bottom: 1px solid var(--gdr-bordo);
   background: linear-gradient(
     to bottom right,
-    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 22%, var(--background-primary)),
-    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 5%, var(--background-primary)) 75%
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 14%, var(--background-primary)),
+    color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 3%, var(--background-primary)) 75%
   );
 }
 .gdr-figura.gdr-con-ritratto {
@@ -183,7 +183,7 @@
 .gdr-collegate h3 {
   padding-bottom: var(--size-4-1);
   margin-bottom: var(--size-4-2);
-  border-bottom: 2px solid color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 45%, transparent);
+  border-bottom: var(--gdr-riga-titolo);
   font-size: var(--font-ui-medium);
   color: var(--text-normal);
 }
@@ -241,6 +241,7 @@
   align-items: baseline;
 }
 .gdr-letti dt {
+  font-size: var(--font-ui-small);
   color: var(--text-muted);
   font-weight: normal;
 }
@@ -373,28 +374,30 @@
   color: var(--text-muted);
   font-size: var(--font-ui-small);
 }
+.gdr p.gdr-manca + .gdr-manca {
+  margin-top: var(--size-4-1);
+}
 .gdr-manca > span:first-child {
   color: var(--text-faint);
 }
 .gdr-manca > span:last-child {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-2-1) var(--size-4-3);
+  gap: var(--size-4-1);
 }
 .gdr button.gdr-vuoto {
   height: auto;
   min-height: 0;
-  padding: 2px 0;
+  padding: 1px var(--size-4-2);
+  border-radius: var(--radius-s);
   color: var(--text-muted);
+  background: var(--background-modifier-hover);
   font-size: var(--font-ui-small);
-  text-decoration: underline dotted var(--text-faint);
-  text-underline-offset: 4px;
 }
 .gdr button.gdr-vuoto:hover,
 .gdr button.gdr-vuoto:focus-visible {
-  color: var(--gdr-tinta, var(--gdr-accento));
-  background: none;
-  text-decoration-color: currentColor;
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--gdr-tinta, var(--gdr-accento)) 16%, transparent);
 }
 .gdr button.gdr-altri {
   height: auto;
@@ -438,7 +441,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--text-on-accent);
+  background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
   mask: none;
   transition: translate 0.15s;

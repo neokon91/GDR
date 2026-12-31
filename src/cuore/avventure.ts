@@ -1,4 +1,4 @@
-// AVVENTURE: a che punto sono, e che cosa resta quando una cosa finisce.
+/** @file Stato di avanzamento delle avventure e loro conclusione. */
 import { senzaLink } from "./modello";
 import { lista, testo } from "./valori";
 

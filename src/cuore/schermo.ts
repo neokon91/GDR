@@ -1,4 +1,4 @@
-// SCHERMO DEL MASTER da stampare: due metà A5 per foglio A4 orizzontale, da tagliare o piegare. Puro: riceve tutto già letto.
+/** @file Impaginazione dello schermo del master: due pagine A5 per foglio A4 orizzontale. */
 import { esc, html } from "./sito";
 
 export type Scheda = { titolo: string; riga: string; testo: string };

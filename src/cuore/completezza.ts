@@ -1,5 +1,4 @@
-// COMPLETEZZA: che cosa ha già una nota, e che cosa le manca. Conta solo quello che la sua scheda chiede: un campo che si
-// va a cercare è una ricchezza, non una mancanza.
+/** @file Calcolo della completezza di una nota in base ai campi previsti dalla sua scheda. */
 import { cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "./modello";
 import { numero, pieno, testo, type Dati } from "./valori";
 

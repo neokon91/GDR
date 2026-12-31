@@ -1,5 +1,8 @@
-// I nomi che finiscono nelle note degli utenti: tipi, generi, campi, opzioni, relazioni, assi e campi dei giochi.
-// `npm run contratto` aggiunge i nuovi a `test/contratto.json`. Non ne toglie mai: per quello serve una migrazione.
+/**
+ * @file Registra in `test/contratto.json` i nomi del modello presenti nelle note degli utenti (tipi, generi, campi,
+ * opzioni, relazioni, assi). I nomi non vengono mai rimossi: la rimozione richiede una migrazione. Con `--controlla`
+ * segnala le differenze senza scrivere.
+ */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
@@ -50,7 +53,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         `Nomi che gli utenti hanno nelle note e che il modello non ha più:\n  ${mancano.join("\n  ")}\n` +
           "Aggiungere un passaggio a src/cuore/migrazioni.ts, poi togliere la riga da test/contratto.json.",
       );
-    if (nuovi.length) console.error(`Nomi nuovi:\n  ${nuovi.join("\n  ")}\nEseguire \`npm run contratto\`.`);
+    if (nuovi.length) console.error(`Nomi nuovi:\n  ${nuovi.join("\n  ")}\nEseguire \`npm run contract\`.`);
     process.exit(mancano.length + nuovi.length ? 1 : 0);
   }
   writeFileSync(FILE, JSON.stringify([...scritto(), ...nuovi].sort(), null, 2) + "\n");

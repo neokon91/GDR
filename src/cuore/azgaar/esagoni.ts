@@ -1,4 +1,4 @@
-// DALLA MAPPA AGLI ESAGONI: un regno di Azgaar, o tutto il mondo, diviso in caselle col terreno che c'è davvero lì sotto.
+/** @file Conversione di una mappa di Azgaar, intera o limitata a un regno, in una griglia di esagoni. */
 import { centro, id, misure, rive, sotto, type Lettera } from "../esagoni";
 import { aggiungi, intera } from "../percorsi";
 import { MARE } from "./celle";

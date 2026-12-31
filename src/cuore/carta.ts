@@ -1,5 +1,7 @@
-// LA MAPPA DEI GIOCATORI: l'immagine, i luoghi che conoscono, la strada che hanno fatto e dove sono. La stessa pagina serve allo
-// schermo e al sito; cambia solo che cosa fa un nome.
+/**
+ * @file Mappa per i giocatori: immagine, luoghi noti, percorso e posizione del gruppo. Usata dal secondo schermo e dal
+ * sito.
+ */
 import { esc } from "./sito";
 
 export type Punto = { x: number; y: number };

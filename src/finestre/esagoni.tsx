@@ -1,3 +1,4 @@
+/** @file Finestra di creazione di una mappa a esagoni. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

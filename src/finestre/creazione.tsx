@@ -1,3 +1,4 @@
+/** @file Procedura guidata di creazione di un personaggio. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";

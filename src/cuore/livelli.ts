@@ -1,4 +1,4 @@
-// LIVELLI: quando i punti esperienza bastano per salire. La tabella è del gioco, sotto `regole.crescita`.
+/** @file Avanzamento di livello in base ai punti esperienza, secondo `regole.crescita` del modulo. */
 import { punti, type Regole } from "./regole";
 import { numero, type Dati } from "./valori";
 

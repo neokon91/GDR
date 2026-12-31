@@ -1,5 +1,7 @@
-// MIGRAZIONI: quando il modello dati cambia, le note già scritte si adeguano da sole. Ogni passo porta le proprietà di
-// una nota da una versione alla successiva; quello che non conosce lo lascia dov'è.
+/**
+ * @file Migrazioni del modello dati: ogni passo aggiorna le proprietà di una nota alla versione successiva e conserva
+ * quelle non riconosciute.
+ */
 import { numero, type Dati } from "./valori";
 
 type Passo = (fm: Dati) => void;

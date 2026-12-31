@@ -1,4 +1,4 @@
-// RICERCA: parole dentro il testo delle note, e nomi di altre note scritti senza link.
+/** @file Ricerca nel testo delle note e riconoscimento dei nomi citati senza collegamento. */
 import { piano } from "./catalogo";
 
 /** Lo stesso testo con spazi al posto di ciò che non è prosa: proprietà, blocchi di codice, link già fatti. Le posizioni restano. */

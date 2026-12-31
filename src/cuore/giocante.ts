@@ -1,5 +1,7 @@
-// IL PERSONAGGIO DI UN GIOCATORE: quali valori servono al tavolo, e quelli che si ricavano dagli altri.
-// Che cosa mostrare lo dice il modulo di gioco, sotto `regole.giocante`; senza, la scheda resta quella di tutti.
+/**
+ * @file Valori mostrati nella scheda di un personaggio giocante e loro derivazione, secondo `regole.giocante` del
+ * modulo.
+ */
 import type { Regole } from "./regole";
 import { numero, pieno, testo, type Dati } from "./valori";
 

@@ -1,3 +1,4 @@
+/** @file Riepilogo di un personaggio giocante. */
 import { conSegno, modificatore, ricava, righeGiocante } from "../cuore/giocante";
 import type { Campo, Modulo } from "../cuore/modello";
 import { numero, oggetto, testo, type Dati } from "../cuore/valori";

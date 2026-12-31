@@ -1,3 +1,4 @@
+/** @file Pulsante di aggiunta alle carte da stampare. */
 import type Nucleo from "../main";
 import { Icona } from "./comuni";
 

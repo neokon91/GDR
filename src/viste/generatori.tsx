@@ -1,4 +1,4 @@
-// GENERATORI E «TIENI»: quello che esce da un dado diventa una nota del mondo, già al suo posto.
+/** @file Risultati dei generatori e loro conversione in note. */
 import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import type { Generato, Generatore } from "../cuore/generatori";

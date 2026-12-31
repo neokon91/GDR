@@ -1,4 +1,4 @@
-// BOTTINO: quello che si è trovato, scritto come si parla («200 mo, una spada d'argento»), un pezzo per volta.
+/** @file Analisi di un bottino scritto in linguaggio naturale: «200 mo, una spada d'argento». */
 import { conMigliaia, moneta, type Somma } from "./cassa";
 import { destinazione } from "./modello";
 import { testo } from "./valori";

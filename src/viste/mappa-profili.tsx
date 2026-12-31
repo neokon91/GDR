@@ -1,4 +1,4 @@
-// MAPPA DEI PROFILI: le note di un tipo disposte fra due assi. Chi sta vicino si somiglia; gli angoli vuoti sono idee.
+/** @file Disposizione delle note di un tipo tra due assi. */
 import { useState } from "preact/hooks";
 import type { Tipo } from "../cuore/modello";
 import { numero } from "../cuore/valori";

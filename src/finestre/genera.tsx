@@ -1,4 +1,4 @@
-// GENERA: tutti i generatori, da cercare per nome; e il completamento di una scheda, campo per campo.
+/** @file Finestre dei generatori e del completamento assistito di una scheda. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";

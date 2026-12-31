@@ -1,7 +1,6 @@
 name: obsidian
 
-# Ogni mercoledì, e a richiesta, prova il vault con più versioni di Obsidian: la più vecchia che si può ancora scaricare,
-# due intermedie e l'ultima, quando non è quella di `prove/obsidian.mjs`. Non cambia e non pubblica niente.
+# Verifica settimanale della compatibilità con più versioni di Obsidian, dalla più vecchia disponibile all'ultima.
 on:
   schedule:
     - cron: "17 5 * * 3"
@@ -37,7 +36,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci && npm run build && npm run prove
+      - run: npm ci && npm run build && npm run test:e2e
         env:
           GH_TOKEN: ${{ github.token }}
           OBSIDIAN_VERSIONE: ${{ matrix.versione }}

@@ -1,6 +1,7 @@
-// TABELLE CASUALI: una voce per riga. `3x testo` pesa tre; `1-4 testo` segue i numeri scritti, come nei manuali; `{1d4}` si
-// tira dentro la voce; `[[Altra tabella]]` da sola, o `{[[Altra tabella]]}` in mezzo a una frase, tira su quella;
-// `{personaggio}` pesca dal mondo, vicino al gruppo; `[durezza>3]` in testa vale per chi ha quel profilo.
+/**
+ * @file Tabelle casuali. Sintassi: peso (`3x testo`), intervalli (`1-4 testo`), dadi (`{1d4}`), rimandi (`[[Altra
+ * tabella]]`), elementi del mondo (`{personaggio}`) e condizioni sul profilo (`[durezza>3]`).
+ */
 import { riempi } from "./articoli";
 import { adatte } from "./assi";
 import { tira } from "./dadi";

@@ -1,5 +1,7 @@
-// CAMPAGNE: un mondo solo, più gruppi. Il mondo ha un valore per tutti; quello che riguarda un gruppo sta nella nota della
-// sua campagna. Qui si leggono e si scrivono le due cose, e si sovrappongono.
+/**
+ * @file Valori specifici di una campagna, sovrapposti a quelli comuni del mondo e conservati nella nota della
+ * campagna.
+ */
 import { destinazione, motivo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 

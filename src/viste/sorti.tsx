@@ -1,3 +1,4 @@
+/** @file Conferma dei cambi di stato riconosciuti negli appunti. */
 import { cheCose, riguarda } from "../cuore/modello";
 import { sorti } from "../cuore/sorte";
 import { testo } from "../cuore/valori";

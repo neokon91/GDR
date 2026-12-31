@@ -1,5 +1,4 @@
-// MANUTENZIONE: quello che tiene insieme il mondo quando qualcosa cambia sotto. Una nota cambia nome: si aggiornano i
-// link che Obsidian non vede. Il modello dati cambia: si aggiornano le note, con una copia di com'erano.
+/** @file Aggiornamento di collegamenti e dati dopo una ridenominazione o una modifica del modello. */
 import { Notice, type TFile } from "obsidian";
 import { basi } from "../cuore/basi";
 import { impronta } from "../cuore/impronta";

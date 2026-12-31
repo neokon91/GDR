@@ -1,4 +1,4 @@
-// L'INCONTRO CON QUALCUNO: come guarda il gruppo, che cosa farebbe, e come si tratta con lui.
+/** @file Reazione, atteggiamento e trattativa con un personaggio. */
 import { FinestraCarattere } from "../finestre/creazione";
 import { useState } from "preact/hooks";
 import { farebbe } from "../cuore/assi";

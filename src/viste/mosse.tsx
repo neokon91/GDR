@@ -1,4 +1,4 @@
-// Le mosse proposte per le fazioni: si conferma, se ne chiede un'altra, si scarta.
+/** @file Conferma, sostituzione e scarto delle mosse proposte per le fazioni. */
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
@@ -13,9 +13,8 @@ export function MosseProposte(props: {
   lontane: Nota[];
   /** Se in questa sessione qualche mossa è già stata confermata. */
   fatto: boolean;
-  annota: (t: string) => void;
 }) {
-  const { p, path, vicine, lontane, fatto, annota } = props;
+  const { p, path, vicine, lontane, fatto } = props;
   const [ora, setOra] = useState((p.schermo.mosse.get(path) as Proposta[] | undefined) ?? null);
   // Confermare riscrive il blocco, e Obsidian lo ridisegna da capo: le altre proposte si tengono fuori.
   const metti = (x: Proposta[]) => {
@@ -24,8 +23,7 @@ export function MosseProposte(props: {
   };
   const conferma = async (quali: Proposta[]) => {
     metti((ora ?? []).filter((x) => !quali.includes(x)));
-    const righe = await p.mosse.conferma(quali);
-    if (righe.length) annota([...(fatto ? [] : [TITOLO]), ...righe].join("\n\n"));
+    await p.mosse.conferma(quali, path, fatto ? "" : TITOLO);
   };
   const cambia = (x: Proposta) => {
     const n = p.indice.nota(x.path),

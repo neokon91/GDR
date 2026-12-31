@@ -1,4 +1,4 @@
-// I DETTAGLI DELLE SCENE: si scrivono nella nota della loro avventura, si leggono mentre si gioca.
+/** @file Gestione dei dettagli delle scene. */
 import { nomeDaFrase } from "../cuore/avventure";
 import { bloccoSano } from "../cuore/blocchi";
 import { chiCe, conScene, dettagli, riscritte, type CampoScena, type Dettaglio } from "../cuore/scene";

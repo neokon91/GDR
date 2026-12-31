@@ -1,3 +1,4 @@
+/** @file Accesso rapido alle tabelle. */
 import { useState } from "preact/hooks";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

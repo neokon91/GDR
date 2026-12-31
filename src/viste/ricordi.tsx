@@ -1,4 +1,4 @@
-// AL TAVOLO: che cosa è successo con questa nota nelle sessioni. Si legge dagli appunti, non si riporta a mano.
+/** @file Citazioni di una nota negli appunti delle sessioni. */
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

@@ -1,4 +1,7 @@
-// LEGAMI: scrivere e togliere una relazione. Sta scritta da una parte sola; l'inversa la ricava l'indice.
+/**
+ * @file Creazione, modifica e rimozione delle relazioni. Ogni relazione è scritta in una sola nota; l'inversa è
+ * calcolata dall'indice.
+ */
 import { primaDi, suggerito } from "../cuore/frase";
 import type { IdTipo } from "../cuore/entita";
 import { Notice, type TFile } from "obsidian";

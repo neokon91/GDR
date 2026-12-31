@@ -1,5 +1,7 @@
-// FRASE: che rapporto dice il testo attorno a un nome citato. «Vi comanda [[Ersilia]]» propone chi controlla il posto;
-// «nemico della [[Compagnia]]» una rivalità. È una proposta da mettere per prima, non una scelta: la frase può mentire.
+/**
+ * @file Riconoscimento del rapporto suggerito dal testo che circonda un nome citato. Il risultato è una proposta, mai
+ * applicata automaticamente.
+ */
 import type { Verso } from "./modello";
 
 /** Le parole dette prima del nome, e i rapporti che possono voler dire: vale il primo che fra le due note esiste. */

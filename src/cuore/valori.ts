@@ -1,4 +1,4 @@
-// VALORI: leggere con prudenza quello che l'utente ha scritto in YAML. Mai un valore inventato.
+/** @file Lettura sicura dei valori YAML inseriti dall'utente. */
 export type Dati = Record<string, unknown>;
 
 export const oggetto = (v: unknown): Dati => (v && typeof v === "object" && !Array.isArray(v) ? (v as Dati) : {});

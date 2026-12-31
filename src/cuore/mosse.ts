@@ -1,5 +1,7 @@
-// MOSSE DELLE FAZIONI: che cosa può aver fatto ognuna fra una sessione e l'altra. Qui si propone soltanto: niente succede
-// finché chi conduce non conferma.
+/**
+ * @file Mosse delle fazioni tra una sessione e l'altra: calcolo delle azioni possibili e selezione pesata.
+ * L'applicazione è affidata a `servizi/mosse.ts`.
+ */
 import type { Riga } from "./meccaniche";
 
 export type Rivale = { id: string; nome: string; progetti: Riga[] };
@@ -20,6 +22,9 @@ export type Mossa = {
   obiettivo: string;
   /** Di quanto. */
   passi: number;
+  /** Come si chiama la rivale ostacolata. */
+  nome: string;
+  metodo: string;
   testo: string;
   peso: number;
 };
@@ -29,6 +34,13 @@ export const TOTALI = 6;
 const inCorso = (rr: Riga[]) => rr.find((r) => !r.fatta);
 const dove = (r: Riga, passi: number) =>
   r.passi + passi >= r.totali ? "obiettivo raggiunto" : `${Math.max(0, r.passi + passi)} di ${r.totali}`;
+/** La frase di una mossa su un obiettivo com'è adesso: fra la proposta e la conferma può essersi mosso. */
+export function racconta(m: Pick<Mossa, "che" | "passi" | "nome" | "metodo">, r: Riga): string {
+  const cosa = `${r.testo}: ${dove(r, m.passi)}`;
+  if (m.che === "ostacola") return `Ostacola [[${m.nome}]]. ${cosa}`;
+  if (m.che === "frena") return `Contrasti interni rallentano il piano. ${cosa}`;
+  return m.metodo ? `${cosa}. Metodo: ${m.metodo}` : cosa;
+}
 
 /** Tutto quello che questa fazione può fare adesso, col suo peso: il profilo rende alcune cose più probabili di altre. */
 export function mosse(f: Fazione): Mossa[] {
@@ -43,7 +55,9 @@ export function mosse(f: Fazione): Mossa[] {
         chi: "",
         obiettivo: suo.testo,
         passi,
-        testo: `${suo.testo}: ${dove(suo, passi)}${m && `. Metodo: ${m}`}`,
+        nome: "",
+        metodo: m,
+        testo: racconta({ che: "avanza", passi, nome: "", metodo: m }, suo),
         peso: 6 / come.length,
       });
     if (f.unita < 3 && suo.passi)
@@ -52,7 +66,9 @@ export function mosse(f: Fazione): Mossa[] {
         chi: "",
         obiettivo: suo.testo,
         passi: -1,
-        testo: `Contrasti interni rallentano il piano. ${suo.testo}: ${dove(suo, -1)}`,
+        nome: "",
+        metodo: "",
+        testo: racconta({ che: "frena", passi: -1, nome: "", metodo: "" }, suo),
         peso: 4 - f.unita,
       });
   }
@@ -64,7 +80,9 @@ export function mosse(f: Fazione): Mossa[] {
         chi: r.id,
         obiettivo: loro.testo,
         passi: -1,
-        testo: `Ostacola [[${r.nome}]]. ${loro.testo}: ${dove(loro, -1)}`,
+        nome: r.nome,
+        metodo: "",
+        testo: racconta({ che: "ostacola", passi: -1, nome: r.nome, metodo: "" }, loro),
         peso: f.durezza / f.rivali.length,
       });
   }
@@ -74,6 +92,8 @@ export function mosse(f: Fazione): Mossa[] {
       chi: "",
       obiettivo: "",
       passi: 0,
+      nome: "",
+      metodo: "",
       testo: "Rafforza la propria posizione, che torna salda",
       peso: 3,
     });

@@ -1,4 +1,4 @@
-// RIMASTO IN SOSPESO: quello che le sessioni precedenti hanno lasciato aperto, da riprendere con un clic o da lasciar perdere.
+/** @file Elementi lasciati aperti dalle sessioni precedenti. */
 import { useEffect, useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";
 import type { Dati } from "../cuore/valori";

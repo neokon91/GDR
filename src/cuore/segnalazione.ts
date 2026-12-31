@@ -1,4 +1,4 @@
-// UNA SEGNALAZIONE: i dati tecnici che servono a capire un problema. Mai nomi di note, percorsi o testi del mondo.
+/** @file Dati tecnici allegati a una segnalazione. Sono esclusi nomi di note, percorsi e testi. */
 export type Tecnici = {
   gdr: string;
   obsidian: string;

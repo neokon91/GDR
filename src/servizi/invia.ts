@@ -1,5 +1,4 @@
-// INVIARE AL GRUPPO: un testo o un'immagine da mettere nella chat. Sul telefono si apre il menu di condivisione; sul computer
-// finisce negli appunti, pronto da incollare, e l'immagine resta anche fra i documenti.
+/** @file Condivisione di testi e immagini tramite menu di sistema o appunti. */
 import { Notice, Platform } from "obsidian";
 import { carta as disegnaCarta, STILE_CARTA } from "../cuore/carta";
 import { STILE_FOGLIO } from "../cuore/foglio";

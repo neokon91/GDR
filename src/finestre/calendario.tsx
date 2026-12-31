@@ -1,3 +1,4 @@
+/** @file Finestra di modifica del calendario, salvato in `_gdr/calendario.yaml`. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

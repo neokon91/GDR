@@ -1,5 +1,7 @@
-// INCONTRI: chi potrebbe esserci in un posto, e in quanti per essere duro quanto si vuole. Dove vive ogni mostro lo dice il
-// modulo di gioco, sotto `regole.habitat`; le creature del mondo che stanno lì vengono prima.
+/**
+ * @file Composizione degli incontri per luogo e difficoltà, secondo `regole.habitat` del modulo. Le creature del mondo
+ * hanno la precedenza sul catalogo.
+ */
 import { piano } from "./catalogo";
 import type { Regole } from "./regole";
 import { testo, type Dati } from "./valori";

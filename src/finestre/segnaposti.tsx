@@ -1,3 +1,4 @@
+/** @file Finestra di posizionamento dei luoghi su una mappa. */
 import { Modal, type TFile } from "obsidian";
 import { render } from "preact";
 import { useRef, useState } from "preact/hooks";

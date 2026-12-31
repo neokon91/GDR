@@ -1,3 +1,4 @@
+/** @file Mappa associata a una nota. */
 import type { TFile } from "obsidian";
 import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";

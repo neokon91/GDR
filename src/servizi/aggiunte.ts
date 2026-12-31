@@ -1,5 +1,4 @@
-// REGOLE AGGIUNTIVE: quali valgono a questo tavolo, e dove si segnano. Stanno dove sta la cassa: nella campagna che si gioca,
-// o nella nota del mondo se di campagne non ce ne sono.
+/** @file Gestione delle regole aggiuntive attive nella campagna o nel mondo. */
 import { segna, type Aggiunta, type Traccia } from "../cuore/aggiunte";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";

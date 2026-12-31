@@ -16,11 +16,13 @@
 .gdr-dado {
   --gdr-accento: var(--interactive-accent);
   /* Fra il foglio e il grigio del tema: si stacca col bordo, non col peso. */
-  --gdr-pannello: color-mix(in srgb, var(--background-secondary) 55%, var(--background-primary));
+  --gdr-pannello: color-mix(in srgb, var(--background-secondary) 32%, var(--background-primary));
   --gdr-carattere: inherit;
   --gdr-bordo: var(--background-modifier-border);
   --gdr-raggio: var(--radius-m);
   --gdr-spazio: var(--size-4-3);
+  /* I titoli di sezione, ovunque siano, hanno la stessa riga sotto. */
+  --gdr-riga-titolo: 1px solid var(--gdr-bordo);
 }
 .gdr p {
   margin: 0;
@@ -138,6 +140,7 @@
   gap: var(--size-4-2);
 }
 .gdr-campi dt {
+  font-size: var(--font-ui-small);
   /* All'altezza della prima riga della casella, anche quando il campo ne ha più di una. */
   padding-top: calc((var(--input-height) - 1lh) / 2);
   color: var(--text-muted);

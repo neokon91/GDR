@@ -1,4 +1,4 @@
-// A PORTATA DI MANO: i numeri del gruppo, le regole fissate e le condizioni, dentro «Gioca».
+/** @file Valori del gruppo, regole fissate e condizioni nella fase «Gioca». */
 import { useState } from "preact/hooks";
 import { cerca, conDadi, piano, type Voce } from "../cuore/catalogo";
 import { numero } from "../cuore/valori";

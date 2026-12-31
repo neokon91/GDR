@@ -1,5 +1,4 @@
-// CONTENUTI PROPRI: una classe, una specie, un incantesimo scritti da chi usa il vault, o copiati da un manuale che possiede.
-// Ognuno è una nota: nelle proprietà i dati, sotto il testo. Qui la nota diventa una voce del catalogo, uguale alle altre.
+/** @file Contenuti personalizzati: conversione di una nota in una voce del catalogo. */
 import { chiusa, leggiBlocco, ricuci, scriviBlocco, voceDi } from "./blocco";
 import { piano, type Raccolta, type Voce } from "./catalogo";
 import type { IdTipo } from "./entita";

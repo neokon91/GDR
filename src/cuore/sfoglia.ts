@@ -1,4 +1,4 @@
-// SFOGLIA: come si dispongono le note di un tipo. Un albero quando stanno una dentro l'altra, gruppi negli altri casi.
+/** @file Ordinamento delle note di un tipo: ad albero se contenute l'una nell'altra, a gruppi negli altri casi. */
 export type Ramo<T> = { cosa: T; figli: Ramo<T>[] };
 
 /** Chi non ha un padre fra queste, o gira in tondo, sta in cima. L'ordine dentro ogni ramo è quello di partenza. */

@@ -1,4 +1,4 @@
-// IL FRONTESPIZIO: che mondo è, che cosa c'è dentro, e da dove riprendere a scriverlo.
+/** @file Intestazione della Home e note da continuare. */
 import { useEffect, useState } from "preact/hooks";
 import { senzaLink } from "../cuore/modello";
 import type Nucleo from "../main";

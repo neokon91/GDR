@@ -1,3 +1,4 @@
+/** @file Confronto tra numeri di versione. */
 /** Se `nuova` viene dopo `questa`: «0.10.0» viene dopo «0.9.2». */
 export function dopo(nuova: string, questa: string): boolean {
   const n = (v: string) =>

@@ -1,6 +1,7 @@
-// BLOCCHI: legge e riscrive i blocchi ```gdr-…``` di una nota.
-// La nota è la verità: ogni azione cambia solo il blocco che la riguarda; commenti, ordine e
-// resto della nota restano come li ha scritti l'utente.
+/**
+ * @file Lettura e scrittura dei blocchi `gdr-…`. Ogni modifica interessa solo il blocco indicato e conserva commenti,
+ * ordine e resto della nota.
+ */
 import { parseDocument, type Document } from "yaml";
 import { oggetto, type Dati } from "./valori";
 

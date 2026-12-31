@@ -1,5 +1,7 @@
-// ESAGONI: una regione divisa in caselle da esplorare. Il terreno è scritto a lettere, una riga per ogni fila, così si legge e
-// si corregge anche a mano; il resto è solo dove c'è qualcosa. Puro: disegna e fa i conti, non sa niente di Obsidian.
+/**
+ * @file Mappe a esagoni: modello dati, generazione del terreno e rendering SVG. Il terreno è codificato in lettere,
+ * una riga per fila, per consentirne la modifica manuale.
+ */
 import type { Document } from "yaml";
 import { intera } from "./percorsi";
 import { esc } from "./sito";

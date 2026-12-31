@@ -1,3 +1,4 @@
+/** @file Finestra di conferma. */
 import { Modal, type App } from "obsidian";
 
 /** Una domanda con una sola conferma. */

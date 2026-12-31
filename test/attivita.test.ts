@@ -7,7 +7,7 @@ import { livelloDi } from "../src/cuore/progressione";
 
 const SRD = "dist/contenuti/SRD 5.2.1 italiano.json";
 const voci = existsSync(SRD) ? leggiRaccolta(readFileSync(SRD, "utf8"), SRD).voci : [];
-const senza = !voci.length && "servono i contenuti: npm run contenuti";
+const senza = !voci.length && "servono i contenuti: npm run generate:srd";
 const di = (nome: string) => voci.find((v) => v.nome === nome && v.genere === "Incantesimi")!;
 /** I danni di un incantesimo lanciato con uno slot, da un personaggio di quel livello, con +3. */
 const con = (nome: string, slot: number, pg = 5) =>

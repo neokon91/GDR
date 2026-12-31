@@ -1,3 +1,4 @@
+/** @file Finestra di avanzamento del tempo, con anteprima degli effetti. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

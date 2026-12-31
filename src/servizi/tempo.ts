@@ -1,4 +1,4 @@
-// TEMPO: che giorno è nel mondo, gli orologi, e che cosa si muove quando i giorni passano.
+/** @file Data del mondo, orologi e avanzamento del tempo. */
 import { Notice } from "obsidian";
 import { conAnno, distanza, leggiData, scriviData, type Data } from "../cuore/calendario";
 import {

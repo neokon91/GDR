@@ -1,5 +1,4 @@
-// Il catalogo SRD 5.2.1 in italiano: un file di contenuti A PARTE, che chi vuole aggiunge al vault.
-// Fonte: contenuti/srd (CC-BY-4.0).
+/** @file Genera il catalogo SRD 5.2.1 in italiano a partire da `contenuti/srd` (CC-BY-4.0). */
 import { base } from "./modello.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

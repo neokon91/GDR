@@ -1,3 +1,4 @@
+/** @file Assegnazione del bottino ai personaggi. */
 import type { TFile } from "obsidian";
 import { aTesta, leggiPresa, perVolta, pezziDiBottino, scriviPresa } from "../cuore/bottino";
 import { piano } from "../cuore/catalogo";

@@ -1,4 +1,4 @@
-// PROVE LUNGHE: un inseguimento, un rituale, una fuga. Tanti successi prima di tanti fallimenti, contati nella sessione.
+/** @file Prove prolungate: conteggio di successi e fallimenti. */
 import { lista, numero, oggetto, testo } from "./valori";
 
 export type ProvaLunga = { i: number; nome: string; si: number; servono: number; no: number; concessi: number };

@@ -1,4 +1,4 @@
-// MODELLO: tipi di nota, relazioni e moduli di gioco. Tutto viene da YAML; qui si legge e si controlla.
+/** @file Modello dati: lettura e validazione di tipi di nota, campi, relazioni e moduli di gioco. */
 import { periodo } from "./vita";
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";

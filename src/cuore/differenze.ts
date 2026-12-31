@@ -1,4 +1,4 @@
-// DIFFERENZE: che cosa cambia fra due versioni delle proprietà di una nota, e come si torna indietro.
+/** @file Confronto tra due versioni delle proprietà di una nota e calcolo del ripristino. */
 import type { Dati } from "./valori";
 
 export type Differenza = { chiave: string; prima: unknown; dopo: unknown };

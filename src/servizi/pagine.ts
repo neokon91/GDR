@@ -1,4 +1,4 @@
-// LE PAGINE PERSONALI: una per giocatore. Scheda, quello che sa solo lui, e le note pubblicate per tutti.
+/** @file Generazione delle pagine personali dei giocatori. */
 import { Notice } from "obsidian";
 import { risorseDi } from "../cuore/attivita";
 import { nomeFile, senzaLink } from "../cuore/modello";

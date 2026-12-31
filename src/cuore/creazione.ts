@@ -1,5 +1,7 @@
-// CREARE UN PERSONAGGIO: i punteggi coi tre metodi del gioco, e tutto quello che classe, specie e background decidono da sé.
-// Quali metodi ci sono lo dice il modulo, sotto `regole.creazione`; i fatti di una classe si leggono dal catalogo.
+/**
+ * @file Creazione di un personaggio: metodi per i punteggi e valori determinati da classe, specie e background. I
+ * metodi sono definiti dal modulo in `regole.creazione`.
+ */
 import type { Voce } from "./catalogo";
 import { tira } from "./dadi";
 import { modificatore, ricava } from "./giocante";

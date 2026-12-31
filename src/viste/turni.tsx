@@ -1,3 +1,4 @@
+/** @file Ordine dei turni in assenza di Atlas. */
 import { tira } from "../cuore/dadi";
 import { rendiCompleto } from "../cuore/modelli";
 import { giraTurno, leggiTurni, type Combattente, type Turni as Giro } from "../cuore/scontro";

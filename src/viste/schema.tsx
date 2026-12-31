@@ -1,3 +1,4 @@
+/** @file Schema delle scene di un'avventura. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { conNota, eLibera, senzaIndizi, senzaNota } from "../cuore/trama";
 import { daCreare, senzaLink } from "../cuore/modello";

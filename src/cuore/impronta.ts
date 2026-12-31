@@ -1,3 +1,4 @@
+/** @file Funzione di hash per rilevare le modifiche a un testo. */
 /** L'impronta di un testo: basta a dire se qualcuno l'ha cambiato. */
 export const impronta = (t: string): number => {
   let h = 5381;

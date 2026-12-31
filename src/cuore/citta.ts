@@ -1,5 +1,7 @@
-// CITTÀ: la pianta di un insediamento. Nella nota resta solo come si disegna; lo stesso seme dà sempre la stessa città.
-// Il disegno è di Mapsmith (`src/esterni/mapsmith`, MIT), i nomi e le frasi sono nostri.
+/**
+ * @file Pianta degli insediamenti. La nota conserva solo i parametri; a parità di seme il risultato è identico. Il
+ * rendering è di Mapsmith (`src/esterni/mapsmith`, MIT).
+ */
 import { DARK, LIGHT, renderTown, type Node } from "../esterni/mapsmith/render";
 import {
   generateTown,

@@ -1,7 +1,7 @@
-// Prepara i file di un rilascio in `dist/rilascio/`, dopo `npm run check`:
-// - main.js, manifest.json, styles.css: quelli che cercano Obsidian e BRAT;
-// - il vault intero, per chi comincia;
-// - l'aggiornamento, da scompattare sopra un vault che c'è già: plugin e catalogo, nessuna nota e nessuna impostazione.
+/**
+ * @file Prepara i file di un rilascio in `dist/rilascio`: plugin, vault completo e aggiornamento per i vault
+ * esistenti.
+ */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

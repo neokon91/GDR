@@ -1,4 +1,4 @@
-// FILTRI: quali note, con quali condizioni, e che cosa se ne mostra. È quello che sta in un blocco `gdr-elenco`.
+/** @file Filtri sulle note: condizioni, valutazione e serializzazione del blocco `gdr-elenco`. */
 import { piano } from "./catalogo";
 import { senzaLink, type Campo, type Relazione } from "./modello";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";

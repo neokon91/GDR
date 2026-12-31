@@ -1,5 +1,4 @@
-// NOMI NUOVI: chi è stato nominato in un appunto scritto in fretta e non ha ancora una nota.
-
+/** @file Riconoscimento dei nomi propri citati negli appunti e privi di una nota. */
 const PAROLA = /[\p{L}'’]+/gu;
 const PARTICELLE = new Set([
   "di",

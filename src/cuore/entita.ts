@@ -1,5 +1,7 @@
-// Scritto da `npm run entita` a partire da dati/modello/ e dati/pacchetti/profondo.yaml: non si modifica a mano.
-// Un vault può averne altri, da `_gdr/tipi.yaml`: il codice nomina solo questi, gli altri li tratta tutti allo stesso modo.
+/**
+ * @file Generato da `npm run generate:types` a partire dal modello in `dati/`. Non modificare manualmente.
+ * I tipi definiti dagli utenti in `_gdr/tipi.yaml` non sono compresi.
+ */
 
 /** I tipi di nota. */
 export type IdTipo =

@@ -1,5 +1,7 @@
-// REGOLE AGGIUNTIVE: quello che un tavolo mette sopra il suo gioco, qualunque sia. Una traccia sale o scende e a certe soglie
-// pesa; se si spende, è una riserva. Quali valgono lo dice la nota della campagna, e finché non ce n'è una quella del mondo.
+/**
+ * @file Regole aggiuntive indipendenti dal regolamento: tracce con soglie e riserve spendibili. Quelle attive sono
+ * registrate nella nota della campagna o, in sua assenza, in quella del mondo.
+ */
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
 import { forse } from "./regole";

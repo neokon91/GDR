@@ -1,3 +1,4 @@
+/** @file Editor e tiro di una tabella casuale. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import { senzaLink } from "../cuore/modello";

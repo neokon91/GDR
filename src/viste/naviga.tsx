@@ -1,4 +1,4 @@
-// IL MENU DEL MONDO, nella barra laterale: le schermate, la ricerca e le note per tipo. Prende il posto dell'elenco dei file.
+/** @file Menu del mondo nella barra laterale. */
 import { ItemView, Menu, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";

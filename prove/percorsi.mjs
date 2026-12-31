@@ -1,4 +1,4 @@
-// I percorsi di chi usa il vault, dall'inizio alla fine, in un Obsidian vero: `npm run prove`.
+/** @file Test end-to-end dei principali flussi d'uso, eseguiti in Obsidian. */
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { mappaAzgaar } from "./mappa-azgaar.mjs";
@@ -1264,7 +1264,7 @@ prova("una missione si accetta e si chiude dalla sessione, e chi chiede un campo
   await attendi(900);
   assert.match(await leggi("Fazioni/I Palombari.md"), /Svuotare il relitto/);
   await nota("Riaccendere la lanterna");
-  await aggiungiA("Un indizio", ".gdr-legami");
+  await aggiungiA("Un indizio");
   await pagina.keyboard.type("Olio sul molo");
   await pagina.keyboard.press("Enter");
   await attendi(1200);

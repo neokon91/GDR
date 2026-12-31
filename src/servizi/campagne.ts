@@ -1,4 +1,4 @@
-// CAMPAGNE: quale si gioca, che giorno è per ognuna, e dove si scrive quello che vale per un gruppo solo.
+/** @file Gestione delle campagne: selezione, data corrente e valori specifici. */
 import { Notice, type TFile } from "obsidian";
 import { leggiData } from "../cuore/calendario";
 import { DAL_MONDO, DEL_GRUPPO, inLista, LISTE, scriviDelGruppo, type DelGruppo } from "../cuore/campagne";

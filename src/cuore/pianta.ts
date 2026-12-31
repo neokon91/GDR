@@ -1,5 +1,6 @@
-// PIANTA: un dungeon generato da Atlas è una scena con un segnaposto per stanza, e una nota sua con un titolo per ognuno.
-// Da lì vengono le stanze del luogo; e quello che si scrive nelle stanze torna sotto quei titoli, dove il segnaposto lo mostra.
+/**
+ * @file Corrispondenza tra i dungeon generati da Atlas (scena, segnaposti, nota) e l'elenco delle stanze di un luogo.
+ */
 import { senzaLink } from "./modello";
 import type { Stanza } from "./stanze";
 import { oggetto, testo } from "./valori";

@@ -1,4 +1,4 @@
-// CHI C'È: le persone che i giocatori hanno davanti, senza lasciare la sessione per andarne a cercare la nota.
+/** @file Personaggi presenti nella scena in corso. */
 import { useState } from "preact/hooks";
 import { leggibile } from "../cuore/modello";
 import { testo } from "../cuore/valori";

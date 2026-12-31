@@ -1,4 +1,4 @@
-// PACCHI: un'avventura parte con le sue note verso un altro master, e ne arriva una da fuori.
+/** @file Esportazione e importazione di avventure. */
 import { arrayBufferToBase64, base64ToArrayBuffer, normalizePath, Notice, type TFile } from "obsidian";
 import type { IdRelazione } from "../cuore/entita";
 import { citati } from "../cuore/meccaniche";

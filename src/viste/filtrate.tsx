@@ -1,4 +1,4 @@
-// ELENCHI: un filtro si compone scegliendo, e sotto si vede subito chi risponde. Lo stesso pezzo nella gestione e nelle note.
+/** @file Editor dei filtri e tabella dei risultati, nella gestione del mondo e nel blocco `gdr-elenco`. */
 import { useState } from "preact/hooks";
 import {
   COMUNI,

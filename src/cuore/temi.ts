@@ -1,4 +1,4 @@
-// TEMI: i nomi. I colori stanno in `src/stile/28-temi.css`, una classe per tema con la versione chiara e quella scura.
+/** @file Elenco dei temi. I colori sono definiti in `src/stile/28-temi.css`. */
 export type Tema = { id: string; nome: string; descrizione: string };
 
 export const TEMI: Tema[] = [

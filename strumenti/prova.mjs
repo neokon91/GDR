@@ -1,4 +1,4 @@
-// Impacchetta i test con esbuild (stesse regole del plugin) e li lancia con node:test.
+/** @file Compila i test unitari con esbuild e li esegue con node:test. */
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";

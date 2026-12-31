@@ -1,5 +1,7 @@
-// TRATTATIVA: chi hai davanti ha un interesse e una pazienza. Finisce quando uno dei due è all'estremo, o quando lo decidi.
-// L'idea viene dalle negoziazioni di Draw Steel; i numeri e gli esiti sono di questo plugin.
+/**
+ * @file Trattative basate su interesse e pazienza dell'interlocutore. Meccanica originale ispirata alle negoziazioni
+ * di Draw Steel.
+ */
 export type Trattativa = { interesse: number; pazienza: number; detto: string[] };
 export type Argomento = "tocca" | "riesce" | "fallisce" | "irrita";
 const INTERESSE: Record<string, number> = { ostile: 1, diffidente: 2, neutrale: 2, amichevole: 3, alleato: 4 };

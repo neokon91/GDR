@@ -1,4 +1,4 @@
-// LA SCHEDA DA STAMPARE: raccoglie i numeri, gli oggetti e quello che i giocatori sanno già. I campi riservati restano fuori.
+/** @file Generazione delle schede da stampare. I campi riservati sono esclusi. */
 import { risorseDi } from "../cuore/attivita";
 import { MODIFICATO } from "../cuore/propri";
 import { Notice } from "obsidian";

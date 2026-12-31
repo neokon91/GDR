@@ -1,3 +1,4 @@
+/** @file Finestra di definizione di un nuovo gioco. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

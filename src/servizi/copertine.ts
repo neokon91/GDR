@@ -1,5 +1,4 @@
-// COPERTINE: l'immagine larga in cima a un luogo o al mondo. Quella scelta, o un disegno che la nota ha già: la pianta della
-// città, la mappa a esagoni, lo sfondo della sua mappa.
+/** @file Selezione dell'immagine di copertina di un luogo o del mondo. */
 import { eImmagine } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";

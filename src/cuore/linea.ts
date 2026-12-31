@@ -1,5 +1,4 @@
-// LINEA DEL TEMPO: dove cade ogni data su una riga che scorre. I vuoti si accorciano: fra la fondazione e ieri possono passare
-// mille anni, e nessuno vuole scorrerli.
+/** @file Linea del tempo: posizione delle date, con compressione degli intervalli privi di eventi. */
 export type Momento<T> = { giorno: number; largo: number; cosa: T };
 export type Posto<T> = { cosa: T; x: number; corsia: number };
 /** Un salto lungo si accorcia, e si dice quanti anni sono. */

@@ -1,6 +1,7 @@
-// LE CELLE di una mappa di Azgaar. Il file non dice dove stanno: le ricava dai punti della griglia, ogni volta allo stesso
-// modo. Qui si rifà lo stesso conto (da pack-generator.ts e voronoi.ts di Fantasy-Map-Generator, MIT): solo così si sa quale
-// pezzo di terra è di quale regno.
+/**
+ * @file Geometria delle celle di una mappa di Azgaar, ricostruita dai punti della griglia con lo stesso algoritmo
+ * dell'originale (pack-generator.ts e voronoi.ts di Fantasy-Map-Generator, MIT).
+ */
 import Delaunator from "delaunator";
 
 export type Punto = [number, number];

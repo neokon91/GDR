@@ -1,4 +1,4 @@
-// STEMMI: la ricetta sta nella nota, il disegno fra gli allegati. Per il resto è un'immagine come le altre.
+/** @file Salvataggio degli stemmi come allegati SVG. */
 import { TFile } from "obsidian";
 import { disegnaStemma, inParole, leggiStemma, type Stemma } from "../cuore/stemma";
 import { nomeFile } from "../cuore/modello";

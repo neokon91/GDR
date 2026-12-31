@@ -1,4 +1,4 @@
-// SFOGLIARE: le note di un tipo in un ordine che dice qualcosa, ognuna con la sua frase.
+/** @file Elenco ordinato delle note di un tipo. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
 import { leggiData } from "../cuore/calendario";

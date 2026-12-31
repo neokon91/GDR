@@ -48,7 +48,7 @@ L'elenco completo è `RISERVATE` in `src/cuore/modello.ts`.
 
 ### Stabilità dei nomi
 
-`test/contratto.json` elenca i nomi già presenti nelle note degli utenti: tipi, generi, campi, opzioni, relazioni, assi e campi dei giochi. `npm run check` si interrompe se uno di questi non esiste più. Per rinominarlo o eliminarlo occorre un passaggio in `src/cuore/migrazioni.ts`. I nomi nuovi si aggiungono con `npm run contratto`.
+`test/contratto.json` elenca i nomi già presenti nelle note degli utenti: tipi, generi, campi, opzioni, relazioni, assi e campi dei giochi. `npm run check` si interrompe se uno di questi non esiste più. Per rinominarlo o eliminarlo occorre un passaggio in `src/cuore/migrazioni.ts`. I nomi nuovi si aggiungono con `npm run contract`.
 
 ## Campi e relazioni
 

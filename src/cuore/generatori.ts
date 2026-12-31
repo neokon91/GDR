@@ -1,5 +1,7 @@
-// GENERATORI: una cosa nuova pronta da giocare, coi campi della sua scheda già riempiti. Le colonne sono in
-// `dati/generatori.yaml`; quello che pescano dal mondo lo dà chi li chiama.
+/**
+ * @file Generatori di elementi con i campi della scheda già compilati. Le colonne sono in `dati/generatori/`; i valori
+ * presi dal mondo sono forniti dal chiamante.
+ */
 import { riempi as conNomi } from "./articoli";
 import { adatte } from "./assi";
 import { tira } from "./dadi";

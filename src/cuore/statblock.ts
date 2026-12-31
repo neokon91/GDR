@@ -1,5 +1,4 @@
-// STATBLOCK DI ATLAS PER UN GIOCO QUALSIASI: un modulo con `statblock: true` non ha un modello disegnato a mano, e questo
-// lo ricava dai suoi campi. Così i segnalini hanno punti e scheda anche in un gioco inventato.
+/** @file Generazione del modello di statblock di Atlas per i moduli con `statblock: true`. */
 import type { Campo, Modulo } from "./modello";
 
 /** Come quelli di serie: sempre lo stesso per lo stesso gioco, e riconoscibile come nostro dalla fine. */

@@ -1,3 +1,4 @@
+/** @file Risorse a consumo di un personaggio. */
 import { useState } from "preact/hooks";
 import { leggiRisorsa, risorseDi } from "../cuore/attivita";
 import { numero, oggetto, type Dati } from "../cuore/valori";

@@ -7,22 +7,23 @@ npm ci
 npm run check
 ```
 
-`check` verifica formattazione e tipi, esegue i test e genera il vault in `dist/vault`.
+`check` verifica formattazione, tipi e regole ESLint, esegue i test unitari e genera il vault in `dist/vault`.
 
 ## Comandi
 
-| Comando             | Descrizione                                               |
-| ------------------- | --------------------------------------------------------- |
-| `npm run riordina`  | Formatta il codice con Prettier                           |
-| `npm run tipi`      | Controlla i tipi TypeScript                               |
-| `npm run entita`    | Rigenera `src/cuore/entita.ts` da `dati/modello/`         |
-| `npm run contratto` | Aggiunge a `test/contratto.json` i nomi nuovi del modello |
-| `npm test`          | Esegue i test di `src/cuore`, senza Obsidian              |
-| `npm run prove`     | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`)  |
-| `npm run contenuti` | Genera il catalogo dell'SRD da `contenuti/srd`            |
-| `npm run build`     | Compila plugin e vault in `dist/vault`                    |
-| `npm run vetrina`   | Rigenera le immagini di `wiki/immagini` in Obsidian       |
-| `npm run rilascio`  | Prepara i file di un rilascio in `dist/rilascio`          |
+| Comando                  | Descrizione                                                  |
+| ------------------------ | ------------------------------------------------------------ |
+| `npm run format`         | Formatta il codice con Prettier                              |
+| `npm run lint`           | Applica le regole ESLint del catalogo dei plugin di Obsidian |
+| `npm run typecheck`      | Controlla i tipi TypeScript                                  |
+| `npm run generate:types` | Rigenera `src/cuore/entita.ts` da `dati/modello/`            |
+| `npm run contract`       | Aggiunge a `test/contratto.json` i nomi nuovi del modello    |
+| `npm test`               | Esegue i test di `src/cuore`, senza Obsidian                 |
+| `npm run test:e2e`       | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`)     |
+| `npm run generate:srd`   | Genera il catalogo dell'SRD da `contenuti/srd`               |
+| `npm run build`          | Compila plugin e vault in `dist/vault`                       |
+| `npm run docs:images`    | Rigenera le immagini di `wiki/immagini` in Obsidian          |
+| `npm run package`        | Prepara i file di un rilascio in `dist/rilascio`             |
 
 ## Struttura del repository
 
@@ -65,8 +66,15 @@ wiki/             documentazione
 
 Il workflow `rilascio` esegue i test e allega i pacchetti. Il workflow `atlas` verifica ogni settimana la compatibilità con l'ultima versione di Atlas VTT. Il workflow `obsidian` esegue i test end-to-end su più versioni di Obsidian, compresa l'ultima.
 
-Per provare in locale una versione di Obsidian: `OBSIDIAN_VERSIONE=1.13.4 npm run prove`.
+Per provare in locale una versione di Obsidian: `OBSIDIAN_VERSIONE=1.13.4 npm run test:e2e`.
 
 ## Documentazione
 
 Le pagine di questo wiki si trovano nella cartella [`wiki`](https://github.com/neokon91/GDR/tree/main/wiki) del repository e vengono pubblicate automaticamente a ogni modifica del ramo `main`. Le modifiche eseguite dal sito vengono sovrascritte.
+
+## Convenzioni
+
+- Codice, commenti e documentazione sono in italiano; i comandi npm seguono i nomi convenzionali in inglese.
+- Ogni modulo inizia con un commento `@file` che ne descrive la responsabilità.
+- `src/cuore/` non dipende da Obsidian né dagli altri livelli; `src/servizi/` non dipende dalle viste. Un test verifica queste dipendenze.
+- La formattazione è affidata a Prettier e le impostazioni dell'editor a `.editorconfig`.

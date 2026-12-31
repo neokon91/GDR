@@ -1,5 +1,4 @@
-// FINE SESSIONE: quello che il gruppo si è guadagnato e che non è ancora scritto da nessuna parte. Da ogni nota passa una volta
-// sola: lo scontro e la missione ricordano l'esperienza già data, la cassa da dove vengono le monete, la sessione i sì contati.
+/** @file Ricompense di fine sessione. Ogni fonte è contabilizzata una sola volta. */
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import type { Aggiunta, Traccia } from "../cuore/aggiunte";
 import { stato } from "../cuore/aggiunte";

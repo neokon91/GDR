@@ -1,4 +1,4 @@
-// Quello che si conta mentre si gioca: le prove lunghe e il tempo reale.
+/** @file Prove prolungate e conti alla rovescia durante la sessione. */
 import { useSecondi } from "./platea";
 import { useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";

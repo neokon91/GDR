@@ -25,7 +25,7 @@ test("i nomi scritti in TypeScript sono quelli del modello", () => {
       .match(/"[^"]+"/g)!
       .map((x) => x.slice(1, -1));
     const attesi = new Set(di(chiave).map(([k]) => k));
-    assert.deepEqual(new Set(suoi), attesi, "Il modello è cambiato: `npm run entita`");
+    assert.deepEqual(new Set(suoi), attesi, "Il modello è cambiato: `npm run generate:types`");
   }
 });
 

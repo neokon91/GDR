@@ -1,5 +1,7 @@
-// VETRINA: riempie un mondo d'esempio in un Obsidian vero e lo fotografa, per il README e le guide del wiki.
-// `npm run vetrina`, dopo `npm run build`. Le immagini si rifanno quando cambia l'aspetto; il mondo non finisce nel vault.
+/**
+ * @file Genera le immagini della documentazione da un mondo dimostrativo in Obsidian. Il mondo non è incluso nel vault
+ * distribuito.
+ */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { apri } from "../prove/obsidian.mjs";
 

@@ -1,3 +1,4 @@
+/** @file Procedura guidata per il passaggio di livello. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

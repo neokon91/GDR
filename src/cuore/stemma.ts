@@ -1,5 +1,4 @@
-// STEMMI: campo, pezza e figura coi loro nomi italiani. Nella nota resta la ricetta, e il disegno è un file SVG nel vault:
-// così si vede ovunque si vede un'immagine, anche dove il plugin non c'è.
+/** @file Stemmi araldici: composizione e rendering SVG a partire dalla ricetta conservata nella nota. */
 import { DISEGNI } from "../esterni/game-icons/disegni";
 import { numero, oggetto, testo, type Dati } from "./valori";
 

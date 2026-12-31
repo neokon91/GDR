@@ -1,5 +1,4 @@
-// SFIDA: quanto è duro uno scontro, e quanto fa davvero un colpo. I numeri li dà il modulo di gioco, sotto `regole`:
-// cambiandoli lì cambia il gioco, non il codice. I turni, i punti ferita e le condizioni sono di Atlas.
+/** @file Difficoltà degli scontri e calcolo dei danni, secondo `regole` del modulo. */
 import { tira } from "./dadi";
 import { punti, type Regole } from "./regole";
 import { numero, testo, type Dati } from "./valori";

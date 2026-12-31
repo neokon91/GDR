@@ -1,4 +1,4 @@
-// I nomi di tipi, relazioni e campi, dal modello in YAML a TypeScript: uno scritto male nel codice non compila.
+/** @file Genera `src/cuore/entita.ts`: tipi, relazioni e campi del modello YAML come tipi TypeScript. */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
@@ -12,8 +12,8 @@ export async function entita() {
   const unione = (nome, spiega, chiavi) =>
     `/** ${spiega} */\nexport type ${nome} = ${chiavi.map((x) => JSON.stringify(x)).join(" | ")};\n`;
   const testo = [
-    "// Scritto da `npm run entita` a partire da dati/modello/ e dati/pacchetti/profondo.yaml: non si modifica a mano.",
-    "// Un vault può averne altri, da `_gdr/tipi.yaml`: il codice nomina solo questi, gli altri li tratta tutti allo stesso modo.\n",
+    "/**\n * @file Generato da `npm run generate:types` a partire dal modello in `dati/`. Non modificare manualmente.\n" +
+      " * I tipi definiti dagli utenti in `_gdr/tipi.yaml` non sono compresi.\n */\n",
     unione("IdTipo", "I tipi di nota.", nomi("tipi")),
     unione("IdRelazione", "Le relazioni fra due note.", nomi("relazioni")),
     unione("ChiaveCampo", "I campi e gli assi, col nome che hanno nella nota.", [

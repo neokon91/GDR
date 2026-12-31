@@ -1,4 +1,4 @@
-// CARTE DA STAMPARE: nove per foglio, grandi come quelle da gioco (63 × 88 mm), da ritagliare. Puro: riceve tutto già letto.
+/** @file Impaginazione delle carte da stampare: nove per foglio A4, formato 63 × 88 mm. */
 import { esc, html } from "./sito";
 
 export type CartaDaGioco = {

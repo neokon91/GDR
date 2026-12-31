@@ -1,4 +1,4 @@
-// TABELLE: tirare su una nota-tabella, seguendo i rimandi alle altre.
+/** @file Esecuzione dei tiri sulle note di tipo Tabella. */
 import { Notice } from "obsidian";
 import { aggiungiRiga, cambiaRiga, corpoBlocco } from "../cuore/blocchi";
 import { tiraTabella, type Corpo, type EsitoTabella, type RigaTabella } from "../cuore/tabelle";

@@ -1,5 +1,7 @@
-// SEGNAPOSTI: i luoghi del mondo messi su una mappa di Atlas. Si leggono e si scrivono solo i `pins` della scena; il resto
-// del file torna com'era. Le misure sono in frazioni della mappa, da 0 a 1: su disco Atlas le vuole in pixel.
+/**
+ * @file Lettura e scrittura dei segnaposti (`pins`) nelle scene di Atlas. Le coordinate interne sono frazioni della
+ * mappa, quelle su disco pixel.
+ */
 import { oggetto, testo, type Dati } from "./valori";
 
 /** `numero` è quello di una stanza, nelle mappe generate da Atlas. */

@@ -1,3 +1,4 @@
+/** @file Vista della sessione nelle fasi «Prepara», «Gioca» e «Chiudi». */
 import { Platform } from "obsidian";
 import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -500,7 +501,8 @@ const RIPRESA = 5;
 const NASCONO = ["personaggio", "luogo", "fazione", "oggetto"];
 /** Chi è stato nominato e non ha una nota: si dice che cos'è, e nasce già collegato. */
 function NomiNuovi({ p, nota, righe }: { p: Nucleo; nota: Nota; righe: string[] }) {
-  const nuovi = nomiPropri(righe).filter((n) => !p.indice.cerca(n).length);
+  // «Turno delle fazioni», in grassetto, è un titolo del plugin: non è il nome di nessuno.
+  const nuovi = nomiPropri(righe.map((r) => r.replace(/\*\*[^*]+\*\*/g, ""))).filter((n) => !p.indice.cerca(n).length);
   if (!nuovi.length) return null;
   return (
     <Sezione p={p} titolo="Nomi nuovi">

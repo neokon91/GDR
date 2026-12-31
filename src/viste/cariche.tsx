@@ -1,3 +1,4 @@
+/** @file Successione di chi ha guidato una fazione o controllato un luogo. */
 import type Nucleo from "../main";
 import { eVoce, ScegliNota } from "../finestre/scegli";
 import type { Nota } from "../servizi/indice";

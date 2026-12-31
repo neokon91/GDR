@@ -1,5 +1,4 @@
-// SCENE: quello che serve per giocarne una. L'elenco delle scene sta fra le proprietà dell'avventura o della missione; qui,
-// nel blocco `gdr-scene` della stessa nota, sta il testo da leggere, le note del master, gli avversari e il tesoro.
+/** @file Dettagli delle scene nel blocco `gdr-scene`: testo da leggere, note del master, avversari e bottino. */
 import { stessaScena } from "./trama";
 import { lista, oggetto, testo, type Dati } from "./valori";
 

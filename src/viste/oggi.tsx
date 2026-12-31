@@ -1,3 +1,4 @@
+/** @file Data corrente del mondo. */
 import { useState } from "preact/hooks";
 import { nomeGiorno, festa } from "../cuore/calendario";
 import type Nucleo from "../main";

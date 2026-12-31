@@ -1,4 +1,4 @@
-// NOTE: creare, aprire e cambiare le note. Nel mondo si scrive solo da qui.
+/** @file Creazione, apertura e modifica delle note. È l'unico punto di scrittura nel mondo. */
 import type { IdTipo } from "../cuore/entita";
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";

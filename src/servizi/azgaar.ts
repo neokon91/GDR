@@ -1,5 +1,7 @@
-// LA MAPPA DI AZGAAR e il mondo: nascono le note, e poi i due si tengono al passo. Il file sta nel vault, in chiaro; che cosa ne
-// è stato preso l'ultima volta sta in `_gdr/azgaar.json`. Una cosa cambiata a mano nelle note vince sempre sulla mappa.
+/**
+ * @file Sincronizzazione tra una mappa di Azgaar e le note. Lo stato dell'ultima importazione è in `_gdr/azgaar.json`;
+ * le modifiche manuali alle note hanno la precedenza.
+ */
 import { Notice, Platform, TFile } from "obsidian";
 import { colora } from "../cuore/azgaar/disegno";
 import { MARE } from "../cuore/azgaar/celle";

@@ -1,7 +1,6 @@
 name: atlas
 
-# Ogni lunedì prova il vault con l'ultima versione di Atlas, se non è quella inclusa. Se qualcosa si rompe GitHub avvisa
-# chi segue il repo: così si sa prima di aggiornare. Non cambia e non pubblica niente.
+# Verifica settimanale della compatibilità con l'ultima versione di Atlas VTT, se diversa da quella inclusa.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -33,7 +32,7 @@ jobs:
           node-version: "22"
           cache: npm
       - if: steps.atlas.outputs.versione
-        run: npm ci && npm run build && npm run prove
+        run: npm ci && npm run build && npm run test:e2e
         env:
           GH_TOKEN: ${{ github.token }}
           ATLAS_PROVA: ${{ steps.atlas.outputs.versione }}

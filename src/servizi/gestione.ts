@@ -1,4 +1,4 @@
-// GESTIONE: lo stato di tutto il mondo, per la sua vista. Si calcola quando serve e si tiene finché il mondo non cambia.
+/** @file Stato di completezza del mondo per la vista «Gestione del mondo», conservato fino alla modifica successiva. */
 import { quanto, tappe, type Tappa } from "../cuore/completezza";
 import { nonCePiu } from "../cuore/conseguenze";
 import type { IdTipo } from "../cuore/entita";

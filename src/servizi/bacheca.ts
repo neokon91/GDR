@@ -1,4 +1,4 @@
-// LA BACHECA: le missioni che il gruppo può accettare e quelle che ha in corso, come le leggono i giocatori.
+/** @file Bacheca delle missioni per i giocatori. */
 import type { Avviso } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";

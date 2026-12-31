@@ -1,3 +1,4 @@
+/** @file Finestra di esportazione di un'avventura. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useMemo, useState } from "preact/hooks";

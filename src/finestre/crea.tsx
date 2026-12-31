@@ -1,3 +1,4 @@
+/** @file Finestra di creazione di una nota. */
 import type { IdTipo } from "../cuore/entita";
 import { Modal, type TFile } from "obsidian";
 import { render } from "preact";

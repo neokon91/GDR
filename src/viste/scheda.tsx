@@ -1,3 +1,4 @@
+/** @file Composizione della scheda di una nota. */
 import { FinestraDiceria } from "../finestre/diceria";
 import { useEffect, useState } from "preact/hooks";
 import { proprietaRotte } from "../cuore/blocchi";
@@ -94,7 +95,7 @@ export function Fondo({ p, path }: { p: Nucleo; path: string }) {
   if (!tipo.voce)
     return (
       <Legami p={p} path={path}>
-        <AggiungiQui p={p} nota={nota} tipo={tipo} />
+        <AggiungiQui p={p} nota={nota} tipo={tipo} mostra="proposte" />
       </Legami>
     );
   return <Aperta key={tipo.id} p={p} nota={nota} tipo={tipo} giro={giro} dove="sotto" />;
@@ -402,7 +403,8 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       mancano={compila ? [] : vuoti.filter((c) => diBase(c, che) && !chieste.has(c.chiave))}
       altro={altro}
       scrivi={scriviCampo}
-      soloCampi={!dove}
+      // Le note da collegare hanno il loro posto in fondo, sotto «Collegamenti»: qui si cercano, ma non si ripetono.
+      soloCampi={!dove && mostra === "proposte"}
     />
   );
   const aggiungi = daAggiungere("pulsante");

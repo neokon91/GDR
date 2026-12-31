@@ -1,6 +1,6 @@
 name: vault
 
-# Tutto quello che serve è in questo repo: nessun segreto, nessun altro repository.
+# Verifica completa a ogni push: controlli statici, test unitari e test end-to-end. Non richiede credenziali.
 on:
   push:
   pull_request:
@@ -20,15 +20,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      # I percorsi di chi usa il vault, in un Obsidian vero.
+      # Test end-to-end in Obsidian.
       - uses: actions/cache@v4
         with:
           path: .obsidian-prova
           key: obsidian-${{ hashFiles('prove/obsidian.mjs') }}
-      - run: npm run prove
+      - run: npm run test:e2e
         env:
           GH_TOKEN: ${{ github.token }}
-      # Il vault pronto, scaricabile dalla pagina dell'esecuzione.
+      # Vault compilato, disponibile come artefatto.
       - uses: actions/upload-artifact@v4
         with:
           name: vault-e-contenuti

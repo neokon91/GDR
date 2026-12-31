@@ -1,3 +1,4 @@
+/** @file Adattamento delle statistiche di una creatura al grado di sfida. */
 import { useState } from "preact/hooks";
 import { scriviGioco } from "../cuore/gioco";
 import { adatta, CORPORATURE, gradi, misura, type Corporatura } from "../cuore/misura";

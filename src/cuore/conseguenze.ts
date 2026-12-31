@@ -1,4 +1,4 @@
-// CONSEGUENZE: quando qualcuno muore, un posto cade o una fazione si scioglie, a chi importa e perché. Si legge dai legami.
+/** @file Effetti della fine di un elemento (morte, distruzione, scioglimento) sulle note collegate. */
 import { testo } from "./valori";
 
 /** Non c'è più, e da sola non torna: non ha piani, non si fa viva, non è da finire di scrivere. */

@@ -1,5 +1,7 @@
-// SCONTRO: chi c'è e quanti sono. Turni, punti e condizioni sono di Atlas VTT, sulla mappa. Senza Atlas, `pf` tiene
-// i punti ferita di ognuno e `turni` l'ordine.
+/**
+ * @file Composizione di uno scontro. Turni, punti ferita e condizioni sono gestiti da Atlas VTT; in sua assenza sono
+ * conservati in `pf` e `turni`.
+ */
 import { conta } from "./bottino";
 import { tira } from "./dadi";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";

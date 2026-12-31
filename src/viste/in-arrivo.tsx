@@ -1,3 +1,4 @@
+/** @file Missioni attive ed eventi imminenti. */
 import { leggiData, scriviData } from "../cuore/calendario";
 import { prossimaVolta } from "../cuore/tempo";
 import { leggibile } from "../cuore/modello";

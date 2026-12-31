@@ -1,5 +1,7 @@
-// PACCO: un'avventura con le sue note, in un file da dare a un altro master. Qui si prepara ogni nota per partire, e si
-// controlla quello che arriva: il file viene da fuori, e non deve poter scrivere altro che note del mondo e immagini.
+/**
+ * @file Esportazione e importazione di un'avventura con le note collegate. I pacchetti importati sono validati e
+ * possono contenere solo note del mondo e immagini.
+ */
 import { parseDocument } from "yaml";
 import { DEL_GRUPPO, LISTE } from "./campagne";
 import { destinazione, eImmagine, nomeFile } from "./modello";

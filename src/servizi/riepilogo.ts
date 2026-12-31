@@ -1,4 +1,4 @@
-// RIEPILOGO DEL MASTER: raccoglie quello che serve a una sessione e scrive la pagina da stampare.
+/** @file Generazione dei riepiloghi di sessione e di avventura per il master. */
 import type { IdRelazione } from "../cuore/entita";
 import { Notice } from "obsidian";
 import { inRiga } from "../cuore/profilo";

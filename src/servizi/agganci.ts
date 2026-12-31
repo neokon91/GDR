@@ -1,4 +1,4 @@
-// AGGANCI: la scheda del gioco riempita dal mondo. Il mondo non si tocca mai: cambia solo la scheda, e solo dove è vuota.
+/** @file Aggiornamento delle schede di gioco con i valori ricavati dal mondo. */
 import { MarkdownView, Notice } from "obsidian";
 import {
   aMano,

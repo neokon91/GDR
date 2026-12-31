@@ -1,3 +1,4 @@
+/** @file Finestra di richiesta di un testo. */
 import { Modal, type App } from "obsidian";
 
 /** Una domanda con una risposta di testo. Vuota non succede niente, a meno che ci fosse già un `valore`: allora lo toglie. */

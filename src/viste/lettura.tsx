@@ -1,3 +1,4 @@
+/** @file Scheda in modalità lettura, con modifica sul posto dei singoli valori. */
 import { classeELivello } from "./gruppo";
 import type { ComponentChildren } from "preact";
 import { FinestraStemma } from "../finestre/stemma";

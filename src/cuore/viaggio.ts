@@ -1,5 +1,4 @@
-// VIAGGIO ED ESPLORAZIONE: un dado per ogni tratto di strada, ogni turno in un sotterraneo, ogni notte. L'idea del dado
-// unico è di Hazard System (Necropraxis, CC-BY); che cosa succede davvero lo dicono le note del posto.
+/** @file Eventi di viaggio ed esplorazione con un unico dado, da Hazard System (Necropraxis, CC-BY). */
 export const EVENTI = ["incontro", "fatica", "consumo", "luogo", "traccia", "vantaggio"] as const;
 export type Evento = (typeof EVENTI)[number];
 export const NOMI: Record<Evento, string> = {

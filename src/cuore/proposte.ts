@@ -1,5 +1,4 @@
-// PROPOSTE: che cosa il mondo mette in tavola per la prossima sessione. Qui si sceglie e si ordina; niente si scrive.
-
+/** @file Selezione e ordinamento delle proposte per la preparazione di una sessione. */
 import { perNome } from "./valori";
 export type Proposta<T> = {
   nota: T;

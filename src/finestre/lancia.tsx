@@ -1,3 +1,4 @@
+/** @file Finestra di lancio di un incantesimo: slot, tiri e testo. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

@@ -1,5 +1,4 @@
-// MISURA: i numeri di una creatura per il grado di sfida che si vuole, da zero o da un mostro che ce li ha già. I valori
-// tipici di ogni grado li dice il modulo, sotto `regole.sfida.tipici`; qui si sa solo come si compone uno statblock.
+/** @file Statistiche di una creatura per il grado di sfida richiesto, secondo `regole.sfida.tipici` del modulo. */
 import type { Regole } from "./regole";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 

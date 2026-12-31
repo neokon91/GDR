@@ -1,5 +1,4 @@
-// CHE COSA DIVENTA OGNI COSA della mappa: un regno è una terra e chi la governa, una città è un luogo, una fede ha un dio e un
-// culto. Qui si decide e basta: niente si scrive. I nomi restano quelli della mappa; le parole nostre sono in italiano.
+/** @file Corrispondenza tra gli elementi di una mappa di Azgaar e le note del mondo. Calcolo puro, senza scritture. */
 import { conMigliaia } from "../cassa";
 import { nomeFile } from "../modello";
 import type { IdRelazione, IdTipo } from "../entita";

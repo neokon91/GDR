@@ -1,3 +1,4 @@
+/** @file Controlli di pubblicazione di una nota. */
 import type Nucleo from "../main";
 
 /** La nota è dei giocatori solo se lo dici tu; anche allora esce solo la parte scritta per loro. */

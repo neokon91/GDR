@@ -1,4 +1,4 @@
-// VIAGGIO ED ESPLORAZIONE: un dado, e quello che succede lo dicono le note del posto in cui siete.
+/** @file Pannello di viaggio ed esplorazione. */
 import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import { consuma, DADI } from "../cuore/meccaniche";

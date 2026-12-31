@@ -1,3 +1,4 @@
+/** @file Cronologia degli eventi datati. */
 import { useState } from "preact/hooks";
 import { cronologia } from "../cuore/tempo";
 import type Nucleo from "../main";

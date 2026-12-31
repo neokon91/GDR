@@ -1,3 +1,4 @@
+/** @file Finestra delle azioni di un avversario, con i relativi tiri, per gli scontri senza Atlas. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

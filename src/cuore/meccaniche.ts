@@ -1,4 +1,4 @@
-// MECCANICHE: piccole regole che valgono con qualunque sistema. Qui si calcola; niente si scrive.
+/** @file Calcoli delle meccaniche indipendenti dal regolamento: progressi, reazioni, posizioni, scorte. */
 import { lista, testo, type Dati } from "./valori";
 
 /**

@@ -1,3 +1,4 @@
+/** @file Pannello dei dadi. */
 import { useState } from "preact/hooks";
 import { racconta } from "../cuore/dadi";
 import type Nucleo from "../main";

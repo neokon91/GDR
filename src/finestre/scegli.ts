@@ -1,3 +1,4 @@
+/** @file Finestre di selezione con ricerca: valori, azioni e note. */
 import { FuzzySuggestModal, setIcon, SuggestModal, type App, type FuzzyMatch } from "obsidian";
 import { cerca, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";

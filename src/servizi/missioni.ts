@@ -1,4 +1,4 @@
-// MISSIONI: quali si aprono l'una dall'altra, secondo com'è andata.
+/** @file Dipendenze tra missioni. */
 import { legate, sorti, unisciRami, type Ramo, type Sorte } from "../cuore/diramazioni";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";

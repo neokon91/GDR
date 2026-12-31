@@ -1,5 +1,7 @@
-// ARTICOLI: un nome del mondo dentro una frase pronta. «Lavora per» più «Ordine del Prisma» fa «per l'Ordine del Prisma»;
-// «vive a» più «Il Sodalizio» fa «vive al Sodalizio». Un nome che non si riconosce resta com'è, che è quasi sempre giusto.
+/**
+ * @file Concordanza di articoli e preposizioni con i nomi inseriti nei modelli di frase: «per» + «Ordine del Prisma»
+ * produce «per l'Ordine del Prisma». I nomi non riconosciuti restano invariati.
+ */
 import { senzaLink } from "./modello";
 
 type Forma = "il" | "lo" | "la" | "i" | "gli" | "le";

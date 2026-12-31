@@ -1,5 +1,4 @@
-// LO SCHERMO DEI GIOCATORI: una finestra a parte, con quello che scegli di far vedere. Come nel sito, il nome e il testo escono
-// solo da una nota pubblicata; di un'altra si vede l'immagine e basta.
+/** @file Secondo schermo per i giocatori. Nome e testo sono mostrati solo per le note pubblicate. */
 import { Notice, Platform } from "obsidian";
 import { carta as disegnaCarta } from "../cuore/carta";
 import { destinazione, eImmagine, leggibile, pubblico } from "../cuore/modello";

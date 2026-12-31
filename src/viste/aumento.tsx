@@ -1,3 +1,4 @@
+/** @file Scelta dell'aumento di caratteristica o del talento. */
 import { intuito } from "../cuore/catalogo";
 import type { Creazione } from "../cuore/creazione";
 import { type Aumento } from "../cuore/progressione";

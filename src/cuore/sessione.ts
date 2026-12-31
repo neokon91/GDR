@@ -1,4 +1,4 @@
-// SESSIONE: le voci da spuntare e il riassunto per i giocatori.
+/** @file Elementi spuntabili di una sessione e riassunto per i giocatori. */
 import { rendi } from "./modelli";
 import { senzaLink } from "./modello";
 import { senzaMandanti } from "./sito";

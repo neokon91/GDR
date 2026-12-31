@@ -1,3 +1,4 @@
+/** @file Finestra per aggiungere un appunto alla sessione in corso da qualsiasi punto dell'app. */
 import { Modal, Notice } from "obsidian";
 import type Nucleo from "../main";
 

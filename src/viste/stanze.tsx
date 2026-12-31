@@ -1,3 +1,4 @@
+/** @file Elenco delle stanze di un luogo. */
 import type { Document } from "yaml";
 import { aggiungi } from "../cuore/blocchi";
 import { conDadi } from "../cuore/catalogo";

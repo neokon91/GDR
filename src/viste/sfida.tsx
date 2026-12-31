@@ -1,5 +1,6 @@
-// ATTORNO AL COMBATTIMENTO: quanto è duro prima, quanto fa un colpo durante, chi resta dopo. Turni, punti ferita e
-// condizioni li tiene Atlas sulla mappa; dove Atlas non c'è, l'ordine sta in `turni.tsx`.
+/**
+ * @file Difficoltà, danni ed esito di uno scontro. La gestione dei turni è di Atlas o, in sua assenza, di `turni.tsx`.
+ */
 import { useEffect, useState } from "preact/hooks";
 import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";

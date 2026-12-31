@@ -1,5 +1,4 @@
-// FAMIGLIA: chi viene prima, chi sta accanto e chi viene dopo, letto da «Genitore di», «Ama» e «Parente di».
-
+/** @file Costruzione dell'albero genealogico dalle relazioni «Genitore di», «Ama» e «Parente di». */
 type Parentela<T> = {
   genitori(x: T): T[];
   figli(x: T): T[];

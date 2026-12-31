@@ -1,3 +1,4 @@
+/** @file Pannello di vendita di una bottega. */
 import { useState } from "preact/hooks";
 import { basta, ritocca } from "../cuore/bottega";
 import { conMigliaia, scriviSomme, type Somma } from "../cuore/cassa";

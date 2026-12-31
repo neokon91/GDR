@@ -1,4 +1,4 @@
-// MAGIA: quello che un personaggio lancia, letto dalle sue proprietà e dalle regole del gioco.
+/** @file Incantesimi disponibili per un personaggio. */
 import { modificatore } from "../cuore/giocante";
 import { dallaSottoclasse, lancia, livelloDi, slotScritti, sottoclassi, type Lancia } from "../cuore/progressione";
 import { piano, type Voce } from "../cuore/catalogo";

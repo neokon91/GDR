@@ -1,4 +1,4 @@
-// QUI: dove sta il gruppo e che cosa ha intorno. Tabelle, generatori, viaggio e proposte pescano da qui.
+/** @file Posizione del gruppo ed elementi circostanti, usati da tabelle, generatori, viaggio e proposte. */
 import type { IdRelazione, IdTipo } from "../cuore/entita";
 import { tiraAsse } from "../cuore/assi";
 import { perLeVoci } from "../cuore/profilo";

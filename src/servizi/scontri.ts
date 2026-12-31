@@ -1,4 +1,4 @@
-// SCONTRI: si preparano qui, chi c'è e quanti sono; si giocano in Atlas VTT.
+/** @file Preparazione degli scontri e trasferimento ad Atlas VTT. */
 import type { IdTipo } from "../cuore/entita";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { alPlurale, piano, type Voce, simili } from "../cuore/catalogo";

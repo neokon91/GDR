@@ -1,4 +1,4 @@
-// I pannelli delle meccaniche. Ognuno si mostra solo dove ha senso, e scrive soltanto nella nota.
+/** @file Pannelli delle meccaniche opzionali. */
 import type { ChiaveCampo } from "../cuore/entita";
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
@@ -64,9 +64,14 @@ function Pannello(props: { titolo: string; segreto?: boolean; vuoto?: boolean; c
   const [aperto, setAperto] = useState(false);
   if (vuoto && !aperto)
     return (
-      <button class="gdr-lieve gdr-vuoto gdr-inizio" onClick={() => setAperto(true)}>
-        {titolo}
-      </button>
+      <p class="gdr-manca">
+        <span>Attiva</span>
+        <span>
+          <button class="gdr-lieve gdr-vuoto" onClick={() => setAperto(true)}>
+            {titolo}
+          </button>
+        </span>
+      </p>
     );
   return (
     <section class="gdr-meccanica" ref={aperto ? prontoDentro : null}>

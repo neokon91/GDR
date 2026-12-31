@@ -1,4 +1,4 @@
-// CITTÀ: la pianta di un insediamento, i suoi luoghi che diventano note, e il passaggio ad Atlas.
+/** @file Gestione della pianta degli insediamenti e trasferimento ad Atlas. */
 import { arrayBufferToBase64, Notice } from "obsidian";
 import { daPosto, disegna, figura, leggiCitta, proponi, type Citta, type Place } from "../cuore/citta";
 import { nomeFile } from "../cuore/modello";

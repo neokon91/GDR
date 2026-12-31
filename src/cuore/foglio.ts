@@ -1,5 +1,4 @@
-// DOCUMENTI: una lettera, un bando, una pagina di diario come i personaggi se li trovano in mano. Lo stesso foglio va sullo
-// schermo dei giocatori, nel sito e sulla stampante. Puro: riceve tutto già letto.
+/** @file Impaginazione dei documenti di gioco (lettere, bandi, diari) per schermo, sito e stampa. */
 import { esc, html } from "./sito";
 
 /** L'aspetto di ogni foglio sta nel campo `foglio` del modello, con questi stessi nomi. */

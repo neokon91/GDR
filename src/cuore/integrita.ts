@@ -1,5 +1,7 @@
-// INTEGRITÀ: quello che succede ai file fuori da Obsidian. Due dispositivi cambiano la stessa nota e ne nasce una copia; una
-// virgoletta dimenticata rende illeggibili tutte le proprietà. Qui si riconosce che cosa è successo; nessun file si tocca.
+/**
+ * @file Rilevamento di copie in conflitto e proprietà YAML non valide prodotte fuori da Obsidian. Sola analisi, senza
+ * scritture.
+ */
 import { isMap, isScalar, parseDocument } from "yaml";
 import { lista, pieno, type Dati } from "./valori";
 

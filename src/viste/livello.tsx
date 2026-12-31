@@ -1,3 +1,4 @@
+/** @file Segnalazione dei passaggi di livello disponibili. */
 import { puoSalire } from "../cuore/livelli";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";

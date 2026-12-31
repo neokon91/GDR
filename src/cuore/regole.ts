@@ -1,5 +1,7 @@
-// REGOLE: i numeri di un gioco che non sono di una nota. Si leggono una volta sola, qui, e da qui escono già controllati:
-// chi scrive le regole della casa e sbaglia una parola lo viene a sapere, invece di giocare con quelle di serie.
+/**
+ * @file Lettura e validazione delle regole numeriche di un modulo. Gli errori sono segnalati e non sostituiti
+ * silenziosamente dai valori predefiniti.
+ */
 import type { Creazione } from "./creazione";
 import type { Livelli, Magia } from "./progressione";
 import { tira } from "./dadi";

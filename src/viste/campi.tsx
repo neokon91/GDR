@@ -1,3 +1,4 @@
+/** @file Scheda in modalità «Modifica»: campi divisi per sezione, con quelli non compilati elencati per nome. */
 import { Manca } from "./manca";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";

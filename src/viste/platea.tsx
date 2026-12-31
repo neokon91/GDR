@@ -1,3 +1,4 @@
+/** @file Vista del secondo schermo. */
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";

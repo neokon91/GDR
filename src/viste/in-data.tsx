@@ -1,3 +1,4 @@
+/** @file Stato del mondo in una data scelta. */
 import { useState } from "preact/hooks";
 import { leggiData } from "../cuore/calendario";
 import type { cronologia } from "../cuore/tempo";

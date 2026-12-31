@@ -1,3 +1,4 @@
+/** @file Elenco spuntabile di una sessione. */
 import { Fragment, type ComponentChildren } from "preact";
 import { aggiungi } from "../cuore/blocchi";
 import type { VoceSessione } from "../cuore/sessione";

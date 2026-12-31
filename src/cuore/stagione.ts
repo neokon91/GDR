@@ -1,4 +1,4 @@
-// STAGIONE: fra un'avventura e l'altra passano mesi. Un dado per ogni insediamento, casata e rifugio; niente si scrive da sé.
+/** @file Eventi stagionali per insediamenti, casate e rifugi. */
 type Annata = { detto: string; verso: 1 | 0 | -1 };
 /** Come è andata un'annata in un insediamento, con 2d6. Chi ha carestie o pericoli in corso tira peggio. */
 export function annata(totale: number): Annata {

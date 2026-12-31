@@ -1,5 +1,7 @@
-// IL PERCORSO DI UN GIOCANTE: che cosa è cambiato in lui, sessione per sessione. Le righe stanno nel campo `storico` e si
-// leggono anche a mano: «[[Sessione 5]]: livello 3 → 4», «[[Sessione 5]]: ottiene [[Lanterna muta]]».
+/**
+ * @file Percorso di un personaggio giocante: variazioni registrate per sessione nel campo `storico`, nella forma
+ * «[[Sessione 5]]: livello 3 → 4».
+ */
 import { destinazione, motivo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 

@@ -1,6 +1,7 @@
-// GIOCO: dove stanno in una nota i valori del regolamento. Un posto solo per ogni valore.
-// Di solito sotto `gioco.<id>`. Se il tipo è anche uno statblock di Atlas, fra le proprietà della nota:
-// Atlas legge solo quelle, e una seconda copia finirebbe per dire il contrario della prima.
+/**
+ * @file Posizione dei valori del regolamento in una nota: `gioco.<id>`, oppure le proprietà della nota per gli
+ * statblock, che Atlas legge solo in quella forma.
+ */
 import { destinazione, type Modulo } from "./modello";
 import { oggetto, pieno, testo, type Dati } from "./valori";
 

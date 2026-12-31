@@ -1,4 +1,4 @@
-// AVVENTURE: quale si gioca, che cosa ne fa parte, e come si chiude.
+/** @file Gestione delle avventure: selezione, contenuto e conclusione. */
 import { aChePunto, CHIUSE, FINITE, nomeDaFrase } from "../cuore/avventure";
 import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { numero, testo } from "../cuore/valori";

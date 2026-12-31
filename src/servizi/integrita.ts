@@ -1,5 +1,7 @@
-// INTEGRITÀ: impostazioni e note che tornano rovinate, o doppie, da un altro dispositivo. Prima di scrivere si mette sempre
-// da parte quello che c'era, in `_gdr/copie`.
+/**
+ * @file Ripristino di impostazioni e note danneggiate o duplicate dalla sincronizzazione. Una copia di sicurezza è
+ * salvata in `_gdr/copie` prima di ogni scrittura.
+ */
 import { Notice, type TFile } from "obsidian";
 import { leggiGioco } from "../cuore/gioco";
 import { correggi, guasto, originaleDi, scegliVersione, type Guasto } from "../cuore/integrita";

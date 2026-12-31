@@ -1,4 +1,4 @@
-// TEMA: l'aspetto di tutto il vault, e se è chiaro o scuro. Si vede subito, dietro la finestra.
+/** @file Finestra di selezione del tema. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

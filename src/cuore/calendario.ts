@@ -1,4 +1,4 @@
-// CALENDARIO del mondo: date scritte a parole, contate in giorni. Un giorno è un numero intero.
+/** @file Calendario del mondo: conversione tra date testuali e numero intero di giorni. */
 import { stringify } from "yaml";
 import { leggiCorpo } from "./blocchi";
 import { piano } from "./catalogo";

@@ -1,3 +1,4 @@
+/** @file Stato della mappa attiva in Atlas. */
 import type { TFile } from "obsidian";
 import { useEffect, useState } from "preact/hooks";
 import { eImmagine } from "../cuore/modello";

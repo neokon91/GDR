@@ -1,5 +1,6 @@
-// GRADI: quanto bene riesce un tiro. Ogni gioco ha i suoi: fasce del totale, metà e un quinto del valore, numero di successi,
-// distanza dalla difficoltà. Li scrive il modulo, sotto `gradi`; qui si leggono e si confrontano coi dadi usciti.
+/**
+ * @file Gradi di riuscita di un tiro (fasce, frazioni del valore, successi, margine), definiti dal modulo in `gradi`.
+ */
 import type { Tiro } from "./dadi";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 

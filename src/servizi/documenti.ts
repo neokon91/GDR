@@ -1,4 +1,4 @@
-// DOCUMENTI: il foglio di una nota, coi suoi caratteri. Dice che cosa ci va scritto, e lo prepara per stamparlo.
+/** @file Preparazione e stampa dei documenti di gioco. */
 import { Notice } from "obsidian";
 import { foglio, paginaFoglio, aspetto } from "../cuore/foglio";
 import { nomeFile } from "../cuore/modello";

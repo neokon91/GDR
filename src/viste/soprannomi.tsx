@@ -1,4 +1,4 @@
-// SOPRANNOMI: gli altri nomi di una nota. Obsidian li tiene in `aliases`, e tutta la ricerca li conosce già.
+/** @file Gestione dei soprannomi, conservati nella proprietà `aliases`. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";

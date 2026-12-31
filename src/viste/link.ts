@@ -1,3 +1,4 @@
+/** @file Completamento automatico dei collegamenti `[[…]]` nei campi. */
 import { AbstractInputSuggest } from "obsidian";
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";

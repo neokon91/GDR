@@ -1,5 +1,7 @@
-// Costruisce il vault vuoto in `dist/vault/`: il plugin, e Atlas VTT a versione fissata.
-// Una cartella già aperta con Obsidian non perde niente: si riscrivono solo i file del progetto.
+/**
+ * @file Compila il plugin e genera il vault in `dist/vault`, con Atlas VTT alla versione fissata. In una cartella già
+ * in uso sono riscritti solo i file del progetto.
+ */
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

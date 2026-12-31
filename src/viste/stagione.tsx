@@ -1,4 +1,4 @@
-// UNA STAGIONE PASSA: com'è andata nei posti e nelle casate, e chi i giocanti hanno trascurato. Ogni riga si accetta o si lascia.
+/** @file Eventi stagionali e relazioni trascurate. */
 import { useState } from "preact/hooks";
 import { gradino, leggiRighe } from "../cuore/meccaniche";
 import { annata, inFamiglia } from "../cuore/stagione";

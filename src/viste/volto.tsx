@@ -1,3 +1,4 @@
+/** @file Ritratto o iniziali di un personaggio. */
 import { useEffect, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import type Nucleo from "../main";

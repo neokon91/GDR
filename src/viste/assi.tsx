@@ -1,3 +1,4 @@
+/** @file Selettori degli assi e profilo di una nota. */
 import { useState } from "preact/hooks";
 import { cheCose, perGenere, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { testo, type Dati } from "../cuore/valori";

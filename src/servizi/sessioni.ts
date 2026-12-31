@@ -1,4 +1,4 @@
-// SESSIONI: prepararne una nuova, e ricordare quale fase era aperta.
+/** @file Gestione delle sessioni: creazione, preparazione, proposte e appunti. */
 import type { IdTipo } from "../cuore/entita";
 import { stringify } from "yaml";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";

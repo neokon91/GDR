@@ -1,4 +1,4 @@
-// DADI: `2d6+3`, `4d6kh3` (tieni i 3 più alti), `2d20kl1`, `5d6s6` (conta i 6), somme di più gruppi.
+/** @file Analisi e calcolo delle formule di dado: `2d6+3`, `4d6kh3`, `2d20kl1`, `5d6s6` e loro somme. */
 export type Dado = { facce: number; valore: number; tenuto: boolean };
 export type Tiro = { formula: string; totale: number; dadi: Dado[]; bonus: number };
 

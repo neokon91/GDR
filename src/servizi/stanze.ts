@@ -1,4 +1,4 @@
-// STANZE: l'elenco dentro la nota di un luogo, e il passaggio da voce dell'elenco a luogo vero.
+/** @file Gestione delle stanze di un luogo e loro conversione in note. */
 import { Notice, type TFile } from "obsidian";
 import { aggiungi, bloccoSano, corpoBlocco } from "../cuore/blocchi";
 import { conStanzeScritte, notaDellaScena, nuove, stanzeDiAtlas } from "../cuore/pianta";

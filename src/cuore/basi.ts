@@ -1,4 +1,4 @@
-// BASI: le tabelle di Obsidian per sfogliare il mondo, una vista per tipo. Le colonne vengono dalla scheda del tipo.
+/** @file Generazione delle basi di Obsidian per consultare il mondo, con una vista per tipo di nota. */
 import { stringify } from "yaml";
 import { aParte, type Modello, type Tipo } from "./modello";
 

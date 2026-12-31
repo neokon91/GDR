@@ -1,4 +1,4 @@
-// GRAFO: dove stanno le note nella mappa delle relazioni. Sempre lo stesso disegno per lo stesso mondo: niente è a caso.
+/** @file Disposizione delle note nella mappa dei rapporti. Il risultato è deterministico. */
 export type Tono = "ostile" | "amico" | "";
 /** `visto`: come si chiama il rapporto letto da ognuno dei due, «genitore di» o «figlio di». */
 export type Arco = { a: string; b: string; tono: Tono; nomi: string[]; visto?: Record<string, string> };

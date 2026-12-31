@@ -1,4 +1,4 @@
-// ANNULLA: le ultime modifiche fatte dalle schede. Obsidian annulla solo quello che si scrive nell'editor.
+/** @file Annullamento delle modifiche eseguite dalle schede, non coperte dalla cronologia dell'editor. */
 import { Notice, type TFile } from "obsidian";
 import { differenze, torna, type Differenza } from "../cuore/differenze";
 import type { Dati } from "../cuore/valori";

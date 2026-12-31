@@ -1,3 +1,4 @@
+/** @file Assegnazione delle ricompense a fine sessione. */
 import { useEffect, useState } from "preact/hooks";
 import { conMigliaia } from "../cuore/cassa";
 import { lista, numero, testo, type Dati } from "../cuore/valori";

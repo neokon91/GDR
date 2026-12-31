@@ -1,5 +1,7 @@
-// LEGGERE UNA MAPPA di Azgaar's Fantasy Map Generator: il salvataggio `.map`, o l'esportazione JSON. Del file si prende quello
-// che serve a un mondo; un pezzo che manca o è rotto lascia vuoto il suo posto, e il resto si legge lo stesso.
+/**
+ * @file Lettura dei file di Azgaar's Fantasy Map Generator, `.map` o JSON. Le sezioni mancanti o non valide sono
+ * ignorate senza interrompere la lettura.
+ */
 import { lista, numero, oggetto, testo, type Dati } from "../valori";
 import { celle, type Celle, type Punto } from "./celle";
 

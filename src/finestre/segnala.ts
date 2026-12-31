@@ -1,3 +1,4 @@
+/** @file Finestra di anteprima dei dati tecnici inclusi in una segnalazione. */
 import { apiVersion, Modal, Notice, Platform } from "obsidian";
 import { errori, indirizzo, tecnici } from "../cuore/segnalazione";
 import type Nucleo from "../main";

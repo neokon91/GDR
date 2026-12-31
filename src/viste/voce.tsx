@@ -1,4 +1,4 @@
-// LA VOCE: la pagina di un'enciclopedia. Sopra l'essenziale, in mezzo il testo di chi scrive, sotto tutto il resto.
+/** @file Domande iniziali, suggerimenti e creazione di note collegate. */
 import { RigaMancanti } from "./manca";
 import { useLayoutEffect, useRef, useState, useEffect } from "preact/hooks";
 import type { ComponentChildren } from "preact";

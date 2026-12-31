@@ -1,3 +1,4 @@
+/** @file Componenti e hook condivisi. */
 import { Component, getLinkpath, MarkdownRenderer, Menu, setIcon } from "obsidian";
 import { createContext, type ComponentChildren } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";

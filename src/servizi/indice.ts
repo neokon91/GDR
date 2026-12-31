@@ -1,5 +1,7 @@
-// INDICE: il mondo letto dalla cache di Obsidian. Niente plugin di query: note per tipo, legami nei
-// due versi, citazioni senza relazione, nomi scritti fra [[ ]] che non hanno ancora una nota.
+/**
+ * @file Indice del mondo ricavato dalla cache di Obsidian: note per tipo, relazioni in entrambe le direzioni,
+ * citazioni e nomi privi di nota.
+ */
 import type { App, TFile } from "obsidian";
 import {
   campoFrase,

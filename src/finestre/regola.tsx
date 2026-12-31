@@ -1,3 +1,4 @@
+/** @file Finestra di definizione di una regola aggiuntiva. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

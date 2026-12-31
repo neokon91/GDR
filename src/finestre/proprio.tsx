@@ -1,3 +1,4 @@
+/** @file Finestra di creazione e modifica di un contenuto personalizzato. */
 import { Modal, Notice, type TFile } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

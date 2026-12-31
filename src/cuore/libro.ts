@@ -1,4 +1,4 @@
-// IL LIBRO DEL MONDO: tutto quello che è scritto, impaginato per la stampa o per un PDF. Puro: nessuna lettura qui dentro.
+/** @file Impaginazione del mondo in un unico documento per stampa o PDF. */
 import { ancora, esc, html, type Momento } from "./sito";
 import { senzaLink } from "./modello";
 

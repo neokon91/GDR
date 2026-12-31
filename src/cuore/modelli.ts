@@ -1,5 +1,4 @@
-// MODELLI Handlebars: producono MARKDOWN, mai HTML né codice.
-// Un modello può averlo scritto l'utente: si controlla quando si legge il modulo, non mentre si gioca.
+/** @file Modelli Handlebars, con output esclusivamente Markdown. La validazione avviene al caricamento del modulo. */
 import Handlebars from "handlebars";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 

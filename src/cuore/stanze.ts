@@ -1,4 +1,4 @@
-// STANZE: le parti di un luogo, elencate nella sua nota. Una stanza che conta diventa un luogo a sé.
+/** @file Stanze di un luogo, elencate nella sua nota. */
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 /** `nome` può essere un `[[link]]`: allora quello che si vede e si nasconde sta in quella nota. */

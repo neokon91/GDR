@@ -1,3 +1,4 @@
+/** @file Vista Home. */
 import { FinestraGenera } from "../finestre/genera";
 import { FinestraLibro } from "../finestre/libro";
 import { FinestraGiocatori } from "../finestre/giocatori";

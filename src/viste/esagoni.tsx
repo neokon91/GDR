@@ -1,4 +1,4 @@
-// LA MAPPA A ESAGONI: nella nota della regione si prepara, al tavolo si percorre. Lo stesso disegno nei due posti.
+/** @file Mappa a esagoni, per la preparazione e per il gioco. */
 import { Notice } from "obsidian";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {

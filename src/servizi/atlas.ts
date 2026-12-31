@@ -1,6 +1,7 @@
-// ATLAS VTT: il tavolo. Mappe, token, nebbia, suoni e finestra dei giocatori li fa lui; qui c'è solo il ponte.
-// Si usa la sua API pubblica (`plugin.api`), mai il suo interno. Finché la versione maggiore è 0 può cambiare:
-// ogni pezzo si controlla prima di usarlo, e senza Atlas (sul telefono non c'è) tutto il resto funziona.
+/**
+ * @file Integrazione con Atlas VTT tramite la sua API pubblica (`plugin.api`). Ogni funzione è verificata prima
+ * dell'uso; in assenza di Atlas il plugin rimane operativo.
+ */
 import { Notice, TFile, type App } from "obsidian";
 import { ricorda } from "../cuore/segnalazione";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";

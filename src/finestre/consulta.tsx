@@ -1,3 +1,4 @@
+/** @file Finestra di consultazione del catalogo, anche per la selezione di una voce. */
 import { AlleCarte } from "../viste/carta";
 import { Modal } from "obsidian";
 import { render } from "preact";

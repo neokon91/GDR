@@ -1,4 +1,4 @@
-// DICERIA: la voce che porta a una missione, da correggere prima di metterla in giro, e chi la racconta.
+/** @file Finestra di creazione di una diceria collegata a una missione. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
@@ -52,7 +52,7 @@ function Diceria({ p, nota, chiudi }: { p: Nucleo; nota: Nota; chiudi: () => voi
         </button>
       )}
       <label>
-        Chi la racconta
+        Chi la racconta{" "}
         <select class="dropdown" value={chi} onChange={(e) => setChi(e.currentTarget.value)}>
           <option value="">nessuno in particolare</option>
           {bocche.map((n) => (

@@ -1,3 +1,4 @@
+/** @file Mappa dei rapporti tra fazioni e personaggi. */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { curva, disponi, piuLegate, rapportoDi, RAPPORTI, unisci, type Arco, type Rapporto } from "../cuore/grafo";
 import { nomeDa } from "../cuore/modello";
@@ -178,6 +179,7 @@ export function Rete({ p }: { p: Nucleo }) {
           <label>
             <input
               type="checkbox"
+              class="gdr-levetta"
               checked={soloFazioni}
               onChange={(e) => (setSoloFazioni(e.currentTarget.checked), setCentro(""))}
             />{" "}

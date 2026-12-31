@@ -1,4 +1,4 @@
-// EQUIPAGGIAMENTO: gli oggetti che un personaggio possiede sono note sue, e valgono come le voci del catalogo.
+/** @file Oggetti posseduti da un personaggio, trattati come voci del catalogo. */
 import type { Voce } from "../cuore/catalogo";
 import { caCon } from "../cuore/progressione";
 import { testo } from "../cuore/valori";

@@ -1,3 +1,4 @@
+/** @file Preparazione di uno scontro. */
 import { azioniDi } from "../cuore/azioni";
 import { FinestraAzioni } from "../finestre/azioni";
 import type Nucleo from "../main";

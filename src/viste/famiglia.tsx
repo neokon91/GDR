@@ -1,3 +1,4 @@
+/** @file Albero genealogico. */
 import { useEffect, useRef } from "preact/hooks";
 import { albero, stendi } from "../cuore/famiglia";
 import { testo } from "../cuore/valori";

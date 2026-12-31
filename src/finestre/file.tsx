@@ -1,3 +1,4 @@
+/** @file Editor dei file di configurazione in `_gdr/`, con validazione durante la scrittura. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";

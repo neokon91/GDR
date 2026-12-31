@@ -1,3 +1,4 @@
+/** @file Schema delle dipendenze tra missioni. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { righeDi, type Sorte } from "../cuore/diramazioni";
 import { leggibile } from "../cuore/modello";

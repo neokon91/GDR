@@ -1,3 +1,7 @@
+/**
+ * @file Controlli di modifica dei campi: testo, numero, menu, scelta multipla e interruttore. Il salvataggio è
+ * automatico.
+ */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { leggibile, type Campo } from "../cuore/modello";
 import { lista, numero, testo } from "../cuore/valori";

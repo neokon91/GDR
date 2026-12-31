@@ -1,4 +1,4 @@
-// CHE TEMPO FA dove sta il gruppo. Il clima è quello del posto, o del più vicino che lo contiene e lo dice.
+/** @file Condizioni meteorologiche nella posizione del gruppo. */
 import { annata } from "../cuore/calendario";
 import { dici, effetti, EFFETTI, leggiClima, meteo, type Tempo } from "../cuore/meteo";
 import { testo } from "../cuore/valori";

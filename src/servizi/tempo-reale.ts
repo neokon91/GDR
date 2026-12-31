@@ -1,4 +1,4 @@
-// CONTI ALLA ROVESCIA: stanno nelle impostazioni del plugin, non nelle note: finita la serata non servono più.
+/** @file Conti alla rovescia in tempo reale, conservati nelle impostazioni del plugin. */
 import { Notice } from "obsidian";
 import { pausa, quantoResta, type Rovescia } from "../cuore/conto-alla-rovescia";
 import type Nucleo from "../main";

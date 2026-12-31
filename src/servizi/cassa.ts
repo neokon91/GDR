@@ -1,4 +1,4 @@
-// La cassa del gruppo sta nella campagna che si gioca; finché ce n'è una sola, nella nota del mondo.
+/** @file Gestione della cassa del gruppo, nella nota della campagna o del mondo. */
 import { leggiMovimento, saldo, scriviMovimento, type Movimento, type Somma } from "../cuore/cassa";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";

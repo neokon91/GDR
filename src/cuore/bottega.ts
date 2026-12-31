@@ -1,4 +1,4 @@
-// BOTTEGA: che cosa c'è in vendita e a quanto, una riga l'uno nella nota del posto: «3 × Pozione di guarigione, 50 mo».
+/** @file Merce in vendita, una riga per articolo: «3 × Pozione di guarigione, 50 mo». */
 import { conta, togliArticolo } from "./bottino";
 import { conMigliaia, moneta, type Somma } from "./cassa";
 import { piano, type Voce } from "./catalogo";

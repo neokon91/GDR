@@ -1,4 +1,4 @@
-// CONTENUTI: le raccolte in `_gdr/contenuti`, da consultare e da portare nel mondo.
+/** @file Gestione delle raccolte in `_gdr/contenuti` e dei contenuti personalizzati. */
 import { Notice, type TFile } from "obsidian";
 import { alPlurale, leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
 import { nomeFile } from "../cuore/modello";

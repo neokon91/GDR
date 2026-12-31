@@ -1,4 +1,7 @@
-// CONFIGURAZIONE: i tipi di nota, i giochi e i pacchetti; quelli di serie, e sopra quelli dell'utente in `_gdr/`.
+/**
+ * @file Caricamento della configurazione: modello, moduli e pacchetti predefiniti, con le estensioni dell'utente in
+ * `_gdr/`.
+ */
 import { Notice } from "obsidian";
 import { parse } from "yaml";
 import BILANCIO from "../../dati/aggiunte/bilancio.yaml";

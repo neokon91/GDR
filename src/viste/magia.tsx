@@ -1,3 +1,4 @@
+/** @file Pannello degli incantesimi. */
 import { conSegno } from "../cuore/giocante";
 import { numero, oggetto, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";

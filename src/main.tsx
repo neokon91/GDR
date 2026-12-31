@@ -1,5 +1,7 @@
-// GDR NUCLEO: mondo, relazioni e sessioni. Nessun regolamento: il gioco è un modulo YAML.
-// Qui si accende il plugin e si mettono insieme i pezzi; il lavoro lo fanno i servizi.
+/**
+ * @file Punto di ingresso del plugin: registrazione di viste, blocchi, comandi ed eventi, e composizione dei servizi.
+ * I regolamenti sono definiti nei moduli YAML.
+ */
 import {
   type Editor,
   MarkdownRenderChild,

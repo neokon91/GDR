@@ -1,6 +1,7 @@
-// MOSSE: propone che cosa hanno fatto le fazioni, e applica solo quello che chi conduce conferma.
+/** @file Proposta delle mosse delle fazioni e applicazione di quelle confermate. */
+import { aggiungi } from "../cuore/blocchi";
 import { leggiRighe, ricorda, scriviRiga } from "../cuore/meccaniche";
-import { mosse, muovi, scegliMossa, TOTALI, type Mossa } from "../cuore/mosse";
+import { mosse, muovi, racconta, scegliMossa, TOTALI, type Mossa } from "../cuore/mosse";
 import { lista, numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
@@ -48,8 +49,8 @@ export class Mosse {
       return mossa ? [{ path: n.file.path, mossa }] : [];
     });
   }
-  /** Scrive nelle note le mosse confermate. Torna le righe per gli appunti della sessione. */
-  async conferma(quali: Proposta[]): Promise<string[]> {
+  /** Scrive nelle note le mosse confermate, e una riga per ognuna negli appunti della sessione. Si annulla tutto insieme. */
+  async conferma(quali: Proposta[], sessione: string, titolo: string): Promise<void> {
     const righe: string[] = [],
       quando = this.p.tempo.adesso();
     await this.p.annulla.insieme(async () => {
@@ -58,6 +59,7 @@ export class Mosse {
         if (!n) continue;
         const bersaglio = m.chi ? this.p.indice.nota(m.chi) : n;
         if (!bersaglio) continue;
+        let detto = m.testo;
         await this.p.note.cambiaFm(bersaglio.file, (fm) => {
           if (m.che === "consolida") {
             fm.tenuta = "salda";
@@ -66,14 +68,18 @@ export class Mosse {
           fm.progetti = leggiRighe(fm.progetti, TOTALI).map((r) => {
             if (r.testo !== m.obiettivo || r.fatta) return scriviRiga(r);
             const dopo = muovi(r, m.passi);
+            detto = racconta(m, r);
             if (dopo.fatta) ricorda(fm, quando, `obiettivo raggiunto, ${r.testo}`);
             else if (m.chi) ricorda(fm, quando, `${r.testo}, ostacolato da [[${n.nome}]]`);
             return scriviRiga(dopo);
           });
         });
-        righe.push(`[[${n.nome}]]: ${m.testo}.`);
+        righe.push(`[[${n.nome}]]: ${detto}.`);
       }
+      if (righe.length)
+        await this.p.note.cambiaBlocco(sessione, "sessione", (d) =>
+          aggiungi(d, "note", [titolo, ...righe].filter(Boolean).join("\n\n")),
+        );
     });
-    return righe;
   }
 }

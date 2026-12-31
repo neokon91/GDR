@@ -1,4 +1,4 @@
-// VOCABOLARIO: le parole inventate per le lingue del mondo, e dove compaiono in un testo.
+/** @file Vocaboli delle lingue del mondo e loro individuazione in un testo. */
 export type Vocabolario = Map<string, string>;
 
 /** `seth = mare`: la parola e che cosa vuol dire. */

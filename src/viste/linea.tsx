@@ -1,3 +1,4 @@
+/** @file Linea del tempo grafica. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { leggiData } from "../cuore/calendario";
 import { incorsia, scala } from "../cuore/linea";

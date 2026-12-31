@@ -1,4 +1,4 @@
-// CHE COSA NE SEGUE: quando qualcosa finisce o un segreto viene fuori, a chi importa. Si propone, non si scrive da sé.
+/** @file Proposte derivate dalla fine di un elemento o dalla scoperta di un segreto. */
 import { useState } from "preact/hooks";
 import { finitoDavvero, frase, peso } from "../cuore/conseguenze";
 import { INDIZI } from "../cuore/meccaniche";

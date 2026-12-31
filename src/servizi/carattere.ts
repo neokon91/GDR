@@ -1,5 +1,7 @@
-// IL CARATTERE di un personaggio e GLI SPUNTI per le altre note. Le voci pronte stanno in `dati/carattere.yaml` e
-// `dati/spunti.yaml`; una nota Tabella con lo stesso nome prende il loro posto, così ogni mondo può avere le sue.
+/**
+ * @file Suggerimenti per i campi delle schede, da `dati/carattere.yaml` e `dati/spunti.yaml`. Una nota Tabella con lo
+ * stesso nome sostituisce l'elenco predefinito.
+ */
 import { parse } from "yaml";
 import CARATTERE from "../../dati/carattere.yaml";
 import { riempi } from "../cuore/articoli";

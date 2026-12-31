@@ -1,5 +1,7 @@
-// RINOMINA: i `[[link]]` che Obsidian non aggiorna. Lui segue quelli nella prosa e le proprietà che sono solo un link;
-// restano indietro quelli dentro una frase («corrompe il guardiano di [[Aster]]») e quelli nei nostri blocchi.
+/**
+ * @file Aggiornamento dei collegamenti non gestiti da Obsidian alla ridenominazione di una nota: quelli contenuti in
+ * frasi delle proprietà e nei blocchi `gdr-…`.
+ */
 import { parseDocument, visit } from "yaml";
 
 /** Dove porta adesso un link; null se va lasciato com'è. */

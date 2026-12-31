@@ -1,5 +1,7 @@
-// ATTIVITÀ: che cosa si tira quando si lancia un incantesimo, e le risorse che si spendono e tornano riposando. Come in
-// Foundry, quello che una cosa fa sta con la cosa; quello che se n'è già speso sta con chi la usa.
+/**
+ * @file Attività degli incantesimi e risorse a consumo con recupero al riposo. La definizione appartiene alla voce, il
+ * consumo al personaggio.
+ */
 import type { Voce } from "./catalogo";
 import { modificatore } from "./giocante";
 import { classeDi, livelloDi } from "./progressione";

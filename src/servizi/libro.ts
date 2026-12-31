@@ -1,4 +1,4 @@
-// IL LIBRO DEL MONDO: raccoglie le note da impaginare, per chi conduce o per i giocatori.
+/** @file Raccolta delle note per il libro del mondo. */
 import { Notice } from "obsidian";
 import { libro, prosa, type Capitolo, type VoceLibro } from "../cuore/libro";
 import { leggibile, nomeFile, type Tipo } from "../cuore/modello";

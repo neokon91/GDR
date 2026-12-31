@@ -1,4 +1,4 @@
-// TRAMA: da una scena a un'altra ci si arriva con un indizio, o per una via. Qui si vede dove il gruppo può fermarsi.
+/** @file Analisi dei collegamenti tra le scene e individuazione di quelle irraggiungibili. */
 /** Una scena, o una missione che non ne ha di scritte. */
 export type Nodo = {
   id: string;

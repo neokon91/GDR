@@ -1,4 +1,4 @@
-// CONFLITTO: la nota e la sua copia, una accanto all'altra. Si prende dalla copia quello che serve, poi si scarta.
+/** @file Finestra di confronto tra una nota e la sua copia in conflitto. */
 import { Modal, Notice } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";

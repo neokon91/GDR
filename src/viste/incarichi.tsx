@@ -1,3 +1,4 @@
+/** @file Modifica dello stato delle missioni durante la sessione. */
 import { leggibile } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";

@@ -10,7 +10,8 @@
   align-items: center;
   gap: var(--size-4-1);
   margin: 0;
-  padding: 0;
+  padding: 0 0 var(--size-4-1);
+  border-bottom: var(--gdr-riga-titolo);
   font-size: var(--font-ui-medium);
 }
 
@@ -308,11 +309,13 @@
 .gdr-dedicata {
   display: flex;
   flex-direction: column;
-  gap: var(--size-4-4);
+  gap: var(--size-4-6);
 }
 .gdr .gdr-dedicata > section > h3 {
-  margin: 0 0 var(--size-4-1);
-  padding: 0;
+  margin: 0 0 var(--size-4-2);
+  padding: 0 0 var(--size-4-1);
+  border-bottom: var(--gdr-riga-titolo);
+  color: var(--text-normal);
   font-size: var(--font-ui-medium);
 }
 .gdr-scheda > .gdr-schede + div h3:first-child {

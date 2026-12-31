@@ -1,3 +1,4 @@
+/** @file Anteprima dei documenti di gioco. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { aspetto, FOGLI, STILE_FOGLIO, type Aspetto } from "../cuore/foglio";
 import { testo } from "../cuore/valori";

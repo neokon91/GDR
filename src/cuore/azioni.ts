@@ -1,5 +1,7 @@
-// AZIONI: che cosa si tira per un'azione, letto dal suo testo. Vale per il catalogo e per i mostri scritti a mano: la forma
-// («Tiro per colpire: +7», «CD 13», «11 (2d6 + 4) danni taglienti») è quella dei manuali.
+/**
+ * @file Estrazione dei tiri dal testo di un'azione, nella forma usata dai manuali: «Tiro per colpire: +7», «CD 13»,
+ * «11 (2d6 + 4) danni taglienti».
+ */
 import { lista, oggetto, testo, type Dati } from "./valori";
 
 export type Azione = {

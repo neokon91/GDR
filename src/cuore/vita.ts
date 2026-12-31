@@ -1,4 +1,4 @@
-// VITA: quando qualcuno o qualcosa comincia e finisce, quanti anni ha, e quali date non possono stare insieme.
+/** @file Durata di persone ed elementi: età, periodo di esistenza e coerenza tra le date. */
 import { leggiData, type Calendario, type Data } from "./calendario";
 import { numero, testo, type Dati } from "./valori";
 

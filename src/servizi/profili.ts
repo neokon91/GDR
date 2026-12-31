@@ -1,5 +1,4 @@
-// PROFILI: i tag delle etichette, uno per ogni nome che gli assi di una nota si sono guadagnati. Servono alla ricerca, al
-// grafo e alle tabelle di Obsidian. Il ramo `profilo/` è del plugin; gli altri tag sono di chi scrive.
+/** @file Tag `profilo/…` ricavati dalle etichette. Gli altri tag non vengono modificati. */
 import type { TFile } from "obsidian";
 import { conTag, etichette, type Etichetta } from "../cuore/profilo";
 import { cheCose, riguarda } from "../cuore/modello";

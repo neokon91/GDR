@@ -1,4 +1,7 @@
-// ASSI: scale da 1 a 5 fra due poli opposti. Nella nota c'è il numero; che cosa vuol dire lo dice il modello.
+/**
+ * @file Assi: scale da 1 a 5 tra due poli. La nota contiene il valore numerico; le descrizioni sono definite nel
+ * modello.
+ */
 import type { Campo } from "./modello";
 import { numero, type Dati } from "./valori";
 

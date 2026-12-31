@@ -1,3 +1,4 @@
+/** @file Contenimento degli errori di rendering a livello di singolo componente. */
 import { Component, type ComponentChildren } from "preact";
 import { ricorda } from "../cuore/segnalazione";
 

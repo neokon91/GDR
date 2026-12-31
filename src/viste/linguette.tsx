@@ -1,3 +1,4 @@
+/** @file Navigazione a schede, accessibile da tastiera. */
 type Voce = { chiave: string; nome: string; quante?: number };
 /** Schede interne: ci si entra con Tab, ci si muove con le frecce. Il numero dice quanto c'è già scritto dentro. */
 export function Linguette({ voci, aperta, apri }: { voci: Voce[]; aperta: string; apri: (chiave: string) => void }) {

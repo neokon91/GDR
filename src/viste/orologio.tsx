@@ -1,3 +1,4 @@
+/** @file Orologi a segmenti. */
 import { useState } from "preact/hooks";
 import { compiuto, inCorso, MASSIMO, prossimo, type Orologio } from "../cuore/tempo";
 import { campoLibero } from "../cuore/modello";

@@ -1,4 +1,4 @@
-// TEMPO: orologi che avanzano e che cosa succede quando i giorni passano. Decide, non scrive.
+/** @file Orologi ed effetti del passaggio del tempo. Calcolo puro, senza scritture. */
 import { festa, leggiData, scriviData, type Calendario, type Data } from "./calendario";
 import { inCorsoOra, leggiRighe, scriviRiga } from "./meccaniche";
 import { lista, numero, testo, type Dati, perNome } from "./valori";

@@ -1,4 +1,4 @@
-// SITO DEI GIOCATORI: raccoglie le note svelate e scrive la pagina. Che cosa può uscire lo decide `cuore/sito`.
+/** @file Generazione del sito dei giocatori. I criteri di pubblicazione sono definiti in `cuore/sito.ts`. */
 import { lista, numero, perNome, testo } from "../cuore/valori";
 import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
@@ -81,7 +81,9 @@ export class Sito {
     }
     const avviso = new Notice(
       createFragment((x) => {
-        x.appendText(`Aggiunto a «${TITOLO_SEZIONE}». La nota non è ancora pubblicata. `);
+        x.appendText(
+          `Aggiunto a «${TITOLO_SEZIONE}». La nota non è ancora pubblicata: pubblicandola, i giocatori ne vedono anche i campi non riservati. `,
+        );
         x.createEl("button", { text: "Pubblica la nota" }).onclick = () => {
           avviso.hide();
           void campagne.segna(n, "svelata", true);

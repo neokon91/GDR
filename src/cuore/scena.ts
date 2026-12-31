@@ -1,4 +1,4 @@
-// SCENA: che cosa dice una mappa di Atlas di chi ci sta sopra. Il file si legge e basta: a scriverlo è Atlas.
+/** @file Lettura in sola consultazione delle scene di Atlas. */
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Pedina = {

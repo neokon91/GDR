@@ -1,3 +1,4 @@
+/** @file Sezione della scheda relativa al regolamento. */
 import type { TFile } from "obsidian";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { conDadi } from "../cuore/catalogo";

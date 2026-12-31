@@ -1,4 +1,4 @@
-// FIUMI E STRADE degli esagoni: linee da un esagono al vicino. Qui nascono, si uniscono e si seguono.
+/** @file Fiumi e strade delle mappe a esagoni: tracciato, unione e attraversamento. */
 import { caso, cE, ore, percorso, posto, terrenoDi, vicini, type Esagoni, type Passo } from "./esagoni";
 
 type Griglia = Pick<Esagoni, "colonne" | "righe" | "terreno">;

@@ -1,5 +1,7 @@
-// INTERFACCIA: «Modalità app». La barra laterale diventa il menu del mondo e gli strumenti di Obsidian che qui non servono
-// si nascondono. Non si disattiva né si sposta niente: si torna indietro da un interruttore, e i comandi restano tutti.
+/**
+ * @file Modalità app: menu del mondo nella barra laterale e riduzione dell'interfaccia di Obsidian. Nessuna funzione
+ * viene disattivata.
+ */
 import { Platform, type WorkspaceLeaf } from "obsidian";
 import { conTema } from "../cuore/temi";
 import type Nucleo from "../main";

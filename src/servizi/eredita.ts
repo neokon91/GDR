@@ -1,4 +1,4 @@
-// EREDITÀ: quello che una nota ha per il posto e la gente da cui viene. Non si copia: si legge dalla nota che lo dice.
+/** @file Valori ereditati da luogo, popolo e cultura. Sono letti dalla nota di origine e mai copiati. */
 import { leggibile } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";

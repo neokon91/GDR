@@ -1,4 +1,4 @@
-// Le regole aggiuntive: si accendono in campagna, si segnano al tavolo e sulla scheda di chi gioca.
+/** @file Regole aggiuntive nella campagna, in sessione e nella scheda del personaggio. */
 import { useState } from "preact/hooks";
 import { stato, type Traccia } from "../cuore/aggiunte";
 import { aggiungi } from "../cuore/blocchi";

@@ -1,4 +1,4 @@
-// VOCABOLI: le parole delle lingue del mondo si riconoscono nel testo delle note, e dicono che cosa significano.
+/** @file Evidenziazione dei vocaboli delle lingue del mondo nell'editor e in lettura. */
 import { RangeSetBuilder } from "@codemirror/state";
 import { Decoration, ViewPlugin, type DecorationSet, type EditorView, type ViewUpdate } from "@codemirror/view";
 import { Notice, Platform } from "obsidian";

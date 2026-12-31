@@ -1,3 +1,4 @@
+/** @file Selettore della campagna attiva. */
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

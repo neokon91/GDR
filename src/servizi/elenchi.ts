@@ -1,5 +1,4 @@
-// ELENCHI: le note che rispondono a un filtro. Lo stesso filtro sta nella gestione del mondo, fra quelli salvati, o in un
-// blocco `gdr-elenco` dentro una nota.
+/** @file Esecuzione dei filtri, salvataggio e inserimento nelle note. */
 import { Notice, type TFile } from "obsidian";
 import { stringify } from "yaml";
 import {

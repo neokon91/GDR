@@ -1,4 +1,4 @@
-// RIEPILOGO: una sessione su carta, per chi conduce. Puro: riceve tutto già letto, e torna una pagina da stampare.
+/** @file Impaginazione del riepilogo di sessione per il master. */
 import { reazione, teoria } from "./meccaniche";
 import { senzaLink } from "./modello";
 import { esc, html } from "./sito";

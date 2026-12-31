@@ -1,7 +1,8 @@
-// AGGANCI: dal mondo alla scheda del gioco. Il mondo non sa di nessun gioco; ogni modulo dice, sotto `agganci`, che cosa
-// prende seguendo le relazioni. Quello scritto a mano vince sempre: gli agganci riempiono i vuoti e dicono da dove viene.
-// Uno statblock tiene i valori fra le proprietà, perché Atlas legge solo quelle: allora una riga (`segno`) ricorda quali
-// sono arrivati da fuori, così si aggiornano con la loro fonte e non si confondono con quelli scritti a mano.
+/**
+ * @file Propagazione dei valori dal mondo alla scheda di gioco. Ogni modulo dichiara in `agganci` i valori ricavati
+ * dalle relazioni. I valori inseriti manualmente hanno la precedenza. Negli statblock, i cui valori sono proprietà
+ * della nota lette da Atlas, la proprietà `segno` registra quelli derivati, che restano aggiornabili.
+ */
 import { rendiCompleto } from "./modelli";
 import type { Aggancio, Campo, Modulo } from "./modello";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";

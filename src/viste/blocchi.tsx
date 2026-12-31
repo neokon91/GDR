@@ -1,3 +1,4 @@
+/** @file Associazione tra i blocchi `gdr-…` e i componenti che li visualizzano. */
 import type { ComponentChild } from "preact";
 import { leggiCorpo } from "../cuore/blocchi";
 import type { Dati } from "../cuore/valori";

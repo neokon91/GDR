@@ -1,4 +1,4 @@
-// DICERIE: come si viene a sapere di una missione, e da chi. Diventa un indizio che porta lì.
+/** @file Creazione di una diceria a partire da una missione, con la scelta di chi la racconta. */
 import { parse } from "yaml";
 import { Notice } from "obsidian";
 import DICERIE from "../../dati/dicerie.yaml";

@@ -1,3 +1,4 @@
+/** @file Pannello della sessione sovrapposto alla mappa di Atlas. */
 import { Tratti } from "./profilo";
 import { render } from "preact";
 import { useState } from "preact/hooks";

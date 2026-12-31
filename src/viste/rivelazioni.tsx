@@ -1,3 +1,4 @@
+/** @file Rivelazioni e relativi indizi. */
 import { INDIZI } from "../cuore/meccaniche";
 import type { Campo } from "../cuore/modello";
 import { ScegliNota } from "../finestre/scegli";

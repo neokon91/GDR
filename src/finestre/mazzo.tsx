@@ -1,3 +1,4 @@
+/** @file Finestra di gestione delle carte da stampare. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import type Nucleo from "../main";

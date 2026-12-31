@@ -1,6 +1,7 @@
-// SITO DEI GIOCATORI: una pagina HTML sola, da mandare o pubblicare. Puro: nessuna lettura qui dentro.
-// Regola: si pubblica solo ciò che il DM ha svelato. Una nota entra se ha `svelata: true`; del suo
-// testo entra solo la sezione «Per i giocatori»; i campi segreti e i legami non svelabili mai.
+/**
+ * @file Sito dei giocatori in un'unica pagina HTML. Una nota è inclusa solo con `svelata: true`; del testo è
+ * pubblicata la sola sezione «Per i giocatori». Campi segreti e relazioni non svelabili sono sempre esclusi.
+ */
 import { STILE_FOGLIO } from "./foglio";
 import { carta, STILE_CARTA, type Carta } from "./carta";
 import { nomeFile, senzaLink } from "./modello";

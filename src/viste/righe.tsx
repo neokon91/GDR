@@ -1,3 +1,4 @@
+/** @file Elenchi spuntabili e a progressione. */
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { compiuti, leggiRighe, ricorda, scriviRiga, type Riga } from "../cuore/meccaniche";

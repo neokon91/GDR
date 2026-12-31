@@ -1,3 +1,4 @@
+/** @file Pannello del gruppo. */
 import { useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
 import type Nucleo from "../main";

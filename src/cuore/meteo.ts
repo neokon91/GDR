@@ -1,5 +1,7 @@
-// METEO: che tempo fa, dal giorno, dalla stagione e dal posto. Lo stesso giorno nello stesso clima dà sempre lo stesso tempo:
-// non c'è niente da salvare, e si può sapere che tempo farà domani.
+/**
+ * @file Condizioni meteorologiche determinate da giorno, stagione e clima. Il risultato è deterministico e non viene
+ * memorizzato.
+ */
 export type Clima = {
   /** Gradi in un giorno qualunque di mezza stagione. */
   media: number;

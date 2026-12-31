@@ -1,4 +1,4 @@
-// Quello che si muove fra una sessione e l'altra: chi si fa vivo, le fazioni, le missioni, la casa del gruppo.
+/** @file Attività tra una sessione e l'altra: contatti, fazioni, missioni, progetti e rifugio. */
 import type { ChiaveCampo } from "../cuore/entita";
 import { useState } from "preact/hooks";
 import { leggiRighe } from "../cuore/meccaniche";
@@ -176,14 +176,7 @@ export function FraLeSessioni(props: {
       {fazioni.length > 0 && (
         <Sezione p={p} titolo="Turno delle fazioni">
           {coinvolteADado.length + altreADado.length > 0 && (
-            <MosseProposte
-              p={p}
-              path={path}
-              vicine={coinvolteADado}
-              lontane={altreADado}
-              fatto={fatto}
-              annota={annota}
-            />
+            <MosseProposte p={p} path={path} vicine={coinvolteADado} lontane={altreADado} fatto={fatto} />
           )}
           {coinvolte.map(una)}
           {altre.length > 0 && (

@@ -1,4 +1,4 @@
-// La pianta di una città nella scheda del luogo: un numero, o il suo edificio, dice che cos'è e può diventare una nota.
+/** @file Pianta di un insediamento nella scheda del luogo. */
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import { ACQUE, disegna, figura, haLato, LATI, leggiCitta, puoAvereMura, RILIEVI, type Place } from "../cuore/citta";
 import { testo } from "../cuore/valori";

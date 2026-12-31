@@ -1,4 +1,7 @@
-// TEMPO REALE: una torcia che dura un'ora vera. Si conta dall'orologio, così va avanti anche a schermo spento.
+/**
+ * @file Conti alla rovescia in tempo reale, calcolati dall'orologio di sistema e quindi indipendenti dalla sospensione
+ * del dispositivo.
+ */
 export type Rovescia = {
   id: string;
   nome: string;

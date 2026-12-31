@@ -1,4 +1,4 @@
-// Il modello dati letto dai suoi file, per gli strumenti: gli stessi di `src/cuore/modello-base.ts`, senza un ordine.
+/** @file Lettura del modello dati per gli script di sviluppo. */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";

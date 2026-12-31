@@ -1,3 +1,4 @@
+/** @file Finestra di importazione e sincronizzazione di una mappa di Azgaar. */
 import { Modal, Notice, Platform } from "obsidian";
 import { render } from "preact";
 import { useMemo, useState } from "preact/hooks";

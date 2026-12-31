@@ -1,4 +1,4 @@
-// REPUTAZIONE: come un gruppo di persone guarda i personaggi. Chi ne fa parte parte da lì, finché non ha un'idea sua.
+/** @file Reputazione del gruppo presso fazioni, luoghi e popoli, ereditata dai membri privi di un valore proprio. */
 export const SCALA = ["ostile", "diffidente", "neutrale", "amichevole", "alleato"] as const;
 
 /** Chi può passare il suo atteggiamento: `peso` dice quanto è vicino, più alto conta prima. */

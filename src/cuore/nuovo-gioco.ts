@@ -1,4 +1,4 @@
-// NUOVO GIOCO: da poche risposte a un modulo intero, con campi, tiri e scheda. Il file che ne esce si può poi cambiare a mano.
+/** @file Generazione di un modulo di gioco completo a partire da una configurazione minima. */
 import { Document, isCollection, isPair, isScalar, visit } from "yaml";
 import { ID, RISERVATE } from "./modello";
 import type { Dati } from "./valori";

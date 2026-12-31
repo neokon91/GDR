@@ -1,5 +1,7 @@
-// IL BLOCCO DELLE STATISTICHE: quello di un mostro, come lo stampano i manuali di D&D in italiano (2014 e 2024).
-// Si incolla intero e se ne leggono i valori; quello che non si riconosce torna in `resto`.
+/**
+ * @file Analisi del blocco statistiche di un mostro nel formato dei manuali italiani di D&D 2014 e 2024. Il testo non
+ * riconosciuto è restituito in `resto`.
+ */
 import { lista, oggetto, pieno, testo, type Dati } from "./valori";
 
 const TIPI: [string, RegExp][] = [

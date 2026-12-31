@@ -1,3 +1,4 @@
+/** @file Pannello di gestione di un'avventura. */
 import { useState } from "preact/hooks";
 import { giaDetto } from "../cuore/avventure";
 import { leggiRighe } from "../cuore/meccaniche";

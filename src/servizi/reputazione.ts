@@ -1,5 +1,4 @@
-// REPUTAZIONE: che cosa pensano del gruppo una fazione, un posto o un popolo, e chi ne fa parte. Niente cambia da solo:
-// il plugin propone, chi conduce conferma, e il perché resta scritto.
+/** @file Gestione della reputazione. Ogni variazione è proposta e applicata solo dopo conferma. */
 import type { IdRelazione } from "../cuore/entita";
 import { ricorda } from "../cuore/meccaniche";
 import { atteggiamento, muovi, riflesso, type Appartenenza, type Atteggiamento } from "../cuore/reputazione";

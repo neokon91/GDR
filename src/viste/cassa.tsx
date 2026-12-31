@@ -1,3 +1,4 @@
+/** @file Pannello della cassa del gruppo. */
 import { useState } from "preact/hooks";
 import { conMigliaia, leggiMovimento, scriviSomme } from "../cuore/cassa";
 import type Nucleo from "../main";

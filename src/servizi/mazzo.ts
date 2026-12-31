@@ -1,4 +1,4 @@
-// CARTE DA STAMPARE: quelle messe da parte, e come diventano un foglio. Restano finché non si tolgono.
+/** @file Gestione delle carte da stampare. */
 import { Notice } from "obsidian";
 import { leggibile, pubblico } from "../cuore/modello";
 import { paginaCarte, type CartaDaGioco } from "../cuore/mazzo";

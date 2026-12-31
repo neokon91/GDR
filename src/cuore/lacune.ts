@@ -1,4 +1,4 @@
-// LACUNE: che cosa manca al mondo per poterci giocare. Poche regole, solo quelle che al tavolo si sentono.
+/** @file Individuazione degli elementi mancanti necessari al gioco. */
 import { CHIUSE, FINITE } from "./avventure";
 import { nonCePiu } from "./conseguenze";
 import { INDIZI, leggiRighe } from "./meccaniche";

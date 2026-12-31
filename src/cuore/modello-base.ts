@@ -1,4 +1,4 @@
-// IL MODELLO DI SERIE: i file di `dati/modello/`, rimessi insieme nella forma che ha anche `_gdr/tipi.yaml`.
+/** @file Composizione dei file di `dati/modello/` nella struttura usata anche da `_gdr/tipi.yaml`. */
 import ASSI from "../../dati/modello/assi.yaml";
 import CAMPI from "../../dati/modello/campi.yaml";
 import PROFILI from "../../dati/modello/profili.yaml";

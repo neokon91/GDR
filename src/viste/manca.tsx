@@ -1,5 +1,4 @@
-// CHE COSA MANCA: i nomi di ciò che una sezione può ancora contenere, sotto quello che c'è già. Si preme il nome e si scrive
-// lì, o si sceglie la nota da collegare. È sempre lo stesso pezzo, così si sa dove cercare.
+/** @file Elenco dei campi da compilare e delle relazioni da aggiungere in una sezione. */
 import { useState } from "preact/hooks";
 import { chiaveLegame, nomeDa, type Campo, type Tipo } from "../cuore/modello";
 import type Nucleo from "../main";

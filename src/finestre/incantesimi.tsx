@@ -1,3 +1,4 @@
+/** @file Finestra di selezione degli incantesimi preparati. */
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";

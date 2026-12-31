@@ -1,5 +1,4 @@
-// DALLE NOTE ALLA MAPPA: nomi e descrizioni cambiati nel mondo tornano nel file `.map`. Il resto del file esce com'era, riga
-// per riga: confini, strade e terreno sono di Azgaar.
+/** @file Riporta nel file `.map` i nomi e le descrizioni modificati nelle note. Il resto del file rimane invariato. */
 import { lista, numero, oggetto, testo, type Dati } from "../valori";
 import { eMap, inRighe, RIGHE } from "./mappa";
 

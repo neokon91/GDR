@@ -1,4 +1,4 @@
-// DICERIE: la voce che porta a una missione, scritta con quello che della missione si sa già.
+/** @file Selezione delle dicerie applicabili a una missione in base ai dati disponibili. */
 import { riempi } from "./articoli";
 
 export type Noto = Partial<Record<"committente" | "luogo" | "avversario" | "ricompensa", string>>;

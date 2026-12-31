@@ -1,3 +1,4 @@
+/** @file Scheda delle impostazioni del plugin. */
 import { Notice, PluginSettingTab, requestUrl, type Setting, type SettingDefinitionItem } from "obsidian";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";

@@ -1,5 +1,7 @@
-// IL DISEGNO della mappa, rifatto dai dati: le versioni nuove di Azgaar non lo salvano più, e quello delle vecchie perde i colori
-// fuori dal suo sito. Qui escono i punti colorati di terra, mare e regni; strade, fiumi e nomi li aggiunge chi ha una tela.
+/**
+ * @file Rendering di una mappa di Azgaar a partire dai dati: terra, mare e regni come punti colorati. Strade, fiumi e
+ * nomi sono aggiunti dal chiamante su un canvas.
+ */
 import { MARE } from "./celle";
 import type { Mappa } from "./mappa";
 
