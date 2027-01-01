@@ -42,7 +42,7 @@ function ScegliMappa({ p, nome, fatto }: { p: Nucleo; nome: string; fatto: (a: A
   return (
     <>
       <label class="gdr-scegli-file" data-spento={via || undefined}>
-        {via ? "Leggo la mappa…" : nome}
+        {via ? "Lettura della mappa…" : nome}
         <input
           type="file"
           // Su dispositivi mobili il filtro per estensione renderebbe il file non selezionabile.
@@ -99,6 +99,7 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
               culture: profondo,
               fedi: p.azgaar.puo("divinita"),
               segni: false,
+              storia: false,
             });
           }}
         />
@@ -120,16 +121,21 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
       <small>{aiuto}</small>
     </label>
   );
-  const anche = (nome: string, k: "province" | "culture" | "fedi" | "segni", aiuto: string) => (
+  const anche = (nome: string, k: "province" | "culture" | "fedi" | "segni" | "storia", aiuto: string) => (
     <label>
-      <input type="checkbox" checked={s[k]} onChange={(e) => setS({ ...s, [k]: e.currentTarget.checked })} /> {nome}{" "}
+      <input type="checkbox" checked={!!s[k]} onChange={(e) => setS({ ...s, [k]: e.currentTarget.checked })} /> {nome}{" "}
       <small>{aiuto}</small>
     </label>
   );
+  const inoltre = [
+    [quanti("provincia"), "provincia", "province"] as const,
+    [quanti("segno"), "luogo notevole", "luoghi notevoli"] as const,
+    [quanti("evento"), "evento storico", "eventi storici"] as const,
+  ].flatMap(([n, una, tante]) => (n ? [quante(n, una, tante)] : []));
   const importa = async (e: Event) => {
     e.preventDefault();
     if (conto || !a) return;
-    setConto("Comincio…");
+    setConto("Importazione…");
     try {
       const conta = (n: number, di: number) => setConto(`${n} note su ${di}…`),
         esito = gia ? await p.azgaar.prendi(s, conta) : await p.azgaar.importa(a, s, conta);
@@ -156,23 +162,29 @@ function Importa({ p, chiudi, gia }: { p: Nucleo; chiudi: () => void; gia?: { ap
           ? "Le note esistenti restano invariate."
           : "Indicare quanto importare. Il resto si può aggiungere in seguito."}
       </p>
+      {!m.terra && (
+        <p class="gdr-errore">
+          Il file non contiene il terreno: mancheranno l'immagine della mappa, il clima e gli esagoni. Per includerli,
+          salvare da Azgaar in formato <code>.map</code>.
+        </p>
+      )}
       {m.regni.length > 0 &&
-        numero("Regni", "regni", m.regni.length, "Dai più popolosi: per ognuno il territorio e chi lo governa")}
-      {numero("Città", "citta", m.citta.length, "Prima le capitali di quei regni, poi le più grandi")}
+        numero("Regni", "regni", m.regni.length, "In ordine di popolazione. Per ognuno si creano territorio e governo")}
+      {numero("Città", "citta", m.citta.length, "Prima le capitali dei regni importati, poi le città più popolose")}
       <fieldset>
         <legend>
-          <b>E poi</b>
+          <b>Altri elementi</b>
         </legend>
-        {profondo && m.culture.length > 0 && anche("Culture", "culture", "I popoli di quelle terre")}
-        {p.azgaar.puo("divinita") && m.fedi.length > 0 && anche("Fedi", "fedi", "Gli dèi, e i culti che li servono")}
-        {m.province.length > 0 && anche("Province", "province", "Le contee e le marche dentro ogni regno")}
+        {profondo && m.culture.length > 0 && anche("Culture", "culture", "Popoli dei regni importati")}
+        {p.azgaar.puo("divinita") && m.fedi.length > 0 && anche("Fedi", "fedi", "Divinità e relativi culti")}
+        {m.province.length > 0 && anche("Province", "province", "Suddivisioni dei regni importati")}
         {m.segni.length > 0 && anche("Luoghi notevoli", "segni", "Rovine, vulcani, locande, miniere")}
+        {m.eventi.length > 0 && anche("Storia", "storia", "Guerre, battaglie, alleanze e vassallaggi, con le date")}
       </fieldset>
       <p class="gdr-piano">
-        Nascono {quante(nn.length, "nota", "note")}
-        {quanti("segno") > 0 && `, ${quanti("segno")} per i luoghi notevoli`}
-        {quanti("provincia") > 0 && `, ${quanti("provincia")} per le province`}. I nomi restano quelli della mappa. Se
-        una nota con lo stesso nome c'è già, si usa quella.
+        {nn.length === 1 ? "Sarà creata" : "Saranno create"} {quante(nn.length, "nota", "note")}
+        {inoltre.length > 0 && `, di cui ${inoltre.join(", ")}`}. I nomi sono quelli della mappa. Una nota esistente con
+        lo stesso nome viene collegata, senza crearne una nuova.
       </p>
       <div class="modal-button-container">
         <button type="submit" class="mod-cta" disabled={!!conto || !nn.length}>
@@ -219,7 +231,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     ridisegna((n) => n + 1);
   };
   const aggiorna = () =>
-    fai("Aggiorno le note…", async () => {
+    fai("Aggiornamento delle note…", async () => {
       const e = await az.aggiorna((n, di) => setLavoro(`${n} note su ${di}…`));
       return typeof e === "string" ? e : racconta(e);
     });
@@ -227,7 +239,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
     <div class="gdr gdr-crea gdr-al-passo">
       {file ? (
         <p>
-          La mappa è in <code>{file.path}</code>, e {quante(note.size, "nota viene", "note vengono")} da lì.
+          La mappa è in <code>{file.path}</code>, con {quante(note.size, "nota collegata", "note collegate")}.
           {Platform.isDesktop && (
             <>
               {" "}
@@ -313,7 +325,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
               class={az.diversa ? "" : "mod-cta"}
               disabled={!!lavoro || !file}
               onClick={() =>
-                void fai("Scrivo nella mappa…", async () => {
+                void fai("Scrittura della mappa…", async () => {
                   const n = await az.riporta();
                   return typeof n === "string"
                     ? n

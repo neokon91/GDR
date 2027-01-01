@@ -16,7 +16,7 @@ const VAULT = join("dist", "vault"),
  * Plugin di terzi, inclusi nella versione pubblicata dagli autori. `licenza`: percorso del file nel repository di
  * origine.
  */
-const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.26.0", licenza: "LICENSE" }];
+const INCLUSI = [{ id: "atlas-vtt", repo: "atlas-vtt/atlas-vtt", versione: "0.26.2", licenza: "LICENSE" }];
 /** `ATLAS_PROVA=0.27.0` usa un'altra versione solo per i test, senza verificarne l'hash. */
 const { ATLAS_PROVA } = process.env;
 if (ATLAS_PROVA) INCLUSI[0].versione = ATLAS_PROVA;

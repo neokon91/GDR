@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ritaglia } from "../src/cuore/azgaar/esagoni";
 import { distanza } from "../src/cuore/esagoni";
+import { celle, soglia } from "../src/cuore/azgaar/celle";
 import { leggiMappa } from "../src/cuore/azgaar/mappa";
 import { colora } from "../src/cuore/azgaar/disegno";
 import { dimensione, nascite, nomiUnici, type Scelte } from "../src/cuore/azgaar/nascite";
@@ -11,6 +12,7 @@ import { mappaAzgaar } from "../prove/mappa-azgaar.mjs";
 
 const TUTTO: Scelte = { regni: 9, citta: 9, province: true, culture: true, fedi: true, segni: true };
 const file = mappaAzgaar() as string,
+  vecchia = mappaAzgaar({ vecchia: true }) as string,
   mappa = leggiMappa(file)!;
 
 test("una mappa di Azgaar si legge: regni, città, gente e terra", () => {
@@ -24,6 +26,11 @@ test("una mappa di Azgaar si legge: regni, città, gente e terra", () => {
     ],
   );
   assert.equal(mappa.citta[0]!.gente, 14000);
+  // Il formato con note e disegno separati descrive la stessa mappa, senza la storia.
+  const { versione: _, ...prima } = leggiMappa(vecchia)!,
+    { versione: _v, anno, ...ora } = mappa;
+  assert.equal(anno, 640);
+  assert.deepEqual(prima, { ...ora, eventi: [] });
   assert.ok(mappa.terra && mappa.terra.p.length === mappa.terra.bioma.length);
   assert.ok(colora(mappa, 120, 80));
   for (const altro of ["", "ciao", "{}", '{"pack":{}}', "1.0|x"]) assert.equal(leggiMappa(altro), null);
@@ -60,6 +67,65 @@ test("si prende solo quello che si sceglie, e quello che c'era già resta", () =
   assert.ok(id(new Set(["citta:2"])).includes("citta:2"));
 });
 
+test("la storia della mappa diventa eventi datati, coi contendenti collegati", () => {
+  assert.equal(mappa.eventi.length, 4);
+  assert.ok(!nascite(mappa, TUTTO).some((x) => x.tipo === "evento"));
+  const nn = nascite(mappa, { ...TUTTO, storia: true }),
+    nomi = nomiUnici(nn, new Set()),
+    di = (id: string) => nn.find((x) => x.id === id)!;
+  assert.deepEqual(di("evento:0").campi, {
+    genere: "conflitto",
+    quando: "521",
+    stato: "concluso",
+    durata: "5 anni, fino al 526",
+    parti: "Salaria contro Karrath",
+  });
+  assert.deepEqual(
+    di("evento:0").lega.map((l) => `${l.relazione} ${l.a}`),
+    ["coinvolge regno:1", "coinvolge regno:2"],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((i) => nomi.get(`evento:${i}`)),
+    [
+      "Guerra tra Salaria e Karrath",
+      "Guerra tra Salaria e Karrath (638)",
+      // Il nome di un avvenimento inserito dall'utente resta invariato.
+      "Battle of Guado",
+      "La notte dei fari",
+    ],
+  );
+  assert.equal(di("evento:1").campi.stato, "in corso");
+  assert.equal(di("evento:2").campi.esito, "Vittoria di Karrath");
+  assert.deepEqual([di("evento:3").campi.quando, di("evento:3").corpo], ["-12", "Tutti spenti."]);
+  // Nome e descrizione tornano nell'elenco degli avvenimenti; nei file precedenti non c'è dove scriverli.
+  const cambi = new Map([["evento:0", { nome: "La guerra del sale", frase: "Cinque estati" }]]),
+    poi = leggiMappa(ritocca(file, cambi)!.file)!.eventi[0]!;
+  assert.deepEqual([poi.nome, poi.generato], ["La guerra del sale", false]);
+  assert.equal(ritocca(vecchia, cambi)!.file, vecchia);
+});
+
+test("le celle si ricostruiscono con ogni disposizione dei punti prevista da Azgaar", () => {
+  const vicino = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-4, `${a} ${b}`);
+  vicino(soglia(), 1);
+  vicino(soglia("square", 0.3), 1.6);
+  vicino(soglia("hexPointy", 0.5), 1.50439);
+  vicino(soglia("triangle", 0.9), 0.87738);
+  // Con una griglia regolare le diagonali della costa restano sotto la soglia e non generano punti intermedi.
+  const punti = [0, 1, 2, 3].flatMap((y) => [0, 1, 2, 3, 4].map((x): [number, number] => [x * 10, y * 10])),
+    g = {
+      punti,
+      bordo: [-10, 50].flatMap((x) => [-10, 15, 40].map((y): [number, number] => [x, y])),
+      altezza: punti.map(() => 40),
+      costa: punti.map(() => 1),
+      forma: punti.map(() => 1),
+      laghi: new Set<number>(),
+      passo: 10,
+    },
+    senza = celle({ ...g, irregolarita: 0 }, punti.length);
+  assert.equal(senza?.p.length, punti.length);
+  assert.equal(celle(g, punti.length), null);
+});
+
 test("due note non prendono mai lo stesso nome", () => {
   const nn = nascite(leggiMappa(mappaAzgaar({ capitale: "Salaria" }))!, TUTTO),
     nomi = nomiUnici(nn, new Set(["karr"]));
@@ -69,33 +135,37 @@ test("due note non prendono mai lo stesso nome", () => {
   assert.equal(new Set([...nomi.values()].map((x) => x.toLowerCase())).size, nn.length);
 });
 
-test("nomi e frasi tornano nel file, e il resto non cambia", () => {
-  assert.equal(ritocca(file, new Map())!.file, file);
-  assert.equal(ritocca("{}", new Map()), null);
-  const cambi = new Map<string, Ritocco>([
-    ["citta:1", { nome: "Porto Chiaro", frase: 'Dove <finisce> il "mare"' }],
-    ["terra:1", { nome: "Lumia" }],
-    ["dio:1", { nome: "Ola" }],
-    ["cultura:1", { nome: "Marini" }],
-    ["citta:99", { nome: "Nessuno" }],
-  ]);
-  const { file: poi, quanti } = ritocca(file, cambi)!,
-    m = leggiMappa(poi)!;
-  assert.equal(quanti, 4);
-  assert.equal(m.citta[0]!.nome, "Porto Chiaro");
-  assert.ok(poi.includes('<text id="burgLabel1" x="1">Porto Chiaro</text>'));
-  assert.deepEqual([m.regni[0]!.nome, m.regni[0]!.intero], ["Lumia", "Duchy of Lumia"]);
-  assert.equal(m.fedi[0]!.dio, "Ola, il Faro");
-  assert.equal(m.culture[0]!.nome, "Marini (Human)");
-  // La descrizione già presente nella nota non è duplicata nel testo.
-  assert.equal(m.citta[0]!.nota, "");
-  // Un secondo trasferimento non crea duplicati.
-  const due = ritocca(poi, new Map([["citta:1", { frase: "Un'altra" }]]))!.file;
-  assert.equal(due.split("data-gdr").length, 2);
-  // Un nome completo personalizzato è conservato.
-  const suo = leggiMappa(ritocca(file, new Map([["regno:1", { nome: "La Lega del Sale" }]]))!.file)!;
-  assert.equal(nascite(suo, TUTTO).find((x) => x.id === "regno:1")!.nome, "La Lega del Sale");
-});
+for (const [formato, file] of [
+  ["attuale", mappaAzgaar()],
+  ["precedente", mappaAzgaar({ vecchia: true })],
+] as [string, string][])
+  test(`nomi e frasi tornano nel file, e il resto non cambia: formato ${formato}`, () => {
+    assert.equal(ritocca(file, new Map())!.file, file);
+    assert.equal(ritocca("{}", new Map()), null);
+    const cambi = new Map<string, Ritocco>([
+      ["citta:1", { nome: "Porto Chiaro", frase: 'Dove <finisce> il "mare"' }],
+      ["terra:1", { nome: "Lumia" }],
+      ["dio:1", { nome: "Ola" }],
+      ["cultura:1", { nome: "Marini" }],
+      ["citta:99", { nome: "Nessuno" }],
+    ]);
+    const { file: poi, quanti } = ritocca(file, cambi)!,
+      m = leggiMappa(poi)!;
+    assert.equal(quanti, 4);
+    assert.equal(m.citta[0]!.nome, "Porto Chiaro");
+    assert.equal(poi.includes('<text id="burgLabel1" x="1">Porto Chiaro</text>'), formato === "precedente");
+    assert.deepEqual([m.regni[0]!.nome, m.regni[0]!.intero], ["Lumia", "Duchy of Lumia"]);
+    assert.equal(m.fedi[0]!.dio, "Ola, il Faro");
+    assert.equal(m.culture[0]!.nome, "Marini (Human)");
+    // La descrizione già presente nella nota non è duplicata nel testo.
+    assert.equal(m.citta[0]!.nota, "");
+    // Un secondo trasferimento non crea duplicati.
+    const due = ritocca(poi, new Map([["citta:1", { frase: "Un'altra" }]]))!.file;
+    assert.equal(due.split("data-gdr").length, 2);
+    // Un nome completo personalizzato è conservato.
+    const suo = leggiMappa(ritocca(file, new Map([["regno:1", { nome: "La Lega del Sale" }]]))!.file)!;
+    assert.equal(nascite(suo, TUTTO).find((x) => x.id === "regno:1")!.nome, "La Lega del Sale");
+  });
 
 test("un regno, il mondo e i dintorni di una città diventano esagoni col loro terreno", () => {
   const m = leggiMappa(file)!,

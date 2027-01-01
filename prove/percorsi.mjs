@@ -2184,6 +2184,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   await pagina.locator(".modal input[type=file]").setInputFiles(file(mappaAzgaar()));
   await pagina.locator(".modal", { hasText: "2 regni, 3 città" }).waitFor();
   await pagina.locator(".modal label", { hasText: "Luoghi notevoli" }).click();
+  await pagina.locator(".modal label", { hasText: "Storia" }).click();
   await pagina.getByRole("button", { name: "Importa", exact: true }).click();
   await pagina.locator(".modal").waitFor({ state: "detached", timeout: 60000 });
   await attendi(1500);
@@ -2196,6 +2197,9 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   assert.match(guado, /azgaar: "?citta:3/);
   assert.match(guado, /si_trova_in:\n\s+- "\[\[Salaria\]\]"[^]*Una riga mia/);
   assert.match(await leggi("Luoghi/Vulcano vicino a Guado.md"), /genere: "?natura/);
+  const guerra = await leggi("Eventi/Guerra tra Salaria e Karrath.md");
+  assert.match(guerra, /quando: "?521/);
+  assert.match(guerra, /coinvolge:\n\s+- "\[\[Ducato di Salaria\]\]"\n\s+- "\[\[Regno di Karrath\]\]"/);
 
   // Dalle note alla mappa.
   await dentro(async (n) => {

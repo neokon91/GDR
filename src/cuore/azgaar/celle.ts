@@ -15,6 +15,9 @@ export type Griglia = {
   forma: number[];
   laghi: Set<number>;
   passo: number;
+  /** Disposizione dei punti e loro irregolarità, da 0 a 0,9. Assenti nelle versioni precedenti alla 1.155. */
+  reticolo?: string;
+  irregolarita?: number;
 };
 export type Celle = { p: Punto[]; altezza: number[] };
 export const MARE = 20;
@@ -42,12 +45,25 @@ function vicini(punti: Punto[], bordo: Punto[]): { c: number[][]; orlo: boolean[
 }
 const uno = (n: number) => Math.round(n * 10) / 10;
 
+const R3 = Math.sqrt(3),
+  /** Distanza tra punti vicini per ogni disposizione, in rapporto al passo (lattice.ts). */
+  VICINANZA: Record<string, number> = {
+    square: 1,
+    diamond: 1,
+    hexPointy: Math.sqrt(2 / R3),
+    hexFlat: Math.sqrt(2 / R3),
+    triangle: Math.sqrt(4 / R3) / R3,
+  };
+/** Distanza oltre la quale la costa riceve un punto intermedio, in rapporto al passo. */
+export const soglia = (reticolo = "square", irregolarita = 0.9): number =>
+  (VICINANZA[reticolo] ?? 1) * (1 + (0.9 - irregolarita));
+
 /** Restituisce le celle solo se il numero coincide con quello atteso dal file. */
 export function celle(g: Griglia, attese: number): Celle | null {
   if (g.punti.length < 3) return null;
   const { c, orlo } = vicini(g.punti, g.bordo);
   // La suddivisione e la deduplicazione dei punti costieri dipendono dalla versione del file.
-  for (const lontano of [1, 1.05, 0.95, 1.1, 0])
+  for (const lontano of new Set([soglia(g.reticolo, g.irregolarita), 1, 1.05, 0.95, 1.1, 0]))
     for (const doppi of [false, true]) {
       const out: Celle = { p: [], altezza: [] },
         messi = new Set<string>();

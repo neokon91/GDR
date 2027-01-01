@@ -8,6 +8,18 @@ GDR importa i mondi creati con [Fantasy Map Generator](https://azgaar.github.io/
 
 Vengono create le note di regni, città, culture, divinità e culti, con stemmi e relazioni. La mappa è associata alla nota del mondo.
 
+Elementi facoltativi:
+
+- **Province**: le suddivisioni dei regni importati.
+- **Luoghi notevoli**: rovine, vulcani, miniere, monti sacri, sedi di gilda.
+- **Storia**: guerre, battaglie, alleanze e vassallaggi, come eventi datati e collegati ai regni coinvolti. Compaiono nella cronologia. L'anno della mappa è proposto come data del mondo.
+
+## Versioni supportate
+
+L'importazione è verificata con i file prodotti dalle versioni da 1.112 a 1.165, comprese le griglie esagonali, triangolari e a rombi. La storia è disponibile nei file più recenti.
+
+Sono accettati anche i file JSON («Export», «JSON»). La versione «Minimal» non contiene il terreno: mancano l'immagine della mappa, il clima e gli esagoni. Le modifiche alle note si possono riportare soltanto nei file `.map`.
+
 ## Sincronizzazione
 
 | Modifica                                   | Effetto                                                                                                                                                             |

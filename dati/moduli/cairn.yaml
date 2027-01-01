@@ -1,4 +1,5 @@
 # Modulo di gioco: campi, tiri e scheda. Non contiene testi del manuale.
+# Basato su Cairn di Yochai Gal (cairnrpg.com), licenza CC BY-SA 4.0, applicata anche a questo file.
 id: cairn
 nome: Cairn
 dado: 1d20

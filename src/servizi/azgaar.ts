@@ -47,6 +47,8 @@ type Registro = {
   immagine: string;
   /** Dimensioni della mappa in chilometri. */
   misura?: [number, number];
+  /** Anno corrente della mappa, proposto come data del mondo. */
+  anno?: number;
   cose: Record<string, Presa>;
 };
 type Fatte = (n: number, di: number) => void;
@@ -486,6 +488,7 @@ export class Azgaar {
       r = this.registro!,
       file = await p.notaMondo();
     r.misura = this.misura(m);
+    r.anno = m.anno;
     if (!file || !m.terra) return;
     const atlas = !!p.atlas.api,
       immagine = await dipingi(m, nn, !atlas);

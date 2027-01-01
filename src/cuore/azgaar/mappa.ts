@@ -30,16 +30,32 @@ export type Citta = Cosa &
     tempio: boolean;
     mercato: boolean;
   };
-export type Cultura = Cosa & { tipo: string };
+export type Cultura = Cosa & { tipo: string; gente: string };
 export type Fede = Cosa & { tipo: string; forma: string; dio: string; cultura: number };
 export type Provincia = Cosa & { regno: number; forma: string; intero: string; citta: number; centro: Punto | null };
 export type Segno = Cosa & { tipo: string; x: number; y: number; cella: number };
+/** Avvenimento datato, assente nei file meno recenti. I regni sono indicati per numero. */
+export type Avvenimento = Cosa & {
+  tipo: "war" | "battle" | "alliance" | "vassalage" | "custom";
+  /** Anno; la fine manca se l'avvenimento è in corso. */
+  inizio: number;
+  fine?: number;
+  /** Attaccanti e difensori, alleati, oppure vassallo e signore. */
+  da: number[];
+  contro: number[];
+  vince: "da" | "contro" | "";
+  /** Nome generato da Azgaar e mai modificato. */
+  generato: boolean;
+  centro: Punto | null;
+};
 export type Fiume = { celle: number[]; largo: number };
 export type Mappa = {
   nome: string;
   versione: string;
   larga: number;
   alta: number;
+  /** Anno corrente della mappa, se indicato. */
+  anno?: number;
   /** Scala della mappa: «3 km». */
   passo: { unita: string; quanto: number };
   regni: Regno[];
@@ -48,6 +64,7 @@ export type Mappa = {
   fedi: Fede[];
   province: Provincia[];
   segni: Segno[];
+  eventi: Avvenimento[];
   fiumi: Fiume[];
   strade: { tipo: string; punti: Punto[] }[];
   /** Celle con i relativi dati; `null` se il file non consente di ricostruirle. */
@@ -75,6 +92,7 @@ export const RIGHE = {
   fiumi: 32,
   segni: 35,
   strade: 37,
+  eventi: 56,
 } as const;
 
 export const eMap = (t: string): boolean => /^\d+\.\d+[^\n]*\|/.test(t.slice(0, 200)) && t.split("\n", 40).length > 35;
@@ -116,6 +134,7 @@ type Grezzo = {
   larga: number;
   alta: number;
   nome: string;
+  anno?: number;
   passo: Mappa["passo"];
   abitanti: number;
   inCitta: number;
@@ -123,6 +142,8 @@ type Grezzo = {
   pack: Dati;
   terra: Mappa["terra"];
 };
+const annoCorrente = (impostazioni: Dati): number | undefined =>
+  numero(oggetto(oggetto(impostazioni.lore).calendar).year);
 function daRighe(r: string[]): Grezzo {
   const testa = (r[RIGHE.testa] ?? "").split("|"),
     imp = r[RIGHE.impostazioni] ?? "",
@@ -130,6 +151,7 @@ function daRighe(r: string[]): Grezzo {
     vecchie = imp.startsWith("{") ? [] : imp.split("|"),
     gente = oggetto(oggetto(nuove.units).population),
     distanza = oggetto(oggetto(nuove.units).distance),
+    punti = oggetto(nuove.graph),
     g = oggetto(json(r[RIGHE.griglia])),
     forme = lista(g.features).map(oggetto),
     bioma = numeri(r[RIGHE.bioma]);
@@ -142,6 +164,8 @@ function daRighe(r: string[]): Grezzo {
       forma: numeri(r[RIGHE.forma]),
       laghi: new Set(forme.flatMap((f, i) => (f.type === "lake" ? [i] : []))),
       passo: n(g.spacing),
+      reticolo: testo(punti.sampling) || undefined,
+      irregolarita: numero(punti.jitter),
     },
     bioma.length,
   );
@@ -152,6 +176,7 @@ function daRighe(r: string[]): Grezzo {
     // Nei file meno recenti il nome della mappa si trova tra le impostazioni, dopo quelle che terminano con le
     // parentesi.
     nome: testo(oggetto(nuove.lore).name) || (vecchie[20] && !/^[\d{]/.test(vecchie[20]) ? vecchie[20] : ""),
+    anno: annoCorrente(nuove),
     passo: {
       unita: testo(distanza.unit) || (/^[a-z]+$/i.test(vecchie[0] ?? "") ? vecchie[0]! : "km"),
       quanto: numero(distanza.scale) ?? numero(vecchie[1]) ?? 1,
@@ -173,6 +198,7 @@ function daRighe(r: string[]): Grezzo {
       markers: json(r[RIGHE.segni]),
       rivers: json(r[RIGHE.fiumi]),
       routes: json(r[RIGHE.strade]),
+      events: json(r[RIGHE.eventi]),
     },
     terra: fatte && { ...fatte, bioma, regno: numeri(r[RIGHE.celleRegno]), fede: numeri(r[RIGHE.celleFede]) },
   };
@@ -187,6 +213,7 @@ function daJson(t: Dati): Grezzo {
     larga: n(info.width),
     alta: n(info.height),
     nome: testo(info.mapName),
+    anno: annoCorrente(oggetto(oggetto(imp.options).map)),
     passo: { unita: testo(imp.distanceUnit) || "km", quanto: numero(imp.distanceScale) ?? 1 },
     abitanti: numero(imp.populationRate) ?? 1000,
     inCitta: numero(imp.urbanization) ?? 1,
@@ -208,6 +235,35 @@ function daJson(t: Dati): Grezzo {
           }
         : null,
   };
+}
+
+const TIPI_EVENTO = new Set<string>(["war", "battle", "alliance", "vassalage", "custom"]);
+/** Le date hanno la forma «120», «120-03» o «-45-03-14»; è letto il solo anno, comune a tutti i calendari. */
+const annoDi = (v: unknown): number | undefined => {
+  const m = /^-?\d{1,6}(?=-|$)/.exec(testo(v));
+  return m ? Number(m[0]) : undefined;
+};
+function avvenimento(x: Dati, c: Cosa): Avvenimento[] {
+  const inizio = annoDi(x.start),
+    fine = annoDi(x.end),
+    tipo = testo(x.type) as Avvenimento["tipo"],
+    numeri = (v: unknown) => lista(v).map(n).filter(Boolean);
+  if (inizio === undefined || !c.nome || !TIPI_EVENTO.has(tipo)) return [];
+  const [da, contro] =
+    tipo === "vassalage" ? [[n(x.vassal)], [n(x.suzerain)]] : [numeri(x.attackers ?? x.states), numeri(x.defenders)];
+  return [
+    {
+      ...c,
+      tipo,
+      inizio,
+      ...(fine !== undefined && { fine }),
+      da,
+      contro,
+      vince: x.winner === "attackers" ? "da" : x.winner === "defenders" ? "contro" : "",
+      generato: x.auto === true,
+      centro: punto([x.x, x.y]),
+    },
+  ];
 }
 
 /** `null` se il file non è una mappa di Azgaar. */
@@ -236,6 +292,7 @@ export function leggiMappa(contenuto: string): Mappa | null {
     versione: g.versione,
     larga: g.larga,
     alta: g.alta,
+    ...(g.anno !== undefined && { anno: g.anno }),
     passo: g.passo,
     regni: vive("states").map((x) => ({
       ...cosa(x, "state"),
@@ -265,7 +322,12 @@ export function leggiMappa(contenuto: string): Mappa | null {
       tempio: n(x.temple) > 0,
       mercato: n(x.plaza) > 0,
     })),
-    culture: vive("cultures").map((x) => ({ ...cosa(x, "culture"), tipo: testo(x.type) })),
+    culture: vive("cultures").map((x) => ({
+      ...cosa(x, "culture"),
+      tipo: testo(x.type),
+      // Le versioni precedenti indicano la popolazione nel nome, tra parentesi.
+      gente: testo(x.ancestry).trim() || (/\(([^)]*)\)/.exec(testo(x.name))?.[1] ?? ""),
+    })),
     fedi: vive("religions").map((x) => ({
       ...cosa(x, "religion"),
       tipo: testo(x.type),
@@ -286,6 +348,7 @@ export function leggiMappa(contenuto: string): Mappa | null {
         sua = g.note.get(`marker${c.i}`);
       return { ...c, nome: sua?.nome || c.nome, tipo: testo(x.type), x: n(x.x), y: n(x.y), cella: n(x.cell) };
     }),
+    eventi: vive("events", true).flatMap((x): Avvenimento[] => avvenimento(x, cosa(x, "event"))),
     fiumi: vive("rivers").map((x) => ({ celle: lista(x.cells).map(n), largo: n(x.width) })),
     strade: lista(g.pack.routes)
       .map(oggetto)

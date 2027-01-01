@@ -59,14 +59,15 @@ Il vault compilato si trova in `dist/vault`. La documentazione tecnica è nel wi
 
 Il codice è distribuito con licenza MIT. I componenti di terze parti mantengono le proprie licenze:
 
-| Componente                                                                                    | Licenza   |
-| --------------------------------------------------------------------------------------------- | --------- |
-| SRD 5.2.1                                                                                     | CC BY 4.0 |
-| [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt), incluso senza modifiche                  | AGPL-3.0  |
-| [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith)                                 | MIT       |
-| [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator), lettura del formato | MIT       |
-| [Delaunator](https://github.com/mapbox/delaunator)                                            | ISC       |
-| [game-icons.net](https://game-icons.net), figure di Lorc, Delapouite e Caro Asercion          | CC BY 3.0 |
-| IM Fell English, La Belle Aurore, Pirata One                                                  | OFL 1.1   |
+| Componente                                                                                    | Licenza      |
+| --------------------------------------------------------------------------------------------- | ------------ |
+| SRD 5.2.1                                                                                     | CC BY 4.0    |
+| [Cairn](https://cairnrpg.com) di Yochai Gal, modulo di gioco                                  | CC BY-SA 4.0 |
+| [Atlas VTT](https://github.com/atlas-vtt/atlas-vtt), incluso senza modifiche                  | AGPL-3.0     |
+| [Mapsmith](https://github.com/WickedCreativeSystems/mapsmith)                                 | MIT          |
+| [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator), lettura del formato | MIT          |
+| [Delaunator](https://github.com/mapbox/delaunator)                                            | ISC          |
+| [game-icons.net](https://game-icons.net), figure di Lorc, Delapouite e Caro Asercion          | CC BY 3.0    |
+| IM Fell English, La Belle Aurore, Pirata One                                                  | OFL 1.1      |
 
 I testi completi sono in [LICENSE](LICENSE) e nelle cartelle dei singoli componenti.

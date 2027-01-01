@@ -4,7 +4,7 @@ import { nomeFile } from "../modello";
 import type { IdRelazione, IdTipo } from "../entita";
 import { COLORI, proponiStemma, type Stemma } from "../stemma";
 import { lista, oggetto, testo, type Dati } from "../valori";
-import type { Citta, Mappa, Regno } from "./mappa";
+import type { Avvenimento, Citta, Mappa, Regno } from "./mappa";
 
 export type Scelte = {
   /** Numero massimo, in ordine di popolazione. */
@@ -14,6 +14,8 @@ export type Scelte = {
   culture: boolean;
   fedi: boolean;
   segni: boolean;
+  /** Guerre, battaglie, alleanze e vassallaggi datati. Assente nelle importazioni precedenti alla 0.16. */
+  storia?: boolean;
 };
 export type Nascita = {
   /** Identificatore conservato nella nota, usato per la sincronizzazione: «citta:12». */
@@ -88,6 +90,24 @@ const FORME: Record<string, string> = {
   Imamah: "Imamato",
   "Free Territory": "Territorio libero",
   Council: "Consiglio",
+  Tribe: "Tribù",
+  Tribes: "Tribù",
+  Chiefdom: "Dominio",
+  "Paramount Chiefdom": "Gran Dominio",
+  "Tribal Council": "Consiglio Tribale",
+  "Clans Union": "Unione dei Clan",
+  Shamanate: "Sciamanato",
+  Viceroyalty: "Vicereame",
+  Chancellery: "Cancelleria",
+  Confederacy: "Confederazione",
+  Conglomerate: "Unione",
+  "United Hordes": "Orde Unite",
+  "United States": "Stati Uniti",
+  "United Tribes": "Tribù Unite",
+  "Divine Grand Duchy": "Granducato Divino",
+  "Divine Kingdom": "Regno Divino",
+  "Divine Empire": "Impero Divino",
+  Priesthood: "Sacerdozio",
 };
 const DI_PROVINCIA: Record<string, string> = {
   County: "Contea",
@@ -116,6 +136,11 @@ const DI_PROVINCIA: Record<string, string> = {
   Colony: "Colonia",
   Island: "Isola",
   Islands: "Isole",
+  Community: "Comunità",
+  Republic: "Repubblica",
+  Tribe: "Tribù",
+  Dependency: "Dipendenza",
+  Area: "Area",
 };
 const FEDI: Record<string, string> = {
   "nature worship": "culto della natura",
@@ -131,6 +156,12 @@ const FEDI: Record<string, string> = {
   cult: "culto",
   "dark cult": "culto oscuro",
   heresy: "eresia",
+  syncretism: "sincretismo",
+  philosophical: "dottrina filosofica",
+  ethical: "dottrina morale",
+  deism: "deismo",
+  henotheism: "enoteismo",
+  sect: "setta",
 };
 const POPOLI: Record<string, string> = {
   Naval: "Gente di mare",
@@ -162,6 +193,10 @@ const GENTI: Record<string, string> = {
   hobbit: "mezzuomini",
   "half-elven": "mezzelfi",
   levantine: "umani",
+  gnomish: "gnomi",
+  halfling: "halfling",
+  angelic: "creature celestiali",
+  infernal: "creature infernali",
 };
 const senzaGente = (t: string): string => t.replace(/ \([^)]*\)/, "");
 
@@ -189,6 +224,7 @@ const SEGNI: Record<string, [genere: string, nome: string]> = {
   "sacred-forests": ["natura", "Bosco sacro"],
   "sacred-pineries": ["natura", "Pineta sacra"],
   "sacred-palm-groves": ["natura", "Palmeto sacro"],
+  "sacred-mountains": ["natura", "Monte sacro"],
   rifts: ["natura", "Faglia"],
   portals: ["natura", "Portale"],
   mines: ["edificio", "Miniera"],
@@ -197,6 +233,9 @@ const SEGNI: Record<string, [genere: string, nome: string]> = {
   lighthouses: ["edificio", "Faro"],
   libraries: ["edificio", "Biblioteca"],
   statues: ["edificio", "Statua"],
+  "guild-halls": ["edificio", "Sede di gilda"],
+  "merchant-houses": ["edificio", "Casa mercantile"],
+  "customs-houses": ["edificio", "Dogana"],
   ruins: ["rovina", "Rovine"],
   battlefields: ["rovina", "Campo di battaglia"],
   necropolises: ["rovina", "Necropoli"],
@@ -344,6 +383,64 @@ export function scelti(m: Mappa, s: Scelte): { regni: Regno[]; citta: Citta[] } 
     .sort((a, b) => Number(b.capitale) - Number(a.capitale) || b.gente - a.gente)
     .slice(0, s.citta);
   return { regni, citta };
+}
+
+/** Le guerre generate hanno un nome composto: aggettivi dei contendenti e tipo, «Temia-Blechlandian War». */
+const GUERRE: Record<string, [nome: string, reciproca?: true]> = {
+  War: ["Guerra", true],
+  Conflict: ["Conflitto", true],
+  Campaign: ["Campagna"],
+  Invasion: ["Invasione"],
+  Rebellion: ["Ribellione"],
+  Conquest: ["Guerra di conquista"],
+  Intervention: ["Intervento"],
+  Expedition: ["Spedizione"],
+  Crusade: ["Crociata"],
+};
+/** «Karia ed Egasia». */
+const congiunto = (nome: string): string => (/^e/i.test(nome) ? `ed ${nome}` : `e ${nome}`);
+function daEvento(e: Avvenimento, regni: Regno[], larga: number, alta: number): Nascita {
+  const nomi = (ii: number[]) => {
+      const out = ii.flatMap((i) => regni.find((r) => r.i === i)?.nome || []);
+      return out.length > 1 ? `${out.slice(0, -1).join(", ")} ${congiunto(out.at(-1)!)}` : (out[0] ?? "");
+    },
+    da = nomi(e.da),
+    contro = nomi(e.contro),
+    // Il nome riporta i soli promotori; gli alleati sono tra le parti.
+    primo = nomi(e.da.slice(0, 1)),
+    altro = nomi(e.contro.slice(0, 1));
+  let nome = e.nome;
+  if (e.generato) {
+    const [guerra, reciproca] = GUERRE[e.nome.split(" ").at(-1) ?? ""] ?? [];
+    if (e.tipo === "war" && guerra && primo)
+      nome = altro
+        ? `${guerra} ${reciproca ? `tra ${primo} ${congiunto(altro)}` : `di ${primo} contro ${altro}`}`
+        : `${guerra} di ${primo}`;
+    else if (e.tipo === "vassalage" && primo && altro) nome = `${primo} vassallo di ${altro}`;
+    else if (e.tipo === "alliance" && da) nome = `Alleanza tra ${da}`;
+    else if (e.tipo === "battle") nome = e.nome.replace(/^Battle of (?=.)/, "Battaglia di ");
+  }
+  const conflitto = e.tipo === "war" || e.tipo === "battle",
+    anni = e.fine === undefined ? 0 : e.fine - e.inizio,
+    vincitori = e.vince && (e.vince === "da" ? da : contro);
+  return {
+    id: `evento:${e.i}`,
+    tipo: "evento",
+    nome,
+    campi: {
+      genere: conflitto ? "conflitto" : "fatto",
+      quando: String(e.inizio),
+      ...(e.tipo === "battle" || e.fine !== undefined
+        ? { stato: "concluso" }
+        : e.tipo === "war" && { stato: "in corso" }),
+      ...(anni > 0 && { durata: `${anni} ${anni === 1 ? "anno" : "anni"}, fino al ${e.fine}` }),
+      ...(conflitto && da && { parti: contro ? `${da} contro ${contro}` : da }),
+      ...(vincitori && { esito: `Vittoria di ${vincitori}` }),
+    },
+    corpo: e.nota,
+    lega: [...new Set([...e.da, ...e.contro])].map((i) => ({ relazione: "coinvolge", a: `regno:${i}` })),
+    ...(e.centro && { dove: { x: e.centro[0] / larga, y: e.centro[1] / alta } }),
+  };
 }
 
 /**
@@ -511,8 +608,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
       });
   }
   for (const c of culture) {
-    const dice = /\(([^)]*)\)/.exec(c.nome)?.[1] ?? "",
-      gente = dice && (GENTI[dice.toLowerCase()] ?? dice.toLowerCase()),
+    const gente = c.gente && (GENTI[c.gente.toLowerCase()] ?? c.gente.toLowerCase()),
       vive = POPOLI[c.tipo] ?? "",
       frase = gente ? gente.charAt(0).toUpperCase() + gente.slice(1) + (vive && `, ${vive.toLowerCase()}`) : vive;
     out.push({
@@ -550,6 +646,9 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         ...posto(x.x, x.y),
       });
     }
+  for (const e of m.eventi)
+    if ((s.storia && [...e.da, ...e.contro].some((i) => haRegno.has(i))) || gia("evento", e.i))
+      out.push(daEvento(e, m.regni, m.larga, m.alta));
   // Esclude le relazioni con elementi non creati.
   const nati = new Set(out.map((x) => x.id));
   return out.map((x) => ({ ...x, lega: x.lega.filter((l) => nati.has(l.a)) }));
@@ -560,7 +659,7 @@ export function nomiUnici(nn: Nascita[], occupati: ReadonlySet<string>): Map<str
   const usati = new Set([...occupati].map((x) => x.toLowerCase())),
     out = new Map<string, string>();
   // In caso di omonimia la città conserva il nome e il territorio lo modifica.
-  const ordine = ["citta", "regno", "terra", "cultura", "culto", "dio", "provincia", "segno"],
+  const ordine = ["citta", "regno", "terra", "cultura", "culto", "dio", "provincia", "segno", "evento"],
     peso = (x: Nascita) => ordine.indexOf(x.id.split(":")[0]!);
   for (const x of [...nn].sort((a, b) => peso(a) - peso(b))) {
     const base = nomeFile(x.nome) || x.id.replace(":", " "),
@@ -569,7 +668,9 @@ export function nomiUnici(nn: Nascita[], occupati: ReadonlySet<string>): Map<str
       base,
       che === "terra"
         ? `Terre di ${base}`
-        : `${base} (${{ citta: "città", cultura: "cultura", culto: "culto", dio: "divinità", segno: "luogo" }[che] ?? "regione"})`,
+        : che === "evento"
+          ? `${base} (${testo(x.campi.quando)})`
+          : `${base} (${{ citta: "città", cultura: "cultura", culto: "culto", dio: "divinità", segno: "luogo" }[che] ?? "regione"})`,
     ];
     let nome = prove.find((p) => !usati.has(p.toLowerCase())) ?? "";
     for (let i = 2; !nome; i++) if (!usati.has(`${base} ${i}`.toLowerCase())) nome = `${base} ${i}`;

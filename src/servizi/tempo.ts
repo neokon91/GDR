@@ -62,7 +62,7 @@ export class Tempo {
   }
   /** Esempio di data valida, nel calendario del mondo e vicina all'anno corrente. */
   esempio(): string {
-    const anno = /-?\d+$/.exec(this.p.dati.oggi)?.[0] ?? "1021";
+    const anno = /-?\d+$/.exec(this.p.dati.oggi)?.[0] ?? this.p.azgaar.registro?.anno ?? 1021;
     return `12 ${this.c.mesi[Math.min(2, this.c.mesi.length - 1)]!.nome} ${anno}`;
   }
   /** Formato: «fra 3 giorni»; vuoto se la data non è valida o manca quella corrente. */

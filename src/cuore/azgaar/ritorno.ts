@@ -22,6 +22,7 @@ const POSTO: Record<string, { riga: number; id: string }> = {
   culto: { riga: RIGHE.fedi, id: "religion" },
   dio: { riga: RIGHE.fedi, id: "religion" },
   segno: { riga: RIGHE.segni, id: "marker" },
+  evento: { riga: RIGHE.eventi, id: "event" },
 };
 
 /** File modificato e numero di modifiche applicate; `null` se il formato non è riscrivibile. */
@@ -41,7 +42,8 @@ export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { fi
   for (const [id, { nome, frase }] of ritocchi) {
     const [che = "", n = ""] = id.split(":"),
       posto = POSTO[che];
-    if (!posto) continue;
+    // Gli avvenimenti mancano nei file delle versioni precedenti.
+    if (!posto || posto.riga >= righe.length) continue;
     const x = elenco(posto.riga).find((v) => numero(oggetto(v).i) === Number(n) && oggetto(v).removed !== true) as
       Dati | undefined;
     if (!x) continue;
@@ -61,6 +63,9 @@ export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { fi
         if (testo(etichetta.text)) x.label = { ...etichetta, text: nome };
       } else {
         const prima = testo(x.name);
+        // Etimologia e origine automatica descrivono il nome precedente.
+        delete x.meaning;
+        delete x.auto;
         // Conserva la popolazione tra parentesi: «Anor (Human)».
         x.name = nome + (che === "cultura" || che === "culto" ? (/ \([^)]*\)/.exec(prima)?.[0] ?? "") : "");
         // Il nome completo contiene quello breve: «Duchy of Crystormia».
