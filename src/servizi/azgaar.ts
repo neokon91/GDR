@@ -7,7 +7,7 @@ import { colora } from "../cuore/azgaar/disegno";
 import { MARE } from "../cuore/azgaar/celle";
 import { eMap, leggiMappa, type Mappa } from "../cuore/azgaar/mappa";
 import { nascite, nomiUnici, type Nascita, type Scelte } from "../cuore/azgaar/nascite";
-import { esc, ritocca, type Ritocco } from "../cuore/azgaar/ritorno";
+import { esc, pagine, ritocca, type Ritocco } from "../cuore/azgaar/ritorno";
 import type { IdRelazione } from "../cuore/entita";
 import { impronta } from "../cuore/impronta";
 import { destinazione, nomeFile } from "../cuore/modello";
@@ -17,8 +17,10 @@ import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
 export const SITO = "https://azgaar.github.io/Fantasy-Map-Generator/";
-const REGISTRO = "_gdr/azgaar.json",
+const PLUGIN = "fantasy-map-generator",
+  REGISTRO = "_gdr/azgaar.json",
   CARTELLA = "Mappe",
+  COPIE = "_gdr/copie",
   LARGA = 2200,
   /** Chilometri percorsi in un giorno a piedi e rapporto tra strada e linea retta. */
   A_PIEDI = 36,
@@ -49,6 +51,8 @@ type Registro = {
   misura?: [number, number];
   /** Anno corrente della mappa, proposto come data del mondo. */
   anno?: number;
+  /** Identificativo della mappa in Azgaar. */
+  numero?: number;
   cose: Record<string, Presa>;
 };
 type Fatte = (n: number, di: number) => void;
@@ -149,6 +153,7 @@ export class Azgaar {
       esito = await this.semina(nn, fatte);
     await this.disegna(a.mappa, nn);
     await this.scriviRegistro();
+    await this.collega();
     p.cambiato();
     return esito;
   }
@@ -361,6 +366,7 @@ export class Azgaar {
     this.registro.impronta = impronta(contenuto);
     this.diversa = false;
     await this.scriviRegistro();
+    await this.collega();
     p.cambiato();
     return { nate, trovate, cambiate, sparite };
   }
@@ -389,9 +395,9 @@ export class Azgaar {
       esito = ritocca(contenuto, cambi);
     if (!esito)
       return "È possibile modificare solo un file .map: da Azgaar, salvare la mappa con «Save», poi «machine».";
-    // Conserva una copia della versione precedente.
-    const copia = `_gdr/copie/${f.basename} prima dei cambiamenti.map`;
-    await this.p.note.cartella("_gdr/copie");
+    // Conserva una copia della versione precedente, con un'estensione che il plugin di Azgaar non considera una mappa.
+    const copia = `${COPIE}/${f.basename} prima dei cambiamenti.map.bak`;
+    await this.p.note.cartella(COPIE);
     await this.p.app.vault.adapter.write(copia, contenuto);
     await this.scriviFile(f.path, esito.file);
     const note = this.note();
@@ -407,6 +413,60 @@ export class Azgaar {
     return esito.quanti;
   }
 
+  // --- Plugin di Azgaar per Obsidian ---
+  private get app() {
+    return this.p.app as unknown as {
+      plugins?: { enabledPlugins?: Set<string> };
+      commands: { executeCommandById(id: string): boolean };
+    };
+  }
+  /** Indica se il plugin di Azgaar è attivo. */
+  get affiancabile(): boolean {
+    return Platform.isDesktop && !!this.app.plugins?.enabledPlugins?.has(PLUGIN);
+  }
+  /** Scrive nelle note le proprietà con cui il plugin di Azgaar le associa agli elementi della mappa. */
+  async collega(): Promise<void> {
+    const numero = this.registro?.numero;
+    if (!this.affiancabile || !numero) return;
+    await this.riponiCopie();
+    const note = this.note(),
+      di = pagine(note.keys());
+    for (const [id, n] of note) {
+      const pagina = di.get(id);
+      if (n.fm.fmg_id === pagina && (!pagina || n.fm.fmg_map === numero)) continue;
+      await this.p.note.aggiorna(n.file, (fm) => {
+        if (pagina) Object.assign(fm, { fmg_id: pagina, fmg_map: numero });
+        else {
+          delete fm.fmg_id;
+          delete fm.fmg_map;
+        }
+      });
+    }
+  }
+  /** Le copie con estensione `.map` potrebbero essere aperte al posto della mappa. */
+  private async riponiCopie() {
+    const { adapter } = this.p.app.vault;
+    if (!(await adapter.exists(COPIE))) return;
+    for (const x of (await adapter.list(COPIE)).files) {
+      if (!/\.map$/i.test(x)) continue;
+      if (await adapter.exists(`${x}.bak`)) await adapter.remove(`${x}.bak`);
+      await adapter.rename(x, `${x}.bak`);
+    }
+  }
+  /** Apre la mappa accanto alle note, nel riquadro del plugin di Azgaar. */
+  async affianca(): Promise<string | null> {
+    if (this.registro && !this.registro.numero) {
+      const a = await this.aperta();
+      if (typeof a === "string") return a;
+      this.registro.numero = a.mappa.numero;
+      await this.scriviRegistro();
+    }
+    if (!this.registro?.numero) return "Il plugin di Azgaar apre soltanto i file .map.";
+    await this.collega();
+    this.app.commands.executeCommandById(`${PLUGIN}:open-map`);
+    return null;
+  }
+
   /** Sostituisce la mappa del vault con il file selezionato. */
   async sostituisci(a: Aperta): Promise<string | null> {
     const f = this.file();
@@ -418,7 +478,7 @@ export class Azgaar {
   /** Indica se la nota è rimasta come importata: nome, campi, relazioni e testo. */
   private async intatta(n: Nota, presa: Presa | undefined): Promise<boolean> {
     if (!presa || presa.trovata || presa.nome !== n.nome) return false;
-    const nostre = ["tipo", "azgaar", "stemma", "immagine", "image", "simbolo", "position"],
+    const nostre = ["tipo", "azgaar", "fmg_id", "fmg_map", "stemma", "immagine", "image", "simbolo", "position"],
       legami = new Set<string>(this.p.config.modello.relazioni.map((x) => x.id));
     for (const [k, v] of Object.entries(n.fm)) {
       if (nostre.includes(k) || !pieno(v)) continue;
@@ -444,7 +504,11 @@ export class Azgaar {
         if (stemma?.extension === "svg") await p.app.fileManager.trashFile(stemma);
         tolte++;
       } else {
-        await p.note.aggiorna(n.file, (fm) => void delete fm.azgaar);
+        await p.note.aggiorna(n.file, (fm) => {
+          delete fm.azgaar;
+          delete fm.fmg_id;
+          delete fm.fmg_map;
+        });
         rimaste.push(n.nome);
       }
     }
@@ -489,6 +553,7 @@ export class Azgaar {
       file = await p.notaMondo();
     r.misura = this.misura(m);
     r.anno = m.anno;
+    r.numero = m.numero;
     if (!file || !m.terra) return;
     const atlas = !!p.atlas.api,
       immagine = await dipingi(m, nn, !atlas);

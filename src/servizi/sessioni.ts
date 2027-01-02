@@ -27,7 +27,9 @@ export type InSospeso = {
 };
 export type Ricordo = { sessione: Nota; righe: string[] };
 /** Generi di luogo non abitati. */
-const SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
+/** Luoghi iniziali, dal più adatto; gli altri, salvo quelli selvaggi, seguono gli insediamenti. */
+const GRADITI: Record<string, number> = { insediamento: 0, regione: 2 },
+  SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
 /** Prefisso delle righe dei giocatori, se mostrate insieme a quelle del master. */
 const LORO = "Dai giocatori: ";
 const LINK = /\[\[[^\]]+\]\]/g;
@@ -270,18 +272,25 @@ export class Sessioni {
     const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
     for (const nota of lasciati) out.push({ nota, perche: "luogo della sessione precedente", scena: "", peso: 65 });
     if (!luoghi.size && !lasciati.length)
-      // Come luogo iniziale sono preferiti gli insediamenti.
+      // Come luogo iniziale sono preferiti gli insediamenti, dai più frequentati e popolosi.
       for (const nota of indice
         .diTipo("luogo")
         .map((n) => ({
           n,
-          lontano: SELVAGGI.includes(testo(n.fm.genere)) ? 2 : testo(n.fm.genere) === "regione" ? 1 : 0,
-          abitanti: legate(n, "si_trova_in", true).length,
+          lontano: GRADITI[testo(n.fm.genere)] ?? (SELVAGGI.includes(testo(n.fm.genere)) ? 3 : 1),
+          note: legate(n, "si_trova_in", true).length,
+          gente: Number(/\d[\d.]*/.exec(testo(n.fm.popolazione))?.[0].replaceAll(".", "") ?? 0),
         }))
-        .sort((a, b) => a.lontano - b.lontano || b.abitanti - a.abitanti)
+        .sort((a, b) => a.lontano - b.lontano || b.note - a.note || b.gente - a.gente)
         .slice(0, 2)
         .map((x) => x.n))
         out.push({ nota, perche: "luogo iniziale consigliato", scena: "", peso: 42 });
+    for (const nota of indice
+      .diTipo("evento")
+      .filter((n) => n.fm.genere === "conflitto" && n.fm.stato === "in corso" && !n.futuro)
+      .sort((a, b) => (tempo.giorno(testo(b.fm.quando)) > tempo.giorno(testo(a.fm.quando)) ? 1 : -1))
+      .slice(0, 2))
+      out.push({ nota, perche: "conflitto in corso nel mondo", scena: "", peso: 41 });
     for (const nota of indice.diTipo("personaggio"))
       if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });
     const portano = new Set([...avventure.inCorso(), ...attive, ...daPresentare, ...inGioco]);

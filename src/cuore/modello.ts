@@ -224,6 +224,8 @@ export const RISERVATE = new Set([
   "citta",
   "stemma",
   "azgaar",
+  "fmg_id",
+  "fmg_map",
   "mappa",
   "fonte",
   "statblock",

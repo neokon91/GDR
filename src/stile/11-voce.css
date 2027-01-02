@@ -109,7 +109,7 @@
 }
 .gdr-nuova {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto auto;
   gap: var(--size-4-2);
   margin-top: var(--size-4-2);
 }
@@ -132,7 +132,10 @@
 }
 @container (max-width: 30rem) {
   .gdr-nuova {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gdr-nuova > input {
+    grid-column: 1 / -1;
   }
   /* Riga unica a scorrimento orizzontale. */
   .gdr-fondo > .gdr-testa {

@@ -1,4 +1,5 @@
 /** @file Posizione del gruppo ed elementi circostanti, usati da tabelle, generatori, viaggio e proposte. */
+import { Notice } from "obsidian";
 import type { IdRelazione, IdTipo } from "../cuore/entita";
 import { tiraAsse, tono } from "../cuore/assi";
 import { perLeVoci } from "../cuore/profilo";
@@ -161,11 +162,10 @@ export class Qui {
             // In assenza di una distanza indicata usa quella della mappa di Azgaar.
             mappa = scritta || da[0]?.file === n.file ? null : this.p.azgaar.strada(da, n),
             giorni = scritta || (mappa?.giorni ?? 0);
-          if (giorni && this.p.tempo.oggi() !== null)
-            this.p.tempo.chiedi(
-              giorni,
-              `Per arrivare a ${n.nome} ci ${giorni === 1 ? "vuole un giorno" : `vogliono ${giorni} giorni`}${mappa ? ` a piedi: sulla mappa sono circa ${mappa.km} km` : ""}.`,
-            );
+          if (!giorni) return;
+          const durata = `Per arrivare a ${n.nome} ci ${giorni === 1 ? "vuole un giorno" : `vogliono ${giorni} giorni`}${mappa ? ` a piedi: sulla mappa sono circa ${mappa.km} km` : ""}.`;
+          if (this.p.tempo.oggi() !== null) this.p.tempo.chiedi(giorni, durata);
+          else new Notice(`${durata} Per far avanzare il calendario, impostare la data del mondo nella Home.`, 10000);
         });
     new ScegliNota(this.p, new Set(["luogo"]), "", (v) => {
       if (typeof v === "string")

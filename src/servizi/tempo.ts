@@ -72,6 +72,9 @@ export class Tempo {
     return d && oggi !== null ? distanza(this.c, d, oggi) : "";
   }
 
+  /** Giorno assoluto di una data, per gli ordinamenti; le date non valide precedono le altre. */
+  giorno = (scritta: string): number => leggiData(this.c, scritta)?.giorno ?? -Infinity;
+
   private arco(n: Nota): Arco {
     return leggiArco(this.c, n.fm, this.p.config.tipo(n.tipo)?.vita ?? null);
   }

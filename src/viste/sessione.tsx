@@ -190,11 +190,14 @@ function Data({ p, nota }: { p: Nucleo; nota: Nota }) {
       <span class="gdr-piano">Nel mondo è il</span>
       <CampoNota
         p={p}
-        campo={campoLibero("quando", "Quando, nel mondo", "12 marzo 1021")}
+        campo={campoLibero("quando", "Quando, nel mondo", p.tempo.esempio())}
         valore={nota.fm.quando}
-        scrivi={(v) =>
-          void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v && p.tempo.conAnno(testo(v), "quando")))
-        }
+        scrivi={(v) => {
+          void p.note.cambiaFm(nota.file, (fm) => void (fm.quando = v && p.tempo.conAnno(testo(v), "quando")));
+          // La prima data indicata diventa quella del mondo.
+          if (v && p.tempo.oggi() === null && p.indice.ultimaSessione()?.file === nota.file)
+            void p.tempo.decidi(testo(v));
+        }}
       />
       {!p.tempo.riconosce(testo(nota.fm.quando)) && <Quando p={p} data={testo(nota.fm.quando)} />}
       {mancano > 0 && (

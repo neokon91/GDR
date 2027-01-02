@@ -28,6 +28,20 @@ Sono accettati anche i file JSON («Export», «JSON»). La versione «Minimal»
 | Nome o descrizione breve modificati in GDR | Possono essere riportati nel file della mappa. La versione precedente è conservata in `_gdr/copie`                                                                  |
 | Confini, strade e terreno                  | Modificabili solo in Fantasy Map Generator                                                                                                                          |
 
+## Mappa accanto alle note
+
+Su computer, il plugin [Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator/tree/master/obsidian-plugin) di Azgaar mostra la mappa in un riquadro di Obsidian. È facoltativo, richiede una connessione a internet e si installa seguendo le istruzioni nella sua pagina.
+
+Con il plugin attivo, selezionare «Apri la mappa accanto alle note» nella finestra «Mappa di Azgaar». Da quel momento:
+
+- un clic su città, regni, culture e luoghi notevoli apre la nota corrispondente;
+- aprendo una nota, la mappa si sposta sul luogo;
+- le modifiche salvate dal riquadro sono rilevate da GDR, che propone l'aggiornamento delle note.
+
+Nelle note vengono scritte le proprietà `fmg_id` e `fmg_map`, usate da quel plugin. Ogni regno è associato alla nota del territorio.
+
+Dopo avere riportato modifiche dalle note alla mappa, ricaricarla nel riquadro con «Reload the map from its file», nel menu «⋯».
+
 ## Utilizzo in gioco
 
 «Sposta il gruppo» calcola la distanza sulla mappa e propone i giorni di viaggio. Dalla stessa mappa si possono generare le [[mappe a esagoni|Esagoni]] di una regione.

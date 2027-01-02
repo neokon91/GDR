@@ -6,7 +6,7 @@ import { celle, soglia } from "../src/cuore/azgaar/celle";
 import { leggiMappa } from "../src/cuore/azgaar/mappa";
 import { colora } from "../src/cuore/azgaar/disegno";
 import { dimensione, nascite, nomiUnici, type Scelte } from "../src/cuore/azgaar/nascite";
-import { ritocca, type Ritocco } from "../src/cuore/azgaar/ritorno";
+import { pagine, ritocca, type Ritocco } from "../src/cuore/azgaar/ritorno";
 // @ts-expect-error: è lo stesso file delle prove in Obsidian, che gira senza tipi.
 import { mappaAzgaar } from "../prove/mappa-azgaar.mjs";
 
@@ -124,6 +124,20 @@ test("le celle si ricostruiscono con ogni disposizione dei punti prevista da Azg
     senza = celle({ ...g, irregolarita: 0 }, punti.length);
   assert.equal(senza?.p.length, punti.length);
   assert.equal(celle(g, punti.length), null);
+});
+
+test("ogni elemento della mappa ha una sola pagina per il plugin di Azgaar", () => {
+  assert.equal(mappa.numero, 1);
+  assert.deepEqual(
+    [...pagine(["regno:1", "terra:1", "regno:2", "citta:3", "dio:4", "culto:4", "dio:5", "evento:0"])].sort(),
+    [
+      ["citta:3", "burg-3"],
+      ["culto:4", "religion-4"],
+      ["dio:5", "religion-5"],
+      ["regno:2", "state-2"],
+      ["terra:1", "state-1"],
+    ],
+  );
 });
 
 test("due note non prendono mai lo stesso nome", () => {

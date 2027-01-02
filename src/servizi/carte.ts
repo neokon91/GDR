@@ -8,7 +8,8 @@ import type Nucleo from "../main";
 import { misura } from "./figure";
 import type { Nota } from "./indice";
 
-const SPOSTATI = /^Vi spostate: (\[\[[^\]]+\]\])/;
+/** Spostamento negli appunti; «Vi spostate:» è la forma usata fino alla 0.15. */
+const SPOSTATI = /^(?:Arrivo a|Vi spostate:) (\[\[[^\]]+\]\])/;
 
 export class Carte {
   constructor(private p: Nucleo) {}

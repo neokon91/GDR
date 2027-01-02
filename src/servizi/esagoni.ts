@@ -348,7 +348,7 @@ export class EsagoniDelMondo {
             await p.legami.lega(pg, meta, { relazione: r, inversa: false });
     });
     const t = terrenoDi(g.terreno.get(i) ?? "");
-    prendi?.(x ? `Vi spostate: [[${x.nome}]]` : racconta(i, t));
+    prendi?.(x ? `Arrivo a [[${x.nome}]]` : racconta(i, t));
   }
   /** Allinea la posizione sulla mappa quando il gruppo raggiunge un luogo con un'altra funzione. */
   async raggiunto(luogo: Nota) {

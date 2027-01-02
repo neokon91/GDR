@@ -12,12 +12,18 @@
 - Oggetti di valore: gioielli e opere d'arte con un valore indicato nella nota si vendono in bottega.
 - Tono della campagna: gli assi speranza, leggerezza, letalità, intrigo e ambiguità orientano generatori, suggerimenti, dicerie e notti all'aperto. In loro assenza valgono quelli del mondo.
 - Mappe di Azgaar: supporto verificato fino alla versione 1.165. «Storia» importa guerre, battaglie, alleanze e vassallaggi come eventi datati e collegati ai regni; l'anno della mappa è proposto come data del mondo.
+- Plugin «Fantasy Map Generator» di Azgaar per Obsidian, facoltativo e solo per computer: «Apri la mappa accanto alle note» associa le note agli elementi della mappa. Un clic su una città ne apre la nota; aprendo una nota, la mappa si sposta sul luogo.
+- Preparazione della sessione: tra le proposte compaiono i conflitti in corso nel mondo.
 - Scheda del personaggio su schermi stretti: classe, sottoclasse e background hanno più spazio.
 
 **Correzioni**
 
 - Mappe di Azgaar con griglia esagonale, triangolare, a rombi o regolare: terreno, clima e immagine della mappa sono importati correttamente.
 - Mappe di Azgaar: riconosciute le nuove forme di governo, le fedi, i luoghi notevoli e le stirpi delle culture. Se il file non contiene il terreno, la finestra di importazione lo segnala.
+- «Sposta il gruppo» indica distanza e durata del viaggio anche se il mondo non ha ancora una data. La data della prima sessione diventa quella del mondo.
+- Luogo iniziale consigliato: sono preferiti gli insediamenti più popolosi.
+- Gli esempi di data seguono l'anno del mondo o della mappa.
+- Le copie della mappa in `_gdr/copie` hanno estensione `.map.bak`, per non essere aperte al posto dell'originale.
 
 **Atlas VTT**
 

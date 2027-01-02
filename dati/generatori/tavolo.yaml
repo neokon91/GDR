@@ -238,7 +238,7 @@ incontro:
   tipo: ""
   titolo: "{chi}"
   campi:
-    che: "{chi}, {fa}. {intoppo}."
+    che: "{chi}: {fa}. {intoppo}."
   colonne:
     chi:
       - "{creatura}"

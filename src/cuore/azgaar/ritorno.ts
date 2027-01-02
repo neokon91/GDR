@@ -25,6 +25,25 @@ const POSTO: Record<string, { riga: number; id: string }> = {
   evento: { riga: RIGHE.eventi, id: "event" },
 };
 
+/**
+ * Elemento della mappa a cui corrisponde ogni nota, nella forma usata dal plugin di Azgaar per Obsidian: «burg-12».
+ * Il plugin ammette una sola nota per elemento: per i regni è scelto il territorio, per le religioni il culto.
+ */
+export function pagine(id: Iterable<string>): Map<string, string> {
+  const prese = new Map<string, string>();
+  for (const x of [...id].sort(
+    (a, b) => Number(SECONDE.has(a.split(":")[0]!)) - Number(SECONDE.has(b.split(":")[0]!)),
+  )) {
+    const [che = "", n = ""] = x.split(":"),
+      posto = POSTO[che];
+    if (!posto || che === "evento") continue;
+    const pagina = `${posto.id}-${n}`;
+    if (!prese.has(pagina)) prese.set(pagina, x);
+  }
+  return new Map([...prese].map(([pagina, x]) => [x, pagina]));
+}
+const SECONDE = new Set(["regno", "dio"]);
+
 /** File modificato e numero di modifiche applicate; `null` se il formato non è riscrivibile. */
 export function ritocca(contenuto: string, ritocchi: Map<string, Ritocco>): { file: string; quanti: number } | null {
   if (!eMap(contenuto)) return null;

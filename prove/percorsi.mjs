@@ -2201,6 +2201,30 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   assert.match(guerra, /quando: "?521/);
   assert.match(guerra, /coinvolge:\n\s+- "\[\[Ducato di Salaria\]\]"\n\s+- "\[\[Regno di Karrath\]\]"/);
 
+  // Con il plugin di Azgaar attivo le note sono associate agli elementi della mappa: una sola per regno.
+  await dentro(async (n) => {
+    app.plugins.enabledPlugins.add("fantasy-map-generator");
+    await app.vault.adapter.mkdir("_gdr/copie");
+    await app.vault.adapter.write("_gdr/copie/vecchia.map", "x");
+    await n.azgaar.affianca();
+    app.plugins.enabledPlugins.delete("fantasy-map-generator");
+  });
+  await attendi(1200);
+  assert.match(await leggi("Luoghi/Guado.md"), /fmg_id: burg-3\nfmg_map: 1\n/);
+  assert.match(await leggi("Luoghi/Salaria.md"), /fmg_id: state-1\n/);
+  assert.doesNotMatch(await leggi("Fazioni/Ducato di Salaria.md"), /fmg_id/);
+  assert.equal(await leggi("_gdr/copie/vecchia.map.bak"), "x");
+  // La prima sessione propone una città e il conflitto in corso.
+  const pronte = await dentro(async (n) => {
+    const f = await n.note.crea("sessione", "Sessione di prova");
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const out = n.sessioni.proposte(n.indice.nota(f.path), []).map((x) => [x.nota.nome, x.nota.fm.genere]);
+    await app.vault.delete(f);
+    return out;
+  });
+  assert.ok(pronte.some(([, genere]) => genere === "insediamento"));
+  assert.ok(pronte.some(([nome]) => nome === "Guerra tra Salaria e Karrath (638)"));
+
   // Dalle note alla mappa.
   await dentro(async (n) => {
     const f = app.vault.getAbstractFileByPath("Luoghi/Karr.md");
@@ -2270,7 +2294,7 @@ prova("una mappa di Azgaar diventa note, le note tornano nella mappa, e una mano
   const restano = await dentro(() => app.vault.getMarkdownFiles().map((f) => f.path));
   assert.ok(restano.includes("Luoghi/Guado.md") && restano.includes("Luoghi/Karrun.md"));
   assert.ok(!restano.includes("Fazioni/Regno di Karrath.md") && !restano.includes("Culture/Karrak.md"));
-  assert.doesNotMatch(await leggi("Luoghi/Guado.md"), /azgaar:/);
+  assert.doesNotMatch(await leggi("Luoghi/Guado.md"), /azgaar:|fmg_/);
 });
 
 prova("un documento diventa un foglio, si stampa e si mostra senza dire di chi è la nota", async () => {

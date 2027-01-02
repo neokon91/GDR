@@ -52,6 +52,8 @@ export type Fiume = { celle: number[]; largo: number };
 export type Mappa = {
   nome: string;
   versione: string;
+  /** Identificativo della mappa, presente nei file `.map`. */
+  numero?: number;
   larga: number;
   alta: number;
   /** Anno corrente della mappa, se indicato. */
@@ -134,6 +136,7 @@ type Grezzo = {
   larga: number;
   alta: number;
   nome: string;
+  numero?: number;
   anno?: number;
   passo: Mappa["passo"];
   abitanti: number;
@@ -176,6 +179,7 @@ function daRighe(r: string[]): Grezzo {
     // Nei file meno recenti il nome della mappa si trova tra le impostazioni, dopo quelle che terminano con le
     // parentesi.
     nome: testo(oggetto(nuove.lore).name) || (vecchie[20] && !/^[\d{]/.test(vecchie[20]) ? vecchie[20] : ""),
+    numero: numero(testa[6]) || undefined,
     anno: annoCorrente(nuove),
     passo: {
       unita: testo(distanza.unit) || (/^[a-z]+$/i.test(vecchie[0] ?? "") ? vecchie[0]! : "km"),
@@ -292,6 +296,7 @@ export function leggiMappa(contenuto: string): Mappa | null {
     versione: g.versione,
     larga: g.larga,
     alta: g.alta,
+    ...(g.numero !== undefined && { numero: g.numero }),
     ...(g.anno !== undefined && { anno: g.anno }),
     passo: g.passo,
     regni: vive("states").map((x) => ({

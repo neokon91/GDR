@@ -16,7 +16,20 @@ export type Pacco = { nome: string; gioco: string; note: NotaPacco[]; immagini: 
 const RESTA = new Set<string>([
   ...DEL_GRUPPO,
   ...Object.values(LISTE),
-  ...["campagna", "campaign", "atlas-id", "azgaar", "mosso_il", "stato_dal", "fermato", "storico", "passi", "pe_dati"],
+  ...[
+    "campagna",
+    "campaign",
+    "atlas-id",
+    "azgaar",
+    "fmg_id",
+    "fmg_map",
+    "mosso_il",
+    "stato_dal",
+    "fermato",
+    "storico",
+    "passi",
+    "pe_dati",
+  ],
   ...["spartito", "tracce", "aggiunte", "esito", "position"],
 ]);
 const DEL_VIAGGIO = ["gruppi", "visti", "qui", "ore", "strada", "passo"];

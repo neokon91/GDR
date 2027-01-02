@@ -39,7 +39,7 @@ export function Cronologia({ p }: { p: Nucleo }) {
     return (
       <p class="gdr-piano">
         Nessuna data. Compilare la data di un evento, la nascita di un personaggio o la fondazione di un luogo, per
-        esempio 12 marzo 1021.
+        esempio {p.tempo.esempio()}.
       </p>
     );
   const riga = (n: NotaDatata, quando: string) => (

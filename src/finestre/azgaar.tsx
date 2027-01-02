@@ -252,6 +252,21 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
       ) : (
         <p class="gdr-errore">Il file della mappa non è più nel vault.</p>
       )}
+      {file && az.affiancabile && (
+        <button
+          type="button"
+          disabled={!!lavoro}
+          title="Con il plugin Fantasy Map Generator: un clic sulla mappa apre la nota corrispondente"
+          onClick={() =>
+            void az.affianca().then((male) => {
+              if (male) new Notice(male);
+              else chiudi();
+            })
+          }
+        >
+          Apri la mappa accanto alle note
+        </button>
+      )}
       <section>
         <h3>Dalla mappa alle note</h3>
         <p class="gdr-piano">
