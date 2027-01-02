@@ -71,7 +71,7 @@ test("un orologio si legge da quello che c'è", () => {
   const o = leggiOrologio({ passi: 9, passi_totali: 4, presagi: ["a"], ogni: "x" })!;
   assert.deepEqual([o.passi, o.totali, o.presagi, o.ogni], [4, 4, ["a", "", "", ""], 0]);
   const v = leggiOrologio({ passi: 1, passi_totali: 3, presagi: ["a"] })!;
-  assert.equal(prossimo(v, { mossa: "arrivano" }), "arrivano");
+  assert.equal(prossimo(v, { prossima_mossa: "arrivano" }), "arrivano");
 });
 
 test("i giorni passano: orologi, scadenze e feste, senza contare due volte", () => {

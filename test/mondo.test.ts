@@ -4,8 +4,8 @@ import { parse } from "yaml";
 import { basi } from "../src/cuore/basi";
 import { lacune, type Guardata } from "../src/cuore/lacune";
 import { leggiModello } from "../src/cuore/modello";
-import { scegliProposte } from "../src/cuore/proposte";
 import { BASE } from "../src/cuore/modello-base";
+import { scegliProposte } from "../src/cuore/proposte";
 
 const modello = leggiModello(BASE, null, []);
 
@@ -14,7 +14,7 @@ test("ogni tipo ha la sua tabella, coi nomi che si leggono nella scheda", () => 
   const viste: { name: string; order: string[] }[] = b.views;
   assert.equal(new Set(viste.map((v) => v.name)).size, viste.length);
   assert.ok(!viste.some((v) => v.name === "Mondo"));
-  assert.ok(viste.find((v) => v.name === "Missioni")!.order.includes("entro"));
+  assert.ok(viste.find((v) => v.name === "Missioni")!.order.includes("scadenza"));
   assert.ok(viste.find((v) => v.name === "Missioni")!.order.includes("formula.status"));
   assert.ok(b.formulas.status.startsWith('if(status == "hidden", "nascosta", if('));
   for (const v of viste) {

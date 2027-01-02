@@ -5,12 +5,23 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Aggiungi, ConLink, LinkNota, Segreto, Sezione } from "./comuni";
-import { Volto } from "./volto";
-import { Ricordi } from "./ricordi";
 import { Farebbe, PannelloTrattativa, Pensa } from "./incontro";
+import { Ricordi } from "./ricordi";
+import { Volto } from "./volto";
 
 /** Dati per l'interpretazione: carattere, obiettivi, conoscenze. */
-const RITRATTO = ["aspetto", "modi", "frase", "istinto", "vuole", "teme", "sa", "convince", "irrita", "limite"];
+const RITRATTO = [
+  "aspetto",
+  "modi",
+  "frase",
+  "istinto",
+  "obiettivo",
+  "paura",
+  "informazioni",
+  "argomenti_efficaci",
+  "motivi_irritazione",
+  "limite",
+];
 
 export function Presenti({ p, path, persone, prendi }: PropsPresenti) {
   // Lo stato di apertura è conservato tra gli aggiornamenti della sessione.

@@ -1,15 +1,15 @@
 /** @file Posizione del gruppo ed elementi circostanti, usati da tabelle, generatori, viaggio e proposte. */
 import { Notice } from "obsidian";
-import type { IdRelazione, IdTipo } from "../cuore/entita";
 import { tiraAsse, tono } from "../cuore/assi";
-import { perLeVoci } from "../cuore/profilo";
-import { genera, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
 import { finitoDavvero } from "../cuore/conseguenze";
-import { prossimo, inCorso, type Orologio } from "../cuore/tempo";
-import { giorniDi, pesca } from "../cuore/viaggio";
+import type { IdRelazione, IdTipo } from "../cuore/entita";
+import { genera, nomiDa, ritira, type Generato, type Generatore } from "../cuore/generatori";
 import { aElenco, eElenco, riguarda } from "../cuore/modello";
+import { perLeVoci } from "../cuore/profilo";
+import { inCorso, prossimo, type Orologio } from "../cuore/tempo";
 import { numero, pieno, testo, type Dati } from "../cuore/valori";
-import { ScegliNota, eVoce } from "../finestre/scegli";
+import { giorniDi, pesca } from "../cuore/viaggio";
+import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 import { GENERATORI, NOMI_PRONTI } from "./pronti";
@@ -76,7 +76,7 @@ export class Qui {
   /** Nome proprio della cultura locale o, in sua assenza, predefinito. */
   private nome(): string {
     const gente = this.giro().flatMap((l) => [...this.verso(l, "appartiene_a"), ...this.verso(l, "si_trova_in", true)]);
-    const loro = gente.flatMap((g) => nomiDa(testo(g.fm.nomi)));
+    const loro = gente.flatMap((g) => nomiDa(testo(g.fm.nomi_tipici)));
     const usati = new Set(this.p.indice.tutte().map((n) => n.nome));
     const liberi = (nn: string[]) => nn.filter((n) => !usati.has(n));
     return pesca(liberi(loro)) ?? pesca(liberi(NOMI_PRONTI)) ?? pesca(NOMI_PRONTI)!;

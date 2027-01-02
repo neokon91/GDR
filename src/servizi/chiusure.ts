@@ -1,7 +1,7 @@
 /** @file Ricompense di fine sessione. Ogni fonte è contabilizzata una sola volta. */
-import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import type { Aggiunta, Traccia } from "../cuore/aggiunte";
 import { stato } from "../cuore/aggiunte";
+import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { esperienza, pezziDiBottino } from "../cuore/bottino";
 import { conMigliaia, type Somma } from "../cuore/cassa";
 import { haCrescita, peDi } from "../cuore/livelli";

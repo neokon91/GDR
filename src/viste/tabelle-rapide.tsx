@@ -1,9 +1,9 @@
 /** @file Accesso rapido alle tabelle. */
 import { useState } from "preact/hooks";
+import { senzaLink } from "../cuore/modello";
+import { perNome, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { senzaLink } from "../cuore/modello";
-import { testo, perNome } from "../cuore/valori";
 import { Md, Sezione } from "./comuni";
 import { Tieni } from "./generatori";
 
@@ -40,7 +40,7 @@ export function TabelleRapide({ p, prendi }: { p: Nucleo; prendi?: (t: string) =
           <Tieni
             key={`${ultima}${e.numero}${e.testo}`}
             p={p}
-            tipo={p.config.tipo(testo(p.indice.nota(ultima)?.fm.esce))?.id ?? ""}
+            tipo={p.config.tipo(testo(p.indice.nota(ultima)?.fm.nota_da_creare))?.id ?? ""}
             nome=""
             campi={{ in_breve: senzaLink(e.testo) }}
           />

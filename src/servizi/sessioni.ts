@@ -1,19 +1,19 @@
 /** @file Gestione delle sessioni: creazione, preparazione, proposte e appunti. */
-import type { IdTipo } from "../cuore/entita";
 import { stringify } from "yaml";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
 import { nonCePiu } from "../cuore/conseguenze";
-import { scegliProposte, type Proposta } from "../cuore/proposte";
-import { inCorsoOra, leggiRighe, prossimaRitorsione, scriviRiga, siFaVivo, type Riga } from "../cuore/meccaniche";
-import { inScaletta, senzaNota, stessaScena } from "../cuore/trama";
-import { prossimo } from "../cuore/tempo";
+import type { IdTipo } from "../cuore/entita";
+import { leggiRighe, scriviRiga, siFaVivo, type Riga } from "../cuore/meccaniche";
 import { comeSiChiama } from "../cuore/nomi";
+import { type Proposta } from "../cuore/proposte";
 import { mettiLink, nominati } from "../cuore/ricerca";
 import { daChat, inSospeso, voci, type Sospeso } from "../cuore/sessione";
+import { inScaletta, senzaNota, stessaScena } from "../cuore/trama";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Guadagni } from "./chiusure";
 import type { Nota } from "./indice";
+import { Proposte } from "./proposte";
 
 export type InSospeso = {
   testo: string;
@@ -26,15 +26,9 @@ export type InSospeso = {
   nota: Nota | null;
 };
 export type Ricordo = { sessione: Nota; righe: string[] };
-/** Generi di luogo non abitati. */
-/** Luoghi iniziali, dal più adatto; gli altri, salvo quelli selvaggi, seguono gli insediamenti. */
-const GRADITI: Record<string, number> = { insediamento: 0, regione: 2 },
-  SELVAGGI = ["dungeon", "stanza", "rovina", "natura", "via", "piano"];
 /** Prefisso delle righe dei giocatori, se mostrate insieme a quelle del master. */
 const LORO = "Dai giocatori: ";
 const LINK = /\[\[[^\]]+\]\]/g;
-/** Numero massimo di personaggi citati di recente. */
-const RIMASTI = 3;
 export type Fase = "prepara" | "gioca" | "chiudi";
 type Resto = { scene: { testo: string }[]; segreti: { testo: string }[] };
 
@@ -158,164 +152,7 @@ export class Sessioni {
 
   /** Eventi proposti: orologi, avversari, missioni e indizi pertinenti al gruppo. */
   proposte(sessione: Nota, scene: string[], citate: Nota[] = []): Proposta<Nota>[] {
-    const { indice, tempo } = this.p,
-      out: Proposta<Nota>[] = [];
-    const legate = (n: Nota, id: string, inversa = false) =>
-      indice.legami(n).flatMap((l) => (l.relazione.id === id && l.inversa === inversa && !l.finito && l.altra) || []);
-    const inGioco = legate(sessione, "in_gioco");
-    for (const { nota, orologio: o } of tempo.daSeguire()) {
-      // Senza presagi la proposta è generica ed è omessa se la nota ha già una scena.
-      if (!prossimo(o, nota.fm) && scene.some((s) => s.includes(`[[${nota.nome}]]`))) continue;
-      // Le minacce prive di presagi sono indicate con una descrizione generica.
-      const passo =
-        prossimo(o, nota.fm) ||
-        (o.passi ? "Un altro segno, più grave del precedente" : "Il primo segno che qualcosa non va");
-      out.push({
-        nota,
-        perche: `orologio a ${o.passi} di ${o.totali}`,
-        scena: `${passo} ([[${nota.nome}]])`,
-        // Gli orologi vicini al completamento hanno la priorità massima; quelli appena iniziati seguono le missioni.
-        peso: 35 + (65 * o.passi) / o.totali,
-      });
-    }
-    const contro = (n: Nota) => this.contro(n);
-    for (const nota of indice.tutte()) {
-      const mossa = testo(nota.fm.mossa) || inCorsoOra(nota.fm);
-      if (mossa && !nota.fm.passi_totali && contro(nota))
-        out.push({ nota, perche: "avversario del gruppo", scena: `${mossa} ([[${nota.nome}]])`, peso: 55 });
-    }
-    // Gli avversari del gruppo propongono la ritorsione successiva, in ordine di gravità.
-    for (const nota of indice.tutte()) {
-      const colpo = contro(nota) && prossimaRitorsione(nota.fm);
-      if (colpo) out.push({ nota, perche: "ritorsione", scena: `${colpo} ([[${nota.nome}]])`, peso: 58 });
-    }
-    // Obiettivi a un passo dal completamento.
-    for (const nota of indice.diTipo("fazione")) {
-      const quasi = leggiRighe(nota.fm.progetti).find((r) => r.totali && !r.fatta && r.passi >= r.totali - 1);
-      if (quasi)
-        out.push({ nota, perche: "obiettivo quasi raggiunto", scena: `${quasi.testo} ([[${nota.nome}]])`, peso: 48 });
-    }
-    const { avventure } = this.p,
-      attive = indice.alTavolo("missione").filter((n) => n.fm.status === "active");
-    const pronte = (nota: Nota, peso: number) => {
-      // Le scene già in scaletta sono sostituite dalle successive.
-      const libere = leggiRighe(nota.fm.scene).filter(
-        (r) => !r.fatta && !scene.some((s) => stessaScena(s, inScaletta(nota.nome, r.testo))),
-      );
-      for (const r of libere.slice(0, 2))
-        out.push({
-          nota,
-          perche: "scena pronta",
-          scena: inScaletta(nota.nome, r.testo),
-          pronta: r.testo,
-          peso,
-        });
-    };
-    const ostacola = (nota: Nota, peso: number) => {
-      for (const chi of legate(nota, "contro")) out.push({ nota: chi, perche: `contro ${nota.nome}`, scena: "", peso });
-    };
-    for (const nota of avventure.inCorso()) {
-      if (avventure.giocata(nota)) out.push({ nota, perche: "scene concluse: esito da indicare", scena: "", peso: 78 });
-      pronte(nota, 72);
-      ostacola(nota, 54);
-    }
-    for (const nota of attive) {
-      const quando = tempo.quanto(testo(nota.fm.entro));
-      out.push({ nota, perche: `missione attiva${quando && `, scade ${quando}`}`, scena: "", peso: 70 });
-      pronte(nota, 68);
-      ostacola(nota, 56);
-    }
-    // In assenza di avventure attive propone la prossima.
-    if (!avventure.inCorso().some((n) => !avventure.giocata(n)))
-      for (const nota of avventure.prossime().slice(0, 1))
-        out.push({ nota, perche: "avventura pronta da cominciare", scena: "", peso: 60 });
-    // Le missioni non ancora presentate sono proposte come possibile inizio.
-    const daPresentare = indice
-      .alTavolo("missione")
-      .filter((n) => ["open", "hidden", ""].includes(testo(n.fm.status)) && !avventure.finita(avventure.di(n)))
-      // Esclude le missioni in attesa di un esito o non più disponibili.
-      .filter((n) => this.p.missioni.sorte(n) === "aperta");
-    for (const nota of daPresentare) {
-      const sua = avventure.di(nota),
-        prima = this.p.missioni.apertaDa(nota),
-        // Priorità alle missioni dell'avventura attiva.
-        spinta = (sua?.fm.stato === "in corso" ? 14 : 0) + (prima ? 10 : 0);
-      out.push({
-        nota,
-        perche: prima
-          ? `si apre perché «${prima.nome}» è ${prima.fm.status === "done" ? "riuscita" : "fallita"}`
-          : "missione da presentare al gruppo",
-        scena: "",
-        peso: (nota.fm.status === "open" ? 50 : 38) + spinta,
-      });
-      pronte(nota, 37 + spinta);
-    }
-    for (const nota of this.p.scontri.pronti(sessione))
-      out.push({ nota, perche: "scontro ancora da giocare", scena: "", peso: 36 });
-    // Luogo del gruppo e note presenti.
-    const luoghi = new Set(indice.gruppo().flatMap((n) => legate(n, "si_trova_in")));
-    for (const luogo of luoghi) {
-      out.push({ nota: luogo, perche: "il gruppo si trova qui", scena: "", peso: 65 });
-      for (const nota of legate(luogo, "si_trova_in", true)) {
-        if (nota.tipo === "personaggio" && nota.fm.genere !== "giocante")
-          out.push({
-            nota,
-            perche: `si trova a ${luogo.nome}`,
-            scena: "",
-            peso: nota.fm.genere === "comparsa" ? 30 : 45,
-          });
-      }
-    }
-    // Se la posizione del gruppo è ignota usa i luoghi dell'ultima sessione o, in assenza di sessioni, un luogo
-    // iniziale.
-    const ultima = this.precedente(sessione);
-    const lasciati = !luoghi.size && ultima ? legate(ultima, "in_gioco").filter((n) => n.tipo === "luogo") : [];
-    for (const nota of lasciati) out.push({ nota, perche: "luogo della sessione precedente", scena: "", peso: 65 });
-    if (!luoghi.size && !lasciati.length)
-      // Come luogo iniziale sono preferiti gli insediamenti, dai più frequentati e popolosi.
-      for (const nota of indice
-        .diTipo("luogo")
-        .map((n) => ({
-          n,
-          lontano: GRADITI[testo(n.fm.genere)] ?? (SELVAGGI.includes(testo(n.fm.genere)) ? 3 : 1),
-          note: legate(n, "si_trova_in", true).length,
-          gente: Number(/\d[\d.]*/.exec(testo(n.fm.popolazione))?.[0].replaceAll(".", "") ?? 0),
-        }))
-        .sort((a, b) => a.lontano - b.lontano || b.note - a.note || b.gente - a.gente)
-        .slice(0, 2)
-        .map((x) => x.n))
-        out.push({ nota, perche: "luogo iniziale consigliato", scena: "", peso: 42 });
-    for (const nota of indice
-      .diTipo("evento")
-      .filter((n) => n.fm.genere === "conflitto" && n.fm.stato === "in corso" && !n.futuro)
-      .sort((a, b) => (tempo.giorno(testo(b.fm.quando)) > tempo.giorno(testo(a.fm.quando)) ? 1 : -1))
-      .slice(0, 2))
-      out.push({ nota, perche: "conflitto in corso nel mondo", scena: "", peso: 41 });
-    for (const nota of indice.diTipo("personaggio"))
-      if (nota.fm.genere === "antagonista") out.push({ nota, perche: "antagonista", scena: "", peso: 40 });
-    const portano = new Set([...avventure.inCorso(), ...attive, ...daPresentare, ...inGioco]);
-    for (const nota of indice.diTipo("segreto")) {
-      if (nota.fm.svelato === true) continue;
-      const di = legate(nota, "riguarda").find((x) => portano.has(x));
-      out.push({
-        nota,
-        perche: di ? `segreto su ${di.nome}` : "segreto ancora da scoprire",
-        scena: "",
-        peso: di ? 46 : 34,
-      });
-    }
-    for (const nota of indice.diTipo("indizio")) {
-      if (nota.fm.svelato === true) continue;
-      const verso = legate(nota, "porta_a").find((x) => portano.has(x));
-      if (verso) out.push({ nota, perche: `indizio su ${verso.nome}`, scena: "", peso: 50 });
-    }
-    // In assenza di collegamenti usa i nomi citati negli appunti, dai più recenti.
-    for (const nota of citate.slice(-RIMASTI))
-      out.push({ nota, perche: "dalla sessione precedente", scena: "", peso: 51 });
-    return scegliProposte(
-      out.filter((x) => !nonCePiu(x.nota.fm.stato)),
-      { note: new Set(inGioco), scene },
-    );
+    return new Proposte(this.p, sessione, scene).tutte(citate);
   }
 
   /** Indizi disponibili nel luogo corrente o relativi a una missione accettata. */

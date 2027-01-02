@@ -1,6 +1,12 @@
 /** @file Data del mondo, orologi e avanzamento del tempo. */
 import { Notice } from "obsidian";
+import { aggiungi } from "../cuore/blocchi";
 import { conAnno, distanza, leggiData, scriviData, type Data } from "../cuore/calendario";
+import type { IdRelazione } from "../cuore/entita";
+import { ricorda } from "../cuore/meccaniche";
+import { conMotivo } from "../cuore/modello";
+import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
+import { lista, numero, perNome, testo, type Dati } from "../cuore/valori";
 import {
   anni,
   chiudi,
@@ -17,15 +23,9 @@ import {
   type Dubbio,
   type Periodo,
 } from "../cuore/vita";
-import { compiuto, inCorso, leggiOrologio, MASSIMO, passaTempo, racconta, type Passaggio } from "../cuore/tempo";
-import { ricorda } from "../cuore/meccaniche";
-import { aggiungi } from "../cuore/blocchi";
-import { lista, numero, perNome, testo, type Dati } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";
 import { FinestraTempo } from "../finestre/tempo";
 import type Nucleo from "../main";
-import type { IdRelazione } from "../cuore/entita";
-import { conMotivo } from "../cuore/modello";
 import type { Legame, Nota } from "./indice";
 
 /** Titolare di una carica o di un controllo nel tempo. */
@@ -54,7 +54,7 @@ export class Tempo {
   }
   /** Data di una nota, completata con l'anno se omesso. */
   conAnno(scritta: string, campo: string): string {
-    return conAnno(this.c, scritta, this.oggi(), campo === "entro");
+    return conAnno(this.c, scritta, this.oggi(), campo === "scadenza");
   }
   /** Indica se il testo è una data valida del calendario. */
   riconosce(scritta: string): boolean {

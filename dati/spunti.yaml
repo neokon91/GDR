@@ -16,7 +16,7 @@ personaggio:
     - "[impulso>3] colpire subito, e capire dopo che cosa ha colpito"
     - "[impulso<3] aspettare tre mesi, poi chiedere un favore da nulla"
     - "[sincerita<3] fingersi vittima di ciò che sta per fare"
-  verita:
+  retroscena:
     - ha già tradito una volta, e nessuno lo sospetta
     - lavora per {fazione} da prima che si sapesse
     - il nome che usa apparteneva a un'altra persona
@@ -33,18 +33,18 @@ personaggio:
     - "[impulso>3] si alza prima che l'altro abbia finito di parlare"
     - "[impulso<3] lascia passare un respiro prima di ogni risposta"
     - "[fiducia<3] si siede sempre con le spalle al muro"
-  vuole:
+  obiettivo:
     - "[ambizione>3] un titolo che nessuno della sua famiglia ha mai avuto"
     - "[ambizione<3] che lo lascino in pace, e che duri"
     - "[idealismo>3] cambiare una legge ingiusta, anche a proprio danno"
     - "[altruismo>3] mettere al sicuro chi dipende da lui, prima di sé"
     - "[lealta<3] un compratore, prima che la notizia si sappia"
-  teme:
+  paura:
     - "[coraggio<3] il rumore di passi dietro la porta"
     - "[coraggio>3] di arrivare tardi, quando servirà davvero"
     - "[ambizione>3] di essere dimenticato"
     - "[lealta>3] un ordine che non potrà eseguire"
-  crede:
+  credenza:
     - "[idealismo>3] che valga la pena perdere, se si perde dalla parte giusta"
     - "[idealismo<3] che ogni causa abbia un tariffario"
     - "[fiducia>3] che le persone siano migliori di ciò che fanno"
@@ -53,11 +53,11 @@ personaggio:
     - "[coraggio<3] cercare l'uscita"
     - "[sincerita<3] negare, qualunque sia la domanda"
     - "[altruismo<3] chiedersi che cosa ci guadagna"
-  convince:
+  argomenti_efficaci:
     - "[lealta>3] una parola buona su chi serve"
     - "[altruismo<3] un guadagno immediato"
     - "[idealismo>3] un motivo che non sia il denaro"
-  irrita:
+  motivi_irritazione:
     - "[lealta>3] chi parla male dei suoi"
     - "[socievolezza<3] le domande personali"
     - "[sincerita>3] i giri di parole"
@@ -130,7 +130,7 @@ luogo:
     - "[notorieta>3] metà di ciò che se ne racconta serve a vendere stanze"
     - "[notorieta<3] sulla mappa c'è una macchia, non un nome"
     - "[sovrannaturale>3] chi vi nasce non fa ombra a mezzogiorno"
-  verita:
+  retroscena:
     - è stato costruito per chiudere qualcosa, non per accogliere
     - il vero padrone è {fazione}
     - tutti sanno dell'accaduto e hanno giurato di tacere
@@ -177,7 +177,7 @@ fazione:
     - "[gerarchia<3] chi parla per ultimo decide, e si parla a turno"
     - "[unita<3] due sedi, due casse, un solo nome"
     - "[notorieta<3] cellule di tre persone, che comunicano con oggetti lasciati in vista"
-  volto:
+  immagine_pubblica:
     - un'usciera gentile che ricorda ogni nome
     - un reclutatore che offre da bere e ascolta
     - un notaio che chiede la firma prima di parlare
@@ -195,7 +195,7 @@ fazione:
     - "[notorieta<3] che non esistano, e chi lo ripete è pagato"
     - "[opulenza<3] che non paghino la servitù da un anno"
     - "[influenza>3] che il prossimo governatore lo abbiano già scelto loro"
-  verita:
+  retroscena:
     - chi la guida è morto e nessuno deve saperlo
     - è nata per proteggere chi oggi perseguita
     - due dei suoi capi lavorano per {fazione}
@@ -205,7 +205,7 @@ fazione:
     - "[unita>3] chi se ne va viene cercato, sempre"
     - "[ideale>3] la causa è vinta da tempo, e nessuno ha il coraggio di dirlo"
 evento:
-  perche:
+  causa_reale:
     - un messaggio consegnato alla persona sbagliata
     - una promessa fatta da {personaggio} e mai mantenuta
     - tre raccolti cattivi e una tassa nuova
@@ -223,7 +223,7 @@ evento:
     - "[gravita<3] una canzone, e qualche causa in tribunale"
     - "[irreversibile>3] un quartiere resta vuoto, e nessuno lo ricostruisce"
     - "[volontarieta>3] chi l'ha preparato scopre di non poterlo fermare"
-  resta:
+  resti:
     - una pietra con i nomi, di cui uno cancellato
     - una festa allegra di cui pochi ricordano il motivo
     - un campo dove non si semina
@@ -238,21 +238,21 @@ evento:
     - qualcuno era stato avvertito il giorno prima
     - tutto era già scritto in una ballata più vecchia
     - si ripeterà, e manca poco
-  verita:
+  retroscena:
     - i vincitori sono stati aiutati da chi hanno tradito
     - il responsabile è ancora al suo posto
     - è cominciato come un incidente
     - una delle vittime è viva
     - "{fazione} ne ha conservato le prove"
 avventura:
-  gancio:
+  aggancio:
     - qualcuno scambia il gruppo per chi stava aspettando
     - una lettera indirizzata a loro, spedita trent'anni fa
     - un debito da saldare con un favore, non con il denaro
     - "{personaggio} sparisce dopo averli invitati a cena"
     - l'unica strada è chiusa, e chi la riapre passa per primo
     - vengono accusati di qualcosa che non è ancora successo
-  posta:
+  posta_in_gioco:
     - l'acqua di un'intera valle
     - il nome di una persona innocente
     - la tregua fra {fazione} e chi le sta di fronte
@@ -266,7 +266,7 @@ avventura:
     - chi ha chiesto aiuto smette di chiederlo
     - il testimone parte, o viene fatto partire
     - il ghiaccio si scioglie e ciò che nasconde si vede
-  verita:
+  retroscena:
     - chi li ha assunti è il responsabile
     - la vittima ha organizzato tutto
     - i due nemici hanno lo stesso mandante
@@ -299,7 +299,7 @@ missione:
     - il freddo, prima di tutto il resto
     - un vecchio compagno che ha cambiato parte
 segreto:
-  perche:
+  causa_reale:
     - perderebbe la casa, e non solo la propria
     - ha giurato davanti a un morente
     - nessuno crederebbe a chi lo racconta
@@ -351,7 +351,7 @@ oggetto:
     - trovato a {luogo}, dentro un muro
     - opera di un artigiano che ne fece tre
     - bottino di una guerra che {fazione} preferisce tacere
-  verita:
+  retroscena:
     - è una copia, e l'originale è ancora in uso
     - appartiene di diritto a {personaggio}
     - si sta consumando
@@ -420,7 +420,7 @@ creatura:
     - "[intelletto>3] tratta, a gesti, e bara"
     - "[socialita>3] una attira l'attenzione, le altre aggirano"
     - "[visibilita<3] si lascia vedere solo quando è troppo tardi"
-  vuole:
+  obiettivo:
     - un posto asciutto per la covata
     - il metallo, qualunque metallo
     - che chi ha svegliato la montagna se ne vada
@@ -443,7 +443,7 @@ creatura:
     - una volta era una persona, e abitava a {luogo}
     - ne esiste una sola, sempre la stessa
     - porta fortuna a chi la lascia passare
-  verita:
+  retroscena:
     - è addomesticata, e qualcuno la chiama a casa la sera
     - protegge ciò che sembra minacciare
     - sta morendo, e per questo si avvicina ai villaggi
@@ -462,7 +462,7 @@ cultura:
     - "[collettivita<3] l'impresa compiuta da soli, senza testimoni"
     - "[divino>3] ogni raccolto è un prestito degli dèi"
     - "[durezza>3] la ferita ricevuta di fronte"
-  usanza:
+  usanze:
     - ci si presenta con il nome di chi si è perduto
     - il primo boccone si lascia sulla soglia
     - i contratti si concludono camminando
@@ -484,13 +484,13 @@ cultura:
     - "[gerarchia>3] sedersi più in alto di chi ha più anni"
     - "[divino>3] sprecare l'acqua versata per i riti"
     - "[collettivita>3] tenere un segreto alla propria famiglia"
-  morti:
+  riti_funebri:
     - li affidano al fiume con una moneta e un pettegolezzo
     - li seppelliscono in piedi, rivolti a casa
     - ne pronunciano il nome per nove giorni, poi mai più
     - ne conservano gli attrezzi, usati una volta l'anno
     - piantano un albero e ne mangiano i frutti
-  cibo:
+  cucina:
     - pane nero e burro salato, anche a mezzanotte
     - una zuppa che cambia ingredienti ma non nome
     - frutta secca contata, perché l'ospite sappia quanto vale
@@ -503,7 +503,7 @@ popolo:
     - capelli che ingrigiscono presto e senza vergogna
     - statura bassa e voce che porta lontano
     - occhi chiari che soffrono la luce della neve
-  dote:
+  tratto_distintivo:
     - ritrovano la strada percorsa una volta sola
     - reggono il freddo meglio della fame
     - riconoscono una menzogna dal ritmo del respiro
@@ -529,7 +529,7 @@ divinita:
     - le cose perdute e chi le cerca
     - il sonno, i malati e le veglie
     - i confini, e chi li sposta di notte
-  chiede:
+  richiesta:
     - una luce accesa per chi viaggia
     - di non mentire nei giorni di pioggia
     - il primo guadagno di ogni anno
@@ -539,7 +539,7 @@ divinita:
     - "[altruismo<3] ciò che si ama di più, un pezzo alla volta"
     - "[altruismo>3] di sfamare uno sconosciuto prima di pregare"
     - "[impulso>3] una prova di coraggio, subito"
-  offre:
+  offerta:
     - il coraggio di dire la cosa difficile
     - un sogno in cui la risposta è nascosta
     - che le ferite pulite non si infettino
@@ -559,7 +559,7 @@ divinita:
     - si offre acqua, mai vino
     - si canta a turno, e chi sbaglia ricomincia
     - si spezza un oggetto caro e se ne tiene metà
-  silenzio:
+  argomento_taciuto:
     - di chi c'era prima
     - del motivo per cui {luogo} non ha un tempio
     - del nome che portava da mortale
@@ -572,7 +572,7 @@ epoca:
     - che gli dèi fossero in viaggio, e sarebbero tornati
     - che la pace fosse una questione di matrimoni
     - che costruire in alto avvicinasse a qualcosa
-  resta:
+  resti:
     - strade dritte che non portano più da nessuna parte
     - monete ancora accettate a {luogo}
     - parole di legge che nessuno sa più tradurre
@@ -587,20 +587,20 @@ epoca:
     - ogni città aveva una porta che oggi manca
     - i re parlavano solo attraverso una maschera
     - tutto finì in una notte
-  verita:
+  retroscena:
     - la fine era stata prevista, e nascosta
     - chi la rimpiange discende da chi ne traeva vantaggio
     - "non finì: cambiò nome"
     - una parte dell'archivio si trova ancora a {luogo}
     - il suo fondatore non è mai esistito
 lingua:
-  suono:
+  pronuncia:
     - consonanti secche, come passi sulla ghiaia
     - vocali lunghe che cambiano significato con il tono
     - sembra sempre una domanda
     - si parla a bassa voce, anche per gridare
     - molte parole finiscono con un respiro
-  parole:
+  vocaboli:
     - un saluto che vuol dire anche «sono disarmato»
     - il nome di un piatto che tutti chiedono male
     - un insulto antico, oggi quasi affettuoso
@@ -631,7 +631,7 @@ leggenda:
     - i preti saltano sempre la terza strofa
     - i bambini la conoscono come una conta
     - "{personaggio} giura che è accaduta ai suoi nonni"
-  verita:
+  retroscena:
     - quasi tutto, tranne il finale
     - il luogo esiste, ed è abitato
     - fu inventata per coprire un delitto
@@ -649,24 +649,24 @@ legge:
     - il nome letto in piazza per sette giorni
     - "[severita>3] la mano, o ciò che la mano ha costruito"
     - "[severita<3] un rimprovero in piazza e una cena da offrire"
-  chiede:
+  richiesta:
     - di registrare ogni forestiero prima del tramonto
     - di consegnare un decimo di ciò che si trova
     - di spegnere i fuochi a un segnale
     - di denunciare chi pratica magia senza licenza
     - di cedere il passo ai messaggeri
-  offre:
+  offerta:
     - rifugio per una notte, a chiunque
     - il diritto di essere ascoltati da un giudice estraneo
     - la terra a chi la coltiva per dieci anni
     - l'immunità a chi confessa per primo
-  interesse:
+  beneficiari:
     - a chi possiede già i magazzini
     - a {fazione}, che riscuote le multe
     - a chi ha scritto l'eccezione
     - ai creditori, sempre
     - "a nessuno: è rimasta per dimenticanza"
-  verita:
+  retroscena:
     - fu scritta contro una sola persona
     - serve a tenere occupati i tribunali
     - nasconde un accordo con {fazione}
@@ -692,7 +692,7 @@ risorsa:
     - poco denaro e molti permessi
     - si scambia soltanto con il sale
     - dipende da {fazione}, che ne fissa la quantità
-  verita:
+  retroscena:
     - crea dipendenza
     - sta finendo, e chi lo sa ne compra
     - quella migliore è falsa

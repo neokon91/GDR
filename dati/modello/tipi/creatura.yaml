@@ -22,18 +22,18 @@ generi:
 scheda:
   colore: red
   immagine: ritratto
-  riga: [unica, eta, branco, diffusione, stato, verso_di_voi]
+  riga: [unica, eta, branco, diffusione, stato, atteggiamento]
   legami: [specie_di, si_trova_in, serve, guida]
-  forte: [comportamento, piano, debolezza, calmarla, trattiene, rimedio, vuole]
+  forte: [comportamento, piano, debolezza, ammansimento, legame_irrisolto, rimedio, obiettivo]
 voce:
   domande:
     in_breve: "In una frase, che creatura è?"
     aspetto: "Che cosa si vede per primo?"
     comportamento: "Che cosa fa quando incontra qualcuno?"
-    vuole: "Che cosa cerca?"
+    obiettivo: "Che cosa cerca?"
     debolezza: "Che cosa la ferma?"
     dicerie: "Che cosa se ne racconta?"
-    verita: "Che cosa non sa nessuno?"
+    retroscena: "Che cosa non sa nessuno?"
   aggiungi:
     "Dove vive": { tipo: luogo, relazione: si_trova_in }
     "Una sua variante": { tipo: creatura, relazione: -specie_di }
@@ -47,22 +47,34 @@ linguette:
   Trama: [Nella campagna]
   Statistiche: [Combattimento, incontro, gioco]
 sezioni:
-  Natura: [unica, aspetto, eta, materia, era, origine, specie_di, -specie_di, -ha_creato]
+  Natura: [unica, aspetto, eta, materia, funzione_originaria, origine, specie_di, -specie_di, -ha_creato]
   Ecologia: [si_trova_in, viene_da, ambiente, tana, dieta, ritmo, branco, diffusione, segni]
-  Abitudini: [comportamento, istinto, calmarla, addestrarla, orgoglio, usanza, struttura, parla, caccia, -caccia]
-  Volontà: [vuole, piano, mossa, conseguenza, stato, verso_di_voi, ordine, presenza, trattiene, pace]
-  Patti e alleanze: [offre, chiede, vincolo, richiamo, serve, guida, alleato_di, nemico_di]
-  Combattimento: [pericolo, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
+  Abitudini: [comportamento, istinto, ammansimento, addestramento, vanto, usanze, struttura, parla, caccia, -caccia]
+  Volontà:
+    [
+      obiettivo,
+      piano,
+      prossima_mossa,
+      conseguenza,
+      stato,
+      atteggiamento,
+      ordine_ricevuto,
+      presenza,
+      legame_irrisolto,
+      liberazione,
+    ]
+  Patti e alleanze: [offerta, richiesta, vincolo, evocazione, serve, guida, alleato_di, nemico_di]
+  Combattimento: [pericolosita, tattica, debolezza, effetto, contatto, rimedio, bottino, usa]
   Nella campagna:
     [
       -rapporti,
       -riguarda,
-      intoccata,
+      impunita,
       ricercato,
       dicerie,
-      gancio,
-      sapere,
-      verita,
+      aggancio,
+      conoscenze,
+      retroscena,
       -contro,
       -coinvolge,
       causa,
@@ -78,19 +90,15 @@ assi:
   intelletto:
     generi:
       costrutto:
-        {
-          poli: [Automatismo, Volontà],
-          gradi: [esegue un solo ordine, segue istruzioni, si adatta, ragiona, ha una volontà propria],
-        }
+        poli: [Automatismo, Volontà]
+        gradi: [esegue un solo ordine, segue istruzioni, si adatta, ragiona, ha una volontà propria]
       non morto: [solo fame, ripete i gesti di un tempo, ricorda qualcosa, ragiona e parla, più lucido che in vita]
       umanoide: [solo istinto, poche parole, astuzia pratica, cultura e strategia, mente superiore]
   socialita:
     generi:
       costrutto:
-        {
-          poli: [Esemplare unico, In serie],
-          gradi: [esemplare unico, una coppia, una squadra, un reparto, un esercito],
-        }
+        poli: [Esemplare unico, In serie]
+        gradi: [esemplare unico, una coppia, una squadra, un reparto, un esercito]
       umanoide: [vive in disparte, un nucleo familiare, un clan, una tribù organizzata, un popolo]
   visibilita: {}
   # Asse non applicabile a costrutti e popoli.
@@ -103,33 +111,34 @@ campi:
   ambiente: { base: true }
   # Solo per le creature uniche, dotate di volontà propria
   tana: { per: [unica, drago, gigante], base: [unica] }
-  vuole: { base: [unica], aiuto: "Es. cibo, territorio, prole" }
+  obiettivo: { base: [unica], aiuto: "Es. cibo, territorio, prole" }
   piano: { per: [unica], base: true }
-  mossa: { per: [unica] }
+  prossima_mossa: { per: [unica] }
   stato: { per: [unica], opzioni: [viva, ferita, prigioniera, scomparsa, morta], segreto: true }
-  verso_di_voi: { per: [unica] }
+  atteggiamento: { per: [unica] }
   # Campi specifici per genere
   dieta: { per: [bestia, drago, gigante, melma, mostruosità, vegetale], base: [bestia, melma] }
   ritmo: { per: [bestia, mostruosità, vegetale] }
-  calmarla: { per: [bestia, gigante, mostruosità], base: [bestia] }
-  addestrarla: { per: [bestia, drago, mostruosità] }
-  intoccata: { per: [aberrazione, drago, mostruosità], base: [mostruosità] }
-  orgoglio: { per: [drago, gigante], base: true }
+  ammansimento: { per: [bestia, gigante, mostruosità], base: [bestia] }
+  addestramento: { per: [bestia, drago, mostruosità] }
+  impunita: { per: [aberrazione, drago, mostruosità], base: [mostruosità] }
+  vanto: { per: [drago, gigante], base: true }
   eta: { per: [drago], aiuto: "Es. 300 anni" }
-  era: { per: [non morto], base: true, etichetta: Identità in vita, aiuto: "Nome, ruolo, causa della morte" }
-  trattiene: { per: [non morto], base: true }
-  pace: { per: [non morto] }
-  ordine: { per: [costrutto], base: true }
+  funzione_originaria:
+    { per: [non morto], base: true, etichetta: Identità in vita, aiuto: "Nome, ruolo, causa della morte" }
+  legame_irrisolto: { per: [non morto], base: true }
+  liberazione: { per: [non morto] }
+  ordine_ricevuto: { per: [costrutto], base: true }
   materia: { per: [costrutto, elementale, melma], base: [elementale] }
   rimedio: { per: [costrutto, elementale, melma], base: [costrutto] }
   presenza: { per: [aberrazione, celestiale, elementale, immondo], base: true }
   effetto: { per: [aberrazione], base: true, etichetta: Effetti su chi la avvicina }
-  offre: { per: [celestiale, folletto, immondo], base: [immondo] }
-  chiede: { per: [celestiale, folletto, immondo], base: [folletto, immondo] }
+  offerta: { per: [celestiale, folletto, immondo], base: [immondo] }
+  richiesta: { per: [celestiale, folletto, immondo], base: [folletto, immondo] }
   vincolo: { per: [celestiale, folletto, immondo], base: [folletto] }
-  richiamo: { per: [celestiale, elementale, folletto, immondo] }
+  evocazione: { per: [celestiale, elementale, folletto, immondo] }
   contatto: { per: [melma, vegetale], base: [vegetale] }
-  usanza: { per: [gigante, umanoide], base: [umanoide] }
+  usanze: { per: [gigante, umanoide], base: [umanoide] }
   struttura: { per: [gigante, umanoide], aiuto: "Dimensione dei gruppi e gerarchia" }
   # Campi comuni
   istinto: {}
@@ -139,12 +148,12 @@ campi:
   segni: { aiuto: "Es. orme, carcasse, silenzio" }
   diffusione: {}
   origine: { aiuto: "Provenienza e diffusione" }
-  pericolo: {}
+  pericolosita: {}
   tattica: {}
   debolezza: {}
   bottino: {}
   conseguenza: { etichetta: Se non viene fermata }
   dicerie: {}
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}

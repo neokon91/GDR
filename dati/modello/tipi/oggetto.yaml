@@ -27,7 +27,7 @@ voce:
     potere: "Che cosa sa fare di straordinario?"
     prezzo: "Che cosa costa usarlo?"
     origine: "Da dove arriva?"
-    verita: "Che cosa non si vede?"
+    retroscena: "Che cosa non si vede?"
   aggiungi:
     "Chi lo possiede": { tipo: personaggio, relazione: -possiede }
     "Chi l'ha fatto": { tipo: personaggio, relazione: -ha_creato }
@@ -44,7 +44,7 @@ sezioni:
   Rischi: [maledetto, prezzo, rimedio, autenticita, -colpisce]
   Possesso: [rubato, -possiede, si_trova_in, -controlla, -rivendica, -cerca, acquirenti]
   Storia: [inizio, fine, origine, viene_da, -ha_creato, dicerie, -racconta_di]
-  Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+  Nella campagna: [-riguarda, aggancio, conoscenze, retroscena, -coinvolge, -porta_a, legato_a, -in_gioco]
 assi:
   eccezionalita:
     generi:
@@ -81,9 +81,9 @@ campi:
   stato: {}
   origine: {}
   dicerie: {}
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}
   attivazione: { per: [arma, protezione, strumento, reliquia] }
   requisiti: { per: [arma, protezione, strumento, reliquia] }
   fattura: { per: [arma, protezione, tesoro], base: true }

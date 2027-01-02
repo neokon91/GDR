@@ -4,7 +4,7 @@ cartella: Scontri
 famiglia: Al tavolo
 sezioni:
   Avversari: [obiettivo, tattica, resa]
-  Scena: [si_trova_in, posto, svolta]
+  Scena: [si_trova_in, campo_di_battaglia, imprevisto]
   Conclusione: [bottino, esito]
   Nella campagna: [campagna, partecipa, -in_gioco]
 assi:
@@ -12,11 +12,10 @@ assi:
   approccio:
     { gradi: [si può risolvere parlando, si può trattare la resa, si può aggirare, difficile da evitare, inevitabile] }
 campi:
-  obiettivo:
-    { base: true, etichetta: Obiettivo dei nemici, segreto: true, aiuto: "Es. guadagnare tempo, rapire un PNG" }
-  posto: { base: true }
+  obiettivo: { base: true, etichetta: Obiettivo dei nemici, aiuto: "Es. guadagnare tempo, rapire un PNG" }
+  campo_di_battaglia: { base: true }
   tattica: {}
-  svolta: {}
+  imprevisto: {}
   resa: { base: true }
   bottino: {}
   esito: {}

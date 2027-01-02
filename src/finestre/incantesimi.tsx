@@ -7,8 +7,8 @@ import { finoA, livelloDi, suo } from "../cuore/progressione";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Icona } from "../viste/comuni";
 import { comeSiDice, magiaDi } from "../servizi/magia";
+import { Icona } from "../viste/comuni";
 
 /** Selezione degli incantesimi preparati dal catalogo. */
 export class FinestraIncantesimi extends Modal {

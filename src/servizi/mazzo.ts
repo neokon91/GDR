@@ -1,11 +1,11 @@
 /** @file Gestione delle carte da stampare. */
-import { Notice } from "obsidian";
-import { leggibile, pubblico } from "../cuore/modello";
 import { paginaCarte, type CartaDaGioco } from "../cuore/mazzo";
+import { leggibile, pubblico } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 
 const CARTELLA = "Documenti",
   DI = ["oggetto", "personaggio", "creatura", "luogo", "fazione"];
@@ -86,8 +86,7 @@ export class Mazzo {
     };
   }
   async stampa() {
-    const { app } = this.p,
-      carte = (await Promise.all(this.tutte.map((x) => this.carta(x)))).filter((x) => x !== null);
+    const carte = (await Promise.all(this.tutte.map((x) => this.carta(x)))).filter((x) => x !== null);
     if (!carte.length) return;
     // Riporta l'attribuzione dei contenuti di terzi.
     const fonti = [
@@ -97,10 +96,12 @@ export class Mazzo {
         ),
       ),
     ];
-    await this.p.note.cartella(CARTELLA);
     const path = `${CARTELLA}/Carte da stampare.html`;
-    await app.vault.adapter.write(path, paginaCarte("Carte da stampare", carte, fonti));
-    new Notice(`Carte pronte per la stampa: «${path}», nella cartella del vault.`, 7000);
-    (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    await scriviPagina(
+      this.p,
+      path,
+      paginaCarte("Carte da stampare", carte, fonti),
+      `Carte pronte per la stampa: «${path}», nella cartella del vault.`,
+    );
   }
 }

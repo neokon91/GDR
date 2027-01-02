@@ -1,5 +1,22 @@
 # Novità
 
+## 0.17.0
+
+**Modello dati**
+
+- I nomi interni di 75 campi sono stati uniformati: ora descrivono il contenuto e corrispondono all'etichetta mostrata, per esempio `obiettivo` al posto di `vuole` e `aggancio` al posto di `gancio`. Al primo avvio le note esistenti sono aggiornate automaticamente; valori e testo non cambiano e una copia delle note modificate resta in `_gdr/copie`.
+- I nomi precedenti restano validi in `_gdr/tipi.yaml`, nei filtri salvati, nei blocchi `gdr-elenco` e nelle avventure importate. Le query scritte a mano per altri plugin, come Dataview, vanno aggiornate.
+
+**Correzioni**
+
+- Rimozione di una mappa di Azgaar: le note che non è stato possibile spostare nel cestino sono elencate tra quelle rimaste.
+- Riepilogo del master: complicazione e minaccia delle avventure sono di nuovo incluse.
+
+**Sviluppo**
+
+- Il modello e i moduli di gioco sono convertiti da YAML durante la compilazione e non più a ogni avvio.
+- Componenti, servizi e test di grandi dimensioni suddivisi per responsabilità. Le regole ESLint si applicano anche a strumenti e test.
+
 ## 0.16.0
 
 **Novità**

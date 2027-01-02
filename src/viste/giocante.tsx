@@ -1,20 +1,20 @@
 /** @file Riepilogo di un personaggio giocante. */
+import { dopoRiposo, risorseDi } from "../cuore/attivita";
 import { conSegno, modificatore, ricava, righeGiocante } from "../cuore/giocante";
 import type { Campo, Modulo } from "../cuore/modello";
-import { numero, oggetto, testo, type Dati } from "../cuore/valori";
-import type Nucleo from "../main";
-import type { Nota } from "../servizi/indice";
-import { FinestraLivello, puoGuidare } from "../finestre/livello";
+import { senzaLink } from "../cuore/modello";
 import { classeArmatura, eArmatura } from "../cuore/progressione";
+import { numero, oggetto, testo, type Dati } from "../cuore/valori";
+import { FinestraLivello, puoGuidare } from "../finestre/livello";
+import type Nucleo from "../main";
+import { armatureSue } from "../servizi/equipaggiamento";
+import type { Nota } from "../servizi/indice";
+import { magiaDi } from "../servizi/magia";
+import { riposa, riposoLungo } from "../servizi/riposo";
 import { CampoNota } from "./campo";
 import { Icona } from "./comuni";
-import { magiaDi } from "../servizi/magia";
 import { Magia } from "./magia";
 import { Risorse } from "./risorse";
-import { dopoRiposo, risorseDi } from "../cuore/attivita";
-import { riposa, riposoLungo } from "../servizi/riposo";
-import { armatureSue } from "../servizi/equipaggiamento";
-import { senzaLink } from "../cuore/modello";
 
 type Props = {
   p: Nucleo;

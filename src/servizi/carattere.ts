@@ -2,13 +2,12 @@
  * @file Suggerimenti per i campi delle schede, da `dati/carattere.yaml` e `dati/spunti.yaml`. Una nota Tabella con lo
  * stesso nome sostituisce l'elenco predefinito.
  */
-import { parse } from "yaml";
 import CARATTERE from "../../dati/carattere.yaml";
 import { riempi } from "../cuore/articoli";
 import { adatte } from "../cuore/assi";
-import { perLeVoci } from "../cuore/profilo";
 import { piano } from "../cuore/catalogo";
 import type { Campo } from "../cuore/modello";
+import { perLeVoci } from "../cuore/profilo";
 import { lista, oggetto, testo, type Dati } from "../cuore/valori";
 import { pesca } from "../cuore/viaggio";
 import type Nucleo from "../main";
@@ -16,8 +15,29 @@ import type { Nota } from "./indice";
 import { GENERATORI, PRONTI } from "./pronti";
 
 /** Campi caratteriali proposti, per personaggi giocanti e non giocanti. */
-const GIOCANTE = ["aspetto", "modi", "crede", "tiene", "teme", "contraddizione", "limite", "passato", "sospeso"],
-  ALTRI = ["aspetto", "modi", "vuole", "crede", "teme", "contraddizione", "istinto", "convince", "irrita", "frase"];
+const GIOCANTE = [
+    "aspetto",
+    "modi",
+    "credenza",
+    "legame_personale",
+    "paura",
+    "difetto",
+    "limite",
+    "passato",
+    "questioni_in_sospeso",
+  ],
+  ALTRI = [
+    "aspetto",
+    "modi",
+    "obiettivo",
+    "credenza",
+    "paura",
+    "difetto",
+    "istinto",
+    "argomenti_efficaci",
+    "motivi_irritazione",
+    "frase",
+  ];
 
 const maiuscola = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -25,7 +45,7 @@ export class Carattere {
   private readonly voci: Record<string, { tabella: string; voci: string[] }>;
   constructor(private p: Nucleo) {
     this.voci = Object.fromEntries(
-      Object.entries(oggetto(parse(CARATTERE))).map(([k, x]) => [
+      Object.entries(CARATTERE).map(([k, x]) => [
         k,
         { tabella: testo(oggetto(x).tabella), voci: lista(oggetto(x).voci).map(testo) },
       ]),

@@ -7,15 +7,15 @@ scheda:
   colore: purple
   riga: [stato]
   legami: [contro, si_trova_in]
-  forte: [posta, gancio, conseguenza]
+  forte: [posta_in_gioco, aggancio, conseguenza]
   vista: []
 voce:
   domande:
     in_breve: "In una frase, di che cosa parla?"
-    gancio: "Come ci finisce dentro il gruppo?"
-    posta: "Che cosa c'è in gioco?"
+    aggancio: "Come ci finisce dentro il gruppo?"
+    posta_in_gioco: "Che cosa c'è in gioco?"
     conseguenza: "Che cosa succede se nessuno fa niente?"
-    verita: "Che cosa c'è sotto, davvero?"
+    retroscena: "Che cosa c'è sotto, davvero?"
   aggiungi:
     "Una missione": { tipo: missione, relazione: -avventura }
     "Chi la ostacola": { tipo: personaggio, relazione: contro }
@@ -30,7 +30,7 @@ linguette:
   Trama: [Trama, Conclusione]
 sezioni:
   Al tavolo: [stato, scene, -avventura, contro, si_trova_in, coinvolge]
-  Trama: [gancio, posta, domande, verita, -riguarda, -porta_a, campagna, legato_a, -causa]
+  Trama: [aggancio, posta_in_gioco, domande, retroscena, -riguarda, -porta_a, campagna, legato_a, -causa]
   Conclusione: [conseguenza, finali, esito, causa]
 assi:
   difficolta: {}
@@ -40,11 +40,11 @@ assi:
 campi:
   in_breve: { base: true, etichetta: Premessa, aiuto: "L'avventura in una riga" }
   stato: { opzioni: [in preparazione, in corso, conclusa, abbandonata] }
-  gancio: { base: true, etichetta: Come comincia }
-  posta: { base: true, aiuto: "Es. la valle, prima che la nebbia la prenda" }
+  aggancio: { base: true, etichetta: Come comincia }
+  posta_in_gioco: { base: true, aiuto: "Es. la valle, prima che la nebbia la prenda" }
   conseguenza: { base: true, etichetta: Se il gruppo non interviene, aiuto: "Sviluppo degli eventi senza il gruppo" }
   scene: {}
   finali: {}
   domande: {}
-  verita: {}
+  retroscena: {}
   esito: {}

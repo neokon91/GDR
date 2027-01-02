@@ -1,7 +1,5 @@
 /** @file Scheda in modalità «Modifica»: campi divisi per sezione, con quelli non compilati elencati per nome. */
-import { Manca } from "./manca";
 import type { ComponentChildren } from "preact";
-import type Nucleo from "../main";
 import {
   aElenco,
   aParte,
@@ -17,11 +15,13 @@ import {
   type Tipo,
 } from "../cuore/modello";
 import { testo } from "../cuore/valori";
+import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Assi } from "./assi";
 import { CampoNota } from "./campo";
-import { RigheDi } from "./rivelazioni";
 import { Anni, Icona, prontoDentro, Quando, Segreto } from "./comuni";
+import { Manca } from "./manca";
+import { RigheDi } from "./rivelazioni";
 
 const VUOTO: Record<Campo["tipo"], unknown> = {
   testo: "",

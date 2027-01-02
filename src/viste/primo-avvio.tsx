@@ -1,7 +1,7 @@
 /** @file Creazione guidata del mondo. */
 import { useState } from "preact/hooks";
-import { FinestraGioco } from "../finestre/nuovo-gioco";
 import { SOLO_MONDO } from "../cuore/gioco";
+import { FinestraGioco } from "../finestre/nuovo-gioco";
 import type Nucleo from "../main";
 
 const ALTRO = "+";

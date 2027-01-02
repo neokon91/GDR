@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { base, profondo } from "./modello.mjs";
+import { yaml } from "./yaml.mjs";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const VAULT = join("dist", "vault"),
@@ -42,7 +43,8 @@ await build({
   jsx: "automatic",
   jsxImportSource: "preact",
   define: { __CATALOGO__: JSON.stringify(catalogo) },
-  loader: { ".yaml": "text", ".atlastemplate": "text", ".woff2": "dataurl" },
+  plugins: [yaml],
+  loader: { ".atlastemplate": "text", ".woff2": "dataurl" },
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 cpSync("manifest.json", join(PLUGIN, "manifest.json"));

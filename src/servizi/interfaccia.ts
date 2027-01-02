@@ -14,7 +14,6 @@ export const LUCI = [
   { id: "moonstone", nome: "Chiaro" },
   { id: "obsidian", nome: "Scuro" },
 ];
-type ConLuce = { getTheme?(): string; changeTheme?(id: string): void };
 
 /** Identificatore della vista Home in Obsidian. */
 export const VISTA_HOME = "gdr-home";
@@ -25,13 +24,17 @@ export class Interfaccia {
     // Senza un mondo il menu non è disponibile.
     return this.p.dati.app && !!this.p.dati.mondo;
   }
+  /** Documento della finestra principale, anche quando è attiva una finestra separata. */
+  get documento(): Document {
+    return this.p.app.workspace.containerEl.ownerDocument;
+  }
   private get foglie() {
     return this.p.app.workspace.getLeavesOfType(VISTA_NAVIGA);
   }
   /** Applica l'impostazione all'interfaccia. */
   async applica() {
     const { workspace } = this.p.app;
-    activeDocument.body.toggleClass(CLASSE, this.accesa);
+    this.documento.body.toggleClass(CLASSE, this.accesa);
     if (!this.accesa) {
       const aperta = this.foglie.length > 0;
       workspace.detachLeavesOfType(VISTA_NAVIGA);
@@ -52,18 +55,18 @@ export class Interfaccia {
   }
   /** Vuoto se la versione di Obsidian non consente la modifica. */
   get luce(): string {
-    const app = this.p.app as unknown as ConLuce;
+    const { app } = this.p;
     return app.changeTheme ? (app.getTheme?.() ?? "") : "";
   }
   illumina(id: string) {
-    (this.p.app as unknown as ConLuce).changeTheme?.(id);
+    this.p.app.changeTheme?.(id);
   }
   /** Il tema è applicato a tutte le finestre, comprese quelle separate. */
   colora(corpo: HTMLElement) {
     corpo.className = conTema([...corpo.classList], this.p.dati.tema).join(" ");
   }
   private coloraTutte() {
-    this.colora(document.body);
+    this.colora(this.documento.body);
     this.p.app.workspace.iterateAllLeaves((l) => this.colora(l.view.containerEl.ownerDocument.body));
     // Notifica il cambio di colori ai plugin con rendering proprio, come Atlas.
     this.p.app.workspace.trigger("css-change");
@@ -92,12 +95,12 @@ export class Interfaccia {
     if (Platform.isMobile) this.p.app.workspace.leftSplit.collapse();
   }
   impostazioni() {
-    const { setting } = this.p.app as unknown as { setting: { open(): void; openTabById(id: string): void } };
-    setting.open();
-    setting.openTabById(this.p.manifest.id);
+    const { setting } = this.p.app;
+    setting?.open();
+    setting?.openTabById(this.p.manifest.id);
   }
   ferma() {
-    document.body.removeClass(CLASSE);
+    this.documento.body.removeClass(CLASSE);
     this.p.dati.tema = "";
     this.coloraTutte();
   }

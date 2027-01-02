@@ -2,8 +2,8 @@
 import { RangeSetBuilder } from "@codemirror/state";
 import { Decoration, ViewPlugin, type DecorationSet, type EditorView, type ViewUpdate } from "@codemirror/view";
 import { Notice, Platform } from "obsidian";
-import { trova, vocabolario, type Vocabolario } from "../cuore/vocabolario";
 import { lista, testo } from "../cuore/valori";
+import { trova, vocabolario, type Vocabolario } from "../cuore/vocabolario";
 import type Nucleo from "../main";
 
 const CLASSE = "gdr-vocabolo";
@@ -18,7 +18,7 @@ export class Vocaboli {
   /** Mantiene lo stesso oggetto finché le lingue non cambiano, per evitare aggiornamenti superflui. */
   get tutte(): Vocabolario {
     const lingue = this.p.config.tipo("lingua")
-        ? this.p.indice.diTipo("lingua").map((n) => ({ nome: n.nome, parole: lista(n.fm.parole).map(testo) }))
+        ? this.p.indice.diTipo("lingua").map((n) => ({ nome: n.nome, parole: lista(n.fm.vocaboli).map(testo) }))
         : [],
       chiave = JSON.stringify(lingue);
     if (chiave !== this.scritte) {

@@ -64,7 +64,7 @@ export class Manutenzione {
 
   /** Aggiorna le note alla versione corrente del modello. */
   async aggiornaModello() {
-    const { dati, note, app } = this.p;
+    const { dati, note, app, config } = this.p;
     const da = dati.modello || MODELLO;
     if (da > MODELLO) {
       new Notice("Il vault usa una versione più recente di GDR Nucleo: aggiornare il plugin prima di modificarlo.", 0);
@@ -79,7 +79,10 @@ export class Manutenzione {
       this.p.registerEvent(dopo);
       return;
     }
-    const vecchie = da < MODELLO ? this.p.indice.tutte().filter((n) => migra(n.fm, da)) : [];
+    const campiDiGioco = new Set(
+        config.moduli.flatMap((m) => Object.values(m.campi).flatMap((cc) => cc.map((c) => c.chiave))),
+      ),
+      vecchie = da < MODELLO ? this.p.indice.tutte().filter((n) => migra(n.fm, da, campiDiGioco)) : [];
     if (vecchie.length) {
       const copia = `_gdr/copie/modello-${da}`;
       for (const { file } of vecchie) {
@@ -89,7 +92,7 @@ export class Manutenzione {
       }
       for (const { file } of vecchie)
         await note.aggiorna(file, (fm) => {
-          const nuovo: Dati | null = migra(fm, da);
+          const nuovo: Dati | null = migra(fm, da, campiDiGioco);
           if (!nuovo) return;
           for (const k of Object.keys(fm)) delete fm[k];
           Object.assign(fm, nuovo);

@@ -59,11 +59,9 @@ profili:
     molto rumore: { se: [notorieta>3, influenza<3], chiede: "Chi li prende sul serio?" }
     # Rapporto con la legge
     istituzione rispettabile:
-      {
-        se: [legalita>3, durezza<3],
-        per: [-regno, -banda],
-        chiede: "Che cosa succede in ufficio dopo l'orario di chiusura?",
-      }
+      se: [legalita>3, durezza<3]
+      per: [-regno, -banda]
+      chiede: "Che cosa succede in ufficio dopo l'orario di chiusura?"
     forza legittima:
       { se: [legalita>3, durezza>3], per: [-regno, -banda, -culto, -ordine], chiede: "Chi risponde degli abusi?" }
     inquisizione:
@@ -81,20 +79,16 @@ profili:
     violenza senza legge:
       { se: [legalita<3, durezza>3], per: [-regno], chiede: "Di chi sono i morti dell'ultimo mese?" }
     disobbedienza pacifica:
-      {
-        se: [legalita<3, durezza<3],
-        per: [-regno, -famiglia, -esercito, -gilda, -banda],
-        chiede: "Chi li protegge, fra chi dovrebbe arrestarli?",
-      }
+      se: [legalita<3, durezza<3]
+      per: [-regno, -famiglia, -esercito, -gilda, -banda]
+      chiede: "Chi li protegge, fra chi dovrebbe arrestarli?"
     mercato nero: { se: [legalita<3, durezza<3], per: [gilda, banda], chiede: "Che cosa si rifiutano di vendere?" }
     mani pulite: { se: [legalita<3, durezza<3], per: [famiglia], chiede: "Chi si è preso la colpa al posto loro?" }
     armata fantasma: { se: [legalita<3, durezza<3], per: [esercito], chiede: "Che cosa aspettano per tornare a casa?" }
     potere fuorilegge:
-      {
-        se: [legalita<3, influenza>3],
-        per: [-regno, -banda, -gilda, -famiglia],
-        chiede: "Chi viene pagato per non vedere?",
-      }
+      se: [legalita<3, influenza>3]
+      per: [-regno, -banda, -gilda, -famiglia]
+      chiede: "Chi viene pagato per non vedere?"
     impero criminale:
       { se: [legalita<3, influenza>3], per: [banda, gilda, famiglia], chiede: "Quale attività onesta fa da copertura?" }
     corona usurpata: { se: [legalita<3, influenza>3], per: [regno], chiede: "Dov'è chi avrebbe diritto al trono?" }
@@ -125,11 +119,9 @@ profili:
     nobiltà decaduta:
       { se: [opulenza<3, innovazione<3], per: [famiglia], chiede: "Che cosa resta da vendere, e a chi?" }
     setta violenta:
-      {
-        se: [notorieta<3, durezza>3, ideale>3],
-        per: [culto, ordine, movimento],
-        chiede: "Chi è stato scelto, e per quando?",
-      }
+      se: [notorieta<3, durezza>3, ideale>3]
+      per: [culto, ordine, movimento]
+      chiede: "Chi è stato scelto, e per quando?"
     stato nello stato:
       { se: [influenza>3, gerarchia>3, legalita>3], per: [-regno], chiede: "Che cosa resta da governare al governo?" }
     resistenza: { se: [legalita<3, ideale>3, notorieta<3], chiede: "Chi, fra loro, ha già parlato?" }
@@ -153,11 +145,9 @@ profili:
       { se: [fortificazione<3, sicurezza>3], chiede: "Chi se ne accorgerà per primo, quando cambierà?" }
     # Territori e vie
     frontiera ostile:
-      {
-        se: [civilta<3, sicurezza<3],
-        per: [regione, natura, via],
-        chiede: "Chi ci è passato per ultimo, e che cosa ha lasciato?",
-      }
+      se: [civilta<3, sicurezza<3]
+      per: [regione, natura, via]
+      chiede: "Chi ci è passato per ultimo, e che cosa ha lasciato?"
     natura intatta: { se: [civilta<3, sicurezza>3], per: [regione, natura], chiede: "Chi la protegge?" }
     via dimenticata: { se: [civilta<3, sicurezza>3], per: [via], chiede: "Dove portava, quando serviva a qualcuno?" }
     terra addomesticata:
@@ -173,11 +163,9 @@ profili:
     guscio vuoto:
       { se: [integrita>3, affollamento<3], per: [-via], chiede: "Perché se ne sono andati lasciandolo intatto?" }
     cuore pulsante:
-      {
-        se: [integrita>3, affollamento>3],
-        per: [edificio, rifugio],
-        chiede: "Chi ci viene ogni giorno senza un motivo dichiarato?",
-      }
+      se: [integrita>3, affollamento>3]
+      per: [edificio, rifugio]
+      chiede: "Chi ci viene ogni giorno senza un motivo dichiarato?"
     macchina da guerra: { se: [integrita>3, affollamento>3], per: [dungeon], chiede: "Per chi si stanno preparando?" }
     seconda vita:
       { se: [integrita>3, affollamento>3], per: [rovina], chiede: "Chi ha deciso di tornare, e perché adesso?" }
@@ -200,11 +188,9 @@ profili:
     regole proprie:
       { se: [sovrannaturale>3, sicurezza<3], per: [natura, piano, via], chiede: "Qual è la prima regola da imparare?" }
     rifugio incantato:
-      {
-        se: [sovrannaturale>3, sicurezza>3],
-        per: [natura, piano, via],
-        chiede: "Che cosa chiede, in cambio della pace?",
-      }
+      se: [sovrannaturale>3, sicurezza>3]
+      per: [natura, piano, via]
+      chiede: "Che cosa chiede, in cambio della pace?"
   creatura:
     predatore solitario:
       { se: [aggressivita>3, socialita<3], chiede: "Che cosa caccia quando manca la preda abituale?" }
@@ -301,11 +287,9 @@ profili:
     lenta condanna: { se: [rapidita<3, irreversibile>3], chiede: "Quando se ne accorgono?" }
     male sottile: { se: [evidenza<3, rapidita<3], chiede: "Chi ne mostra già i segni?" }
     sfida aperta:
-      {
-        se: [evidenza>3, rapidita>3],
-        per: [trappola, ambiente],
-        chiede: "Che cosa c'è dall'altra parte, che valga il rischio?",
-      }
+      se: [evidenza>3, rapidita>3]
+      per: [trappola, ambiente]
+      chiede: "Che cosa c'è dall'altra parte, che valga il rischio?"
     epidemia fulminante: { se: [evidenza>3, rapidita>3], per: [malattia], chiede: "Chi chiuderà le porte per primo?" }
     marchio visibile: { se: [evidenza>3, rapidita>3], per: [maledizione], chiede: "Come reagisce chi lo riconosce?" }
     monito: { se: [evidenza>3, irreversibile>3], chiede: "Chi non ha ascoltato?" }
@@ -418,11 +402,9 @@ profili:
     chiave dimenticata:
       { se: [chiarezza>3, notorieta<3], per: [dotta, sacra], chiede: "Quale testo aspetta che qualcuno la ricordi?" }
     ponte fra le genti:
-      {
-        se: [chiarezza>3, notorieta>3],
-        per: [dotta, sacra],
-        chiede: "Quale frase tutti sanno a memoria, senza capirla?",
-      }
+      se: [chiarezza>3, notorieta>3]
+      per: [dotta, sacra]
+      chiede: "Quale frase tutti sanno a memoria, senza capirla?"
   leggenda:
     cronaca perduta: { se: [veridicita>3, notorieta<3], per: [-profezia], chiede: "Chi può ancora dimostrarla?" }
     favola per bambini: { se: [veridicita<3, notorieta>3], per: [-profezia], chiede: "Chi l'ha inventata, e perché?" }

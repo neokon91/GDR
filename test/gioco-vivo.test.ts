@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { parse } from "yaml";
 import { farebbe, TONO } from "../src/cuore/assi";
 import { finitoDavvero, frase } from "../src/cuore/conseguenze";
-import { leggiTutti } from "./aiuti";
 import { genera, leggiGeneratori, nomiDa } from "../src/cuore/generatori";
 import { chiModifica, leggiModello, leggiModulo, riguarda } from "../src/cuore/modello";
-import { atteggiamento, muovi, riflesso } from "../src/cuore/reputazione";
-import { colpisci, inMedia, influenza, sfida, valgono } from "../src/cuore/sfida";
+import { BASE } from "../src/cuore/modello-base";
 import { punti, SENZA_REGOLE } from "../src/cuore/regole";
+import { atteggiamento, muovi, riflesso } from "../src/cuore/reputazione";
+import { colpisci, influenza, inMedia, sfida, valgono } from "../src/cuore/sfida";
 import { annata, inFamiglia } from "../src/cuore/stagione";
 import { tiraTabella } from "../src/cuore/tabelle";
 import { argomenta, comincia, esito, finita } from "../src/cuore/trattativa";
 import { evento } from "../src/cuore/viaggio";
-import { BASE } from "../src/cuore/modello-base";
+import { leggiTutti } from "./aiuti";
 
 const DND = readFileSync("dati/moduli/dnd55.yaml", "utf8");
 const dnd = leggiModulo(DND, "dnd", [])!;
@@ -176,7 +177,9 @@ test("solo una fine vera ha conseguenze, e ognuna si legge", () => {
 });
 test("chi esce da un generatore non si contraddice: una nota è nominata una volta sola", () => {
   const g = leggiGeneratori(
-    `persona: { titolo: X, campi: { a: "{vuole}", b: "{irrita}" }, colonne: { vuole: ["piacere a {fazione}"], irrita: ["{fazione}", "chi ha fretta"] } }`,
+    parse(
+      `persona: { titolo: X, campi: { a: "{vuole}", b: "{irrita}" }, colonne: { vuole: ["piacere a {fazione}"], irrita: ["{fazione}", "chi ha fretta"] } }`,
+    ),
   )[0]!;
   for (let i = 0; i < 20; i++) assert.equal(genera(g, () => "[[Gilda]]").campi.b, "Chi ha fretta");
 });

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { test } from "node:test";
 import { leggiModello } from "../src/cuore/modello";
-import { html, incontrati, perIGiocatori, senzaIdentita, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
 import { BASE } from "../src/cuore/modello-base";
+import { html, incontrati, perIGiocatori, senzaIdentita, senzaMandanti, sito, type Pagina } from "../src/cuore/sito";
 
 test("sito: esce solo quello che è svelato", () => {
   const nota =

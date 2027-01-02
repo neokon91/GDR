@@ -1,10 +1,10 @@
 /** @file Mappa associata a una nota. */
 import type { TFile } from "obsidian";
 import { useEffect, useState } from "preact/hooks";
-import type Nucleo from "../main";
 import { leggiCitta } from "../cuore/citta";
 import { destinazione, eImmagine } from "../cuore/modello";
 import { leggiSegnaposti, type Segnaposto } from "../cuore/segnaposti";
+import type Nucleo from "../main";
 import { Icona, Md } from "./comuni";
 
 /** Plugin richiesto da ogni formato e messaggio in sua assenza. */

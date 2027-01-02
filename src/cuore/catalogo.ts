@@ -3,7 +3,7 @@
  * attribuzione e non contengono codice.
  */
 import type { IdTipo } from "./entita";
-import { oggetto, lista, testo, type Dati, perNome } from "./valori";
+import { lista, oggetto, perNome, testo, type Dati } from "./valori";
 
 export type Voce = {
   id: string;

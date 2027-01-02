@@ -3,7 +3,7 @@ import { Modal } from "obsidian";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
-import { aElenco, eElenco, cheCose, diBase, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import { aElenco, cheCose, diBase, eElenco, leggibile, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

@@ -5,6 +5,7 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { yaml } from "./yaml.mjs";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const prove = readdirSync("test").filter((f) => f.endsWith(".test.ts"));
@@ -19,7 +20,7 @@ await build({
   outdir: cartella,
   outExtension: { ".js": ".cjs" },
   logLevel: "warning",
-  loader: { ".yaml": "text" },
+  plugins: [yaml],
   alias: { handlebars: "handlebars/dist/cjs/handlebars.js" },
 });
 const file = prove.map((f) => join(cartella, f.replace(/\.ts$/, ".cjs")));

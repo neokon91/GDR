@@ -1,6 +1,7 @@
 /** @file Mappa a esagoni, per la preparazione e per il gioco. */
 import { Notice } from "obsidian";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { leggiData } from "../cuore/calendario";
 import {
   cE,
   COLORI,
@@ -19,15 +20,15 @@ import {
   type Lettera,
   type Passo,
 } from "../cuore/esagoni";
-import { leggiData } from "../cuore/calendario";
+import { aggiungi, intera, senza } from "../cuore/percorsi";
 import { numero, testo, type Dati } from "../cuore/valori";
 import { FinestraAccampamento } from "../finestre/accampamento";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
-import type { Nota } from "../servizi/indice";
-import { aggiungi, intera, senza } from "../cuore/percorsi";
 import { scriviOre, type Linea } from "../servizi/esagoni";
+import type { Nota } from "../servizi/indice";
 import {
+  AltreAzioni,
   BloccoRotto,
   BottoneAnnulla,
   ConLink,
@@ -35,7 +36,6 @@ import {
   LinkNota,
   useMondo,
   useNome,
-  AltreAzioni,
   type AltraAzione,
 } from "./comuni";
 import { SceltaAnno } from "./in-data";
@@ -364,6 +364,106 @@ function Politica(props: {
     </>
   );
 }
+type Contesto = { p: Nucleo; nota: Nota; g: Griglia };
+type PropsTavolozza = Contesto & { colore: Uso["colore"]; setColore: (colore: Uso["colore"]) => void };
+/** Terreni, strade e fiumi da disegnare sulla mappa. */
+function Tavolozza({ p, nota, g, colore, setColore }: PropsTavolozza) {
+  const caselle = g.colonne * g.righe,
+    vuote = caselle - g.terreno.size;
+  return (
+    <div class="gdr-riga gdr-tavolozza">
+      {[...LETTERE, VUOTA].map((l) => (
+        <button
+          key={l}
+          class="gdr-piccolo"
+          aria-pressed={colore === l}
+          onClick={() => setColore(l as Lettera)}
+          style={{ "--gdr-terreno": COLORI[l as Lettera] ?? "transparent" }}
+        >
+          <i /> {l === VUOTA ? "cancella" : TERRENI[l as Lettera]}
+        </button>
+      ))}
+      {vuote > 0 && (
+        <button class="gdr-piccolo" onClick={() => void p.esagoni.riempi(nota, g)}>
+          <Icona nome="dices" /> Riempi {vuote === caselle ? "tutto" : "il resto"} a caso
+        </button>
+      )}
+      <small class="gdr-piano">Selezionare un terreno e trascinare sulla mappa.</small>
+      <div class="gdr-riga">
+        {LINEE.map(([k, icona, nome]) => (
+          <button key={k} class="gdr-piccolo" aria-pressed={colore === k} onClick={() => setColore(k)}>
+            <Icona nome={icona} /> {nome}
+          </button>
+        ))}
+        {!g.fiumi.length && g.terreno.size > 0 && (
+          <button class="gdr-piccolo" onClick={() => void p.esagoni.scorri(nota, g)}>
+            <Icona nome="dices" /> Fiumi a caso
+          </button>
+        )}
+        {p.esagoni.abitati(nota, g).length > 1 && (
+          <button
+            class="gdr-piccolo"
+            title="Una strada fra i luoghi della mappa, per il terreno più facile"
+            onClick={() => void p.esagoni.unisci(nota, g)}
+          >
+            <Icona nome="waypoints" /> Collega i luoghi
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Azioni secondarie della mappa. `misure`: la finestra delle dimensioni è aperta. */
+function azioniDellaMappa({ p, nota, g }: Contesto, misure: boolean, apriMisure: () => void): AltraAzione[] {
+  const tutte: (AltraAzione & { se: unknown })[] = [
+    {
+      se: !p.platea.mostrata(nota, "esagoni"),
+      icona: "monitor",
+      titolo: "Mostra ai giocatori",
+      sotto: "Solo gli esagoni esplorati e i luoghi pubblicati",
+      fai: () => void p.platea.mostra(nota, "esagoni"),
+    },
+    {
+      se: true,
+      icona: p.invia.condivide ? "share-2" : "copy",
+      titolo: p.invia.condivide ? "Condividi" : "Copia come immagine",
+      sotto: "La mappa dei giocatori, per la chat",
+      fai: () => void p.invia.esagoni(nota),
+    },
+    {
+      se: p.atlas.api && !testo(nota.fm.mappa),
+      icona: "map",
+      titolo: "Porta in Atlas",
+      sotto: "Terreno e luoghi, con la griglia a esagoni",
+      fai: () => void p.esagoni.inAtlas(nota, g),
+    },
+    {
+      se: p.atlas.api && p.esagoni.scena(nota),
+      icona: "cloud-fog",
+      titolo: "Aggiorna la nebbia in Atlas",
+      sotto: "Scopre gli esagoni esplorati",
+      fai: () => void p.esagoni.nebbia(nota, g),
+    },
+    {
+      se: g.terreno.size,
+      icona: "sparkles",
+      titolo: "Popola la regione",
+      sotto: "Una scoperta in un esagono vuoto su tre",
+      fai: () => popola(p, nota, g),
+    },
+    {
+      se: true,
+      icona: "settings-2",
+      titolo: "Dimensioni",
+      sotto: "Colonne, righe, chilometri per esagono",
+      attiva: misure,
+      fai: apriMisure,
+    },
+  ];
+  return tutte.filter((a) => a.se).map(({ se: _, ...azione }) => azione);
+}
+
 /** Mappa nella nota della regione. */
 export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; dati: Dati; errore: string }) {
   useMondo(p);
@@ -383,8 +483,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
   if (errore) return <BloccoRotto errore={errore} />;
   if (!nota) return null;
   if (!g) return <p class="gdr-piano">Mappa vuota: mancano le righe del terreno.</p>;
-  const mostrati = p.platea.mostrata(nota, "esagoni"),
-    vuote = g.colonne * g.righe - g.terreno.size;
+  const mostrati = p.platea.mostrata(nota, "esagoni");
   const politica = modo === "politica",
     poteri = p.esagoni.poteri(nota, g),
     quando = uso.data ?? p.dati.oggi,
@@ -396,61 +495,9 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
       <Icona nome={icona} /> {nome}
     </button>
   );
-  const altre: AltraAzione[] = [
-    ...(mostrati
-      ? []
-      : [
-          {
-            icona: "monitor",
-            titolo: "Mostra ai giocatori",
-            sotto: "Solo gli esagoni esplorati e i luoghi pubblicati",
-            fai: () => void p.platea.mostra(nota, "esagoni"),
-          },
-        ]),
-    {
-      icona: p.invia.condivide ? "share-2" : "copy",
-      titolo: p.invia.condivide ? "Condividi" : "Copia come immagine",
-      sotto: "La mappa dei giocatori, per la chat",
-      fai: () => void p.invia.esagoni(nota),
-    },
-    ...(p.atlas.api && !testo(nota.fm.mappa)
-      ? [
-          {
-            icona: "map",
-            titolo: "Porta in Atlas",
-            sotto: "Terreno e luoghi, con la griglia a esagoni",
-            fai: () => void p.esagoni.inAtlas(nota, g),
-          },
-        ]
-      : []),
-    ...(p.atlas.api && p.esagoni.scena(nota)
-      ? [
-          {
-            icona: "cloud-fog",
-            titolo: "Aggiorna la nebbia in Atlas",
-            sotto: "Scopre gli esagoni esplorati",
-            fai: () => void p.esagoni.nebbia(nota, g),
-          },
-        ]
-      : []),
-    ...(g.terreno.size
-      ? [
-          {
-            icona: "sparkles",
-            titolo: "Popola la regione",
-            sotto: "Una scoperta in un esagono vuoto su tre",
-            fai: () => popola(p, nota, g),
-          },
-        ]
-      : []),
-    {
-      icona: "settings-2",
-      titolo: "Dimensioni",
-      sotto: "Colonne, righe, chilometri per esagono",
-      attiva: modo === "misure",
-      fai: () => setModo(modo === "misure" ? "esplora" : "misure"),
-    },
-  ];
+  const altre = azioniDellaMappa({ p, nota, g }, modo === "misure", () =>
+    setModo(modo === "misure" ? "esplora" : "misure"),
+  );
   return (
     <div class="gdr gdr-esagoni">
       <div class="gdr-testa">
@@ -465,48 +512,7 @@ export function Esagoni({ p, path, dati, errore }: { p: Nucleo; path: string; da
           <AltreAzioni voci={altre} />
         </span>
       </div>
-      {modo === "terreno" && (
-        <div class="gdr-riga gdr-tavolozza">
-          {[...LETTERE, VUOTA].map((l) => (
-            <button
-              key={l}
-              class="gdr-piccolo"
-              aria-pressed={colore === l}
-              onClick={() => setColore(l as Lettera)}
-              style={{ "--gdr-terreno": COLORI[l as Lettera] ?? "transparent" }}
-            >
-              <i /> {l === VUOTA ? "cancella" : TERRENI[l as Lettera]}
-            </button>
-          ))}
-          {vuote > 0 && (
-            <button class="gdr-piccolo" onClick={() => void p.esagoni.riempi(nota, g)}>
-              <Icona nome="dices" /> Riempi {vuote === g.colonne * g.righe ? "tutto" : "il resto"} a caso
-            </button>
-          )}
-          <small class="gdr-piano">Selezionare un terreno e trascinare sulla mappa.</small>
-          <div class="gdr-riga">
-            {LINEE.map(([k, icona, nome]) => (
-              <button key={k} class="gdr-piccolo" aria-pressed={colore === k} onClick={() => setColore(k)}>
-                <Icona nome={icona} /> {nome}
-              </button>
-            ))}
-            {!g.fiumi.length && g.terreno.size > 0 && (
-              <button class="gdr-piccolo" onClick={() => void p.esagoni.scorri(nota, g)}>
-                <Icona nome="dices" /> Fiumi a caso
-              </button>
-            )}
-            {p.esagoni.abitati(nota, g).length > 1 && (
-              <button
-                class="gdr-piccolo"
-                title="Una strada fra i luoghi della mappa, per il terreno più facile"
-                onClick={() => void p.esagoni.unisci(nota, g)}
-              >
-                <Icona nome="waypoints" /> Collega i luoghi
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      {modo === "terreno" && <Tavolozza p={p} nota={nota} g={g} colore={colore} setColore={setColore} />}
       {chi && (
         <Politica
           p={p}

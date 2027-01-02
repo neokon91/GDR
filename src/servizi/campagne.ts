@@ -3,7 +3,7 @@ import { Notice, type TFile } from "obsidian";
 import { leggiData } from "../cuore/calendario";
 import { DAL_MONDO, DEL_GRUPPO, inLista, LISTE, scriviDelGruppo, type DelGruppo } from "../cuore/campagne";
 import { destinazione, type Tipo } from "../cuore/modello";
-import { lista, testo, type Dati, perNome } from "../cuore/valori";
+import { lista, perNome, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
@@ -91,7 +91,7 @@ export class Campagne {
   }
   private scala(): string[] {
     const t = this.p.config.tipo("personaggio");
-    return t?.campi.find((c) => c.chiave === "verso_di_voi")?.opzioni.map((o) => o.valore) ?? [];
+    return t?.campi.find((c) => c.chiave === "atteggiamento")?.opzioni.map((o) => o.valore) ?? [];
   }
   private async scrivi(campagna: TFile, di: TFile, k: DelGruppo, valore: unknown, seManca = false) {
     const { metadataCache } = this.p.app;

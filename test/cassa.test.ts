@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leggiMovimento, saldo, scriviMovimento, scriviSomme } from "../src/cuore/cassa";
-import { leggiRegole } from "../src/cuore/regole";
 import { peDi, puoSalire } from "../src/cuore/livelli";
+import { leggiRegole } from "../src/cuore/regole";
 
 const VALE = { mp: 1000, mo: 100, me: 50, ma: 10, mr: 1 };
 const resta = (...righe: unknown[]) => scriviSomme(saldo(righe, VALE));

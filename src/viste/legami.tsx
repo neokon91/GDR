@@ -1,8 +1,8 @@
 /** @file Relazioni di una nota, citazioni e nomi da collegare. */
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import type Nucleo from "../main";
 import { chiaveLegame, postoLegame, type Verso } from "../cuore/modello";
+import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, useMondo } from "./comuni";
 

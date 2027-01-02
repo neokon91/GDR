@@ -7,5 +7,5 @@ export function leggiTutti(): Generatore[] {
   const spunti = parse(readFileSync("dati/spunti.yaml", "utf8")) as Spunti;
   return readdirSync("dati/generatori")
     .sort()
-    .flatMap((f) => leggiGeneratori(readFileSync(`dati/generatori/${f}`, "utf8"), spunti));
+    .flatMap((f) => leggiGeneratori(parse(readFileSync(`dati/generatori/${f}`, "utf8")), spunti));
 }

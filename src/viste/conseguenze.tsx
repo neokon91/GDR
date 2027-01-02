@@ -2,7 +2,7 @@
 import { useState } from "preact/hooks";
 import { finitoDavvero, frase, peso } from "../cuore/conseguenze";
 import { INDIZI } from "../cuore/meccaniche";
-import { testo, perNome } from "../cuore/valori";
+import { perNome, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota } from "./comuni";

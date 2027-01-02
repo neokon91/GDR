@@ -21,7 +21,7 @@ export class Bacheca {
       .map((n) => {
         const da = qui.verso(n, "affidata_da").filter((x) => x.fm.svelata === true),
           ricompensa = sito.campo(n, "rewards"),
-          entro = sito.campo(n, "entro");
+          entro = sito.campo(n, "scadenza");
         return {
           id: n.file.path,
           nome: n.nome,

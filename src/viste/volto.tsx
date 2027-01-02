@@ -1,6 +1,6 @@
 /** @file Ritratto o iniziali di un personaggio. */
-import { useEffect, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, useMondo } from "./comuni";

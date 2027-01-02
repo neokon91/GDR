@@ -1,19 +1,19 @@
 /** @file Preparazione di uno scontro. */
 import { azioniDi } from "../cuore/azioni";
-import { FinestraAzioni } from "../finestre/azioni";
-import type Nucleo from "../main";
+import { nonCePiu } from "../cuore/conseguenze";
 import { destinazione } from "../cuore/modello";
 import { cambiaQuanti, combattenti, type Combattente } from "../cuore/scontro";
-import { nonCePiu } from "../cuore/conseguenze";
 import { numero, testo, type Dati } from "../cuore/valori";
+import { FinestraAzioni } from "../finestre/azioni";
+import type Nucleo from "../main";
 import { Campi } from "./campi";
 import { ChiArriva } from "./chi-arriva";
-import { Turni } from "./turni";
+import { Aggiungi, AltreAzioni, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, Sezione, useMondo } from "./comuni";
 import { Legami } from "./legami";
-import { scritto } from "./lettura";
+import { scritto } from "./lettura-campi";
 import { Mappa } from "./mappa";
 import { Difficolta, DopoLoScontro } from "./sfida";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, PuntiFerita, useMondo, AltreAzioni, Sezione } from "./comuni";
+import { Turni } from "./turni";
 
 type Cambia = Parameters<Nucleo["note"]["cambiaBlocco"]>[2];
 

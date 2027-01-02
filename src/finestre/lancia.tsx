@@ -9,8 +9,8 @@ import { livelloDi } from "../cuore/progressione";
 import { numero, oggetto } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Icona, Md } from "../viste/comuni";
 import { cdDi, magiaDi } from "../servizi/magia";
+import { Icona, Md } from "../viste/comuni";
 
 /** Lancio di un incantesimo: slot, tiri e testo. */
 export class FinestraLancia extends Modal {

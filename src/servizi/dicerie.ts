@@ -1,16 +1,15 @@
 /** @file Creazione di una diceria a partire da una missione, con la scelta di chi la racconta. */
-import { parse } from "yaml";
 import { Notice } from "obsidian";
 import DICERIE from "../../dati/dicerie.yaml";
 import { adatte } from "../cuore/assi";
+import { finitoDavvero } from "../cuore/conseguenze";
 import { voci } from "../cuore/dicerie";
 import { senzaLink } from "../cuore/modello";
-import { finitoDavvero } from "../cuore/conseguenze";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 
-const MODELLI = lista(parse(DICERIE)).map(testo);
+const MODELLI = lista(DICERIE).map(testo);
 
 export class Dicerie {
   constructor(private p: Nucleo) {}

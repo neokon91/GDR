@@ -344,7 +344,7 @@ function AlPasso({ p, chiudi }: { p: Nucleo; chiudi: () => void }) {
                   const n = await az.riporta();
                   return typeof n === "string"
                     ? n
-                    : `${quante(n, "cambiamento è", "cambiamenti sono")} nella mappa. Su Azgaar aprila con «Load», poi «machine». Quella di prima è in _gdr/copie.`;
+                    : `${quante(n, "cambiamento è", "cambiamenti sono")} nella mappa. Su Azgaar si apre con «Load», poi «machine». La versione precedente è in _gdr/copie.`;
                 })
               }
             >

@@ -1,7 +1,7 @@
 /** @file Incantesimi disponibili per un personaggio. */
+import { piano, type Voce } from "../cuore/catalogo";
 import { modificatore } from "../cuore/giocante";
 import { dallaSottoclasse, lancia, livelloDi, slotScritti, sottoclassi, type Lancia } from "../cuore/progressione";
-import { piano, type Voce } from "../cuore/catalogo";
 import { lista, numero, oggetto, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 

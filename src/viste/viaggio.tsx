@@ -3,13 +3,13 @@ import { useState } from "preact/hooks";
 import { consuma } from "../cuore/meccaniche";
 import { dici } from "../cuore/meteo";
 import { senzaLink } from "../cuore/modello";
-import { evento, NOMI } from "../cuore/viaggio";
 import { lista, testo } from "../cuore/valori";
+import { evento, NOMI } from "../cuore/viaggio";
 import { FinestraAccampamento } from "../finestre/accampamento";
 import type Nucleo from "../main";
 import { succede, type Succede } from "../servizi/viaggio";
-import { EsagoniQui } from "./esagoni";
 import { ConLink, Icona, LinkNota, Sezione } from "./comuni";
+import { EsagoniQui } from "./esagoni";
 
 /** CD del terreno, se definite dal gioco. */
 export function Terreno({ p, qui }: { p: Nucleo; qui: string }) {

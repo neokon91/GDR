@@ -19,9 +19,10 @@ import SCONTRO from "../../dati/modello/tipi/scontro.yaml";
 import SEGRETO from "../../dati/modello/tipi/segreto.yaml";
 import SESSIONE from "../../dati/modello/tipi/sessione.yaml";
 import TABELLA from "../../dati/modello/tipi/tabella.yaml";
+import type { Dati } from "./valori";
 
 /** Ordine di visualizzazione in «Crea» e nella Home. */
-const TIPI: Record<string, string> = {
+const TIPI: Record<string, Dati> = {
   mondo: MONDO,
   luogo: LUOGO,
   personaggio: PERSONAGGIO,
@@ -39,12 +40,5 @@ const TIPI: Record<string, string> = {
   scontro: SCONTRO,
   tabella: TABELLA,
 };
-const dentro = (t: string) => t.replace(/^(?=.)/gm, "    ");
-export const BASE = [
-  CAMPI,
-  ASSI,
-  PROFILI,
-  RELAZIONI,
-  "tipi:",
-  ...Object.entries(TIPI).map(([id, t]) => `  ${id}:\n${dentro(t)}`),
-].join("\n");
+/** Modello di base. La struttura è la stessa di `_gdr/tipi.yaml`. */
+export const BASE: Dati = { ...CAMPI, ...ASSI, ...PROFILI, ...RELAZIONI, tipi: TIPI };

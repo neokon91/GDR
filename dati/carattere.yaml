@@ -2,7 +2,7 @@
 # Le frasi sono neutre rispetto al genere.
 # Segnaposti sostituiti con elementi del mondo: `{personaggio}`, `{luogo}`, `{fazione}`, `{nome}`.
 # Una nota Tabella con il nome indicato in `tabella` sostituisce l'elenco.
-crede:
+credenza:
   tabella: Credenze
   voci:
     - ogni debito, prima o poi, si paga
@@ -25,7 +25,7 @@ crede:
     - la magia prende sempre qualcosa in cambio
     - si combatte solo quando le parole sono finite
     - il mondo una volta era migliore, e può tornarlo
-tiene:
+legame_personale:
   tabella: Legami
   voci:
     - un fratello minore che scrive sempre meno
@@ -44,7 +44,7 @@ tiene:
     - un pezzo di terra che non è ancora suo
     - una canzone di cui ha dimenticato la fine
     - la tomba di qualcuno, e chi la tiene pulita al suo posto
-teme:
+paura:
   tabella: Paure
   voci:
     - l'acqua profonda e quello che non si vede sotto
@@ -67,7 +67,7 @@ teme:
     - la magia che entra nella testa
     - che {personaggio} avesse ragione
     - la fame, quella vera
-contraddizione:
+difetto:
   tabella: Difetti
   voci:
     - non sa rifiutare una scommessa
@@ -105,7 +105,7 @@ limite:
     - non uccide un animale se può evitarlo
     - non chiede perdono per qualcosa che rifarebbe
     - non brucia un libro, qualunque cosa ci sia scritta
-sospeso:
+questioni_in_sospeso:
   tabella: Questioni in sospeso
   voci:
     - deve dei soldi a {personaggio}, più di quanti ammetta
@@ -195,7 +195,7 @@ modi:
     - guarda le mani di chi parla, non il viso
     - mette in ordine quello che trova sul tavolo
     - canticchia quando crede che nessuno ascolti
-vuole:
+obiettivo:
   tabella: Obiettivi
   voci:
     - che il suo nome sia scritto da qualche parte
@@ -206,9 +206,9 @@ vuole:
     - smettere, un giorno, di dover combattere
     - riportare a casa un oggetto rubato
     - vedere la fine della strada
-convince:
+argomenti_efficaci:
   tabella: Argomenti che convincono
   voci: []
-irrita:
+motivi_irritazione:
   tabella: Motivi di irritazione
   voci: []

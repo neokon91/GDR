@@ -19,7 +19,7 @@ import {
   soglia,
   sposta,
 } from "../src/cuore/meccaniche";
-import { aParte, leggiModello, leggibile } from "../src/cuore/modello";
+import { aParte, leggibile, leggiModello } from "../src/cuore/modello";
 import { BASE } from "../src/cuore/modello-base";
 
 const PROFONDO = readFileSync("dati/pacchetti/profondo.yaml", "utf8");

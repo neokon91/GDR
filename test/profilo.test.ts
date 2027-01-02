@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { parse } from "yaml";
 import { adatte, confronta, tono } from "../src/cuore/assi";
 import { ammette, leggiModello, perGenere, riguarda } from "../src/cuore/modello";
 import { BASE } from "../src/cuore/modello-base";
 import { conTag, etichette, inRiga, perLeVoci, restanti, tagDi } from "../src/cuore/profilo";
-import { parse } from "yaml";
 
 const guai: string[] = [];
 const { tipi } = leggiModello(BASE, null, guai, [readFileSync("dati/pacchetti/profondo.yaml", "utf8")]);

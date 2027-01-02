@@ -1,10 +1,10 @@
 /** @file Secondo schermo per i giocatori. Nome e testo sono mostrati solo per le note pubblicate. */
 import { Notice, Platform } from "obsidian";
 import { carta as disegnaCarta } from "../cuore/carta";
-import { destinazione, eImmagine, leggibile, pubblico } from "../cuore/modello";
-import { testo } from "../cuore/valori";
-import { leggiOrologio, type Orologio } from "../cuore/tempo";
 import type { Rovescia } from "../cuore/conto-alla-rovescia";
+import { destinazione, eImmagine, leggibile, pubblico } from "../cuore/modello";
+import { leggiOrologio, type Orologio } from "../cuore/tempo";
+import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 

@@ -1,15 +1,15 @@
 /** @file Schema delle scene di un'avventura. */
 import { useEffect, useRef, useState } from "preact/hooks";
-import { conNota, eLibera, senzaIndizi, senzaNota } from "../cuore/trama";
+import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
 import { daCreare, senzaLink } from "../cuore/modello";
-import { ScegliNota, Scegli } from "../finestre/scegli";
+import { conNota, eLibera, senzaIndizi, senzaNota } from "../cuore/trama";
+import { Scegli, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Scena } from "../servizi/avventure";
 import type { Nota } from "../servizi/indice";
-import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { Aggiungi, ConLink, Icona, LinkNota, Segreto, useMondo } from "./comuni";
 import { DettagliScena } from "./scene";
 import { useBlocco } from "./sessione";
-import { Aggiungi, ConLink, Icona, LinkNota, Segreto, useMondo } from "./comuni";
 
 const LARGO = 200,
   /** Larghezza minima di una scena; al di sotto è usato un elenco. */

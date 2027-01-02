@@ -7,7 +7,7 @@ import { testo } from "../cuore/valori";
 import { FinestraCondividi } from "../finestre/pacco";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Aggiungi, ConLink, Icona, LinkNota, AltreAzioni } from "./comuni";
+import { Aggiungi, AltreAzioni, ConLink, Icona, LinkNota } from "./comuni";
 
 /** Numero di sessioni mostrate. */
 const ULTIME = 4;

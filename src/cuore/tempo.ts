@@ -1,7 +1,7 @@
 /** @file Orologi ed effetti del passaggio del tempo. Calcolo puro, senza scritture. */
 import { festa, leggiData, scriviData, type Calendario, type Data } from "./calendario";
 import { inCorsoOra, leggiRighe, scriviRiga } from "./meccaniche";
-import { lista, numero, testo, type Dati, perNome } from "./valori";
+import { lista, numero, perNome, testo, type Dati } from "./valori";
 
 /** Proprietà di un orologio: `passi`, `passi_totali`, `presagi`, `ogni`, `mosso_il`, `fermato`. */
 export type Orologio = {
@@ -31,7 +31,8 @@ export const inCorso = (o: Orologio) => !o.fermato && o.passi < o.totali;
 export const compiuto = (o: Orologio) => !o.fermato && o.passi >= o.totali;
 
 /** Effetto del passo successivo: presagio, prossima mossa o obiettivo in corso. */
-export const prossimo = (o: Orologio, fm: Dati): string => o.presagi[o.passi] || testo(fm.mossa) || inCorsoOra(fm);
+export const prossimo = (o: Orologio, fm: Dati): string =>
+  o.presagi[o.passi] || testo(fm.prossima_mossa) || inCorsoOra(fm);
 
 /** `scade`: la data è un termine e non il momento dell'evento. */
 /** `cosa`: descrizione dell'evento, se diverso dalla nota stessa. */

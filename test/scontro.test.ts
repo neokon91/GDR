@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cambiaQuanti,
-  nuoviPf,
-  giraTurno,
-  leggiTurni,
   combattenti,
   contaQuanti,
+  giraTurno,
   incontro,
   leggiQuanti,
+  leggiTurni,
+  nuoviPf,
 } from "../src/cuore/scontro";
 
 test("scontro: chi c'è e quanti, anche coi dadi", () => {

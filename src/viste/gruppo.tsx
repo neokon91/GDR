@@ -1,15 +1,16 @@
 /** @file Pannello del gruppo. */
 import { useState } from "preact/hooks";
 import { piano } from "../cuore/catalogo";
-import type Nucleo from "../main";
-import { FinestraCreazione, FinestraNumeri } from "../finestre/creazione";
-import { Aggiungi, Icona, LinkNota, Sezione, AltreAzioni } from "./comuni";
-import { RegoleAlTavolo } from "./aggiunte";
-import { CompagniDelGruppo, scegliCompagno } from "./compagni";
-import { CassaDelGruppo } from "./cassa";
-import { Livello } from "./livello";
 import { numero, testo, type Dati } from "../cuore/valori";
+import { FinestraCreazione } from "../finestre/creazione";
+import { FinestraNumeri } from "../finestre/numeri";
+import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
+import { RegoleAlTavolo } from "./aggiunte";
+import { CassaDelGruppo } from "./cassa";
+import { CompagniDelGruppo, scegliCompagno } from "./compagni";
+import { Aggiungi, AltreAzioni, Icona, LinkNota, Sezione } from "./comuni";
+import { Livello } from "./livello";
 import { Volto } from "./volto";
 
 /** Membro del gruppo e relativo stato. */

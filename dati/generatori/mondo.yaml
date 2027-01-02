@@ -8,8 +8,8 @@ antagonista:
   titolo: "{nome}"
   campi:
     ruolo: "{ruolo}"
-    vuole: "{vuole}"
-    ragione: "{ragione}"
+    obiettivo: "{vuole}"
+    motivazione: "{ragione}"
     piano: "*"
     mezzi: "{mezzi}"
     modi: "{modi}"
@@ -89,14 +89,14 @@ fazione:
     obiettivo: "*"
     metodi: "*"
     struttura: "*"
-    volto: "*"
+    immagine_pubblica: "*"
     motto: "{motto}"
     simbolo: "{simbolo}"
     mezzi: "{mezzi}"
     debolezza: "{debolezza}"
     divisione: "{divisione}"
     dicerie: "*"
-    verita: "*"
+    retroscena: "*"
   colonne:
     nome:
       [
@@ -165,7 +165,7 @@ creatura:
     aspetto: "*"
     comportamento: "*"
     ambiente: "{ambiente}"
-    vuole: "*"
+    obiettivo: "*"
     segni: "{segni}"
     debolezza: "*"
     dicerie: "*"
@@ -210,11 +210,11 @@ cultura:
   campi:
     in_breve: "{chi}"
     valori: "*"
-    usanza: "*"
+    usanze: "*"
     tabu: "*"
-    cibo: "*"
+    cucina: "*"
     feste: "{festa}"
-    morti: "*"
+    riti_funebri: "*"
     economia: "{economia}"
     dicerie: "{fama}"
   colonne:
@@ -269,12 +269,12 @@ popolo:
   titolo: "{nome}"
   campi:
     aspetto: "*"
-    dote: "*"
+    tratto_distintivo: "*"
     ambiente: "{ambiente}"
-    vita: "{vita}"
+    longevita: "{vita}"
     origine: "*"
     dicerie: "*"
-    verita: "{verita}"
+    retroscena: "{verita}"
   colonne:
     nome:
       [
@@ -315,14 +315,14 @@ divinita:
   titolo: "{nome}"
   campi:
     ambito: "*"
-    chiede: "*"
-    offre: "*"
+    richiesta: "*"
+    offerta: "*"
     aspetto: "{aspetto}"
     simbolo: "{simbolo}"
     segni: "*"
     riti: "*"
     tabu: "{tabu}"
-    silenzio: "*"
+    argomento_taciuto: "*"
   colonne:
     nome:
       [
@@ -371,8 +371,8 @@ leggenda:
   campi:
     contenuto: "*"
     dicerie: "*"
-    verita: "*"
-    gancio: "{gancio}"
+    retroscena: "*"
+    aggancio: "{gancio}"
   colonne:
     titolo:
       [
@@ -403,11 +403,11 @@ storia:
   titolo: "{titolo}"
   campi:
     in_breve: "{che}"
-    perche: "*"
+    causa_reale: "*"
     testimoni: "{testimoni}"
-    resta: "*"
+    resti: "*"
     dicerie: "*"
-    verita: "{verita}"
+    retroscena: "{verita}"
   colonne:
     titolo:
       [
@@ -454,8 +454,8 @@ conflitto:
   campi:
     in_breve: "{che}"
     parti: "{parti}"
-    posta: "{posta}"
-    perche: "{perche}"
+    posta_in_gioco: "{posta}"
+    causa_reale: "{perche}"
     danni: "{danni}"
     conseguenza: "*"
   colonne:
@@ -510,11 +510,11 @@ festa:
   titolo: "{titolo}"
   campi:
     in_breve: "{che}"
-    ritorno: "{ritorno}"
+    frequenza: "{ritorno}"
     riti: "{riti}"
     attivita: "{attivita}"
     origine: "{origine}"
-    gancio: "{gancio}"
+    aggancio: "{gancio}"
   colonne:
     titolo:
       [
@@ -570,9 +570,9 @@ legge:
   campi:
     contenuto: "{contenuto}"
     pena: "*"
-    interesse: "*"
-    verita: "*"
-    gancio: "{gancio}"
+    beneficiari: "*"
+    retroscena: "*"
+    aggancio: "{gancio}"
   colonne:
     titolo:
       [
@@ -657,7 +657,7 @@ risorsa:
     origine: "*"
     diffusione: "{diffusione}"
     valore: "{valore}"
-    verita: "*"
+    retroscena: "*"
   colonne:
     nome:
       [
@@ -694,9 +694,9 @@ epoca:
   campi:
     in_breve: "{che}"
     valori: "*"
-    resta: "*"
+    resti: "*"
     dicerie: "*"
-    verita: "*"
+    retroscena: "*"
   colonne:
     nome:
       [
@@ -727,8 +727,8 @@ lingua:
   titolo: "{nome}"
   campi:
     in_breve: "{chi}"
-    suono: "*"
-    parole: "*"
+    pronuncia: "*"
+    vocaboli: "*"
     scrittura: "*"
     diffusione: "{diffusione}"
   colonne:
@@ -766,7 +766,7 @@ oggetto:
     attivazione: "{attivazione}"
     prezzo: "*"
     origine: "*"
-    verita: "*"
+    retroscena: "*"
   colonne:
     che:
       [
@@ -802,7 +802,7 @@ documento:
     aspetto: "{aspetto}"
     codifica: "{codifica}"
     autenticita: "{autenticita}"
-    gancio: "{gancio}"
+    aggancio: "{gancio}"
   colonne:
     che:
       [

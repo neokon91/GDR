@@ -1,5 +1,6 @@
 /** @file Filtri sulle note: condizioni, valutazione e serializzazione del blocco `gdr-elenco`. */
 import { piano } from "./catalogo";
+import { nomeAttuale } from "./migrazioni";
 import { senzaLink, type Campo, type Relazione } from "./modello";
 import { lista, numero, oggetto, pieno, testo, type Dati } from "./valori";
 
@@ -188,7 +189,7 @@ export function passa(quali: Condizione[], prova: (x: Condizione) => boolean): b
 const eConfronto = (x: string): x is Confronto => Object.hasOwn(CONFRONTI, x);
 /** Legge un filtro dal blocco, ignorando le parti non valide. */
 export function leggiFiltro(d: Dati): Filtro {
-  const ordina = testo(d.ordina);
+  const ordina = nomeAttuale(testo(d.ordina));
   return {
     tipo: testo(d.tipo),
     dove: lista(d.dove).flatMap((x): Condizione[] => {
@@ -196,9 +197,9 @@ export function leggiFiltro(d: Dati): Filtro {
         c = testo(come) || "uguale";
       // In YAML `valore: sì` può essere interpretato come booleano.
       const v = valore === true ? "si" : valore === false ? "no" : testo(valore);
-      return testo(campo) && eConfronto(c) ? [{ campo: testo(campo), come: c, valore: v }] : [];
+      return testo(campo) && eConfronto(c) ? [{ campo: nomeAttuale(testo(campo)), come: c, valore: v }] : [];
     }),
-    mostra: lista(d.mostra).map(testo).filter(Boolean),
+    mostra: lista(d.mostra).map(testo).filter(Boolean).map(nomeAttuale),
     ordina,
     rovescia: d.rovescia === true,
   };

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { leggibile, type Campo } from "../cuore/modello";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import { Tratti } from "./profilo";
 import { Anni, ConLink, Icona, Prova, Segreto, useMondo } from "./comuni";
+import { Tratti } from "./profilo";
 
 const PROVE = 60;
 /** Scheda completa nella nota, ridotta negli incorporamenti e nelle anteprime. */
@@ -48,7 +48,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
     <div key={c.chiave}>
       <dt>
         {c.etichetta} {c.segreto && <Segreto />}
-        {c.chiave === "sapere" && <Prova p={p} nota={nota} />}
+        {c.chiave === "conoscenze" && <Prova p={p} nota={nota} />}
       </dt>
       <dd>
         <ConLink p={p} testo={leggibile(c, fm[c.chiave])} da={path} /> <Anni p={p} nota={nota} campo={c.chiave} />
@@ -73,7 +73,7 @@ export function Breve({ p, path }: { p: Nucleo; path: string }) {
         )}
         <Tratti p={p} tipo={tipo} fm={fm} />
         <dl class="gdr-letti">
-          {scritti([...scheda.riga, ...scheda.forte, "progetti", "sapere"]).map(riga)}
+          {scritti([...scheda.riga, ...scheda.forte, "progetti", "conoscenze"]).map(riga)}
           {[...new Set(legami.map((l) => l.etichetta))].map((e) => (
             <div key={e}>
               <dt>{e}</dt>

@@ -3,16 +3,13 @@ import { apiVersion, Modal, Notice, Platform } from "obsidian";
 import { errori, indirizzo, tecnici } from "../cuore/segnalazione";
 import type Nucleo from "../main";
 
-type Plugin = { manifests?: Record<string, { version?: string }>; enabledPlugins?: Set<string> };
-
 /** Anteprima dei dati tecnici prima dell'apertura del modulo di segnalazione. */
 export class FinestraSegnala extends Modal {
   constructor(private p: Nucleo) {
     super(p.app);
   }
   private dati(): string {
-    const { p } = this,
-      app = p.app as unknown as { plugins?: Plugin; customCss?: { theme?: string } },
+    const { p, app } = this,
       { manifests = {}, enabledPlugins = new Set<string>() } = app.plugins ?? {},
       gioco = p.dati.gioco;
     return tecnici({

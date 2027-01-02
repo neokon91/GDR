@@ -1,15 +1,15 @@
 /** @file Generazione del sito dei giocatori. I criteri di pubblicazione sono definiti in `cuore/sito.ts`. */
-import { lista, numero, perNome, testo } from "../cuore/valori";
 import { MarkdownView, Notice, type TFile } from "obsidian";
 import { bloccoSano } from "../cuore/blocchi";
+import type { Carta } from "../cuore/carta";
 import { eImmagine, leggibile, pubblico, senzaLink, type Tipo } from "../cuore/modello";
 import { riassumi } from "../cuore/sessione";
 import {
-  senzaIdentita,
   ancora,
   nomeSito,
   perIGiocatori,
   perTutti,
+  senzaIdentita,
   sito,
   titoliDi,
   TITOLO_SEZIONE,
@@ -17,11 +17,12 @@ import {
   type Pagina,
 } from "../cuore/sito";
 import { cronologia } from "../cuore/tempo";
-import type { Carta } from "../cuore/carta";
+import { lista, numero, perNome, testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import { suFoglio } from "./figure";
 import { CARATTERI } from "./documenti";
+import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 import type { NotaDatata } from "./tempo";
 
 const LATO_MASSIMO = 900;
@@ -122,7 +123,7 @@ export class Sito {
   };
 
   async genera(apri = true): Promise<string | null> {
-    const { app, dati } = this.p;
+    const { dati } = this.p;
     if (!this.svelate().length) {
       new Notice("Nessuna nota pubblicata: selezionare «Pubblica nel sito dei giocatori» in una nota.");
       return null;
@@ -130,21 +131,22 @@ export class Sito {
     const { pagine, trova } = await this.raccogli();
     const piu = this.p.campagne.tutte().length > 1 ? this.p.campagne.attiva() : null;
     const path = nomeSito(piu ? `${dati.mondo}, ${piu.nome}` : dati.mondo);
-    await app.vault.adapter.write(
-      path,
-      sito(dati.mondo, pagine, trova, {
-        aspetto: dati.aspettoSito,
-        premessa: senzaLink(this.premessa()),
-        caratteri: CARATTERI,
-        storia: this.storia(),
-        bacheca: this.p.bacheca.avvisi(),
-        mondoId: this.p.indice.mondo()?.file.path ?? "",
-      }),
-    );
+    const html = sito(dati.mondo, pagine, trova, {
+      aspetto: dati.aspettoSito,
+      premessa: senzaLink(this.premessa()),
+      caratteri: CARATTERI,
+      storia: this.storia(),
+      bacheca: this.p.bacheca.avvisi(),
+      mondoId: this.p.indice.mondo()?.file.path ?? "",
+    });
     const quante = `${pagine.length} ${pagine.length === 1 ? "pagina" : "pagine"}`;
-    new Notice(`Sito aggiornato: ${quante}. File «${path}», nella cartella del vault, da inviare ai giocatori.`, 8000);
-    if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
-    return path;
+    return scriviPagina(
+      this.p,
+      path,
+      html,
+      `Sito aggiornato: ${quante}. File «${path}», nella cartella del vault, da inviare ai giocatori.`,
+      apri,
+    );
   }
   private async pagina(n: Nota, t: Tipo, svelate: Set<string>): Promise<Pagina> {
     const grezzo = await this.p.app.vault.cachedRead(n.file);

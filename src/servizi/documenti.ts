@@ -1,6 +1,6 @@
 /** @file Preparazione e stampa dei documenti di gioco. */
 import { Notice } from "obsidian";
-import { foglio, paginaFoglio, aspetto } from "../cuore/foglio";
+import { aspetto, foglio, paginaFoglio } from "../cuore/foglio";
 import { nomeFile } from "../cuore/modello";
 import { testo } from "../cuore/valori";
 import aurore from "../esterni/caratteri/aurore.woff2";
@@ -9,6 +9,7 @@ import pirata from "../esterni/caratteri/pirata.woff2";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 
 const FAMIGLIE = { "GDR Aurore": aurore, "GDR Fell": fell, "GDR Pirata": pirata };
 export const CARATTERI = Object.entries(FAMIGLIE)
@@ -54,14 +55,15 @@ export class Documenti {
   }
   /** Pagina per la stampa, salvata in un file apribile nel browser. */
   async stampa(n: Nota) {
-    const { app } = this.p,
-      corpo = await this.foglio(n, true);
+    const corpo = await this.foglio(n, true);
     if (!corpo) return void new Notice("Il documento è privo di testo.");
-    await this.p.note.cartella(CARTELLA);
     const path = `${CARTELLA}/${nomeFile(n.nome)}.html`;
-    await app.vault.adapter.write(path, paginaFoglio(n.nome, corpo, CARATTERI));
-    new Notice(`Documento pronto per la stampa: «${path}», nella cartella del vault.`, 7000);
-    (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    await scriviPagina(
+      this.p,
+      path,
+      paginaFoglio(n.nome, corpo, CARATTERI),
+      `Documento pronto per la stampa: «${path}», nella cartella del vault.`,
+    );
   }
   /** Caricamento dei caratteri, distinto per ogni finestra. */
   private pronte = new WeakSet<Document>();

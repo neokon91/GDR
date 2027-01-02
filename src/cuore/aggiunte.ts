@@ -3,7 +3,7 @@
  * registrate nella nota della campagna o, in sua assenza, in quella del mondo.
  */
 import { stringify } from "yaml";
-import { leggiCorpo } from "./blocchi";
+import { leggiFonte, type Fonte } from "./blocchi";
 import { forse } from "./regole";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -36,10 +36,10 @@ const ID = /^[a-z][a-z0-9_]*$/;
 const CHIAVI = ["id", "nome", "descrizione", "tracce", "domande", "premio", "vale"];
 const DI_UNA_TRACCIA = ["nome", "del", "massimo", "suo_massimo", "parte_da", "scende", "soglie"];
 
-export function leggiAggiunta(yaml: string, file: string, guai: string[]): Aggiunta | null {
+export function leggiAggiunta(fonte: Fonte, file: string, guai: string[]): Aggiunta | null {
   let g: Dati;
   try {
-    g = leggiCorpo(yaml);
+    g = leggiFonte(fonte);
   } catch (e) {
     guai.push(`${file}: ${(e as Error).message}`);
     return null;

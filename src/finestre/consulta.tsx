@@ -1,12 +1,12 @@
 /** @file Finestra di consultazione del catalogo, anche per la selezione di una voce. */
-import { AlleCarte } from "../viste/carta";
 import { Modal } from "obsidian";
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import { cerca, conDadi, type Voce, simili } from "../cuore/catalogo";
-import type Nucleo from "../main";
-import { Icona, Md, useMondo } from "../viste/comuni";
+import { cerca, conDadi, simili, type Voce } from "../cuore/catalogo";
 import { daVoce } from "../cuore/propri";
+import type Nucleo from "../main";
+import { AlleCarte } from "../viste/carta";
+import { Icona, Md, useMondo } from "../viste/comuni";
 import { FinestraProprio } from "./proprio";
 import { eVoce, ScegliNota } from "./scegli";
 
@@ -33,8 +33,9 @@ export class Consulta extends Modal {
 }
 const POCHE = 60;
 type Props = { p: Nucleo; prima: Voce | null; per: Scelta | null; chiudi: () => void };
-function Catalogo({ p, prima, per, chiudi }: Props) {
-  useMondo(p);
+type PropsVoce = { p: Nucleo; v: Voce; per: Props["per"]; chiudi: () => void; indietro: () => void };
+/** Applicazione delle statistiche a una nota, aggiunta al mondo, varianti e carte. */
+function AzioniDellaVoce({ p, v, chiudi }: Pick<PropsVoce, "p" | "v" | "chiudi">) {
   const prendono = (v: Voce) => p.config.modello.tipi.map((t) => t.id).filter((t) => p.contenuti.scambiaNumeri(v, t));
   const scegliChi = (v: Voce) =>
     new ScegliNota(p, new Set(prendono(v)), "", (n) => {
@@ -45,90 +46,105 @@ function Catalogo({ p, prima, per, chiudi }: Props) {
     const f = p.note.file(path);
     if (f) void p.agganci.collega({ file: f, nome: f.basename, tipo: v.tipo, fm: {} }, v);
   };
+  const proprio = p.contenuti.proprio(v),
+    variante = proprio ? null : daVoce(v),
+    fissata = p.master.ha(`voce:${v.id}`);
+  return (
+    <>
+      {prendono(v).length > 0 && (
+        <button
+          onClick={() => {
+            chiudi();
+            scegliChi(v);
+          }}
+        >
+          <Icona nome="copy" /> Applica queste statistiche a una nota
+        </button>
+      )}
+      {p.config.tipo(v.tipo) && (
+        <button
+          onClick={() => {
+            chiudi();
+            void p.contenuti.portaNelMondo(v);
+          }}
+        >
+          <Icona nome="copy-plus" /> Aggiungi al mondo
+        </button>
+      )}
+      {
+        <button aria-pressed={fissata} onClick={() => void p.master.fissa(`voce:${v.id}`)}>
+          <Icona nome="pin" /> {fissata ? "Fissata in «Gioca»" : "Fissa in «Gioca»"}
+        </button>
+      }
+      {proprio && (
+        <button
+          onClick={() => {
+            chiudi();
+            new FinestraProprio(p, proprio.di, proprio.file).open();
+          }}
+        >
+          <Icona nome="pencil" /> Modifica
+        </button>
+      )}
+      {variante && (
+        <button
+          title="Crea una copia modificabile. L'originale resta invariato"
+          onClick={() => {
+            chiudi();
+            new FinestraProprio(p, variante).open();
+          }}
+        >
+          <Icona nome="copy" /> Crea una variante
+        </button>
+      )}
+      <AlleCarte p={p} id={`voce:${v.id}`} />
+    </>
+  );
+}
+
+/** Voce del catalogo, con il testo e le azioni disponibili. */
+function VoceAperta({ p, v, per, chiudi, indietro }: PropsVoce) {
+  return (
+    <div class="gdr">
+      <div class="gdr-testa">
+        <div>
+          <h2>{v.nome}</h2>
+          <p class="gdr-piano">{v.riga || v.genere}</p>
+        </div>
+        <div class="gdr-riga">
+          {per && (
+            <button
+              class="mod-cta"
+              onClick={() => {
+                chiudi();
+                per.fatto(v);
+              }}
+            >
+              {per.si}
+            </button>
+          )}
+          {!per && <AzioniDellaVoce p={p} v={v} chiudi={chiudi} />}
+          <button onClick={indietro}>
+            <Icona nome="arrow-left" /> Torna alla ricerca
+          </button>
+        </div>
+      </div>
+      <Md p={p} testo={conDadi(p.contenuti.testo(v), p.config.modulo?.dado)} path="" classe="gdr-voce-testo" />
+      <p class="gdr-piano">
+        {v.raccolta.nome}
+        {v.raccolta.licenza && `, ${v.raccolta.licenza}`}
+      </p>
+    </div>
+  );
+}
+
+function Catalogo({ p, prima, per, chiudi }: Props) {
+  useMondo(p);
   const [q, setQ] = useState(""),
     [genere, setGenere] = useState(""),
     [v, setV] = useState<Voce | null>(prima),
     voci = p.contenuti.voci().filter((x) => !per || per.buona(x));
-  if (v)
-    return (
-      <div class="gdr">
-        <div class="gdr-testa">
-          <div>
-            <h2>{v.nome}</h2>
-            <p class="gdr-piano">{v.riga || v.genere}</p>
-          </div>
-          <div class="gdr-riga">
-            {per && (
-              <button
-                class="mod-cta"
-                onClick={() => {
-                  chiudi();
-                  per.fatto(v);
-                }}
-              >
-                {per.si}
-              </button>
-            )}
-            {!per && prendono(v).length > 0 && (
-              <button
-                onClick={() => {
-                  chiudi();
-                  scegliChi(v);
-                }}
-              >
-                <Icona nome="copy" /> Applica queste statistiche a una nota
-              </button>
-            )}
-            {!per && p.config.tipo(v.tipo) && (
-              <button
-                onClick={() => {
-                  chiudi();
-                  void p.contenuti.portaNelMondo(v);
-                }}
-              >
-                <Icona nome="copy-plus" /> Aggiungi al mondo
-              </button>
-            )}
-            {!per && (
-              <button aria-pressed={p.master.ha(`voce:${v.id}`)} onClick={() => void p.master.fissa(`voce:${v.id}`)}>
-                <Icona nome="pin" /> {p.master.ha(`voce:${v.id}`) ? "Fissata in «Gioca»" : "Fissa in «Gioca»"}
-              </button>
-            )}
-            {!per && p.contenuti.proprio(v) && (
-              <button
-                onClick={() => {
-                  const x = p.contenuti.proprio(v)!;
-                  chiudi();
-                  new FinestraProprio(p, x.di, x.file).open();
-                }}
-              >
-                <Icona nome="pencil" /> Modifica
-              </button>
-            )}
-            {!per && !p.contenuti.proprio(v) && daVoce(v) && (
-              <button
-                title="Crea una copia modificabile. L'originale resta invariato"
-                onClick={() => {
-                  chiudi();
-                  new FinestraProprio(p, daVoce(v)).open();
-                }}
-              >
-                <Icona nome="copy" /> Crea una variante
-              </button>
-            )}
-            {!per && <AlleCarte p={p} id={`voce:${v.id}`} />}
-            <button onClick={() => setV(null)}>
-              <Icona nome="arrow-left" /> Torna alla ricerca
-            </button>
-          </div>
-        </div>
-        <Md p={p} testo={conDadi(p.contenuti.testo(v), p.config.modulo?.dado)} path="" classe="gdr-voce-testo" />
-        <p class="gdr-piano">
-          {v.raccolta.nome}
-          {v.raccolta.licenza && `, ${v.raccolta.licenza}`}
-        </p>
-      </div>
-    );
+  if (v) return <VoceAperta p={p} v={v} per={per} chiudi={chiudi} indietro={() => setV(null)} />;
   const aggiungi = !per && (
     <button
       class="gdr-piccolo"

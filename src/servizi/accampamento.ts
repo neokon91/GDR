@@ -1,17 +1,16 @@
 /** @file Accampamento del gruppo: turni, evento notturno, domande ed effetti del riposo. */
-import { parse } from "yaml";
 import DATI from "../../dati/accampamento.yaml";
 import { domande, notte, pertinenti, pescaDomanda, turni, type Rischio } from "../cuore/accampamento";
 import { adatte } from "../cuore/assi";
 import { leggibile } from "../cuore/modello";
-import { lista, numero, oggetto, testo } from "../cuore/valori";
-import { pesca, type Evento, NOMI } from "../cuore/viaggio";
+import { lista, numero, testo } from "../cuore/valori";
+import { NOMI, pesca, type Evento } from "../cuore/viaggio";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 import { riposa } from "./riposo";
 import { succede } from "./viaggio";
 
-const dati = oggetto(parse(DATI)),
+const dati = DATI,
   DOMANDE = domande(dati.domande),
   AI_COMPAGNI = domande(dati.compagni),
   QUIETE = lista(dati.quiete).map(testo);

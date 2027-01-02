@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { aTesta, esperienza, leggiPresa, perVolta, pezziDiBottino, quantiNe, scriviPresa } from "../src/cuore/bottino";
 import { alPlurale } from "../src/cuore/catalogo";
-import { aTesta, leggiPresa, perVolta, esperienza, pezziDiBottino, quantiNe, scriviPresa } from "../src/cuore/bottino";
 
 test("il bottino scritto come si parla diventa un pezzo per volta", () => {
   const nomi = (t: string) => pezziDiBottino(t).map((x) => x.nome);

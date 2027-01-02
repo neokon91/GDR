@@ -6,8 +6,8 @@ import { motivo, senzaLink } from "../cuore/modello";
 import { nuoviPf } from "../cuore/scontro";
 import { testo } from "../cuore/valori";
 import type { Azione } from "../finestre/scegli";
-import type { Nota } from "../servizi/indice";
 import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
 import { useLink } from "./link";
 
 let contate = 0;
@@ -156,12 +156,18 @@ export const pronta = (el: HTMLInputElement | null) => {
 export const prontoDentro = (el: HTMLElement | null) =>
   pronta(el?.querySelector<HTMLInputElement>("input:not([type=checkbox]), textarea, select") ?? null);
 
+/** Il confronto sul nome dell'elemento vale anche nelle finestre separate, che hanno classi proprie. */
+export const eCasella = (el: EventTarget | null): el is HTMLInputElement =>
+  (el as HTMLElement | null)?.tagName === "INPUT";
+export const eTesto = (el: EventTarget | null): el is HTMLTextAreaElement =>
+  (el as HTMLElement | null)?.tagName === "TEXTAREA";
+
 /** Ripristina il cursore dopo un aggiornamento. Le copie della nota in schede non visibili sono escluse. */
 export function ridaiFuoco(p: Nucleo, id: string, el: HTMLElement | null) {
   if (p.schermo.fuoco !== id || !el?.isShown()) return;
   p.schermo.fuoco = "";
   el.focus();
-  if (el instanceof HTMLInputElement) el.setSelectionRange(el.value.length, el.value.length);
+  if (eCasella(el)) el.setSelectionRange(el.value.length, el.value.length);
 }
 
 const ultimaRiga = (bozza = "") => bozza.slice(bozza.lastIndexOf("\n") + 1);

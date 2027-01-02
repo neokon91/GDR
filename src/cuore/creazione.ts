@@ -6,7 +6,7 @@ import type { Voce } from "./catalogo";
 import { tira } from "./dadi";
 import { modificatore, ricava } from "./giocante";
 import type { Regole } from "./regole";
-import { numero, oggetto, lista, testo, type Dati } from "./valori";
+import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Creazione = {
   caratteristiche: string[];

@@ -8,7 +8,7 @@ import { BASE } from "../src/cuore/modello-base";
 import { oggetto, testo, type Dati } from "../src/cuore/valori";
 
 const leggi = (f: string) => parse(readFileSync(f, "utf8")) as Dati,
-  base = parse(BASE) as Dati,
+  base = BASE,
   profondo = leggi("dati/pacchetti/profondo.yaml");
 
 test("ogni file di un tipo entra nel modello", () => {

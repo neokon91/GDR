@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { curva, disponi, piuLegate, unisci, type Arco } from "../src/cuore/grafo";
 import { compiuti, leggiRighe, ricorda } from "../src/cuore/meccaniche";
 import { leggiModello } from "../src/cuore/modello";
+import { BASE } from "../src/cuore/modello-base";
 import { riepilogo, type Riepilogo } from "../src/cuore/riepilogo";
 import { html } from "../src/cuore/sito";
-import { BASE } from "../src/cuore/modello-base";
 
 const arco = (a: string, b: string, tono: Arco["tono"] = ""): Arco => ({ a, b, tono, nomi: [`${a}-${b}`] });
 

@@ -6,8 +6,8 @@ import type { Nota } from "./indice";
 type Dono = { nota: Nota; via: Nota | null; righe: { etichetta: string; testo: string }[] };
 /** Dati ereditati per tipo. I tipi dei pacchetti disattivati sono ignorati. */
 const DA: Record<string, string[]> = {
-  cultura: ["usanza", "tabu", "nomi", "valori"],
-  popolo: ["aspetto", "dote", "nomi"],
+  cultura: ["usanze", "tabu", "nomi_tipici", "valori"],
+  popolo: ["aspetto", "tratto_distintivo", "nomi_tipici"],
   divinita: ["in_breve", "riti", "tabu"],
   legge: ["contenuto", "pena"],
 };

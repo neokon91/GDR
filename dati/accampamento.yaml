@@ -17,23 +17,23 @@ domande:
   - { chiedi: "Quando {compagno} ti ha sorpreso l'ultima volta?" }
   - { chiedi: "Che cosa vorresti chiedere a {compagno}, se fosse il momento giusto?" }
   - { chiedi: "Quale abitudine di {compagno} sopporti a fatica?" }
-  - { se: tiene, chiedi: "Quando ci hai pensato l'ultima volta, e a chi ne parleresti stanotte?" }
-  - { se: crede, chiedi: "Che cosa, negli ultimi giorni, ha messo alla prova ciò in cui credi?" }
-  - { se: teme, chiedi: "Il buio fuori dal campo ti ricorda questa paura: che cosa fai?" }
-  - { se: contraddizione, chiedi: "Chi, nel gruppo, se n'è accorto?" }
+  - { se: legame_personale, chiedi: "Quando ci hai pensato l'ultima volta, e a chi ne parleresti stanotte?" }
+  - { se: credenza, chiedi: "Che cosa, negli ultimi giorni, ha messo alla prova ciò in cui credi?" }
+  - { se: paura, chiedi: "Il buio fuori dal campo ti ricorda questa paura: che cosa fai?" }
+  - { se: difetto, chiedi: "Chi, nel gruppo, se n'è accorto?" }
   - { se: passato, chiedi: "Quale ricordo torna, guardando il fuoco?" }
-  - { se: sospeso, chiedi: "Che cosa faresti per chiudere la questione?" }
-  - { se: promessa, chiedi: "Questa strada ti avvicina all'impegno preso, o te ne allontana?" }
-  - { se: lavori, chiedi: "Dedichi un'ora al progetto: chi ti guarda lavorare?" }
+  - { se: questioni_in_sospeso, chiedi: "Che cosa faresti per chiudere la questione?" }
+  - { se: impegni, chiedi: "Questa strada ti avvicina all'impegno preso, o te ne allontana?" }
+  - { se: progetti_personali, chiedi: "Dedichi un'ora al progetto: chi ti guarda lavorare?" }
 compagni:
   - { chiedi: "Che cosa ti ha convinto a restare, finora?" }
   - { chiedi: "Di chi ti fidi di più, in questo gruppo?" }
   - { chiedi: "Quale domanda speri che nessuno ti faccia?" }
   - { chiedi: "Che cosa ti preoccupa della strada di domani?" }
-  - { se: vuole, chiedi: "Il viaggio ti avvicina a questo obiettivo? Lo dici, o lo tieni per te?" }
-  - { se: teme, chiedi: "Che cosa, oggi, ti ha riportato a questa paura?" }
+  - { se: obiettivo, chiedi: "Il viaggio ti avvicina a questo obiettivo? Lo dici, o lo tieni per te?" }
+  - { se: paura, chiedi: "Che cosa, oggi, ti ha riportato a questa paura?" }
   - { se: limite, chiedi: "Qualcuno è arrivato vicino a questo limite: a chi lo fai capire?" }
-  - { se: sa, chiedi: "È il momento di dirne almeno una parte? A chi?" }
+  - { se: informazioni, chiedi: "È il momento di dirne almeno una parte? A chi?" }
 quiete:
   - "[speranza<3] Il fuoco si spegne due volte, senza vento."
   - "[speranza>3] All'alba, dalla cresta, si vede la strada fatta: è più di quanto sembrasse."

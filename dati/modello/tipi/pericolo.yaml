@@ -10,7 +10,7 @@ generi:
   ambiente: "pericolo naturale o magico di un luogo"
 scheda:
   colore: red
-  riga: [stato, pericolo, durata, area]
+  riga: [stato, pericolosita, durata, area]
   legami: [si_trova_in, -ha_creato]
   forte: [segni, innesco, effetto]
   verso: true
@@ -30,11 +30,12 @@ linguette:
   Funzionamento: [Riconoscimento, Come agisce, Contrasto, assi, gioco]
   Trama: [Storia, Nella campagna]
 sezioni:
-  Riconoscimento: [segni, area, pericolo, stato, si_trova_in]
+  Riconoscimento: [segni, area, pericolosita, stato, si_trova_in]
   Come agisce: [innesco, effetto, contagio, decorso, durata, colpisce]
   Contrasto: [rimedio, disattivazione, ripristino]
   Storia: [origine, dicerie, -ha_creato, -causa]
-  Nella campagna: [-riguarda, gancio, sapere, verita, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
+  Nella campagna:
+    [-riguarda, aggancio, conoscenze, retroscena, causa, -cerca, -coinvolge, -porta_a, legato_a, -in_gioco]
 assi:
   evidenza: {}
   rapidita: {}
@@ -54,11 +55,11 @@ campi:
   contagio: { per: [malattia], base: true }
   decorso: { per: [malattia, maledizione], base: [malattia] }
   area: { per: [ambiente], base: true }
-  pericolo: {}
+  pericolosita: {}
   stato: { opzioni: [attivo, latente, disattivato, debellato] }
   durata: { aiuto: "Es. fino alla guarigione" }
   origine: {}
   dicerie: {}
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}

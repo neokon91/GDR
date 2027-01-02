@@ -5,9 +5,9 @@ import { parse } from "yaml";
 import { aChePunto, giaDetto, nomeDaFrase } from "../src/cuore/avventure";
 import { leggiCalendario, leggiData } from "../src/cuore/calendario";
 import { leggiModello } from "../src/cuore/modello";
+import { BASE } from "../src/cuore/modello-base";
 import { ogniQuantiAnni, passaTempo, prossimaVolta, racconta } from "../src/cuore/tempo";
 import { giorniDi } from "../src/cuore/viaggio";
-import { BASE } from "../src/cuore/modello-base";
 
 const c = leggiCalendario(readFileSync("dati/calendario.yaml", "utf8"), null, []);
 const g = (t: string) => leggiData(c, t)!.giorno;
@@ -58,7 +58,7 @@ test("le prove per sapere parlano di tipi e generi che esistono", () => {
     const [tipo, genere] = k.split("."),
       t = m.tipi.find((x) => x.id === tipo);
     assert.ok(
-      t?.campi.some((x) => x.chiave === "sapere"),
+      t?.campi.some((x) => x.chiave === "conoscenze"),
       k,
     );
     if (genere)
@@ -68,5 +68,5 @@ test("le prove per sapere parlano di tipi e generi che esistono", () => {
       );
   }
   // I tipi che prevedono informazioni da scoprire hanno una prova associata.
-  for (const t of m.tipi) if (t.campi.some((x) => x.chiave === "sapere")) assert.ok(prove[t.id], t.id);
+  for (const t of m.tipi) if (t.campi.some((x) => x.chiave === "conoscenze")) assert.ok(prove[t.id], t.id);
 });

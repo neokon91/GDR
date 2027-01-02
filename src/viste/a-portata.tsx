@@ -2,7 +2,7 @@
 import { useState } from "preact/hooks";
 import { cerca, conDadi, piano, type Voce } from "../cuore/catalogo";
 import { numero } from "../cuore/valori";
-import { FinestraNumeri } from "../finestre/creazione";
+import { FinestraNumeri } from "../finestre/numeri";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Breve } from "./breve";

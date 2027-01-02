@@ -3,7 +3,6 @@ import { base } from "./modello.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parse } from "yaml";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const { accenti, tutti } = await import("./srd/fonte.mjs");

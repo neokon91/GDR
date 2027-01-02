@@ -1,79 +1,44 @@
 /** @file Composizione della scheda di una nota. */
-import { Platform } from "obsidian";
-import { FinestraDiceria } from "../finestre/diceria";
+import { Platform, type TFile } from "obsidian";
 import { useEffect, useState } from "preact/hooks";
-import { proprietaRotte } from "../cuore/blocchi";
-import type Nucleo from "../main";
-import { aParte, cheCose, chiaveLegame, destinazione, diBase, riguarda, type Campo, type Tipo } from "../cuore/modello";
+import {
+  aParte,
+  cheCose,
+  chiaveLegame,
+  destinazione,
+  diBase,
+  riguarda,
+  type Campo,
+  type Linguetta,
+  type Tipo,
+} from "../cuore/modello";
 import { leggiOrologio } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
-import { daCompletare, FinestraCompleta } from "../finestre/genera";
-import type { Nota } from "../servizi/indice";
-import { Campi } from "./campi";
-import { AltreAzioni, BottoneAnnulla, DateDubbie, Icona, useMondo } from "./comuni";
-import { Tracce } from "./aggiunte";
 import { FinestraCompila } from "../finestre/compila";
-import { FinestraStemma } from "../finestre/stemma";
+import { daCompletare, FinestraCompleta } from "../finestre/genera";
+import type Nucleo from "../main";
+import type { Nota } from "../servizi/indice";
+import { Tracce } from "./aggiunte";
+import { azioniDella } from "./azioni-scheda";
+import { Campi } from "./campi";
 import { PiantaCitta } from "./citta";
+import { AltreAzioni, BottoneAnnulla, DateDubbie, Icona, useMondo, type AltraAzione } from "./comuni";
+import { Documento } from "./documento";
 import { Gioco } from "./gioco";
 import { Citate, Legami, Nominate } from "./legami";
+import { Lettura } from "./lettura";
+import { inAlto, scritto } from "./lettura-campi";
 import { Linguette } from "./linguette";
-import { AggiungiQui, DaQuesteParti, daChiedere } from "./voce";
-import { Ricordi } from "./ricordi";
-import { Pannelli } from "./meccaniche";
 import { Mappa } from "./mappa";
-import { inAlto, Lettura, scritto } from "./lettura";
+import { Pannelli } from "./meccaniche";
 import { LeggiOrologio, SchedaOrologio } from "./orologio";
-import { Riparo } from "./riparo";
-import { Documento } from "./documento";
-import { FinestraCarattere, FinestraCreazione } from "../finestre/creazione";
-import { FinestraEsagoni } from "../finestre/esagoni";
-import { SOPRANNOMI, soprannomi } from "./soprannomi";
 import { Mostrata, perIGiocatori } from "./platea";
-import { Tavolo } from "./tavolo";
+import { Ricordi } from "./ricordi";
+import { Riparo } from "./riparo";
+import { SenzaTipo } from "./senza-tipo";
 import { Svela } from "./svela";
-
-const piano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-/** Tipo mancante o non riconosciuto, con le azioni per correggerlo. */
-function SenzaTipo({ p, path }: { p: Nucleo; path: string }) {
-  const file = p.note.file(path),
-    giro = useMondo(p),
-    [rotta, setRotta] = useState(0);
-  useEffect(() => {
-    if (file) void p.app.vault.cachedRead(file).then((t) => setRotta(proprietaRotte(t)));
-  }, [path, giro]);
-  if (!file) return null;
-  if (rotta)
-    return (
-      <div class="gdr">
-        <p class="gdr-errore">
-          Errore di sintassi nelle proprietà della nota, vicino alla riga {rotta}: i valori che contengono i due punti
-          vanno racchiusi tra virgolette. Fino alla correzione la scheda non è disponibile e la nota non viene
-          modificata.
-        </p>
-      </div>
-    );
-  const scritto = testo(p.app.metadataCache.getFileCache(file)?.frontmatter?.tipo),
-    simile = scritto && p.config.modello.tipi.find((t) => [t.id, t.nome].some((x) => piano(x) === piano(scritto)));
-  return (
-    <div class="gdr gdr-riga">
-      <span class="gdr-piano">
-        {simile
-          ? `Il tipo di questa nota è scritto «${scritto}».`
-          : scritto
-            ? `Il tipo «${scritto}» non esiste o appartiene a un pacchetto disattivato nelle impostazioni.`
-            : "Questa nota non ha ancora un tipo."}
-      </span>
-      {simile ? (
-        <button onClick={() => void p.note.cambiaFm(file, (fm) => void (fm.tipo = simile.id))}>
-          Correggi in «{simile.id}»
-        </button>
-      ) : (
-        <button onClick={() => p.finestraCrea(file.basename, file)}>Scegli il tipo</button>
-      )}
-    </div>
-  );
-}
+import { Tavolo } from "./tavolo";
+import { AggiungiQui, daChiedere, DaQuesteParti } from "./voce";
 
 const vestito = (p: Nucleo, id: string) => {
   const t = p.config.tipo(id);
@@ -115,12 +80,14 @@ export function Scheda({ p, path }: { p: Nucleo; path: string }) {
 }
 
 const LEGAMI = "Collegamenti";
-/** Scheda in lettura o in modifica. Le nuove note si aprono in modifica e vi restano fino alla selezione di «Leggi». */
-function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?: "sopra" | "sotto" }) {
-  const { p, nota, tipo, giro, dove } = props;
-  const { fm, file } = nota,
-    path = file.path;
-  const nuova = () => !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, fm));
+type Posizione = "sopra" | "sotto";
+type Props = { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?: Posizione };
+
+/** Modifica della scheda intera: sul desktop nella nota, su telefono e tablet in una finestra. */
+function useCompila({ p, nota, tipo, dove }: Props): [boolean, () => void] {
+  const { path } = nota.file;
+  const nuova = () =>
+    !tipo.campi.some((c) => c.chiave !== "genere" && !(c.chiave in tipo.nasce) && scritto(c, nota.fm));
   // Una nuova voce mostra le domande iniziali invece dei campi.
   const [compila, setCompila] = useState(
     () => !Platform.isMobile && (p.schermo.compila.has(path) || (!dove && nuova())),
@@ -131,198 +98,103 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
     else p.schermo.compila.add(path);
     setCompila(!compila);
   };
+  return [compila, cambia];
+}
+
+/** Linguetta aperta; la stringa vuota indica la Panoramica. La selezione è conservata fino alla chiusura di Obsidian. */
+function useLinguetta(p: Nucleo, path: string): [string, (titolo: string) => void] {
+  const [aperta, setAperta] = useState(p.schermo.linguette.get(path) ?? "");
+  const apri = (titolo: string) => {
+    p.schermo.linguette.set(path, titolo);
+    setAperta(titolo);
+  };
+  return [aperta, apri];
+}
+
+/** Comando che inserisce l'elenco delle stanze, per i luoghi che lo prevedono e non lo contengono. */
+function useStanze({ p, nota, tipo, giro }: Props): (() => void) | null {
+  const { path } = nota.file;
   // In attesa del dato non mostra proposte.
   const [elencate, setElencate] = useState(true);
   useEffect(() => void p.stanze.elencate(path).then(setElencate), [path, giro]);
-  // Senza immagine la ricerca è omessa, perché un collegamento vuoto è risolto nella nota stessa.
-  const figura = destinazione(fm.immagine) || destinazione(fm.image),
-    img = figura ? p.app.metadataCache.getFirstLinkpathDest(figura, path) : null,
-    src = img && p.app.vault.getResourcePath(img);
-  // Segnala l'area di testo finché è vuota.
-  const senzaTesto = (p.app.metadataCache.getFileCache(file)?.sections ?? []).every((s) =>
-    ["yaml", "code"].includes(s.type),
-  );
-  const orologio = tipo.orologio ? leggiOrologio(fm) : null;
-  // Nei dungeon il comando per le stanze è in evidenza.
-  const senzaStanze = tipo.stanze.includes(testo(fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
-  const inVista = fm.genere === tipo.stanze[0],
-    daGenerare = !p.note.risolvi(fm.mappa, path) && p.atlas.generatore;
-  const altro = [
-    ...(tipo.uno
-      ? [
-          {
-            icona: "map",
-            titolo: p.azgaar.registro ? "Aggiorna la mappa di Azgaar" : "Mappa di Azgaar",
-            sotto: p.azgaar.diversa
-              ? "Mappa modificata: aggiorna le note"
-              : p.azgaar.registro
-                ? "Aggiorna le note o riporta le modifiche nella mappa"
-                : "Regni, città, culture e fedi diventano note",
-            fai: () => p.finestraAzgaar(),
-          },
-        ]
-      : []),
-    ...(senzaStanze && !inVista
-      ? [{ icona: "door-open", titolo: "Stanze", sotto: "Elenco nella nota", fai: senzaStanze }]
-      : []),
-    ...(senzaStanze && !inVista && daGenerare
-      ? [
-          {
-            icona: "wand-sparkles",
-            titolo: "Mappa da Atlas",
-            sotto: "Una pianta disegnata da Atlas, con le sue stanze",
-            fai: () => p.atlas.genera(nota),
-          },
-        ]
-      : []),
-    ...(nota.tipo === "missione"
-      ? [
-          {
-            icona: "message-square-quote",
-            titolo: "Diceria",
-            sotto: "Come si viene a sapere della missione, e da chi",
-            spicca: ["hidden", "open", ""].includes(testo(fm.status)),
-            fai: () => new FinestraDiceria(p, nota).open(),
-          },
-        ]
-      : []),
-    {
-      icona: "table",
-      titolo: "Elenco filtrato",
-      sotto: "Una tabella delle note che rispondono a certe condizioni, sempre aggiornata",
-      fai: () => void p.elenchi.inserisci(nota.file, p.elenchi.legateA(nota)),
-    },
-    ...(p.esagoni.puo(nota) && !p.esagoni.ha(nota)
-      ? [
-          {
-            icona: "hexagon",
-            titolo: "Mappa a esagoni",
-            sotto: "Esplorazione a caselle, con terreno e contenuti",
-            spicca: true,
-            fai: () => new FinestraEsagoni(p, nota).open(),
-          },
-        ]
-      : []),
-    ...(nota.tipo === "personaggio" && fm.genere === "giocante"
-      ? [
-          {
-            icona: "wand-sparkles",
-            titolo: "Creazione guidata",
-            sotto: "Classe, caratteristiche e carattere, con procedura guidata",
-            spicca: !!p.config.modulo && !testo(p.qui.numeri(nota).classe),
-            fai: () => new FinestraCreazione(p, nota).open(),
-          },
-        ]
-      : []),
-    ...(nota.tipo === "personaggio" && fm.genere !== "giocante"
-      ? [
-          {
-            icona: "dices",
-            titolo: "Carattere a caso",
-            sotto: "Paure, credenze, difetti, modi di fare",
-            fai: () => new FinestraCarattere(p, nota).open(),
-          },
-        ]
-      : []),
-    ...(tipo.orologio && !orologio
-      ? [
-          {
-            icona: "clock",
-            titolo: "Orologio",
-            sotto: "Conto alla rovescia con un effetto a ogni passo",
-            fai: () => void p.tempo.passi(nota, 6),
-          },
-        ]
-      : []),
-    ...(tipo.scheda.immagine === "stemma" && (!img || fm.stemma)
-      ? [
-          {
-            icona: "shield",
-            titolo: "Stemma",
-            sotto: fm.stemma ? "Cambia colori e figura" : "Generato dai dati della nota",
-            fai: () => new FinestraStemma(p, nota).open(),
-          },
-        ]
-      : []),
-    ...(tipo.voce && !soprannomi(nota).length
-      ? [
-          {
-            icona: "at-sign",
-            titolo: "Soprannomi",
-            sotto: "Altri nomi, riconosciuti nella ricerca e nei testi",
-            fai: () => {
-              p.schermo.chiede = { path, chiave: SOPRANNOMI };
-              p.avvisa();
-            },
-          },
-        ]
-      : []),
-    ...(img
-      ? []
-      : [
-          {
-            icona: "image",
-            titolo: "Immagine",
-            sotto: "Dal vault o dal computer",
-            fai: () => p.note.scegliImmagine(file),
-          },
-        ]),
-    ...(fm.mappa
-      ? []
-      : [
-          {
-            icona: "map",
-            titolo: "Mappa",
-            sotto: "Immagine, scena di Atlas o disegno",
-            fai: () => p.note.scegliMappa(file),
-          },
-        ]),
-  ];
-  // Linguette; la stringa vuota indica la Panoramica. La selezione è conservata fino alla chiusura di Obsidian.
-  const [aperta, setAperta] = useState(p.schermo.linguette.get(path) ?? "");
-  const conLinguette = tipo.linguette.length > 0;
-  const parte = conLinguette ? (tipo.linguette.find((l) => l.titolo === aperta) ?? null) : undefined;
-  /** Posizione di un elemento: linguetta che lo dichiara o Panoramica. */
-  const qui = (pezzo: string) =>
-    parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
-  const legami = p.indice.legami(nota),
-    dubbi = dove === "sopra" ? [] : p.tempo.dubbi(nota);
-  const suiLegami = !!dove && !tipo.uno && aperta === LEGAMI;
-  const barra = conLinguette && (
+  return tipo.stanze.includes(testo(nota.fm.genere)) && !elencate ? () => void p.stanze.elenca(path) : null;
+}
+
+/** Linguette con il numero di campi compilati e di note collegate. */
+function Barra(props: Props & { aperta: string; apri: (titolo: string) => void }) {
+  const { p, nota, tipo, dove, aperta, apri } = props,
+    legami = p.indice.legami(nota);
+  const quante = (l: Linguetta) => {
+    const sezioni = tipo.sezioni.filter((x) => l.sezioni.includes(x.titolo));
+    const campi = tipo.campi.filter(
+      (c) =>
+        scritto(c, nota.fm) &&
+        (c.asse || c.pannello
+          ? l.pezzi.includes(c.pannello || "assi")
+          : sezioni.some((x) => x.campi.includes(c.chiave))),
+    );
+    const note = legami.filter((x) => sezioni.some((y) => y.relazioni.includes(chiaveLegame(x.relazione, x.inversa))));
+    return campi.length + note.length;
+  };
+  return (
     <Linguette
       voci={[
         { chiave: "", nome: "Panoramica" },
-        ...tipo.linguette.map((l) => {
-          const sue = tipo.sezioni.filter((x) => l.sezioni.includes(x.titolo));
-          const campi = tipo.campi.filter(
-            (c) =>
-              scritto(c, fm) &&
-              (c.asse || c.pannello
-                ? l.pezzi.includes(c.pannello || "assi")
-                : sue.some((x) => x.campi.includes(c.chiave))),
-          );
-          const note = legami.filter((x) =>
-            sue.some((y) => y.relazioni.includes(chiaveLegame(x.relazione, x.inversa))),
-          );
-          return { chiave: l.titolo, nome: l.titolo, quante: campi.length + note.length };
-        }),
+        ...tipo.linguette.map((l) => ({ chiave: l.titolo, nome: l.titolo, quante: quante(l) })),
         ...(dove && !tipo.uno ? [{ chiave: LEGAMI, nome: LEGAMI, quante: legami.length }] : []),
       ]}
-      aperta={suiLegami ? LEGAMI : (parte?.titolo ?? "")}
-      apri={(k) => {
-        p.schermo.linguette.set(path, k);
-        setAperta(k);
-      }}
+      aperta={aperta}
+      apri={apri}
     />
   );
-  const parti = (
+}
+
+/** Annulla, Modifica e menu delle altre azioni. */
+function Comandi({ p, nota, tipo, compila, cambia }: Props & { compila: boolean; cambia: () => void }) {
+  const inGruppo = nota.fm.compagno === true;
+  const voci: AltraAzione[] = [];
+  if (daCompletare(p, nota, tipo).length)
+    voci.push({
+      icona: "sparkles",
+      titolo: "Completa con suggerimenti",
+      sotto: "Una proposta per ogni campo vuoto, coerente con il profilo",
+      fai: () => new FinestraCompleta(p, nota, tipo).open(),
+    });
+  if (p.compagni.puo(nota) && p.indice.gruppo().length)
+    voci.push({
+      icona: "handshake",
+      titolo: inGruppo ? "Lascia il gruppo" : "Viaggia con il gruppo",
+      sotto: inGruppo ? "Resta nel luogo attuale" : "Segue gli spostamenti e partecipa alle scene",
+      attiva: inGruppo,
+      fai: () => void p.compagni.cambia(nota, !inGruppo),
+    });
+  return (
+    <span class="gdr-comandi">
+      <BottoneAnnulla p={p} path={nota.file.path} />
+      <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
+        <Icona nome={compila ? "check" : "pencil"} /> {compila ? "Fatto" : "Modifica"}
+      </button>
+      <AltreAzioni voci={[...voci, ...perIGiocatori(p, nota)]} />
+    </span>
+  );
+}
+
+/** Strumenti della Panoramica: stanze, riquadri del tipo, appunti di gioco e orologio. */
+function Strumenti(props: Props & { compila: boolean; elencaStanze: (() => void) | null }) {
+  const { p, nota, tipo, compila } = props,
+    { fm } = nota,
+    orologio = tipo.orologio ? leggiOrologio(fm) : null,
+    // Nei dungeon il comando per le stanze è in evidenza.
+    elencaStanze = fm.genere === tipo.stanze[0] ? props.elencaStanze : null,
+    conMappa = !!p.note.risolvi(fm.mappa, nota.file.path);
+  return (
     <>
-      {senzaStanze && inVista && (
-        <button class="gdr-inizio" onClick={senzaStanze}>
+      {elencaStanze && (
+        <button class="gdr-inizio" onClick={elencaStanze}>
           <Icona nome="door-open" /> Elenca le stanze
         </button>
       )}
-      {senzaStanze && inVista && daGenerare && (
+      {elencaStanze && !conMappa && p.atlas.generatore && (
         <button class="gdr-inizio" onClick={() => p.atlas.genera(nota)}>
           <Icona nome="wand-sparkles" /> Genera la mappa in Atlas
         </button>
@@ -345,152 +217,179 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
       )}
     </>
   );
-  const mappa = qui("mappa") && (
+}
+
+/** Strumenti di gioco: combattimento, statistiche e risorse. */
+function InGioco({ p, nota, tipo, img }: Props & { img: TFile | null }) {
+  return (
     <>
+      <Tavolo p={p} nota={nota} img={img} />
       <Riparo>
-        <PiantaCitta p={p} nota={nota} />
+        <Gioco p={p} path={nota.file.path} img={img} />
       </Riparo>
-      <Riparo>
-        <Mappa p={p} path={path} />
-      </Riparo>
+      {tipo.id === "personaggio" && (
+        <Riparo>
+          <Tracce p={p} nota={nota} />
+        </Riparo>
+      )}
     </>
   );
-  const { colore } = tipo.scheda;
+}
+
+/** Parte finale della Panoramica: menzioni nelle voci, date da verificare e documento. */
+function Chiusura({ p, nota, dove }: Props) {
+  const dubbi = p.tempo.dubbi(nota);
+  return (
+    <>
+      {dove && (
+        <>
+          <DaQuesteParti p={p} nota={nota} />
+          <Nominate p={p} nota={nota} />
+          <Citate p={p} nota={nota} />
+        </>
+      )}
+      {dubbi.length > 0 && (
+        <section class="gdr-meccanica">
+          <h3>Date da verificare</h3>
+          <DateDubbie p={p} dubbi={dubbi} di={nota} />
+        </section>
+      )}
+      {p.documenti.e(nota) && (
+        <Riparo>
+          <Documento p={p} nota={nota} />
+        </Riparo>
+      )}
+    </>
+  );
+}
+
+/** Parte superiore di una voce, che precede il testo della nota. */
+function Apertura({ cambia, src, ...resto }: Props & { cambia: () => void; src: string | null }) {
+  const { p, nota } = resto;
   const comando = (
     <span class="gdr-comandi">
-      <BottoneAnnulla p={p} path={path} />
-      <button class="gdr-lieve gdr-piccolo" onClick={cambia}>
-        <Icona nome={compila ? "check" : "pencil"} /> {compila ? "Fatto" : "Modifica"}
-      </button>
-      <AltreAzioni
-        voci={[
-          ...(daCompletare(p, nota, tipo).length
-            ? [
-                {
-                  icona: "sparkles",
-                  titolo: "Completa con suggerimenti",
-                  sotto: "Una proposta per ogni campo vuoto, coerente con il profilo",
-                  fai: () => new FinestraCompleta(p, nota, tipo).open(),
-                },
-              ]
-            : []),
-          ...(p.compagni.puo(nota) && p.indice.gruppo().length
-            ? [
-                {
-                  icona: "handshake",
-                  titolo: fm.compagno === true ? "Lascia il gruppo" : "Viaggia con il gruppo",
-                  sotto:
-                    fm.compagno === true ? "Resta nel luogo attuale" : "Segue gli spostamenti e partecipa alle scene",
-                  attiva: fm.compagno === true,
-                  fai: () => void p.compagni.cambia(nota, fm.compagno !== true),
-                },
-              ]
-            : []),
-          ...perIGiocatori(p, nota),
-        ]}
-      />
+      <BottoneAnnulla p={p} path={nota.file.path} />
+      {Platform.isMobile ? (
+        <button class="gdr-x clickable-icon" aria-label="Modifica" onClick={cambia}>
+          <Icona nome="pencil" />
+        </button>
+      ) : (
+        <small class="gdr-stadio">{p.indice.stadio(nota)}</small>
+      )}
     </span>
   );
-  const che = cheCose(tipo.campi, fm),
-    vuoti = tipo.campi.filter((c) => !aParte(c) && c.chiave !== "genere" && !scritto(c, fm) && riguarda(c, che)),
-    // Le domande sono già mostrate separatamente.
-    chieste = new Set(["in_breve", ...(dove ? daChiedere(tipo, fm).map((d) => d.campo) : [])]);
+  return (
+    <Lettura
+      p={p}
+      nota={nota}
+      tipo={resto.tipo}
+      img={src}
+      comando={comando}
+      mappa={null}
+      parte={null}
+      barra={null}
+      dove="sopra"
+    >
+      {null}
+    </Lettura>
+  );
+}
+
+/** Scheda in lettura o in modifica. Le nuove note si aprono in modifica e vi restano fino alla selezione di «Leggi». */
+function Aperta(props: Props) {
+  const { p, nota, tipo, dove } = props,
+    { fm, file } = nota,
+    { path } = file;
+  const [compila, cambia] = useCompila(props),
+    [aperta, apri] = useLinguetta(p, path),
+    elencaStanze = useStanze(props);
+  // Senza immagine la ricerca è omessa, perché un collegamento vuoto è risolto nella nota stessa.
+  const figura = destinazione(fm.immagine) || destinazione(fm.image),
+    img = figura ? p.app.metadataCache.getFirstLinkpathDest(figura, path) : null,
+    src = img && p.app.vault.getResourcePath(img);
+  const { colore } = tipo.scheda,
+    tinta = colore && { "--gdr-tinta": `var(--color-${colore})` };
+  if (dove === "sopra")
+    return (
+      <div class="gdr gdr-scheda gdr-pagina" style={tinta}>
+        <Apertura {...props} cambia={cambia} src={src} />
+      </div>
+    );
+
+  const parte = tipo.linguette.length ? (tipo.linguette.find((l) => l.titolo === aperta) ?? null) : undefined,
+    suiLegami = !!dove && !tipo.uno && aperta === LEGAMI;
+  /** Posizione di un elemento: linguetta che lo dichiara o Panoramica. */
+  const qui = (pezzo: string) =>
+    parte ? parte.pezzi.includes(pezzo) : !tipo.linguette.some((l) => l.pezzi.includes(pezzo));
   const scriviCampo = (c: Campo) => {
-    if (dove && !inAlto(p, nota, tipo, c)) {
-      const sua = tipo.linguette.find((l) =>
-        tipo.sezioni.some((x) => l.sezioni.includes(x.titolo) && x.campi.includes(c.chiave)),
+    if (dove && !inAlto(p, nota, tipo, c))
+      apri(
+        tipo.linguette.find((l) => tipo.sezioni.some((x) => l.sezioni.includes(x.titolo) && x.campi.includes(c.chiave)))
+          ?.titolo ?? "",
       );
-      p.schermo.linguette.set(path, sua?.titolo ?? "");
-      setAperta(sua?.titolo ?? "");
-    }
     p.schermo.chiede = { path, chiave: c.chiave };
     p.avvisa();
   };
-  /** In modifica i campi sono già visibili: restano le note e gli altri elementi. */
+  const che = cheCose(tipo.campi, fm),
+    // In modifica i campi sono già visibili: restano le note e gli altri elementi.
+    vuoti = compila
+      ? []
+      : tipo.campi.filter((c) => !aParte(c) && c.chiave !== "genere" && !scritto(c, fm) && riguarda(c, che)),
+    // Le domande sono già mostrate separatamente.
+    chieste = new Set(["in_breve", ...(dove ? daChiedere(tipo, fm).map((d) => d.campo) : [])]);
   const daAggiungere = (mostra: "pulsante" | "proposte") => (
     <AggiungiQui
       mostra={mostra}
       p={p}
       nota={nota}
       tipo={tipo}
-      campi={compila ? [] : vuoti}
-      mancano={compila ? [] : vuoti.filter((c) => diBase(c, che) && !chieste.has(c.chiave))}
-      altro={altro}
+      campi={vuoti}
+      mancano={vuoti.filter((c) => diBase(c, che) && !chieste.has(c.chiave))}
+      altro={azioniDella({ p, nota, tipo, img, elencaStanze })}
       scrivi={scriviCampo}
       // Le relazioni hanno una sezione dedicata e sono disponibili solo tramite ricerca.
       soloCampi={!dove && mostra === "proposte"}
     />
   );
-  const aggiungi = daAggiungere("pulsante");
-  const tinta = colore && { "--gdr-tinta": `var(--color-${colore})` };
-  const lettura = (
-    <Lettura
-      p={p}
-      nota={nota}
-      tipo={tipo}
-      img={src}
-      comando={comando}
-      mappa={mappa}
-      parte={parte}
-      barra={barra}
-      dove={dove}
-    >
-      {parti}
-      {parte ? null : daAggiungere("proposte")}
-    </Lettura>
-  );
-  if (dove === "sopra")
-    return (
-      <div class="gdr gdr-scheda gdr-pagina" style={tinta}>
-        <Lettura
-          p={p}
-          nota={nota}
-          tipo={tipo}
-          img={src}
-          comando={
-            <span class="gdr-comandi">
-              <BottoneAnnulla p={p} path={path} />
-              {Platform.isMobile ? (
-                <button class="gdr-x clickable-icon" aria-label="Modifica" onClick={cambia}>
-                  <Icona nome="pencil" />
-                </button>
-              ) : (
-                <small class="gdr-stadio">{p.indice.stadio(nota)}</small>
-              )}
-            </span>
-          }
-          mappa={null}
-          parte={null}
-          barra={null}
-          dove="sopra"
-        >
-          {null}
-        </Lettura>
+
+  const comando = <Comandi {...props} compila={compila} cambia={cambia} />,
+    barra = tipo.linguette.length > 0 && (
+      <Barra {...props} aperta={suiLegami ? LEGAMI : (parte?.titolo ?? "")} apri={apri} />
+    ),
+    testa = dove && (
+      <div class="gdr-testa">
+        {daAggiungere("pulsante")}
+        {comando}
       </div>
     );
   if (suiLegami)
     return (
       <div class="gdr gdr-scheda gdr-fondo" style={tinta}>
-        <div class="gdr-testa">
-          {aggiungi}
-          {comando}
-        </div>
+        {testa}
         {barra}
         <Legami p={p} path={path} dentro />
         <Citate p={p} nota={nota} />
       </div>
     );
+
+  const strumenti = <Strumenti {...props} compila={compila} elencaStanze={elencaStanze} />,
+    mappa = qui("mappa") && (
+      <>
+        <Riparo>
+          <PiantaCitta p={p} nota={nota} />
+        </Riparo>
+        <Riparo>
+          <Mappa p={p} path={path} />
+        </Riparo>
+      </>
+    );
+  // Segnala l'area di testo finché è vuota.
+  const senzaTesto = (p.app.metadataCache.getFileCache(file)?.sections ?? []).every((s) =>
+    ["yaml", "code"].includes(s.type),
+  );
   return (
-    <div
-      class={`gdr gdr-scheda ${dove ? "gdr-fondo" : ""}`}
-      style={colore && { "--gdr-tinta": `var(--color-${colore})` }}
-    >
-      {dove && (
-        <div class="gdr-testa">
-          {aggiungi}
-          {comando}
-        </div>
-      )}
+    <div class={`gdr gdr-scheda ${dove ? "gdr-fondo" : ""}`} style={tinta}>
+      {testa}
       {compila ? (
         <>
           {!dove && (
@@ -508,49 +407,33 @@ function Aperta(props: { p: Nucleo; nota: Nota; tipo: Tipo; giro: number; dove?:
               <Campi p={p} nota={nota} tipo={tipo} parte={parte} />
             </div>
           </div>
-          {!parte && parti}
+          {!parte && strumenti}
           {mappa}
         </>
       ) : (
-        lettura
+        <Lettura
+          p={p}
+          nota={nota}
+          tipo={tipo}
+          img={src}
+          comando={comando}
+          mappa={mappa}
+          parte={parte}
+          barra={barra}
+          dove={dove}
+        >
+          {strumenti}
+          {parte ? null : daAggiungere("proposte")}
+        </Lettura>
       )}
       {parte && (
         <Riparo>
           <Pannelli p={p} nota={nota} tipo={tipo} nomi={parte.pezzi} />
         </Riparo>
       )}
-      {qui("gioco") && (
-        <>
-          <Tavolo p={p} nota={nota} img={img} />
-          <Riparo>
-            <Gioco p={p} path={path} img={img} />
-          </Riparo>
-          {tipo.id === "personaggio" && (
-            <Riparo>
-              <Tracce p={p} nota={nota} />
-            </Riparo>
-          )}
-        </>
-      )}
-      {dove && !parte && (
-        <>
-          <DaQuesteParti p={p} nota={nota} />
-          <Nominate p={p} nota={nota} />
-          <Citate p={p} nota={nota} />
-        </>
-      )}
-      {!parte && dubbi.length > 0 && (
-        <section class="gdr-meccanica">
-          <h3>Date da verificare</h3>
-          <DateDubbie p={p} dubbi={dubbi} di={nota} />
-        </section>
-      )}
-      {!parte && p.documenti.e(nota) && (
-        <Riparo>
-          <Documento p={p} nota={nota} />
-        </Riparo>
-      )}
-      {!dove && aggiungi}
+      {qui("gioco") && <InGioco {...props} img={img} />}
+      {!parte && <Chiusura {...props} />}
+      {!dove && daAggiungere("pulsante")}
       <Mostrata p={p} nota={nota} />
       {!parte && <Svela p={p} path={path} />}
       {senzaTesto && !parte && !dove && (

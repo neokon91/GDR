@@ -18,7 +18,7 @@ export function succede(p: Nucleo, che: Evento): Succede {
   if (che === "incontro") {
     const nota = uno("creatura", "personaggio", "pericolo");
     if (nota) {
-      const vuole = testo(nota.fm.vuole);
+      const vuole = testo(nota.fm.obiettivo);
       const c =
         testo(nota.fm.comportamento) ||
         testo(nota.fm.innesco) ||

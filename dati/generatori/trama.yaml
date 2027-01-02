@@ -7,12 +7,12 @@ missione:
   genere: [incarico, recupero, indagine, caccia]
   titolo: "{titolo}"
   campi:
-    gancio: "{chi} {chiede}"
+    aggancio: "{chi} {chiede}"
     obiettivo: "*"
     complicazione: "{complicazione}"
     rewards: "{ricompensa}"
     conseguenza: "{conseguenza}"
-    entro: "{entro}"
+    scadenza: "{entro}"
   colonne:
     titolo:
       [
@@ -91,8 +91,8 @@ avventura:
   titolo: "{titolo}"
   campi:
     in_breve: "{premessa}"
-    gancio: "*"
-    posta: "*"
+    aggancio: "*"
+    posta_in_gioco: "*"
     scene: |-
       {inizio}
       {prova}
@@ -100,7 +100,7 @@ avventura:
       {scontro}
       {svolta}
     conseguenza: "*"
-    verita: "*"
+    retroscena: "*"
   colonne:
     titolo:
       [
@@ -167,7 +167,7 @@ evento:
     in_breve: "{chi} {trama}"
     bersaglio: "{bersaglio}"
     segni: "{segni}"
-    mossa: "{mossa}"
+    prossima_mossa: "{mossa}"
     scoperta: "{scoperta}"
     conseguenza: "*"
   colonne:
@@ -234,7 +234,7 @@ segreto:
   titolo: "{titolo}"
   campi:
     in_breve: "{che}"
-    perche: "*"
+    causa_reale: "*"
     conseguenza: "*"
   colonne:
     titolo:
@@ -273,10 +273,10 @@ indizio:
   titolo: "{che}"
   campi:
     in_breve: "{che}, {dettaglio}"
-    dove: "{dove}"
+    collocazione: "{dove}"
     esame: "{esame}"
-    verita: "{verita}"
-    altrimenti: "{altrimenti}"
+    retroscena: "{verita}"
+    fonte_alternativa: "{altrimenti}"
   colonne:
     che:
       [
@@ -366,7 +366,7 @@ tesoro:
     aspetto: "{che} {come}"
     valore: "{valore}"
     origine: "{origine}"
-    gancio: "{problema}"
+    aggancio: "{problema}"
   colonne:
     che:
       [

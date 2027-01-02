@@ -1,7 +1,7 @@
 /** @file Corrispondenza tra gli elementi di una mappa di Azgaar e le note del mondo. Calcolo puro, senza scritture. */
 import { conMigliaia } from "../cassa";
-import { nomeFile } from "../modello";
 import type { IdRelazione, IdTipo } from "../entita";
+import { nomeFile } from "../modello";
 import { COLORI, proponiStemma, type Stemma } from "../stemma";
 import { lista, oggetto, testo, type Dati } from "../valori";
 import type { Avvenimento, Citta, Mappa, Regno } from "./mappa";
@@ -443,33 +443,37 @@ function daEvento(e: Avvenimento, regni: Regno[], larga: number, alta: number): 
   };
 }
 
-/**
- * Note da creare e relative relazioni. `ancora` contiene quelle già importate, conservate anche se non rientrano più
- * tra le selezionate.
- */
-export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new Set()): Nascita[] {
-  const base = scelti(m, s),
-    gia = (che: string, i: number) => ancora.has(`${che}:${i}`);
-  const regni = m.regni.filter((r) => base.regni.includes(r) || gia("terra", r.i) || gia("regno", r.i)),
-    citta = m.citta.filter((c) => base.citta.includes(c) || gia("citta", c.i));
-  const t = m.terra,
-    quali = (di: (i: number) => boolean): number[] => t?.p.flatMap((_, i) => (di(i) ? [i] : [])) ?? [];
-  const cittaDi = new Map(m.citta.map((c) => [c.i, c]));
-  const out: Nascita[] = [];
-  const posto = (x: number, y: number) => ({ dove: { x: x / m.larga, y: y / m.alta } });
-  const suolo = (i: number[]): Dati => {
-    if (!t || !i.length) return {};
-    const b = BIOMI[moda(i.map((k) => t.bioma[k]!))],
-      alta = i.reduce((n, k) => n + t.altezza[k]!, 0) / i.length;
-    return b ? { terreno: alta > 58 ? "montagna" : b.terreno, clima: b.clima } : {};
-  };
-  const haRegno = new Set(regni.map((r) => r.i));
-  const cultureUsate = new Set([...regni, ...citta].map((x) => x.cultura)),
-    culture = s.culture ? m.culture.filter((c) => cultureUsate.has(c.i) || gia("cultura", c.i)) : [],
-    haCultura = new Set(culture.map((c) => c.i));
-  const diCultura = (i: number): Nascita["lega"] =>
-    haCultura.has(i) ? [{ relazione: "appartiene_a", a: `cultura:${i}` }] : [];
+/** Dati comuni alla creazione delle note: elementi scelti e ricerche sulla mappa. */
+type Lavoro = {
+  m: Mappa;
+  regni: Mappa["regni"];
+  citta: Mappa["citta"];
+  province: Mappa["province"];
+  culture: Mappa["culture"];
+  haRegno: ReadonlySet<number>;
+  /** Indica se l'elemento ha già una nota, aggiornata anche se escluso dalle scelte. */
+  gia: (che: string, i: number) => boolean;
+};
+type Lega = Nascita["lega"];
 
+const posto = (m: Mappa, x: number, y: number) => ({ dove: { x: x / m.larga, y: y / m.alta } });
+const celle = (m: Mappa, di: (i: number) => boolean): number[] =>
+  m.terra?.p.flatMap((_, i) => (di(i) ? [i] : [])) ?? [];
+/** Terreno e clima prevalenti in un gruppo di celle. */
+function suolo({ terra: t }: Mappa, i: number[]): Dati {
+  if (!t || !i.length) return {};
+  const b = BIOMI[moda(i.map((k) => t.bioma[k]!))],
+    alta = i.reduce((n, k) => n + t.altezza[k]!, 0) / i.length;
+  return b ? { terreno: alta > 58 ? "montagna" : b.terreno, clima: b.clima } : {};
+}
+const diCultura = ({ culture }: Lavoro, i: number): Lega =>
+  culture.some((c) => c.i === i) ? [{ relazione: "appartiene_a", a: `cultura:${i}` }] : [];
+
+/** Ogni regno genera il territorio e la fazione che lo governa. */
+function daRegni(l: Lavoro): Nascita[] {
+  const { m, regni, citta } = l,
+    cittaDi = new Map(m.citta.map((c) => [c.i, c])),
+    out: Nascita[] = [];
   for (const r of regni) {
     const nome = r.nome || r.intero,
       forma = FORME[r.forma] ?? r.forma,
@@ -484,11 +488,14 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         genere: "regione",
         ...(capitale && { in_breve: `La capitale è ${capitale.nome}` }),
         ...popolazione,
-        ...suolo(quali((i) => t!.regno[i] === r.i && t!.altezza[i]! >= 20)),
+        ...suolo(
+          m,
+          celle(m, (i) => m.terra!.regno[i] === r.i && m.terra!.altezza[i]! >= 20),
+        ),
       },
       corpo: "",
-      lega: diCultura(r.cultura),
-      ...(r.centro && posto(...r.centro)),
+      lega: diCultura(l, r.cultura),
+      ...(r.centro && posto(m, ...r.centro)),
     });
     out.push({
       id: `regno:${r.i}`,
@@ -506,8 +513,8 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         ...(capitale && citta.includes(capitale)
           ? [{ relazione: "ha_sede_in" as const, a: `citta:${capitale.i}` }]
           : []),
-        ...diCultura(r.cultura),
-        ...regni.flatMap((x): Nascita["lega"] => {
+        ...diCultura(l, r.cultura),
+        ...regni.flatMap((x): Lega => {
           const pensa = r.verso[x.i];
           if (x === r || !pensa) return [];
           if (pensa === "Vassal") return [{ relazione: "serve", a: `regno:${x.i}`, motivo: "vassallo" }];
@@ -522,19 +529,26 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
       stemma: daStemma(r.stemma),
     });
   }
-  const province = s.province ? m.province.filter((x) => haRegno.has(x.regno) || gia("provincia", x.i)) : [],
-    haProvincia = new Set(province.map((x) => x.i));
-  for (const x of province)
-    out.push({
-      id: `provincia:${x.i}`,
-      tipo: "luogo",
-      nome: intero(x.nome, x.forma, x.intero, DI_PROVINCIA),
-      campi: { genere: "regione" },
-      corpo: x.nota,
-      lega: haRegno.has(x.regno) ? [{ relazione: "si_trova_in", a: `terra:${x.regno}` }] : [],
-      ...(x.centro && posto(...x.centro)),
-    });
-  const provinciaDi = new Map(province.map((x) => [x.citta, x.i]));
+  return out;
+}
+
+const daProvince = ({ m, province, haRegno }: Lavoro): Nascita[] =>
+  province.map((x) => ({
+    id: `provincia:${x.i}`,
+    tipo: "luogo",
+    nome: intero(x.nome, x.forma, x.intero, DI_PROVINCIA),
+    campi: { genere: "regione" },
+    corpo: x.nota,
+    lega: haRegno.has(x.regno) ? [{ relazione: "si_trova_in", a: `terra:${x.regno}` }] : [],
+    ...(x.centro && posto(m, ...x.centro)),
+  }));
+
+function daCitta(l: Lavoro): Nascita[] {
+  const { m, citta, haRegno } = l,
+    t = m.terra,
+    haProvincia = new Set(l.province.map((x) => x.i)),
+    provinciaDi = new Map(l.province.map((x) => [x.citta, x.i])),
+    out: Nascita[] = [];
   for (const c of citta) {
     const r = m.regni.find((x) => x.i === c.regno),
       grande = dimensione(c.gente, c.capitale),
@@ -554,7 +568,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         ...(c.gente && { popolazione: abitanti(c.gente) }),
         ...(difese && { difese: difese.charAt(0).toUpperCase() + difese.slice(1) }),
         ...(servizi.length && { servizi }),
-        ...(t && c.cella < t.p.length && { clima: suolo([c.cella]).clima }),
+        ...(t && c.cella < t.p.length && { clima: suolo(m, [c.cella]).clima }),
       },
       corpo: c.nota,
       lega: [
@@ -564,16 +578,23 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
             ? [{ relazione: "si_trova_in" as const, a: `terra:${c.regno}` }]
             : []),
         ...(c.capitale && haRegno.has(c.regno) ? [{ relazione: "capoluogo_di" as const, a: `terra:${c.regno}` }] : []),
-        ...(r?.cultura === c.cultura ? [] : diCultura(c.cultura)),
+        ...(r?.cultura === c.cultura ? [] : diCultura(l, c.cultura)),
       ],
-      ...posto(c.x, c.y),
+      ...posto(m, c.x, c.y),
     });
   }
-  // Fedi praticate nell'area; senza celle sono considerate tutte.
-  const viste = t && new Set(quali((i) => haRegno.has(t.regno[i]!)).map((i) => t.fede[i]!)),
-    fedi = s.fedi ? m.fedi.filter((f) => !viste || viste.has(f.i) || gia("culto", f.i) || gia("dio", f.i)) : [];
-  const dei = new Map<string, string>();
-  const venerate = new Map<number, Nascita["lega"]>();
+  return out;
+}
+
+/** Divinità e culti delle fedi praticate nell'area; `venerate` raccoglie le divinità di ogni cultura. */
+function daFedi({ m, haRegno, gia }: Lavoro): { nate: Nascita[]; venerate: Map<number, Lega> } {
+  const t = m.terra,
+    // Senza celle sono considerate tutte.
+    viste = t && new Set(celle(m, (i) => haRegno.has(t.regno[i]!)).map((i) => t.fede[i]!)),
+    fedi = m.fedi.filter((f) => !viste || viste.has(f.i) || gia("culto", f.i) || gia("dio", f.i)),
+    dei = new Map<string, string>(),
+    venerate = new Map<number, Lega>(),
+    out: Nascita[] = [];
   for (const f of fedi) {
     const d = dio(f.dio),
       forma = FEDI[f.forma.toLowerCase()] ?? f.forma.toLowerCase();
@@ -591,7 +612,7 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         lega: [],
       });
     }
-    const venera: Nascita["lega"] = d.nome ? [{ relazione: "venera", a: dei.get(d.nome)! }] : [];
+    const venera: Lega = d.nome ? [{ relazione: "venera", a: dei.get(d.nome)! }] : [];
     // Le fedi popolari appartengono a una cultura, le altre a un'organizzazione.
     if (f.tipo === "Folk") venerate.set(f.cultura, [...(venerate.get(f.cultura) ?? []), ...venera]);
     else
@@ -607,11 +628,15 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
         lega: venera,
       });
   }
-  for (const c of culture) {
+  return { nate: out, venerate };
+}
+
+const daCulture = ({ culture, regni }: Lavoro, venerate: Map<number, Lega>): Nascita[] =>
+  culture.map((c) => {
     const gente = c.gente && (GENTI[c.gente.toLowerCase()] ?? c.gente.toLowerCase()),
       vive = POPOLI[c.tipo] ?? "",
       frase = gente ? gente.charAt(0).toUpperCase() + gente.slice(1) + (vive && `, ${vive.toLowerCase()}`) : vive;
-    out.push({
+    return {
       id: `cultura:${c.i}`,
       tipo: "cultura",
       nome: senzaGente(c.nome),
@@ -623,35 +648,71 @@ export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new S
           .filter((r) => r.cultura === c.i)
           .map((r) => ({ relazione: "si_trova_in" as const, a: `terra:${r.i}` })),
       ],
+    };
+  });
+
+/** Luoghi d'interesse. */
+function daSegni({ m, haRegno, gia }: Lavoro): Nascita[] {
+  const out: Nascita[] = [];
+  for (const x of m.segni) {
+    const [genere = "", chiamato = ""] = SEGNI[x.tipo] ?? [];
+    // Se il nome coincide con il tipo («Hot springs»), è sostituito da una descrizione con il luogo vicino.
+    const suo = x.nome.toLowerCase().replace(/[^a-z]/g, "") !== x.tipo.replace(/[^a-z]/g, "") ? x.nome : "",
+      accanto = [...m.citta].sort(
+        (a, b) => (a.x - x.x) ** 2 + (a.y - x.y) ** 2 - (b.x - x.x) ** 2 - (b.y - x.y) ** 2,
+      )[0],
+      nome = suo || (chiamato && accanto ? `${chiamato} vicino a ${accanto.nome}` : chiamato);
+    if ((!eLuogo(x.tipo) || !nome) && !gia("segno", x.i)) continue;
+    const regno = m.terra?.regno[x.cella] ?? 0;
+    out.push({
+      id: `segno:${x.i}`,
+      tipo: "luogo",
+      nome: nome || `Luogo ${x.i}`,
+      campi: { ...(genere && { genere }) },
+      corpo: x.nota,
+      lega: haRegno.has(regno) ? [{ relazione: "si_trova_in", a: `terra:${regno}` }] : [],
+      ...posto(m, x.x, x.y),
     });
   }
-  if (s.segni)
-    for (const x of m.segni) {
-      const [genere = "", chiamato = ""] = SEGNI[x.tipo] ?? [];
-      // Se il nome coincide con il tipo («Hot springs»), è sostituito da una descrizione con il luogo vicino.
-      const suo = x.nome.toLowerCase().replace(/[^a-z]/g, "") !== x.tipo.replace(/[^a-z]/g, "") ? x.nome : "",
-        accanto = [...m.citta].sort(
-          (a, b) => (a.x - x.x) ** 2 + (a.y - x.y) ** 2 - (b.x - x.x) ** 2 - (b.y - x.y) ** 2,
-        )[0],
-        nome = suo || (chiamato && accanto ? `${chiamato} vicino a ${accanto.nome}` : chiamato);
-      if ((!eLuogo(x.tipo) || !nome) && !gia("segno", x.i)) continue;
-      const regno = t?.regno[x.cella] ?? 0;
-      out.push({
-        id: `segno:${x.i}`,
-        tipo: "luogo",
-        nome: nome || `Luogo ${x.i}`,
-        campi: { ...(genere && { genere }) },
-        corpo: x.nota,
-        lega: haRegno.has(regno) ? [{ relazione: "si_trova_in", a: `terra:${regno}` }] : [],
-        ...posto(x.x, x.y),
-      });
-    }
-  for (const e of m.eventi)
-    if ((s.storia && [...e.da, ...e.contro].some((i) => haRegno.has(i))) || gia("evento", e.i))
-      out.push(daEvento(e, m.regni, m.larga, m.alta));
+  return out;
+}
+
+/**
+ * Note da creare e relative relazioni. `ancora` contiene quelle già importate, conservate anche se non rientrano più
+ * tra le selezionate.
+ */
+export function nascite(m: Mappa, s: Scelte, ancora: ReadonlySet<string> = new Set()): Nascita[] {
+  const base = scelti(m, s),
+    gia = (che: string, i: number) => ancora.has(`${che}:${i}`);
+  const regni = m.regni.filter((r) => base.regni.includes(r) || gia("terra", r.i) || gia("regno", r.i)),
+    citta = m.citta.filter((c) => base.citta.includes(c) || gia("citta", c.i)),
+    haRegno = new Set(regni.map((r) => r.i)),
+    cultureUsate = new Set([...regni, ...citta].map((x) => x.cultura));
+  const l: Lavoro = {
+    m,
+    regni,
+    citta,
+    province: s.province ? m.province.filter((x) => haRegno.has(x.regno) || gia("provincia", x.i)) : [],
+    culture: s.culture ? m.culture.filter((c) => cultureUsate.has(c.i) || gia("cultura", c.i)) : [],
+    haRegno,
+    gia,
+  };
+  const { nate: fedi, venerate } = s.fedi ? daFedi(l) : { nate: [], venerate: new Map<number, Lega>() };
+  const eventi = m.eventi.filter(
+    (e) => (s.storia && [...e.da, ...e.contro].some((i) => haRegno.has(i))) || gia("evento", e.i),
+  );
+  const out = [
+    ...daRegni(l),
+    ...daProvince(l),
+    ...daCitta(l),
+    ...fedi,
+    ...daCulture(l, venerate),
+    ...(s.segni ? daSegni(l) : []),
+    ...eventi.map((e) => daEvento(e, m.regni, m.larga, m.alta)),
+  ];
   // Esclude le relazioni con elementi non creati.
   const nati = new Set(out.map((x) => x.id));
-  return out.map((x) => ({ ...x, lega: x.lega.filter((l) => nati.has(l.a)) }));
+  return out.map((x) => ({ ...x, lega: x.lega.filter((y) => nati.has(y.a)) }));
 }
 
 /** Genera un nome univoco, per evitare collegamenti ambigui. */

@@ -1,21 +1,22 @@
 /** @file Generazione dei riepiloghi di sessione e di avventura per il master. */
-import type { IdRelazione } from "../cuore/entita";
 import { Notice } from "obsidian";
-import { inRiga } from "../cuore/profilo";
 import { leggiBlocco } from "../cuore/blocchi";
+import type { IdRelazione } from "../cuore/entita";
 import { inCorsoOra, leggiRighe, prossimaRitorsione } from "../cuore/meccaniche";
 import { rendi } from "../cuore/modelli";
 import { leggibile, nomeFile } from "../cuore/modello";
+import { inRiga } from "../cuore/profilo";
 import { copione, riepilogo, type Persona } from "../cuore/riepilogo";
+import { diScena } from "../cuore/scene";
 import { combattenti } from "../cuore/scontro";
 import { voci } from "../cuore/sessione";
 import { stanze } from "../cuore/stanze";
-import { diScena } from "../cuore/scene";
-import { senzaIndizi } from "../cuore/trama";
 import { prossimo } from "../cuore/tempo";
+import { senzaIndizi } from "../cuore/trama";
 import { numero, pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 
 const CARTELLA = "Riepiloghi";
 /** Dati di una nota utili durante la sessione. */
@@ -24,16 +25,16 @@ const DI_CHI = [
   "modi",
   "istinto",
   "frase",
-  "vuole",
-  "sa",
-  "convince",
-  "irrita",
+  "obiettivo",
+  "informazioni",
+  "argomenti_efficaci",
+  "motivi_irritazione",
   "comportamento",
   "tattica",
 ];
-const DI_TUTTI = [...DI_CHI, "saldezza", "debolezza", "obiettivo", "metodi"];
+const DI_TUTTI = [...DI_CHI, "saldezza", "debolezza", "metodi"];
 const DEL_LUOGO = ["in_breve", "atmosfera", "tensione", "minaccia", "reazione", "servizi"];
-const DEL_GRUPPO = ["giocatore", "sospeso", "interessi", "affetti"];
+const DEL_GRUPPO = ["giocatore", "questioni_in_sospeso", "preferenze", "affetti"];
 
 const schierati = (d: Dati) =>
   combattenti(d)
@@ -90,7 +91,7 @@ export class Riepiloghi {
       segreti: voci(d.segreti, "svelato").flatMap((v) => (v.si ? [] : [v.testo])),
       indizi: inGioco
         .filter((n) => n.tipo === "indizio" && n.fm.svelato !== true)
-        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve), dove: testo(n.fm.dove) })),
+        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve), dove: testo(n.fm.collocazione) })),
       missioni: attive.map((n) => ({
         nome: n.nome,
         righe: [
@@ -165,7 +166,7 @@ export class Riepiloghi {
       titolo: a.nome,
       mondo: dati.mondo,
       premessa: testo(a.fm.in_breve),
-      trama: ["gancio", "posta", "verita", "conseguenza"].flatMap((k) => campo(a, k)),
+      trama: ["aggancio", "posta_in_gioco", "retroscena", "conseguenza"].flatMap((k) => campo(a, k)),
       // Indizi che conducono a ogni scena.
       scene: schema.scene
         .filter((s) => s.di.file === a.file && !s.fatta)
@@ -197,7 +198,9 @@ export class Riepiloghi {
           .filter(Boolean)
           .join(", "),
         righe: [
-          ...["obiettivo", "ostacoli", "verita", "successo", "conseguenza", "rewards"].flatMap((k) => campo(n, k)),
+          ...["obiettivo", "complicazione", "minaccia", "retroscena", "successo", "conseguenza", "rewards"].flatMap(
+            (k) => campo(n, k),
+          ),
           ...(qui.verso(n, "contro").length ? ([["Contro", nomi(qui.verso(n, "contro"))]] as [string, string][]) : []),
         ],
         daFare: [
@@ -207,10 +210,10 @@ export class Riepiloghi {
       })),
       indizi: legate("porta_a", true)
         .filter((n) => n.tipo === "indizio")
-        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve), dove: testo(n.fm.dove) })),
+        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve), dove: testo(n.fm.collocazione) })),
       segreti: legate("riguarda", true)
         .filter((n) => n.tipo === "segreto" && n.fm.svelato !== true)
-        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve) || testo(n.fm.verita) })),
+        .map((n) => ({ nome: n.nome, dice: testo(n.fm.in_breve) || testo(n.fm.retroscena) })),
       contro: nemici.map((n) => this.persona(n, DI_TUTTI)),
       altri: [...new Set(altri)].map((n) => this.persona(n, DI_CHI)),
       luoghi: conStanze,
@@ -220,17 +223,15 @@ export class Riepiloghi {
     return this.scrivi(a.nome, pagina, apri);
   }
 
-  private async scrivi(nome: string, pagina: string, apri: boolean): Promise<string> {
-    const { app } = this.p;
-    await this.p.note.cartella(CARTELLA);
+  private scrivi(nome: string, pagina: string, apri: boolean): Promise<string> {
     const path = `${CARTELLA}/${nomeFile(nome)} - per il master.html`;
-    await app.vault.adapter.write(path, pagina);
-    new Notice(
+    return scriviPagina(
+      this.p,
+      path,
+      pagina,
       `Pagina da stampare pronta: «${path}», nella cartella del vault. Contiene i segreti: non destinata ai giocatori.`,
-      8000,
+      apri,
     );
-    if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
-    return path;
   }
 
   /** Conclusione, con i relativi indizi elencati separatamente. */

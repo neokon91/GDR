@@ -30,7 +30,7 @@ export class Stanze {
       genere: "stanza",
       si_trova_in: [this.p.note.link(qui, path)],
       atmosfera: s.vista,
-      verita: s.nasconde,
+      retroscena: s.nasconde,
       ...(s.bottino && { bottino: s.bottino }),
     });
     if (!f) return;

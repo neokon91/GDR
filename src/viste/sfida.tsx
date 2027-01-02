@@ -2,17 +2,17 @@
  * @file Difficoltà, danni ed esito di uno scontro. La gestione dei turni è di Atlas o, in sua assenza, di `turni.tsx`.
  */
 import { useEffect, useState } from "preact/hooks";
+import { haCrescita, peDi } from "../cuore/livelli";
 import { conta, type Pedina } from "../cuore/scena";
 import { combattenti, type Combattente } from "../cuore/scontro";
-import { haCrescita, peDi } from "../cuore/livelli";
 import { colpisci, sfida } from "../cuore/sfida";
 import { numero, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Bottino } from "./bottino";
 import { Icona, LinkNota, pronta } from "./comuni";
-import { Misura } from "./misura";
 import { Livello } from "./livello";
+import { Misura } from "./misura";
 
 const conPunti = (n: number) => Math.round(n).toLocaleString("it-IT");
 

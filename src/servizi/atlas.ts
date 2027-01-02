@@ -3,31 +3,31 @@
  * dell'uso; in assenza di Atlas il plugin rimane operativo.
  */
 import { Notice, TFile, type App } from "obsidian";
-import { ricorda } from "../cuore/segnalazione";
+import { render } from "preact";
 import CREATURA from "../../dati/atlas/Creatura 5.5e.atlastemplate";
 import CAIRN from "../../dati/atlas/Creatura Cairn.atlastemplate";
-import { render } from "preact";
 import { piano, type Voce } from "../cuore/catalogo";
+import { modelloAtlas } from "../cuore/gioco";
+import { impronta } from "../cuore/impronta";
+import { eImmagine } from "../cuore/modello";
+import { notaDellaScena } from "../cuore/pianta";
+import { conGioco, leggiScena, type Pedina } from "../cuore/scena";
+import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
+import { ricorda } from "../cuore/segnalazione";
 import {
   aEsagoni,
   conNebbia,
   conSegnaposti,
-  inScala,
   iconaDi,
+  inScala,
   leggiSegnaposti,
   type Posato,
 } from "../cuore/segnaposti";
-import { FinestraSegnaposti } from "../finestre/segnaposti";
-import { notaDellaScena } from "../cuore/pianta";
-import { modelloAtlas } from "../cuore/gioco";
 import { nomeStatblock, scriviStatblock } from "../cuore/statblock";
-import { impronta } from "../cuore/impronta";
-import { eImmagine } from "../cuore/modello";
-import { contaQuanti, incontro, type Combattente, type TokenAtlas } from "../cuore/scontro";
-import { conGioco, leggiScena, type Pedina } from "../cuore/scena";
 import { testo, type Dati } from "../cuore/valori";
-import { suFoglio } from "./figure";
+import { FinestraSegnaposti } from "../finestre/segnaposti";
 import type Nucleo from "../main";
+import { suFoglio } from "./figure";
 import type { Nota } from "./indice";
 
 type Token = TokenAtlas;
@@ -107,10 +107,10 @@ export class Atlas {
 
   /** API di Atlas, se disponibile e compatibile. */
   get api(): Api | null {
-    const plugin = (this.p.app as unknown as { plugins?: { plugins?: Record<string, { api?: Api }> } }).plugins
-      ?.plugins;
-    const api = plugin?.["atlas-vtt"]?.api;
-    return api?.libraryTokens && api.libraryMaps && api.playerView && api.assetManager && api.dice ? api : null;
+    const api = this.p.app.plugins?.plugins?.["atlas-vtt"]?.api as Partial<Api> | undefined;
+    return api?.libraryTokens && api.libraryMaps && api.playerView && api.assetManager && api.dice
+      ? (api as Api)
+      : null;
   }
 
   /** Raccolte di Atlas; vuoto fino al loro caricamento. */
@@ -376,13 +376,11 @@ export class Atlas {
   /** Nota in attesa di un dungeon dal generatore di Atlas. */
   private aspetta = "";
   get generatore(): boolean {
-    return !!this.api && !!(this.p.app as unknown as { commands: { commands: Dati } }).commands.commands[GENERA];
+    return !!this.api && !!this.p.app.commands?.commands[GENERA];
   }
   genera(n: Nota) {
     this.aspetta = n.file.path;
-    (this.p.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById(
-      GENERA,
-    );
+    this.p.app.commands?.executeCommandById(GENERA);
     new Notice(`Scegliere la pianta e premere «Crea scena»: mappa e stanze saranno collegate a «${n.nome}».`, 8000);
   }
   /** Associa la nuova scena alla nota in attesa. */

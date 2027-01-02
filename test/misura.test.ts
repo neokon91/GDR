@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { leggiRaccolta } from "../src/cuore/catalogo";
-import { adatta, CORPORATURE, competenza, gradi, misura, type Corporatura } from "../src/cuore/misura";
+import { adatta, competenza, CORPORATURE, gradi, misura, type Corporatura } from "../src/cuore/misura";
 import { leggiRegole } from "../src/cuore/regole";
 import { oggetto, testo, type Dati } from "../src/cuore/valori";
 

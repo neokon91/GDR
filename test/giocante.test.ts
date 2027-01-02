@@ -1,7 +1,7 @@
-import { leggiRegole, SENZA_REGOLE } from "../src/cuore/regole";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ricava } from "../src/cuore/giocante";
+import { leggiRegole, SENZA_REGOLE } from "../src/cuore/regole";
 
 const regole = leggiRegole({ giocante: { dado_vita: { guerriero: 10, mago: 6 } } });
 test("quello che manca a un giocante si ricava, quello che c'è non si tocca", () => {

@@ -6,7 +6,7 @@ import { destinazione, motivo } from "./modello";
 import { lista, numero, testo, type Dati } from "./valori";
 
 /** Campi specifici di una campagna. */
-export const DEL_GRUPPO = ["verso_di_voi", "confidenza", "svelata", "mappa_svelata", "svelato", "compagno"] as const;
+export const DEL_GRUPPO = ["atteggiamento", "confidenza", "svelata", "mappa_svelata", "svelato", "compagno"] as const;
 export type DelGruppo = (typeof DEL_GRUPPO)[number];
 export const delGruppo = (k: string): k is DelGruppo => (DEL_GRUPPO as readonly string[]).includes(k);
 /** Elenchi di collegamenti: note pubblicate, mappe pubblicate, indizi trovati, compagni di viaggio. */
@@ -18,22 +18,30 @@ export const LISTE = {
 } as const;
 export const inLista = (k: DelGruppo): k is keyof typeof LISTE => k in LISTE;
 /** Campi del mondo trasferiti alla prima campagna creata. */
-export const DAL_MONDO = ["gruppo", "gancio", "fuori", "velati", "cassa", "aggiunte", "tracce"];
+export const DAL_MONDO = [
+  "ruolo_gruppo",
+  "aggancio",
+  "argomenti_esclusi",
+  "argomenti_fuori_scena",
+  "cassa",
+  "aggiunte",
+  "tracce",
+];
 
-type Rapporto = { verso_di_voi: string; confidenza: number; altro: string[] };
+type Rapporto = { atteggiamento: string; confidenza: number; altro: string[] };
 /** Dettaglio di una relazione: «[[Ilda|ostile, influenza 3, da quando ha bruciato il mulino]]». */
 export function leggiRapporto(detto: string, scala: string[]): Rapporto {
-  const r: Rapporto = { verso_di_voi: "", confidenza: 0, altro: [] };
+  const r: Rapporto = { atteggiamento: "", confidenza: 0, altro: [] };
   for (const pezzo of detto.split(",").map((x) => x.trim())) {
     const n = /^influenza (\d+)$/i.exec(pezzo);
     if (n) r.confidenza = Number(n[1]);
-    else if (!r.verso_di_voi && scala.includes(pezzo.toLowerCase())) r.verso_di_voi = pezzo.toLowerCase();
+    else if (!r.atteggiamento && scala.includes(pezzo.toLowerCase())) r.atteggiamento = pezzo.toLowerCase();
     else if (pezzo) r.altro.push(pezzo);
   }
   return r;
 }
 export const scriviRapporto = (r: Rapporto): string =>
-  [r.verso_di_voi, r.confidenza ? `influenza ${r.confidenza}` : "", ...r.altro].filter(Boolean).join(", ");
+  [r.atteggiamento, r.confidenza ? `influenza ${r.confidenza}` : "", ...r.altro].filter(Boolean).join(", ");
 
 /** Valori della campagna per ogni nota, indicizzati con la chiave restituita da `trova`. */
 export function delleNote(fm: Dati, scala: string[], trova: (link: string) => string | null): Map<string, Dati> {
@@ -45,7 +53,7 @@ export function delleNote(fm: Dati, scala: string[], trova: (link: string) => st
   for (const v of lista(fm.rapporti)) {
     const r = leggiRapporto(motivo(v), scala);
     metti(v, {
-      ...(r.verso_di_voi && { verso_di_voi: r.verso_di_voi }),
+      ...(r.atteggiamento && { atteggiamento: r.atteggiamento }),
       ...(r.confidenza && { confidenza: r.confidenza }),
     });
   }
@@ -76,7 +84,7 @@ export function scriviDelGruppo(
     i = tutti.findIndex(e);
   const r = leggiRapporto(i < 0 ? "" : motivo(tutti[i]), scala);
   if (k === "confidenza") r.confidenza = numero(valore) ?? 0;
-  else r.verso_di_voi = testo(valore);
+  else r.atteggiamento = testo(valore);
   const detto = scriviRapporto(r);
   if (i < 0) {
     if (detto) tutti.push(link(detto));

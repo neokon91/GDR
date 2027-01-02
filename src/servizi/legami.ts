@@ -2,9 +2,10 @@
  * @file Creazione, modifica e rimozione delle relazioni. Ogni relazione è scritta in una sola nota; l'inversa è
  * calcolata dall'indice.
  */
-import { primaDi, suggerito } from "../cuore/frase";
-import type { IdTipo } from "../cuore/entita";
 import { Notice, type TFile } from "obsidian";
+import { quantiNe } from "../cuore/bottino";
+import type { IdTipo } from "../cuore/entita";
+import { primaDi, suggerito } from "../cuore/frase";
 import {
   campoFrase,
   conMotivo,
@@ -18,7 +19,6 @@ import {
   type Tipo,
   type Verso,
 } from "../cuore/modello";
-import { quantiNe } from "../cuore/bottino";
 import { mettiLink } from "../cuore/ricerca";
 import { lista, testo } from "../cuore/valori";
 import { Domanda } from "../finestre/domanda";

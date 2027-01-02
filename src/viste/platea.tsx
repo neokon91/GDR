@@ -2,9 +2,9 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { muto } from "../cuore/esagoni";
 import { STILE_CARTA } from "../cuore/carta";
 import { quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
+import { muto } from "../cuore/esagoni";
 import { senzaLink } from "../cuore/modello";
 import { html } from "../cuore/sito";
 import type Nucleo from "../main";

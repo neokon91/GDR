@@ -1,10 +1,9 @@
 /** @file Gestione delle avventure: selezione, contenuto e conclusione. */
 import { aChePunto, CHIUSE, FINITE, nomeDaFrase } from "../cuore/avventure";
-import { leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { citati, leggiRighe, scriviRiga } from "../cuore/meccaniche";
+import { conIndizio, conNota, eLibera, senzaNota, trama, type Nodo, type Trama } from "../cuore/trama";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import { citati } from "../cuore/meccaniche";
-import { conIndizio, conNota, eLibera, senzaNota, trama, type Nodo, type Trama } from "../cuore/trama";
 import type { Nota } from "./indice";
 
 /** Scena dello schema: testo, nota di origine e note citate. */
@@ -152,7 +151,7 @@ export class Avventure {
         // Il campo «Dove» può indicare anche un personaggio.
         trovato: [
           ...qui.verso(x, "si_trova_in").map((y) => y.file.path),
-          ...citati(testo(x.fm.dove)).flatMap((l) => note.risolvi(l, x.file.path)?.path ?? []),
+          ...citati(testo(x.fm.collocazione)).flatMap((l) => note.risolvi(l, x.file.path)?.path ?? []),
         ],
         // Un indizio che rimanda a un altro conduce alla posizione di quest'ultimo.
         porta: porta.flatMap((y) => [

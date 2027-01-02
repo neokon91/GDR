@@ -7,6 +7,23 @@
 5. **Le informazioni riservate non vengono esposte.** Il sito include solo le note con `svelata: true` e, di queste, la sezione «Per i giocatori», i campi senza `segreto` e le relazioni `svelabile` tra note pubblicate.
 6. **I plugin esterni sono facoltativi.** In assenza di Atlas VTT, Maps o Excalidraw, le funzioni che ne dipendono lo segnalano.
 
+## Componenti del plugin
+
+| File                      | Funzione                                                                |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `main.tsx`                | Creazione dei servizi, avvio e chiusura                                 |
+| `dati-plugin.ts`          | Impostazioni e stato salvati dal plugin                                 |
+| `comandi.ts`, `eventi.ts` | Registrazione dei comandi e degli eventi di Obsidian                    |
+| `impostazioni.ts`         | Pagina delle impostazioni                                               |
+| `obsidian-interno.d.ts`   | Tipi delle funzioni di Obsidian non documentate, tutte facoltative      |
+| `cuore/modello/`          | Lettura, unione e interrogazione del modello dati                       |
+| `servizi/indice.ts`       | Note del mondo, relazioni dirette e inverse, ricerca                    |
+| `servizi/note.ts`         | Unico punto di scrittura delle note                                     |
+| `viste/scheda.tsx`        | Scheda di una nota: `lettura*.tsx` la mostrano, `campi.tsx` la modifica |
+| `viste/gestione*.tsx`     | Gestione del mondo                                                      |
+
+Il modello e i moduli sono convertiti da YAML durante la compilazione; all'avvio vengono letti solo i file YAML dell'utente.
+
 ## Atlas VTT
 
 `src/servizi/atlas.ts` è l'unico punto di integrazione. Usa l'API pubblica di Atlas e scrive direttamente nei suoi file solo nei casi non coperti dall'API:
@@ -43,7 +60,7 @@ Il file `.map` resta nel vault nel formato originale. GDR ne riscrive solo nomi 
 
 Le note importate sono identificate dalla proprietà `azgaar`, per esempio `citta:12`. `_gdr/azgaar.json` conserva l'ultimo valore importato: un aggiornamento modifica un campo solo se nella nota corrisponde ancora a quel valore. Nessuna nota viene eliminata.
 
-La compatibilità è verificata con la versione 1.164 del generatore. In caso di modifiche al formato, il punto di partenza è `RIGHE` in `mappa.ts`.
+La compatibilità è verificata con la versione 1.165 del generatore. In caso di modifiche al formato, il punto di partenza è `RIGHE` in `mappa.ts`.
 
 ## Tempo
 

@@ -1,6 +1,6 @@
 # Dati del plugin
 
-File YAML letti dal plugin e dagli strumenti. Nessuno contiene testi di manuali non liberi.
+File YAML inclusi nel plugin durante la compilazione (`strumenti/yaml.mjs`) e letti dagli strumenti. Nessuno contiene testi di manuali non liberi.
 
 | Percorso                  | Contenuto                                                           |
 | ------------------------- | ------------------------------------------------------------------- |
@@ -24,7 +24,8 @@ File YAML letti dal plugin e dagli strumenti. Nessuno contiene testi di manuali 
 2. Un campo ha lo stesso significato ovunque. Un tipo può cambiarne etichetta, esempio, opzioni e riservatezza, mai la forma.
 3. Il testo discorsivo va nella nota. I campi contengono solo ciò che si consulta durante il gioco.
 4. Le chiavi sono scritte nelle note degli utenti: non si rinominano senza una migrazione in `src/cuore/migrazioni.ts`. Le etichette si possono cambiare liberamente.
-5. `status`, `kind` e `rewards` sono in inglese perché sono le proprietà delle missioni di Atlas VTT.
+5. Le chiavi sono nomi e descrivono il contenuto del campo: `obiettivo`, non `vuole`. La chiave corrisponde all'etichetta, salvo i casi in cui un tipo la adatta.
+6. `status`, `kind` e `rewards` sono in inglese perché sono le proprietà delle missioni di Atlas VTT.
 
 Per estendere il modello in un vault si crea `_gdr/tipi.yaml`, con le chiavi `campi`, `assi`, `relazioni` e `tipi`.
 

@@ -3,20 +3,20 @@
 nome: Worldbuilding profondo
 descrizione: Culture, popoli, divinità, epoche, lingue, leggende, leggi, risorse e magia.
 campi:
-  nomi: { etichetta: Nomi tipici, aiuto: "Esempi e regole di composizione" }
-  cibo: { etichetta: Cucina, aiuto: "Piatti e ingredienti comuni" }
-  morti: { etichetta: Riti funebri, aiuto: "Sepoltura e lutto" }
+  nomi_tipici: { etichetta: Nomi tipici, aiuto: "Esempi e regole di composizione" }
+  cucina: { etichetta: Cucina, aiuto: "Piatti e ingredienti comuni" }
+  riti_funebri: { etichetta: Riti funebri, aiuto: "Sepoltura e lutto" }
   feste: { etichetta: Festività, tipo: lista, aiuto: "Es. Festa del raccolto" }
-  dote: { etichetta: Tratto distintivo, aiuto: "Capacità o caratteristica fisica" }
-  vita: { etichetta: Longevità, aiuto: "Es. 60 anni" }
+  tratto_distintivo: { etichetta: Tratto distintivo, aiuto: "Capacità o caratteristica fisica" }
+  longevita: { etichetta: Longevità, aiuto: "Es. 60 anni" }
   ambito: { etichetta: Domini, aiuto: "Es. mare, tempeste, viaggi" }
-  silenzio: { etichetta: Argomento taciuto, segreto: true, aiuto: "Domanda a cui non risponde" }
-  suono: { etichetta: Pronuncia, aiuto: "Suoni caratteristici" }
+  argomento_taciuto: { etichetta: Argomento taciuto, segreto: true, aiuto: "Domanda a cui non risponde" }
+  pronuncia: { etichetta: Pronuncia, aiuto: "Suoni caratteristici" }
   scrittura: { etichetta: Scrittura, aiuto: "Alfabeto e supporti" }
-  parole: { etichetta: Vocaboli, tipo: lista, aiuto: "Es. seth = mare, oru = casa" }
+  vocaboli: { etichetta: Vocaboli, tipo: lista, aiuto: "Es. seth = mare, oru = casa" }
   condizioni: { etichetta: Condizioni, segreto: true, aiuto: "Che cosa deve accadere perché si avveri" }
   pena: { etichetta: Pena, aiuto: "Es. multa, esilio" }
-  interesse: { etichetta: Beneficiari, segreto: true, aiuto: "Chi trae vantaggio dalla norma" }
+  beneficiari: { etichetta: Beneficiari, segreto: true, aiuto: "Chi trae vantaggio dalla norma" }
   limiti: { etichetta: Limiti, aiuto: "Che cosa non è possibile fare" }
 assi:
   veridicita:
@@ -40,16 +40,16 @@ tipi:
     scheda:
       colore: orange
       legami: [si_trova_in, venera, parla]
-      forte: [valori, usanza, tabu]
+      forte: [valori, usanze, tabu]
     voce:
       domande:
         in_breve: "In una frase, che gente è?"
         valori: "Che cosa conta più di tutto?"
-        usanza: "Che cosa fanno che altrove stupisce?"
+        usanze: "Che cosa fanno che altrove stupisce?"
         tabu: "Che cosa non si fa mai?"
-        nomi: "Come si chiamano le persone?"
-        morti: "Che cosa fanno dei loro morti?"
-        cibo: "Che cosa si mangia quando arriva un ospite?"
+        nomi_tipici: "Come si chiamano le persone?"
+        riti_funebri: "Che cosa fanno dei loro morti?"
+        cucina: "Che cosa si mangia quando arriva un ospite?"
       aggiungi:
         "Territorio": { tipo: luogo, relazione: si_trova_in }
         "Uno di loro": { tipo: personaggio, relazione: -appartiene_a }
@@ -62,24 +62,22 @@ tipi:
       Trama: [Nella campagna]
     sezioni:
       Valori e divieti: [valori, tabu, venera, usa]
-      Vita quotidiana: [usanza, nomi, parla, cibo, feste, morti, economia]
-      Identità: [simbolo, dicerie, verso_di_voi, si_trova_in, -appartiene_a]
-      Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, legato_a, -in_gioco]
+      Vita quotidiana: [usanze, nomi_tipici, parla, cucina, feste, riti_funebri, economia]
+      Identità: [simbolo, dicerie, atteggiamento, si_trova_in, -appartiene_a]
+      Nella campagna: [-rapporti, -riguarda, aggancio, conoscenze, retroscena, -coinvolge, legato_a, -in_gioco]
     assi:
       apertura: {}
       innovazione: {}
       gerarchia: { gradi: [nessuno comanda, guide per consenso, consiglio di anziani, ceti e ranghi, caste immutabili] }
       durezza:
-        {
-          gradi:
-            [
-              la violenza è una vergogna,
-              si cerca la mediazione,
-              ritorsioni misurate,
-              onore e duelli,
-              la guerra è una virtù,
-            ],
-        }
+        gradi:
+          [
+            la violenza è una vergogna,
+            si cerca la mediazione,
+            ritorsioni misurate,
+            onore e duelli,
+            la guerra è una virtù,
+          ]
       collettivita: {}
       divino:
         poli: [Laicità, Devozione]
@@ -87,19 +85,19 @@ tipi:
     campi:
       in_breve: { base: true }
       valori: { base: true }
-      usanza: { base: true }
+      usanze: { base: true }
       tabu: { base: true }
-      nomi: {}
-      cibo: {}
+      nomi_tipici: {}
+      cucina: {}
       feste: {}
-      morti: {}
+      riti_funebri: {}
       economia: {}
       simbolo: {}
       dicerie: { etichetta: Fama, aiuto: "Opinione degli altri popoli" }
-      verso_di_voi: { etichetta: Reputazione del gruppo }
-      gancio: {}
-      sapere: {}
-      verita: {}
+      atteggiamento: { etichetta: Reputazione del gruppo }
+      aggancio: {}
+      conoscenze: {}
+      retroscena: {}
   popolo:
     nome: Popolo
     icona: users
@@ -108,16 +106,16 @@ tipi:
     scheda:
       colore: blue
       immagine: ritratto
-      riga: [vita, diffusione]
+      riga: [longevita, diffusione]
       legami: [si_trova_in, appartiene_a]
-      forte: [aspetto, dote, dicerie]
+      forte: [aspetto, tratto_distintivo, dicerie]
     voce:
       domande:
         in_breve: "In una frase, chi sono?"
         aspetto: "Come si riconoscono?"
-        dote: "Che cosa li distingue dagli altri popoli?"
+        tratto_distintivo: "Che cosa li distingue dagli altri popoli?"
         origine: "Da dove vengono, secondo loro?"
-        nomi: "Come si chiamano fra loro?"
+        nomi_tipici: "Come si chiamano fra loro?"
         dicerie: "Che cosa dicono di loro gli altri?"
       aggiungi:
         "Dove vivono": { tipo: luogo, relazione: si_trova_in }
@@ -130,22 +128,15 @@ tipi:
       Diffusione: [Territorio, reputazione]
       Trama: [Storia, Nella campagna]
     sezioni:
-      Caratteristiche: [aspetto, dote, vita, nomi]
-      Territorio: [verso_di_voi, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
+      Caratteristiche: [aspetto, tratto_distintivo, longevita, nomi_tipici]
+      Territorio: [atteggiamento, si_trova_in, ambiente, diffusione, appartiene_a, -appartiene_a, parla, venera]
       Storia: [origine, dicerie, -racconta_di]
-      Nella campagna: [-rapporti, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna:
+        [-rapporti, -riguarda, aggancio, conoscenze, retroscena, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       apertura:
-        {
-          gradi:
-            [
-              evitano gli altri,
-              solo scambi necessari,
-              convivono,
-              si mescolano volentieri,
-              chi arriva diventa uno di loro,
-            ],
-        }
+        gradi:
+          [evitano gli altri, solo scambi necessari, convivono, si mescolano volentieri, chi arriva diventa uno di loro]
       # Tipo di sapere coltivato da un popolo, non livello di intelligenza.
       intelletto:
         poli: [Sapere pratico, Sapere teorico]
@@ -157,17 +148,17 @@ tipi:
     campi:
       in_breve: { base: true }
       aspetto: { base: true }
-      dote: { base: true }
+      tratto_distintivo: { base: true }
       dicerie: { base: true }
-      vita: {}
-      nomi: {}
+      longevita: {}
+      nomi_tipici: {}
       ambiente: {}
       diffusione: {}
-      verso_di_voi: { etichetta: Reputazione del gruppo }
+      atteggiamento: { etichetta: Reputazione del gruppo }
       origine: { aiuto: "Terra e storia di provenienza" }
-      gancio: {}
-      sapere: {}
-      verita: {}
+      aggancio: {}
+      conoscenze: {}
+      retroscena: {}
   divinita:
     nome: Divinità
     icona: sun
@@ -184,16 +175,16 @@ tipi:
       immagine: ritratto
       riga: [ambito, portata]
       legami: [si_trova_in]
-      forte: [chiede, offre]
+      forte: [richiesta, offerta]
     voce:
       domande:
         in_breve: "In una frase, chi si prega?"
         ambito: "Di che cosa si occupa?"
-        chiede: "Che cosa chiede a chi la venera?"
-        offre: "Che cosa dà in cambio?"
+        richiesta: "Che cosa chiede a chi la venera?"
+        offerta: "Che cosa dà in cambio?"
         segni: "Come si fa sentire?"
         riti: "Come la si prega?"
-        silenzio: "Di che cosa non parla mai?"
+        argomento_taciuto: "Di che cosa non parla mai?"
       aggiungi:
         "Un culto": { tipo: fazione, relazione: -venera }
         "Un fedele": { tipo: personaggio, relazione: -venera }
@@ -205,9 +196,20 @@ tipi:
       Trama: [Nella campagna]
     sezioni:
       Natura: [ambito, portata, aspetto, segni, si_trova_in]
-      Culto: [chiede, offre, riti, tabu, simbolo, -venera]
+      Culto: [richiesta, offerta, riti, tabu, simbolo, -venera]
       Nella campagna:
-        [silenzio, -riguarda, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+        [
+          argomento_taciuto,
+          -riguarda,
+          aggancio,
+          conoscenze,
+          retroscena,
+          -coinvolge,
+          -porta_a,
+          -racconta_di,
+          legato_a,
+          -in_gioco,
+        ]
     assi:
       altruismo:
         poli: [Crudeltà, Benevolenza]
@@ -220,18 +222,18 @@ tipi:
     campi:
       in_breve: { base: true }
       ambito: { base: true }
-      chiede: { base: true }
-      offre: { base: true }
+      richiesta: { base: true }
+      offerta: { base: true }
       aspetto: { aiuto: "Manifestazioni e raffigurazioni" }
       simbolo: {}
       segni: {}
       riti: {}
       tabu: {}
       portata: {}
-      silenzio: {}
-      gancio: {}
-      sapere: {}
-      verita: {}
+      argomento_taciuto: {}
+      aggancio: {}
+      conoscenze: {}
+      retroscena: {}
   epoca:
     nome: Epoca
     icona: hourglass
@@ -243,14 +245,14 @@ tipi:
       colore: orange
       riga: [inizio, fine]
       legami: [segue, -segue]
-      forte: [resta]
+      forte: [resti]
     voce:
       domande:
         in_breve: "In una frase, che tempi erano?"
         valori: "In che cosa credeva la gente?"
-        resta: "Che cosa ne resta oggi?"
+        resti: "Che cosa ne resta oggi?"
         dicerie: "Che cosa se ne racconta?"
-        verita: "Che cosa è stato dimenticato?"
+        retroscena: "Che cosa è stato dimenticato?"
       aggiungi:
         "Un evento": { tipo: evento, relazione: -accade_in }
         "L'epoca prima": { tipo: epoca, relazione: segue }
@@ -261,25 +263,23 @@ tipi:
       Trama: [Eredità, Nella campagna]
     sezioni:
       Tempo: [inizio, fine, segue, -segue, -accade_in]
-      Eredità: [valori, resta, dicerie, -racconta_di]
-      Nella campagna: [sapere, verita, -riguarda, legato_a, -in_gioco]
+      Eredità: [valori, resti, dicerie, -racconta_di]
+      Nella campagna: [conoscenze, retroscena, -riguarda, legato_a, -in_gioco]
     assi:
       speranza: {}
       progresso: {}
       ordine_sociale:
-        {
-          gradi: [guerra totale, potere frammentato, equilibrio instabile, pace armata, lunga pace],
-          poli: [Guerra, Pace],
-        }
+        gradi: [guerra totale, potere frammentato, equilibrio instabile, pace armata, lunga pace]
+        poli: [Guerra, Pace]
     campi:
       in_breve: { base: true }
       inizio: { base: true }
       fine: { base: true }
-      resta: { base: true }
+      resti: { base: true }
       valori: {}
       dicerie: { etichetta: Memoria storica, aiuto: "Come viene ricordata" }
-      sapere: {}
-      verita: {}
+      conoscenze: {}
+      retroscena: {}
   lingua:
     nome: Lingua
     icona: message-circle
@@ -293,37 +293,35 @@ tipi:
     scheda:
       colore: cyan
       riga: [diffusione]
-      forte: [suono, parole]
+      forte: [pronuncia, vocaboli]
     voce:
       domande:
         in_breve: "In una frase, chi la parla e quando?"
-        suono: "Che suono ha?"
-        parole: "Quali parole conoscono anche gli stranieri?"
+        pronuncia: "Che suono ha?"
+        vocaboli: "Quali parole conoscono anche gli stranieri?"
         scrittura: "Come si scrive?"
       aggiungi:
         "Una cultura che la parla": { tipo: cultura, relazione: -parla }
         "Un popolo che la parla": { tipo: popolo, relazione: -parla }
         "Chi la conosce": { tipo: personaggio, relazione: -parla }
     sezioni:
-      Forma: [suono, scrittura, parole, nomi]
+      Forma: [pronuncia, scrittura, vocaboli, nomi_tipici]
       Parlanti: [diffusione, -parla]
-      Nella campagna: [verita, -riguarda, legato_a, -in_gioco]
+      Nella campagna: [retroscena, -riguarda, legato_a, -in_gioco]
     assi:
       chiarezza:
-        {
-          poli: [Impenetrabile, Accessibile],
-          gradi: [nessuno la decifra, richiede anni di studio, impegnativa, facile da imparare, la capiscono tutti],
-        }
+        poli: [Impenetrabile, Accessibile]
+        gradi: [nessuno la decifra, richiede anni di studio, impegnativa, facile da imparare, la capiscono tutti]
       notorieta:
         { gradi: [morta, pochi studiosi, una comunità, un'intera regione, lingua franca], poli: [Dimenticata, Diffusa] }
     campi:
       in_breve: { base: true }
-      suono: { base: true }
-      parole: { base: true }
+      pronuncia: { base: true }
+      vocaboli: { base: true }
       scrittura: {}
       diffusione: {}
-      nomi: {}
-      verita: {}
+      nomi_tipici: {}
+      retroscena: {}
   leggenda:
     nome: Leggenda
     icona: book-open-text
@@ -338,14 +336,14 @@ tipi:
       colore: purple
       riga: [stato, diffusione]
       citazione: contenuto
-      forte: [condizioni, verita]
+      forte: [condizioni, retroscena]
     voce:
       domande:
         in_breve: "In una frase, che cosa racconta?"
         contenuto: "Come la racconta chi la sa a memoria?"
         condizioni: "Che cosa deve accadere perché si avveri?"
         dicerie: "Chi la racconta in un altro modo?"
-        verita: "Che cosa c'è di vero?"
+        retroscena: "Che cosa c'è di vero?"
       aggiungi:
         "Di chi parla": { tipo: personaggio, relazione: racconta_di }
         "Il luogo": { tipo: luogo, relazione: racconta_di }
@@ -357,7 +355,7 @@ tipi:
     sezioni:
       Racconto: [contenuto, dicerie, diffusione, racconta_di]
       Profezia: [stato, condizioni, segni]
-      Nella campagna: [-riguarda, sapere, verita, gancio, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, conoscenze, retroscena, aggancio, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       veridicita:
         generi:
@@ -368,14 +366,14 @@ tipi:
     campi:
       in_breve: { base: true }
       contenuto: { base: true, aiuto: "Versione più nota" }
-      sapere: {}
-      verita: { base: true }
+      conoscenze: {}
+      retroscena: { base: true }
       stato: { per: [profezia], base: true, opzioni: [attesa, si sta compiendo, avverata, sventata], segreto: true }
       condizioni: { per: [profezia], base: true }
       segni: { per: [profezia] }
       diffusione: {}
       dicerie: { etichetta: Varianti, aiuto: "Altre versioni conosciute" }
-      gancio: {}
+      aggancio: {}
   legge:
     nome: Legge
     icona: scale
@@ -392,15 +390,15 @@ tipi:
       riga: [stato, quando]
       legami: [-emana, vale_in]
       citazione: contenuto
-      forte: [pena, chiede, offre, interesse]
+      forte: [pena, richiesta, offerta, beneficiari]
     voce:
       domande:
         contenuto: "In una frase, che cosa dice?"
         pena: "Che cosa rischia chi la viola?"
-        chiede: "Che cosa impone?"
-        offre: "Che cosa concede?"
-        interesse: "A chi conviene?"
-        verita: "Perché è stata scritta davvero?"
+        richiesta: "Che cosa impone?"
+        offerta: "Che cosa concede?"
+        beneficiari: "A chi conviene?"
+        retroscena: "Perché è stata scritta davvero?"
       aggiungi:
         "Dove vale": { tipo: luogo, relazione: vale_in }
         "Chi l'ha voluta": { tipo: personaggio, relazione: -emana }
@@ -409,9 +407,9 @@ tipi:
       Norma: [Norma, Applicazione, assi]
       Trama: [Nella campagna]
     sezioni:
-      Norma: [contenuto, pena, chiede, offre]
+      Norma: [contenuto, pena, richiesta, offerta]
       Applicazione: [stato, quando, -emana, vale_in]
-      Nella campagna: [interesse, -riguarda, gancio, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [beneficiari, -riguarda, aggancio, retroscena, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       # Campo non applicabile a privilegi e trattati.
       severita: { per: [legge, divieto] }
@@ -425,13 +423,13 @@ tipi:
     campi:
       contenuto: { base: true, etichetta: Disposizione, aiuto: "Es. vietato accendere fuochi sui moli di notte" }
       pena: { per: [legge, divieto], base: true }
-      chiede: { per: [privilegio, trattato] }
-      offre: { per: [privilegio, trattato] }
-      interesse: { base: true }
+      richiesta: { per: [privilegio, trattato] }
+      offerta: { per: [privilegio, trattato] }
+      beneficiari: { base: true }
       stato: { opzioni: [in vigore, ignorata, contestata, abolita] }
       quando: { etichetta: In vigore dal }
-      gancio: {}
-      verita: {}
+      aggancio: {}
+      retroscena: {}
   risorsa:
     nome: Risorsa
     icona: pickaxe
@@ -454,7 +452,7 @@ tipi:
         uso: "A che cosa serve?"
         origine: "Dove si trova, e come si ricava?"
         prezzo: "Quanto vale, e per chi?"
-        verita: "Che cosa non sa chi la compra?"
+        retroscena: "Che cosa non sa chi la compra?"
       aggiungi:
         "Da dove viene": { tipo: luogo, relazione: -produce }
         "Chi la controlla": { tipo: fazione, relazione: -controlla }
@@ -467,19 +465,17 @@ tipi:
     sezioni:
       Natura: [aspetto, uso, prezzo, -fatto_di]
       Economia: [origine, diffusione, valore, si_trova_in, -controlla, -produce, -dipende_da]
-      Nella campagna: [-riguarda, gancio, sapere, verita, -coinvolge, -porta_a, legato_a, -in_gioco]
+      Nella campagna: [-riguarda, aggancio, conoscenze, retroscena, -coinvolge, -porta_a, legato_a, -in_gioco]
     assi:
       rischio:
-        {
-          gradi:
-            [
-              nessun effetto indesiderato,
-              qualche fastidio,
-              va maneggiata con cura,
-              danni seri a chi la usa,
-              distrugge chi la usa,
-            ],
-        }
+        gradi:
+          [
+            nessun effetto indesiderato,
+            qualche fastidio,
+            va maneggiata con cura,
+            danni seri a chi la usa,
+            distrugge chi la usa,
+          ]
       legalita: { gradi: [vietata ovunque, solo di contrabbando, serve un permesso, tollerata, libera] }
       importanza: { gradi: [superflua, comoda, utile, strategica, senza si muore] }
     campi:
@@ -491,9 +487,9 @@ tipi:
       aspetto: {}
       valore: {}
       prezzo: { per: [magica] }
-      gancio: {}
-      sapere: {}
-      verita: {}
+      aggancio: {}
+      conoscenze: {}
+      retroscena: {}
   magia:
     nome: Magia
     icona: sparkles
@@ -523,19 +519,17 @@ tipi:
       Natura: [origine, segni, limiti, prezzo, stato]
       Pratica: [accesso, riti, -usa]
       Nella campagna:
-        [-riguarda, dicerie, gancio, sapere, verita, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
+        [-riguarda, dicerie, aggancio, conoscenze, retroscena, -coinvolge, -porta_a, -racconta_di, legato_a, -in_gioco]
     assi:
       rischio:
-        {
-          gradi:
-            [
-              nessun effetto indesiderato,
-              qualche fastidio,
-              un prezzo da pagare,
-              danni seri a chi la usa,
-              distrugge chi la usa,
-            ],
-        }
+        gradi:
+          [
+            nessun effetto indesiderato,
+            qualche fastidio,
+            un prezzo da pagare,
+            danni seri a chi la usa,
+            distrugge chi la usa,
+          ]
       legalita: { gradi: [punita con la morte, perseguitata, serve un permesso, tollerata, libera] }
       accessibilita: {}
     campi:
@@ -548,48 +542,40 @@ tipi:
       riti: {}
       stato: { opzioni: [diffusa, rara, proibita, dimenticata] }
       dicerie: {}
-      gancio: {}
-      sapere: {}
-      verita: {}
+      aggancio: {}
+      conoscenze: {}
+      retroscena: {}
 relazioni:
   si_trova_in: { da: [cultura, popolo, divinita, risorsa] }
   appartiene_a:
-    {
-      etichetta: Popolo e cultura,
-      inversa: Ne fanno parte,
-      da: [personaggio, fazione, popolo, luogo],
-      a: [cultura, popolo],
-      svelabile: true,
-    }
+    etichetta: Popolo e cultura
+    inversa: Ne fanno parte
+    da: [personaggio, fazione, popolo, luogo]
+    a: [cultura, popolo]
+    svelabile: true
   venera: { etichetta: Venera, inversa: Venerata da, da: [personaggio, fazione, cultura, popolo, luogo], a: [divinita] }
   parla:
-    {
-      etichetta: Parla,
-      inversa: Parlata da,
-      da: [personaggio, creatura, cultura, popolo],
-      a: [lingua],
-      svelabile: true,
-    }
+    etichetta: Parla
+    inversa: Parlata da
+    da: [personaggio, creatura, cultura, popolo]
+    a: [lingua]
+    svelabile: true
   usa: { etichetta: Usa, inversa: Usata da, da: [personaggio, creatura, fazione, cultura, oggetto], a: [magia] }
-  accade_in: { etichetta: Nell'epoca, inversa: Eventi, da: [evento], a: [epoca], svelabile: true, unico: [evento] }
+  accade_in: { etichetta: Nell'epoca, inversa: Eventi, da: [evento], a: [epoca], unico: [evento], svelabile: true }
   segue:
-    {
-      etichetta: Viene dopo,
-      inversa: Viene prima di,
-      da: [epoca],
-      a: [epoca],
-      svelabile: true,
-      unico: [epoca],
-      catena: true,
-    }
+    etichetta: Viene dopo
+    inversa: Viene prima di
+    da: [epoca]
+    a: [epoca]
+    unico: [epoca]
+    catena: true
+    svelabile: true
   racconta_di:
-    {
-      etichetta: Racconta di,
-      inversa: Raccontato in,
-      da: [leggenda],
-      a: [luogo, personaggio, creatura, fazione, evento, oggetto, popolo, divinita, epoca, magia],
-      svelabile: true,
-    }
+    etichetta: Racconta di
+    inversa: Raccontato in
+    da: [leggenda]
+    a: [luogo, personaggio, creatura, fazione, evento, oggetto, popolo, divinita, epoca, magia]
+    svelabile: true
   emana: { etichetta: Ha emanato, inversa: Emanata da, da: [personaggio, fazione], a: [legge], svelabile: true }
   vale_in: { etichetta: Vale in, inversa: Leggi, da: [legge], a: [luogo, fazione], svelabile: true }
   produce: { etichetta: Produce, inversa: Prodotta da, da: [luogo, fazione], a: [risorsa], svelabile: true }
@@ -598,10 +584,8 @@ relazioni:
   controlla: { a: [risorsa] }
   coinvolge: { a: [cultura, popolo, divinita, leggenda, legge, risorsa, magia] }
   legato_a:
-    {
-      da: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia],
-      a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia],
-    }
+    da: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia]
+    a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia]
   in_gioco: { a: [cultura, popolo, divinita, epoca, lingua, leggenda, legge, risorsa, magia] }
   porta_a: { a: [popolo, divinita, leggenda, legge, risorsa, magia] }
   rapporti: { a: [cultura, popolo] }

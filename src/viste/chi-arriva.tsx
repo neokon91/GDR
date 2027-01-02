@@ -1,8 +1,8 @@
 /** @file Proposte di scontro adeguate al gruppo e al luogo. */
 import { useState } from "preact/hooks";
-import { componi, terrenoDi, terreni, vive, type Candidato, type Schieramento } from "../cuore/incontri";
-import { sfida, valgono } from "../cuore/sfida";
+import { componi, terreni, terrenoDi, vive, type Candidato, type Schieramento } from "../cuore/incontri";
 import { SENZA_REGOLE } from "../cuore/regole";
+import { sfida, valgono } from "../cuore/sfida";
 import { numero, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

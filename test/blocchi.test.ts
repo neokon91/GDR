@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aggiungi, aggiungiRiga, leggiBlocco, scriviBlocco, bloccoSano, proprietaRotte } from "../src/cuore/blocchi";
+import { aggiungi, aggiungiRiga, bloccoSano, leggiBlocco, proprietaRotte, scriviBlocco } from "../src/cuore/blocchi";
 
 const NOTA =
   "---\ntipo: sessione\n---\nprima\n\n```gdr-sessione\n# mio commento\nscene:\n  - testo: Il molo # qui\n    fatta: false\n```\n\ndopo ``` strano\n";

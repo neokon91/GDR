@@ -7,13 +7,13 @@ scheda:
   colore: purple
   riga: [svelato]
   legami: [riguarda, -conosce]
-  forte: [perche, conseguenza]
+  forte: [causa_reale, conseguenza]
   verso: true
   vista: [-porta_a]
 voce:
   domande:
     in_breve: "In una frase, qual è la verità?"
-    perche: "Perché chi lo sa non ne parla?"
+    causa_reale: "Perché chi lo sa non ne parla?"
     conseguenza: "Che cosa succede quando si viene a sapere?"
   aggiungi:
     Chi lo sa: { tipo: personaggio, relazione: -conosce }
@@ -25,18 +25,16 @@ linguette:
   Verità: [Verità, Coinvolti, assi]
   Tracce: [Tracce]
 sezioni:
-  Verità: [perche, conseguenza]
+  Verità: [causa_reale, conseguenza]
   Coinvolti: [riguarda, -riguarda, -conosce]
   Tracce: [svelato, -porta_a, -in_gioco]
 assi:
   gravita: { gradi: [un imbarazzo, una lite in famiglia, rovina una persona, fa cadere chi governa, cambia la storia] }
   evidenza:
-    {
-      poli: [Sepolto, Sospettato],
-      gradi: [lo sa una persona sola, lo sanno in due, qualcuno sospetta, lo sanno in molti, sotto gli occhi di tutti],
-    }
+    poli: [Sepolto, Sospettato]
+    gradi: [lo sa una persona sola, lo sanno in due, qualcuno sospetta, lo sanno in molti, sotto gli occhi di tutti]
 campi:
   in_breve: { base: true, etichetta: Il segreto, segreto: true, aiuto: "Es. il guardiano spegne il faro apposta" }
-  perche: { base: true, etichetta: Motivo del silenzio, aiuto: "Paura, vergogna, un patto" }
+  causa_reale: { base: true, etichetta: Motivo del silenzio, aiuto: "Paura, vergogna, un patto" }
   conseguenza: { base: true, etichetta: Se viene scoperto, aiuto: "Reazioni previste" }
   svelato: { etichetta: Scoperto }

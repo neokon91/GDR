@@ -21,7 +21,7 @@ export class Reputazioni {
 
   /** Atteggiamento verso il gruppo, proprio o ereditato. */
   di(n: Nota): Atteggiamento<Nota> {
-    return atteggiamento(testo(n.fm.verso_di_voi), this.gruppi(n));
+    return atteggiamento(testo(n.fm.atteggiamento), this.gruppi(n));
   }
   private gruppi(n: Nota): Appartenenza<Nota>[] {
     // Sono esclusi i personaggi giocanti; una città non eredita dalla regione.
@@ -30,7 +30,7 @@ export class Reputazioni {
       n.tipo === "fazione" && id === "si_trova_in"
         ? []
         : this.p.qui.verso(n, id).flatMap((g) => {
-            const valore = testo(g.fm.verso_di_voi) || (g.tipo === "fazione" ? this.sopra(g) : "");
+            const valore = testo(g.fm.atteggiamento) || (g.tipo === "fazione" ? this.sopra(g) : "");
             return valore && g.fm.genere !== "giocante" ? [{ nota: g, peso, come, valore }] : [];
           }),
     );
@@ -41,7 +41,7 @@ export class Reputazioni {
     return r
       ? (this.p.indice
           .catena(n, r)
-          .map((x) => testo(x.fm.verso_di_voi))
+          .map((x) => testo(x.fm.atteggiamento))
           .find(Boolean) ?? "")
       : "";
   }
@@ -54,7 +54,7 @@ export class Reputazioni {
         v = riflesso(l.relazione.id, verso);
       if (!x || l.finito || !v || visti.has(x.file.path) || x.fm.genere === "giocante") return [];
       // I membri privi di atteggiamento proprio seguono automaticamente quello del gruppo.
-      const suo = testo(x.fm.verso_di_voi);
+      const suo = testo(x.fm.atteggiamento);
       if (["fa_parte_di", "serve"].includes(l.relazione.id) && (l.inversa || !suo)) return [];
       if (!["fazione", "personaggio", "luogo"].includes(x.tipo)) return [];
       visti.add(x.file.path);
@@ -65,10 +65,10 @@ export class Reputazioni {
   /** Aggiorna gli atteggiamenti e registra data e motivo. */
   async cambia(n: Nota, a: string, perche: string) {
     const { campagne, note, tempo, annulla } = this.p;
-    const prima = testo(n.fm.verso_di_voi) || "neutrale";
+    const prima = testo(n.fm.atteggiamento) || "neutrale";
     if (prima === a) return;
     await annulla.insieme(async () => {
-      await campagne.segna(n, "verso_di_voi", a);
+      await campagne.segna(n, "atteggiamento", a);
       const dove = campagne.attiva()?.file ?? n.file,
         chi = dove === n.file ? "" : `${note.link(n.file, dove.path)} `;
       await note.cambiaFm(dove, (fm) =>
@@ -77,6 +77,6 @@ export class Reputazioni {
     });
   }
   muovi(n: Nota, verso: 1 | -1, perche: string) {
-    return this.cambia(n, muovi(testo(n.fm.verso_di_voi), verso), perche);
+    return this.cambia(n, muovi(testo(n.fm.atteggiamento), verso), perche);
   }
 }

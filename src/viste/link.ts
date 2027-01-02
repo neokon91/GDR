@@ -20,7 +20,7 @@ class SuggerisciLink extends AbstractInputSuggest<Nota> {
     this.limit = 12;
   }
   get aperto() {
-    return (this as unknown as { isOpen?: boolean }).isOpen === true;
+    return "isOpen" in this && this.isOpen === true;
   }
   private get prima() {
     return this.casella.value.slice(0, this.casella.selectionStart ?? 0);

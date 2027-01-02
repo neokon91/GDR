@@ -1,11 +1,12 @@
 /** @file Mappa dei rapporti tra fazioni e personaggi. */
+import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { curva, disponi, piuLegate, rapportoDi, RAPPORTI, unisci, type Arco, type Rapporto } from "../cuore/grafo";
+import { curva, disponi, piuLegate, RAPPORTI, rapportoDi, unisci, type Arco, type Rapporto } from "../cuore/grafo";
 import { nomeDa } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { iniziali } from "./volto";
 import { Icona, LinkNota, useNome } from "./comuni";
+import { iniziali } from "./volto";
 
 const TIPI = ["fazione", "personaggio"];
 /** Limiti per le viste strette: meno nomi, in dimensione maggiore. */
@@ -26,17 +27,12 @@ function righe(nome: string, larga: number): string[] {
   return due.map((x) => (x.length > larga + 2 ? `${x.slice(0, larga + 1)}…` : x));
 }
 
-/**
- * Mappa delle relazioni. Ogni fazione è un'isola che comprende i propri membri; le linee rappresentano gli altri
- * rapporti. Un clic su un nome ne evidenzia le relazioni.
- */
-export function Rete({ p }: { p: Nucleo }) {
-  const [centro, setCentro] = useState(""),
-    [sopra, setSopra] = useState(""),
-    [soloFazioni, setSoloFazioni] = useState(false),
-    [solo, setSolo] = useState<Rapporto | "">(""),
-    [stretta, setStretta] = useState(false),
-    r = useRef<HTMLDivElement>(null);
+type Misure = typeof LARGO;
+type Stile = { "--gdr-tinta": string } | undefined;
+
+/** Indica se la vista è stretta, per la scelta delle misure. */
+function useStretta(r: RefObject<HTMLElement>): boolean {
+  const [stretta, setStretta] = useState(false);
   useEffect(() => {
     const el = r.current;
     if (!el) return;
@@ -44,14 +40,11 @@ export function Rete({ p }: { p: Nucleo }) {
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  const m = stretta ? STRETTO : LARGO,
-    R = m.raggio;
-  const note = new Map(
-    p.indice
-      .tutte()
-      .filter((n) => (soloFazioni ? n.tipo === "fazione" : TIPI.includes(n.tipo)))
-      .map((n) => [n.file.path, n]),
-  );
+  return stretta;
+}
+
+/** Rapporti tra le note indicate, con i tipi presenti e la fazione di ogni personaggio. */
+function rapporti(p: Nucleo, note: ReadonlyMap<string, Nota>, solo: Rapporto | "") {
   // Fazione di riferimento: la prima indicata; le altre sono rappresentate da linee.
   const isola = new Map<string, string>();
   const presenti = new Set<Rapporto>();
@@ -79,6 +72,151 @@ export function Rete({ p }: { p: Nucleo }) {
       }),
     ),
   );
+  return { tutti, presenti, isola };
+}
+
+type PropsNodo = {
+  p: Nucleo;
+  nota: Nota;
+  m: Misure;
+  posto: { x: number; y: number };
+  scelto: boolean;
+  lontano: boolean;
+  stile: Stile;
+  scegli: () => void;
+  indica: (path: string) => void;
+};
+/** Fazione o personaggio, con immagine o iniziali. */
+function Nodo({ p, nota, m, posto, scelto, lontano, stile, scegli, indica }: PropsNodo) {
+  const R = m.raggio,
+    id = nota.file.path,
+    figura = p.note.figura(nota),
+    fazione = nota.tipo === "fazione";
+  return (
+    <g
+      class={`gdr-nodo gdr-nodo-${nota.tipo} ${scelto ? "gdr-centro" : ""} ${lontano ? "gdr-lontano" : ""}`}
+      style={stile}
+      role="button"
+      tabindex={0}
+      aria-label={nota.nome}
+      aria-pressed={scelto}
+      transform={`translate(${posto.x} ${posto.y})`}
+      onClick={(e) => (e.stopPropagation(), scegli())}
+      onPointerEnter={(e) => e.pointerType === "mouse" && indica(id)}
+      onPointerLeave={() => indica("")}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        scegli();
+      }}
+    >
+      <title>{nota.nome}</title>
+      {fazione ? <rect x={-R} y={-R} width={R * 2} height={R * 2} rx="9" /> : <circle r={R} />}
+      {figura ? (
+        <image
+          href={figura}
+          {...{ x: -R + 2, y: -R + 2, width: R * 2 - 4, height: R * 2 - 4 }}
+          preserveAspectRatio={fazione ? "xMidYMid meet" : "xMidYMin slice"}
+          style={{ clipPath: fazione ? "none" : "circle(50%)" }}
+        />
+      ) : (
+        <text class="gdr-sigla" y={R * 0.32} text-anchor="middle" font-size={R * 0.9}>
+          {iniziali(nota.nome)}
+        </text>
+      )}
+      <text class="gdr-nome" text-anchor="middle" font-size={m.carattere}>
+        {righe(nota.nome, 15).map((t, i) => (
+          <tspan key={i} x="0" y={R + m.carattere + 3 + i * m.carattere * 1.12}>
+            {t}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
+type PropsBarra = {
+  p: Nucleo;
+  nota: Nota | undefined;
+  soloFazioni: boolean;
+  setSoloFazioni: (v: boolean) => void;
+  solo: Rapporto | "";
+  setSolo: (v: Rapporto | "") => void;
+  presenti: ReadonlySet<Rapporto>;
+  tutti: () => void;
+};
+/** Filtri e legenda. */
+function Barra({ p, nota, soloFazioni, setSoloFazioni, solo, setSolo, presenti, tutti }: PropsBarra) {
+  return (
+    <div class="gdr-riga">
+      {nota ? (
+        <>
+          <LinkNota p={p} nota={nota} />
+          <button class="gdr-piccolo" onClick={tutti}>
+            <Icona nome="arrow-left" /> Tutti
+          </button>
+        </>
+      ) : (
+        <label>
+          <input
+            type="checkbox"
+            class="gdr-levetta"
+            checked={soloFazioni}
+            onChange={(e) => (setSoloFazioni(e.currentTarget.checked), tutti())}
+          />{" "}
+          Solo le fazioni
+        </label>
+      )}
+      {(presenti.size > 1 || solo) && (
+        <select
+          class="dropdown"
+          aria-label="Rapporti da mostrare"
+          value={solo}
+          onChange={(e) => setSolo(e.currentTarget.value as Rapporto | "")}
+        >
+          <option value="">Tutti i rapporti</option>
+          {(Object.keys(RAPPORTI) as Rapporto[])
+            .filter((k) => presenti.has(k) || k === solo)
+            .map((k) => (
+              <option key={k} value={k}>
+                {RAPPORTI[k]}
+              </option>
+            ))}
+        </select>
+      )}
+      <button
+        class="gdr-lieve gdr-piccolo"
+        title="Grafo di Obsidian: tutte le note e i collegamenti, un colore per tipo"
+        onClick={() => void p.app.workspace.getLeaf("tab").setViewState({ type: "graph", active: true })}
+      >
+        <Icona nome="git-fork" /> Tutte le note
+      </button>
+      <span class="gdr-legenda">
+        <i class="gdr-amico" /> alleati <i class="gdr-ostile" /> nemici <i /> altri rapporti
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Mappa delle relazioni. Ogni fazione è un'isola che comprende i propri membri; le linee rappresentano gli altri
+ * rapporti. Un clic su un nome ne evidenzia le relazioni.
+ */
+export function Rete({ p }: { p: Nucleo }) {
+  const [centro, setCentro] = useState(""),
+    [sopra, setSopra] = useState(""),
+    [soloFazioni, setSoloFazioni] = useState(false),
+    [solo, setSolo] = useState<Rapporto | "">(""),
+    r = useRef<HTMLDivElement>(null);
+  const m: Misure = useStretta(r) ? STRETTO : LARGO,
+    R = m.raggio;
+  const note = new Map(
+    p.indice
+      .tutte()
+      .filter((n) => (soloFazioni ? n.tipo === "fazione" : TIPI.includes(n.tipo)))
+      .map((n) => [n.file.path, n]),
+  );
+  const { tutti, presenti, isola } = rapporti(p, note, solo);
   const nota = note.get(centro),
     suoi = nota ? tutti.filter((x) => x.a === centro || x.b === centro) : [],
     base = piuLegate(tutti, m.quante);
@@ -110,111 +248,24 @@ export function Rete({ p }: { p: Nucleo }) {
   const quanti = new Set(tutti.flatMap((x) => [x.a, x.b])).size,
     acceso = centro || sopra,
     vicini = new Set(archi.flatMap((x) => (x.a === acceso ? [x.b] : x.b === acceso ? [x.a] : []))),
-    lontano = (id: string) => (acceso && id !== acceso && !vicini.has(id) ? "gdr-lontano" : ""),
     tocca = (x: Arco) => x.a === acceso || x.b === acceso;
   const tinta = new Map(mappa.isole.filter((x) => x.quanti).map((x, i) => [x.id, TINTE[i % TINTE.length]!])),
-    colore = (id: string) => {
+    colore = (id: string): Stile => {
       const c = tinta.get(id) ?? tinta.get(di(id) ?? "");
-      return c && { "--gdr-tinta": `var(--color-${c})` };
+      return c ? { "--gdr-tinta": `var(--color-${c})` } : undefined;
     };
-  const nodo = (n: Nota) => {
-    const id = n.file.path,
-      { x, y } = mappa.posti.get(id)!,
-      figura = p.note.figura(n),
-      fazione = n.tipo === "fazione",
-      scegli = () => setCentro(id === centro ? "" : id);
-    return (
-      <g
-        key={id}
-        class={`gdr-nodo gdr-nodo-${n.tipo} ${id === centro ? "gdr-centro" : ""} ${lontano(id)}`}
-        style={colore(id)}
-        role="button"
-        tabindex={0}
-        aria-label={n.nome}
-        aria-pressed={id === centro}
-        transform={`translate(${x} ${y})`}
-        onClick={(e) => (e.stopPropagation(), scegli())}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setSopra(id)}
-        onPointerLeave={() => setSopra("")}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          scegli();
-        }}
-      >
-        <title>{n.nome}</title>
-        {fazione ? <rect x={-R} y={-R} width={R * 2} height={R * 2} rx="9" /> : <circle r={R} />}
-        {figura ? (
-          <image
-            href={figura}
-            {...{ x: -R + 2, y: -R + 2, width: R * 2 - 4, height: R * 2 - 4 }}
-            preserveAspectRatio={fazione ? "xMidYMid meet" : "xMidYMin slice"}
-            style={{ clipPath: fazione ? "none" : "circle(50%)" }}
-          />
-        ) : (
-          <text class="gdr-sigla" y={R * 0.32} text-anchor="middle" font-size={R * 0.9}>
-            {iniziali(n.nome)}
-          </text>
-        )}
-        <text class="gdr-nome" text-anchor="middle" font-size={m.carattere}>
-          {righe(n.nome, 15).map((t, i) => (
-            <tspan key={i} x="0" y={R + m.carattere + 3 + i * m.carattere * 1.12}>
-              {t}
-            </tspan>
-          ))}
-        </text>
-      </g>
-    );
-  };
   return (
     <div ref={r} class="gdr-rete">
-      <div class="gdr-riga">
-        {nota ? (
-          <>
-            <LinkNota p={p} nota={nota} />
-            <button class="gdr-piccolo" onClick={() => setCentro("")}>
-              <Icona nome="arrow-left" /> Tutti
-            </button>
-          </>
-        ) : (
-          <label>
-            <input
-              type="checkbox"
-              class="gdr-levetta"
-              checked={soloFazioni}
-              onChange={(e) => (setSoloFazioni(e.currentTarget.checked), setCentro(""))}
-            />{" "}
-            Solo le fazioni
-          </label>
-        )}
-        {(presenti.size > 1 || solo) && (
-          <select
-            class="dropdown"
-            aria-label="Rapporti da mostrare"
-            value={solo}
-            onChange={(e) => setSolo(e.currentTarget.value as Rapporto | "")}
-          >
-            <option value="">Tutti i rapporti</option>
-            {(Object.keys(RAPPORTI) as Rapporto[])
-              .filter((k) => presenti.has(k) || k === solo)
-              .map((k) => (
-                <option key={k} value={k}>
-                  {RAPPORTI[k]}
-                </option>
-              ))}
-          </select>
-        )}
-        <button
-          class="gdr-lieve gdr-piccolo"
-          title="Grafo di Obsidian: tutte le note e i collegamenti, un colore per tipo"
-          onClick={() => void p.app.workspace.getLeaf("tab").setViewState({ type: "graph", active: true })}
-        >
-          <Icona nome="git-fork" /> Tutte le note
-        </button>
-        <span class="gdr-legenda">
-          <i class="gdr-amico" /> alleati <i class="gdr-ostile" /> nemici <i /> altri rapporti
-        </span>
-      </div>
+      <Barra
+        p={p}
+        nota={nota}
+        soloFazioni={soloFazioni}
+        setSoloFazioni={setSoloFazioni}
+        solo={solo}
+        setSolo={setSolo}
+        presenti={presenti}
+        tutti={() => setCentro("")}
+      />
       {nome}
       {archi.length ? (
         <svg
@@ -240,7 +291,20 @@ export function Rete({ p }: { p: Nucleo }) {
               <title>{x.nomi.join("\n")}</title>
             </path>
           ))}
-          {visti.map((id) => nodo(note.get(id)!))}
+          {visti.map((id) => (
+            <Nodo
+              key={id}
+              p={p}
+              nota={note.get(id)!}
+              m={m}
+              posto={mappa.posti.get(id)!}
+              scelto={id === centro}
+              lontano={!!acceso && id !== acceso && !vicini.has(id)}
+              stile={colore(id)}
+              scegli={() => setCentro(id === centro ? "" : id)}
+              indica={setSopra}
+            />
+          ))}
           {/* Etichette delle relazioni del nodo selezionato. */}
           {centro &&
             linee

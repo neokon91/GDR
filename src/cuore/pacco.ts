@@ -4,6 +4,7 @@
  */
 import { parseDocument } from "yaml";
 import { DEL_GRUPPO, LISTE } from "./campagne";
+import { nomiAttuali } from "./migrazioni";
 import { destinazione, eImmagine, nomeFile } from "./modello";
 import { cambiaBlocchi, cambiaValore } from "./rinomina";
 import { lista, oggetto, testo, type Dati } from "./valori";
@@ -149,7 +150,7 @@ export function accogli(nota: string, nomi: ReadonlyMap<string, string>, qui: Da
   const cambia = (l: string) => nomi.get(l.toLowerCase()) ?? null,
     m = FM.exec(nota);
   if (!m) return nota;
-  const fm = cambiaValore({ ...oggetto(parseDocument(m[1]!).toJS()), ...qui }, cambia),
+  const fm = cambiaValore({ ...nomiAttuali(oggetto(parseDocument(m[1]!).toJS())), ...qui }, cambia),
     doc = parseDocument("{}");
   doc.contents = doc.createNode(fm) as never;
   // Elabora prima i blocchi YAML, poi il testo.

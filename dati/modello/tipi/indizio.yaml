@@ -13,7 +13,7 @@ scheda:
   riga: [affidabilita, svelato]
   legami: [porta_a, si_trova_in]
   citazione: contenuto
-  forte: [dove, in_breve, verita]
+  forte: [collocazione, in_breve, retroscena]
   verso: true
 aggiungi:
   "Dove si trova": { tipo: luogo, relazione: si_trova_in }
@@ -21,8 +21,8 @@ aggiungi:
   "Il segreto che svela": { tipo: segreto, relazione: porta_a }
 sezioni:
   Contenuto: [contenuto, foglio, simboli]
-  Ritrovamento: [dove, si_trova_in, altrimenti, svelato, -in_gioco]
-  Significato: [verita, esame, porta_a, -porta_a]
+  Ritrovamento: [collocazione, si_trova_in, fonte_alternativa, svelato, -in_gioco]
+  Significato: [retroscena, esame, porta_a, -porta_a]
   Fonte: [-conosce, affidabilita, autenticita, reticenza]
 assi:
   # Campo non applicabile a voci, racconti e sogni.
@@ -36,12 +36,12 @@ assi:
   importanza: {}
 campi:
   in_breve: { base: true, etichetta: Informazione, aiuto: "Es. la serratura è stata forzata dall'interno" }
-  dove: { base: true }
-  verita: { base: true, etichetta: Interpretazione, aiuto: "Conclusione corretta da trarre" }
+  collocazione: { base: true }
+  retroscena: { base: true, etichetta: Interpretazione, aiuto: "Conclusione corretta da trarre" }
   contenuto: { per: [testimonianza, documento, voce, visione] }
   foglio: { per: [documento], base: true }
   affidabilita: {}
-  altrimenti: { base: true }
+  fonte_alternativa: { base: true }
   svelato: {}
   esame: { per: [traccia], base: true }
   reticenza: { per: [testimonianza], base: true }

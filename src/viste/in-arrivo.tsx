@@ -1,7 +1,7 @@
 /** @file Missioni attive ed eventi imminenti. */
 import { leggiData, scriviData } from "../cuore/calendario";
-import { prossimaVolta } from "../cuore/tempo";
 import { leggibile } from "../cuore/modello";
+import { prossimaVolta } from "../cuore/tempo";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import { InCorso } from "./avventura";
@@ -53,7 +53,7 @@ export function InArrivo({ p }: { p: Nucleo }) {
                   {[
                     stato && leggibile(stato, n.fm.status),
                     testo(n.fm.kind) === "main" && "principale",
-                    scadenza(p.tempo.quanto(testo(n.fm.entro))),
+                    scadenza(p.tempo.quanto(testo(n.fm.scadenza))),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

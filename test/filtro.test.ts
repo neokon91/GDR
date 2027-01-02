@@ -50,7 +50,7 @@ test("ogni specie di campo si confronta a modo suo", () => {
   // Le note prive di valore non soddisfano i confronti numerici.
   assert.ok(!prova({}, "ambizione", "al_massimo", "5"));
   // Le scelte in scala seguono l'ordine delle opzioni.
-  assert.ok(prova({ dati: { verso_di_voi: "alleato" } }, "verso_di_voi", "almeno", "amichevole"));
+  assert.ok(prova({ dati: { atteggiamento: "alleato" } }, "atteggiamento", "almeno", "amichevole"));
   assert.ok(prova({ dati: { ruolo: "Fabbro di [[Città Alta|Cittadella]]" } }, "ruolo", "contiene", "cittadella"));
   assert.ok(prova({ dati: { ruolo: "" } }, "ruolo", "vuoto"));
   assert.ok(prova({ legami: { fa_parte_di: ["Corsari.md"] } }, "fa_parte_di", "uguale", "", "Corsari.md"));

@@ -1,5 +1,4 @@
 /** @file Prove prolungate e conti alla rovescia durante la sessione. */
-import { useSecondi } from "./platea";
 import { useState } from "preact/hooks";
 import { aggiungi } from "../cuore/blocchi";
 import { leggiRovescia, quantoResta, scriviResta } from "../cuore/conto-alla-rovescia";
@@ -7,6 +6,7 @@ import { comeFinisce, nuovaProva, proveLunghe, raccontaProva, type ProvaLunga } 
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 import { Aggiungi, Icona, Sezione } from "./comuni";
+import { useSecondi } from "./platea";
 
 export function ProveLunghe({ p, path, dati }: { p: Nucleo; path: string; dati: Dati }) {
   const tutte = proveLunghe(dati.prove),

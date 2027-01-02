@@ -1,11 +1,11 @@
 /** @file Gestione delle raccolte in `_gdr/contenuti` e dei contenuti personalizzati. */
 import { Notice, type TFile } from "obsidian";
 import { alPlurale, leggiRaccolta, piano, type Raccolta, type Voce } from "../cuore/catalogo";
-import { nomeFile } from "../cuore/modello";
-import { ePacco } from "../cuore/pacco";
-import { esporta, genereDi, inVoce, MIO, SUOI, leggiProprio, proprieta, type Proprio } from "../cuore/propri";
 import { scriviGioco } from "../cuore/gioco";
 import { rendi } from "../cuore/modelli";
+import { nomeFile } from "../cuore/modello";
+import { ePacco } from "../cuore/pacco";
+import { esporta, genereDi, inVoce, leggiProprio, MIO, proprieta, SUOI, type Proprio } from "../cuore/propri";
 import { testo, type Dati } from "../cuore/valori";
 import { Consulta, type Scelta } from "../finestre/consulta";
 import type Nucleo from "../main";
@@ -75,6 +75,12 @@ export class Contenuti {
   /** Una nota per voce nella cartella `Catalogo`, riletta a ogni modifica. */
   propri: { file: TFile; di: Proprio; voce: Voce }[] = [];
   private letti = "";
+  private attesa = 0;
+  /** Rilettura differita, unica per modifiche ravvicinate. */
+  rileggiPresto() {
+    window.clearTimeout(this.attesa);
+    this.attesa = window.setTimeout(() => void this.rileggiPropri(), 400);
+  }
   async rileggiPropri() {
     const { vault, metadataCache } = this.p.app,
       note = vault.getMarkdownFiles().filter((f) => testo(metadataCache.getFileCache(f)?.frontmatter?.catalogo)),

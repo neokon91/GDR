@@ -31,15 +31,15 @@ test("le domande dipendono dalla scheda e dai compagni presenti", () => {
   const tutte = domande([
     { chiedi: "Che cosa ti manca?" },
     { chiedi: "Che cosa pensi di {compagno}?" },
-    { se: "teme", chiedi: "Che cosa fai?" },
-    { se: "teme" },
+    { se: "paura", chiedi: "Che cosa fai?" },
+    { se: "paura" },
   ]);
   assert.equal(tutte.length, 3);
   assert.deepEqual(
     pertinenti(tutte, {}, "").map((d) => d.chiedi),
     ["Che cosa ti manca?"],
   );
-  const mie = pertinenti(tutte, { teme: "il mare" }, "Ada");
+  const mie = pertinenti(tutte, { paura: "il mare" }, "Ada");
   assert.equal(mie[1]!.chiedi, "Che cosa pensi di Ada?");
   assert.notEqual(pescaDomanda(mie, "Che cosa ti manca?", () => 0)!.chiedi, "Che cosa ti manca?");
   assert.equal(pescaDomanda([]), undefined);
@@ -47,7 +47,7 @@ test("le domande dipendono dalla scheda e dai compagni presenti", () => {
 
 test("le domande dell'accampamento usano campi esistenti", () => {
   const d = parse(readFileSync("dati/accampamento.yaml", "utf8")) as Dati,
-    tipi = oggetto(oggetto(parse(BASE)).tipi),
+    tipi = oggetto(oggetto(BASE as any).tipi),
     campi = new Set(Object.keys(oggetto(oggetto(tipi.personaggio).campi)));
   for (const x of [...domande(d.domande), ...domande(d.compagni)]) assert.ok(!x.se || campi.has(x.se), x.se);
 });

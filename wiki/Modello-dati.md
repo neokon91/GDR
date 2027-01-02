@@ -44,7 +44,7 @@ Proprietà di servizio più comuni:
 | `passi`, `passi_totali`, `ogni` | Orologio: posizione, durata, avanzamento automatico   |
 | `statblock`, `name`, `image`    | Proprietà lette da Atlas VTT                          |
 
-L'elenco completo è `RISERVATE` in `src/cuore/modello.ts`.
+L'elenco completo è `RISERVATE` in `src/cuore/modello/chiavi.ts`.
 
 ### Stabilità dei nomi
 
@@ -109,6 +109,14 @@ profili:
 
 ## Migrazioni
 
-`cuore/migrazioni.ts` contiene i passaggi tra le versioni del modello. Per rinominare un campo si aggiunge un passaggio in coda. All'avvio il plugin aggiorna le note e conserva una copia delle precedenti in `_gdr/copie/`, in formato `.txt`.
+`cuore/migrazioni.ts` contiene i passaggi tra le versioni del modello. All'avvio il plugin aggiorna le note e conserva una copia di quelle modificate in `_gdr/copie/`, in formato `.txt`. I campi dei moduli di gioco non sono interessati.
+
+Per rinominare un campo:
+
+1. aggiungere una voce a `CAMPI`, che associa il nome precedente a quello attuale per tipo di nota;
+2. aggiungere un passaggio in coda a `PASSI`;
+3. eliminare la riga corrispondente da `test/contratto.json` ed eseguire `npm run contract` e `npm run generate:types`.
+
+`CAMPI` è applicato anche a `_gdr/tipi.yaml`, ai filtri salvati, ai blocchi `gdr-elenco` e alle avventure importate, che possono continuare a usare i nomi precedenti.
 
 I collegamenti contenuti in campi di testo e blocchi sono aggiornati da `servizi/manutenzione.ts`. Le viste di `Tutto il mondo.base` sono rigenerate dal modello finché l'utente non le modifica.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { aspetto, FOGLI, foglio, paginaFoglio, titolato } from "../src/cuore/foglio";
 import { leggiModello } from "../src/cuore/modello";
-import { aspetto, foglio, FOGLI, paginaFoglio, titolato } from "../src/cuore/foglio";
 import { BASE } from "../src/cuore/modello-base";
 
 const base = { aspetto: "lettera" as const, testo: "Ciao **tu**", immagine: "", stemma: "" };

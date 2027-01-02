@@ -63,7 +63,7 @@ export class Invia {
     try {
       png = await fai();
     } catch (e) {
-      console.error("GDR Nucleo", e);
+      console.error("GDR", e);
       return void new Notice("Impossibile preparare l'immagine su questo dispositivo.");
     }
     const file = new File([png], `${nomeFile(nome)}.png`, { type: "image/png" });

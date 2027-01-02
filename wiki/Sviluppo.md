@@ -11,25 +11,26 @@ npm run check
 
 ## Comandi
 
-| Comando                  | Descrizione                                                  |
-| ------------------------ | ------------------------------------------------------------ |
-| `npm run format`         | Formatta il codice con Prettier                              |
-| `npm run lint`           | Applica le regole ESLint del catalogo dei plugin di Obsidian |
-| `npm run typecheck`      | Controlla i tipi TypeScript                                  |
-| `npm run generate:types` | Rigenera `src/cuore/entita.ts` da `dati/modello/`            |
-| `npm run contract`       | Aggiunge a `test/contratto.json` i nomi nuovi del modello    |
-| `npm test`               | Esegue i test di `src/cuore`, senza Obsidian                 |
-| `npm run test:e2e`       | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`)     |
-| `npm run generate:srd`   | Genera il catalogo dell'SRD da `contenuti/srd`               |
-| `npm run build`          | Compila plugin e vault in `dist/vault`                       |
-| `npm run docs:images`    | Rigenera le immagini di `wiki/immagini` in Obsidian          |
-| `npm run package`        | Prepara i file di un rilascio in `dist/rilascio`             |
+| Comando                  | Descrizione                                               |
+| ------------------------ | --------------------------------------------------------- |
+| `npm run format`         | Formatta il codice con Prettier                           |
+| `npm run lint`           | Applica le regole ESLint a plugin, strumenti e prove      |
+| `npm run typecheck`      | Controlla i tipi TypeScript                               |
+| `npm run generate:types` | Rigenera `src/cuore/entita.ts` da `dati/modello/`         |
+| `npm run contract`       | Aggiunge a `test/contratto.json` i nomi nuovi del modello |
+| `npm test`               | Esegue i test di `src/cuore`, senza Obsidian              |
+| `npm run test:e2e`       | Esegue i test end-to-end in Obsidian (Linux, `xvfb-run`)  |
+| `npm run generate:srd`   | Genera il catalogo dell'SRD da `contenuti/srd`            |
+| `npm run build`          | Compila plugin e vault in `dist/vault`                    |
+| `npm run docs:images`    | Rigenera le immagini di `wiki/immagini` in Obsidian       |
+| `npm run package`        | Prepara i file di un rilascio in `dist/rilascio`          |
 
 ## Struttura del repository
 
 ```
 src/
   main.tsx        punto di ingresso del plugin
+  comandi.ts      comandi; eventi.ts ed impostazioni.ts per eventi e impostazioni
   cuore/          logica indipendente da Obsidian, coperta dai test
   servizi/        integrazione con Obsidian; le note si modificano tramite note.ts
   viste/          componenti Preact; blocchi.tsx associa i blocchi gdr-… ai componenti
@@ -44,8 +45,8 @@ dati/
   moduli/         regolamenti inclusi: D&D 5.5e e Cairn
   pacchetti/      tipi di nota facoltativi
 contenuti/        SRD 5.2.1 in italiano, una voce per file
-strumenti/        script di compilazione, conversione dell'SRD e rilascio
-prove/            test end-to-end
+strumenti/        script di compilazione, conversione dell'SRD, immagini e rilascio
+prove/            test end-to-end; percorsi/ contiene i flussi d'uso, un file per area
 test/             test unitari
 vault/            file iniziali del vault
 wiki/             documentazione
@@ -77,4 +78,6 @@ Le pagine di questo wiki si trovano nella cartella [`wiki`](https://github.com/n
 - Codice, commenti e documentazione sono in italiano; i comandi npm seguono i nomi convenzionali in inglese.
 - Ogni modulo inizia con un commento `@file` che ne descrive la responsabilità.
 - `src/cuore/` non dipende da Obsidian né dagli altri livelli; `src/servizi/` non dipende dalle viste. Un test verifica queste dipendenze.
+- I componenti Preact sono suddivisi per responsabilità; i calcoli stanno in `cuore/` o in un servizio, non nelle viste.
+- Una funzione con più parametri dello stesso tipo riceve un oggetto.
 - La formattazione è affidata a Prettier e le impostazioni dell'editor a `.editorconfig`.

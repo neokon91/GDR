@@ -5,15 +5,15 @@ import {
   dalBanco,
   leggiMerce,
   leggiPrezzo,
-  ritocca,
   rifornisci,
   rischioFurto,
+  ritocca,
   scriviMerce,
   siConsuma,
   type Merce,
 } from "../cuore/bottega";
-import type { Somma } from "../cuore/cassa";
 import { quantiNe } from "../cuore/bottino";
+import type { Somma } from "../cuore/cassa";
 import { piano } from "../cuore/catalogo";
 import { SENZA_REGOLE, type Bottega } from "../cuore/regole";
 import { lista, numero, testo } from "../cuore/valori";

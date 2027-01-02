@@ -17,7 +17,7 @@ generi:
 scheda:
   colore: purple
   immagine: stemma
-  riga: [stato, portata, membri, popolazione, verso_di_voi]
+  riga: [stato, portata, membri, popolazione, atteggiamento]
   legami: [-guida, ha_sede_in, fa_parte_di]
   citazione: motto
   forte: [obiettivo, conseguenza]
@@ -29,9 +29,9 @@ voce:
     obiettivo: Che cosa vuole ottenere?
     metodi: Come se lo procura?
     struttura: Chi decide, e chi obbedisce?
-    volto: Chi incontra per primo un estraneo?
+    immagine_pubblica: Chi incontra per primo un estraneo?
     dicerie: Che cosa si dice di loro in giro?
-    verita: Che cosa non vogliono far sapere?
+    retroscena: Che cosa non vogliono far sapere?
   aggiungi:
     Chi la guida: { tipo: personaggio, relazione: -guida }
     Un membro: { tipo: personaggio, relazione: -fa_parte_di }
@@ -46,7 +46,7 @@ linguette:
   Rapporti: [Rapporti, reputazione, Conflitti]
   Trama: [Storia, Nella campagna]
 sezioni:
-  Identità: [stato, clandestina, portata, motto, simbolo, riconoscimento, volto, appartiene_a]
+  Identità: [stato, clandestina, portata, motto, simbolo, riconoscimento, immagine_pubblica, appartiene_a]
   Scopi: [obiettivo, progetti, metodi, conseguenza, colpo, domande, cerca]
   Organizzazione:
     [
@@ -63,7 +63,8 @@ sezioni:
       fa_parte_di,
       -fa_parte_di,
     ]
-  Dottrina: [credo, voto, fedeli, iniziati, riti, tabu, sanzioni, proibito, limite, leggi, venera, emana, -vale_in]
+  Dottrina:
+    [credo, voto, promessa_ai_fedeli, iniziati, riti, tabu, sanzioni, proibito, limite, leggi, venera, emana, -vale_in]
   Risorse:
     [
       economia,
@@ -71,7 +72,7 @@ sezioni:
       monopolio,
       esterni,
       mezzi,
-      manca,
+      carenze,
       protezioni,
       possiede,
       finanzia,
@@ -82,7 +83,7 @@ sezioni:
       usa,
     ]
   Territorio: [ha_sede_in, si_trova_in, territorio, controlla, rivendica]
-  Rapporti: [verso_di_voi, offre, chiede, alleato_di, serve, -serve, deve_a, -deve_a]
+  Rapporti: [atteggiamento, offerta, richiesta, alleato_di, serve, -serve, deve_a, -deve_a]
   Conflitti: [avversari, nemico_di, caccia, ha_tradito, -ha_tradito, ritorsioni, tattica, morale, divisione, debolezza]
   Storia: [inizio, fine, origine, dicerie, -ha_creato, -racconta_di]
   Nella campagna:
@@ -90,9 +91,9 @@ sezioni:
       -rapporti,
       conosce,
       -riguarda,
-      gancio,
-      sapere,
-      verita,
+      aggancio,
+      conoscenze,
+      retroscena,
       -affidata_da,
       -contro,
       -coinvolge,
@@ -209,7 +210,7 @@ campi:
   fine: { etichetta: Scioglimento }
   in_breve: { base: true }
   clandestina: {}
-  obiettivo: { base: true, segreto: true }
+  obiettivo: { base: true }
   metodi: { base: true }
   struttura: { base: true }
   progetti: {}
@@ -235,20 +236,20 @@ campi:
   origine: { aiuto: "Fondatore, anno, circostanze" }
   morale: { per: [esercito, banda] }
   tattica: { per: [esercito, banda, ordine] }
-  offre: { aiuto: "Vantaggi per i membri e gli alleati" }
-  chiede: {}
+  offerta: { aiuto: "Vantaggi per i membri e gli alleati" }
+  richiesta: {}
   mezzi: {}
   debolezza: {}
-  verso_di_voi: {}
+  atteggiamento: {}
   conseguenza: {}
   dicerie: {}
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}
   gradi: { per: [gilda, ordine, culto, accademia, esercito, banda], base: [ordine, esercito, culto] }
   divisione: {}
   riconoscimento: {}
-  volto: {}
+  immagine_pubblica: {}
   pretendenti: { per: [regno, famiglia] }
   leggi: { per: [regno] }
   matrimoni: { per: [famiglia, regno], base: [famiglia] }
@@ -256,11 +257,11 @@ campi:
   esterni: { per: [gilda] }
   voto: { per: [ordine] }
   sanzioni: { per: [ordine, culto, accademia, gilda] }
-  fedeli: { per: [culto], base: true }
+  promessa_ai_fedeli: { per: [culto], base: true }
   iniziati: { per: [culto, accademia] }
   proibito: { per: [accademia], base: true }
   schieramento: { per: [esercito], base: true }
-  manca: { per: [esercito], base: true, segreto: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
+  carenze: { per: [esercito], base: true, segreto: true, aiuto: "Es. rifornimenti, paghe, ufficiali" }
   territorio: { per: [banda, movimento], base: [banda] }
   colpo: { per: [banda] }
   protezioni: { per: [banda] }

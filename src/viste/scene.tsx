@@ -1,8 +1,8 @@
 /** @file Editor dei dettagli di una scena. */
 import type { JSX } from "preact";
-import { CAMPI, dettagli, diScena, orfani, type CampoScena, type Dettaglio } from "../cuore/scene";
 import { leggiRighe } from "../cuore/meccaniche";
 import { destinazione, senzaLink } from "../cuore/modello";
+import { CAMPI, dettagli, diScena, orfani, type CampoScena, type Dettaglio } from "../cuore/scene";
 import { senzaIndizi, senzaNota } from "../cuore/trama";
 import type { Dati } from "../cuore/valori";
 import type Nucleo from "../main";

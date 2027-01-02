@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { tira } from "../src/cuore/dadi";
 import { rendi, rendiCompleto } from "../src/cuore/modelli";
 import { leggiModulo } from "../src/cuore/modello";
-import { scriviStatblock } from "../src/cuore/statblock";
 import { BOZZA, chiaveDi, scriviGioco, type BozzaGioco } from "../src/cuore/nuovo-gioco";
+import { scriviStatblock } from "../src/cuore/statblock";
 
 const fai = (b: Partial<BozzaGioco>, presi: string[] = []) => {
   const guai: string[] = [],

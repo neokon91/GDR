@@ -3,8 +3,8 @@
  * le modifiche manuali alle note hanno la precedenza.
  */
 import { Notice, Platform, TFile } from "obsidian";
-import { colora } from "../cuore/azgaar/disegno";
 import { MARE } from "../cuore/azgaar/celle";
+import { colora } from "../cuore/azgaar/disegno";
 import { eMap, leggiMappa, type Mappa } from "../cuore/azgaar/mappa";
 import { nascite, nomiUnici, type Nascita, type Scelte } from "../cuore/azgaar/nascite";
 import { esc, pagine, ritocca, type Ritocco } from "../cuore/azgaar/ritorno";
@@ -414,15 +414,9 @@ export class Azgaar {
   }
 
   // --- Plugin di Azgaar per Obsidian ---
-  private get app() {
-    return this.p.app as unknown as {
-      plugins?: { enabledPlugins?: Set<string> };
-      commands: { executeCommandById(id: string): boolean };
-    };
-  }
   /** Indica se il plugin di Azgaar è attivo. */
   get affiancabile(): boolean {
-    return Platform.isDesktop && !!this.app.plugins?.enabledPlugins?.has(PLUGIN);
+    return Platform.isDesktop && !!this.p.app.plugins?.enabledPlugins?.has(PLUGIN);
   }
   /** Scrive nelle note le proprietà con cui il plugin di Azgaar le associa agli elementi della mappa. */
   async collega(): Promise<void> {
@@ -463,7 +457,7 @@ export class Azgaar {
     }
     if (!this.registro?.numero) return "Il plugin di Azgaar apre soltanto i file .map.";
     await this.collega();
-    this.app.commands.executeCommandById(`${PLUGIN}:open-map`);
+    this.p.app.commands?.executeCommandById(`${PLUGIN}:open-map`);
     return null;
   }
 
@@ -500,7 +494,10 @@ export class Azgaar {
     for (const [id, n] of this.note()) {
       if (await this.intatta(n, r.cose[id])) {
         const stemma = n.fm.stemma ? p.note.risolvi(n.fm.immagine, n.file.path) : null;
-        await p.app.fileManager.trashFile(n.file);
+        if (!(await p.app.fileManager.trashFile(n.file))) {
+          rimaste.push(n.nome);
+          continue;
+        }
         if (stemma?.extension === "svg") await p.app.fileManager.trashFile(stemma);
         tolte++;
       } else {
@@ -522,9 +519,8 @@ export class Azgaar {
   }
   /** Esporta il file sul dispositivo, per aprirlo in Azgaar. */
   mostraFile() {
-    const f = this.file(),
-      app = this.p.app as unknown as { showInFolder?: (path: string) => void };
-    if (f && Platform.isDesktop) app.showInFolder?.(f.path);
+    const f = this.file();
+    if (f && Platform.isDesktop) this.p.app.showInFolder?.(f.path);
   }
 
   /** Distanza a piedi tra due luoghi, con la correzione per il percorso stradale. */

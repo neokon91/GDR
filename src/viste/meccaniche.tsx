@@ -1,7 +1,8 @@
 /** @file Pannelli delle meccaniche opzionali. */
-import type { ChiaveCampo } from "../cuore/entita";
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import { conMigliaia, leggiMovimento } from "../cuore/cassa";
+import type { ChiaveCampo } from "../cuore/entita";
 import {
   caselle,
   conclude,
@@ -22,25 +23,24 @@ import {
 } from "../cuore/meccaniche";
 import { cheCose, riguarda, type Campo, type Tipo } from "../cuore/modello";
 import { lista, numero, testo, type Dati } from "../cuore/valori";
-import { conMigliaia, leggiMovimento } from "../cuore/cassa";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Schema } from "./schema";
+import { RegoleAlTavolo, Tracce } from "./aggiunte";
 import { PannelloAvventura } from "./avventura";
-import { CampoNota } from "./campo";
 import { BancoVendita } from "./bottega";
 import { Spartisci } from "./bottino";
-import { RegoleAlTavolo, Tracce } from "./aggiunte";
+import { PannelloCampagna } from "./campagna";
+import { CampoNota } from "./campo";
+import { Cariche } from "./cariche";
 import { CassaDelGruppo } from "./cassa";
+import { Icona, LinkNota, prontoDentro, Segreto } from "./comuni";
 import { Conseguenze } from "./conseguenze";
 import { Diramazioni } from "./diramazioni";
-import { Cariche } from "./cariche";
 import { Famiglia } from "./famiglia";
 import { Carattere, PannelloTrattativa, Pensa, Reputazione } from "./incontro";
-import { PannelloCampagna } from "./campagna";
-import { Icona, LinkNota, prontoDentro, Segreto } from "./comuni";
 import { Percorso } from "./percorso";
 import { Righe } from "./righe";
+import { Schema } from "./schema";
 
 type Props = { p: Nucleo; nota: Nota; tipo: Tipo };
 const segno = (n: number) => (n > 0 ? `+${n}` : n < 0 ? String(n) : "");
@@ -139,7 +139,7 @@ function Incontro(props: Props) {
   if (!saldezza) return null;
   return (
     <Pannello titolo="Incontro">
-      {!testo(nota.fm.verso_di_voi) && <Pensa p={p} nota={nota} />}
+      {!testo(nota.fm.atteggiamento) && <Pensa p={p} nota={nota} />}
       <div class="gdr-riga">
         <TiriIncontro p={p} nota={nota} />
         <label class="gdr-riga gdr-corto">

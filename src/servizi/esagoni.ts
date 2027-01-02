@@ -1,7 +1,8 @@
 /** @file Gestione delle mappe a esagoni: spostamento del gruppo, contenuto delle caselle e versione per i giocatori. */
 import { Notice, type TFile } from "obsidian";
-import { bloccoSano } from "../cuore/blocchi";
 import { ritaglia } from "../cuore/azgaar/esagoni";
+import { bloccoSano } from "../cuore/blocchi";
+import type { Data } from "../cuore/calendario";
 import {
   angoli,
   cE,
@@ -27,12 +28,11 @@ import {
 } from "../cuore/esagoni";
 import { aggiungi, fiumi, intera, senza, strade, viaggio } from "../cuore/percorsi";
 import { iconaDi } from "../cuore/segnaposti";
-import type { Data } from "../cuore/calendario";
 import { perNome, testo } from "../cuore/valori";
-import { ScegliNota, eVoce } from "../finestre/scegli";
+import { eVoce, ScegliNota } from "../finestre/scegli";
 import type Nucleo from "../main";
-import { disegnaPng } from "./invia";
 import type { Nota } from "./indice";
+import { disegnaPng } from "./invia";
 
 /** Strumenti di disegno: fiume, strada, gomma. */
 export type Linea = "fiumi" | "vie" | "gomma";

@@ -13,8 +13,8 @@ insediamento:
     governo: "{governo}"
     tensione: "{tensione}"
     economia: "{vive}"
-    usanza: "{usanza}"
-    manca: "{manca}"
+    usanze: "{usanza}"
+    carenze: "{manca}"
     dicerie: "*"
   colonne:
     nome:
@@ -112,7 +112,7 @@ quartiere:
     atmosfera: "{atmosfera}"
     servizi: "{servizi}"
     tensione: "{tensione}"
-    evitare: "{evitare}"
+    persone_pericolose: "{evitare}"
     di_notte: "{notte}"
   colonne:
     nome:
@@ -262,9 +262,9 @@ dungeon:
     minaccia: "{minaccia}"
     reazione: "{reazione}"
     bottino: "{bottino}"
-    fuga: "{fuga}"
+    uscita_segreta: "{fuga}"
     livelli: "{livelli}"
-    verita: "{verita}"
+    retroscena: "{verita}"
   colonne:
     che:
       [
@@ -371,7 +371,7 @@ stanza:
     atmosfera: "{sensi}"
     minaccia: "{minaccia}"
     bottino: "{bottino}"
-    verita: "{nascosto}"
+    retroscena: "{nascosto}"
   colonne:
     che:
       [
@@ -438,12 +438,12 @@ rovina:
   genere: rovina
   titolo: "{che}"
   campi:
-    era: "{era}"
-    caduta: "{caduta}"
-    resta: "{resta}"
+    funzione_originaria: "{era}"
+    causa_rovina: "{caduta}"
+    resti: "{resta}"
     occupanti: "{occupanti}"
     minaccia: "{minaccia}"
-    verita: "{verita}"
+    retroscena: "{verita}"
   colonne:
     che:
       [
@@ -509,7 +509,7 @@ natura:
   campi:
     atmosfera: "{atmosfera}"
     regole: "{regole}"
-    offre: "{offre}"
+    offerta: "{offre}"
     indole: "{indole}"
     minaccia: "{minaccia}"
     tabu: "{tabu}"

@@ -1,5 +1,4 @@
 /** @file Reazione, atteggiamento e trattativa con un personaggio. */
-import { FinestraCarattere } from "../finestre/creazione";
 import { useState } from "preact/hooks";
 import { farebbe } from "../cuore/assi";
 import { senzaLink } from "../cuore/modello";
@@ -7,6 +6,7 @@ import { SCALA } from "../cuore/reputazione";
 import { influenza } from "../cuore/sfida";
 import { argomenta, comincia, esito, finita, type Argomento, type Trattativa } from "../cuore/trattativa";
 import { lista, numero, testo } from "../cuore/valori";
+import { FinestraCarattere } from "../finestre/carattere";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import type { Proposta } from "../servizi/reputazione";
@@ -48,7 +48,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
     [perche, setPerche] = useState(""),
     [onde, setOnde] = useState<Proposta[]>([]);
   if (nota.tipo === "luogo" && !["regione", "insediamento", "quartiere"].includes(testo(nota.fm.genere))) return null;
-  const suo = testo(nota.fm.verso_di_voi) || "neutrale",
+  const suo = testo(nota.fm.atteggiamento) || "neutrale",
     i = SCALA.indexOf(suo as (typeof SCALA)[number]),
     storia = passato(p, nota).reverse();
   const conferma = () => {
@@ -64,7 +64,7 @@ export function Reputazione({ p, nota }: { p: Nucleo; nota: Nota }) {
         Reputazione del gruppo <Segreto />
       </h3>
       <Pensa p={p} nota={nota} />
-      {!testo(nota.fm.verso_di_voi) && !p.reputazione.di(nota).valore && (
+      {!testo(nota.fm.atteggiamento) && !p.reputazione.di(nota).valore && (
         <p class="gdr-piano">Nessuna reputazione: i membri non conoscono il gruppo.</p>
       )}
       <div class="gdr-riga">
@@ -177,13 +177,13 @@ export function Carattere({ p, nota }: { p: Nucleo; nota: Nota }) {
 
 const aperte = new Map<string, Trattativa>();
 const DICE = [
-  ["convince", "Si convince con"],
-  ["irrita", "Si irrita con"],
-  ["vuole", "Vuole"],
-  ["teme", "Teme"],
+  ["argomenti_efficaci", "Si convince con"],
+  ["motivi_irritazione", "Si irrita con"],
+  ["obiettivo", "Vuole"],
+  ["paura", "Teme"],
   ["limite", "Non farà mai"],
-  ["offre", "Può dare"],
-  ["chiede", "Chiede"],
+  ["offerta", "Può dare"],
+  ["richiesta", "Chiede"],
 ] as const;
 const Pallini = ({ nome, n }: { nome: string; n: number }) => (
   <span class="gdr-pallini" role="img" aria-label={`${nome}: ${n} su 5`}>

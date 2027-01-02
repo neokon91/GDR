@@ -2,7 +2,7 @@
 import { useState } from "preact/hooks";
 import { stato, type Traccia } from "../cuore/aggiunte";
 import { aggiungi } from "../cuore/blocchi";
-import { numero, testo, lista, oggetto } from "../cuore/valori";
+import { lista, numero, oggetto, testo } from "../cuore/valori";
 import { FinestraRegola } from "../finestre/regola";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

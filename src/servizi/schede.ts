@@ -1,20 +1,20 @@
 /** @file Generazione delle schede da stampare. I campi riservati sono esclusi. */
 import { risorseDi } from "../cuore/attivita";
-import { MODIFICATO } from "../cuore/propri";
-import { Notice } from "obsidian";
+import { conSegno } from "../cuore/giocante";
 import { leggibile, nomeFile, senzaLink } from "../cuore/modello";
+import { MODIFICATO } from "../cuore/propri";
 import { paginaScheda, type Foglio } from "../cuore/scheda-stampa";
 import { testo } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
 import { suFoglio } from "./figure";
-import { conSegno } from "../cuore/giocante";
-import { cdDi, comeSiDice, magiaDi } from "./magia";
 import type { Nota } from "./indice";
+import { cdDi, comeSiDice, magiaDi } from "./magia";
+import { scriviPagina } from "./stampa";
 
 const CARTELLA = "Documenti",
-  DI_LUI = ["aspetto", "crede", "tiene", "passato"],
-  RISERVATI = ["modi", "teme", "contraddizione", "limite"],
+  DI_LUI = ["aspetto", "credenza", "legame_personale", "passato"],
+  RISERVATI = ["modi", "paura", "difetto", "limite"],
   DI_UN_OGGETTO = ["in_breve", "uso"];
 
 export class Schede {
@@ -96,12 +96,8 @@ export class Schede {
     };
   }
   async stampa(n: Nota, riservati = false) {
-    const { app, note, config } = this.p,
-      pagina = paginaScheda(await this.foglio(n, riservati), config.modulo);
-    await note.cartella(CARTELLA);
-    const path = `${CARTELLA}/${nomeFile(n.nome)}, scheda.html`;
-    await app.vault.adapter.write(path, pagina);
-    new Notice(`Scheda pronta per la stampa: «${path}», nella cartella del vault.`, 7000);
-    (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    const pagina = paginaScheda(await this.foglio(n, riservati), this.p.config.modulo),
+      path = `${CARTELLA}/${nomeFile(n.nome)}, scheda.html`;
+    await scriviPagina(this.p, path, pagina, `Scheda pronta per la stampa: «${path}», nella cartella del vault.`);
   }
 }

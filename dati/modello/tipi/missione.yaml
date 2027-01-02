@@ -5,7 +5,7 @@ nome: Missione
 icona: scroll-text
 cartella: Missioni
 famiglia: Al tavolo
-data: entro
+data: scadenza
 orologio: true
 nasce: { atlas-type: quest, campaign: "{{mondo}}", status: hidden, kind: side }
 generi:
@@ -18,7 +18,7 @@ generi:
   difesa: proteggere una posizione
 scheda:
   colore: yellow
-  riga: [status, kind, entro, durata]
+  riga: [status, kind, scadenza, durata]
   legami: [avventura, affidata_da, contro, si_trova_in]
   forte: [obiettivo, rewards, complicazione, minaccia]
   vista: [coinvolge, -porta_a]
@@ -37,19 +37,32 @@ linguette:
   Sviluppi: [Ostacoli, Conclusione]
   Trama: [Nella campagna, diramazioni, schema]
 sezioni:
-  Incarico: [avventura, affidata_da, obiettivo, status, kind, entro, durata, rewards]
+  Incarico: [avventura, affidata_da, obiettivo, status, kind, scadenza, durata, rewards]
   Svolgimento: [scene, rivelazioni, aperto, si_trova_in, tappe, segni, difese, coinvolge]
   Ostacoli: [contro, minaccia, complicazione, sospetti, concorrenti]
   Conclusione: [successo, riesce, conseguenza, fallisce, esito, causa]
   Nella campagna:
-    [campagna, -riesce, -fallisce, -riguarda, domande, gancio, verita, -causa, -finanzia, -porta_a, legato_a, -in_gioco]
+    [
+      campagna,
+      -riesce,
+      -fallisce,
+      -riguarda,
+      domande,
+      aggancio,
+      retroscena,
+      -causa,
+      -finanzia,
+      -porta_a,
+      legato_a,
+      -in_gioco,
+    ]
 assi:
   difficolta: {}
   urgenza: {}
   giustizia: {}
   approccio: {}
 campi:
-  obiettivo: { base: true, aiuto: "Es. riportare il guardiano al faro" }
+  obiettivo: { base: true, segreto: false, aiuto: "Es. riportare il guardiano al faro" }
   status: {}
   kind: {}
   avanzamento: {}
@@ -58,13 +71,13 @@ campi:
   scene: {}
   rivelazioni: { per: [-aperto], base: [indagine] }
   domande: {}
-  entro: { base: true }
+  scadenza: { base: true }
   rewards: { base: true }
   complicazione: { base: true }
-  gancio: {}
+  aggancio: {}
   minaccia: { per: [recupero, scorta, caccia, esplorazione, difesa], base: true }
   durata: { per: [scorta, esplorazione], aiuto: "Es. quattro giorni di viaggio" }
-  verita: { per: [indagine, -aperto], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
+  retroscena: { per: [indagine, -aperto], base: true, aiuto: "Colpevole, metodo, movente", etichetta: Soluzione }
   successo: {}
   conseguenza: { etichetta: In caso di fallimento, aiuto: "Es. la lanterna passa ai contrabbandieri" }
   esito: {}

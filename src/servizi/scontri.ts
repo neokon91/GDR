@@ -1,7 +1,7 @@
 /** @file Preparazione degli scontri e trasferimento ad Atlas VTT. */
-import type { IdTipo } from "../cuore/entita";
 import { aggiungi, bloccoSano } from "../cuore/blocchi";
-import { alPlurale, piano, type Voce, simili } from "../cuore/catalogo";
+import { alPlurale, piano, simili, type Voce } from "../cuore/catalogo";
+import type { IdTipo } from "../cuore/entita";
 import { nomeFile } from "../cuore/modello";
 import { SENZA_REGOLE } from "../cuore/regole";
 import { combattenti, leggiQuanti, type Combattente } from "../cuore/scontro";

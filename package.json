@@ -1,6 +1,6 @@
 {
   "name": "gdr",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "private": true,
   "type": "module",
   "description": "Vault Obsidian in italiano per worldbuilding e campagne di gioco di ruolo.",
@@ -13,7 +13,7 @@
     "format:check": "prettier --check --log-level warn .",
     "generate:srd": "node strumenti/contenuti.mjs",
     "generate:types": "node strumenti/entita.mjs",
-    "lint": "eslint --quiet src",
+    "lint": "eslint --max-warnings 0 .",
     "package": "node strumenti/rilascio.mjs",
     "test": "node strumenti/prova.mjs",
     "test:e2e": "node --test --test-concurrency=1 prove/percorsi.mjs prove/aggiornamento.mjs",
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.13",
+    "@eslint/js": "^9.39.5",
     "@types/delaunator": "^5.0.3",
     "@types/node": "^22.0.0",
     "delaunator": "^5.1.0",

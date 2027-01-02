@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leggiTutti } from "./aiuti";
 import { genera, ritira } from "../src/cuore/generatori";
+import { leggiTutti } from "./aiuti";
 
 const tutti = leggiTutti().filter((g) => g.nome);
 test("ritirare un pezzo cambia quello e lascia il resto", () => {

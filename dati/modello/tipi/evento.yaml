@@ -12,19 +12,19 @@ generi:
   ricorrenza: festa o evento periodico
 scheda:
   colore: orange
-  riga: [quando, stato, portata, durata, ritorno]
+  riga: [quando, stato, portata, durata, frequenza]
   legami: [si_trova_in, -causa]
-  forte: [perche, mossa, conseguenza]
+  forte: [causa_reale, prossima_mossa, conseguenza]
   verso: true
   vista: [coinvolge]
 voce:
   domande:
     in_breve: "In una frase, che cosa succede?"
-    perche: "Perché è cominciato?"
+    causa_reale: "Perché è cominciato?"
     conseguenza: "Che cosa cambia per chi c'era?"
-    resta: "Che cosa ne resta?"
+    resti: "Che cosa ne resta?"
     dicerie: "Che cosa se ne dice in giro?"
-    verita: "Che cosa non si è mai saputo?"
+    retroscena: "Che cosa non si è mai saputo?"
   aggiungi:
     "Dove": { tipo: luogo, relazione: si_trova_in }
     "Chi c'era": { tipo: personaggio, relazione: coinvolge }
@@ -36,13 +36,25 @@ linguette:
   Conseguenze: [Cause, Conseguenze, effetti]
   Trama: [Nella campagna]
 sezioni:
-  Tempo e luogo: [quando, stato, portata, durata, ritorno, si_trova_in, accade_in]
-  Forze in campo: [parti, posta, bersaglio, coinvolge, -finanzia]
-  Cause: [perche, origine, -causa]
-  Svolgimento: [segni, attivita, riti, testimoni, mossa]
-  Conseguenze: [conseguenza, danni, rimedio, esito, resta, causa]
+  Tempo e luogo: [quando, stato, portata, durata, frequenza, si_trova_in, accade_in]
+  Forze in campo: [parti, posta_in_gioco, bersaglio, coinvolge, -finanzia]
+  Cause: [causa_reale, origine, -causa]
+  Svolgimento: [segni, attivita, riti, testimoni, prossima_mossa]
+  Conseguenze: [conseguenza, danni, rimedio, esito, resti, causa]
   Nella campagna:
-    [domande, -riguarda, scoperta, dicerie, gancio, sapere, verita, -porta_a, -racconta_di, legato_a, -in_gioco]
+    [
+      domande,
+      -riguarda,
+      scoperta,
+      dicerie,
+      aggancio,
+      conoscenze,
+      retroscena,
+      -porta_a,
+      -racconta_di,
+      legato_a,
+      -in_gioco,
+    ]
 assi:
   gravita:
     generi:
@@ -50,17 +62,15 @@ assi:
       calamità: [un allarme, danni lievi, un raccolto perduto, città colpite, popolazioni decimate]
       intrigo: [una ripicca, un favore comprato, una nomina pilotata, un colpo di stato, la fine di un regno]
       ricorrenza:
-        {
-          poli: [Trascurabile, Sentita],
-          gradi:
-            [
-              quasi nessuno la osserva,
-              festa di famiglia,
-              si ferma il lavoro,
-              si ferma la città,
-              ogni volta cambia qualcosa,
-            ],
-        }
+        poli: [Trascurabile, Sentita]
+        gradi:
+          [
+            quasi nessuno la osserva,
+            festa di famiglia,
+            si ferma il lavoro,
+            si ferma la città,
+            ogni volta cambia qualcosa,
+          ]
   notorieta: {}
   irreversibile: { per: [fatto, conflitto, calamità, intrigo] }
   # Asse non applicabile a intrighi e festività.
@@ -71,21 +81,21 @@ campi:
   stato: { base: true, opzioni: [annunciato, in corso, concluso, sventato] }
   domande: {}
   portata: {}
-  posta: { per: [conflitto], base: true }
+  posta_in_gioco: { per: [conflitto], base: true }
   segni: { per: [calamità, intrigo], base: true }
   rimedio: { per: [calamità, intrigo], base: true }
-  ritorno: { per: [ricorrenza], base: true }
+  frequenza: { per: [ricorrenza], base: true }
   riti: { per: [ricorrenza] }
   durata: {}
-  perche: {}
-  mossa: {}
+  causa_reale: {}
+  prossima_mossa: {}
   conseguenza: { base: true, etichetta: Cambiamenti, aiuto: "Effetti immediati e successivi" }
   esito: {}
-  resta: {}
+  resti: {}
   dicerie: {}
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}
   testimoni: { per: [fatto], base: true }
   parti: { per: [conflitto], base: true }
   danni: { per: [conflitto, calamità] }

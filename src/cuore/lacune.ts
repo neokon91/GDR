@@ -30,7 +30,7 @@ const REGOLE: Regola[] = [
   ["Orologi senza prossimo passo", (n) => !!n.orologio && inCorso(n.orologio) && !prossimo(n.orologio, n.fm)],
   [
     "Antagonisti senza piano",
-    (n) => n.tipo === "personaggio" && genere(n) === "antagonista" && !pieno(n.fm.piano) && !pieno(n.fm.mossa),
+    (n) => n.tipo === "personaggio" && genere(n) === "antagonista" && !pieno(n.fm.piano) && !pieno(n.fm.prossima_mossa),
   ],
   ["Fazioni senza obiettivo", (n) => n.tipo === "fazione" && !pieno(n.fm.obiettivo)],
   [

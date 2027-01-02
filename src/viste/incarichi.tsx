@@ -77,10 +77,10 @@ export function Incarichi(props: {
         <div key={n.file.path} class="gdr-fila">
           <div class="gdr-riga">
             <LinkNota p={p} nota={n} da={path} />
-            {n.fm.status === "active" && p.tempo.riconosce(testo(n.fm.entro)) && (
+            {n.fm.status === "active" && p.tempo.riconosce(testo(n.fm.scadenza)) && (
               <span>
-                <small>{p.tempo.passata(testo(n.fm.entro)) ? "scaduta" : "scade"}</small>{" "}
-                <Quando p={p} data={testo(n.fm.entro)} />
+                <small>{p.tempo.passata(testo(n.fm.scadenza)) ? "scaduta" : "scade"}</small>{" "}
+                <Quando p={p} data={testo(n.fm.scadenza)} />
               </span>
             )}
             <StatoMissione p={p} nota={n} annota={annota} />

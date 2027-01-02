@@ -5,16 +5,16 @@ famiglia: Al tavolo
 scheda:
   colore: orange
   riga: [stato, oggi]
-  forte: [gruppo, gancio]
+  forte: [ruolo_gruppo, aggancio]
   vista: [-campagna]
 voce:
   domande:
     in_breve: "In una frase, di che cosa parla?"
-    gruppo: "Che cosa tiene insieme il gruppo?"
-    gancio: "Dove e come comincia?"
-    cambia: "Che cosa succede se nessuno interviene?"
-    fuori: "Di che cosa al tavolo non si parla mai?"
-    verita: "Che cosa scopriranno solo alla fine?"
+    ruolo_gruppo: "Che cosa tiene insieme il gruppo?"
+    aggancio: "Dove e come comincia?"
+    crisi_in_corso: "Che cosa succede se nessuno interviene?"
+    argomenti_esclusi: "Di che cosa al tavolo non si parla mai?"
+    retroscena: "Che cosa scopriranno solo alla fine?"
   aggiungi:
     "Un personaggio giocante": { tipo: personaggio, relazione: -campagna, genere: giocante }
     "Una missione": { tipo: missione, relazione: -campagna }
@@ -23,9 +23,9 @@ linguette:
   Storia: [Storia, diramazioni]
   Al tavolo: [Gruppo, Sicurezza al tavolo, assi]
 sezioni:
-  Gruppo: [stato, oggi, gruppo, -campagna, rapporti]
-  Storia: [gancio, cambia, domande, verita, -riguarda, legato_a]
-  Sicurezza al tavolo: [fuori, velati]
+  Gruppo: [stato, oggi, ruolo_gruppo, -campagna, rapporti]
+  Storia: [aggancio, crisi_in_corso, domande, retroscena, -riguarda, legato_a]
+  Sicurezza al tavolo: [argomenti_esclusi, argomenti_fuori_scena]
 assi:
   speranza: {}
   sfumature: {}
@@ -36,11 +36,11 @@ campi:
   in_breve: { base: true, etichetta: Premessa, aiuto: "La campagna in una riga" }
   stato: { opzioni: [in preparazione, in corso, in pausa, conclusa] }
   oggi: {}
-  gruppo: { base: true }
+  ruolo_gruppo: { base: true }
   cassa: {}
-  gancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
-  cambia: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
+  aggancio: { base: true, etichetta: Inizio della campagna, aiuto: "Situazione di partenza del gruppo" }
+  crisi_in_corso: { base: true, segreto: true, aiuto: "Che cosa succede se nessuno interviene" }
   domande: {}
-  verita: {}
-  fuori: {}
-  velati: {}
+  retroscena: {}
+  argomenti_esclusi: {}
+  argomenti_fuori_scena: {}

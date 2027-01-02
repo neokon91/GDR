@@ -1,10 +1,10 @@
 /** @file Elenco ordinato delle note di un tipo. */
 import { useEffect, useRef, useState } from "preact/hooks";
-import { piano } from "../cuore/catalogo";
 import { leggiData } from "../cuore/calendario";
+import { piano } from "../cuore/catalogo";
 import { nomeDa, senzaLink, type Tipo } from "../cuore/modello";
 import { albero, gruppi, type Ramo } from "../cuore/sfoglia";
-import { testo, perNome } from "../cuore/valori";
+import { perNome, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { LinkNota } from "./comuni";

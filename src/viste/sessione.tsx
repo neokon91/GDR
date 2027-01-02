@@ -1,18 +1,25 @@
 /** @file Vista della sessione nelle fasi «Prepara», «Gioca» e «Chiudi». */
 import { Platform } from "obsidian";
-import type { Document } from "yaml";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { ScenaInGioco } from "./scene";
+import type { Document } from "yaml";
 import { aggiungi, leggiBlocco } from "../cuore/blocchi";
 import { campoLibero, senzaLink } from "../cuore/modello";
 import { cheCose, nomiPropri } from "../cuore/nomi";
 import { riassumi, voci, type VoceSessione } from "../cuore/sessione";
 import { lista, oggetto, testo, type Dati } from "../cuore/valori";
+import { FinestraGiocatori } from "../finestre/giocatori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import type { Fase } from "../servizi/sessioni";
+import { GruppoInBreve, Regole } from "./a-portata";
+import { Bilancio, TracceDelGruppo } from "./aggiunte";
+import { ProveLunghe, TempoVero } from "./al-tavolo";
+import { Campi } from "./campi";
+import { CampoNota } from "./campo";
+import { LealtaCompagni } from "./compagni";
 import {
   Aggiungi,
+  AltreAzioni,
   BloccoRotto,
   BottoneAnnulla,
   ConLink,
@@ -23,28 +30,21 @@ import {
   Sezione,
   useMondo,
   useNome,
-  AltreAzioni,
   type AltraAzione,
 } from "./comuni";
 import { Elenco, Indizio } from "./elenco";
-import { CampoNota } from "./campo";
-import { useLink } from "./link";
-import { Campi } from "./campi";
-import { Salta } from "./salta";
-import { Bilancio, TracceDelGruppo } from "./aggiunte";
-import { ProveLunghe, TempoVero } from "./al-tavolo";
-import { InSospeso } from "./in-sospeso";
-import { FinestraGiocatori } from "../finestre/giocatori";
-import { GruppoInBreve, Regole } from "./a-portata";
-import { Incarichi } from "./incarichi";
-import { LealtaCompagni } from "./compagni";
-import { NelleSchede } from "./nelle-schede";
-import { SchermoDeiGiocatori } from "./platea";
 import { FraLeSessioni, Rapporti } from "./fra-le-sessioni";
-import { Linguette } from "./linguette";
-import { Minaccia } from "./orologio";
-import { Presenti } from "./presenti";
 import { Generatori } from "./generatori";
+import { InSospeso } from "./in-sospeso";
+import { Incarichi } from "./incarichi";
+import { Linguette } from "./linguette";
+import { useLink } from "./link";
+import { NelleSchede } from "./nelle-schede";
+import { Minaccia } from "./orologio";
+import { SchermoDeiGiocatori } from "./platea";
+import { Presenti } from "./presenti";
+import { Salta } from "./salta";
+import { ScenaInGioco } from "./scene";
 import { Sorti } from "./sorti";
 import { Svela } from "./svela";
 import { TabelleRapide } from "./tabelle-rapide";
@@ -452,7 +452,7 @@ export function Gioca(props: Props & { davanti?: Nota[] }) {
 function Limiti({ p }: { p: Nucleo }) {
   const n = p.campagne.attiva() ?? p.indice.mondo(),
     tipo = n && p.config.tipo(n.tipo);
-  const righe = ["fuori", "velati"].flatMap((k) => {
+  const righe = ["argomenti_esclusi", "argomenti_fuori_scena"].flatMap((k) => {
     const c = tipo?.campi.find((c) => c.chiave === k),
       cose = lista(n?.fm[k]).map(testo).filter(Boolean);
     return c && cose.length ? [`${c.etichetta}: ${cose.join(", ")}`] : [];

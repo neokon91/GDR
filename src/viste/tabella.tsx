@@ -1,9 +1,9 @@
 /** @file Editor e tiro di una tabella casuale. */
 import { useEffect, useRef, useState } from "preact/hooks";
-import type Nucleo from "../main";
 import { senzaLink } from "../cuore/modello";
 import { daElenco, leggiTabella, type RigaTabella } from "../cuore/tabelle";
 import { testo } from "../cuore/valori";
+import type Nucleo from "../main";
 import { CampoNota } from "./campo";
 import { Aggiungi, Icona, LinkNota, Md, useMondo } from "./comuni";
 import { Tieni } from "./generatori";
@@ -14,7 +14,7 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
   const righe = leggiTabella(corpo),
     ultimo = p.tabelle.esiti.get(path),
     nota = p.indice.nota(path),
-    esce = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "esce"),
+    esce = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "nota_da_creare"),
     dado = p.config.tipo("tabella")?.campi.find((c) => c.chiave === "dado"),
     posti = nota ? p.qui.verso(nota, "si_trova_in") : [];
   return (
@@ -46,7 +46,7 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
         <Tieni
           key={ultimo.numero + ultimo.testo}
           p={p}
-          tipo={p.config.tipo(testo(nota?.fm.esce))?.id ?? ""}
+          tipo={p.config.tipo(testo(nota?.fm.nota_da_creare))?.id ?? ""}
           nome=""
           campi={{ in_breve: senzaLink(ultimo.testo) }}
         />
@@ -83,7 +83,12 @@ export function Tabella({ p, path, corpo }: { p: Nucleo; path: string; corpo: st
       {nota && esce && (
         <div class="gdr-riga gdr-piano">
           <span>Conservando un risultato si crea</span>
-          <CampoNota p={p} campo={esce} valore={nota.fm.esce} scrivi={(v) => void p.note.scriviCampo(nota, esce, v)} />
+          <CampoNota
+            p={p}
+            campo={esce}
+            valore={nota.fm.nota_da_creare}
+            scrivi={(v) => void p.note.scriviCampo(nota, esce, v)}
+          />
           {dado && (
             <>
               <span>Dado</span>

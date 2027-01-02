@@ -61,7 +61,7 @@ export function proponi(fm: Dati, seme: string): Citta {
   const parole = JSON.stringify([
     fm.in_breve,
     fm.atmosfera,
-    fm.offre,
+    fm.offerta,
     fm.servizi,
     fm.economia,
     fm.difese,
@@ -99,7 +99,7 @@ export function daPosto(x: Place): Dati {
     numero: x.n,
     in_breve: x.detail,
     ...(x.keeper && { personale: x.keeper }),
-    gancio: x.hook,
+    aggancio: x.hook,
   };
 }
 export type { Place, Town };

@@ -1,5 +1,4 @@
 /** @file Elenchi predefiniti per generatori e suggerimenti. */
-import { parse } from "yaml";
 import LUOGHI from "../../dati/generatori/luoghi.yaml";
 import MONDO from "../../dati/generatori/mondo.yaml";
 import NOMI from "../../dati/generatori/nomi.yaml";
@@ -10,7 +9,7 @@ import { leggiGeneratori, type Generatore, type Spunti } from "../cuore/generato
 import { lista, oggetto, testo } from "../cuore/valori";
 
 export const PRONTI: Spunti = Object.fromEntries(
-  Object.entries(oggetto(parse(SPUNTI))).map(([t, x]) => [
+  Object.entries(SPUNTI).map(([t, x]) => [
     t,
     Object.fromEntries(Object.entries(oggetto(x)).map(([k, v]) => [k, lista(v).map(testo)])),
   ]),

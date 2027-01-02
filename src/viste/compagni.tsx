@@ -61,7 +61,7 @@ export function LealtaCompagni({ p }: { p: Nucleo }) {
 function Lealta({ p, nota }: { p: Nucleo; nota: Nota }) {
   const [verso, setVerso] = useState<1 | -1 | 0>(0),
     [perche, setPerche] = useState("");
-  const vuole = testo(nota.fm.vuole),
+  const vuole = testo(nota.fm.obiettivo),
     limite = testo(nota.fm.limite),
     ora = p.compagni.passo(nota, 1).ora,
     dopo = verso ? p.compagni.passo(nota, verso).dopo : ora;

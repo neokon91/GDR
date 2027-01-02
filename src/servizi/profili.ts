@@ -1,7 +1,7 @@
 /** @file Tag `profilo/…` ricavati dalle etichette. Gli altri tag non vengono modificati. */
 import type { TFile } from "obsidian";
-import { conTag, etichette, type Etichetta } from "../cuore/profilo";
 import { cheCose, riguarda } from "../cuore/modello";
+import { conTag, etichette, type Etichetta } from "../cuore/profilo";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";

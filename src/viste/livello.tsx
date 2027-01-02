@@ -1,9 +1,9 @@
 /** @file Segnalazione dei passaggi di livello disponibili. */
 import { puoSalire } from "../cuore/livelli";
 import { numero } from "../cuore/valori";
+import { salgono as sali } from "../finestre/livello";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { salgono as sali } from "../finestre/livello";
 import { Icona } from "./comuni";
 
 /** Personaggi con esperienza sufficiente per il livello successivo. */

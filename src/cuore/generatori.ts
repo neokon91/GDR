@@ -6,7 +6,6 @@ import { riempi as conNomi } from "./articoli";
 import { adatte } from "./assi";
 import { tira } from "./dadi";
 import type { IdTipo } from "./entita";
-import { parse } from "yaml";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
 export type Generatore = {
@@ -39,8 +38,8 @@ export type Generato = {
 export type Spunti = Record<string, Record<string, string[]>>;
 
 /** Il valore `"*"` usa i suggerimenti predefiniti del campo. */
-export function leggiGeneratori(yaml: string, spunti: Spunti = {}): Generatore[] {
-  return Object.entries(oggetto(parse(yaml))).map(([id, x]) => {
+export function leggiGeneratori(definizioni: Dati, spunti: Spunti = {}): Generatore[] {
+  return Object.entries(definizioni).map(([id, x]) => {
     const g = oggetto(x),
       testi = (v: unknown) => Object.fromEntries(Object.entries(oggetto(v)).map(([k, t]) => [k, testo(t)]));
     const tipo = testo(g.tipo) as IdTipo | "",

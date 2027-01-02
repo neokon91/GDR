@@ -19,6 +19,10 @@ export function leggiCorpo(corpo: string): Dati {
   return oggetto(doc.toJS());
 }
 
+/** Definizione inclusa nel plugin, già interpretata, oppure file YAML dell'utente. */
+export type Fonte = Dati | string;
+export const leggiFonte = (x: Fonte): Dati => (typeof x === "string" ? leggiCorpo(x) : x);
+
 /** Riga dell'errore nelle proprietà; 0 se sono valide o assenti. */
 export function proprietaRotte(nota: string): number {
   const m = /^---\r?\n([\s\S]*?)^---[ \t]*$/m.exec(nota);

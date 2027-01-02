@@ -3,7 +3,6 @@
  * `_gdr/`.
  */
 import { Notice } from "obsidian";
-import { parse } from "yaml";
 import BILANCIO from "../../dati/aggiunte/bilancio.yaml";
 import CORRUZIONE from "../../dati/aggiunte/corruzione.yaml";
 import DESTINO from "../../dati/aggiunte/destino.yaml";
@@ -11,20 +10,28 @@ import SANITA from "../../dati/aggiunte/sanita.yaml";
 import SLANCIO from "../../dati/aggiunte/slancio.yaml";
 import STRESS from "../../dati/aggiunte/stress.yaml";
 import CALENDARIO from "../../dati/calendario.yaml";
-import CAIRN from "../../dati/moduli/cairn.yaml";
-import DND55 from "../../dati/moduli/dnd55.yaml";
+import CAIRN from "../../dati/moduli/cairn.yaml?testo";
+import DND55 from "../../dati/moduli/dnd55.yaml?testo";
 import PROFONDO from "../../dati/pacchetti/profondo.yaml";
 import { leggiAggiunta, scriviAggiunta, type Aggiunta, type BozzaAggiunta } from "../cuore/aggiunte";
+import { leggiCorpo } from "../cuore/blocchi";
 import { leggiCalendario, type Calendario } from "../cuore/calendario";
-import { BASE } from "../cuore/modello-base";
 import { chiModifica, leggiModello, leggiModulo, type Modello, type Modulo, type Tipo } from "../cuore/modello";
+import { BASE } from "../cuore/modello-base";
 import { chiaveDi, scriviGioco, type BozzaGioco } from "../cuore/nuovo-gioco";
 import { forse } from "../cuore/regole";
-import { oggetto, testo, perNome } from "../cuore/valori";
+import { oggetto, perNome, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
 
-const PACCHETTI: Record<string, string> = { profondo: PROFONDO };
-const MODULI = [CAIRN, DND55];
+const PACCHETTI: Record<string, Dati> = { profondo: PROFONDO };
+/** Giochi inclusi. Il testo originale è conservato per la copia modificabile dall'utente. */
+const MODULI = [CAIRN, DND55].map((yaml) => {
+  const dati = leggiCorpo(yaml);
+  return { id: testo(dati.id), yaml, dati };
+});
+/** Tipi del nucleo e dei pacchetti di approfondimento. */
+const DEL_NUCLEO = Object.keys(oggetto(BASE.tipi)),
+  DEI_PACCHETTI = Object.values(PACCHETTI).flatMap((x) => Object.keys(oggetto(x.tipi)));
 const AGGIUNTE = [STRESS, SANITA, CORRUZIONE, DESTINO, SLANCIO, BILANCIO];
 const CARTELLA = "_gdr/moduli";
 const LORO = "_gdr/aggiunte";
@@ -38,10 +45,11 @@ export class Configurazione {
   aggiunte: Aggiunta[] = [];
   /** Errori nei file dell'utente, mostrati nelle impostazioni. */
   guai: string[] = [];
-  readonly pacchetti = Object.entries(PACCHETTI).map(([id, y]) => {
-    const d = oggetto(parse(y));
-    return { id, nome: testo(d.nome), descrizione: testo(d.descrizione) };
-  });
+  readonly pacchetti = Object.entries(PACCHETTI).map(([id, d]) => ({
+    id,
+    nome: testo(d.nome),
+    descrizione: testo(d.descrizione),
+  }));
   constructor(private p: Nucleo) {}
 
   /** Gioco selezionato; `null` se assente. */
@@ -50,18 +58,14 @@ export class Configurazione {
   }
   /** Indica se il gioco è incluso nel plugin. */
   diSerie(id: string): boolean {
-    return MODULI.some((x) => testo(oggetto(parse(x)).id) === id);
+    return MODULI.some((m) => m.id === id);
   }
   tipo(id: string): Tipo | undefined {
     return this.modello.tipi.find((t) => t.id === id);
   }
 
-  private readonly diBase = new Set<string>(leggiModello(BASE, null, [], []).tipi.map((t) => t.id));
-  private readonly deiPacchetti = new Set<string>(
-    Object.values(PACCHETTI).flatMap((y) => leggiModello(BASE, null, [], [y]).tipi.map((t) => t.id)),
-  );
   /** Indica se il tipo appartiene a un pacchetto di approfondimento. */
-  approfondito = (id: string): boolean => !this.diBase.has(id) && this.deiPacchetti.has(id);
+  approfondito = (id: string): boolean => !DEL_NUCLEO.includes(id) && DEI_PACCHETTI.includes(id);
 
   /** Tipi divisi per famiglia, nell'ordine del modello. */
   famiglie(): { nome: string; tipi: Tipo[] }[] {
@@ -72,7 +76,7 @@ export class Configurazione {
     }));
   }
 
-  private accesi = () => this.p.dati.pacchetti.flatMap((k) => PACCHETTI[k] ?? []);
+  private accesi = (): Dati[] => this.p.dati.pacchetti.filter((k) => k in PACCHETTI).map((k) => PACCHETTI[k]!);
   async carica() {
     const guai: string[] = [];
     const { adapter } = this.p.app.vault;
@@ -115,8 +119,8 @@ export class Configurazione {
   private async leggiModuli(guai: string[]): Promise<Modulo[]> {
     const moduli = new Map<string, Modulo>();
     const dellUtente = new Set<string>();
-    for (const y of MODULI) {
-      const m = leggiModulo(y, "di serie", guai);
+    for (const { dati } of MODULI) {
+      const m = leggiModulo(dati, "di serie", guai);
       if (m) moduli.set(m.id, m);
     }
     for (const f of await this.elenca(CARTELLA, /\.ya?ml$/)) {
@@ -135,16 +139,14 @@ export class Configurazione {
   private unModulo(path: string, scritto: string, guai: string[]): Modulo | null {
     const file = path.split("/").pop()!,
       base = chiModifica(scritto),
-      diSerie = MODULI.find((x) => testo(oggetto(parse(x)).id) === base);
+      diSerie = MODULI.find((m) => m.id === base);
     if (base && !diSerie) {
       guai.push(`${file}: modifica «${base}», che non è un gioco incluso nel plugin`);
       return null;
     }
-    const m = leggiModulo(diSerie ?? scritto, file, guai, diSerie ? scritto : "");
+    const m = leggiModulo(diSerie?.dati ?? scritto, file, guai, diSerie ? scritto : "");
     // Sono ammessi anche i tipi dei pacchetti disattivati, perché è verificata solo l'esistenza del nome.
-    const tipi = [...leggiModello(BASE, null, [], Object.values(PACCHETTI)).tipi, ...this.modello.tipi].map(
-      (t): string => t.id,
-    );
+    const tipi = [...DEL_NUCLEO, ...DEI_PACCHETTI, ...this.modello.tipi.map((t) => t.id)];
     for (const t of new Set([m?.campi, m?.tiri, m?.schede].flatMap((x) => Object.keys(x ?? {}))))
       if (!tipi.includes(t)) {
         const suo = forse(t, tipi);
@@ -230,9 +232,8 @@ export class Configurazione {
   }
   /** Copia integrale del gioco selezionato, non più aggiornata con il plugin. */
   async copiaModulo(): Promise<string | null> {
-    const { gioco } = this.p.dati,
-      yaml = MODULI.find((x) => testo(oggetto(parse(x)).id) === gioco);
-    return yaml ? this.prepara(`${CARTELLA}/${gioco}.yaml`, yaml) : null;
+    const incluso = MODULI.find((m) => m.id === this.p.dati.gioco);
+    return incluso ? this.prepara(`${CARTELLA}/${incluso.id}.yaml`, incluso.yaml) : null;
   }
   /** File delle regole della casa, limitato alle differenze rispetto al modulo originale. */
   async regoleDellaCasa(): Promise<string | null> {

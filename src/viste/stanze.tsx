@@ -1,4 +1,5 @@
 /** @file Elenco delle stanze di un luogo. */
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Document } from "yaml";
 import { aggiungi } from "../cuore/blocchi";
 import { conDadi } from "../cuore/catalogo";
@@ -8,9 +9,8 @@ import { destinazione, senzaLink } from "../cuore/modello";
 import { stanze, type Stanza } from "../cuore/stanze";
 import { pieno, testo, type Dati } from "../cuore/valori";
 import type Nucleo from "../main";
-import { useEffect, useRef, useState } from "preact/hooks";
-import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, prontoDentro, useMondo, useNome, ridaiFuoco } from "./comuni";
 import { Spartisci } from "./bottino";
+import { Aggiungi, BloccoRotto, Icona, LinkNota, Md, prontoDentro, ridaiFuoco, useMondo, useNome } from "./comuni";
 import { useLink } from "./link";
 
 type Cambia = (fn: (d: Document) => void) => void;

@@ -9,16 +9,16 @@ import {
   dalBanco,
   leggiMerce,
   leggiPrezzo,
-  ritocca,
   rifornisci,
+  rischioFurto,
+  ritocca,
   scriviMerce,
   siConsuma,
-  rischioFurto,
 } from "../src/cuore/bottega";
 import { leggiRaccolta } from "../src/cuore/catalogo";
-import { componi, terrenoDi, terreni, vive } from "../src/cuore/incontri";
-import { valgono } from "../src/cuore/sfida";
+import { componi, terreni, terrenoDi, vive } from "../src/cuore/incontri";
 import { leggiRegole } from "../src/cuore/regole";
+import { valgono } from "../src/cuore/sfida";
 import { testo, type Dati } from "../src/cuore/valori";
 
 const regole = leggiRegole((parse(readFileSync("dati/moduli/dnd55.yaml", "utf8")) as Dati).regole);

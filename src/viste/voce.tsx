@@ -1,27 +1,27 @@
 /** @file Domande iniziali, suggerimenti e creazione di note collegate. */
-import { RigaMancanti } from "./manca";
-import { useLayoutEffect, useRef, useState, useEffect } from "preact/hooks";
 import type { ComponentChildren } from "preact";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import {
   aElenco,
-  eElenco,
   cheCose,
+  eElenco,
   leggibile,
   perSezione,
   riguarda,
+  senzaLink,
   type Campo,
   type Domanda,
   type Partenza,
   type Tipo,
-  senzaLink,
 } from "../cuore/modello";
 import { testo, type Dati } from "../cuore/valori";
 import { ScegliAzione, type Azione } from "../finestre/scegli";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { Icona, LinkNota, ConLink } from "./comuni";
 import { sottoCampo } from "./campi";
+import { ConLink, Icona, LinkNota } from "./comuni";
 import { useLink } from "./link";
+import { RigaMancanti } from "./manca";
 
 /** Numero di domande mostrate; una sola per le note già avviate. */
 const IDEE = 3;

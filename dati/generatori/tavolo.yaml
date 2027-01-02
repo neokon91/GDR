@@ -22,9 +22,9 @@ persona:
     ruolo: "{mestiere}"
     aspetto: "{aspetto}"
     modi: "{modi}"
-    vuole: "{vuole}"
-    convince: "{convince}"
-    irrita: "{irrita}"
+    obiettivo: "{vuole}"
+    argomenti_efficaci: "{convince}"
+    motivi_irritazione: "{irrita}"
   colonne:
     # Descrizioni neutre rispetto al genere; il nome è generato separatamente.
     mestiere:
@@ -115,7 +115,7 @@ locanda:
     atmosfera: "{atmosfera}"
     tensione: "{tensione}"
     servizi: "{piatto}"
-    retro: "{retro}"
+    attivita_nascosta: "{retro}"
   colonne:
     insegna:
       - Il Corvo Zoppo
@@ -209,7 +209,7 @@ diceria:
   campi:
     contenuto: "{che}"
     in_breve: "{che}"
-    verita: "{verita}"
+    retroscena: "{verita}"
   colonne:
     di: ["{personaggio}", "{luogo}", "{fazione}", "{personaggio}", "{luogo}"]
     che:
@@ -282,7 +282,7 @@ scoperta:
   titolo: "{che}"
   campi:
     in_breve: "{che}: {come}. {indizio}."
-    verita: "{sotto}"
+    retroscena: "{sotto}"
   colonne:
     che:
       - Un ponte di pietra senza fiume

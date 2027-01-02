@@ -23,7 +23,7 @@ test("i luoghi parlano italiano e diventano edifici numerati", () => {
       nomi.add(x.name);
       const d = daPosto(x);
       assert.deepEqual([d.genere, d.numero], ["edificio", x.n]);
-      assert.ok(d.in_breve && d.gancio);
+      assert.ok(d.in_breve && d.aggancio);
       assert.doesNotMatch(x.name, /undefined|\bThe\b|'s\b|di il|di la/);
     }
   assert.ok(nomi.size > 80, String(nomi.size));

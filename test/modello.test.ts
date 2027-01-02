@@ -2,28 +2,28 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { tiraAsse } from "../src/cuore/assi";
 import {
   aElenco,
-  conTipo,
-  destinazione,
   cheCose,
   chiaveLegame,
   conMotivo,
+  conTipo,
+  daCreare,
+  destinazione,
   diBase,
+  eMappa,
   inVista,
   leggibile,
   leggiModello,
-  nomeFile,
-  titolo,
-  notaNuova,
   motivo,
+  nomeFile,
+  notaNuova,
   relazioniFra,
   riguarda,
-  daCreare,
   senzaLink,
-  eMappa,
+  titolo,
 } from "../src/cuore/modello";
-import { tiraAsse } from "../src/cuore/assi";
 import { BASE } from "../src/cuore/modello-base";
 
 test("il modello del nucleo è integro e l'utente lo estende", () => {
@@ -44,7 +44,7 @@ test("il modello del nucleo è integro e l'utente lo estende", () => {
 });
 
 test("il nucleo non nomina un gioco", () => {
-  assert.ok(!/d&d|5\.5e|cairn|classe armatura|punti ferita|\bgs\b/i.test(BASE.replace(/#.*/g, "")));
+  assert.ok(!/d&d|5\.5e|cairn|classe armatura|punti ferita|\bgs\b/i.test(JSON.stringify(BASE)));
 });
 
 test("relazioni nei due versi, le simmetriche una volta", () => {
@@ -122,15 +122,15 @@ test("ogni entità ha campi suoi, e un campo vuol dire la stessa cosa ovunque", 
   const m = leggiModello(BASE, null, guai, [profondo]);
   assert.deepEqual(guai, []);
   const vocabolario: Record<string, unknown> = {
-    ...parse(BASE).campi,
+    ...(BASE as any).campi,
     ...parse(profondo).campi,
-    ...parse(BASE).assi,
+    ...(BASE as any).assi,
     ...parse(profondo).assi,
   };
   const usati = new Set(m.tipi.flatMap((t) => t.campi.map((c) => c.chiave)));
   // Il vocabolario non contiene campi inutilizzati e i pacchetti non ridefiniscono quelli del nucleo.
   for (const k of Object.keys(vocabolario)) assert.ok(usati.has(k), k);
-  for (const k of Object.keys(parse(profondo).campi)) assert.ok(!(k in parse(BASE).campi), k);
+  for (const k of Object.keys(parse(profondo).campi)) assert.ok(!(k in (BASE as any).campi), k);
   const relazioni = new Set<string>(m.relazioni.map((r) => r.id));
   for (const t of m.tipi) {
     for (const c of t.campi) {
@@ -193,7 +193,7 @@ test("una creatura unica ha una volontà sua, di qualunque tipo sia", () => {
   const subito = (fm: object) => t.campi.filter((c) => diBase(c, cheCose(t.campi, { ...fm }))).map((c) => c.chiave);
   assert.equal(t.generi.length, 14);
   assert.ok(!subito({ genere: "drago" }).includes("piano"));
-  assert.ok(["tana", "piano", "vuole", "orgoglio"].every((k) => subito({ genere: "drago", unica: true }).includes(k)));
+  assert.ok(["tana", "piano", "obiettivo", "vanto"].every((k) => subito({ genere: "drago", unica: true }).includes(k)));
   assert.ok(!subito({ genere: "bestia", unica: false }).includes("tana"));
 });
 
@@ -228,7 +228,7 @@ test("ogni entità ha la forma sua, e un tipo che non la dice si legge lo stesso
 test("ogni campo e ogni relazione di un tipo stanno in una sezione sola", () => {
   const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
   const m = leggiModello(BASE, null, [], [profondo]);
-  const grezzi = { ...parse(BASE).tipi, ...parse(profondo).tipi };
+  const grezzi = { ...(BASE as any).tipi, ...parse(profondo).tipi };
   for (const t of m.tipi) {
     if (["tabella", "sessione"].includes(t.id)) continue;
     assert.ok(t.sezioni.length >= 3, `${t.id}: ${t.sezioni.length} sezioni`);
@@ -258,7 +258,7 @@ test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => 
   const profondo = readFileSync("dati/pacchetti/profondo.yaml", "utf8");
   const m = leggiModello(BASE, null, guai, [profondo]);
   assert.deepEqual(guai, []);
-  const campi = { ...parse(BASE).campi, ...parse(profondo).campi };
+  const campi = { ...(BASE as any).campi, ...parse(profondo).campi };
   const usati = new Set<string>();
   for (const t of m.tipi) {
     const assi = t.campi.filter((c) => c.asse);
@@ -279,7 +279,8 @@ test("ogni entità ha i suoi assi: due poli, cinque gradi tutti diversi", () => 
       assert.ok(c.segreto, `${c.chiave} finirebbe nel sito`);
     }
   }
-  for (const k of [...Object.keys(parse(BASE).assi), ...Object.keys(parse(profondo).assi)]) assert.ok(usati.has(k), k);
+  for (const k of [...Object.keys((BASE as any).assi), ...Object.keys(parse(profondo).assi)])
+    assert.ok(usati.has(k), k);
   const male: string[] = [];
   leggiModello(BASE, "assi: { boh: { poli: [A, B], gradi: [x, y] } }\ntipi: { luogo: { assi: { boh: {} } } }", male);
   assert.equal(male.length, 1);

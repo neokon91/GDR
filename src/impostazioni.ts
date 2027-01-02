@@ -1,14 +1,14 @@
 /** @file Scheda delle impostazioni del plugin. */
 import { Notice, PluginSettingTab, requestUrl, type Setting, type SettingDefinitionItem } from "obsidian";
+import { SOLO_MONDO } from "./cuore/gioco";
+import { testo } from "./cuore/valori";
+import { dopo } from "./cuore/versioni";
 import { FinestraCalendario } from "./finestre/calendario";
 import { Conferma } from "./finestre/conferma";
 import { FinestraFile } from "./finestre/file";
 import { FinestraGioco } from "./finestre/nuovo-gioco";
-import { FinestraTema } from "./finestre/tema";
 import { FinestraSegnala } from "./finestre/segnala";
-import { testo } from "./cuore/valori";
-import { dopo } from "./cuore/versioni";
-import { SOLO_MONDO } from "./cuore/gioco";
+import { FinestraTema } from "./finestre/tema";
 import type Nucleo from "./main";
 
 const REPO = "neokon91/GDR";

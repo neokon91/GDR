@@ -1,13 +1,13 @@
 /** @file Gestione dei dettagli delle scene. */
+import type { TFile } from "obsidian";
 import { nomeDaFrase } from "../cuore/avventure";
 import { bloccoSano } from "../cuore/blocchi";
-import { chiCe, conScene, dettagli, riscritte, type CampoScena, type Dettaglio } from "../cuore/scene";
-import { inScaletta, senzaIndizi, senzaNota, stessaScena } from "../cuore/trama";
 import { leggiRighe } from "../cuore/meccaniche";
 import { senzaLink } from "../cuore/modello";
+import { chiCe, conScene, dettagli, riscritte, type CampoScena, type Dettaglio } from "../cuore/scene";
 import { voci, type VoceSessione } from "../cuore/sessione";
+import { inScaletta, senzaIndizi, senzaNota, stessaScena } from "../cuore/trama";
 import { lista, testo, type Dati } from "../cuore/valori";
-import type { TFile } from "obsidian";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
 

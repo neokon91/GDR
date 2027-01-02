@@ -1,10 +1,10 @@
 /** @file Pannello degli incantesimi. */
 import { conSegno } from "../cuore/giocante";
 import { numero, oggetto, type Dati } from "../cuore/valori";
+import { FinestraIncantesimi } from "../finestre/incantesimi";
+import { FinestraLancia } from "../finestre/lancia";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { FinestraLancia } from "../finestre/lancia";
-import { FinestraIncantesimi } from "../finestre/incantesimi";
 import { cdDi, comeSiDice, magiaDi } from "../servizi/magia";
 import { Icona } from "./comuni";
 

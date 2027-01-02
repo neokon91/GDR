@@ -1,29 +1,29 @@
 /** @file Creazione, apertura e modifica delle note. È l'unico punto di scrittura nel mondo. */
-import type { IdTipo } from "../cuore/entita";
 import { MarkdownView, normalizePath, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import type { Document } from "yaml";
 import { proprietaRotte, scriviBlocco } from "../cuore/blocchi";
 import { delGruppo } from "../cuore/campagne";
+import type { IdTipo } from "../cuore/entita";
 import { segueIlMondo } from "../cuore/gioco";
 import {
-  campoFrase,
   allaNascita,
+  campoFrase,
   conTipo,
   destinazione,
   eImmagine,
   eMappa,
   leggibile,
   nomeFile,
-  titolo,
   notaNuova,
   senzaScheda,
+  titolo,
   type Campo,
 } from "../cuore/modello";
 import { lista, testo, type Dati } from "../cuore/valori";
 import { Scegli } from "../finestre/scegli";
 import type Nucleo from "../main";
-import { VISTA_HOME } from "./interfaccia";
 import type { Nota } from "./indice";
+import { VISTA_HOME } from "./interfaccia";
 
 export class Note {
   constructor(private p: Nucleo) {}
@@ -128,7 +128,7 @@ export class Note {
     };
     // Nella vista divisa le note si aprono nel riquadro opposto alla sessione.
     const di_la = this.altroLato();
-    const usata = (l: WorkspaceLeaf) => (l as unknown as { activeTime?: number }).activeTime ?? 0;
+    const usata = (l: WorkspaceLeaf) => l.activeTime ?? 0;
     return (
       (di_la.length ? di_la : this.foglie()).filter(libera).sort((a, b) => usata(b) - usata(a))[0] ??
       (di_la[0] ? workspace.createLeafInParent(di_la[0].parent, -1) : workspace.getLeaf("tab"))

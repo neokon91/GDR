@@ -20,7 +20,7 @@ import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { CampoNota, opzioniDi } from "../viste/campo";
-import { Anni, BottoneAnnulla, Icona, Quando, Segreto, useMondo } from "../viste/comuni";
+import { Anni, BottoneAnnulla, eCasella, eTesto, Icona, Quando, Segreto, useMondo } from "../viste/comuni";
 import { RigheDi } from "../viste/rivelazioni";
 import { Idee } from "../viste/voce";
 
@@ -232,13 +232,15 @@ function UnCampo(props: Props & { campo: Campo; dove: string; prima: Campo | und
         class="gdr-scrive"
         key={giro}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target instanceof HTMLInputElement) {
-            if (e.target.type !== "number") return;
+          const casella = e.target;
+          if (e.key !== "Enter") return;
+          if (!e.shiftKey && !e.isComposing && eCasella(casella)) {
+            if (casella.type !== "number") return;
             e.preventDefault();
             avanti();
-          } else if (e.key === "Enter" && e.defaultPrevented && e.target instanceof HTMLTextAreaElement)
+          } else if (e.defaultPrevented && eTesto(casella))
             // Con i suggerimenti aperti Invio seleziona la nota e il campo mantiene il cursore.
-            if (e.target.ownerDocument.activeElement !== e.target) avanti();
+            if (casella.ownerDocument.activeElement !== casella) avanti();
         }}
       >
         {c.tipo === "righe" ? (

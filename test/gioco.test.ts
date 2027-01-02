@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { leggiGioco, scriviGioco, segueIlMondo } from "../src/cuore/gioco";
 import { leggiModello, leggiModulo } from "../src/cuore/modello";
-import type { Dati } from "../src/cuore/valori";
 import { BASE } from "../src/cuore/modello-base";
+import type { Dati } from "../src/cuore/valori";
 
 const leggi = (id: string) => leggiModulo(readFileSync(`dati/moduli/${id}.yaml`, "utf8"), id, [])!;
 const dnd = leggi("dnd55");

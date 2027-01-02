@@ -3,6 +3,14 @@
  * citazioni e nomi privi di nota.
  */
 import type { App, TFile } from "obsidian";
+import { delleNote } from "../cuore/campagne";
+import { piano } from "../cuore/catalogo";
+import { nonCePiu } from "../cuore/conseguenze";
+import { stadio, type Stadio } from "../cuore/crescita";
+import type { IdTipo } from "../cuore/entita";
+import { originaleDi } from "../cuore/integrita";
+import { lacune } from "../cuore/lacune";
+import { citati } from "../cuore/meccaniche";
 import {
   campoFrase,
   destinazione,
@@ -13,16 +21,8 @@ import {
   type Modello,
   type Relazione,
 } from "../cuore/modello";
-import type { IdTipo } from "../cuore/entita";
-import { delleNote } from "../cuore/campagne";
-import { piano } from "../cuore/catalogo";
-import { nonCePiu } from "../cuore/conseguenze";
-import { originaleDi } from "../cuore/integrita";
-import { lacune } from "../cuore/lacune";
-import { leggiOrologio, type Orologio, ogniQuantiAnni } from "../cuore/tempo";
 import { estratto, nominati } from "../cuore/ricerca";
-import { stadio, type Stadio } from "../cuore/crescita";
-import { citati } from "../cuore/meccaniche";
+import { leggiOrologio, ogniQuantiAnni, type Orologio } from "../cuore/tempo";
 import { lista, numero, perNome, pieno, testo, type Dati } from "../cuore/valori";
 
 export type Nota = {
@@ -108,7 +108,7 @@ export class Indice {
     const scala =
       this.modello()
         .tipi.find((t) => t.id === "personaggio")
-        ?.campi.find((c) => c.chiave === "verso_di_voi")
+        ?.campi.find((c) => c.chiave === "atteggiamento")
         ?.opzioni.map((o) => o.valore) ?? [];
     const dice = scelta ? delleNote(scelta.fm, scala, (l) => trova(l, scelta.file.path)) : new Map<string, Dati>();
     for (const n of note.values()) {
@@ -413,12 +413,12 @@ export class Indice {
   versoIlGruppo(): { come: string; note: Nota[] }[] {
     const scelta = this.modello()
       .tipi.find((t) => t.id === "personaggio")
-      ?.campi.find((c) => c.chiave === "verso_di_voi");
+      ?.campi.find((c) => c.chiave === "atteggiamento");
     return (scelta?.opzioni ?? [])
       .filter((o) => o.valore !== "neutrale")
       .map((o) => ({
         come: o.nome,
-        note: this.tutte().filter((n) => n.fm.verso_di_voi === o.valore && !nonCePiu(n.fm.stato)),
+        note: this.tutte().filter((n) => n.fm.atteggiamento === o.valore && !nonCePiu(n.fm.stato)),
       }))
       .filter((x) => x.note.length > 0);
   }
@@ -427,7 +427,7 @@ export class Indice {
     const quando = new Map(this.modello().tipi.map((t) => [t.id, t.data]));
     return this.tutte().flatMap((n) => {
       const campo = quando.get(n.tipo);
-      const anni = n.tipo === "evento" && n.fm.genere === "ricorrenza" ? ogniQuantiAnni(n.fm.ritorno) : 0;
+      const anni = n.tipo === "evento" && n.fm.genere === "ricorrenza" ? ogniQuantiAnni(n.fm.frequenza) : 0;
       return campo ? [{ ...n, data: testo(n.fm[campo]), scade: n.tipo === "missione", anni }] : [];
     });
   }

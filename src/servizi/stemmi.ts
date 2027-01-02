@@ -1,7 +1,7 @@
 /** @file Salvataggio degli stemmi come allegati SVG. */
 import { TFile } from "obsidian";
-import { disegnaStemma, inParole, leggiStemma, type Stemma } from "../cuore/stemma";
 import { nomeFile } from "../cuore/modello";
+import { disegnaStemma, inParole, leggiStemma, type Stemma } from "../cuore/stemma";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";

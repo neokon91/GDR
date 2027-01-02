@@ -1,7 +1,7 @@
 /** @file Attività iniziali suggerite in un mondo nuovo. */
 import { useEffect } from "preact/hooks";
-import { FinestraCreazione } from "../finestre/creazione";
 import { testo } from "../cuore/valori";
+import { FinestraCreazione } from "../finestre/creazione";
 import type Nucleo from "../main";
 import { Icona } from "./comuni";
 

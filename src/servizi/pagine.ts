@@ -7,9 +7,9 @@ import { perIGiocatori, sito, titoliDi } from "../cuore/sito";
 import { testo } from "../cuore/valori";
 import { Conferma } from "../finestre/conferma";
 import type Nucleo from "../main";
-import { comeSiDice, magiaDi } from "./magia";
 import { CARATTERI } from "./documenti";
 import type { Nota } from "./indice";
+import { comeSiDice, magiaDi } from "./magia";
 
 const CARTELLA = "Documenti";
 
@@ -60,7 +60,7 @@ export class Pagine {
         : `${path.length} pagine pronte nella cartella «${CARTELLA}» del vault. Ciascuna è destinata solo al rispettivo giocatore.`,
       9000,
     );
-    if (apri) (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path[0]!);
+    if (apri) app.openWithDefaultApp?.(path[0]!);
     return path;
   }
 

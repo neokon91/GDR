@@ -1,5 +1,4 @@
 /** @file Pannello della sessione sovrapposto alla mappa di Atlas. */
-import { Tratti } from "./profilo";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { senzaLink } from "../cuore/modello";
@@ -7,11 +6,12 @@ import { lista, oggetto, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
 import { Icona, LinkNota, Md, Sezione, useMondo } from "./comuni";
-import { Farebbe, Pensa, PannelloTrattativa } from "./incontro";
+import { Farebbe, PannelloTrattativa, Pensa } from "./incontro";
 import { TiriIncontro } from "./meccaniche";
-import { Colpo } from "./sfida";
+import { Tratti } from "./profilo";
 import { Riparo } from "./riparo";
 import { Gioca, leggiSessione, useBlocco } from "./sessione";
+import { Colpo } from "./sfida";
 import { useAtlas } from "./tavolo";
 
 /** Dati essenziali di un personaggio: comportamento, obiettivi, debolezze. */
@@ -19,10 +19,10 @@ const PRESENTA = [
   "in_breve",
   "modi",
   "istinto",
-  "vuole",
+  "obiettivo",
   "comportamento",
-  "convince",
-  "irrita",
+  "argomenti_efficaci",
+  "motivi_irritazione",
   "tattica",
   "debolezza",
 ];

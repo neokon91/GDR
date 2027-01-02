@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DISEGNI } from "../src/esterni/game-icons/disegni";
 import {
   blasona,
   contrasta,
@@ -12,6 +11,7 @@ import {
   proponiStemma,
   type Stemma,
 } from "../src/cuore/stemma";
+import { DISEGNI } from "../src/esterni/game-icons/disegni";
 
 const base: Stemma = {
   scudo: "gotico",

@@ -1,16 +1,16 @@
 /** @file Risultati dei generatori e loro conversione in note. */
-import type { IdTipo } from "../cuore/entita";
 import { useState } from "preact/hooks";
+import type { IdTipo } from "../cuore/entita";
 import type { Generato, Generatore } from "../cuore/generatori";
 import { nomeFile, senzaLink } from "../cuore/modello";
 import { QUANTO, risponde } from "../cuore/oracolo";
+import { inRiga } from "../cuore/profilo";
 import { testo, type Dati } from "../cuore/valori";
+import { FinestraGenera } from "../finestre/genera";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";
-import { FinestraGenera } from "../finestre/genera";
-import { Tratti } from "./profilo";
-import { inRiga } from "../cuore/profilo";
 import { ConLink, Icona, LinkNota, pronta, Sezione } from "./comuni";
+import { Tratti } from "./profilo";
 
 /** Tipi di nota creabili dal risultato di una tabella. */
 const NASCONO: IdTipo[] = ["personaggio", "luogo", "creatura", "oggetto", "pericolo", "evento", "missione", "indizio"];

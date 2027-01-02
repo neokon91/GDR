@@ -6,6 +6,7 @@ import { paginaSchermo, type Scheda } from "../cuore/schermo";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 
 const CARTELLA = "Documenti",
   CONDIZIONI = "Condizioni";
@@ -71,7 +72,7 @@ export class Master {
 
   /** Regole fissate e condizioni, impaginate per la stampa. */
   async stampa() {
-    const { app, contenuti, note } = this.p;
+    const { contenuti } = this.p;
     const daVoce = (v: Voce): Scheda => ({ titolo: v.nome, riga: "", testo: contenuti.testo(v) });
     const fissate = this.fissate(),
       condizioni = this.condizioni().filter((v) => !this.ha(`voce:${v.id}`));
@@ -87,11 +88,13 @@ export class Master {
       },
     ];
     if (!sezioni.some((s) => s.schede.length)) return void new Notice("Nessuna regola o nota fissata.");
-    await note.cartella(CARTELLA);
     const path = `${CARTELLA}/Schermo del master.html`,
       fonti = [...new Set(voci.flatMap((v) => v.raccolta.attribuzione || []))];
-    await app.vault.adapter.write(path, paginaSchermo("Schermo del master", sezioni, fonti));
-    new Notice(`Schermo pronto per la stampa: «${path}», nella cartella del vault.`, 7000);
-    (app as unknown as { openWithDefaultApp?: (p: string) => void }).openWithDefaultApp?.(path);
+    await scriviPagina(
+      this.p,
+      path,
+      paginaSchermo("Schermo del master", sezioni, fonti),
+      `Schermo pronto per la stampa: «${path}», nella cartella del vault.`,
+    );
   }
 }

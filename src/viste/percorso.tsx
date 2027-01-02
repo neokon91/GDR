@@ -1,7 +1,7 @@
 /** @file Percorso di un personaggio giocante. */
 import { useEffect, useState } from "preact/hooks";
-import { capisci, crescita } from "../cuore/percorso";
 import type { Tipo } from "../cuore/modello";
+import { capisci, crescita } from "../cuore/percorso";
 import { lista, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "../servizi/indice";

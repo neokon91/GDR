@@ -2,8 +2,8 @@
  * @file Sito dei giocatori in un'unica pagina HTML. Una nota è inclusa solo con `svelata: true`; del testo è
  * pubblicata la sola sezione «Per i giocatori». Campi segreti e relazioni non svelabili sono sempre esclusi.
  */
-import { STILE_FOGLIO } from "./foglio";
 import { carta, STILE_CARTA, type Carta } from "./carta";
+import { STILE_FOGLIO } from "./foglio";
 import { nomeFile, senzaLink } from "./modello";
 
 export type Pagina = {

@@ -1,12 +1,12 @@
 /** @file Finestra di creazione di una nota. */
-import type { IdTipo } from "../cuore/entita";
 import { Modal, type TFile } from "obsidian";
 import { render } from "preact";
 import { useRef, useState } from "preact/hooks";
+import type { IdTipo } from "../cuore/entita";
 import { nomeFile } from "../cuore/modello";
 import type Nucleo from "../main";
-import { FinestraCampagna } from "./campagna";
 import { Icona } from "../viste/comuni";
+import { FinestraCampagna } from "./campagna";
 
 /** Memorizza la visualizzazione dell'elenco completo. */
 const TUTTI = "Tutti i tipi di nota";

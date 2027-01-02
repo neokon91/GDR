@@ -1,6 +1,6 @@
 /** @file Impaginazione del mondo in un unico documento per stampa o PDF. */
-import { ancora, esc, html, type Momento } from "./sito";
 import { senzaLink } from "./modello";
+import { ancora, esc, html, type Momento } from "./sito";
 
 export type VoceLibro = {
   id: string;

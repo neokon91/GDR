@@ -1,11 +1,14 @@
-// Verifica l'aggiornamento di un vault esistente: le note devono restare invariate. `GDR_PRIMA` indica il file
-// `gdr-vault-….zip` di partenza.
+/**
+ * @file Verifica l'aggiornamento di un vault esistente: testo e valori delle note devono restare invariati. `GDR_PRIMA`
+ * indica il file `gdr-vault-….zip` di partenza.
+ */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parse } from "yaml";
 import { apri } from "./obsidian.mjs";
 
 const VERSIONE = JSON.parse(readFileSync("manifest.json", "utf8")).version;
@@ -38,7 +41,13 @@ function note(vault, sotto = "") {
   });
 }
 
-test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, async (t) => {
+/** Proprietà e testo di una nota. */
+function parti(nota) {
+  const [, proprieta = "", corpo] = /^---\n([\s\S]*?)---\n([\s\S]*)$/.exec(nota) ?? [nota, "", nota];
+  return { proprieta: parse(proprieta) ?? {}, corpo };
+}
+
+test("aggiornare dall'ultima versione conserva testo e valori delle note", { timeout: 400000 }, async (t) => {
   const lavoro = mkdtempSync(join(tmpdir(), "gdr-aggiorna-"));
   const vault = join(lavoro, "vault");
   let o;
@@ -83,6 +92,7 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
       pacchetti: n.dati.pacchetti,
       guai: n.config.guai,
       note: n.indice.tutte().length,
+      campi: Object.fromEntries(n.config.modello.tipi.map((t) => [t.id, t.campi.map((c) => c.chiave)])),
     }));
     assert.equal(ora.versione, VERSIONE);
     assert.equal(ora.mondo, "Astaria");
@@ -98,8 +108,24 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     // Modifiche attese dai passi di `cuore/migrazioni.ts`.
     const dopo = note(vault),
       assi = (tutte) => tutte.find(([p]) => p.endsWith("Prova degli assi.md"))[1],
-      resto = (tutte) => tutte.filter(([p]) => !p.endsWith("Prova degli assi.md"));
-    assert.deepEqual(resto(dopo), resto(prima));
+      copia = (path) => join(vault, "_gdr/copie/modello-6", `${path}.txt`);
+    assert.deepEqual(
+      dopo.map(([p]) => p),
+      prima.map(([p]) => p),
+    );
+    for (const [i, [path, testo]] of prima.entries()) {
+      const nuovo = dopo[i][1];
+      if (nuovo === testo || path.endsWith("Prova degli assi.md")) continue;
+      // Possono cambiare solo i nomi dei campi, che devono esistere nel modello; l'originale resta tra le copie.
+      const [a, b] = [parti(testo), parti(nuovo)];
+      assert.equal(b.corpo, a.corpo, path);
+      assert.deepEqual(Object.values(b.proprieta), Object.values(a.proprieta), path);
+      const ignoti = Object.entries(b.proprieta)
+        .filter(([k, v]) => String(v).includes(" di prova") && !ora.campi[b.proprieta.tipo].includes(k))
+        .map(([k]) => k);
+      assert.deepEqual(ignoti, [], path);
+      assert.equal(readFileSync(copia(path), "utf8"), testo);
+    }
     if (!assi(prima).includes("segretezza")) return;
     // Dalla 0.12 il nome degli assi è concorde con il valore e i profili generano un tag.
     assert.match(assi(dopo), /notorieta: 1/);
@@ -107,7 +133,7 @@ test("aggiornare dall'ultima versione non tocca le note", { timeout: 400000 }, a
     assert.match(assi(dopo), /motto: "?Resta/);
     assert.match(assi(dopo), /profilo\/potere-occulto/);
     assert.doesNotMatch(assi(dopo), /segretezza|tradizione/);
-    assert.ok(existsSync(join(vault, "_gdr/copie/modello-6/Fazioni/Prova degli assi.md.txt")));
+    assert.ok(existsSync(copia("Fazioni/Prova degli assi.md")));
   } finally {
     await o?.chiudi();
     rmSync(lavoro, { recursive: true, force: true });

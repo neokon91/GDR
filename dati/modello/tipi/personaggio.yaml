@@ -13,20 +13,20 @@ generi:
 scheda:
   colore: blue
   immagine: ritratto
-  riga: [ruolo, titolo, eta, nascita, morte, pronomi, giocatore, stato, verso_di_voi]
+  riga: [ruolo, titolo, eta, nascita, morte, pronomi, giocatore, stato, atteggiamento]
   legami: [si_trova_in, guida, fa_parte_di, serve]
   citazione: frase
-  forte: [piano, mossa, debolezza, vuole, teme, sa, sospeso, interessi]
+  forte: [piano, prossima_mossa, debolezza, obiettivo, paura, informazioni, questioni_in_sospeso, preferenze]
 voce:
   domande:
     in_breve: "In una frase, chi è?"
     aspetto: Come si riconosce in mezzo agli altri?
     modi: Come parla e si muove?
-    vuole: Che cosa vuole, adesso?
+    obiettivo: Che cosa vuole, adesso?
     piano: Come pensa di riuscirci?
-    sospeso: Che cosa ha lasciato in sospeso?
-    teme: Di che cosa ha paura?
-    verita: Che cosa nasconde?
+    questioni_in_sospeso: Che cosa ha lasciato in sospeso?
+    paura: Di che cosa ha paura?
+    retroscena: Che cosa nasconde?
   aggiungi:
     Dove vive: { tipo: luogo, relazione: si_trova_in }
     Un alleato: { tipo: personaggio, relazione: alleato_di }
@@ -46,16 +46,30 @@ sezioni:
   Identità:
     [ruolo, titolo, eta, nascita, morte, pronomi, giocatore, aspetto, stato, si_trova_in, viene_da, appartiene_a, parla]
   Personalità:
-    [vuole, crede, tiene, teme, istinto, contraddizione, limite, ragione, modi, frase, abitudini, interessi, venera]
+    [
+      obiettivo,
+      credenza,
+      legame_personale,
+      paura,
+      istinto,
+      difetto,
+      limite,
+      motivazione,
+      modi,
+      frase,
+      abitudini,
+      preferenze,
+      venera,
+    ]
   Famiglia e affetti: [affetti, genitore_di, -genitore_di, parente_di, ama, -ama, maestro_di, -maestro_di]
   Potere e appartenenza:
     [guida, fa_parte_di, serve, -serve, mezzi, controlla, rivendica, possiede, finanzia, -finanzia, emana, ha_creato]
   Alleati e rivali:
     [
-      verso_di_voi,
-      offre,
-      convince,
-      irrita,
+      atteggiamento,
+      offerta,
+      argomenti_efficaci,
+      motivi_irritazione,
       alleato_di,
       nemico_di,
       deve_a,
@@ -65,20 +79,20 @@ sezioni:
       caccia,
       -caccia,
     ]
-  Piani: [lavori, piano, mossa, conseguenza, ritorsioni, domande, cerca]
-  Combattimento: [tattica, debolezza, sconfitta, addosso, usa]
-  Storia: [passato, cambiato, sospeso, promessa, -racconta_di]
+  Piani: [progetti_personali, piano, prossima_mossa, conseguenza, ritorsioni, domande, cerca]
+  Combattimento: [tattica, debolezza, sconfitta, oggetti_personali, usa]
+  Storia: [passato, evoluzione, questioni_in_sospeso, impegni, -racconta_di]
   Nella campagna:
     [
       campagna,
       -rapporti,
-      sa,
+      informazioni,
       conosce,
       -riguarda,
       ricercato,
-      gancio,
-      sapere,
-      verita,
+      aggancio,
+      conoscenze,
+      retroscena,
       -affidata_da,
       -contro,
       -coinvolge,
@@ -106,33 +120,33 @@ campi:
   aspetto: { base: true, aiuto: "Corporatura, abiti, segni particolari" }
   # Personaggi giocanti
   giocatore: { per: [giocante], base: true }
-  sospeso: { per: [giocante], base: true }
-  interessi: { per: [giocante], base: true }
+  questioni_in_sospeso: { per: [giocante], base: true }
+  preferenze: { per: [giocante], base: true }
   passato: { per: [giocante, principale] }
-  promessa: { per: [giocante] }
+  impegni: { per: [giocante] }
   storico: { per: [giocante], etichetta: Percorso, pannello: percorso, aiuto: "Es. promette di tornare" }
   affetti: { per: [giocante] }
-  lavori: { per: [giocante] }
+  progetti_personali: { per: [giocante] }
   # Personaggi non giocanti
-  vuole: { base: [principale, antagonista] }
-  teme: { base: [principale] }
-  crede: { base: [giocante] }
-  tiene: { base: [giocante] }
-  contraddizione: { base: [principale] }
-  sa: { base: [principale] }
+  obiettivo: { base: [principale, antagonista] }
+  paura: { base: [principale] }
+  credenza: { base: [giocante] }
+  legame_personale: { base: [giocante] }
+  difetto: { base: [principale] }
+  informazioni: { base: [principale] }
   limite: { per: [principale, antagonista] }
-  cambiato: { per: [giocante, principale] }
+  evoluzione: { per: [giocante, principale] }
   piano: { per: [antagonista], base: true }
-  ragione: { per: [antagonista], base: true }
-  mossa: { base: [antagonista] }
+  motivazione: { per: [antagonista], base: true }
+  prossima_mossa: { base: [antagonista] }
   debolezza: { base: [antagonista], per: [-giocante] }
   mezzi: { per: [antagonista] }
   sconfitta: { per: [antagonista] }
   conseguenza: {}
   # Interpretazione
   istinto: {}
-  convince: { per: [principale, antagonista, comparsa] }
-  irrita: { per: [principale, antagonista, comparsa] }
+  argomenti_efficaci: { per: [principale, antagonista, comparsa] }
+  motivi_irritazione: { per: [principale, antagonista, comparsa] }
   confidenza: { per: [principale, antagonista, comparsa] }
   favori: { per: [principale, antagonista, comparsa] }
   saldezza: { per: [principale, antagonista, comparsa] }
@@ -147,11 +161,11 @@ campi:
   morte: {}
   pronomi: {}
   abitudini: {}
-  addosso: {}
+  oggetti_personali: {}
   stato: { opzioni: [vivo, ferito, prigioniero, scomparso, morto], segreto: true }
-  verso_di_voi: {}
-  offre: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
+  atteggiamento: {}
+  offerta: { segreto: true, aiuto: "Favori, risorse, contatti", etichetta: Aiuto possibile }
   tattica: { per: [-giocante] }
-  gancio: {}
-  sapere: {}
-  verita: {}
+  aggancio: {}
+  conoscenze: {}
+  retroscena: {}

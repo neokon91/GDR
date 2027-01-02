@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ritaglia } from "../src/cuore/azgaar/esagoni";
-import { distanza } from "../src/cuore/esagoni";
 import { celle, soglia } from "../src/cuore/azgaar/celle";
-import { leggiMappa } from "../src/cuore/azgaar/mappa";
 import { colora } from "../src/cuore/azgaar/disegno";
+import { ritaglia } from "../src/cuore/azgaar/esagoni";
+import { leggiMappa } from "../src/cuore/azgaar/mappa";
 import { dimensione, nascite, nomiUnici, type Scelte } from "../src/cuore/azgaar/nascite";
 import { pagine, ritocca, type Ritocco } from "../src/cuore/azgaar/ritorno";
+import { distanza } from "../src/cuore/esagoni";
 // @ts-expect-error: è lo stesso file delle prove in Obsidian, che gira senza tipi.
 import { mappaAzgaar } from "../prove/mappa-azgaar.mjs";
 

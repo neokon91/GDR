@@ -4,8 +4,8 @@ import { senzaLink } from "../cuore/modello";
 import type Nucleo from "../main";
 import type { Nota, Trovata } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
-import { Volto } from "./volto";
 import { prossimaDomanda } from "./voce";
+import { Volto } from "./volto";
 
 /** Famiglie e tipi con almeno una nota. */
 export const TAVOLO = "Al tavolo";

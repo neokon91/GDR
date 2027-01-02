@@ -1,6 +1,6 @@
 /** @file Calendario del mondo: conversione tra date testuali e numero intero di giorni. */
 import { stringify } from "yaml";
-import { leggiCorpo } from "./blocchi";
+import { leggiFonte, type Fonte } from "./blocchi";
 import { piano } from "./catalogo";
 import { lista, numero, oggetto, testo, type Dati } from "./valori";
 
@@ -17,7 +17,7 @@ export type Calendario = {
 export type Data = { giorno: number; precisione: "giorno" | "mese" | "anno" };
 
 /** Legge un calendario. Se quello dell'utente non è valido, usa il predefinito. */
-export function leggiCalendario(base: string, utente: string | null, guai: string[]): Calendario {
+export function leggiCalendario(base: Fonte, utente: string | null, guai: string[]): Calendario {
   if (utente !== null) {
     const c = prova(utente, guai);
     if (c) return c;
@@ -59,10 +59,10 @@ export function daBozza(b: Bozza, guai: string[]): string | null {
   guai.push(...trovati.map((g) => g.replace(/^calendario\.yaml: /, "")));
   return trovati.length ? null : yaml;
 }
-function prova(yaml: string, guai: string[]): Calendario | null {
+function prova(fonte: Fonte, guai: string[]): Calendario | null {
   let g: Dati;
   try {
-    g = leggiCorpo(yaml);
+    g = leggiFonte(fonte);
   } catch (e) {
     guai.push(`calendario.yaml: ${(e as Error).message}`);
     return null;

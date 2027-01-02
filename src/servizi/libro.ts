@@ -5,6 +5,7 @@ import { leggibile, nomeFile, type Tipo } from "../cuore/modello";
 import { perNome, testo } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Nota } from "./indice";
+import { scriviPagina } from "./stampa";
 
 const CARTELLA = "Documenti",
   DEL_TAVOLO = "Al tavolo";
@@ -29,7 +30,7 @@ export class LibroDelMondo {
       .sort(perNome);
 
   async genera({ giocatori, famiglie }: Scelte, apri = true): Promise<string | null> {
-    const { app, dati, indice, note, sito, config } = this.p,
+    const { dati, indice, note, sito, config } = this.p,
       mondo = indice.mondo(),
       { pagine, trova } = await sito.raccogli(),
       pubblicate = new Map(pagine.map((x) => [x.id, x]));
@@ -63,12 +64,14 @@ export class LibroDelMondo {
             return f && indice.nota(f.path) ? f.path : null;
           },
     );
-    await note.cartella(CARTELLA);
     const path = `${CARTELLA}/${nomeFile(dati.mondo) || "Mondo"} - libro${giocatori ? " per i giocatori" : ""}.html`;
-    await app.vault.adapter.write(path, h);
-    new Notice(`Libro pronto: «${path}», nella cartella del vault. Dal browser si stampa o si salva in PDF.`, 9000);
-    if (apri) (app as unknown as { openWithDefaultApp?: (x: string) => void }).openWithDefaultApp?.(path);
-    return path;
+    return scriviPagina(
+      this.p,
+      path,
+      h,
+      `Libro pronto: «${path}», nella cartella del vault. Dal browser si stampa o si salva in PDF.`,
+      apri,
+    );
   }
 
   private async voce(

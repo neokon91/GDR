@@ -1,14 +1,14 @@
 /** @file Attività tra una sessione e l'altra: contatti, fazioni, missioni, progetti e rifugio. */
-import type { ChiaveCampo } from "../cuore/entita";
 import { useState } from "preact/hooks";
+import type { ChiaveCampo } from "../cuore/entita";
 import { leggiRighe } from "../cuore/meccaniche";
 import { senzaLink, type Campo } from "../cuore/modello";
 import { numero } from "../cuore/valori";
 import type Nucleo from "../main";
 import type { Legame, Nota } from "../servizi/indice";
 import { Icona, LinkNota, Sezione } from "./comuni";
-import { Avanzamento, Rifugio } from "./meccaniche";
 import { StatoMissione } from "./incarichi";
+import { Avanzamento, Rifugio } from "./meccaniche";
 import { MosseProposte } from "./mosse";
 import { Righe } from "./righe";
 import { Affetti } from "./stagione";
@@ -78,16 +78,16 @@ export function Rapporti(props: { p: Nucleo; path: string; scene: string[]; scen
 
 /** Progetti dei personaggi, avanzati tra le sessioni. */
 function Progetti({ p, path, annota }: { p: Nucleo; path: string; annota: (t: string) => void }) {
-  const gruppo = p.indice.gruppo().filter((n) => campoDi(p, n, "lavori"));
+  const gruppo = p.indice.gruppo().filter((n) => campoDi(p, n, "progetti_personali"));
   if (!gruppo.length) return null;
-  const aperti = (n: Nota) => leggiRighe(n.fm.lavori, 6).some((r) => !r.fatta);
+  const aperti = (n: Nota) => leggiRighe(n.fm.progetti_personali, 6).some((r) => !r.fatta);
   const uno = (n: Nota) => (
     <div key={n.file.path} class="gdr-fila">
       <LinkNota p={p} nota={n} da={path} />
       <Righe
         p={p}
         nota={n}
-        campo={campoDi(p, n, "lavori")!}
+        campo={campoDi(p, n, "progetti_personali")!}
         solo={(r) => !r.fatta}
         compiuta={(t) => annota(`[[${n.nome}]] ce l'ha fatta: ${t}.`)}
       />

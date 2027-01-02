@@ -1,8 +1,8 @@
 /** @file Personaggi non giocanti e creature che viaggiano con il gruppo. */
+import type { IdTipo } from "../cuore/entita";
 import { muovi, SCALA } from "../cuore/reputazione";
 import { testo } from "../cuore/valori";
 import type Nucleo from "../main";
-import type { IdTipo } from "../cuore/entita";
 import type { Nota } from "./indice";
 
 export const TIPI: IdTipo[] = ["personaggio", "creatura"];
